@@ -1,0 +1,4 @@
+.lake
+*.olean
+References/
+AGENTS.local.md
