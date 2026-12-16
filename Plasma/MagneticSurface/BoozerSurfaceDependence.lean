@@ -70,7 +70,7 @@ private lemma contDiff_integral_upper {E : Type*} [NormedAddCommGroup E] [Normed
 
 /-- The constants and the covariant potential on each surface have the regularity of the covariant
 components `bθ` and `bζ` of the field. The first argument is the label of the surface. -/
-theorem exists_contDiff_covariant_potential {N : ℕ∞} (hN : 1 ≤ N) {bθ bζ : ℝ → ℝ → ℝ → ℝ}
+lemma exists_contDiff_covariant_potential {N : ℕ∞} (hN : 1 ≤ N) {bθ bζ : ℝ → ℝ → ℝ → ℝ}
     (h₁ : ContDiff ℝ N fun p : ℝ × ℝ × ℝ => bθ p.1 p.2.1 p.2.2)
     (h₂ : ContDiff ℝ N fun p : ℝ × ℝ × ℝ => bζ p.1 p.2.1 p.2.2)
     (h₁θ : ∀ x θ ζ, bθ x (θ + 2 * Real.pi) ζ = bθ x θ ζ)
@@ -162,7 +162,7 @@ theorem exists_contDiff_covariant_potential {N : ℕ∞} (hN : 1 ≤ N) {bθ bζ
 vanish then there is one shift `ν` for all surfaces, with the regularity of the field and of the
 rotational transform `ι`. Its derivatives in the angles satisfy the assumptions of
 `Plasma.boozer_form`. -/
-theorem exists_contDiff_boozer_shift {N : ℕ∞} (hN : 1 ≤ N) {ι : ℝ → ℝ} (hι : ContDiff ℝ N ι)
+lemma exists_contDiff_boozer_shift {N : ℕ∞} (hN : 1 ≤ N) {ι : ℝ → ℝ} (hι : ContDiff ℝ N ι)
     {bθ bζ : ℝ → ℝ → ℝ → ℝ}
     (h₁ : ContDiff ℝ N fun p : ℝ × ℝ × ℝ => bθ p.1 p.2.1 p.2.2)
     (h₂ : ContDiff ℝ N fun p : ℝ × ℝ × ℝ => bζ p.1 p.2.1 p.2.2)

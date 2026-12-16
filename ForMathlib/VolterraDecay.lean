@@ -12,7 +12,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import Mathlib.Topology.MetricSpace.Contracting
 /-!
+
 # Volterra equations of convolution type
+
+## i. Overview
 
 Let `y t = S t + ∫_0^t K (t - s) y s ds` for `t ≥ 0`, where `S` is bounded by `A exp (-γ t)`. If the
 integral of `|K τ| exp (γ τ)` over the half-line is at most `θ < 1`, then `y` is bounded by
@@ -21,22 +24,36 @@ bounded kernel. It implies uniqueness. If `S` and `K` are bounded and continuous
 exists. It is the fixed point of a contraction on the bounded continuous functions `exp (-Λ t) y t`
 with a large `Λ`.
 
-## Main results
+## ii. Key results
 
-* `norm_le_of_volterra`: the bound for the solution.
-* `norm_le_exp_of_volterra`: a solution grows at most exponentially.
-* `eqOn_of_volterra`: the solution is unique.
-* `exists_volterra_solution_of_bounded`: the solution exists.
+- `norm_le_of_volterra` : The bound for the solution.
+- `norm_le_exp_of_volterra` : A solution grows at most exponentially.
+- `eqOn_of_volterra` : The solution is unique.
+- `exists_volterra_solution_of_bounded` : The solution exists.
+
+## iii. Table of contents
+
+- A. Existence, uniqueness and decay
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open MeasureTheory Set
 
+/-!
+
+## A. Existence, uniqueness and decay
+
+-/
+
 /-- A continuous solution of a Volterra equation of convolution type decays at the exponential rate
 `γ` if the inhomogeneous term does and the norm of the kernel with the weight `exp (γ τ)` is less
 than one. -/
-theorem norm_le_of_volterra {y S K : ℝ → ℂ} {A γ θ : ℝ} (hy : ContinuousOn y (Ici 0))
+lemma norm_le_of_volterra {y S K : ℝ → ℂ} {A γ θ : ℝ} (hy : ContinuousOn y (Ici 0))
     (hS : ∀ t, 0 ≤ t → ‖S t‖ ≤ A * Real.exp (-(γ * t)))
     (hK : IntegrableOn (fun τ => ‖K τ‖ * Real.exp (γ * τ)) (Ioi 0))
     (hθ : ∫ τ in Ioi 0, ‖K τ‖ * Real.exp (γ * τ) ≤ θ) (hθ1 : θ < 1)
@@ -95,7 +112,7 @@ theorem norm_le_of_volterra {y S K : ℝ → ℂ} {A γ θ : ℝ} (hy : Continuo
   rwa [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
 
 /-- The integral of a bounded kernel with a decreasing exponential weight. -/
-private theorem integral_weight {K : ℝ → ℂ} {B Λ : ℝ} (hΛ : 0 < Λ) (hKc : ContinuousOn K (Ici 0))
+private lemma integral_weight {K : ℝ → ℂ} {B Λ : ℝ} (hΛ : 0 < Λ) (hKc : ContinuousOn K (Ici 0))
     (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B) :
     IntegrableOn (fun τ => ‖K τ‖ * Real.exp (-Λ * τ)) (Ioi 0) ∧
       ∫ τ in Ioi 0, ‖K τ‖ * Real.exp (-Λ * τ) ≤ B / Λ := by
@@ -117,7 +134,7 @@ private theorem integral_weight {K : ℝ → ℂ} {B Λ : ℝ} (hΛ : 0 < Λ) (h
 
 /-- A continuous solution of a Volterra equation with an inhomogeneous term bounded by `A` and a
 continuous kernel bounded by `B` is bounded by `2 A exp ((2 B + 1) t)`. -/
-theorem norm_le_exp_of_volterra {y S K : ℝ → ℂ} {A B : ℝ} (hy : ContinuousOn y (Ici 0))
+lemma norm_le_exp_of_volterra {y S K : ℝ → ℂ} {A B : ℝ} (hy : ContinuousOn y (Ici 0))
     (hKc : ContinuousOn K (Ici 0)) (hS : ∀ t, 0 ≤ t → ‖S t‖ ≤ A) (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B)
     (h : ∀ t, 0 ≤ t → y t = S t + ∫ s in (0 : ℝ)..t, K (t - s) * y s) {t : ℝ} (ht : 0 ≤ t) :
     ‖y t‖ ≤ 2 * A * Real.exp ((2 * B + 1) * t) := by
@@ -137,7 +154,7 @@ theorem norm_le_exp_of_volterra {y S K : ℝ → ℂ} {A B : ℝ} (hy : Continuo
     positivity
 
 /-- A Volterra equation with a bounded continuous kernel has at most one continuous solution. -/
-theorem eqOn_of_volterra {y z S K : ℝ → ℂ} {B : ℝ} (hy : ContinuousOn y (Ici 0))
+lemma eqOn_of_volterra {y z S K : ℝ → ℂ} {B : ℝ} (hy : ContinuousOn y (Ici 0))
     (hz : ContinuousOn z (Ici 0)) (hKc : ContinuousOn K (Ici 0)) (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B)
     (hy' : ∀ t, 0 ≤ t → y t = S t + ∫ s in (0 : ℝ)..t, K (t - s) * y s)
     (hz' : ∀ t, 0 ≤ t → z t = S t + ∫ s in (0 : ℝ)..t, K (t - s) * z s) :
@@ -159,7 +176,7 @@ theorem eqOn_of_volterra {y z S K : ℝ → ℂ} {B : ℝ} (hy : ContinuousOn y 
 open scoped BoundedContinuousFunction in
 /-- A Volterra equation of convolution type has a continuous solution if the inhomogeneous term and
 the kernel are continuous and bounded on the half-line. -/
-theorem exists_volterra_solution_of_bounded {S K : ℝ → ℂ} {A B : ℝ} (hSc : ContinuousOn S (Ici 0))
+lemma exists_volterra_solution_of_bounded {S K : ℝ → ℂ} {A B : ℝ} (hSc : ContinuousOn S (Ici 0))
     (hKc : ContinuousOn K (Ici 0)) (hS : ∀ t, 0 ≤ t → ‖S t‖ ≤ A) (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B) :
     ∃ y : ℝ → ℂ, Continuous y ∧
       ∀ t, 0 ≤ t → y t = S t + ∫ s in (0 : ℝ)..t, K (t - s) * y s := by

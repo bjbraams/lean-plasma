@@ -18,7 +18,10 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 /-!
+
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus with a Diophantine condition
+
+## i. Overview
 
 Let `g` be a function of two angles with mean value zero. The Fourier coefficients of a solution `f`
 of `(∂_ζ + ι ∂_θ) f = g` are those of `g`, divided by `i (n + ι m)`. These divisors can be small. If
@@ -26,10 +29,18 @@ they satisfy `|n + ι m| ≥ c (1 + |m| + |n|) ^ (-τ)` for `(m, n) ≠ (0, 0)`,
 solution with a loss of `τ + 3` derivatives. In particular there is a smooth solution for smooth
 `g`. The loss is not optimal.
 
-## Main statements
+## ii. Key results
 
-* `exists_transport_of_smallDivisor`: a solution with finite loss of regularity.
-* `exists_smooth_transport_iff`: the smooth data for which there is a smooth solution.
+- `exists_transport_of_smallDivisor` : A solution with finite loss of regularity.
+- `exists_smooth_transport_iff` : The smooth data for which there is a smooth solution.
+
+## iii. Table of contents
+
+- A. Solutions by Fourier series
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -38,8 +49,14 @@ open MeasureTheory Complex UnitAddTorus TauCeti.UnitAddTorus
 open scoped ContDiff Real
 
 
+/-!
+
+## A. Solutions by Fourier series
+
+-/
+
 /-- A continuous function of two angles is a continuous function on the unit torus. -/
-private theorem exists_torusFunction {g : ℝ → ℝ → ℝ} (hc : Continuous (Function.uncurry g))
+private lemma exists_torusFunction {g : ℝ → ℝ → ℝ} (hc : Continuous (Function.uncurry g))
     (hθ : ∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ) (hζ : ∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ) :
     ∃ G : UnitAddTorus (Fin 2) → ℂ, Continuous G ∧
       ∀ x : Fin 2 → ℝ, G (fun i => (x i : UnitAddCircle)) = g (2 * π * x 0) (2 * π * x 1) := by
@@ -56,7 +73,7 @@ private theorem exists_torusFunction {g : ℝ → ℝ → ℝ} (hc : Continuous 
     exact congrArg _ (h3.trans h4)
 
 /-- The coefficient of order zero is the mean value. -/
-private theorem mFourierCoeff_zero_eq {g : ℝ → ℝ → ℝ} {G : UnitAddTorus (Fin 2) → ℂ}
+private lemma mFourierCoeff_zero_eq {g : ℝ → ℝ → ℝ} {G : UnitAddTorus (Fin 2) → ℂ}
     (hG : Continuous G)
     (h : ∀ x : Fin 2 → ℝ, G (fun i => (x i : UnitAddCircle)) = g (2 * π * x 0) (2 * π * x 1)) :
     mFourierCoeff G 0 =
@@ -90,7 +107,7 @@ private theorem mFourierCoeff_zero_eq {g : ℝ → ℝ → ℝ} {G : UnitAddToru
   exact intervalIntegral.integral_congr fun y _ => e4 fun θ => g θ (2 * π * y)
 
 /-- The continuity class of a function of two angles passes to the function on the torus. -/
-private theorem contDiff_torusFunction {g : ℝ → ℝ → ℝ} {G : UnitAddTorus (Fin 2) → ℂ} {N : ℕ∞}
+private lemma contDiff_torusFunction {g : ℝ → ℝ → ℝ} {G : UnitAddTorus (Fin 2) → ℂ} {N : ℕ∞}
     (hg : ContDiff ℝ N (Function.uncurry g))
     (h : ∀ x : Fin 2 → ℝ, G (fun i => (x i : UnitAddCircle)) = g (2 * π * x 0) (2 * π * x 1)) :
     ContDiff ℝ N fun x : Fin 2 → ℝ => G (fun i => (x i : UnitAddCircle)) := by
@@ -99,7 +116,7 @@ private theorem contDiff_torusFunction {g : ℝ → ℝ → ℝ} {G : UnitAddTor
     (by fun_prop : ContDiff ℝ N fun x : Fin 2 → ℝ => (2 * π * x 0, 2 * π * x 1)))
 
 /-- The decay of the coefficients of a function with continuous derivatives. -/
-private theorem exists_coeff_bound {G : UnitAddTorus (Fin 2) → ℂ} {N : ℕ}
+private lemma exists_coeff_bound {G : UnitAddTorus (Fin 2) → ℂ} {N : ℕ}
     (hG : ContDiff ℝ N fun x : Fin 2 → ℝ => G (fun i => (x i : UnitAddCircle))) :
     ∃ C, 0 ≤ C ∧ ∀ n, (1 + ‖n‖) ^ N * ‖mFourierCoeff G n‖ ≤ C := by
   choose! M hM using fun (j : ℕ) (hj : j ≤ N) => exists_forall_norm_iteratedFDeriv_le G
@@ -113,7 +130,7 @@ private theorem exists_coeff_bound {G : UnitAddTorus (Fin 2) → ℂ} {N : ℕ}
   exact ⟨_, mul_nonneg (by positivity) hb.nonneg, one_add_norm_pow_mul_norm_mFourierCoeff_le hG hb⟩
 
 /-- A bound for the coefficients gives the summability with a power as a weight. -/
-private theorem summable_of_bound {d : (Fin 2 → ℤ) → ℂ} {K C : ℝ} {N k : ℕ} (hk : k ≤ N)
+private lemma summable_of_bound {d : (Fin 2 → ℤ) → ℂ} {K C : ℝ} {N k : ℕ} (hk : k ≤ N)
     (hd : ∀ n, (1 + ‖n‖) ^ (N + 3) * ‖d n‖ ≤ C) (hK : 0 ≤ K) :
     Summable fun n => ‖d n‖ * (K * ‖n‖) ^ k := by
   refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
@@ -129,7 +146,7 @@ private theorem summable_of_bound {d : (Fin 2 → ℤ) → ℂ} {K C : ℝ} {N k
     _ ≤ K ^ k * C := by gcongr; exact hd n
 
 /-- A function of two angles whose coefficients decrease as the power `N + 3` is of class `C^N`. -/
-private theorem contDiff_tsum_of_bound {d : (Fin 2 → ℤ) → ℂ} {C : ℝ} {N : ℕ}
+private lemma contDiff_tsum_of_bound {d : (Fin 2 → ℤ) → ℂ} {C : ℝ} {N : ℕ}
     (hd : ∀ n, (1 + ‖n‖) ^ (N + 3) * ‖d n‖ ≤ C) :
     ContDiff ℝ N fun x : Fin 2 → ℝ => ∑' n, d n • mFourier n (fun i => (x i : UnitAddCircle)) := by
   have hm (n : Fin 2 → ℤ) : ContDiff ℝ ∞ fun x : Fin 2 → ℝ =>
@@ -145,7 +162,7 @@ private theorem contDiff_tsum_of_bound {d : (Fin 2 → ℤ) → ℂ} {C : ℝ} {
     exact mul_le_mul_of_nonneg_left (norm_iteratedFDeriv_mFourier_le n k x) (norm_nonneg _)
 
 /-- The derivative of a Fourier monomial along the lines `θ - ι ζ = const`. -/
-private theorem hasDerivAt_mFourier_line (ι θ ζ : ℝ) (n : Fin 2 → ℤ) (t : ℝ) :
+private lemma hasDerivAt_mFourier_line (ι θ ζ : ℝ) (n : Fin 2 → ℤ) (t : ℝ) :
     HasDerivAt (fun t : ℝ => mFourier n
         (fun i => ((![(θ + ι * t) / (2 * π), (ζ + t) / (2 * π)] i : ℝ) : UnitAddCircle)))
       (((n 1 + n 0 * ι : ℝ) * I) * mFourier n
@@ -167,7 +184,7 @@ private theorem hasDerivAt_mFourier_line (ι θ ζ : ℝ) (n : Fin 2 → ℤ) (t
 /-- Let the divisors `n + ι m` satisfy a Diophantine condition with the exponent `τ`, and let `g` be
 a function of two angles of class `C^(τ + 3)` with mean value zero. Then `(∂_ζ + ι ∂_θ) f = g` has a
 solution, which is of class `C^N` whenever `g` is of class `C^(N + τ + 3)`. -/
-theorem exists_transport_of_smallDivisor {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
+lemma exists_transport_of_smallDivisor {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
     (hι : ∀ m n : ℤ, (m, n) ≠ (0, 0) → c / (1 + |(m : ℝ)| + |(n : ℝ)|) ^ τ ≤ |n + m * ι|)
     {g : ℝ → ℝ → ℝ} (hg : ContDiff ℝ (τ + 3 : ℕ) (Function.uncurry g))
     (hθ : ∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ) (hζ : ∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ)
@@ -283,7 +300,7 @@ theorem exists_transport_of_smallDivisor {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
 /-- Let the divisors `n + ι m` satisfy a Diophantine condition and let `g` be a smooth function of
 two angles. Then `(∂_ζ + ι ∂_θ) f = g` has a smooth solution if and only if the mean value of `g` is
 zero. -/
-theorem exists_smooth_transport_iff {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
+lemma exists_smooth_transport_iff {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
     (hι : ∀ m n : ℤ, (m, n) ≠ (0, 0) → c / (1 + |(m : ℝ)| + |(n : ℝ)|) ^ τ ≤ |n + m * ι|)
     {g : ℝ → ℝ → ℝ} (hg : ContDiff ℝ ∞ (Function.uncurry g))
     (hθ : ∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ) (hζ : ∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ) :

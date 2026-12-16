@@ -15,6 +15,8 @@ import TauCeti.Analysis.SpecialFunctions.EllipticIntegral.Asymptotic
 
 # The period integral of the pendulum
 
+The integral that gives the period of a pendulum and its limits.
+
 ## i. Overview
 
 The motion of a particle in a potential well proportional to `sin² (θ / 2)` is that of a pendulum.
@@ -213,7 +215,7 @@ lemma integral_mul_inv_sqrt_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (g : 
   (pendulum_substitution_aux hk0 hk1).2 g
 
 /-- For `0 < k < 1` the integral is `4 K(k)`. -/
-theorem pendulumIntegral_of_lt_one {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+lemma pendulumIntegral_of_lt_one {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     pendulumIntegral k = 4 * completeEllipticK k := by
   have h := integral_mul_inv_sqrt_pendulum hk0 hk1 fun _ => 1
   simp only [one_mul] at h
@@ -250,7 +252,7 @@ private lemma pendulumIntegral_passing_aux {k : ℝ} (hk : 1 < k) :
   ring
 
 /-- For `k > 1` the integral is `4 K(1 / k) / √k`. -/
-theorem pendulumIntegral_of_one_lt {k : ℝ} (hk : 1 < k) :
+lemma pendulumIntegral_of_one_lt {k : ℝ} (hk : 1 < k) :
     pendulumIntegral k = 4 / √k * completeEllipticK (1 / k) := (pendulumIntegral_passing_aux hk).2
 
 /-- The integral converges for all `k > 0` other than `k = 1`. -/
@@ -307,7 +309,7 @@ lemma pendulumIntegral_mem_Icc_of_one_lt {k : ℝ} (hk : 1 < k) :
 -/
 
 /-- In the limit of small oscillations the integral has the value `2 π`. -/
-theorem tendsto_pendulumIntegral_zero :
+lemma tendsto_pendulumIntegral_zero :
     Tendsto pendulumIntegral (𝓝[>] 0) (𝓝 (2 * Real.pi)) := by
   have h1 : Tendsto (fun k => 4 * completeEllipticK k) (𝓝[>] 0) (𝓝 (4 * completeEllipticK 0)) :=
     ((continuousAt_completeEllipticK one_pos).tendsto.const_mul 4).mono_left nhdsWithin_le_nhds
@@ -317,7 +319,7 @@ theorem tendsto_pendulumIntegral_zero :
   exact (pendulumIntegral_of_lt_one hk.1 hk.2).symm
 
 /-- In the limit of fast rotations the integral is `2 π / √k`. -/
-theorem tendsto_sqrt_mul_pendulumIntegral_atTop :
+lemma tendsto_sqrt_mul_pendulumIntegral_atTop :
     Tendsto (fun k => √k * pendulumIntegral k) atTop (𝓝 (2 * Real.pi)) := by
   have h1 : Tendsto (fun k : ℝ => 4 * completeEllipticK (1 / k)) atTop
       (𝓝 (4 * completeEllipticK 0)) := by
@@ -351,7 +353,7 @@ private lemma tendsto_completeEllipticK_sub_log :
 
 /-- For oscillations with `k` close to `1` the integral is `4 log (4 / √(1 - k))` up to a term that
 tends to zero. -/
-theorem tendsto_pendulumIntegral_sub_log_left :
+lemma tendsto_pendulumIntegral_sub_log_left :
     Tendsto (fun k => pendulumIntegral k - 4 * Real.log (4 / √(1 - k))) (𝓝[<] 1) (𝓝 0) := by
   have h := tendsto_completeEllipticK_sub_log.const_mul 4
   rw [mul_zero] at h
@@ -362,7 +364,7 @@ theorem tendsto_pendulumIntegral_sub_log_left :
 
 /-- For rotations with `k` close to `1` the integral multiplied by `√k` is
 `4 log (4 / √(1 - 1 / k))` up to a term that tends to zero. -/
-theorem tendsto_pendulumIntegral_sub_log_right :
+lemma tendsto_pendulumIntegral_sub_log_right :
     Tendsto (fun k => √k * pendulumIntegral k - 4 * Real.log (4 / √(1 - 1 / k))) (𝓝[>] 1)
       (𝓝 0) := by
   have h1 : Tendsto (fun k : ℝ => 1 / k) (𝓝[>] 1) (𝓝[<] 1) := by

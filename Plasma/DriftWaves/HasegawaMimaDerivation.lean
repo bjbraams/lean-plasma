@@ -26,7 +26,7 @@ the same order `ε`. The background density is `exp (-ε κ x)` and the logarith
 electrons is `ε (φ - κ x)`. By quasineutrality this is also the density of the ions. The equations
 for the ions are then
 
-`∂ₜ ln n + v ⬝ ∇ ln n + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v × e_z`.
+`∂ₜ ln n + v ⬝ ∇ ln n + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`.
 
 Take for the velocity the electric drift and the polarization drift,
 
@@ -84,12 +84,12 @@ noncomputable def continuityResidual (ε κ : ℝ) (φ u v : PeriodicPlane) : Pe
   ε • dt φ + u * (ε • (dx φ - algebraMap ℝ PeriodicPlane κ)) + v * (ε • dy φ) + (dx u + dy v)
 
 /-- The difference of the two sides of the `x` component of the momentum equation
-`ε (∂ₜ + v ⬝ ∇) v = -∇φ + v × e_z`. -/
+`ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`. -/
 noncomputable def momentumResidualX (ε : ℝ) (φ u v : PeriodicPlane) : PeriodicPlane :=
   ε • convectiveDerivative u v u - (-dx φ + v)
 
 /-- The difference of the two sides of the `y` component of the momentum equation
-`ε (∂ₜ + v ⬝ ∇) v = -∇φ + v × e_z`. -/
+`ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`. -/
 noncomputable def momentumResidualY (ε : ℝ) (φ u v : PeriodicPlane) : PeriodicPlane :=
   ε • convectiveDerivative u v v - (-dy φ - u)
 
@@ -114,7 +114,7 @@ noncomputable def polarizationDriftY (φ : PeriodicPlane) : PeriodicPlane :=
   -convectiveDerivative (electricDriftX φ) (electricDriftY φ) (dy φ)
 
 /-- The divergence of the polarization drift is `-(∂ₜ Δφ + [φ, Δφ])`. -/
-theorem div_polarizationDrift (φ : PeriodicPlane) :
+lemma div_polarizationDrift (φ : PeriodicPlane) :
     dx (polarizationDriftX φ) + dy (polarizationDriftY φ) =
       -(dt (laplacian φ) + bracket φ (laplacian φ)) := by
   simp only [polarizationDriftX, polarizationDriftY, convectiveDerivative, electricDriftX,
@@ -129,7 +129,7 @@ theorem div_polarizationDrift (φ : PeriodicPlane) :
 
 /-- For the sum of the electric drift and the polarization drift the left-hand side of the
 continuity equation is `-ε` times that of the Hasegawa–Mima equation plus a term of order `ε²`. -/
-theorem continuityResidual_eq (ε κ : ℝ) (φ : PeriodicPlane) :
+lemma continuityResidual_eq (ε κ : ℝ) (φ : PeriodicPlane) :
     continuityResidual ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
         (electricDriftY φ + ε • polarizationDriftY φ) =
       (-ε) • (dt (generalizedVorticity φ) + bracket φ (generalizedVorticity φ) - κ • dy φ) +
@@ -153,7 +153,7 @@ theorem continuityResidual_eq (ε κ : ℝ) (φ : PeriodicPlane) :
 
 /-- The potential satisfies the Hasegawa–Mima equation if and only if the left-hand side of the
 continuity equation for the sum of the two drifts contains only the term of order `ε²`. -/
-theorem isHasegawaMima_iff_continuityResidual {ε : ℝ} (hε : ε ≠ 0) (κ : ℝ) (φ : PeriodicPlane) :
+lemma isHasegawaMima_iff_continuityResidual {ε : ℝ} (hε : ε ≠ 0) (κ : ℝ) (φ : PeriodicPlane) :
     IsHasegawaMima κ φ ↔
       continuityResidual ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
           (electricDriftY φ + ε • polarizationDriftY φ) =
@@ -164,7 +164,7 @@ theorem isHasegawaMima_iff_continuityResidual {ε : ℝ} (hε : ε ≠ 0) (κ : 
 
 /-- The sum of the two drifts satisfies the `x` component of the momentum equation up to a term of
 order `ε²`. -/
-theorem momentumResidualX_eq (ε : ℝ) (φ : PeriodicPlane) :
+lemma momentumResidualX_eq (ε : ℝ) (φ : PeriodicPlane) :
     momentumResidualX ε φ (electricDriftX φ + ε • polarizationDriftX φ)
         (electricDriftY φ + ε • polarizationDriftY φ) =
       ε ^ 2 • (convectiveDerivative (electricDriftX φ + ε • polarizationDriftX φ)
@@ -183,7 +183,7 @@ theorem momentumResidualX_eq (ε : ℝ) (φ : PeriodicPlane) :
 
 /-- The sum of the two drifts satisfies the `y` component of the momentum equation up to a term of
 order `ε²`. -/
-theorem momentumResidualY_eq (ε : ℝ) (φ : PeriodicPlane) :
+lemma momentumResidualY_eq (ε : ℝ) (φ : PeriodicPlane) :
     momentumResidualY ε φ (electricDriftX φ + ε • polarizationDriftX φ)
         (electricDriftY φ + ε • polarizationDriftY φ) =
       ε ^ 2 • (convectiveDerivative (electricDriftX φ + ε • polarizationDriftX φ)

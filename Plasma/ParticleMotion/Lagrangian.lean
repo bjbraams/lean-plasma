@@ -10,6 +10,8 @@ public import Plasma.ParticleMotion.CanonicalMomentum
 
 # The Lagrangian of a charged particle
 
+The Euler–Lagrange equations are Newton's equation with the Lorentz force.
+
 ## i. Overview
 
 A particle of mass `m` and charge `q` in the potentials `φ` and `A` has the Lagrangian

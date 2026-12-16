@@ -14,21 +14,23 @@ import Mathlib.MeasureTheory.Measure.Prod
 
 # The flux of guiding centers and the diamagnetic flow
 
+The particle flux as the sum of the guiding center flux and a magnetization flux.
+
 ## i. Overview
 
 The flux of an ensemble of guiding centers across the magnetic field is the sum of the drifts of the
 guiding centers. It is different from the flux of the particles, because the gyration of the
 particles about their guiding centers also carries a flux if the density of gyrating particles is
 not uniform. Each particle has the magnetic moment `-μ b`, and the gyration contributes the flux
-`(1 / q) ∇ × M` with the magnetization `M = -(p⊥ / B) b`.
+`(1 / q) ∇ ⨯ M` with the magnetization `M = -(p⊥ / B) b`.
 
 The sum of the two fluxes is
 
-`(n / B) E × b + (1 / (q B)) b × (∇p⊥ + (p∥ - p⊥) (b ⬝ ∇) b) - (p⊥ / (q B)) (b ⬝ (∇ × b)) b`.
+`(n / B) E ⨯ b + (1 / (q B)) b ⨯ (∇p⊥ + (p∥ - p⊥) (b ⬝ ∇) b) - (p⊥ / (q B)) (b ⬝ (∇ ⨯ b)) b`.
 
 The gradient drift has cancelled. The second term is the diamagnetic flow of fluid theory for a
 pressure tensor with the components `p∥` and `p⊥`. For `p∥ = p⊥ = p` it is the diamagnetic flux
-`b × ∇p / (q B)`, although the guiding centers have no drift proportional to `∇p`. The last term is
+`b ⨯ ∇p / (q B)`, although the guiding centers have no drift proportional to `∇p`. The last term is
 along the magnetic field.
 
 The ensemble at a point of space is described by a measure on the pairs of the magnetic moment and
@@ -106,7 +108,7 @@ variable {s φ A b B ν}
 
 /-- The flux of the guiding centers consists of the electric drift of the density, the gradient
 drift of `p⊥` and the curvature drift of `p∥`. -/
-theorem guidingCenterFlux_eq (hq : s.charge ≠ 0) {t : Time} {x : Space} [IsFiniteMeasure (ν x)]
+lemma guidingCenterFlux_eq (hq : s.charge ≠ 0) {t : Time} {x : Space} [IsFiniteMeasure (ν x)]
     (hμ : Integrable (fun w => w.1) (ν x)) (hu : Integrable (fun w => w.2 ^ 2) (ν x))
     (hB : B t x ≠ 0) (hbt : ∂ₜ (fun t => b t x) t = 0) :
     s.guidingCenterFlux ν φ A b B t x =
@@ -144,10 +146,10 @@ theorem guidingCenterFlux_eq (hq : s.charge ≠ 0) {t : Time} {x : Space} [IsFin
 
 -/
 
-/-- The flux of the particles is the flux of the guiding centers and the flux `(1 / q) ∇ × M` due to
+/-- The flux of the particles is the flux of the guiding centers and the flux `(1 / q) ∇ ⨯ M` due to
 the gyration. The gradient drift cancels, and the gradient of the pressure appears as in the
 diamagnetic flow of a fluid with the pressures `p∥` and `p⊥`. -/
-theorem guidingCenterFlux_add_curl_magnetization (hq : s.charge ≠ 0) {t : Time} {x : Space}
+lemma guidingCenterFlux_add_curl_magnetization (hq : s.charge ≠ 0) {t : Time} {x : Space}
     [IsFiniteMeasure (ν x)] (hμ : Integrable (fun w => w.1) (ν x))
     (hu : Integrable (fun w => w.2 ^ 2) (ν x)) (hB0 : ∀ y, B t y ≠ 0)
     (hbt : ∂ₜ (fun t => b t x) t = 0) (hunit : ∀ y, ‖b t y‖ = 1) (hb : Differentiable ℝ (b t))
@@ -179,7 +181,8 @@ theorem guidingCenterFlux_add_curl_magnetization (hq : s.charge ≠ 0) {t : Time
       (hB x).hasFDerivAt)).neg).fderiv
     simp only [Space.deriv_eq]
     rw [h1]
-    simp
+    simp only [neg_smul, smul_neg, Function.comp_apply, neg_add_rev, neg_neg, _root_.add_apply,
+      _root_.neg_apply, _root_.smul_apply, smul_eq_mul, add_right_inj]
     ring
   have hr (v w : EuclideanSpace ℝ (Fin 3)) : b t x ⨯ₑ₃ (v + w) = b t x ⨯ₑ₃ v + b t x ⨯ₑ₃ w := by
     rw [Space.cross_anticomm, cross_add_left, neg_add, ← Space.cross_anticomm,

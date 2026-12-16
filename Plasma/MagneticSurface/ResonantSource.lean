@@ -72,7 +72,6 @@ lemma not_exists_periodic_response :
       (∀ θ ζ, f (θ + 2 * π, ζ) = f (θ, ζ)) ∧ (∀ θ ζ, f (θ, ζ + 2 * π) = f (θ, ζ)) ∧
       ∀ θ ζ, fderiv ℝ f (θ, ζ) (0, 1) + fderiv ℝ f (θ, ζ) (1, 0) = sin (θ - ζ) := by
   rintro ⟨f, hf, hθ, hζ, heq⟩
-  -- Along the closed field line `θ = ζ + π / 2` the source is equal to one.
   have hline (ζ : ℝ) : HasDerivAt (fun ζ => f (ζ + π / 2, ζ) - ζ) 0 ζ := by
     have hc : HasDerivAt (fun ζ : ℝ => (ζ + π / 2, ζ)) (1, 1) ζ :=
       ((hasDerivAt_id ζ).add_const _).prodMk (hasDerivAt_id ζ)

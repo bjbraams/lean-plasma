@@ -68,7 +68,7 @@ variable {a b c : ℝ}
 
 /-- The changes of the energies of three modes that conserve the energy and the enstrophy. The outer
 modes take fixed positive fractions of the energy that the middle mode loses. -/
-theorem threeMode_transfer {δ₁ δ₂ δ₃ : ℝ} (hac : a ≠ c) :
+lemma threeMode_transfer {δ₁ δ₂ δ₃ : ℝ} (hac : a ≠ c) :
     (δ₁ + δ₂ + δ₃ = 0 ∧ a * δ₁ + b * δ₂ + c * δ₃ = 0) ↔
       δ₁ = (c - b) / (c - a) * -δ₂ ∧ δ₃ = (b - a) / (c - a) * -δ₂ := by
   have h : c - a ≠ 0 := sub_ne_zero.mpr hac.symm
@@ -97,7 +97,7 @@ lemma threeMode_enstrophy_ratio {δ₁ δ₂ δ₃ : ℝ} (hac : a ≠ c) (h : �
 
 /-- The energy that an outer mode gains is at most a fixed fraction of the initial energy of the
 middle mode. Here `E` and `E'` are the energies before and after the transfer. -/
-theorem threeMode_gain_le {E₁ E₂ E₃ E₁' E₂' E₃' : ℝ} (hab : a ≤ b) (hbc : b ≤ c) (hac : a < c)
+lemma threeMode_gain_le {E₁ E₂ E₃ E₁' E₂' E₃' : ℝ} (hab : a ≤ b) (hbc : b ≤ c) (hac : a < c)
     (hE₂' : 0 ≤ E₂') (h : E₁' + E₂' + E₃' = E₁ + E₂ + E₃)
     (h' : a * E₁' + b * E₂' + c * E₃' = a * E₁ + b * E₂ + c * E₃) :
     E₁' - E₁ ≤ (c - b) / (c - a) * E₂ ∧ E₃' - E₃ ≤ (b - a) / (c - a) * E₂ := by
@@ -109,7 +109,7 @@ theorem threeMode_gain_le {E₁ E₂ E₃ E₁' E₂' E₃' : ℝ} (hab : a ≤ 
   exact ⟨mul_le_mul_of_nonneg_left (by linarith) h3, mul_le_mul_of_nonneg_left (by linarith) h4⟩
 
 /-- The energy that the middle mode gains is limited by the initial energy of each outer mode. -/
-theorem threeMode_middle_gain_le {E₁ E₂ E₃ E₁' E₂' E₃' : ℝ} (hab : a < b) (hbc : b < c)
+lemma threeMode_middle_gain_le {E₁ E₂ E₃ E₁' E₂' E₃' : ℝ} (hab : a < b) (hbc : b < c)
     (hE₁' : 0 ≤ E₁') (hE₃' : 0 ≤ E₃') (h : E₁' + E₂' + E₃' = E₁ + E₂ + E₃)
     (h' : a * E₁' + b * E₂' + c * E₃' = a * E₁ + b * E₂ + c * E₃) :
     E₂' - E₂ ≤ min ((c - a) / (c - b) * E₁) ((c - a) / (b - a) * E₃) := by
@@ -141,7 +141,7 @@ theorem threeMode_middle_gain_le {E₁ E₂ E₃ E₁' E₂' E₃' : ℝ} (hab :
 
 /-- The energy of the modes with `a ≥ A` is at most the total enstrophy divided by `A`. Since the
 enstrophy is constant, this bounds the energy that can go to short waves at any time. -/
-theorem sum_energy_le_enstrophy_div {ι : Type*} (s : Finset ι) {E a : ι → ℝ} {A : ℝ} (hA : 0 < A)
+lemma sum_energy_le_enstrophy_div {ι : Type*} (s : Finset ι) {E a : ι → ℝ} {A : ℝ} (hA : 0 < A)
     (hE : ∀ i ∈ s, 0 ≤ E i) (ha : ∀ i ∈ s, 0 ≤ a i) :
     ∑ i ∈ s with A ≤ a i, E i ≤ (∑ i ∈ s, a i * E i) / A := by
   rw [le_div_iff₀ hA, Finset.sum_mul]

@@ -76,7 +76,7 @@ namespace IsCylindricalCurrent
 variable {μ₀ : ℝ} {η : ℝ → ℝ} {jn B E j : ℝ → ℝ → ℝ}
 
 /-- The diffusion of the azimuthal magnetic field. -/
-theorem diffusion (h : IsCylindricalCurrent μ₀ η jn B E j) (hμ : μ₀ ≠ 0) (t : ℝ) {r : ℝ}
+lemma diffusion (h : IsCylindricalCurrent μ₀ η jn B E j) (hμ : μ₀ ≠ 0) (t : ℝ) {r : ℝ}
     (hr : 0 < r) : deriv (fun t => B t r) t =
       deriv (fun r => η r / μ₀ * (deriv (fun r => r * B t r) r / r) - η r * jn t r) r := by
   rw [h.faraday t r hr]
@@ -113,7 +113,7 @@ lemma loopVoltage_eq (h : IsCylindricalCurrent μ₀ η jn B E j) {t : ℝ}
 /-- For a constant resistivity the fields as functions of the scaled radius `r / a` and the scaled
 time `t η / (μ₀ a²)` satisfy the same equations with the permeability and the resistivity one. The
 current densities are scaled with `μ₀ a` and the electric field with `η / (μ₀ a)`. -/
-theorem rescale {η a : ℝ} (h : IsCylindricalCurrent μ₀ (fun _ => η) jn B E j) (hμ : μ₀ ≠ 0)
+lemma rescale {η a : ℝ} (h : IsCylindricalCurrent μ₀ (fun _ => η) jn B E j) (hμ : μ₀ ≠ 0)
     (hη : η ≠ 0) (ha : 0 < a) :
     IsCylindricalCurrent 1 (fun _ => 1) (fun s x => μ₀ * a * jn (μ₀ * a ^ 2 / η * s) (a * x))
       (fun s x => B (μ₀ * a ^ 2 / η * s) (a * x))
@@ -143,7 +143,7 @@ end IsCylindricalCurrent
 /-- The magnetic field `J₁(k r) exp (-η k² t / μ₀)` decays without a noninductive current. For the
 first zero of `J₁(k a)` or another wavenumber of the order `1 / a` the decay time is of the order
 `μ₀ a² / η`. -/
-theorem isCylindricalCurrent_besselJOne {μ₀ : ℝ} (hμ : μ₀ ≠ 0) (η k : ℝ) :
+lemma isCylindricalCurrent_besselJOne {μ₀ : ℝ} (hμ : μ₀ ≠ 0) (η k : ℝ) :
     IsCylindricalCurrent μ₀ (fun _ => η) (fun _ _ => 0)
       (fun t r => Real.besselJOne (k * r) * Real.exp (-(η * k ^ 2 / μ₀) * t))
       (fun t r => η * k / μ₀ * Real.besselJZero (k * r) * Real.exp (-(η * k ^ 2 / μ₀) * t))

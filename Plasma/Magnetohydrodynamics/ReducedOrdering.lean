@@ -13,13 +13,13 @@ public import Plasma.VectorCalculus.BoxEvolution
 
 ## i. Overview
 
-In reduced magnetohydrodynamics the magnetic field is `B = B₀ e_z + ∇ψ × e_z` and the velocity is
-`u = e_z × ∇χ`. This module inserts these fields into the equations of resistive
+In reduced magnetohydrodynamics the magnetic field is `B = B₀ e_z + ∇ψ ⨯ e_z` and the velocity is
+`u = e_z ⨯ ∇χ`. This module inserts these fields into the equations of resistive
 magnetohydrodynamics with a constant mass density `ρ`. The electric field is
-`E = -∇(B₀ χ) - ∂ₜψ e_z` and the current density is `J = ∇ × B / μ₀`.
+`E = -∇(B₀ χ) - ∂ₜψ e_z` and the current density is `J = ∇ ⨯ B / μ₀`.
 
-* Both fields have no divergence, and `∇ × E = -∂ₜB`.
-* The axial component of Ohm's law `E + u × B = η J` is the equation of the model for `ψ`. The
+* Both fields have no divergence, and `∇ ⨯ E = -∂ₜB`.
+* The axial component of Ohm's law `E + u ⨯ B = η J` is the equation of the model for `ψ`. The
   perpendicular components have the error `(η / μ₀) ∂_z ∇⊥ψ`.
 * The axial component of the curl of the equation of motion is the equation of the model for `χ`.
   The pressure does not occur, since the curl of its gradient is zero.
@@ -139,17 +139,17 @@ noncomputable def reducedElectricField (t : Time) (x : Space) : EuclideanSpace �
   !₂[-(B₀ * ∂[0] (χ t) x), -(B₀ * ∂[1] (χ t) x),
     -(B₀ * ∂[2] (χ t) x) - ∂ₜ (fun t => ψ t x) t]
 
-/-- The current density `∇ × B / μ₀` of the magnetic field `B₀ e_z + ∇ψ × e_z`. -/
+/-- The current density `∇ ⨯ B / μ₀` of the magnetic field `B₀ e_z + ∇ψ ⨯ e_z`. -/
 noncomputable def reducedCurrentDensity (t : Time) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   𝓕.μ₀⁻¹ • (∇ ⨯ reducedMagneticField B₀ (ψ t)) x
 
-/-- The difference `E + u × B - η J` of the two sides of Ohm's law. -/
+/-- The difference `E + u ⨯ B - η J` of the two sides of Ohm's law. -/
 noncomputable def reducedOhmResidual (t : Time) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   reducedElectricField B₀ χ ψ t x + reducedVelocity (χ t) x ⨯ₑ₃ reducedMagneticField B₀ (ψ t) x -
     η • reducedCurrentDensity 𝓕 B₀ ψ t x
 
 /-- The inertial force minus the magnetic force,
-`ρ (∂ₜu + (u ⬝ ∇) u) - J × B`. In the equation of motion it is equal to `-∇p`. -/
+`ρ (∂ₜu + (u ⬝ ∇) u) - J ⨯ B`. In the equation of motion it is equal to `-∇p`. -/
 noncomputable def reducedForce (t : Time) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   !₂[ρ * (∂ₜ (fun t => reducedVelocity (χ t) x 0) t +
         ∑ j, reducedVelocity (χ t) x j * ∂[j] (fun x => reducedVelocity (χ t) x 0) x),
@@ -203,7 +203,7 @@ lemma reducedCurrentDensity_eq (t : Time) (x : Space) : reducedCurrentDensity �
 -/
 
 /-- The axial component of Ohm's law is the equation of the model for the flux function. -/
-theorem reducedOhmResidual_two (t : Time) (x : Space) :
+lemma reducedOhmResidual_two (t : Time) (x : Space) :
     reducedOhmResidual 𝓕 η B₀ χ ψ t x 2 = η / 𝓕.μ₀ * perpLaplacian (ψ t) x -
       (∂ₜ (fun t => ψ t x) t + poissonBracket (χ t) (ψ t) x + B₀ * ∂[2] (χ t) x) := by
   rw [reducedOhmResidual, reducedCurrentDensity_eq]
@@ -213,7 +213,7 @@ theorem reducedOhmResidual_two (t : Time) (x : Space) :
   ring
 
 /-- The perpendicular components of Ohm's law have the error `(η / μ₀) ∂_z ∇⊥ψ`. -/
-theorem reducedOhmResidual_perp (t : Time) (x : Space) :
+lemma reducedOhmResidual_perp (t : Time) (x : Space) :
     reducedOhmResidual 𝓕 η B₀ χ ψ t x 0 = -(η / 𝓕.μ₀ * ∂[2] (∂[0] (ψ t)) x) ∧
       reducedOhmResidual 𝓕 η B₀ χ ψ t x 1 = -(η / 𝓕.μ₀ * ∂[2] (∂[1] (ψ t)) x) := by
   rw [reducedOhmResidual, reducedCurrentDensity_eq]
@@ -223,8 +223,8 @@ theorem reducedOhmResidual_perp (t : Time) (x : Space) :
       Matrix.cons_val]
     ring
 
-/-- The electric and the magnetic field of the model satisfy Faraday's law `∇ × E = -∂ₜB`. -/
-theorem curl_reducedElectricField (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff ℝ 2 ↿ψ) (t : Time)
+/-- The electric and the magnetic field of the model satisfy Faraday's law `∇ ⨯ E = -∂ₜB`. -/
+lemma curl_reducedElectricField (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff ℝ 2 ↿ψ) (t : Time)
     (x : Space) (i : Fin 3) : (∇ ⨯ reducedElectricField B₀ χ ψ t) x i =
       -∂ₜ (fun t => reducedMagneticField B₀ (ψ t) x i) t := by
   have hχt : ContDiff ℝ 2 (χ t) := contDiff_at_time hχ t
@@ -296,7 +296,7 @@ private lemma reducedForce_perp (hχ : ContDiff ℝ 2 ↿χ) (t : Time) (x : Spa
 /-- The axial component of the curl of the inertial force minus the magnetic force is the difference
 of the two sides of the equation of the model for the vorticity. The gradient of the pressure does
 not contribute to the curl of the equation of motion. -/
-theorem curl_reducedForce_two (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) (x : Space) :
+lemma curl_reducedForce_two (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) (x : Space) :
     (∇ ⨯ reducedForce 𝓕 ρ B₀ χ ψ t) x 2 =
       ρ * (∂ₜ (fun t => perpLaplacian (χ t) x) t +
         poissonBracket (χ t) (perpLaplacian (χ t)) x) -
@@ -407,7 +407,7 @@ theorem curl_reducedForce_two (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4
 
 /-- The inertial force has no axial component, and the axial magnetic force is
 `-∂_z |∇⊥ψ|² / (2 μ₀)`. -/
-theorem reducedForce_two {t : Time} (hψ : ContDiff ℝ 2 (ψ t)) (x : Space) :
+lemma reducedForce_two {t : Time} (hψ : ContDiff ℝ 2 (ψ t)) (x : Space) :
     reducedForce 𝓕 ρ B₀ χ ψ t x 2 =
       ∂[2] (fun x => (∂[0] (ψ t) x ^ 2 + ∂[1] (ψ t) x ^ 2) / (2 * 𝓕.μ₀)) x := by
   have hd (i : Fin 3) : Differentiable ℝ (∂[i] (ψ t)) :=
@@ -429,7 +429,7 @@ theorem reducedForce_two {t : Time} (hψ : ContDiff ℝ 2 (ψ t)) (x : Space) :
 /-- The equations of reduced magnetohydrodynamics are the axial component of Ohm's law and the axial
 component of the curl of the equation of motion of resistive magnetohydrodynamics for the fields of
 the model. -/
-theorem isReducedMHD_iff_resistive (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) :
+lemma isReducedMHD_iff_resistive (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) :
     IsReducedMHD 𝓕 ρ η B₀ χ ψ ↔ ∀ t x, reducedOhmResidual 𝓕 η B₀ χ ψ t x 2 = 0 ∧
       (∇ ⨯ reducedForce 𝓕 ρ B₀ χ ψ t) x 2 = 0 := by
   simp only [reducedOhmResidual_two, curl_reducedForce_two hχ hψ]
@@ -518,7 +518,7 @@ private lemma perpLaplacian_contDiff {f : Space → ℝ} (hf : ContDiff ℝ 3 f)
     (contDiff_d (n := 1) (contDiff_d (n := 2) hf 1) 1)
 
 /-- All terms of the axial component of Ohm's law are of the order `ε²`. -/
-theorem reducedOhmResidual_scaled_two (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff ℝ 2 ↿ψ) (t : Time)
+lemma reducedOhmResidual_scaled_two (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff ℝ 2 ↿ψ) (t : Time)
     (x : Space) :
     reducedOhmResidual 𝓕 (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 2 =
       ε ^ 2 * reducedOhmResidual 𝓕 η B₀ χ ψ (ε • t) (axialScaling ε x) 2 := by
@@ -536,7 +536,7 @@ theorem reducedOhmResidual_scaled_two (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDi
   ring
 
 /-- The error of the perpendicular components of Ohm's law is of the order `ε³`. -/
-theorem reducedOhmResidual_scaled_perp (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Space) :
+lemma reducedOhmResidual_scaled_perp (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Space) :
     reducedOhmResidual 𝓕 (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 0 =
         ε ^ 3 * reducedOhmResidual 𝓕 η B₀ χ ψ (ε • t) (axialScaling ε x) 0 ∧
       reducedOhmResidual 𝓕 (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 1 =
@@ -553,7 +553,7 @@ theorem reducedOhmResidual_scaled_perp (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (
   constructor <;> ring
 
 /-- The neglected axial force is of the order `ε³`. -/
-theorem reducedForce_scaled_two (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Space) :
+lemma reducedForce_scaled_two (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Space) :
     reducedForce 𝓕 ρ B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 2 =
       ε ^ 3 * reducedForce 𝓕 ρ B₀ χ ψ (ε • t) (axialScaling ε x) 2 := by
   have hψt := contDiff_at_time hψ (ε • t)
@@ -583,7 +583,7 @@ theorem reducedForce_scaled_two (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Spa
 /-- The model is invariant under the scaling. The perturbations `χ` and `ψ` satisfy its equations
 with the resistivity `η` if and only if `ε χ(ε t, x, y, ε z)` and `ε ψ(ε t, x, y, ε z)` satisfy them
 with the resistivity `ε η`. -/
-theorem isReducedMHD_scaled_iff (hε : ε ≠ 0) (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) :
+lemma isReducedMHD_scaled_iff (hε : ε ≠ 0) (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) :
     IsReducedMHD 𝓕 ρ (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) ↔
       IsReducedMHD 𝓕 ρ η B₀ χ ψ := by
   have hχ2 : ContDiff ℝ 2 ↿χ := hχ.of_le (by norm_num)

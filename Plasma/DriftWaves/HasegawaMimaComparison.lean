@@ -73,7 +73,7 @@ lemma soundGyroradius_pos (hT : 0 < T) (hm : 0 < m) (he : e ≠ 0) (hB : B ≠ 0
 
 /-- The frequency `κ l / (1 + k² + l²)` in the unit `ε Ω` is the frequency of a drift wave with the
 wave numbers `k / ρ` and `l / ρ`. -/
-theorem hasegawaMima_frequency_eq (hε : ε ≠ 0) (hL : L ≠ 0) (hT : 0 < T) (hm : 0 < m) (he : e ≠ 0)
+lemma hasegawaMima_frequency_eq (hε : ε ≠ 0) (hL : L ≠ 0) (hT : 0 < T) (hm : 0 < m) (he : e ≠ 0)
     (hB : B ≠ 0) (k l : ℝ) :
     ε * (e * B / m) * (hasegawaMimaGradient ε L T m e B * l / (1 + k ^ 2 + l ^ 2)) =
       diamagneticFrequency (l / soundGyroradius T m e B) T e B L /
@@ -100,7 +100,7 @@ theorem hasegawaMima_frequency_eq (hε : ε ≠ 0) (hL : L ≠ 0) (hT : 0 < T) (
 /-- A plane wave satisfies the Hasegawa–Mima equation if and only if the same wave in physical units
 is the potential of a drift wave of the linear fluid equations. The unit of length is the sound
 gyroradius, the unit of time is `1 / (ε Ω)` and the unit of the potential is `ε T / e`. -/
-theorem isHasegawaMima_wave_iff_isDriftWave {n a ω : ℝ} {k l : ℤ} (hn : n ≠ 0) (hε : ε ≠ 0)
+lemma isHasegawaMima_wave_iff_isDriftWave {n a ω : ℝ} {k l : ℤ} (hn : n ≠ 0) (hε : ε ≠ 0)
     (hL : L ≠ 0) (hT : 0 < T) (hm : 0 < m) (he : e ≠ 0) (hB : B ≠ 0) (ha : a ≠ 0)
     (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) :
     IsHasegawaMima (hasegawaMimaGradient ε L T m e B) (a • wave k l ω) ↔

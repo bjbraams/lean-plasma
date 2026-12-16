@@ -156,7 +156,7 @@ private lemma coeff_neg_of_integrable {f : EuclideanSpace ℝ (Fin 3) → ℝ} (
 /-- Let the species of a plasma be the vertices of a connected graph. If collisions of each species
 with itself and with its neighbours in the graph produce no entropy, then all distribution functions
 are Maxwellians with a common temperature and a common mean velocity. -/
-theorem exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGraph ι}
+lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGraph ι}
     (hG : G.Connected) (s : ι → Species) (kB : BoltzmannConstant)
     {f : ι → EuclideanSpace ℝ (Fin 3) → ℝ} (hpos : ∀ a v, 0 < f a v)
     (hf : ∀ a, ContDiff ℝ 1 (f a)) (hfi : ∀ a, Integrable (f a))
@@ -234,7 +234,7 @@ theorem exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleG
 
 /-- If collisions of a species with itself produce no entropy, then the distribution function is a
 Maxwellian. -/
-theorem eq_maxwellian_of_entropyProduction_eq_zero (s : Species) (kB : BoltzmannConstant)
+lemma eq_maxwellian_of_entropyProduction_eq_zero (s : Species) (kB : BoltzmannConstant)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} (hpos : ∀ v, 0 < f v) (hf : ContDiff ℝ 1 f)
     (hfi : Integrable f)
     (hint : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
@@ -254,7 +254,7 @@ theorem eq_maxwellian_of_entropyProduction_eq_zero (s : Species) (kB : Boltzmann
 
 /-- Two species with Maxwellian distribution functions at a common temperature and mean velocity
 produce no entropy. -/
-theorem entropyProduction_maxwellian (a b : Species) (κ : ℝ) (kB : BoltzmannConstant)
+lemma entropyProduction_maxwellian (a b : Species) (κ : ℝ) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n')
     (u : EuclideanSpace ℝ (Fin 3)) :
     entropyProduction a b κ (a.maxwellian kB T n u) (b.maxwellian kB T n' u) = 0 := by

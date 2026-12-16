@@ -380,7 +380,7 @@ gyrophase. The rates of change of the position and the parallel velocity are tho
 guiding-center equations plus the remainders `rX` and `rU`. The rates of change of the magnetic
 moment and the gyrophase are `rM` and `ω`. The average of `F` satisfies the drift-kinetic equation
 with the average source, up to the divergence of the averages of `F` times the remainders. -/
-theorem driftKineticOperator_gyrophaseAverage (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
+lemma driftKineticOperator_gyrophaseAverage (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
     (hb : ContDiff ℝ 2 ↿b) (hB : ContDiff ℝ 2 ↿B) {F rU rM ω Q : Time → Space → ℝ → ℝ → ℝ → ℝ}
     {rX : Time → Space → ℝ → ℝ → ℝ → EuclideanSpace ℝ (Fin 3)} (hF : ContDiff ℝ 1 ↿F)
     (hrX : ContDiff ℝ 1 ↿rX) (hrU : ContDiff ℝ 1 ↿rU) (hrM : ContDiff ℝ 1 ↿rM)
@@ -522,7 +522,7 @@ theorem driftKineticOperator_gyrophaseAverage (hφ : ContDiff ℝ 2 ↿φ) (hA :
 
 /-- The drift-kinetic operator is the product of the density of volume and the rate of change of the
 distribution along the reduced motion. This is a consequence of Liouville's theorem. -/
-theorem driftKineticOperator_eq_advective (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿φ)
+lemma driftKineticOperator_eq_advective (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿φ)
     (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 ↿b) (hB : ContDiff ℝ 2 ↿B)
     {f : Time → Space → ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 ↿f) (t : Time) (x : Space) (u μ : ℝ) :
     s.driftKineticOperator φ A b B f t x u μ =
@@ -549,7 +549,7 @@ theorem driftKineticOperator_eq_advective (hq : s.charge ≠ 0) (hφ : ContDiff 
     rw [fderiv_fun_mul (d1 t) (d2 t)]
     rfl
   have h2 := guidingCenter_liouville hq hφ hA hb hB t x u μ
-  rw [driftKineticOperator, h1, Space.div_fun_smul d3 d4, deriv_fun_mul (d5 u) (d6 u)]
+  rw [driftKineticOperator, h1, Space.div_fun_smul _ _ d3 d4, deriv_fun_mul (d5 u) (d6 u)]
   linear_combination f t x u μ * h2
 
 end Species
@@ -642,7 +642,7 @@ private lemma hasFDerivAt_comp_velocityMoment (hb : ‖b‖ = 1) {g : ℝ → �
 /-- The divergence in velocity space of a flux with the parallel component `p(u, μ)` and the
 perpendicular component `c(u, μ)` times the perpendicular velocity. In the variables `u` and `μ` it
 is `∂p/∂u + ∂(2 μ c)/∂μ`. -/
-theorem velocityDivergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : ℝ → ℝ → ℝ}
+lemma velocityDivergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : ℝ → ℝ → ℝ}
     (hp : Differentiable ℝ ↿p) (hc : Differentiable ℝ ↿c) (v : EuclideanSpace ℝ (Fin 3)) :
     velocityDivergence (fun v => p ⟪v, b⟫_ℝ (s.velocityMoment b B v) • b +
       c ⟪v, b⟫_ℝ (s.velocityMoment b B v) • (v - ⟪v, b⟫_ℝ • b)) v =
@@ -689,7 +689,7 @@ theorem velocityDivergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : �
 /-- Friction and diffusion in velocity space for a distribution that depends on the parallel
 velocity and the magnetic moment. The operator `∇ᵥ ⬝ (ν v f + κ ∇ᵥ f)` is transformed to the
 variables `u` and `μ`. -/
-theorem velocityDivergence_fokkerPlanck (hb : ‖b‖ = 1) (hB : B ≠ 0) (ν κ : ℝ) {g : ℝ → ℝ → ℝ}
+lemma velocityDivergence_fokkerPlanck (hb : ‖b‖ = 1) (hB : B ≠ 0) (ν κ : ℝ) {g : ℝ → ℝ → ℝ}
     (hg : ContDiff ℝ 2 ↿g) (v : EuclideanSpace ℝ (Fin 3)) :
     velocityDivergence (fun v => (ν * g ⟪v, b⟫_ℝ (s.velocityMoment b B v)) • v +
       κ • gradient (fun v => g ⟪v, b⟫_ℝ (s.velocityMoment b B v)) v) v =
@@ -738,7 +738,7 @@ def IsDriftKineticSolution (s : Species) (φ : Time → Space → ℝ)
       B t x * s.driftKineticCollisions (B t x) (ν t x) (κ t x) (f t x) u μ
 
 /-- The advective form of the drift-kinetic equation. -/
-theorem isDriftKineticSolution_iff {φ : Time → Space → ℝ}
+lemma isDriftKineticSolution_iff {φ : Time → Space → ℝ}
     {A b : Time → Space → EuclideanSpace ℝ (Fin 3)} {B ν κ : Time → Space → ℝ}
     (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 ↿b)
     (hB : ContDiff ℝ 2 ↿B) {S f : Time → Space → ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 ↿f) :

@@ -103,7 +103,7 @@ lemma IsQuasisymmetric.periodic_toroidal (h : IsQuasisymmetric M N B) (θ ζ : �
 
 /-- For coprime integers a field strength with the period `2 π` in both angles is quasisymmetric if
 and only if it does not change when the angles change in the proportion `N : M`. -/
-theorem isQuasisymmetric_iff (hMN : IsCoprime M N) (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ)
+lemma isQuasisymmetric_iff (hMN : IsCoprime M N) (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ)
     (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ) :
     IsQuasisymmetric M N B ↔ ∀ θ ζ s : ℝ, B (θ + N * s) (ζ + M * s) = B θ ζ := by
   refine ⟨fun h => h.add_eq, fun h => ?_⟩
@@ -152,7 +152,7 @@ private lemma integral_shift {F : ℝ → ℝ → ℂ} (hθ : ∀ θ ζ, F (θ +
 
 /-- In a quasisymmetric field the Fourier mode `exp (i (m θ + n ζ))` is zero unless
 `m N + n M = 0`. -/
-theorem IsQuasisymmetric.fourierMode_eq_zero (h : IsQuasisymmetric M N B) {m n : ℤ}
+lemma IsQuasisymmetric.fourierMode_eq_zero (h : IsQuasisymmetric M N B) {m n : ℤ}
     (hmn : m * N + n * M ≠ 0) : fourierMode B m n = 0 := by
   set F : ℝ → ℝ → ℂ := fun θ ζ => B θ ζ * Complex.exp (-((m * θ + n * ζ : ℝ) * Complex.I))
     with hF
@@ -172,7 +172,6 @@ theorem IsQuasisymmetric.fourierMode_eq_zero (h : IsQuasisymmetric M N B) {m n :
     rw [h.periodic_toroidal, ← hper θ ζ n]
     congr 5
     ring
-  -- A shift along the direction of symmetry by half a period of the mode changes its sign.
   have hk : ((m * N + n * M : ℤ) : ℝ) ≠ 0 := by exact_mod_cast hmn
   set s : ℝ := Real.pi / ((m * N + n * M : ℤ) : ℝ)
   have hs : (m * N + n * M : ℝ) * s = Real.pi := by

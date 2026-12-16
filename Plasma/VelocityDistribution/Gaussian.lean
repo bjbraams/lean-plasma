@@ -12,6 +12,8 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 # Gaussian velocity distributions
 
+The moments of a Gaussian distribution with three different variances.
+
 ## i. Overview
 
 A Gaussian velocity distribution with density `n`, mean velocity `u` and velocity variances `w i`

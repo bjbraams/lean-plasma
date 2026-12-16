@@ -86,7 +86,7 @@ noncomputable def circularRate (r R₀ B₀ Bp θ : ℝ) : ℝ :=
 
 /-- The safety factor of a circular surface lies between `(1 + ε)⁻²` and `(1 - ε)⁻²` times
 `r B₀ / (R₀ Bp)`, where `ε = r / R₀`. -/
-theorem circularSafetyFactor_mem_Icc {r R₀ B₀ Bp : ℝ} (hr : 0 ≤ r) (hR : r < R₀) (hB : 0 ≤ B₀)
+lemma circularSafetyFactor_mem_Icc {r R₀ B₀ Bp : ℝ} (hr : 0 ≤ r) (hR : r < R₀) (hB : 0 ≤ B₀)
     (hBp : 0 < Bp) :
     safetyFactor (circularRate r R₀ B₀ Bp) ∈
       Set.Icc (r * B₀ / (R₀ * Bp) * ((1 + r / R₀) ^ 2)⁻¹)
@@ -159,7 +159,7 @@ lemma cylindricalSafetyFactor_eq {μ₀ R₀ B₀ Bp r : ℝ} {I : ℝ → ℝ} 
 
 /-- The shear is `2 (1 - j / ⟨j⟩)` for the current density `j` at the radius `r`, with the mean
 current density `⟨j⟩ = I / (π r²)` inside the radius. -/
-theorem magneticShear_cylindrical {μ₀ R₀ B₀ r j : ℝ} {I : ℝ → ℝ} (hμ : μ₀ ≠ 0) (hR : R₀ ≠ 0)
+lemma magneticShear_cylindrical {μ₀ R₀ B₀ r j : ℝ} {I : ℝ → ℝ} (hμ : μ₀ ≠ 0) (hR : R₀ ≠ 0)
     (hB : B₀ ≠ 0) (hr : r ≠ 0) (hI : I r ≠ 0) (hj : HasDerivAt I (2 * Real.pi * r * j) r) :
     magneticShear (cylindricalSafetyFactor μ₀ R₀ B₀ I) r =
       2 * (1 - j / (I r / (Real.pi * r ^ 2))) := by

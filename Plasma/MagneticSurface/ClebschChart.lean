@@ -15,11 +15,11 @@ import TauCeti.Analysis.ODE.Straightening
 
 ## i. Overview
 
-Near a point where a magnetic field `B` does not vanish it has the form `B = ∇α × ∇β`. The functions
+Near a point where a magnetic field `B` does not vanish it has the form `B = ∇α ⨯ ∇β`. The functions
 `α` and `β` are constant along field lines, so that they label the field lines near this point.
 
 The field lines become parallel straight lines in suitable local coordinates. Two coordinates `a`
-and `b` across these lines satisfy `B ⬝ ∇a = B ⬝ ∇b = 0`, and therefore `B = λ ∇a × ∇b` with a
+and `b` across these lines satisfy `B ⬝ ∇a = B ⬝ ∇b = 0`, and therefore `B = λ ∇a ⨯ ∇b` with a
 function `λ`. As the divergence of `B` vanishes, `λ` is constant along field lines. It is a function
 of `a` and `b`, and its primitive with respect to `a` gives `α`, while `β = b`.
 
@@ -55,7 +55,7 @@ open scoped ContDiff
 
 -/
 
-/-- In a Clebsch representation `B = ∇α × ∇β` the functions `α` and `β` are constant along field
+/-- In a Clebsch representation `B = ∇α ⨯ ∇β` the functions `α` and `β` are constant along field
 lines. -/
 lemma inner_grad_clebsch {B : Space → EuclideanSpace ℝ (Fin 3)} {α β : Space → ℝ} {x : Space}
     (h : B x = ∇ α x ⨯ₑ₃ ∇ β x) : ⟪B x, ∇ α x⟫_ℝ = 0 ∧ ⟪B x, ∇ β x⟫_ℝ = 0 := by
@@ -137,7 +137,7 @@ private lemma grad_comp_pair {A : ℝ × ℝ → ℝ} {a b : Space → ℝ} {x :
   rw [e (fderiv ℝ a x (basis i)), map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- The factor `λ` in `B = λ ∇a × ∇b` is constant along field lines if the divergence of `B`
+/-- The factor `λ` in `B = λ ∇a ⨯ ∇b` is constant along field lines if the divergence of `B`
 vanishes. -/
 private lemma inner_grad_factor {B : Space → EuclideanSpace ℝ (Fin 3)} {a b l : Space → ℝ}
     {x : Space} (hdiv : (∇ ⬝ B) x = 0) (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b)
@@ -153,10 +153,10 @@ private lemma inner_grad_factor {B : Space → EuclideanSpace ℝ (Fin 3)} {a b 
     have h2 : (fun y => (l y • (∇ a y ⨯ₑ₃ ∇ b y)) i) =ᶠ[𝓝 x] fun y => B y i :=
       hB.mono fun y hy => congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) hy.symm
     rw [h2.fderiv_eq]
-  rw [div_fun_smul (hl.differentiable one_ne_zero) (hc.differentiable one_ne_zero),
-    div_cross (ga.differentiable one_ne_zero) (gb.differentiable one_ne_zero),
+  rw [div_fun_smul _ _ (hl.differentiable one_ne_zero) (hc.differentiable one_ne_zero),
+    div_cross _ _ (ga.differentiable one_ne_zero) (gb.differentiable one_ne_zero),
     curl_of_grad_eq_zero a ha, curl_of_grad_eq_zero b hb] at h1
-  simp only [Pi.zero_apply, inner_zero_right, sub_zero, mul_zero, zero_add] at h1
+  simp only [Pi.zero_apply, inner_zero_right, sub_zero, mul_zero, add_zero] at h1
   rw [hB.self_of_nhds, real_inner_smul_right, h1, mul_zero]
 
 /-!
@@ -166,9 +166,9 @@ private lemma inner_grad_factor {B : Space → EuclideanSpace ℝ (Fin 3)} {a b 
 -/
 
 /-- **Local Clebsch coordinates.** Let `B` be a smooth magnetic field without divergence, and let
-`B p ≠ 0`. Then there are smooth functions `α` and `β` such that `B = ∇α × ∇β` in a neighborhood of
+`B p ≠ 0`. Then there are smooth functions `α` and `β` such that `B = ∇α ⨯ ∇β` in a neighborhood of
 the point `p`. -/
-theorem exists_clebsch_chart {B : Space → EuclideanSpace ℝ (Fin 3)} (hB : ContDiff ℝ ∞ B)
+lemma exists_clebsch_chart {B : Space → EuclideanSpace ℝ (Fin 3)} (hB : ContDiff ℝ ∞ B)
     (hdiv : ∀ x, (∇ ⬝ B) x = 0) {p : Space} (hp : B p ≠ 0) :
     ∃ α β : Space → ℝ, ContDiff ℝ ∞ α ∧ ContDiff ℝ ∞ β ∧
       ∀ᶠ x in 𝓝 p, B x = ∇ α x ⨯ₑ₃ ∇ β x := by

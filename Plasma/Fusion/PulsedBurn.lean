@@ -94,7 +94,6 @@ lemma hasDerivAt_fuelDensity {S n₀ t : ℝ} (h : 1 + S * n₀ * t ≠ 0) :
 lemma fuelDensity_unique {S : ℝ} {n : ℝ → ℝ} (hpos : ∀ t, 0 ≤ t → 0 < n t)
     (hn : ∀ t, 0 ≤ t → HasDerivAt n (-S * n t ^ 2) t) {t : ℝ} (ht : 0 ≤ t) :
     n t = fuelDensity S (n 0) t := by
-  -- The function `1 / n - S t` is constant.
   have hd (s : ℝ) (hs : 0 ≤ s) : HasDerivAt (fun s => (n s)⁻¹ - S * s) 0 s := by
     have h1 : HasDerivAt (fun s => S * s) S s := by simpa using (hasDerivAt_id s).const_mul S
     refine (((hn s hs).fun_inv (hpos s hs).ne').fun_sub h1).congr_deriv ?_

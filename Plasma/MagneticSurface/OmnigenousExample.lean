@@ -195,7 +195,6 @@ private lemma contDiff_contourParameter (hp : IsContourShift p) :
   set x₀ : ℝ × ℝ := (q₀.1, contourParameter p q₀.1 q₀.2) with hx₀
   set D := 1 + deriv p x₀.2 * Real.cos x₀.1 with hD
   have hD0 : D ≠ 0 := (contourAngle_deriv_pos hp _ _).ne'
-  -- the derivative of the change of variables
   set L : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := ContinuousLinearEquiv.skewProd (ContinuousLinearEquiv.refl ℝ ℝ)
     (ContinuousLinearEquiv.smulLeft (Units.mk0 D hD0))
     ((p x₀.2 * -Real.sin x₀.1) • ContinuousLinearMap.id ℝ ℝ) with hL
@@ -512,7 +511,7 @@ private lemma lineAction_omnigenousField (hp : IsContourShift p) {ι α E μ a b
 infinitely differentiable field strength on the surface that is omnigenous and not quasisymmetric
 for any pair of integers. Near the line `ζ = 0` of maximal field strength it is equal to
 `2 + cos ζ`, and the maximal value `3` is not attained elsewhere. -/
-theorem exists_isOmnigenous_not_isQuasisymmetric (ι : ℝ) :
+lemma exists_isOmnigenous_not_isQuasisymmetric (ι : ℝ) :
     ∃ B : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry B) ∧
       (∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ) ∧ (∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ) ∧
       (∀ θ ζ, B θ ζ ∈ Icc 1 3) ∧ (∀ θ, ∀ ζ ∈ Ioo (-1 : ℝ) 1, B θ ζ = 2 + Real.cos ζ) ∧

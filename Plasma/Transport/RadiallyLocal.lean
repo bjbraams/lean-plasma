@@ -171,7 +171,7 @@ private lemma fderiv_mul_apply {h k : ℝ × ℝ × ℝ → ℝ} (hh : ContDiff 
 
 /-- The balance for the radially local form. If `g` is constant along the full orbits, the integral
 of `g` times the local operator is `∫ f ∂(a g)/∂r`. -/
-theorem integral_localOperator (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g)
+lemma integral_localOperator (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g)
     (hfp : ∀ r u, f (r, 2 * Real.pi, u) = f (r, 0, u))
     (hgp : ∀ r u, g (r, 2 * Real.pi, u) = g (r, 0, u))
     (hend : ∀ r θ, f (r, θ, m.U) = 0 ∧ f (r, θ, -m.U) = 0) (hg0 : ∀ q, m.fullOperator g q = 0)
@@ -222,7 +222,7 @@ lemma radial_derivative_sub_source (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 
 
 /-- The balance for the full orbits. If `g` is constant along the full orbits, the integral of `g`
 times the full operator is the radial derivative of the flux `∫ a g f`. -/
-theorem integral_fullOperator (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g)
+lemma integral_fullOperator (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g)
     (hfp : ∀ r u, f (r, 2 * Real.pi, u) = f (r, 0, u))
     (hgp : ∀ r u, g (r, 2 * Real.pi, u) = g (r, 0, u))
     (hend : ∀ r θ, f (r, θ, m.U) = 0 ∧ f (r, θ, -m.U) = 0) (hg0 : ∀ q, m.fullOperator g q = 0)

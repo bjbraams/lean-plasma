@@ -8,7 +8,10 @@ module
 public import ForMathlib.PeriodicPlaneWave
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 /-!
+
 # Fourier truncation of periodic functions on the plane
+
+## i. Overview
 
 For a finite set `Λ` of wave number pairs the truncation of a smooth function of `t`, `x` and `y`
 with the period `2 π` in `x` and `y` keeps the Fourier modes in `Λ`. In terms of real functions
@@ -20,16 +23,23 @@ where `c_p` and `s_p` are the cosine and the sine of `k x + l y` for `p = (k, l)
 integral over the plane and commutes with the derivatives. If `Λ` contains with `p` also `-p`, then
 it is a projection.
 
-## Main definitions
+## ii. Key results
 
-* `PeriodicPlane.spatialIntegral` : The integral over the plane as a function of time.
-* `PeriodicPlane.truncation` : The Fourier truncation.
+- `PeriodicPlane.spatialIntegral` : The integral over the plane as a function of time.
+- `PeriodicPlane.truncation` : The Fourier truncation.
+- `PeriodicPlane.integral_mul_truncation` : The truncation is symmetric.
+- `PeriodicPlane.truncation_dx`, `PeriodicPlane.truncation_dy` : It commutes with the derivatives.
+- `PeriodicPlane.truncation_truncation` : It is a projection.
 
-## Main results
+## iii. Table of contents
 
-* `PeriodicPlane.integral_mul_truncation` : The truncation is symmetric.
-* `PeriodicPlane.truncation_dx`, `PeriodicPlane.truncation_dy` : It commutes with the derivatives.
-* `PeriodicPlane.truncation_truncation` : It is a projection.
+- A. The integral over the plane as a function of time
+- B. Cosines and sines
+- C. The truncation
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -39,7 +49,11 @@ open scoped ContDiff
 
 namespace PeriodicPlane
 
-/-! ### The integral over the plane as a function of time -/
+/-!
+
+## A. The integral over the plane as a function of time
+
+-/
 
 /-- The integral over one period in `x` and `y`, as a function that does not depend on `x`
 and `y`. -/
@@ -59,32 +73,36 @@ noncomputable def spatialIntegral : PeriodicPlane →ₗ[ℝ] PeriodicPlane wher
     exact map_smul (integral q.1) c f
 
 /-- The value of the spatial integral. -/
-theorem spatialIntegral_apply (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
+lemma spatialIntegral_apply (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
     spatialIntegral f q = integral q.1 f := rfl
 
 /-- The derivatives of the integral with respect to `x` and `y` are zero. -/
-theorem dx_spatialIntegral (f : PeriodicPlane) : dx (spatialIntegral f) = 0 := by
+lemma dx_spatialIntegral (f : PeriodicPlane) : dx (spatialIntegral f) = 0 := by
   ext ⟨t, x, y⟩
   exact (hasDerivAt_dx (spatialIntegral f) t x y).unique (hasDerivAt_const x (integral t f))
 
 /-- The derivative of the integral with respect to `y` is zero. -/
-theorem dy_spatialIntegral (f : PeriodicPlane) : dy (spatialIntegral f) = 0 := by
+lemma dy_spatialIntegral (f : PeriodicPlane) : dy (spatialIntegral f) = 0 := by
   ext ⟨t, x, y⟩
   exact (hasDerivAt_dy (spatialIntegral f) t x y).unique (hasDerivAt_const y (integral t f))
 
 /-- The integral is a factor that does not depend on the position. -/
-theorem integral_spatialIntegral_mul (f g : PeriodicPlane) (t : ℝ) :
+lemma integral_spatialIntegral_mul (f g : PeriodicPlane) (t : ℝ) :
     integral t (spatialIntegral f * g) = integral t f * integral t g := by
   rw [integral_apply (spatialIntegral f * g), integral_apply g]
   simp only [mul_apply, spatialIntegral_apply, intervalIntegral.integral_const_mul]
 
 /-- The integral of a function times the integral of another function. -/
-theorem spatialIntegral_spatialIntegral_mul (f g : PeriodicPlane) :
+lemma spatialIntegral_spatialIntegral_mul (f g : PeriodicPlane) :
     spatialIntegral (spatialIntegral f * g) = spatialIntegral f * spatialIntegral g := by
   ext q
   exact integral_spatialIntegral_mul f g q.1
 
-/-! ### Cosines and sines -/
+/-!
+
+## B. Cosines and sines
+
+-/
 
 /-- The function `cos (k x + l y)`. -/
 noncomputable def cosWave (p : ℤ × ℤ) : PeriodicPlane := complexWave p.1 p.2 0 1
@@ -93,45 +111,45 @@ noncomputable def cosWave (p : ℤ × ℤ) : PeriodicPlane := complexWave p.1 p.
 noncomputable def sinWave (p : ℤ × ℤ) : PeriodicPlane := complexWave p.1 p.2 0 (-Complex.I)
 
 /-- The value of the cosine wave. -/
-theorem cosWave_apply (p : ℤ × ℤ) (t x y : ℝ) :
+lemma cosWave_apply (p : ℤ × ℤ) (t x y : ℝ) :
     cosWave p (t, x, y) = Real.cos (p.1 * x + p.2 * y) := by
   simp [cosWave, complexWave_apply]
 
 /-- The value of the sine wave. -/
-theorem sinWave_apply (p : ℤ × ℤ) (t x y : ℝ) :
+lemma sinWave_apply (p : ℤ × ℤ) (t x y : ℝ) :
     sinWave p (t, x, y) = Real.sin (p.1 * x + p.2 * y) := by
   simp [sinWave, complexWave_apply]
 
 /-- The `x` derivative of a cosine wave. -/
-theorem dx_cosWave (p : ℤ × ℤ) : dx (cosWave p) = (-(p.1 : ℝ)) • sinWave p := by
+lemma dx_cosWave (p : ℤ × ℤ) : dx (cosWave p) = (-(p.1 : ℝ)) • sinWave p := by
   rw [cosWave, sinWave, dx_complexWave, ← complexWave_smul]
   congr 1
   push_cast
   ring
 
 /-- The `x` derivative of a sine wave. -/
-theorem dx_sinWave (p : ℤ × ℤ) : dx (sinWave p) = (p.1 : ℝ) • cosWave p := by
+lemma dx_sinWave (p : ℤ × ℤ) : dx (sinWave p) = (p.1 : ℝ) • cosWave p := by
   rw [cosWave, sinWave, dx_complexWave, ← complexWave_smul]
   congr 1
   push_cast
   linear_combination (-(p.1 : ℂ)) * Complex.I_sq
 
 /-- The `y` derivative of a cosine wave. -/
-theorem dy_cosWave (p : ℤ × ℤ) : dy (cosWave p) = (-(p.2 : ℝ)) • sinWave p := by
+lemma dy_cosWave (p : ℤ × ℤ) : dy (cosWave p) = (-(p.2 : ℝ)) • sinWave p := by
   rw [cosWave, sinWave, dy_complexWave, ← complexWave_smul]
   congr 1
   push_cast
   ring
 
 /-- The `y` derivative of a sine wave. -/
-theorem dy_sinWave (p : ℤ × ℤ) : dy (sinWave p) = (p.2 : ℝ) • cosWave p := by
+lemma dy_sinWave (p : ℤ × ℤ) : dy (sinWave p) = (p.2 : ℝ) • cosWave p := by
   rw [cosWave, sinWave, dy_complexWave, ← complexWave_smul]
   congr 1
   push_cast
   linear_combination (-(p.2 : ℂ)) * Complex.I_sq
 
 /-- The integral of the sine is zero. -/
-theorem integral_sinWave (p : ℤ × ℤ) (t : ℝ) : integral t (sinWave p) = 0 := by
+lemma integral_sinWave (p : ℤ × ℤ) (t : ℝ) : integral t (sinWave p) = 0 := by
   by_cases h1 : p.1 = 0
   · by_cases h2 : p.2 = 0
     · have h : sinWave p = 0 := by
@@ -146,7 +164,7 @@ theorem integral_sinWave (p : ℤ × ℤ) (t : ℝ) : integral t (sinWave p) = 0
     exact h.resolve_left (by exact_mod_cast h1)
 
 /-- The integral of the cosine is zero unless both wave numbers are zero. -/
-theorem integral_cosWave (p : ℤ × ℤ) (t : ℝ) :
+lemma integral_cosWave (p : ℤ × ℤ) (t : ℝ) :
     integral t (cosWave p) = if p = 0 then (2 * Real.pi) ^ 2 else 0 := by
   split_ifs with h0
   · rw [integral_apply]
@@ -162,7 +180,7 @@ theorem integral_cosWave (p : ℤ × ℤ) (t : ℝ) :
       exact h.resolve_left (by exact_mod_cast h1)
 
 /-- The cosine wave is an even function of the wave vector. -/
-theorem cosWave_neg (p : ℤ × ℤ) : cosWave (-p) = cosWave p := by
+lemma cosWave_neg (p : ℤ × ℤ) : cosWave (-p) = cosWave p := by
   ext ⟨t, x, y⟩
   rw [cosWave_apply, cosWave_apply, ← Real.cos_neg]
   congr 1
@@ -170,7 +188,7 @@ theorem cosWave_neg (p : ℤ × ℤ) : cosWave (-p) = cosWave p := by
   ring
 
 /-- The sine wave is an odd function of the wave vector. -/
-theorem sinWave_neg (p : ℤ × ℤ) : sinWave (-p) = -sinWave p := by
+lemma sinWave_neg (p : ℤ × ℤ) : sinWave (-p) = -sinWave p := by
   ext ⟨t, x, y⟩
   rw [neg_apply, sinWave_apply, sinWave_apply, ← Real.sin_neg]
   congr 1
@@ -178,7 +196,7 @@ theorem sinWave_neg (p : ℤ × ℤ) : sinWave (-p) = -sinWave p := by
   ring
 
 /-- The product of two cosine waves as a sum of waves. -/
-theorem cosWave_mul_cosWave (p q : ℤ × ℤ) :
+lemma cosWave_mul_cosWave (p q : ℤ × ℤ) :
     cosWave p * cosWave q = (1 / 2 : ℝ) • (cosWave (p - q) + cosWave (p + q)) := by
   ext ⟨t, x, y⟩
   simp only [mul_apply, smul_apply, add_apply, cosWave_apply]
@@ -190,7 +208,7 @@ theorem cosWave_mul_cosWave (p q : ℤ × ℤ) :
   ring
 
 /-- The product of two sine waves as a sum of waves. -/
-theorem sinWave_mul_sinWave (p q : ℤ × ℤ) :
+lemma sinWave_mul_sinWave (p q : ℤ × ℤ) :
     sinWave p * sinWave q = (1 / 2 : ℝ) • (cosWave (p - q) - cosWave (p + q)) := by
   ext ⟨t, x, y⟩
   simp only [mul_apply, smul_apply, sub_apply, cosWave_apply, sinWave_apply]
@@ -202,7 +220,7 @@ theorem sinWave_mul_sinWave (p q : ℤ × ℤ) :
   ring
 
 /-- The product of a sine wave and a cosine wave as a sum of waves. -/
-theorem sinWave_mul_cosWave (p q : ℤ × ℤ) :
+lemma sinWave_mul_cosWave (p q : ℤ × ℤ) :
     sinWave p * cosWave q = (1 / 2 : ℝ) • (sinWave (p - q) + sinWave (p + q)) := by
   ext ⟨t, x, y⟩
   simp only [mul_apply, smul_apply, add_apply, cosWave_apply, sinWave_apply]
@@ -213,7 +231,11 @@ theorem sinWave_mul_cosWave (p q : ℤ × ℤ) :
     Real.sin_add (p.1 * x + p.2 * y) (q.1 * x + q.2 * y)]
   ring
 
-/-! ### The truncation -/
+/-!
+
+## C. The truncation
+
+-/
 
 /-- The truncation of a function to the Fourier modes with the wave numbers in `Λ`. -/
 noncomputable def truncation (Λ : Finset (ℤ × ℤ)) : PeriodicPlane →ₗ[ℝ] PeriodicPlane where
@@ -235,12 +257,12 @@ noncomputable def truncation (Λ : Finset (ℤ × ℤ)) : PeriodicPlane →ₗ[�
 variable (Λ : Finset (ℤ × ℤ)) (f g : PeriodicPlane)
 
 /-- The truncation as a finite sum of cosine and sine waves. -/
-theorem truncation_eq : truncation Λ f = ((2 * Real.pi) ^ 2)⁻¹ • ∑ p ∈ Λ,
+lemma truncation_eq : truncation Λ f = ((2 * Real.pi) ^ 2)⁻¹ • ∑ p ∈ Λ,
     (spatialIntegral (f * cosWave p) * cosWave p +
       spatialIntegral (f * sinWave p) * sinWave p) := rfl
 
 /-- The integral of a function times a truncated function in terms of the Fourier coefficients. -/
-private theorem integral_mul_truncation_eq (t : ℝ) : integral t (f * truncation Λ g) =
+private lemma integral_mul_truncation_eq (t : ℝ) : integral t (f * truncation Λ g) =
     ((2 * Real.pi) ^ 2)⁻¹ * ∑ p ∈ Λ, (integral t (g * cosWave p) * integral t (f * cosWave p) +
       integral t (g * sinWave p) * integral t (f * sinWave p)) := by
   rw [truncation_eq, mul_smul_comm, map_smul, Finset.mul_sum, map_sum, smul_eq_mul]
@@ -250,14 +272,14 @@ private theorem integral_mul_truncation_eq (t : ℝ) : integral t (f * truncatio
     integral_spatialIntegral_mul]
 
 /-- The truncation is symmetric with respect to the integral over the plane. -/
-theorem integral_mul_truncation (t : ℝ) :
+lemma integral_mul_truncation (t : ℝ) :
     integral t (f * truncation Λ g) = integral t (truncation Λ f * g) := by
   rw [mul_comm (truncation Λ f), integral_mul_truncation_eq, integral_mul_truncation_eq]
   congr 1
   exact Finset.sum_congr rfl fun p _ => by ring
 
 /-- The truncation commutes with the derivative with respect to `x`. -/
-theorem truncation_dx : truncation Λ (dx f) = dx (truncation Λ f) := by
+lemma truncation_dx : truncation Λ (dx f) = dx (truncation Λ f) := by
   rw [truncation_eq, truncation_eq, Derivation.map_smul, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
@@ -282,7 +304,7 @@ theorem truncation_dx : truncation Λ (dx f) = dx (truncation Λ f) := by
   ring
 
 /-- The truncation commutes with the derivative with respect to `y`. -/
-theorem truncation_dy : truncation Λ (dy f) = dy (truncation Λ f) := by
+lemma truncation_dy : truncation Λ (dy f) = dy (truncation Λ f) := by
   rw [truncation_eq, truncation_eq, Derivation.map_smul, map_sum]
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
@@ -307,13 +329,13 @@ theorem truncation_dy : truncation Λ (dy f) = dy (truncation Λ f) := by
   ring
 
 /-- The truncation commutes with the Laplace operator. -/
-theorem truncation_laplacian : truncation Λ (laplacian f) = laplacian (truncation Λ f) := by
+lemma truncation_laplacian : truncation Λ (laplacian f) = laplacian (truncation Λ f) := by
   simp only [laplacian, map_add, truncation_dx, truncation_dy]
 
 variable {Λ}
 
 /-- A cosine with wave numbers in a symmetric set `Λ` is not changed by the truncation. -/
-theorem truncation_cosWave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {q : ℤ × ℤ} (hq : q ∈ Λ) :
+lemma truncation_cosWave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {q : ℤ × ℤ} (hq : q ∈ Λ) :
     truncation Λ (cosWave q) = cosWave q := by
   have hπ := Real.pi_pos
   have h1 (p : ℤ × ℤ) : spatialIntegral (cosWave q * cosWave p) * cosWave p +
@@ -354,7 +376,7 @@ theorem truncation_cosWave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {q : ℤ × ℤ} (hq 
   rw [h2, one_smul]
 
 /-- A sine with wave numbers in a symmetric set `Λ` is not changed by the truncation. -/
-theorem truncation_sinWave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {q : ℤ × ℤ} (hq : q ∈ Λ) :
+lemma truncation_sinWave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {q : ℤ × ℤ} (hq : q ∈ Λ) :
     truncation Λ (sinWave q) = sinWave q := by
   by_cases h0 : q = 0
   · have h : sinWave q = 0 := by
@@ -373,7 +395,7 @@ theorem truncation_sinWave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {q : ℤ × ℤ} (hq 
       rw [h3, map_smul, truncation_dx, truncation_cosWave hΛ hq]
 
 /-- A factor that depends only on time moves out of the truncation. -/
-theorem truncation_spatialIntegral_mul :
+lemma truncation_spatialIntegral_mul :
     truncation Λ (spatialIntegral f * g) = spatialIntegral f * truncation Λ g := by
   rw [truncation_eq, truncation_eq, mul_smul_comm, Finset.mul_sum]
   congr 1
@@ -383,7 +405,7 @@ theorem truncation_spatialIntegral_mul :
   ring
 
 /-- The truncation to a symmetric set of wave numbers is a projection. -/
-theorem truncation_truncation (hΛ : ∀ p ∈ Λ, -p ∈ Λ) :
+lemma truncation_truncation (hΛ : ∀ p ∈ Λ, -p ∈ Λ) :
     truncation Λ (truncation Λ f) = truncation Λ f := by
   conv_lhs => rw [truncation_eq Λ f]
   rw [map_smul, map_sum, truncation_eq]

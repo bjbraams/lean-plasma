@@ -13,28 +13,45 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
+
 # Fast linear relaxation to a slowly varying response
+
+## i. Overview
 
 Let `W` be symmetric and nonnegative, let `A` satisfy `⟪y, A y⟫ ≥ λ ⟪y, W y⟫` with `λ > 0`, and let
 `M` be skew. A solution of `ε W a' = b(t) - (A + M) a` is compared with the static response
 `x(t)`, which satisfies `(A + M) x = b(t)`. The difference decays at the rate `λ / ε` up to a
 remainder of order `ε` that is due to the variation of `x`.
 
-## Main results
+## ii. Key results
 
-* `inner_sub_response_le`: the estimate of the difference.
-* `exists_pos_mul_inner_le`: the constant `λ` exists in finite dimension.
+- `inner_sub_response_le` : The estimate of the difference.
+- `exists_pos_mul_inner_le` : The constant `λ` exists in finite dimension.
+
+## iii. Table of contents
+
+- A. Relaxation to the response
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open scoped InnerProductSpace
 
+/-!
+
+## A. Relaxation to the response
+
+-/
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A M W : E →ₗ[ℝ] E}
 
 /-- The difference between a solution of `ε W a' = b - (A + M) a` and the static response decays
 exponentially, up to a remainder of second order in `ε` in the quadratic form of `W`. -/
-theorem inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 < ε) (hl : 0 < l)
+lemma inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 < ε) (hl : 0 < l)
     (hWs : W.IsSymmetric) (hW : ∀ y, 0 ≤ ⟪y, W y⟫_ℝ)
     (hA : ∀ y, l * ⟪y, W y⟫_ℝ ≤ ⟪y, A y⟫_ℝ) (hM : ∀ x y, ⟪M x, y⟫_ℝ = -⟪x, M y⟫_ℝ)
     {a a' x x' b : ℝ → E} (ha : ∀ t, 0 ≤ t → HasDerivAt a (a' t) t)
@@ -112,7 +129,7 @@ theorem inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 
   linarith
 
 /-- In finite dimension a positive definite form bounds a positive multiple of any other form. -/
-theorem exists_pos_mul_inner_le [FiniteDimensional ℝ E] (hA : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫_ℝ)
+lemma exists_pos_mul_inner_le [FiniteDimensional ℝ E] (hA : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫_ℝ)
     (W : E →ₗ[ℝ] E) : ∃ l, 0 < l ∧ ∀ y, l * ⟪y, W y⟫_ℝ ≤ ⟪y, A y⟫_ℝ := by
   have hAc : Continuous fun y => ⟪y, A y⟫_ℝ :=
     continuous_id.inner (LinearMap.continuous_of_finiteDimensional A)

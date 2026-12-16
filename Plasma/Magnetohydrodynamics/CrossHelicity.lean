@@ -7,6 +7,7 @@ module
 
 public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.VectorCalculus.BoxEvolution
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The cross helicity
@@ -107,7 +108,7 @@ private lemma space_deriv_inner {v v' : Space → EuclideanSpace ℝ (Fin 3)}
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, Fin.sum_univ_three]
 
 /-- The local balance of the cross helicity. The function `w` is the enthalpy per unit mass. -/
-theorem IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD 𝓕 π ρ u E B J)
+lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD 𝓕 π ρ u E B J)
     (hw : ContDiffOn ℝ 1 w (Set.Ioi 0)) (hπ : ∀ r > 0, HasDerivAt π (r * _root_.deriv w r) r)
     (hρ0 : ∀ t x, 0 < ρ t x) (hρ : ContDiff ℝ 1 ↿ρ) (hu : ContDiff ℝ 1 ↿u) (hB : ContDiff ℝ 1 ↿B)
     (t : Time) (x : Space) :
@@ -155,7 +156,8 @@ theorem IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD 
     have d2 : Differentiable ℝ fun x => (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x := dc.smul dB
     rw [h1, div_smul _ _ (d1.add d2), div_add _ _ d1 d2]
     simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, neg_one_mul]
-    rw [div_fun_smul dinner du, div_fun_smul dc dB, h.div_magneticField t x, mul_zero, zero_add]
+    rw [div_fun_smul _ _ dinner du, div_fun_smul _ _ dc dB, h.div_magneticField t x, mul_zero,
+      add_zero, add_comm (⟪u t x, B t x⟫_ℝ * _)]
   -- The time derivative.
   have ht : Differentiable ℝ fun t : Time => (t, x) := by fun_prop
   have dut : Differentiable ℝ fun t => u t x := (hu.differentiable one_ne_zero).comp ht
@@ -200,7 +202,7 @@ noncomputable def crossHelicity (u B : Space → EuclideanSpace ℝ (Fin 3)) (a 
 
 /-- The cross helicity is constant if the velocity and the magnetic field are tangent to the
 walls. -/
-theorem IsBarotropicMHD.crossHelicity_eq (h : IsBarotropicMHD 𝓕 π ρ u E B J)
+lemma IsBarotropicMHD.crossHelicity_eq (h : IsBarotropicMHD 𝓕 π ρ u E B J)
     (hw : ContDiffOn ℝ 1 w (Set.Ioi 0)) (hπ : ∀ r > 0, HasDerivAt π (r * _root_.deriv w r) r)
     (hρ0 : ∀ t x, 0 < ρ t x) (hρ : ContDiff ℝ 1 ↿ρ) (hu : ContDiff ℝ 1 ↿u) (hB : ContDiff ℝ 1 ↿B)
     {a b : Fin 3 → ℝ} (hab : a ≤ b) (huw : ∀ t, IsTangentToBox (u t) a b)

@@ -12,7 +12,10 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.MetricSpace.Contracting
 /-!
+
 # A quantitative theorem on zeros near an approximate zero
+
+## i. Overview
 
 Let `h` be differentiable on a closed ball with center `x` and let its derivative differ from the
 nonzero number `a` by at most `q |a|`, where `q < 1`. If `|h x|` is at most `(1 - q) |a|` times the
@@ -23,23 +26,37 @@ The last estimate separates a small component of the displacement from a larger 
 `h = f + g`, where `f` has the zero `x` and `g` is much smaller. The displacement of the zero by `g`
 is then `-g x / a` with a relative error `q`, however small `g x` is.
 
-## Main results
+## ii. Key results
 
-* `exists_unique_zero_of_norm_sub_sub_le`: existence, uniqueness and the two estimates for a
+- `exists_unique_zero_of_norm_sub_sub_le` : existence, uniqueness and the two estimates for a
   Lipschitz continuous perturbation of a linear function.
-* `exists_unique_zero_of_norm_deriv_sub_le`: the same for a differentiable function.
+- `exists_unique_zero_of_norm_deriv_sub_le` : The same for a differentiable function.
+
+## iii. Table of contents
+
+- A. Existence and uniqueness of a zero
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Metric Set
 
+/-!
+
+## A. Existence and uniqueness of a zero
+
+-/
+
 variable {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Let the difference of the function `h` and the linear function `a z` with `a ≠ 0` be Lipschitz
 continuous on a closed ball with center `x` and radius `r`, with a constant `q |a|`, where `q < 1`.
 If `h x` is small, then `h` has exactly one zero in the ball. The zero is close to `x - h x / a`. -/
-theorem exists_unique_zero_of_norm_sub_sub_le {h : 𝕜 → 𝕜} {x a : 𝕜} {r q : ℝ} (hr : 0 ≤ r)
+lemma exists_unique_zero_of_norm_sub_sub_le {h : 𝕜 → 𝕜} {x a : 𝕜} {r q : ℝ} (hr : 0 ≤ r)
     (ha : a ≠ 0) (hq0 : 0 ≤ q) (hq1 : q < 1)
     (hb : ∀ z ∈ closedBall x r, ∀ w ∈ closedBall x r, ‖h z - h w - a * (z - w)‖ ≤ q * ‖a‖ * ‖z - w‖)
     (h0 : ‖h x‖ ≤ (1 - q) * ‖a‖ * r) :
@@ -97,7 +114,7 @@ theorem exists_unique_zero_of_norm_sub_sub_le {h : 𝕜 → 𝕜} {x a : 𝕜} {
 /-- A differentiable function `h` on a closed ball with center `x` and radius `r` whose derivative
 is approximately equal to the number `a ≠ 0` and whose value at `x` is small has exactly one zero in
 the ball. The zero is close to `x - h x / a`. -/
-theorem exists_unique_zero_of_norm_deriv_sub_le {h h' : 𝕜 → 𝕜} {x a : 𝕜} {r q : ℝ} (hr : 0 ≤ r)
+lemma exists_unique_zero_of_norm_deriv_sub_le {h h' : 𝕜 → 𝕜} {x a : 𝕜} {r q : ℝ} (hr : 0 ≤ r)
     (ha : a ≠ 0) (hq0 : 0 ≤ q) (hq1 : q < 1) (hd : ∀ z ∈ closedBall x r, HasDerivAt h (h' z) z)
     (hb : ∀ z ∈ closedBall x r, ‖h' z - a‖ ≤ q * ‖a‖) (h0 : ‖h x‖ ≤ (1 - q) * ‖a‖ * r) :
     ∃ z ∈ closedBall x r, h z = 0 ∧ (∀ w ∈ closedBall x r, h w = 0 → w = z) ∧

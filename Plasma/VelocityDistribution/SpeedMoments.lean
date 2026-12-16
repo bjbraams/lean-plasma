@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 # Moments of the speed in a Maxwellian
 
+The mean of a power of the speed in a Maxwellian.
+
 ## i. Overview
 
 The mean of a power of the speed relative to the mean velocity is needed for collision rates,
@@ -105,7 +107,6 @@ lemma integral_norm_pow_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
     funext v
     rw [maxwellian, ← ha]
     ring
-  -- The volume of the unit ball follows from the normalization.
   have hnorm : 1 / (√π * a) ^ 3 * (3 / 2 * V * a ^ 3 * Real.Gamma (3 / 2)) = 1 := by
     have h := key 1 0
     have hd : ∫ v, ‖v - u‖ ^ 0 * s.maxwellian kB T 1 u v = 1 := by

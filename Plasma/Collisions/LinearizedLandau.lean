@@ -69,7 +69,7 @@ open InnerProductSpace MeasureTheory Filter Topology
 /-- The flux for the distribution functions `M_a (1 + ε h)` and `M_b (1 + ε k)`, where the
 Maxwellians have a common temperature and mean velocity. The term of second degree in `ε` is the
 remainder of the linearization. -/
-theorem landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temperature}
+lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temperature}
     (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n') (u : EuclideanSpace ℝ (Fin 3))
     {h k : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : Differentiable ℝ h) (hk : Differentiable ℝ k)
     (ε : ℝ) (v v' : EuclideanSpace ℝ (Fin 3)) :
@@ -97,7 +97,9 @@ theorem landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Te
     refine HasGradientAt.gradient (hasGradientAt_iff_hasFDerivAt.mpr (h2.congr_fderiv ?_))
     rw [h1]
     ext w
-    simp
+    simp only [toDual_gradient, neg_smul, smul_neg, map_neg, map_smul, map_sub, add_apply,
+      smul_apply, smul_eq_mul, neg_apply, sub_apply, toDual_apply_apply, neg_mul, smul_add, map_add,
+      add_right_inj, neg_inj]
     ring
   have hU (x : EuclideanSpace ℝ (Fin 3)) (c : ℝ) :
       landauTensor (v - v') (x + c • (v - v')) = landauTensor (v - v') x := by
@@ -188,13 +190,15 @@ lemma gradient_collisionInvariant (x : (ι → ℝ) × EuclideanSpace ℝ (Fin 3
   refine HasGradientAt.gradient (hasGradientAt_iff_hasFDerivAt.mpr
     ((((h2.add h3).const_mul (s a).mass).const_add (x.1 a)).congr_fderiv ?_))
   ext w
-  simp
+  simp only [smul_add, add_apply, smul_apply, coe_innerSL_apply, smul_eq_mul, nsmul_eq_mul,
+    Nat.cast_ofNat, map_add, map_smul, toDual_apply_apply, add_right_inj, mul_eq_mul_left_iff,
+    Species.mass_ne_zero, or_false]
   ring
 
 /-- Let the interactions of the species, including those of each species with itself, form a
 connected graph. Then the quadratic form of the linearized collision operator vanishes exactly for
 the collision invariants. -/
-theorem linearizedCollisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
+lemma linearizedCollisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
     (hκ : ∀ a b, 0 ≤ κ a b) (hκG : ∀ a b, (a = b ∨ G.Adj a b) → 0 < κ a b)
     (hM : ∀ a v, 0 < M a v) (hMc : ∀ a, Continuous (M a)) {h : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
     (hh : ∀ a, ContDiff ℝ 1 (h a))
@@ -277,7 +281,7 @@ lemma collisionInvariant_injective [Nonempty ι] : Function.Injective (collision
   exact Prod.ext h1 (Prod.ext h4 h3)
 
 /-- The collision invariants of a plasma with `N` species form a space of dimension `N + 4`. -/
-theorem finrank_range_collisionInvariant [Nonempty ι] :
+lemma finrank_range_collisionInvariant [Nonempty ι] :
     Module.finrank ℝ (LinearMap.range (collisionInvariant s)) = Fintype.card ι + 4 := by
   rw [LinearMap.finrank_range_of_inj collisionInvariant_injective]
   simp

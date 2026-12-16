@@ -159,7 +159,7 @@ private lemma integral_substitution (ha : 0 < a) (r : ℝ) :
       (a⁻¹ * (b * (√(s ^ 2 + b) ^ 3)⁻¹)) s := by
     have h1 : HasDerivAt (fun s : ℝ => √(s ^ 2 + b)) (s / √(s ^ 2 + b)) s := by
       convert (((hasDerivAt_pow 2 s).add_const b).sqrt (by positivity)) using 1
-      simp
+      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
       ring
     refine (((hasDerivAt_id s).div h1 (hp s).ne').const_mul a⁻¹).congr_deriv ?_
     have h2 := hsq s
@@ -250,7 +250,7 @@ private lemma rosenbluthH_eq_intervalIntegral (v : EuclideanSpace ℝ (Fin 3)) :
   exact h5 _
 
 /-- The potential of a Maxwellian is `n erf(x) / |v - u|` with `x = |v - u| / a`. -/
-theorem rosenbluthH_thermalGaussian {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ u) :
+lemma rosenbluthH_thermalGaussian {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ u) :
     rosenbluthH (thermalGaussian ha n u) v = n * erf (‖v - u‖ / a) / ‖v - u‖ := by
   have hr : ‖v - u‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hv)
   have h := intervalIntegral.integral_comp_mul_right (a := 0) (b := a⁻¹)
@@ -260,10 +260,11 @@ theorem rosenbluthH_thermalGaussian {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠
   ring_nf
 
 /-- The potential of a Maxwellian at the mean velocity. -/
-theorem rosenbluthH_thermalGaussian_self :
+lemma rosenbluthH_thermalGaussian_self :
     rosenbluthH (thermalGaussian ha n u) u = 2 * n / (√Real.pi * a) := by
   rw [rosenbluthH_eq_intervalIntegral]
-  simp
+  simp only [sub_self, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+    neg_zero, Real.exp_zero, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one]
   ring
 
 /-!
@@ -273,7 +274,7 @@ theorem rosenbluthH_thermalGaussian_self :
 -/
 
 /-- The gradient of the potential of a Maxwellian. -/
-theorem hasGradientAt_rosenbluthH_thermalGaussian {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ u) :
+lemma hasGradientAt_rosenbluthH_thermalGaussian {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ u) :
     HasGradientAt (rosenbluthH (thermalGaussian ha n u))
       (-(2 * n * chandrasekhar (‖v - u‖ / a) / (a ^ 2 * ‖v - u‖)) • (v - u)) v := by
   have hr : 0 < ‖v - u‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hv)
@@ -296,7 +297,8 @@ theorem hasGradientAt_rosenbluthH_thermalGaussian {v : EuclideanSpace ℝ (Fin 3
   · filter_upwards [isOpen_ne.mem_nhds hv] with w hw
     exact rosenbluthH_thermalGaussian ha n u hw
   · ext w
-    simp
+    simp only [map_smul, map_sub, neg_smul, neg_apply, smul_apply, sub_apply, coe_innerSL_apply,
+      smul_eq_mul, map_neg, toDual_apply_apply, neg_inj]
     field_simp
 
 /-!
@@ -322,7 +324,7 @@ lemma gradient_thermalGaussian (v : EuclideanSpace ℝ (Fin 3)) :
 
 /-- The diffusion tensor of a Maxwellian applied to the relative velocity is the gradient of the
 potential `H` times `-a²`. -/
-theorem velocityDiffusionTensor_thermalGaussian_sub (v : EuclideanSpace ℝ (Fin 3)) :
+lemma velocityDiffusionTensor_thermalGaussian_sub (v : EuclideanSpace ℝ (Fin 3)) :
     velocityDiffusionTensor (thermalGaussian ha n u) v (v - u) =
       -(a ^ 2) • gradient (rosenbluthH (thermalGaussian ha n u)) v := by
   obtain ⟨h1, h2⟩ := integral_landauTensor_gradient (thermalGaussian ha n u) v
@@ -353,7 +355,7 @@ lemma gradient_rosenbluthH_thermalGaussian_self :
   exact h.resolve_left (neg_ne_zero.mpr (pow_ne_zero 2 ha.ne'))
 
 /-- The eigenvalue of the diffusion tensor along the relative velocity. -/
-theorem velocityDiffusionTensor_thermalGaussian_parallel {v : EuclideanSpace ℝ (Fin 3)}
+lemma velocityDiffusionTensor_thermalGaussian_parallel {v : EuclideanSpace ℝ (Fin 3)}
     (hv : v ≠ u) :
     velocityDiffusionTensor (thermalGaussian ha n u) v (v - u) =
       (2 * n * chandrasekhar (‖v - u‖ / a) / ‖v - u‖) • (v - u) := by
@@ -391,7 +393,7 @@ private lemma inner_diffusion_isometry
   simp only [landauTensor_isometry, LinearIsometryEquiv.inner_map_map, thermalGaussian_apply, h2]
 
 /-- The eigenvalue of the diffusion tensor in the plane perpendicular to the relative velocity. -/
-theorem velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (Fin 3)}
+lemma velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (Fin 3)}
     (hv : v ≠ u) (he : ⟪v - u, e⟫_ℝ = 0) :
     velocityDiffusionTensor (thermalGaussian ha n u) v e =
       (n * (erf (‖v - u‖ / a) - chandrasekhar (‖v - u‖ / a)) / ‖v - u‖) • e := by
@@ -479,7 +481,7 @@ theorem velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (
 -/
 
 /-- For small speed the Chandrasekhar function is proportional to the speed. -/
-theorem tendsto_chandrasekhar_div :
+lemma tendsto_chandrasekhar_div :
     Tendsto (fun x => chandrasekhar x / x) (𝓝[>] 0) (𝓝 (2 / (3 * √Real.pi))) := by
   have h1 : Tendsto (fun x : ℝ => (erf x - x * (2 / √Real.pi * Real.exp (-x ^ 2))) / (2 * x ^ 3))
       (𝓝[>] 0) (𝓝 (2 / (3 * √Real.pi))) := by
@@ -513,7 +515,7 @@ theorem tendsto_chandrasekhar_div :
   field_simp
 
 /-- For large speed the Chandrasekhar function decreases like `1 / (2 x²)`. -/
-theorem tendsto_sq_mul_chandrasekhar :
+lemma tendsto_sq_mul_chandrasekhar :
     Tendsto (fun x => x ^ 2 * chandrasekhar x) atTop (𝓝 (1 / 2)) := by
   have h1 : Tendsto (fun x : ℝ => x * Real.exp (-x ^ 2)) atTop (𝓝 0) := by
     have h2 := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1)
@@ -532,7 +534,7 @@ theorem tendsto_sq_mul_chandrasekhar :
   field_simp
 
 /-- For small speed the perpendicular eigenvalue tends to the same limit as the parallel one. -/
-theorem tendsto_erf_sub_chandrasekhar_div :
+lemma tendsto_erf_sub_chandrasekhar_div :
     Tendsto (fun x => (erf x - chandrasekhar x) / x) (𝓝[>] 0) (𝓝 (2 * (2 / (3 * √Real.pi)))) := by
   have h1 : Tendsto (fun x => erf x / x) (𝓝[>] 0) (𝓝 (2 / √Real.pi)) := by
     have h := (hasDerivAt_iff_tendsto_slope.mp (hasDerivAt_erf 0)).mono_left
@@ -550,7 +552,7 @@ theorem tendsto_erf_sub_chandrasekhar_div :
   ring
 
 /-- For large speed the perpendicular eigenvalue is that of field particles at rest. -/
-theorem tendsto_erf_sub_chandrasekhar :
+lemma tendsto_erf_sub_chandrasekhar :
     Tendsto (fun x => erf x - chandrasekhar x) atTop (𝓝 1) := by
   have h1 := tendsto_sq_mul_chandrasekhar.mul
     (tendsto_pow_atTop (α := ℝ) two_ne_zero).inv_tendsto_atTop

@@ -187,7 +187,7 @@ private lemma integrable_pow (hT : 0 < (T : ℝ)) (n : ℝ) (p : ℕ) :
 
 /-- The component along the vector `e` of the electric current that is carried by the response
 `q (E ⬝ v) / (k_B T ν)` to the electric field `E`, for the deflection frequency `ν = C / v³`. -/
-theorem integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
+lemma integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
     (E e : EuclideanSpace ℝ (Fin 3)) :
     ∫ v, s.charge * ⟪e, v⟫_ℝ * (s.charge * ⟪E, v⟫_ℝ / (kB * T * (C / ‖v‖ ^ 3)) *
       s.maxwellian kB T n 0 v) = s.lorentzConductivity kB T n C * ⟪e, E⟫_ℝ := by
@@ -278,7 +278,7 @@ private lemma integral_inv_norm (hT : 0 < (T : ℝ)) (n : ℝ) :
 /-- The friction force along the vector `e` on a Maxwellian that moves with the small velocity `u`,
 to first order in `u`. The perturbation is `m (u ⬝ v) / (k_B T)`, and each electron loses momentum
 at the rate `m v ν(|v|)` with the deflection frequency `ν = C / v³`. -/
-theorem integral_friction_lorentz (hT : 0 < (T : ℝ)) (n C : ℝ) (u e : EuclideanSpace ℝ (Fin 3)) :
+lemma integral_friction_lorentz (hT : 0 < (T : ℝ)) (n C : ℝ) (u e : EuclideanSpace ℝ (Fin 3)) :
     ∫ v, s.mass * ⟪e, v⟫_ℝ * (C / ‖v‖ ^ 3) *
       (s.mass * ⟪u, v⟫_ℝ / (kB * T) * s.maxwellian kB T n 0 v) =
         s.mass * n * s.lorentzFrictionFrequency kB T C * ⟪e, u⟫_ℝ := by
@@ -311,7 +311,7 @@ theorem integral_friction_lorentz (hT : 0 < (T : ℝ)) (n C : ℝ) (u e : Euclid
 
 /-- The conductivity of the Lorentz model is larger by the factor `32 / (3π)` than that of a moving
 Maxwellian, `n q² / (m ν_m)`. -/
-theorem lorentzConductivity_eq_mul (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0) :
+lemma lorentzConductivity_eq_mul (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0) :
     s.lorentzConductivity kB T n C = 32 / (3 * Real.pi) *
       (n * s.charge ^ 2 / (s.mass * s.lorentzFrictionFrequency kB T C)) := by
   have hm := s.mass_ne_zero
@@ -332,7 +332,7 @@ theorem lorentzConductivity_eq_mul (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
 /-- For Coulomb collisions with ions of charge number `Z` in a neutral plasma the coefficient is
 `C = Z n q⁴ log Λ / (4π ε₀² m²)`. The conductivity is then proportional to `T^(3/2) / (Z log Λ)` and
 independent of the density. -/
-theorem lorentzConductivity_coulomb (hn : n ≠ 0) (hq : s.charge ≠ 0) {Z logΛ ε₀ : ℝ} (hZ : Z ≠ 0)
+lemma lorentzConductivity_coulomb (hn : n ≠ 0) (hq : s.charge ≠ 0) {Z logΛ ε₀ : ℝ} (hZ : Z ≠ 0)
     (hL : logΛ ≠ 0) (hε : ε₀ ≠ 0) (T : Temperature) :
     s.lorentzConductivity kB T n
         (Z * n * s.charge ^ 4 * logΛ / (4 * Real.pi * ε₀ ^ 2 * s.mass ^ 2)) =

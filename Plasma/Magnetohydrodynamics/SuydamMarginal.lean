@@ -79,7 +79,6 @@ private lemma marginal_form {A M s y y' : ℝ} (hA : 0 < A) (hM : 0 ≤ M) (hs :
     nlinarith
   have h1 : M * s ^ 2 ≤ A / 12 := by nlinarith
   have ha : 0 < A - M * s ^ 2 := by linarith
-  -- The discriminant.
   have h2 : 0 ≤ (A - M * s ^ 2) * (A / 4 + 3 / 2 * (A * s) - M * s ^ 2) - (A / 2 + A * s) ^ 2 := by
     have e : (A - M * s ^ 2) * (A / 4 + 3 / 2 * (A * s) - M * s ^ 2) - (A / 2 + A * s) ^ 2 =
         s * (A * (A / 2 - s * (5 / 4 * M + A + 3 / 2 * (M * s))) + M * s * (M * s ^ 2)) := by ring
@@ -103,7 +102,7 @@ private lemma marginal_form {A M s y y' : ℝ} (hA : 0 < A) (hM : 0 ≤ M) (hs :
 /-- Let `f ≥ A x² - M x³` and `g ≥ -A / 4 - M x` for small `x = r - r_s > 0`, with `A > 0`. Then the
 energy is nonnegative for every trial function that vanishes at the ends of an interval to the right
 of `r_s` and sufficiently close to it. -/
-theorem radialEnergy_nonneg_right {f g : ℝ → ℝ} {A M rs δ : ℝ} (hA : 0 < A) (hM : 0 ≤ M)
+lemma radialEnergy_nonneg_right {f g : ℝ → ℝ} {A M rs δ : ℝ} (hA : 0 < A) (hM : 0 ≤ M)
     (hδ : 0 < δ) (hf : ContinuousOn f (Set.Ioo rs (rs + δ)))
     (hg : ContinuousOn g (Set.Ioo rs (rs + δ)))
     (hfA : ∀ r ∈ Set.Ioo rs (rs + δ), A * (r - rs) ^ 2 - M * (r - rs) ^ 3 ≤ f r)
@@ -177,7 +176,7 @@ private lemma radialEnergy_reflect (f g ξ ξ' : ℝ → ℝ) (c a b : ℝ) :
 /-- Let `f ≥ A x² - M |x|³` and `g ≥ -A / 4 - M |x|` near `r_s`, with `x = r - r_s` and `A > 0`.
 Then the energy is nonnegative for every trial function that vanishes at the ends of an interval
 that is sufficiently close to `r_s` and does not contain `r_s`. -/
-theorem radialEnergy_nonneg_near {f g : ℝ → ℝ} {A M rs δ : ℝ} (hA : 0 < A) (hM : 0 ≤ M)
+lemma radialEnergy_nonneg_near {f g : ℝ → ℝ} {A M rs δ : ℝ} (hA : 0 < A) (hM : 0 ≤ M)
     (hδ : 0 < δ) (hf : ContinuousOn f (Set.Ioo (rs - δ) (rs + δ)))
     (hg : ContinuousOn g (Set.Ioo (rs - δ) (rs + δ)))
     (hfA : ∀ r ∈ Set.Ioo (rs - δ) (rs + δ), A * (r - rs) ^ 2 - M * |r - rs| ^ 3 ≤ f r)
@@ -333,7 +332,7 @@ lemma newcomb_isBigO {rs φ : ℝ} (hrs : 0 < rs) (hk : k ≠ 0) (hBθ : ContDif
 /-- If `p' + r B_z² (q' / q)² / (8 μ₀) ≥ 0` at a resonant radius with `q' ≠ 0`, then Newcomb's
 energy is nonnegative for all trial functions that vanish at the ends of an interval that is
 sufficiently close to the resonant radius and does not contain it. -/
-theorem radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k ≠ 0)
+lemma radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k ≠ 0)
     (hBθ0 : P.Bθ rs ≠ 0) (hBz0 : P.Bz rs ≠ 0) (hBθ : ContDiffAt ℝ 2 P.Bθ rs)
     (hBz : ContDiffAt ℝ 2 P.Bz rs) (hp : DifferentiableAt ℝ P.p' rs)
     (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hq' : q' ≠ 0)
@@ -398,7 +397,7 @@ theorem radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs 
 /-- Suydam's criterion is necessary and sufficient for the existence of localized trial functions
 with negative energy. At a resonant radius with `q' ≠ 0` such functions exist in every neighbourhood
 if and only if `p' + r B_z² (q' / q)² / (8 μ₀) < 0`. -/
-theorem exists_localized_iff {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k ≠ 0)
+lemma exists_localized_iff {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k ≠ 0)
     (hBθ0 : P.Bθ rs ≠ 0) (hBz0 : P.Bz rs ≠ 0) (hBθ : ContDiffAt ℝ 2 P.Bθ rs)
     (hBz : ContDiffAt ℝ 2 P.Bz rs) (hp : DifferentiableAt ℝ P.p' rs)
     (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hq' : q' ≠ 0)

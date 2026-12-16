@@ -251,7 +251,7 @@ private lemma integral_prod_landauTensor (f g : 𝓢(EuclideanSpace ℝ (Fin 3),
 
 /-- The rate at which species `a` gains momentum in the direction `e` by collisions with
 species `b`. -/
-theorem landauCollisionRate_momentum_eq (a b : Species) (κ : ℝ)
+lemma landauCollisionRate_momentum_eq (a b : Species) (κ : ℝ)
     (fa fb : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (e : EuclideanSpace ℝ (Fin 3)) :
     landauCollisionRate a b κ fa fb (fun v => a.mass * ⟪e, v⟫_ℝ) =
       2 * κ * (1 / a.mass + 1 / b.mass) * ∫ v, fa v * ⟪e, gradient (rosenbluthH fb) v⟫_ℝ := by
@@ -374,7 +374,7 @@ lemma integral_thermalGaussian_mul_rosenbluthH (n₁ n₂ : ℝ) (x u : Euclidea
   ring
 
 /-- The integral of a Maxwellian with the gradient of the potential of another one. -/
-theorem integral_thermalGaussian_mul_gradient (n₁ n₂ : ℝ) (x u e : EuclideanSpace ℝ (Fin 3)) :
+lemma integral_thermalGaussian_mul_gradient (n₁ n₂ : ℝ) (x u e : EuclideanSpace ℝ (Fin 3)) :
     ∫ v, thermalGaussian ha n₁ x v * ⟪e, gradient (rosenbluthH (thermalGaussian hb n₂ u)) v⟫_ℝ =
       n₁ * ⟪e, gradient (rosenbluthH (thermalGaussian (sqrt_add_sq_pos ha b) n₂ u)) x⟫_ℝ := by
   set g := thermalGaussian hb n₂ u with hg
@@ -425,7 +425,7 @@ variable (a b : Species) (kB : BoltzmannConstant) {Ta Tb : Temperature}
 
 /-- The rate at which the Maxwellian species `a` gains momentum in the direction `e` by collisions
 with the Maxwellian species `b`. The force is opposite to the difference of the mean velocities. -/
-theorem momentumExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ na nb : ℝ)
+lemma momentumExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ na nb : ℝ)
     (ua ub e : EuclideanSpace ℝ (Fin 3)) {c : ℝ}
     (hc : c = √(a.thermalSpeed kB Ta ^ 2 + b.thermalSpeed kB Tb ^ 2)) :
     landauCollisionRate a b κ (a.maxwellian kB Ta na ua) (b.maxwellian kB Tb nb ub)
@@ -447,7 +447,7 @@ lemma momentumExchange_maxwellian_self (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : �
 
 /-- The rate at which the thermal energy of the Maxwellian species `a` increases by collisions with
 the Maxwellian species `b` that has the same mean velocity. -/
-theorem energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ : ℝ) {na nb : ℝ}
+lemma energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ : ℝ) {na nb : ℝ}
     (hna : 0 < na) (hnb : 0 < nb) (u : EuclideanSpace ℝ (Fin 3)) {c : ℝ}
     (hc : c = √(a.thermalSpeed kB Ta ^ 2 + b.thermalSpeed kB Tb ^ 2)) :
     landauCollisionRate a b κ (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u)
@@ -475,7 +475,9 @@ theorem energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) 
       · simp only [id]
         ring
       · ext w
-        simp
+        simp only [id_eq, map_sub, ContinuousLinearMap.comp_id, smul_apply, sub_apply,
+          coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, map_smul,
+          toDual_apply_apply]
         ring
     rw [h1.gradient, smul_smul, one_div, inv_mul_cancel₀ hma, one_smul]
   have hint : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
@@ -567,7 +569,7 @@ theorem energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) 
 
 /-- The exchange of thermal energy between Maxwellians with the same mean velocity stops exactly if
 the temperatures are equal. -/
-theorem energyExchange_maxwellian_eq_zero_iff (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) {κ : ℝ}
+lemma energyExchange_maxwellian_eq_zero_iff (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) {κ : ℝ}
     (hκ : κ ≠ 0) {na nb : ℝ} (hna : 0 < na) (hnb : 0 < nb) (u : EuclideanSpace ℝ (Fin 3)) :
     landauCollisionRate a b κ (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u)
       (fun v => a.mass * ‖v - u‖ ^ 2 / 2) = 0 ↔ Ta = Tb := by

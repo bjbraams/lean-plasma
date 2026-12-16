@@ -10,22 +10,30 @@ public import TauCeti.Analysis.SpecialFunctions.BesselI
 import Mathlib.Analysis.Normed.Group.Tannery
 import TauCeti.Analysis.Fourier.ExpCos
 /-!
+
 # The weights `exp (-b) I_n(b)`
+
+## i. Overview
 
 For `b ≥ 0` the numbers `exp (-b) I_|n|(b)`, with the modified Bessel functions `I_n`, are a
 probability distribution on the integers. They are the Fourier coefficients of the function
 `exp (-b (1 - cos θ))`. All series converge absolutely.
 
-## Main definitions
+## ii. Key results
 
-* `besselWeight`: the weight `exp (-b) I_|n|(b)`.
+- `besselWeight` : The weight `exp (-b) I_|n|(b)`.
+- `summable_besselWeight` : Absolute convergence.
+- `hasSum_besselWeight_mul_cexp` : The Fourier series of `exp (-b (1 - cos θ))`.
+- `hasSum_besselWeight` : The weights have the sum one.
+- `tendsto_tsum_besselWeight_div` : Averages with the weights for small `b`.
 
-## Main results
+## iii. Table of contents
 
-* `summable_besselWeight`: absolute convergence.
-* `hasSum_besselWeight_mul_cexp`: the Fourier series of `exp (-b (1 - cos θ))`.
-* `hasSum_besselWeight`: the weights have the sum one.
-* `tendsto_tsum_besselWeight_div`: averages with the weights for small `b`.
+- A. The weights and their sum
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -34,19 +42,25 @@ open Filter Topology
 
 open scoped Real Nat
 
+/-!
+
+## A. The weights and their sum
+
+-/
+
 /-- The weight `exp (-b) I_|n|(b)` of the integer `n`. -/
 noncomputable def besselWeight (b : ℝ) (n : ℤ) : ℝ := Real.exp (-b) * Real.besselI n.natAbs b
 
-theorem besselWeight_def (b : ℝ) (n : ℤ) :
+lemma besselWeight_def (b : ℝ) (n : ℤ) :
     besselWeight b n = Real.exp (-b) * Real.besselI n.natAbs b := (rfl)
 
 /-- The weights are symmetric. -/
 @[simp]
-theorem besselWeight_neg (b : ℝ) (n : ℤ) : besselWeight b (-n) = besselWeight b n := by
+lemma besselWeight_neg (b : ℝ) (n : ℤ) : besselWeight b (-n) = besselWeight b n := by
   rw [besselWeight_def, besselWeight_def, Int.natAbs_neg]
 
 /-- The weights are not negative. -/
-theorem besselWeight_nonneg {b : ℝ} (hb : 0 ≤ b) (n : ℤ) : 0 ≤ besselWeight b n := by
+lemma besselWeight_nonneg {b : ℝ} (hb : 0 ≤ b) (n : ℤ) : 0 ≤ besselWeight b n := by
   rw [besselWeight_def]
   refine mul_nonneg (Real.exp_pos _).le ?_
   rcases hb.eq_or_lt with rfl | hb
@@ -55,7 +69,7 @@ theorem besselWeight_nonneg {b : ℝ} (hb : 0 ≤ b) (n : ℤ) : 0 ≤ besselWei
   · exact (Real.besselI_pos (neg_one_lt_zero.trans_le n.natAbs.cast_nonneg) hb).le
 
 /-- A bound for the modified Bessel functions from their power series. -/
-theorem abs_besselI_natCast_le (n : ℕ) (x : ℝ) :
+lemma abs_besselI_natCast_le (n : ℕ) (x : ℝ) :
     |Real.besselI n x| ≤ (|x| / 2) ^ n / n ! * Real.exp ((x / 2) ^ 2) := by
   have hexp : HasSum (fun j : ℕ => (|x| / 2) ^ n / n ! * (((x / 2) ^ 2) ^ j / j !))
       ((|x| / 2) ^ n / n ! * Real.exp ((x / 2) ^ 2)) := by
@@ -73,13 +87,13 @@ theorem abs_besselI_natCast_le (n : ℕ) (x : ℝ) :
   gcongr
 
 /-- The inverse factorials of the absolute values of the integers are summable. -/
-theorem summable_inv_factorial_natAbs : Summable fun n : ℤ => ((n.natAbs)! : ℝ)⁻¹ := by
+lemma summable_inv_factorial_natAbs : Summable fun n : ℤ => ((n.natAbs)! : ℝ)⁻¹ := by
   have h : Summable fun n : ℕ => ((n ! : ℕ) : ℝ)⁻¹ := by
     simpa using Real.summable_pow_div_factorial 1
   exact Summable.of_nat_of_neg (by simpa using h) (by simpa using h)
 
 /-- The series of the modified Bessel functions converges absolutely. -/
-theorem summable_besselI_natAbs (x : ℝ) : Summable fun n : ℤ => Real.besselI n.natAbs x := by
+lemma summable_besselI_natAbs (x : ℝ) : Summable fun n : ℤ => Real.besselI n.natAbs x := by
   have h : Summable fun n : ℕ => (|x| / 2) ^ n / n ! := Real.summable_pow_div_factorial _
   have h' : Summable fun n : ℤ => (|x| / 2) ^ n.natAbs / (n.natAbs)! :=
     Summable.of_nat_of_neg (by simpa using h) (by simpa using h)
@@ -87,11 +101,11 @@ theorem summable_besselI_natAbs (x : ℝ) : Summable fun n : ℤ => Real.besselI
     abs_besselI_natCast_le n.natAbs x
 
 /-- The series of the weights converges absolutely. -/
-theorem summable_besselWeight (b : ℝ) : Summable (besselWeight b) :=
+lemma summable_besselWeight (b : ℝ) : Summable (besselWeight b) :=
   ((summable_besselI_natAbs b).mul_left (Real.exp (-b))).congr fun n => (besselWeight_def b n).symm
 
 /-- The Fourier series of `exp (-b (1 - cos θ))` with the weights as coefficients. -/
-theorem hasSum_besselWeight_mul_cexp (b θ : ℝ) :
+lemma hasSum_besselWeight_mul_cexp (b θ : ℝ) :
     HasSum (fun n : ℤ => (besselWeight b n : ℂ) * Complex.exp (n * θ * Complex.I))
       (Real.exp (-(b * (1 - Real.cos θ))) : ℂ) := by
   have : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
@@ -128,7 +142,7 @@ theorem hasSum_besselWeight_mul_cexp (b θ : ℝ) :
   field_simp
 
 /-- The weights have the sum one. -/
-theorem hasSum_besselWeight (b : ℝ) : HasSum (besselWeight b) 1 := by
+lemma hasSum_besselWeight (b : ℝ) : HasSum (besselWeight b) 1 := by
   have h := hasSum_besselWeight_mul_cexp b 0
   simp only [Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, mul_one, Real.cos_zero,
     sub_self, neg_zero, Real.exp_zero] at h
@@ -136,7 +150,7 @@ theorem hasSum_besselWeight (b : ℝ) : HasSum (besselWeight b) 1 := by
 
 /-- For small `b` the weights divided by `b` are concentrated on the integers `1` and `-1`, apart
 from the integer zero. -/
-theorem tendsto_tsum_besselWeight_div {c : ℤ → ℂ} {C : ℝ} (hC : ∀ n, ‖c n‖ ≤ C) (h0 : c 0 = 0) :
+lemma tendsto_tsum_besselWeight_div {c : ℤ → ℂ} {C : ℝ} (hC : ∀ n, ‖c n‖ ≤ C) (h0 : c 0 = 0) :
     Tendsto (fun b : ℝ => ∑' n, (besselWeight b n / b : ℝ) * c n) (𝓝[>] 0)
       (𝓝 ((c 1 + c (-1)) / 2)) := by
   have hb1 : ∀ᶠ b : ℝ in 𝓝[>] 0, b ∈ Set.Ioc (0 : ℝ) 1 := Ioc_mem_nhdsGT one_pos
@@ -210,6 +224,6 @@ theorem tendsto_tsum_besselWeight_div {c : ℤ → ℂ} {C : ℝ} (hC : ∀ n, �
   have hval : ∑' n : ℤ, (if n = 1 ∨ n = -1 then c n / 2 else 0) = (c 1 + c (-1)) / 2 := by
     rw [tsum_eq_sum (s := {1, -1}) fun n hn => ite_eq_right (by simpa using hn),
       Finset.sum_pair (by norm_num)]
-    simp
+    simp only [Int.reduceNeg, reduceCtorEq, or_false, ↓reduceIte, or_true]
     ring
   rwa [hval] at hsum

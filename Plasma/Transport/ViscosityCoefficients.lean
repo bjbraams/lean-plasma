@@ -127,7 +127,7 @@ noncomputable def rotateStrain (θ : ℝ) (W : strainSpace) : strainSpace :=
 
 /-- A rotation multiplies the parts of the rate of strain by the factors `1`, `exp(iθ)` and
 `exp(2iθ)`. -/
-theorem strainEquiv_rotateStrain (θ : ℝ) (W : strainSpace) :
+lemma strainEquiv_rotateStrain (θ : ℝ) (W : strainSpace) :
     strainEquiv (rotateStrain θ W) = ((strainEquiv W).1, exp (θ * I) * (strainEquiv W).2.1,
       exp (2 * θ * I) * (strainEquiv W).2.2) := by
   have hs (i j : Fin 3) : W.1 j i = W.1 i j := congrFun (congrFun W.2.1 i) j
@@ -189,7 +189,7 @@ lemma strainEquiv_viscousStress (η : Fin 5 → ℝ) (W : strainSpace) :
   simp [viscousStress]
 
 /-- The viscosity coefficients are determined by the viscous stress. -/
-theorem viscousStress_injective : Function.Injective viscousStress := by
+lemma viscousStress_injective : Function.Injective viscousStress := by
   intro η η' h
   have h1 (x : ℝ × ℂ × ℂ) := congrArg strainEquiv (LinearMap.congr_fun h (strainEquiv.symm x))
   have h2 := h1 (1, 1, 1)
@@ -293,7 +293,7 @@ private lemma exists_coefficients (T : ℝ × ℂ × ℂ →ₗ[ℝ] ℝ × ℂ 
 
 /-- The linear functions of the rate of strain that commute with the rotations about the magnetic
 field are those with five viscosity coefficients. -/
-theorem commute_rotateStrain_iff (L : strainSpace →ₗ[ℝ] strainSpace) :
+lemma commute_rotateStrain_iff (L : strainSpace →ₗ[ℝ] strainSpace) :
     (∀ θ W, L (rotateStrain θ W) = rotateStrain θ (L W)) ↔ ∃ η, L = viscousStress η := by
   constructor
   · intro h
@@ -344,7 +344,7 @@ lemma trace_mul_eq (V W : strainSpace) : (V.1 * W.1).trace =
 
 /-- The power of the viscous stress is a sum of squares with the coefficients `η 0`, `η 1` and
 `η 2`. The coefficients `η 3` and `η 4` of the gyroviscous stress do not contribute. -/
-theorem trace_viscousStress_mul (η : Fin 5 → ℝ) (W : strainSpace) :
+lemma trace_viscousStress_mul (η : Fin 5 → ℝ) (W : strainSpace) :
     ((viscousStress η W).1 * W.1).trace = 3 / 2 * η 0 * (strainEquiv W).1 ^ 2 +
       2 * η 1 * normSq (strainEquiv W).2.1 + 2 * η 2 * normSq (strainEquiv W).2.2 := by
   rw [trace_mul_eq, strainEquiv_viscousStress]

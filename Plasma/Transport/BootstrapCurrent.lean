@@ -91,7 +91,7 @@ variable {n m e f ν B E p' u Γ : ℝ}
 
 /-- The current density is the sum of the conductive current, which the trapped electrons reduce by
 the factor `1 - f`, and of the bootstrap current `-f p' / B`. -/
-theorem current_eq (h : IsElectronMomentumBalance n m e f ν B E p' u Γ) (hn : n ≠ 0) (hm : m ≠ 0)
+lemma current_eq (h : IsElectronMomentumBalance n m e f ν B E p' u Γ) (hn : n ≠ 0) (hm : m ≠ 0)
     (he : e ≠ 0) (hf : 1 - f ≠ 0) (hν : ν ≠ 0) (hB : B ≠ 0) :
     -(e * n * u) = (1 - f) * (e ^ 2 * n / (m * ν)) * E + f * n / B * (-p' / n) := by
   have h1 := h.parallel
@@ -100,7 +100,7 @@ theorem current_eq (h : IsElectronMomentumBalance n m e f ν B E p' u Γ) (hn : 
 
 /-- The radial flux is the sum of the Ware pinch `-f n E / B` and of the diffusion down the pressure
 gradient. -/
-theorem flux_eq (h : IsElectronMomentumBalance n m e f ν B E p' u Γ) (hn : n ≠ 0) (hm : m ≠ 0)
+lemma flux_eq (h : IsElectronMomentumBalance n m e f ν B E p' u Γ) (hn : n ≠ 0) (hm : m ≠ 0)
     (he : e ≠ 0) (hf : 1 - f ≠ 0) (hν : ν ≠ 0) (hB : B ≠ 0) :
     Γ = -(f * n / B) * E + f * n * m * ν / (e ^ 2 * B ^ 2) * (-p' / n) := by
   have h1 := h.current_eq hn hm he hf hν hB

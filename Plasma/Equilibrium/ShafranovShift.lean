@@ -106,7 +106,7 @@ private lemma eventually_axisDistance_pos {x Z : ℝ} (h : 0 < axisDistance x Z)
 
 /-- To first order in `κ` the flux function has the value `ψ₀(r)` on the circle of radius `r` with
 the center at `x = κ D(r)`. -/
-theorem hasDerivAt_shiftedFlux_circle {ψ₀ D : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
+lemma hasDerivAt_shiftedFlux_circle {ψ₀ D : ℝ → ℝ} {r : ℝ} (hr : 0 < r)
     (hψ : DifferentiableAt ℝ ψ₀ r) (hψ' : ContinuousAt (deriv ψ₀) r) (hD : ContinuousAt D r)
     (θ : ℝ) :
     HasDerivAt (fun κ => shiftedFlux ψ₀ D κ (κ * D r + r * Real.cos θ) (r * Real.sin θ)) 0 0 := by
@@ -126,7 +126,6 @@ theorem hasDerivAt_shiftedFlux_circle {ψ₀ D : ℝ → ℝ} {r : ℝ} (hr : 0 
   have h4 : HasDerivAt (fun κ => ψ₀ (axisDistance (κ * D r + r * Real.cos θ) (r * Real.sin θ)))
       (deriv ψ₀ r * (Real.cos θ * D r)) 0 :=
     HasDerivAt.comp (0 : ℝ) (h₂ := ψ₀) (by rw [h0]; exact hψ.hasDerivAt) h2
-  -- The factor of `κ` is only needed at `κ = 0`.
   set g : ℝ → ℝ := fun κ => D (axisDistance (κ * D r + r * Real.cos θ) (r * Real.sin θ)) *
     deriv ψ₀ (axisDistance (κ * D r + r * Real.cos θ) (r * Real.sin θ)) *
       ((κ * D r + r * Real.cos θ) / axisDistance (κ * D r + r * Real.cos θ) (r * Real.sin θ))
@@ -162,7 +161,7 @@ noncomputable def localResidual (q h : ℝ → ℝ) (κ : ℝ) (f : ℝ → ℝ 
 
 /-- The residual in local coordinates is the residual of the Grad–Shafranov equation at the major
 radius `R = R₀ + x`. -/
-theorem gradShafranov_localCoordinates {μ₀ R₀ x Z : ℝ} {P' GG' : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+lemma gradShafranov_localCoordinates {μ₀ R₀ x Z : ℝ} {P' GG' : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
     (hR₀ : R₀ ≠ 0) (hR : R₀ + x ≠ 0)
     (hf : DifferentiableAt ℝ (fun s => deriv (fun s => f s Z) s) x) :
     gradShafranovOperator (fun R Z => f (R - R₀) Z) (R₀ + x) Z +
@@ -248,7 +247,6 @@ private lemma derivs_height {a a₁ a₂ b b₁ b₂ : ℝ → ℝ} (ha : ∀ r 
         a₁ (axisDistance x Z) * (1 / axisDistance x Z - Z ^ 2 / axisDistance x Z ^ 3) +
           x * (b₂ (axisDistance x Z) * (Z / axisDistance x Z) ^ 2 +
             b₁ (axisDistance x Z) * (1 / axisDistance x Z - Z ^ 2 / axisDistance x Z ^ 3))) Z := by
-  -- This is the previous result for the function `a + x b` with `x` as a parameter.
   have h1 := (derivs_radius (a := fun r => a r + x * b r) (a₁ := fun r => a₁ r + x * b₁ r)
     (a₂ := fun r => a₂ r + x * b₂ r) (b := fun _ => 0) (b₁ := fun _ => 0) (b₂ := fun _ => 0)
     (fun r h => (ha r h).fun_add ((hb r h).const_mul x))
@@ -327,7 +325,7 @@ equilibrium. The flux function with displaced circular surfaces satisfies the Gr
 equation at the point `(x, Z)` to first order in the curvature `κ` of the axis if and only if
 `(r ψ₀'² D')' = r (2 r q(ψ₀) ψ₀' - ψ₀'²)` at the radius `r` of this point. Points with `x = 0` are
 excluded because the terms of first order are proportional to `x`. -/
-theorem shafranovShift_iff {ψ₀ D q h : ℝ → ℝ} (hψ : ContDiff ℝ 3 ψ₀) (hD : ContDiff ℝ 2 D)
+lemma shafranovShift_iff {ψ₀ D q h : ℝ → ℝ} (hψ : ContDiff ℝ 3 ψ₀) (hD : ContDiff ℝ 2 D)
     (hq : Differentiable ℝ q) (hh : Differentiable ℝ h)
     (hcyl : ∀ r > 0, deriv (deriv ψ₀) r + deriv ψ₀ r / r = -q (ψ₀ r) - h (ψ₀ r)) {x Z : ℝ}
     (hx : x ≠ 0) (hu : deriv ψ₀ (axisDistance x Z) ≠ 0) :
@@ -447,7 +445,7 @@ lemma shafranovShift_physical_iff {μ₀ R₀ r p' q : ℝ} {ψ₀ D : ℝ → �
 /-- If the pressure `p` does not increase with the radius then the solution `Δ` of Shafranov's
 equation that is regular on the axis is strictly decreasing. The centers of the inner surfaces lie
 further out than those of the outer surfaces. -/
-theorem shafranovShift_strictAntiOn {μ₀ R₀ c : ℝ} {B p' Δ Δ' : ℝ → ℝ} (hμ : 0 ≤ μ₀) (hR : 0 < R₀)
+lemma shafranovShift_strictAntiOn {μ₀ R₀ c : ℝ} {B p' Δ Δ' : ℝ → ℝ} (hμ : 0 ≤ μ₀) (hR : 0 < R₀)
     (hΔ : ∀ r ∈ Icc 0 c, HasDerivAt Δ (Δ' r) r) (hB : ∀ r ∈ Ioc 0 c, B r ≠ 0)
     (hp : ∀ r ∈ Icc 0 c, p' r ≤ 0)
     (heq : ∀ r ∈ Icc 0 c, HasDerivAt (fun r => r * B r ^ 2 * Δ' r)

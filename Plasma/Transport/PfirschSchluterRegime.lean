@@ -173,7 +173,7 @@ private lemma eq_linear_of_deriv {f f' : ℝ → ℝ} {s : ℝ} (hf : ∀ ξ, Ha
   linarith
 
 /-- The leading term does not depend on the pitch angle. -/
-theorem IsCollisionalExpansion.leading_isotropic (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ
+lemma IsCollisionalExpansion.leading_isotropic (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ
     bξ cξ) (θ : ℝ) {ξ : ℝ} (hξ : ξ ∈ Icc (-1 : ℝ) 1) : a θ ξ = a θ 0 := by
   have h1 := eq_linear_of_deriv (h.deriv_a_pitch θ) (s := 0) (fun x hx => by
     have h2 : IsPitchAngleScattering (aξ θ) fun ξ => 0 * ξ := by simpa using h.leading θ
@@ -189,9 +189,8 @@ private lemma IsCollisionalExpansion.angle_isotropic (h : IsCollisionalExpansion
 
 /-- The second term is a parallel flow that is proportional to the gradient of the leading term
 along the field. -/
-theorem IsCollisionalExpansion.flow_eq (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ bξ cξ)
+lemma IsCollisionalExpansion.flow_eq (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ bξ cξ)
     (θ : ℝ) {ξ : ℝ} (hξ : ξ ∈ Icc (-1 : ℝ) 1) : b θ ξ = b θ 0 - k * aθ θ 0 * ξ := by
-  -- the flux in the pitch angle on the interval where the leading term is isotropic
   have hbξ : ∀ x ∈ Ioo (-1 : ℝ) 1, bξ θ x = -(k * aθ θ 0) := by
     intro x hx
     have hd (y : ℝ) (hy : y ∈ Ioo (-1 : ℝ) 1) : HasDerivAt (fun ξ => (1 - ξ ^ 2) / 2 * bξ θ ξ +
@@ -222,7 +221,7 @@ theorem IsCollisionalExpansion.flow_eq (h : IsCollisionalExpansion v Ω R k a a�
 
 /-- The balance of the parallel flow and the radial drift, `k² a'' = 3 W sin θ` with the average
 `W = 2 v² / (3 Ω R)` of the drift. -/
-theorem IsCollisionalExpansion.hasDerivAt_angle (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ
+lemma IsCollisionalExpansion.hasDerivAt_angle (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ
     bξ cξ) (hk : k ≠ 0) (θ : ℝ) :
     HasDerivAt (fun θ => aθ θ 0) (2 * v ^ 2 / (Ω * R * k ^ 2) * Real.sin θ) θ := by
   -- the derivative of the flow
@@ -293,7 +292,7 @@ theorem IsCollisionalExpansion.hasDerivAt_angle (h : IsCollisionalExpansion v Ω
   field_simp
 
 /-- The leading term of the perturbation is `- 2 v² sin θ / (Ω R k²)` up to a constant. -/
-theorem IsCollisionalExpansion.leading_eq (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ bξ cξ)
+lemma IsCollisionalExpansion.leading_eq (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ bξ cξ)
     (hk : k ≠ 0) (θ : ℝ) {ξ : ℝ} (hξ : ξ ∈ Icc (-1 : ℝ) 1) :
     a θ ξ = a 0 0 - 2 * v ^ 2 / (Ω * R * k ^ 2) * Real.sin θ := by
   set A := 2 * v ^ 2 / (Ω * R * k ^ 2) with hA
@@ -317,7 +316,6 @@ theorem IsCollisionalExpansion.leading_eq (h : IsCollisionalExpansion v Ω R k a
       (fun x => (h3 x).deriv) x 0
     simp only [Real.sin_zero, mul_zero, sub_zero] at h5
     linarith
-  -- the linear term is not periodic
   have h5 : aθ 0 0 + A = 0 := by
     have h6 := h.periodic 0 0
     rw [h4, zero_add, Real.sin_two_pi] at h6
@@ -337,7 +335,7 @@ theorem IsCollisionalExpansion.leading_eq (h : IsCollisionalExpansion v Ω R k a
 `w sin θ a` is `- (2 / 3) q² ρ²` with the gyroradius `ρ = v / Ω`. The radial flux in the leading
 order is the product of this number, the collision rate, the density gradient and the distribution
 function. -/
-theorem IsCollisionalExpansion.flux_eq {q : ℝ} (hv : v ≠ 0) (hΩ : Ω ≠ 0) (hR : R ≠ 0) (hq : q ≠ 0)
+lemma IsCollisionalExpansion.flux_eq {q : ℝ} (hv : v ≠ 0) (hΩ : Ω ≠ 0) (hR : R ≠ 0) (hq : q ≠ 0)
     (h : IsCollisionalExpansion v Ω R (v / (q * R)) a aθ aξ b bθ bξ cξ) :
     (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..2 * Real.pi, 1 / 2 * ∫ ξ in (-1 : ℝ)..1,
         radialDriftAmplitude v Ω R ξ * Real.sin θ * a θ ξ =
@@ -368,7 +366,7 @@ theorem IsCollisionalExpansion.flux_eq {q : ℝ} (hv : v ≠ 0) (hΩ : Ω ≠ 0)
 /-- The average of `v_⊥² / Ω² = ρ² (1 - ξ²)` over the pitch angle, multiplied by one half of the
 scattering rate, is the classical diffusion coefficient `ν ρ² / 3` at the speed `v`. The ratio of
 the collisional and the classical diffusion coefficients is `2 q²`. -/
-theorem collisional_div_classical {v Ω q ν : ℝ} (hv : v ≠ 0) (hΩ : Ω ≠ 0) (hν : ν ≠ 0) :
+lemma collisional_div_classical {v Ω q ν : ℝ} (hv : v ≠ 0) (hΩ : Ω ≠ 0) (hν : ν ≠ 0) :
     ν * (2 / 3 * q ^ 2 * (v / Ω) ^ 2) /
       (ν / 2 * (1 / 2 * ∫ ξ in (-1 : ℝ)..1, (v / Ω) ^ 2 * (1 - ξ ^ 2))) = 2 * q ^ 2 := by
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub

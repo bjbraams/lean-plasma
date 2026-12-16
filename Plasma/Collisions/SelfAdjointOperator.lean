@@ -171,8 +171,8 @@ private lemma exists_integral_gradient_fst_le (hM : ∀ v, 0 < M v) (hMc : Conti
     (hΨ : ContDiff ℝ 1 Ψ) (hΨc : HasCompactSupport Ψ) :
     ∃ C : ℝ, ∀ (h : EuclideanSpace ℝ (Fin 3) → ℝ) (_ : ContDiff ℝ 1 h)
       (hh : MemLp h 2 (weightMeasure M)), |∫ p, ⟪gradient h p.1, Ψ p⟫_ℝ| ≤ C * ‖hh.toLp h‖ := by
-  have : (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))).IsAddHaarMeasure
-      := by
+  have : (volume :
+      Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))).IsAddHaarMeasure := by
     rw [Measure.volume_eq_prod]
     infer_instance
   let e (i : Fin 3) : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single i 1
@@ -257,7 +257,7 @@ abbrev PerturbationSpace (s : ι → Species) (kB : BoltzmannConstant) (T : Temp
 
 /-- The Hilbert space of square integrable vector fields on pairs of velocities, one for each pair
 of species. -/
-abbrev PairFieldSpace (ι : Type*) [Fintype ι] : Type _ :=
+abbrev PairFieldSpace (ι : Type*) : Type _ :=
   PiLp 2 fun _ : ι × ι => Lp (EuclideanSpace ℝ (Fin 3)) 2
     (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)))
 
@@ -321,7 +321,7 @@ private lemma isTrialFunction_of_hasCompactSupport {h : EuclideanSpace ℝ (Fin 
     simpa [gradient] using hC v
 
 /-- The trial functions are dense in the Hilbert space. -/
-theorem denseRange_trialEmbedding : DenseRange (trialEmbedding s kB hT hn u) := by
+lemma denseRange_trialEmbedding : DenseRange (trialEmbedding s kB hT hn u) := by
   classical
   have h0 : Dense ((LinearMap.range (trialEmbedding s kB hT hn u) :
       Submodule ℝ (PerturbationSpace s kB T n u)) : Set (PerturbationSpace s kB T n u)) := by
@@ -587,7 +587,7 @@ private lemma ae_fst_ne_snd' :
 /-- The form of the linearized collision operator is closable. A sequence of trial functions that
 converges to zero in the Hilbert space, and whose dissipation fields converge, has dissipation
 fields that converge to zero. -/
-theorem graph_closedExtension_dissipationMap :
+lemma graph_closedExtension_dissipationMap :
     (closedExtension (trialEmbedding s kB hT hn u) (dissipationMap s kB hT hn u hκ)).graph =
       (LinearMap.range ((trialEmbedding s kB hT hn u).prod
         (dissipationMap s kB hT hn u hκ))).topologicalClosure := by
@@ -667,18 +667,18 @@ lemma dense_domain_closedDissipationMap :
 
 /-- The operator that is defined by the closed form of the linearized collision operator is
 self-adjoint. -/
-theorem isSelfAdjoint_dissipationOperator : IsSelfAdjoint (dissipationOperator s kB hT hn u hκ) :=
+lemma isSelfAdjoint_dissipationOperator : IsSelfAdjoint (dissipationOperator s kB hT hn u hκ) :=
   LinearPMap.isSelfAdjoint_adjointComp _ (isClosed_closedDissipationMap s kB hT hn u hκ)
     (dense_domain_closedDissipationMap s kB hT hn u hκ)
 
 /-- The operator is nonnegative. -/
-theorem dissipationOperator_nonneg (h : (dissipationOperator s kB hT hn u hκ).domain) :
+lemma dissipationOperator_nonneg (h : (dissipationOperator s kB hT hn u hκ).domain) :
     0 ≤ ⟪dissipationOperator s kB hT hn u hκ h, (h : PerturbationSpace s kB T n u)⟫_ℝ :=
   LinearPMap.re_inner_adjointComp_nonneg (dense_domain_closedDissipationMap s kB hT hn u hκ) h
 
 /-- A vector `h` is in the domain of the operator with the value `f` exactly if it is in the domain
 of the closed form and the value of the form with every trial function `k` is `⟪f, k⟫`. -/
-theorem mem_graph_dissipationOperator_iff {h f : PerturbationSpace s kB T n u} :
+lemma mem_graph_dissipationOperator_iff {h f : PerturbationSpace s kB T n u} :
     (h, f) ∈ (dissipationOperator s kB hT hn u hκ).graph ↔
       ∃ D, (h, D) ∈ (closedDissipationMap s kB hT hn u hκ).graph ∧
         ∀ k, ⟪D, dissipationMap s kB hT hn u hκ k⟫_ℝ = ⟪f, trialEmbedding s kB hT hn u k⟫_ℝ :=

@@ -93,7 +93,7 @@ noncomputable def labelWave (n : ℝ) (ω c : ℂ) (α t : ℝ) : ℂ := c * exp
 
 /-- The bounce-averaged kinetic equation holds for a plane wave if and only if its amplitudes obey
 an algebraic equation. -/
-theorem bounceAveraged_planeWave_iff (n Ω ν V : ℝ) (ω φ g : ℂ) :
+lemma bounceAveraged_planeWave_iff (n Ω ν V : ℝ) (ω φ g : ℂ) :
     (∀ α t, deriv (fun t => labelWave n ω g α t) t + Ω * deriv (fun α => labelWave n ω g α t) α =
       -(ν * labelWave n ω g α t) -
         (deriv (fun t => labelWave n ω φ α t) t + V * deriv (fun α => labelWave n ω φ α t) α)) ↔
@@ -149,7 +149,7 @@ structure IsTrappedElectronMode (σ : Measure X) (f b ωs : ℝ) (ωT d ν : X �
 /-- The dispersion relation of the trapped electron mode. A mode with a potential different from
 zero exists if and only if the frequency satisfies it. It is assumed that `ω` is not a resonant
 frequency, which holds in particular for each frequency with a positive imaginary part. -/
-theorem exists_trappedElectronMode_iff {σ : Measure X} {f b ωs : ℝ} {ωT d ν : X → ℝ} {ω φ : ℂ}
+lemma exists_trappedElectronMode_iff {σ : Measure X} {f b ωs : ℝ} {ωT d ν : X → ℝ} {ω φ : ℂ}
     (hφ : φ ≠ 0) (hω : ∀ x, ω - d x + I * ν x ≠ 0) :
     (∃ g, IsTrappedElectronMode σ f b ωs ωT d ν ω φ g) ↔
       (1 + b) * ω - ωs = f * ω * ∫ x, (ω - ωT x) / (ω - d x + I * ν x) ∂σ := by
@@ -189,7 +189,7 @@ noncomputable def trappedElectronPolynomial (f b ωs d ν : ℝ) (ω : ℂ) : �
 
 /-- A growing mode for trapped electrons with one value of the precession frequency and the
 collision rate exists if and only if the frequency is a zero of the quadratic polynomial. -/
-theorem exists_trappedElectronMode_const_iff {σ : Measure X} [IsProbabilityMeasure σ]
+lemma exists_trappedElectronMode_const_iff {σ : Measure X} [IsProbabilityMeasure σ]
     {f b ωs d ν : ℝ} {ω φ : ℂ} (hφ : φ ≠ 0) (hω : 0 < ω.im) (hν : 0 ≤ ν) :
     (∃ g, IsTrappedElectronMode σ f b ωs (fun _ => ωs) (fun _ => d) (fun _ => ν) ω φ g) ↔
       trappedElectronPolynomial f b ωs d ν ω = 0 := by
@@ -207,7 +207,7 @@ variable {f b ωs d ν : ℝ}
 
 /-- **The collisionless trapped electron mode.** Without collisions there is a growing mode if and
 only if `((1 - f) ω_s + (1 + b) d)² < 4 (1 + b - f) ω_s d`. -/
-theorem exists_unstable_collisionless_iff (hf : f < 1 + b) :
+lemma exists_unstable_collisionless_iff (hf : f < 1 + b) :
     (∃ ω : ℂ, 0 < ω.im ∧ trappedElectronPolynomial f b ωs d 0 ω = 0) ↔
       ((1 - f) * ωs + (1 + b) * d) ^ 2 < 4 * (1 + b - f) * (ωs * d) := by
   set A := 1 + b - f with hA
@@ -224,7 +224,6 @@ theorem exists_unstable_collisionless_iff (hf : f < 1 + b) :
     have hre := congrArg Complex.re h
     have him := congrArg Complex.im h
     simp [sq] at hre him
-    -- the imaginary part gives the real part of the frequency
     have h1 : 2 * A * ω.re = B := by
       refine mul_right_cancel₀ hω.ne' ?_
       linarith
@@ -250,7 +249,7 @@ theorem exists_unstable_collisionless_iff (hf : f < 1 + b) :
 
 /-- Without collisions the mode does not grow if the precession is opposite to the diamagnetic
 drift, or zero. -/
-theorem not_unstable_of_precession_reversed (hf : f < 1 + b) (hd : ωs * d ≤ 0) :
+lemma not_unstable_of_precession_reversed (hf : f < 1 + b) (hd : ωs * d ≤ 0) :
     ¬ ∃ ω : ℂ, 0 < ω.im ∧ trappedElectronPolynomial f b ωs d 0 ω = 0 := by
   rw [exists_unstable_collisionless_iff hf, not_lt]
   exact (mul_nonpos_of_nonneg_of_nonpos (by linarith) hd).trans (sq_nonneg _)
@@ -259,7 +258,7 @@ theorem not_unstable_of_precession_reversed (hf : f < 1 + b) (hd : ωs * d ≤ 0
 deeply trapped particles precess in the direction of the diamagnetic drift then particles with a
 negative precession factor, which include the barely trapped ones, do not drive a collisionless
 mode. -/
-theorem not_unstable_of_precessionFactor_nonpos {C k s : ℝ} (hf : f < 1 + b) (hC : 0 ≤ ωs * C)
+lemma not_unstable_of_precessionFactor_nonpos {C k s : ℝ} (hf : f < 1 + b) (hC : 0 ≤ ωs * C)
     (hG : precessionFactor k s ≤ 0) :
     ¬ ∃ ω : ℂ, 0 < ω.im ∧
       trappedElectronPolynomial f b ωs (C * precessionFactor k s) 0 ω = 0 :=
@@ -282,7 +281,7 @@ private lemma exists_factorization (p q : ℂ) :
 
 /-- **The dissipative trapped electron mode.** With collisions there is exactly one growing mode,
 for every value of the precession frequency. -/
-theorem existsUnique_unstable_collisional (hf0 : 0 < f) (hf : f < 1 + b) (hb : 0 < b)
+lemma existsUnique_unstable_collisional (hf0 : 0 < f) (hf : f < 1 + b) (hb : 0 < b)
     (hωs : ωs ≠ 0) (hν : 0 < ν) :
     ∃! ω : ℂ, 0 < ω.im ∧ trappedElectronPolynomial f b ωs d ν ω = 0 := by
   set A := 1 + b - f with hA

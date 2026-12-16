@@ -81,7 +81,7 @@ open Set Filter Topology
 /-- A continuous field strength on a surface that is constant on the lines in the direction `(u, v)`
 is quasisymmetric, or constant. In both cases there are coprime integers `M` and `N`, and if the
 field strength is not constant then `M u = N v`. -/
-theorem exists_isQuasisymmetric_of_parallel {B : ℝ → ℝ → ℝ} {u v : ℝ}
+lemma exists_isQuasisymmetric_of_parallel {B : ℝ → ℝ → ℝ} {u v : ℝ}
     (hB : Continuous (Function.uncurry B)) (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ)
     (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ) (huv : u ≠ 0 ∨ v ≠ 0)
     (h : ∀ θ ζ s, B (θ + u * s) (ζ + v * s) = B θ ζ) :
@@ -140,7 +140,7 @@ private lemma hasDerivAt_line_two {B : ℝ → ℝ → ℝ} (hB : Differentiable
 /-- **The converse of the two-term condition.** If the derivatives of the field strength across and
 along the field in a surface have a constant ratio `F`, then the field strength is quasisymmetric.
 If it is not constant then the integers satisfy `F (M ι - N) = M G + N I`. -/
-theorem exists_isQuasisymmetric_of_two_term {B : ℝ → ℝ → ℝ} {ι I G F : ℝ}
+lemma exists_isQuasisymmetric_of_two_term {B : ℝ → ℝ → ℝ} {ι I G F : ℝ}
     (hB : Differentiable ℝ (Function.uncurry B)) (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ)
     (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ) (hne : G + ι * I ≠ 0)
     (h : ∀ θ ζ, G * deriv (fun θ => B θ ζ) θ - I * deriv (B θ) ζ =
@@ -170,7 +170,7 @@ theorem exists_isQuasisymmetric_of_two_term {B : ℝ → ℝ → ℝ} {ι I G F 
 open InnerProductSpace Matrix Space in
 /-- The two-term condition at a point in space is equivalent to a relation between the derivatives
 `Bθ` and `Bζ` of the field strength with respect to the Boozer angles. -/
-theorem two_term_iff_inner {ι β I G F Bp Bθ Bζ : ℝ} {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)}
+lemma two_term_iff_inner {ι β I G F Bp Bθ Bζ : ℝ} {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)}
     (hJ : inverseJacobian gΦ gθ gζ ≠ 0) :
     ⟪(β • gΦ + I • gθ + G • gζ) ⨯ₑ₃ gΦ, Bp • gΦ + Bθ • gθ + Bζ • gζ⟫_ℝ =
         F * ⟪straightField ι gΦ gθ gζ, Bp • gΦ + Bθ • gθ + Bζ • gζ⟫_ℝ ↔
@@ -189,7 +189,7 @@ open InnerProductSpace Matrix Space in
 and `Bζ` and the derivative `D B` along the field line has the derivatives `Dθ` and `Dζ`. The
 gradient of `B ⬝ ∇B`, which is `B² D B` up to a flux function, is a combination of `∇Φ`, `∇B` and
 `∇(D B)`. -/
-theorem triple_product_iff_inner {Bp Bθ Bζ Dp Dθ Dζ a b c : ℝ}
+lemma triple_product_iff_inner {Bp Bθ Bζ Dp Dθ Dζ a b c : ℝ}
     {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} (hJ : inverseJacobian gΦ gθ gζ ≠ 0) (hc : c ≠ 0) :
     ⟪gΦ ⨯ₑ₃ (Bp • gΦ + Bθ • gθ + Bζ • gζ), a • gΦ + b • (Bp • gΦ + Bθ • gθ + Bζ • gζ) +
         c • (Dp • gΦ + Dθ • gθ + Dζ • gζ)⟫_ℝ = 0 ↔ Bθ * Dζ = Bζ * Dθ := by
@@ -354,7 +354,6 @@ noncomputable def fieldLineDerivative (ι : ℝ) (B : ℝ → ℝ → ℝ) (θ �
 constant is constant. -/
 private lemma const_of_periods {β P : ℝ → ℝ} (hP : Continuous P)
     (h : ∀ a x, β (x + P a) = β x) {a b : ℝ} (hab : P a ≠ P b) (x : ℝ) : β x = β 0 := by
-  -- the periods contain an interval
   wlog hlt : P a < P b generalizing a b
   · exact this hab.symm (lt_of_le_of_ne (not_lt.mp hlt) hab.symm)
   set ρ := P b - P a with hρ
@@ -394,7 +393,7 @@ private lemma const_of_periods {β P : ℝ → ℝ} (hP : Continuous P)
 transform `ι` the field strength `B` satisfies the triple-product condition, its extrema on each
 field line are not degenerate, and `B` has the value `b₀` on a curve that meets the field line with
 the label `α` at `ζ = c(α)`. Then `B` is quasisymmetric. -/
-theorem exists_isQuasisymmetric_of_triple_product {B : ℝ → ℝ → ℝ} {ι b₀ : ℝ} {c : ℝ → ℝ}
+lemma exists_isQuasisymmetric_of_triple_product {B : ℝ → ℝ → ℝ} {ι b₀ : ℝ} {c : ℝ → ℝ}
     (hB : ContDiff ℝ 2 (Function.uncurry B)) (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ)
     (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ) (hι : Irrational ι)
     (htriple : ∀ θ ζ, deriv (fun θ => B θ ζ) θ * deriv (fieldLineDerivative ι B θ) ζ =

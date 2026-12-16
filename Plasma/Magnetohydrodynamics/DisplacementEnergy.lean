@@ -8,6 +8,7 @@ module
 public import Plasma.Magnetohydrodynamics.ForceOperator
 public import Plasma.VectorCalculus.BoxIntegral
 public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.VectorCalculus.FieldLineCurvature
 /-!
 
 # The potential energy of a displacement
@@ -21,9 +22,9 @@ The difference `η ⬝ F ξ - ξ ⬝ F η` is a divergence. The flux has no comp
 which `ξ`, `η` and the magnetic field `B` are tangent. The operator is therefore symmetric for
 displacements that are tangent to a rigid wall. This is proved here for a box.
 
-With `Q = ∇ × (ξ × B)` the energy is
+With `Q = ∇ ⨯ (ξ ⨯ B)` the energy is
 
-`δW = 1/2 ∫ (Q² / μ₀ - ξ ⬝ (J × Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ + γ p (∇ ⬝ ξ)²)`.
+`δW = 1/2 ∫ (Q² / μ₀ - ξ ⬝ (J ⨯ Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ + γ p (∇ ⬝ ξ)²)`.
 
 A component of `ξ` along the field changes only the last term. For a displacement perpendicular to
 the field the integrand is the sum of five terms:
@@ -33,7 +34,7 @@ the field the integrand is the sum of five terms:
   the field lines;
 * `γ p (∇ ⬝ ξ)²`, the compression of the plasma;
 * `-2 (ξ ⬝ ∇p) (ξ ⬝ κ)`, the drive by the pressure gradient;
-* `-(J ⬝ B / B²) ξ ⬝ (B × Q_⊥)`, the drive by the parallel current.
+* `-(J ⬝ B / B²) ξ ⬝ (B ⨯ Q_⊥)`, the drive by the parallel current.
 
 The first three terms are nonnegative.
 
@@ -49,8 +50,7 @@ The first three terms are nonnegative.
 
 - A. The symmetry of the force operator
 - B. The energy integral
-- C. The curvature of the field lines
-- D. The resolution of the energy
+- C. The resolution of the energy
 
 ## iv. References
 
@@ -122,7 +122,7 @@ lemma contDiff_displacementPressure (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 
   have h2 : ContDiff ℝ 1 p := hp.of_le one_le_two
   exact ((h1.inner ℝ (contDiff_grad hp)).neg).sub ((contDiff_const.mul h2).mul (contDiff_div hξ))
 
-/-- The flux `-Q × (η × B) / μ₀ - p₁ η` with the changes `Q` and `p₁` of the magnetic field and the
+/-- The flux `-Q ⨯ (η ⨯ B) / μ₀ - p₁ η` with the changes `Q` and `p₁` of the magnetic field and the
 pressure by the displacement `ξ`. Its divergence is the part of the work of the force of `ξ` on the
 displacement `η` that does not contribute to the energy. -/
 noncomputable def displacementFlux (𝓕 : FreeSpace) (γ : ℝ) (B : Space → EuclideanSpace ℝ (Fin 3))
@@ -139,8 +139,8 @@ lemma contDiff_displacementFlux (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) 
       ((contDiff_displacementPressure hp hξ).neg.smul hη)
 
 /-- The work of the force of the displacement `ξ` on the displacement `η` is a divergence minus
-`Q(ξ) ⬝ Q(η) / μ₀ - η ⬝ (J × Q(ξ)) - p₁(ξ) ∇ ⬝ η`. -/
-theorem inner_forceOperator (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ)
+`Q(ξ) ⬝ Q(η) / μ₀ - η ⬝ (J ⨯ Q(ξ)) - p₁(ξ) ∇ ⬝ η`. -/
+lemma inner_forceOperator (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ)
     (hη : ContDiff ℝ 1 η) (x : Space) :
     ⟪η x, forceOperator 𝓕 γ B J p ξ x⟫_ℝ =
       (∇ ⬝ displacementFlux 𝓕 γ B p ξ η) x -
@@ -151,8 +151,8 @@ theorem inner_forceOperator (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ
   have hP := (contDiff_displacementPressure (γ := γ) hp hξ).differentiable one_ne_zero
   have hη' := hη.differentiable one_ne_zero
   have hηB := differentiable_fun_cross hη' (hB.differentiable two_ne_zero)
-  have h1 := div_cross hQ hηB x
-  have h2 := div_fun_smul hP.neg hη' x
+  have h1 := div_cross _ _ hQ hηB x
+  have h2 := div_fun_smul _ _ hP.neg hη' x
   have h3 : (∇ ⬝ displacementFlux 𝓕 γ B p ξ η) x =
       -𝓕.μ₀⁻¹ * (∇ ⬝ fun y => displacementField B ξ y ⨯ₑ₃ (η y ⨯ₑ₃ B y)) x +
         (∇ ⬝ fun y => (-displacementPressure γ p ξ) y • η y) x := by
@@ -162,13 +162,13 @@ theorem inner_forceOperator (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ
     refine h4.trans ?_
     rw [Pi.add_apply]
     congr 1
-    have h5 := div_fun_smul (a := fun _ => -𝓕.μ₀⁻¹) (differentiable_const _)
+    have h5 := div_fun_smul (fun _ => -𝓕.μ₀⁻¹) _ (differentiable_const _)
       (differentiable_fun_cross hQ hηB) x
     rw [h5]
     have h6 : ∇ (fun _ : Space => -𝓕.μ₀⁻¹) x = 0 := by
       ext i
       simp
-    rw [h6, inner_zero_left, add_zero]
+    rw [h6, inner_zero_left, zero_add]
   have h7 : ∇ (-displacementPressure γ p ξ) x = -∇ (displacementPressure γ p ξ) x := by
     ext i
     simp only [grad_apply, PiLp.neg_apply, Space.deriv_eq]
@@ -200,12 +200,12 @@ private lemma contDiff_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB :
 /-- The current density of an equilibrium has no divergence. -/
 lemma div_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (x : Space) :
     (∇ ⬝ J) x = 0 := by
-  have h1 := div_fun_smul (a := fun _ => 𝓕.μ₀) (differentiable_const _)
+  have h1 := div_fun_smul (fun _ => 𝓕.μ₀) _ (differentiable_const _)
     ((contDiff_currentDensity h hB).differentiable one_ne_zero) x
   have h2 : ∇ (fun _ : Space => 𝓕.μ₀) x = 0 := by
     ext i
     simp
-  rw [h2, inner_zero_left, add_zero, ← funext h.ampere, div_of_curl_eq_zero _ hB] at h1
+  rw [h2, inner_zero_left, zero_add, ← funext h.ampere, div_of_curl_eq_zero _ hB] at h1
   exact (mul_eq_zero.mp h1.symm).resolve_left 𝓕.μ₀_ne_zero
 
 /-- The force operator takes twice continuously differentiable displacements to continuous
@@ -232,7 +232,7 @@ lemma continuous_forceOperator (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDi
       continuous_const
   exact ((h1.const_smul 𝓕.μ₀⁻¹).add h2).sub h3
 
-/-- The triple product `J ⬝ (ξ × η)` has the derivative along the field that makes the force
+/-- The triple product `J ⬝ (ξ ⨯ η)` has the derivative along the field that makes the force
 operator symmetric up to a divergence. -/
 private lemma inner_grad_triple (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
     (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 1 ξ) (hη : ContDiff ℝ 1 η) (x : Space) :
@@ -315,7 +315,7 @@ private lemma contDiff_symmetryFlux (h : IsStaticEquilibrium 𝓕 B J p) (hB : C
 
 /-- The difference of the works of the forces of two displacements on each other is a
 divergence. -/
-theorem inner_forceOperator_sub (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
+lemma inner_forceOperator_sub (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
     (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) (hη : ContDiff ℝ 2 η) (x : Space) :
     ⟪η x, forceOperator 𝓕 γ B J p ξ x⟫_ℝ - ⟪ξ x, forceOperator 𝓕 γ B J p η x⟫_ℝ =
       (∇ ⬝ fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ • B x + displacementFlux 𝓕 γ B p ξ η x -
@@ -329,7 +329,7 @@ theorem inner_forceOperator_sub (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContD
   have hWd := (contDiff_displacementFlux (𝓕 := 𝓕) (γ := γ) hB hp hξ hη1).differentiable one_ne_zero
   have hVd := (contDiff_displacementFlux (𝓕 := 𝓕) (γ := γ) hB hp hη hξ1).differentiable one_ne_zero
   have h1 := h.inner_grad_triple hB hp hξ1 hη1 x
-  have h2 := div_fun_smul hTd hBd x
+  have h2 := div_fun_smul _ _ hTd hBd x
   have h3 := congrFun (div_add (fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ • B x)
     (displacementFlux 𝓕 γ B p ξ η) (hTd.fun_smul hBd) hWd) x
   have h4 := congrFun (div_fun_sub (fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ • B x +
@@ -356,7 +356,7 @@ private lemma displacementFlux_wall {x : Space} {i : Fin 3} (hBi : B x i = 0) (h
 
 /-- The force operator is symmetric for displacements of the plasma in a box that are tangent to
 the walls, if the magnetic field is tangent to the walls. -/
-theorem integral_box_forceOperator_symm (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
+lemma integral_box_forceOperator_symm (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
     (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) (hη : ContDiff ℝ 2 η) {a b : Fin 3 → ℝ}
     (hab : a ≤ b) (hBw : IsTangentToBox B a b) (hξw : IsTangentToBox ξ a b)
     (hηw : IsTangentToBox η a b) :
@@ -392,7 +392,7 @@ theorem integral_box_forceOperator_symm (h : IsStaticEquilibrium 𝓕 B J p) (hB
 -/
 
 /-- The part of the density of twice the potential energy of a displacement `ξ` that does not depend
-on the compressibility of the plasma, `Q² / μ₀ - ξ ⬝ (J × Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ`. -/
+on the compressibility of the plasma, `Q² / μ₀ - ξ ⬝ (J ⨯ Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ`. -/
 noncomputable def _root_.Plasma.fluidEnergyDensity (𝓕 : FreeSpace)
     (B J : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ)
     (ξ : Space → EuclideanSpace ℝ (Fin 3)) (x : Space) : ℝ :=
@@ -400,7 +400,7 @@ noncomputable def _root_.Plasma.fluidEnergyDensity (𝓕 : FreeSpace)
     ⟪ξ x, J x ⨯ₑ₃ displacementField B ξ x⟫_ℝ + ⟪ξ x, ∇ p x⟫_ℝ * (∇ ⬝ ξ) x
 
 /-- The potential energy `δW = -1/2 ∫ ξ ⬝ F ξ` of a displacement tangent to the walls of a box. -/
-theorem integral_box_inner_forceOperator_self (h : IsStaticEquilibrium 𝓕 B J p)
+lemma integral_box_inner_forceOperator_self (h : IsStaticEquilibrium 𝓕 B J p)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) {a b : Fin 3 → ℝ}
     (hab : a ≤ b) (hBw : IsTangentToBox B a b) (hξw : IsTangentToBox ξ a b) :
     -(1 / 2) * ∫ y in Set.Icc a b,
@@ -440,7 +440,7 @@ theorem integral_box_inner_forceOperator_self (h : IsStaticEquilibrium 𝓕 B J 
 
 /-- A displacement `l B` along the field changes the energy density only by a divergence. Its flux
 is tangent to a wall to which the magnetic field is tangent. -/
-theorem fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
+lemma fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
     (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 1 ξ) {l : Space → ℝ} (hl : ContDiff ℝ 1 l) (x : Space) :
     fluidEnergyDensity 𝓕 B J p (fun x => ξ x + l x • B x) x =
       fluidEnergyDensity 𝓕 B J p ξ x + (∇ ⬝ fun x => (l x * ⟪ξ x, ∇ p x⟫_ℝ) • B x) x := by
@@ -461,16 +461,15 @@ theorem fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB
   have hdiv1 : (∇ ⬝ fun x => ξ x + l x • B x) x = (∇ ⬝ ξ) x + ⟪∇ l x, B x⟫_ℝ := by
     have h1 := congrFun (div_add ξ (fun x => l x • B x) hξd (hld.fun_smul hBd)) x
     refine h1.trans ?_
-    rw [Pi.add_apply, div_fun_smul hld hBd, h.div_eq_zero, mul_zero, zero_add]
-  -- The derivative of `ξ ⬝ ∇p` along the field is the product of `Q` and the pressure gradient.
+    rw [Pi.add_apply, div_fun_smul _ _ hld hBd, h.div_eq_zero, mul_zero, add_zero]
   have hQp : ⟪∇ (fun x => ⟪ξ x, ∇ p x⟫_ℝ) x, B x⟫_ℝ = ⟪displacementField B ξ x, ∇ p x⟫_ℝ := by
-    have h2 := div_cross (differentiable_fun_cross hξd hBd) hpd x
+    have h2 := div_cross _ _ (differentiable_fun_cross hξd hBd) hpd x
     have h3 : (fun y => (ξ y ⨯ₑ₃ B y) ⨯ₑ₃ ∇ p y) = fun y => ⟪ξ y, ∇ p y⟫_ℝ • B y := by
       funext y
       rw [cross_cross_eq, hBp, zero_smul, sub_zero]
     have h4 : (∇ ⨯ ∇ p) x = 0 := congrFun (curl_of_grad_eq_zero p hp) x
-    rw [h3, div_fun_smul hGd hBd, h.div_eq_zero, h4, inner_zero_right, sub_zero, mul_zero,
-      zero_add] at h2
+    rw [h3, div_fun_smul _ _ hGd hBd, h.div_eq_zero, h4, inner_zero_right, sub_zero, mul_zero,
+      add_zero] at h2
     rw [h2, real_inner_comm]
     rfl
   have hJQ : ⟪B x, J x ⨯ₑ₃ displacementField B ξ x⟫_ℝ = -⟪displacementField B ξ x, ∇ p x⟫_ℝ := by
@@ -483,7 +482,7 @@ theorem fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB
     simp only [grad_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Space.deriv_eq]
     rw [fderiv_fun_mul (hld x) (hGd x)]
     simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-  rw [div_fun_smul (hld.fun_mul hGd) hBd, h.div_eq_zero, hgradl]
+  rw [div_fun_smul _ _ (hld.fun_mul hGd) hBd, h.div_eq_zero, hgradl]
   simp only [fluidEnergyDensity, hQ]
   rw [hG, hdiv1, inner_add_left (ξ x), real_inner_smul_left, hJQ, inner_add_left,
     real_inner_smul_left, real_inner_smul_left, hQp]
@@ -493,41 +492,7 @@ end IsStaticEquilibrium
 
 /-!
 
-## C. The curvature of the field lines
-
--/
-
-/-- The curvature `κ = (b ⬝ ∇) b` of the field lines, where `b = B / |B|`. -/
-noncomputable def fieldLineCurvature (B : Space → EuclideanSpace ℝ (Fin 3)) (x : Space) :
-    EuclideanSpace ℝ (Fin 3) :=
-  WithLp.toLp 2 fun i => ∑ j, ‖B x‖⁻¹ * B x j * ∂[j] (fun x => ‖B x‖⁻¹ * B x i) x
-
-/-- For a vector `w` perpendicular to the field, `w ⬝ κ = w ⬝ (B ⬝ ∇) B / B²`. -/
-lemma inner_fieldLineCurvature {x : Space} (hB : DifferentiableAt ℝ B x) (hB0 : B x ≠ 0)
-    {w : EuclideanSpace ℝ (Fin 3)} (hw : ⟪w, B x⟫_ℝ = 0) :
-    ⟪w, fieldLineCurvature B x⟫_ℝ * ‖B x‖ ^ 2 =
-      ∑ i, w i * ∑ j, B x j * ∂[j] (fun x => B x i) x := by
-  have hn : DifferentiableAt ℝ (fun x => ‖B x‖⁻¹) x := (hB.norm ℝ hB0).fun_inv (norm_ne_zero_iff.mpr
-    hB0)
-  have hBi (i : Fin 3) : DifferentiableAt ℝ (fun x => B x i) x := by fun_prop
-  have hd (i j : Fin 3) : ∂[j] (fun x => ‖B x‖⁻¹ * B x i) x =
-      ‖B x‖⁻¹ * ∂[j] (fun x => B x i) x + B x i * ∂[j] (fun x => ‖B x‖⁻¹) x := by
-    simp only [Space.deriv_eq]
-    rw [fderiv_fun_mul hn (hBi i)]
-    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-  have h0 : ‖B x‖ ≠ 0 := norm_ne_zero_iff.mpr hB0
-  simp only [inner_eq_three] at hw
-  simp only [inner_eq_three, fieldLineCurvature, hd, Fin.sum_univ_three]
-  generalize ∂[0] (fun x => ‖B x‖⁻¹) x = d₀
-  generalize ∂[1] (fun x => ‖B x‖⁻¹) x = d₁
-  generalize ∂[2] (fun x => ‖B x‖⁻¹) x = d₂
-  generalize ‖B x‖ = β at *
-  field_simp
-  linear_combination β * (B x 0 * d₀ + B x 1 * d₁ + B x 2 * d₂) * hw
-
-/-!
-
-## D. The resolution of the energy
+## C. The resolution of the energy
 
 -/
 
@@ -547,7 +512,6 @@ lemma inner_displacementField (h : IsStaticEquilibrium 𝓕 B J p) (hB : Differe
   have hξi (i : Fin 3) : DifferentiableAt ℝ (fun x => ξ x i) x := by
     have := hξ x
     fun_prop
-  -- The derivative of `ξ ⬝ B = 0` in the direction `j`.
   have hz (j : Fin 3) : ∑ i, (ξ x i * ∂[j] (fun x => B x i) x +
       B x i * ∂[j] (fun x => ξ x i) x) = 0 := by
     have h1 := (((hξi 0).hasFDerivAt.mul (hBi 0).hasFDerivAt).fun_add
@@ -588,7 +552,7 @@ lemma inner_displacementField (h : IsStaticEquilibrium 𝓕 B J p) (hB : Differe
 
 /-- The energy density of a displacement perpendicular to the magnetic field. Here `Q_⊥` is the part
 of the change `Q` of the magnetic field that is perpendicular to the field. -/
-theorem fluidEnergyDensity_eq (h : IsStaticEquilibrium 𝓕 B J p) (hB : Differentiable ℝ B)
+lemma fluidEnergyDensity_eq (h : IsStaticEquilibrium 𝓕 B J p) (hB : Differentiable ℝ B)
     (hξ : Differentiable ℝ ξ) (hperp : ∀ x, ⟪ξ x, B x⟫_ℝ = 0) {x : Space} (hB0 : B x ≠ 0)
     {Qperp : EuclideanSpace ℝ (Fin 3)} (hQ : Qperp = displacementField B ξ x -
       (⟪B x, displacementField B ξ x⟫_ℝ / ‖B x‖ ^ 2) • B x) :

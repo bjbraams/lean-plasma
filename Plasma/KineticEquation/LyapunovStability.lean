@@ -475,7 +475,7 @@ private lemma equilibriumDeviation_le_of_cellEnergy
 /-- **Stability of the uniform equilibrium for the Vlasov–Maxwell system.** The deviation with the
 larger constants `K` at the time `t` is not larger than the deviation with the smaller constants `k`
 at any other time `t'`. -/
-theorem IsVlasovMaxwellSolution.equilibriumDeviation_le (h : IsVlasovMaxwellSolution 𝓕 s f E B)
+lemma IsVlasovMaxwellSolution.equilibriumDeviation_le (h : IsVlasovMaxwellSolution 𝓕 s f E B)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hE : ContDiff ℝ 1 ↿E) (hB : ContDiff ℝ 1 ↿B)
     (hL : 0 ≤ L) (hfp : ∀ i t, IsBoxPeriodic 0 L (f i t)) (hEp : ∀ t, IsBoxPeriodic 0 L (E t))
     (hBp : ∀ t, IsBoxPeriodic 0 L (B t)) (hG : ∀ i, IsEnergyProfile (G i) (e₀ i) (k i) (K i))
@@ -487,7 +487,7 @@ theorem IsVlasovMaxwellSolution.equilibriumDeviation_le (h : IsVlasovMaxwellSolu
 /-- **Stability of the uniform equilibrium for the Vlasov–Poisson system.** The deviation with the
 larger constants `K` at the time `t` is not larger than the deviation with the smaller constants `k`
 at any other time `t'`. -/
-theorem IsPeriodicVlasovPoissonSolution.equilibriumDeviation_le {ρ₀ : ℝ} {φ : Time → Space → ℝ}
+lemma IsPeriodicVlasovPoissonSolution.equilibriumDeviation_le {ρ₀ : ℝ} {φ : Time → Space → ℝ}
     (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ) (hf : ∀ i, HasBoundedVelocities (f i) R)
     (hφ : ContDiff ℝ 3 ↿φ) (hL : 0 ≤ L) (hG : ∀ i, IsEnergyProfile (G i) (e₀ i) (k i) (K i))
     (t t' : Time) : equilibriumDeviation 𝓕 s G e₀ K L f (electrostaticField φ) 0 t ≤
@@ -530,7 +530,7 @@ lemma equilibriumDeviation_le_mul (hf : ∀ i, HasBoundedVelocities (f i) R)
 /-- **Lyapunov stability for the Vlasov–Maxwell system.** The deviation from the equilibrium at the
 time `t` is at most `C` times the deviation at any other time `t'`, where `C` is a bound for the
 ratios `K / k`. -/
-theorem IsVlasovMaxwellSolution.equilibriumDeviation_le_mul (h : IsVlasovMaxwellSolution 𝓕 s f E B)
+lemma IsVlasovMaxwellSolution.equilibriumDeviation_le_mul (h : IsVlasovMaxwellSolution 𝓕 s f E B)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hE : ContDiff ℝ 1 ↿E) (hB : ContDiff ℝ 1 ↿B)
     (hL : 0 ≤ L) (hfp : ∀ i t, IsBoxPeriodic 0 L (f i t)) (hEp : ∀ t, IsBoxPeriodic 0 L (E t))
     (hBp : ∀ t, IsBoxPeriodic 0 L (B t)) (hG : ∀ i, IsEnergyProfile (G i) (e₀ i) (k i) (K i))
@@ -543,7 +543,7 @@ theorem IsVlasovMaxwellSolution.equilibriumDeviation_le_mul (h : IsVlasovMaxwell
 /-- **Lyapunov stability for the Vlasov–Poisson system.** The deviation from the equilibrium at the
 time `t` is at most `C` times the deviation at any other time `t'`, where `C` is a bound for the
 ratios `K / k`. -/
-theorem IsPeriodicVlasovPoissonSolution.equilibriumDeviation_le_mul {ρ₀ : ℝ}
+lemma IsPeriodicVlasovPoissonSolution.equilibriumDeviation_le_mul {ρ₀ : ℝ}
     {φ : Time → Space → ℝ} (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hφ : ContDiff ℝ 3 ↿φ) (hL : 0 ≤ L)
     (hG : ∀ i, IsEnergyProfile (G i) (e₀ i) (k i) (K i)) {C : ℝ} (hC1 : 1 ≤ C)

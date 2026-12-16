@@ -93,7 +93,7 @@ lemma hasDerivAt_vacuumFlux (b c : ℝ) {r : ℝ} (hr : r ≠ 0) :
   ring
 
 /-- The energy of every helical flux that vanishes on the wall is at least `λ φ(a)²`. -/
-theorem vacuumEnergy_ge (ha : 0 < a) (hab : a < b) {φ φ' : ℝ → ℝ}
+lemma vacuumEnergy_ge (ha : 0 < a) (hab : a < b) {φ φ' : ℝ → ℝ}
     (hφ : ∀ r ∈ Set.Icc a b, HasDerivAt φ (φ' r) r) (hφ' : ContinuousOn φ' (Set.Icc a b))
     (hb : φ b = 0) : wallFactor a b * φ a ^ 2 ≤ vacuumEnergy a b φ φ' := by
   have hba : 0 < b ^ 2 - a ^ 2 := by nlinarith
@@ -153,7 +153,7 @@ theorem vacuumEnergy_ge (ha : 0 < a) (hab : a < b) {φ φ' : ℝ → ℝ}
   ring
 
 /-- The vacuum field with the flux `c (b² / r - r)` has the least energy `λ φ(a)²`. -/
-theorem vacuumEnergy_vacuumFlux (ha : 0 < a) (hab : a < b) (c : ℝ) :
+lemma vacuumEnergy_vacuumFlux (ha : 0 < a) (hab : a < b) (c : ℝ) :
     vacuumEnergy a b (vacuumFlux b c) (fun r => -(c * (b ^ 2 / r ^ 2 + 1))) =
       wallFactor a b * vacuumFlux b c a ^ 2 := by
   have hba : b ^ 2 - a ^ 2 ≠ 0 := by nlinarith
@@ -214,7 +214,7 @@ variable {x x' x'' ξ ξ' : ℝ → ℝ}
 
 /-- The energy is the sum of a nonnegative integral and a term at the edge of the plasma. The latter
 depends on the current profile only through the safety factor at the edge. -/
-theorem kinkEnergy_eq (hab : a ^ 2 ≠ b ^ 2)
+lemma kinkEnergy_eq (hab : a ^ 2 ≠ b ^ 2)
     (hx : ∀ r, HasDerivAt x (x' r) r) (hx' : ∀ r, HasDerivAt x' (x'' r) r) (hx'' : Continuous x'')
     (hξ : ∀ r, HasDerivAt ξ (ξ' r) r) (hξ' : Continuous ξ') :
     kinkEnergy a b x x' x'' ξ ξ' = (∫ r in (0 : ℝ)..a, r ^ 3 * (1 - x r) ^ 2 * ξ' r ^ 2) +
@@ -255,7 +255,7 @@ theorem kinkEnergy_eq (hab : a ^ 2 ≠ b ^ 2)
 
 /-- The `m = n = 1` mode of a column with the edge safety factor `q > 0` and a wall at the radius
 `b` is unstable if and only if `a² / b² < q < 1`. -/
-theorem exists_kinkEnergy_neg_iff (ha : 0 < a) (hab : a < b)
+lemma exists_kinkEnergy_neg_iff (ha : 0 < a) (hab : a < b)
     (hx : ∀ r, HasDerivAt x (x' r) r) (hx' : ∀ r, HasDerivAt x' (x'' r) r) (hx'' : Continuous x'')
     {q : ℝ} (hq : 0 < q) (hqa : x a = 1 / q) :
     (∃ ξ ξ' : ℝ → ℝ, (∀ r, HasDerivAt ξ (ξ' r) r) ∧ Continuous ξ' ∧

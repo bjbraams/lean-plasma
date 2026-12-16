@@ -94,7 +94,7 @@ private lemma norm_sub_drift_sq (V : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
 
 /-- If `q V B₀ a = 2 k_B T` then the distribution function is a multiple of
 `exp (-(m v² / 2 - V P) / (k_B T))`, where `P` is the canonical momentum. -/
-theorem harrisDistribution_eq (hT : 0 < (T : ℝ)) (hV : s.charge * V * H.B₀ * H.a = 2 * (kB * T))
+lemma harrisDistribution_eq (hT : 0 < (T : ℝ)) (hV : s.charge * V * H.B₀ * H.a = 2 * (kB * T))
     (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
     H.harrisDistribution s kB T n₀ V x v =
       n₀ / (√Real.pi * s.thermalSpeed kB T) ^ 3 * Real.exp (-(s.mass * V ^ 2 / (2 * (kB * T)))) *
@@ -198,19 +198,21 @@ lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace
     simp only [lorentzForce, sheetField, inner_eq_three, PiLp.smul_apply, PiLp.add_apply,
       PiLp.sub_apply, cross_apply_zero, cross_apply_one, cross_apply_two, smul_eq_mul,
       Pi.zero_apply, PiLp.zero_apply, PiLp.single_apply]
-    simp
+    simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, sub_zero, mul_one, zero_sub,
+      zero_add, mul_neg, zero_ne_one, sub_self, add_zero]
     ring
   have ht : ∂ₜ (fun _ : Time => H.harrisDistribution s kB T n₀ V x v) t = 0 := by
     simp [Time.deriv_eq]
   rw [kineticDeriv, ht, ← map_smul, hv, hforce, s.thermalSpeed_sq]
   simp only [hx, Fin.sum_univ_three, smul_eq_mul, magneticField]
-  simp
+  simp only [Fin.isValue, ↓reduceIte, neg_mul, mul_neg, _root_.one_ne_zero, mul_zero, add_zero,
+    Fin.reduceEq, zero_add]
   field_simp
   ring
 
 /-- The distribution function satisfies the Vlasov equation in the field of the sheet if and only if
 the drift velocity satisfies `q V B₀ a = 2 k_B T`. -/
-theorem isVlasovSolution_iff (hT : 0 < (T : ℝ)) (hn : n₀ ≠ 0) :
+lemma isVlasovSolution_iff (hT : 0 < (T : ℝ)) (hn : n₀ ≠ 0) :
     s.IsVlasovSolution (s.lorentzForce 0 fun _ => H.sheetField)
         (fun _ => H.harrisDistribution s kB T n₀ V) ↔
       s.charge * V * H.B₀ * H.a = 2 * (kB * T) := by
@@ -277,7 +279,7 @@ lemma curl_sheetField (𝓕 : FreeSpace) (x : Space) :
 `q V B₀ a = 2 k_B T`, let the charge density at the center vanish, and let the pressure at the
 center be `B₀² / (2 μ₀)`. Then the distribution functions and the magnetic field of the sheet are a
 stationary solution of the Vlasov–Maxwell system without an electric field. -/
-theorem isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
     (T : ι → Temperature) {n₀ V : ι → ℝ} (hT : ∀ i, 0 < (T i : ℝ)) (hn : ∀ i, n₀ i ≠ 0)
     (hB : H.B₀ ≠ 0) (hV : ∀ i, (s i).charge * V i * H.B₀ * H.a = 2 * (kB * T i))
     (hneutral : ∑ i, (s i).charge * n₀ i = 0)

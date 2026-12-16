@@ -76,7 +76,7 @@ lemma localMaxwellian_pos {m n T : ℝ} (hm : 0 < m) (hn : 0 < n) (hT : 0 < T) (
   positivity
 
 /-- The gradient of the Maxwellian at fixed kinetic energy. -/
-theorem hasDerivAt_localMaxwellian {m E n' T' x : ℝ} {n T : ℝ → ℝ} (hm : 0 < m)
+lemma hasDerivAt_localMaxwellian {m E n' T' x : ℝ} {n T : ℝ → ℝ} (hm : 0 < m)
     (hn : HasDerivAt n n' x) (hT : HasDerivAt T T' x) (hn0 : n x ≠ 0) (hT0 : 0 < T x) :
     HasDerivAt (fun x => localMaxwellian m (n x) (T x) E)
       ((n' / n x + (E / T x - 3 / 2) * (T' / T x)) * localMaxwellian m (n x) (T x) E) x := by
@@ -115,7 +115,7 @@ theorem hasDerivAt_localMaxwellian {m E n' T' x : ℝ} {n T : ℝ → ℝ} (hm :
 
 /-- The rate of change of the free energy density `T f² / (2 F)` at a point of phase space where the
 perturbation changes by the radial convection of the background and by other terms `N`. -/
-theorem hasDerivAt_freeEnergyDensity {f : ℝ → ℝ} {t w F F' N T : ℝ}
+lemma hasDerivAt_freeEnergyDensity {f : ℝ → ℝ} {t w F F' N T : ℝ}
     (hf : HasDerivAt f (-(w * F') + N) t) :
     HasDerivAt (fun t => T * f t ^ 2 / (2 * F))
       (-(T * (f t / F) * (w * F')) + T * (f t / F) * N) t := by
@@ -129,7 +129,7 @@ theorem hasDerivAt_freeEnergyDensity {f : ℝ → ℝ} {t w F F' N T : ℝ}
 and the energy flux `∫ E w f`. The integrals are over phase space with the measure `μ`, where `E` is
 the kinetic energy, `w` the radial velocity and `f` the perturbation of the distribution. The factor
 `G` is the gradient of the Maxwellian. -/
-theorem freeEnergyInjection_eq {Z : Type*} [MeasurableSpace Z] {μ : Measure Z} {E w f G : Z → ℝ}
+lemma freeEnergyInjection_eq {Z : Type*} [MeasurableSpace Z] {μ : Measure Z} {E w f G : Z → ℝ}
     {m n T n' T' : ℝ} (hm : 0 < m) (hn : 0 < n) (hT : 0 < T)
     (hG : ∀ z, G z = (n' / n + (E z / T - 3 / 2) * (T' / T)) * localMaxwellian m n T (E z))
     (hΓ : Integrable (fun z => w z * f z) μ) (hQ : Integrable (fun z => E z * (w z * f z)) μ) :

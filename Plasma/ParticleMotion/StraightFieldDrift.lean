@@ -7,19 +7,22 @@ module
 
 public import Plasma.ParticleMotion.AdiabaticMoment
 public import Plasma.ParticleMotion.GuidingCenter
-import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.ODE.Gronwall
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The accuracy of the gradient drift in a straight magnetic field
+
+A bound on the error of the gradient drift.
 
 ## i. Overview
 
 In a magnetic field `β(x) b` with a fixed direction `b` the strength `β` does not vary along `b`,
 because the field has no divergence. A particle in such a field gyrates about a guiding center that
 moves with the constant parallel velocity `u` and the gradient drift
-`μ / (q β) b × ∇β`. The reduced guiding-center equations contain this motion exactly.
+`μ / (q β) b ⨯ ∇β`. The reduced guiding-center equations contain this motion exactly.
 
 This module compares a solution of the reduced equations with a solution of the Lorentz equation
 that has the same initial gyrocenter, parallel velocity and magnetic moment. Let the field satisfy
@@ -71,7 +74,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 -/
 
 /-- The velocity of the corrected gyrocenter `y + c / Ω + (w ⬝ G) w / (2 Ω³)` of a particle at `y`
-with velocity `v`. Here `w` is the perpendicular velocity, `c = v × b`, and `G` is the gradient of
+with velocity `v`. Here `w` is the perpendicular velocity, `c = v ⨯ b`, and `G` is the gradient of
 the gyrofrequency `Ω`. It is the parallel velocity plus the gradient drift plus terms of second
 order. -/
 private lemma hasDerivAt_correctedGyrocenter {y v : ℝ → EuclideanSpace ℝ (Fin 3)}
@@ -376,8 +379,8 @@ variable {s : Species} {β : Space → ℝ} {b : EuclideanSpace ℝ (Fin 3)}
 
 /-- The reduced guiding-center equations in the static magnetic field `β(x) b` with constant unit
 vector `b` and no electric field. The velocity is the parallel velocity plus the gradient drift
-`μ / (q β) b × ∇β`, and the parallel velocity is constant. -/
-theorem IsGuidingCenterMotion.derivVec_straight
+`μ / (q β) b ⨯ ∇β`, and the parallel velocity is constant. -/
+lemma IsGuidingCenterMotion.derivVec_straight
     (h : s.IsGuidingCenterMotion (fun _ _ => 0) (fun _ => A) (fun _ _ => b) (fun _ => β) X u μ θ)
     (hq : s.charge ≠ 0) (hA : Differentiable ℝ A) (hβ : Differentiable ℝ β) (hb : ‖b‖ = 1)
     (hAβ : ∀ x, (∇ ⨯ A) x = β x • b) (hβb : ∀ x, ⟪∇ β x, b⟫_ℝ = 0) (h0 : ∀ x, β x ≠ 0)
@@ -419,7 +422,7 @@ guiding center `X` obeys the reduced equations and starts at time `t₁` at the 
 particle with the parallel velocity and the magnetic moment of the particle. At each later time
 `t₂` their distance is at most `4 ρ exp((3 / 2) (ρ / L) (V (t₂ - t₁) / L))`, where `ρ` is the
 gyroradius of a particle of speed `V` in the field `B₀`. -/
-theorem IsTrajectory.dist_guidingCenter_le {x : Time → Space} {B₀ L V : ℝ} {t₁ t₂ : Time}
+lemma IsTrajectory.dist_guidingCenter_le {x : Time → Space} {B₀ L V : ℝ} {t₁ t₂ : Time}
     (hx : s.IsTrajectory (s.lorentzForce 0 (fun _ y => β y • b)) x)
     (hX : s.IsGuidingCenterMotion (fun _ _ => 0) (fun _ => A) (fun _ _ => b) (fun _ => β) X u μ θ)
     (hq : s.charge ≠ 0) (hA : Differentiable ℝ A) (hβ : ContDiff ℝ 2 β) (hb : ‖b‖ = 1)

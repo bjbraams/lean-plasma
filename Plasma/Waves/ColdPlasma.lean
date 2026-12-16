@@ -33,8 +33,8 @@ a plane wave at real frequency therefore either propagates or is evanescent.
   dispersion relation.
 - `Plasma.ColdPermittivity.discriminant_eq` : The discriminant as a sum of two squares.
 - `Plasma.ColdPermittivity.im_eq_zero_of_dispersion` : The squared refractive index is real.
-- `Plasma.ColdPermittivity.dispersion_parallel`, `Plasma.ColdPermittivity.dispersion_perpendicular`
-  : Propagation along and across the magnetic field.
+- `Plasma.ColdPermittivity.dispersion_parallel` : Propagation along the magnetic field.
+- `Plasma.ColdPermittivity.dispersion_perpendicular` : Propagation across the magnetic field.
 
 ## iii. Table of contents
 

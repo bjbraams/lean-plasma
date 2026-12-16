@@ -22,7 +22,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Algebra.Module.ZLattice.Summable
 
 /-!
+
 # The equation `(∂_ζ + x ∂_θ) f = g` on a family of tori
+
+## i. Overview
 
 On the torus with the parameter `x` the operator `∂_ζ + x ∂_θ` has the slope `x`. For `g` with the
 Fourier coefficients `s_k(x)`, `k = (m, n)`, the coefficients of a solution `f` are
@@ -38,18 +41,23 @@ solution on each torus, but no solution that is continuous in the three variable
 The functions `g` here are given by their Fourier series. The coefficients are smooth functions of
 `x` and their derivatives decrease faster than each power of `1 + |m| + |n|`.
 
-## Main definitions
+## ii. Key results
 
-* `IsRapidlyDecaying`: the condition on the coefficients.
-* `torusSeries`: the sum of the Fourier series.
+- `IsRapidlyDecaying` : The condition on the coefficients.
+- `torusSeries` : The sum of the Fourier series.
+- `exists_hadamard_quotient` : The quotient of a smooth function by `x - x₀`, with bounds.
+- `IsRapidlyDecaying.contDiff_torusSeries` : The sum of the series is smooth.
+- `exists_smooth_transport_of_shear` : A smooth solution on all tori.
+- `exists_smooth_transport_of_shear_Icc` : A smooth solution for an interval of parameters.
+- `not_exists_continuous_transport_of_no_shear` : The example with the slope `x²`.
 
-## Main statements
+## iii. Table of contents
 
-* `exists_hadamard_quotient`: the quotient of a smooth function by `x - x₀`, with bounds.
-* `IsRapidlyDecaying.contDiff_torusSeries`: the sum of the series is smooth.
-* `exists_smooth_transport_of_shear`: a smooth solution on all tori.
-* `exists_smooth_transport_of_shear_Icc`: a smooth solution for an interval of parameters.
-* `not_exists_continuous_transport_of_no_shear`: the example with the slope `x²`.
+- A. Families of Fourier series and of solutions
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -57,9 +65,15 @@ The functions `g` here are given by their Fourier series. The coefficients are s
 open MeasureTheory Complex Set
 open scoped ContDiff
 
+/-!
+
+## A. Families of Fourier series and of solutions
+
+-/
+
 /-- A smooth function that vanishes at `x₀` is the product of `x - x₀` and a smooth function `h`. A
 bound for the derivative of order `j + 1` is a bound for the derivative of `h` of order `j`. -/
-theorem exists_hadamard_quotient {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) {x₀ : ℝ} (h0 : f x₀ = 0) :
+lemma exists_hadamard_quotient {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) {x₀ : ℝ} (h0 : f x₀ = 0) :
     ∃ h : ℝ → ℂ, ContDiff ℝ ∞ h ∧ (∀ x, f x = (x - x₀) * h x) ∧
       ∀ (j : ℕ) (C : ℝ), (∀ x, ‖iteratedDeriv (j + 1) f x‖ ≤ C) →
         ∀ x, ‖iteratedDeriv j h x‖ ≤ C := by
@@ -138,12 +152,12 @@ theorem exists_hadamard_quotient {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) {x�
 noncomputable def modeSize (k : ℤ × ℤ) : ℝ := 1 + |(k.1 : ℝ)| + |(k.2 : ℝ)|
 
 /-- The size of a pair of integers is at least one. -/
-theorem one_le_modeSize (k : ℤ × ℤ) : 1 ≤ modeSize k := by
+lemma one_le_modeSize (k : ℤ × ℤ) : 1 ≤ modeSize k := by
   rw [modeSize]
   linarith [abs_nonneg (k.1 : ℝ), abs_nonneg (k.2 : ℝ)]
 
 /-- The sum of the inverse third powers of the sizes converges. -/
-theorem summable_inv_modeSize_pow : Summable fun k : ℤ × ℤ => (modeSize k ^ 3)⁻¹ := by
+lemma summable_inv_modeSize_pow : Summable fun k : ℤ × ℤ => (modeSize k ^ 3)⁻¹ := by
   have h := TauCeti.summable_pi_int_inv_one_add_norm_pow (d := Fin 2)
   rw [← (finTwoArrowEquiv ℤ).symm.summable_iff] at h
   refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) h
@@ -172,11 +186,11 @@ noncomputable def torusSeries (s : ℤ × ℤ → ℝ → ℂ) (x θ ζ : ℝ) :
   ∑' k, s k x * torusCharacter k θ ζ
 
 /-- The absolute value of a character is one. -/
-theorem norm_torusCharacter (k : ℤ × ℤ) (θ ζ : ℝ) : ‖torusCharacter k θ ζ‖ = 1 := by
+lemma norm_torusCharacter (k : ℤ × ℤ) (θ ζ : ℝ) : ‖torusCharacter k θ ζ‖ = 1 := by
   rw [torusCharacter, norm_exp_ofReal_mul_I]
 
 /-- The series converges absolutely. -/
-theorem IsRapidlyDecaying.summable {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) (x θ ζ : ℝ) :
+lemma IsRapidlyDecaying.summable {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) (x θ ζ : ℝ) :
     Summable fun k => s k x * torusCharacter k θ ζ := by
   obtain ⟨C, hC⟩ := hs.bound 0 3
   refine Summable.of_norm_bounded (summable_inv_modeSize_pow.mul_left C) fun k => ?_
@@ -188,7 +202,7 @@ theorem IsRapidlyDecaying.summable {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapi
 
 /-- The composition with a linear function `L` multiplies the bound for the derivative of order `j`
 by the `j`-th power of the norm of `L`. -/
-private theorem norm_iteratedFDeriv_comp_linear_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f)
+private lemma norm_iteratedFDeriv_comp_linear_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f)
     (L : ℝ × ℝ × ℝ →L[ℝ] ℝ) {B C : ℝ} (hL : ‖L‖ ≤ B) (j : ℕ) (hC : ∀ x, ‖iteratedDeriv j f x‖ ≤ C)
     (p : ℝ × ℝ × ℝ) : ‖iteratedFDeriv ℝ j (fun p => f (L p)) p‖ ≤ C * B ^ j := by
   have h1 : (fun p => f (L p)) = f ∘ L := rfl
@@ -201,7 +215,7 @@ private theorem norm_iteratedFDeriv_comp_linear_le {f : ℝ → ℂ} (hf : ContD
   gcongr
 
 /-- The derivatives of `exp (i t)` have the absolute value one. -/
-private theorem norm_iteratedDeriv_exp (j : ℕ) (t : ℝ) :
+private lemma norm_iteratedDeriv_exp (j : ℕ) (t : ℝ) :
     ‖iteratedDeriv j (fun t : ℝ => exp (t * I)) t‖ ≤ 1 := by
   have h1 : iteratedDeriv j (fun t : ℝ => exp (t * I)) = fun t : ℝ => I ^ j * exp (t * I) := by
     induction j with
@@ -217,7 +231,7 @@ private theorem norm_iteratedDeriv_exp (j : ℕ) (t : ℝ) :
 
 /-- The sum of a Fourier series with rapidly decreasing coefficients is smooth in the parameter and
 in the angles. -/
-theorem IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) :
+lemma IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) :
     ContDiff ℝ ∞ fun p : ℝ × ℝ × ℝ => torusSeries s p.1 p.2.1 p.2.2 := by
   choose C hC using hs.bound
   have hC0 (j N : ℕ) : 0 ≤ C j N := by
@@ -286,7 +300,7 @@ theorem IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} 
 
 /-- If each coefficient vanishes at its resonance then the quotients by `i (n + x m)` are smooth and
 decrease rapidly. -/
-theorem IsRapidlyDecaying.exists_quotient {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
+lemma IsRapidlyDecaying.exists_quotient {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
     (h0 : ∀ (k : ℤ × ℤ) (x : ℝ), k.2 + x * k.1 = 0 → s k x = 0) :
     ∃ u : ℤ × ℤ → ℝ → ℂ, IsRapidlyDecaying u ∧
       ∀ (k : ℤ × ℤ) (x : ℝ), ((k.2 + x * k.1 : ℝ) * I) * u k x = s k x := by
@@ -346,7 +360,7 @@ theorem IsRapidlyDecaying.exists_quotient {s : ℤ × ℤ → ℝ → ℂ} (hs :
   linarith
 
 /-- The derivative of a character along a line with the slope `x`. -/
-private theorem hasDerivAt_character (k : ℤ × ℤ) (x θ ζ t : ℝ) :
+private lemma hasDerivAt_character (k : ℤ × ℤ) (x θ ζ t : ℝ) :
     HasDerivAt (fun t : ℝ => torusCharacter k (θ + x * t) (ζ + t))
       (((k.2 + x * k.1 : ℝ) * I) * torusCharacter k (θ + x * t) (ζ + t)) t := by
   have h1 : HasDerivAt (fun t : ℝ => k.1 * (θ + x * t) + k.2 * (ζ + t)) (k.2 + x * k.1) t := by
@@ -360,7 +374,7 @@ private theorem hasDerivAt_character (k : ℤ × ℤ) (x θ ζ t : ℝ) :
 /-- **Smooth solutions across rational surfaces.** Let `g` be the sum of a Fourier series with
 rapidly decreasing coefficients, which vanish at their resonances `n + x m = 0`. Then the equation
 `(∂_ζ + x ∂_θ) f = g` has a solution that is smooth in the parameter `x` and in the angles. -/
-theorem exists_smooth_transport_of_shear {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
+lemma exists_smooth_transport_of_shear {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
     (h0 : ∀ (k : ℤ × ℤ) (x : ℝ), k.2 + x * k.1 = 0 → s k x = 0) :
     ∃ f : ℝ → ℝ → ℝ → ℂ, ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) ∧
       (∀ x θ ζ, f x (θ + 2 * Real.pi) ζ = f x θ ζ) ∧
@@ -400,7 +414,7 @@ theorem exists_smooth_transport_of_shear {s : ℤ × ℤ → ℝ → ℂ} (hs : 
 
 /-- The product of rapidly decreasing coefficients and a smooth function of the parameter with
 compact support decreases rapidly. -/
-theorem IsRapidlyDecaying.smooth_mul {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) {χ : ℝ → ℂ}
+lemma IsRapidlyDecaying.smooth_mul {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) {χ : ℝ → ℂ}
     (hχ : ContDiff ℝ ∞ χ) (hsupp : HasCompactSupport χ) :
     IsRapidlyDecaying fun k x => χ x * s k x := by
   refine ⟨fun k => hχ.mul (hs.contDiff k), fun j N => ?_⟩
@@ -429,7 +443,7 @@ theorem IsRapidlyDecaying.smooth_mul {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRa
 /-- **Smooth solutions for an interval of surfaces.** If the coefficients vanish at the resonances
 with `a < x < b` then there is a smooth function of `x` and the angles that is a solution for each
 `x` in the smaller interval `[c, d]`. -/
-theorem exists_smooth_transport_of_shear_Icc {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
+lemma exists_smooth_transport_of_shear_Icc {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
     {a b c d : ℝ} (hac : a < c) (hcd : c < d) (hdb : d < b)
     (h0 : ∀ (k : ℤ × ℤ) (x : ℝ), x ∈ Ioo a b → k.2 + x * k.1 = 0 → s k x = 0) :
     ∃ f : ℝ → ℝ → ℝ → ℂ, ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) ∧
@@ -466,7 +480,7 @@ theorem exists_smooth_transport_of_shear_Icc {s : ℤ × ℤ → ℝ → ℂ} (h
   simp only [h5, ofReal_one, one_mul]
 
 /-- On each torus the equation `(∂_ζ + x² ∂_θ) f = x cos θ` has a smooth solution. -/
-theorem exists_transport_of_no_shear (x : ℝ) : ∃ f : ℝ → ℝ → ℝ,
+lemma exists_transport_of_no_shear (x : ℝ) : ∃ f : ℝ → ℝ → ℝ,
     ContDiff ℝ ∞ (Function.uncurry f) ∧ (∀ θ ζ, f (θ + 2 * Real.pi) ζ = f θ ζ) ∧
       (∀ θ ζ, f θ (ζ + 2 * Real.pi) = f θ ζ) ∧
       ∀ θ ζ, HasDerivAt (fun t => f (θ + x ^ 2 * t) (ζ + t)) (x * Real.cos θ) 0 := by
@@ -484,7 +498,7 @@ theorem exists_transport_of_no_shear (x : ℝ) : ∃ f : ℝ → ℝ → ℝ,
 
 /-- **The slope must vary.** There is no continuous function of `x` and the angles that is a
 solution of `(∂_ζ + x² ∂_θ) f = x cos θ` for each `x`. -/
-theorem not_exists_continuous_transport_of_no_shear : ¬ ∃ f : ℝ → ℝ → ℝ → ℝ,
+lemma not_exists_continuous_transport_of_no_shear : ¬ ∃ f : ℝ → ℝ → ℝ → ℝ,
     Continuous (fun p : ℝ × ℝ × ℝ => f p.1 p.2.1 p.2.2) ∧
       (∀ x θ ζ, f x (θ + 2 * Real.pi) ζ = f x θ ζ) ∧
       (∀ x θ ζ, f x θ (ζ + 2 * Real.pi) = f x θ ζ) ∧

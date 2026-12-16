@@ -126,7 +126,7 @@ lemma beamCurrentDensity_le (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (h
 lemma beamForceDensity_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (m S : ℝ) :
     beamForceDensity m S τ vc v₀ vb = S * (m * (vb - v₀)) := by
   have h : ∫ _ in v₀..vb, m * S = S * (m * (vb - v₀)) := by
-    simp
+    simp only [intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul]
     ring
   rw [beamForceDensity, ← h]
   refine intervalIntegral.integral_congr fun v hv => ?_
@@ -159,7 +159,7 @@ beam has the density `nb`, the charge number `Zb` and the velocity `Vb`. The fri
 electrons with ions is proportional to the density and the square of the charge number of the ions,
 so that the sum over all ions is `ne Z` with the effective charge `Z`. The electrons have the
 velocity `Ve` at which the total friction is zero. -/
-theorem drivenCurrent_eq {e nb Zb Vb ne Z Ve : ℝ} (hZ : Z ≠ 0)
+lemma drivenCurrent_eq {e nb Zb Vb ne Z Ve : ℝ} (hZ : Z ≠ 0)
     (hfriction : nb * Zb ^ 2 * (Vb - Ve) + (ne * Z - nb * Zb ^ 2) * (0 - Ve) = 0) :
     e * (Zb * nb * Vb - ne * Ve) = e * Zb * nb * Vb * (1 - Zb / Z) := by
   have h : ne * Ve = nb * Zb ^ 2 * Vb / Z := by
@@ -177,7 +177,7 @@ theorem drivenCurrent_eq {e nb Zb Vb ne Z Ve : ℝ} (hZ : Z ≠ 0)
 /-- The total current `I` of a plasma with the inductance `L` and the resistance `R` after the
 driven current `Id` has been switched on. The second term is the return current that the inductive
 electric field drives. -/
-theorem totalCurrent_eq {L R Id : ℝ} (hL : L ≠ 0) {I I' : ℝ → ℝ}
+lemma totalCurrent_eq {L R Id : ℝ} (hL : L ≠ 0) {I I' : ℝ → ℝ}
     (hI : ∀ t, HasDerivAt I (I' t) t) (h : ∀ t, L * I' t + R * (I t - Id) = 0) (t : ℝ) :
     I t = Id + (I 0 - Id) * Real.exp (-(R / L * t)) := by
   have hd (t : ℝ) : HasDerivAt (fun t => (I t - Id) * Real.exp (R / L * t)) 0 t := by

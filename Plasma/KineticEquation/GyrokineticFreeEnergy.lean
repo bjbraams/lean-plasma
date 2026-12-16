@@ -381,7 +381,7 @@ private lemma sum_charge_mul_integral (hs : IsGyrokineticSlab σ B a c h S φ) (
 
 /-- The balance of the free energy. The free energy changes only due to the gradients of the
 background and the collisions, which are contained in `S`. -/
-theorem hasDerivAt_freeEnergy (hs : IsGyrokineticSlab σ B a c h S φ) (t : ℝ) :
+lemma hasDerivAt_freeEnergy (hs : IsGyrokineticSlab σ B a c h S φ) (t : ℝ) :
     HasDerivAt (gyrokineticFreeEnergy σ h φ)
       (∑ i, (σ i).temperature * ∫ v, PeriodicPlane.integral t (h i v * S i v) ∂(σ i).weight) t := by
   have h1 := HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>

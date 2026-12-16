@@ -174,7 +174,7 @@ private lemma integral_gradShafranovOperator_aux (hψ : ContDiff ℝ 2 (Function
 
 /-- The weak form of the operator `Δ*` with the weight `1 / R`. The function `η` has compact support
 in the half plane `R > 0`. -/
-theorem integral_gradShafranovOperator (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma integral_gradShafranovOperator (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hη : ContDiff ℝ 1 (Function.uncurry η)) (hc : HasCompactSupport (Function.uncurry η))
     (hs : tsupport (Function.uncurry η) ⊆ {x | 0 < x.1}) :
     ∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovOperator ψ x.1 x.2 / x.1) =
@@ -301,7 +301,7 @@ private lemma integral_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Fun
 
 /-- The first variation of the functional. For a variation `η` that vanishes outside a compact
 subset of the region `K` the derivative is `-∫ η (Δ*ψ + μ₀ R² P'(ψ) + G(ψ) G'(ψ)) / R`. -/
-theorem hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hK : IsCompact K) (hKR : ∀ x ∈ K, 0 < x.1)
     (hη : ContDiff ℝ 1 (Function.uncurry η)) (hs : tsupport (Function.uncurry η) ⊆ K) :
     HasDerivAt (fun s => fluxEnergy μ₀ P G K fun R Z => ψ R Z + s * η R Z)
@@ -372,7 +372,7 @@ theorem hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncu
 /-- The functional is stationary with respect to all smooth variations with compact support in the
 interior of the region `K` if and only if the flux function satisfies the Grad–Shafranov equation
 `Δ*ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` there. -/
-theorem isStationary_fluxEnergy_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma isStationary_fluxEnergy_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hK : IsCompact K) (hKR : ∀ x ∈ K, 0 < x.1) :
     (∀ η : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry η) →
         tsupport (Function.uncurry η) ⊆ interior K →

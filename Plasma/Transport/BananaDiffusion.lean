@@ -92,7 +92,7 @@ noncomputable def bananaGeometry (σ : Measure α) (B : α → ℝ) (Bmax : ℝ)
 
 /-- The particle flux in the banana regime, if the averaged kinetic equation holds at every
 speed. -/
-theorem bananaFlux_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hν : ∀ v, 0 < v → ν v ≠ 0)
+lemma bananaFlux_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hν : ∀ v, 0 < v → ν v ≠ 0)
     (hg : ∀ v, 0 < v →
       IsBounceAveragedSolution σ B Bmax (ν v) (-(I * m * v / q) * F' v) 0 (g v)) :
     bananaFlux σ B Bmax I m q ν F' g = -(I * m / q) ^ 2 * bananaGeometry σ B Bmax *
@@ -174,7 +174,7 @@ noncomputable def bananaFluxDiffusivity (σ : Measure α) (B : α → ℝ) (Bmax
 
 /-- A Maxwellian with the density gradient `n'` and a uniform temperature has the diffusive flux
 `Γ = -D n'`. -/
-theorem bananaFlux_maxwellian (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) {T : ℝ}
+lemma bananaFlux_maxwellian (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) {T : ℝ}
     (hT : 0 < T) {ν₀ : ℝ} (hν : ν₀ ≠ 0) (n' : ℝ) (hg : ∀ v, 0 < v →
       IsBounceAveragedSolution σ B Bmax ν₀ (-(I * m * v / q) * maxwellianSpeed n' m T v) 0 (g v)) :
     bananaFlux σ B Bmax I m q (fun _ => ν₀) (maxwellianSpeed n' m T) g =
@@ -287,7 +287,7 @@ the minor radius `r`, with `dψ/dr = ε R₀ B₀ / q_s` for the safety factor `
 the thermal gyroradius is `2 m T / (q B₀)²`. The coefficient depends on all parameters like the
 estimate of a random walk. The ratio tends to `c / 2`, where `c` is the coefficient of `√ε` in the
 effective trapped fraction. -/
-theorem tendsto_bananaFluxDiffusivity_div_randomWalk {B₀ R₀ qs T ν₀ : ℝ} (hB : 0 < B₀)
+lemma tendsto_bananaFluxDiffusivity_div_randomWalk {B₀ R₀ qs T ν₀ : ℝ} (hB : 0 < B₀)
     (hR : 0 < R₀) (hqs : qs ≠ 0) (hm : 0 < m) (hq : q ≠ 0) (hT : 0 < T) (hν : 0 < ν₀) :
     Tendsto (fun ε => bananaFluxDiffusivity (circularSurfaceMeasure ε)
         (fun θ => B₀ / (1 + ε * Real.cos θ)) (B₀ / (1 - ε)) (R₀ * B₀) m q T ν₀ /

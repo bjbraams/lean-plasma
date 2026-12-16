@@ -29,8 +29,8 @@ same test functions. This is the truncation after two Sonine polynomials for the
 distribution function. The vectors `U = v_T² A₀ / 2` and `W = v_T² A₁ / 2` are the mean velocity and
 `-2 q / (5 p)` for the heat flux `q` and the pressure `p`. The integrals are calculated, and the
 equation becomes equivalent to
-`U + (3/2) W + ω b × U = -(∇p / n - F) / (m ν)`,
-`(3/2) U + (13/4 + √2 / Z) W + (5/2) ω b × W = 5 ∇(k_B T) / (2 m ν)`.
+`U + (3/2) W + ω b ⨯ U = -(∇p / n - F) / (m ν)`,
+`(3/2) U + (13/4 + √2 / Z) W + (5/2) ω b ⨯ W = 5 ∇(k_B T) / (2 m ν)`.
 Here `ν` is the collision frequency for the friction of a shifted Maxwellian, `Z` is the charge
 number of the ions and `ω = q B / (m ν)` has the sign of the charge. The external force `F` includes
 the electric force.
@@ -199,7 +199,7 @@ private lemma eq_iff_forall_inner {x y : EuclideanSpace ℝ (Fin 3)} :
 /-- The projected kinetic equation is equivalent to two vector equations, the balance of momentum
 and the balance of the heat flux. The ions have the charge number `Z` and the density `n / Z`, so
 that `C = 2 Z κ n / m²`. The mean velocity is `U = v_T² A₀ / 2`, and `W = v_T² A₁ / 2`. -/
-theorem isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0 < Z)
+lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0 < Z)
     (hκ : C = 2 * Z * κ * n / s.mass ^ 2) (B₀ : ℝ) (b X G A₀ A₁ : EuclideanSpace ℝ (Fin 3)) :
     IsThirteenMomentSolution s kB hT n κ C (B₀ • b) X G (thirteenMomentTrial s kB T A₀ A₁) ↔
       IsThirteenMomentBalance (heatFrictionCoeff Z)
@@ -472,7 +472,7 @@ lemma thirteenMomentDet_ne_zero {α : ℝ} (hα : 9 / 4 < α) (ω : ℝ) : thirt
 
 /-- The inversion of the thirteen-moment equations. All four response functions have the symmetry of
 the magnetic field, and the two cross coefficients are equal. -/
-theorem isThirteenMomentBalance_iff (hb : ‖b‖ = 1) {α : ℝ} (hα : 9 / 4 < α) (ω : ℝ)
+lemma isThirteenMomentBalance_iff (hb : ‖b‖ = 1) {α : ℝ} (hα : 9 / 4 < α) (ω : ℝ)
     (f g U W : EuclideanSpace ℝ (Fin 3)) :
     IsThirteenMomentBalance α ω b f g U W ↔
       U = axisymmetricHom hb (α / (α - 9 / 4), ⟨α, 5 / 2 * ω⟩ / thirteenMomentDet α ω) f -
@@ -549,7 +549,7 @@ theorem isThirteenMomentBalance_iff (hb : ‖b‖ = 1) {α : ℝ} (hα : 9 / 4 <
 
 /-- The balance of the heat flux determines `W` for a given mean velocity. This is the form in which
 the friction and the heat flux are expressed by the mean velocity and the temperature gradient. -/
-theorem IsThirteenMomentBalance.heat_eq (hb : ‖b‖ = 1) {α : ℝ} (hα : 0 < α) {ω : ℝ}
+lemma IsThirteenMomentBalance.heat_eq (hb : ‖b‖ = 1) {α : ℝ} (hα : 0 < α) {ω : ℝ}
     {f g U W : EuclideanSpace ℝ (Fin 3)} (h : IsThirteenMomentBalance α ω b f g U W) :
     W = axisymmetricMap b (1 / α) (α / (α ^ 2 + (5 / 2 * ω) ^ 2))
       (-(5 / 2 * ω / (α ^ 2 + (5 / 2 * ω) ^ 2))) (g - (3 / 2 : ℝ) • U) := by
@@ -574,7 +574,7 @@ theorem IsThirteenMomentBalance.heat_eq (hb : ‖b‖ = 1) {α : ℝ} (hα : 0 <
 
 /-- The entropy production is positive, `f ⬝ U + g ⬝ W > 0`. The magnetic field does not contribute
 directly. -/
-theorem IsThirteenMomentBalance.entropyProduction_pos {α ω : ℝ} (hα : 9 / 4 < α)
+lemma IsThirteenMomentBalance.entropyProduction_pos {α ω : ℝ} (hα : 9 / 4 < α)
     {f g U W : EuclideanSpace ℝ (Fin 3)} (h : IsThirteenMomentBalance α ω b f g U W)
     (h0 : U ≠ 0 ∨ W ≠ 0) : 0 < ⟪f, U⟫_ℝ + ⟪g, W⟫_ℝ := by
   have h1 : ⟪f, U⟫_ℝ + ⟪g, W⟫_ℝ =
@@ -610,10 +610,10 @@ lemma heatFrictionCoeff_gt {Z : ℝ} (hZ : 0 < Z) : 13 / 4 < heatFrictionCoeff Z
 
 /-- The heat flux `q = -5 p W / 2` and the friction force `R = -m n ν (U + 3 W / 2)` in terms of the
 mean velocity `U` and the gradient `G` of the temperature. The response `r` is
-`[A + (5 ω / 2) b ×]⁻¹` with the matrix element `A` for the heat flux. The part of `R` with `G` is
+`[A + (5 ω / 2) b ⨯]⁻¹` with the matrix element `A` for the heat flux. The part of `R` with `G` is
 the thermal force, and the part of `q` with `U` is the thermoelectric heat flux. Their coefficients
 `15 n / 4` and `15 p / 4` agree up to the factor of the temperature. -/
-theorem IsThirteenMomentBalance.heatFlux_friction {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
+lemma IsThirteenMomentBalance.heatFlux_friction {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
     {A ω n p m ν : ℝ} (hA : 0 < A) (hm : m ≠ 0) (hν : ν ≠ 0)
     {f G U W : EuclideanSpace ℝ (Fin 3)}
     (h : IsThirteenMomentBalance A ω b f ((5 / 2 * (m * ν)⁻¹) • G) U W)
@@ -656,7 +656,7 @@ lemma parallelConductivityFactor_eq {Z : ℝ} (hZ : 0 < Z) :
 
 /-- An electric field `E` along the magnetic field, without gradients of pressure and temperature,
 drives the mean velocity `U = (q / (m ν)) E` times the conductivity factor. -/
-theorem IsThirteenMomentBalance.parallel_current {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
+lemma IsThirteenMomentBalance.parallel_current {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
     {Z : ℝ} (hZ : 0 < Z) {ω c : ℝ} {U W : EuclideanSpace ℝ (Fin 3)}
     (h : IsThirteenMomentBalance (heatFrictionCoeff Z) ω b (c • b) 0 U W) :
     U = (parallelConductivityFactor Z * c) • b ∧
@@ -687,7 +687,7 @@ lemma tendsto_parallelConductivityFactor :
 
 /-- In the limit of high ion charge the thirteen-moment conductivity is smaller than the exact
 conductivity of the Lorentz model. The ratio is `39 π / 128`, or about `0.957`. -/
-theorem thirteenMoment_lt_lorentzConductivity (hT : 0 < (T : ℝ)) (hn : 0 < n) (hC : 0 < C)
+lemma thirteenMoment_lt_lorentzConductivity (hT : 0 < (T : ℝ)) (hn : 0 < n) (hC : 0 < C)
     (hq : s.charge ≠ 0) :
     13 / 4 * (n * s.charge ^ 2 / (s.mass * s.lorentzFrictionFrequency kB T C)) <
       s.lorentzConductivity kB T n C := by

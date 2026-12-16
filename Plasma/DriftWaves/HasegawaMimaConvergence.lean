@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Cold ions in a uniform magnetic field with electrons in equilibrium along the field satisfy, in the
 units of the drift ordering with the small parameter `ε`, the equations
 
-`ε (∂ₜ φ + v ⬝ ∇ φ - κ v_x) + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v × e_z`
+`ε (∂ₜ φ + v ⬝ ∇ φ - κ v_x) + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`
 
 for the potential `φ` and the velocity `v`. This module compares their solutions with a solution `Φ`
 of the Hasegawa–Mima equation. The velocity that belongs to `Φ` is the sum `V` of the electric drift
@@ -90,7 +90,7 @@ lemma squareSum_nonneg (χ w z : PeriodicPlane) (q : ℝ × ℝ × ℝ) : 0 ≤ 
 
 /-- The rate of change of the squared difference, up to derivatives with respect to `x` and `y`. The
 fast motion with the rate `1 / ε` contributes only to these derivatives. -/
-theorem dt_difference_eq {ε : ℝ} (hε : ε ≠ 0)
+lemma dt_difference_eq {ε : ℝ} (hε : ε ≠ 0)
     {χ w z u v a b c d f g R₀ R₁ R₂ : PeriodicPlane}
     (h₀ : ε • (dt χ + u * dx χ + v * dy χ + w * a + z * b) + (dx w + dy z) = -(ε ^ 2 • R₀))
     (h₁ : ε • (dt w + u * dx w + v * dy w + w * c + z * d) + dx χ - z = -(ε ^ 2 • R₁))
@@ -274,7 +274,7 @@ private lemma le_exp_mul_of_deriv_le {y y' : ℝ → ℝ} {L s T : ℝ} (hL : 0 
 `ε` in `(0, 1]` and every solution for the ions whose velocity has a divergence of at most `K` for
 `0 ≤ t ≤ T`, the difference of the solutions satisfies `E(t) ≤ exp (C t) (E(0) + C ε² t)` on this
 interval. -/
-theorem comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima κ Φ) (T : ℝ) {K : ℝ}
+lemma comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima κ Φ) (T : ℝ) {K : ℝ}
     (hK : 0 ≤ K) :
     ∃ C, 0 ≤ C ∧ ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow ε κ φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
@@ -363,7 +363,7 @@ theorem comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMim
 /-- Let the initial values for the ions agree with those of a solution `Φ` of the Hasegawa–Mima
 equation up to terms of the order `ε` in the mean. Then for `0 ≤ t ≤ T` the potential differs from
 `Φ`, and the velocity from the electric drift of `Φ`, by terms of the order `ε` in the mean. -/
-theorem IsColdIonFlow.difference_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima κ Φ) (T : ℝ)
+lemma IsColdIonFlow.difference_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima κ Φ) (T : ℝ)
     {K : ℝ} (hK : 0 ≤ K) (C₀ : ℝ) :
     ∃ C, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow ε κ φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →

@@ -13,17 +13,28 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import TauCeti.Analysis.SpecialFunctions.BesselI
 /-!
+
 # Integral representation of the Bessel function `J₀`
+
+## i. Overview
 
 The mean over a circle of a plane wave is a value of the Bessel function `J₀`,
 `∫_{-π}^{π} exp (i x cos θ) dθ = 2 π J₀(x)`. The proof continues the corresponding formula for the
 modified Bessel function `I₀` from real to imaginary arguments. Both sides are entire functions.
 
-## Main results
+## ii. Key results
 
-* `Complex.integral_exp_mul_cos`: the integral of `exp (z cos θ)` for complex `z`.
-* `Real.integral_cexp_mul_cos`: the integral representation of `J₀`.
-* `Real.integral_cexp_mul_cos_sub`: the same for a shifted angle.
+- `Complex.integral_exp_mul_cos` : The integral of `exp (z cos θ)` for complex `z`.
+- `Real.integral_cexp_mul_cos` : The integral representation of `J₀`.
+- `Real.integral_cexp_mul_cos_sub` : The same for a shifted angle.
+
+## iii. Table of contents
+
+- A. Integrals of the exponential of a cosine
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -32,7 +43,13 @@ open MeasureTheory Filter Topology
 
 namespace Complex
 
-private theorem differentiable_integral_exp_mul_cos :
+/-!
+
+## A. Integrals of the exponential of a cosine
+
+-/
+
+private lemma differentiable_integral_exp_mul_cos :
     Differentiable ℂ fun z : ℂ => ∫ θ in -Real.pi..Real.pi, exp (z * Real.cos θ) := by
   intro z₀
   refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
@@ -64,7 +81,7 @@ private theorem differentiable_integral_exp_mul_cos :
     simpa using ((hasDerivAt_id z).mul_const (Real.cos θ : ℂ)).cexp
 
 /-- The integral of `exp (z cos θ)` over a period in terms of a hypergeometric function. -/
-theorem integral_exp_mul_cos (z : ℂ) :
+lemma integral_exp_mul_cos (z : ℂ) :
     ∫ θ in -Real.pi..Real.pi, exp (z * Real.cos θ) =
       2 * Real.pi * regularizedHGFun 0 {1} ((z / 2) ^ 2) := by
   have hF : AnalyticOnNhd ℂ (fun z : ℂ => ∫ θ in -Real.pi..Real.pi, exp (z * Real.cos θ))
@@ -106,7 +123,7 @@ namespace Real
 open Complex
 
 /-- The Bessel function `J₀` is the mean of a plane wave over a circle. -/
-theorem integral_cexp_mul_cos (x : ℝ) :
+lemma integral_cexp_mul_cos (x : ℝ) :
     ∫ θ in -π..π, cexp (x * Real.cos θ * I) = 2 * π * besselJZero x := by
   have h1 := Complex.integral_exp_mul_cos (x * I)
   have h2 : ((x : ℂ) * I / 2) ^ 2 = ((-(x / 2) ^ 2 : ℝ) : ℂ) := by
@@ -119,7 +136,7 @@ theorem integral_cexp_mul_cos (x : ℝ) :
   ring
 
 /-- The mean of a plane wave over a circle does not depend on the direction of the wave. -/
-theorem integral_cexp_mul_cos_sub (x α : ℝ) :
+lemma integral_cexp_mul_cos_sub (x α : ℝ) :
     ∫ θ in (0 : ℝ)..2 * π, cexp (x * Real.cos (θ - α) * I) = 2 * π * besselJZero x := by
   have hper : Function.Periodic (fun θ : ℝ => cexp (x * Real.cos θ * I)) (2 * π) := by
     intro θ

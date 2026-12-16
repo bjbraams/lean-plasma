@@ -11,7 +11,10 @@ import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!
+
 # Vector fields that are carried by a flow
+
+## i. Overview
 
 Let `Φ` be the flow of the time-dependent vector field `b`. A vector field `F` that satisfies
 `∂F/∂t + DF b = Db F - (tr Db) F` is carried by the flow as a density of line elements: its value at
@@ -21,21 +24,35 @@ determinant of this derivative. For the magnetic field of an ideal fluid this is
 The proof uses that a solution of a linear differential equation that vanishes once vanishes always.
 The same fact shows that the determinant of the derivative of the flow stays positive.
 
-## Main results
+## ii. Key results
 
-* `eq_zero_of_hasDerivAt_clm`: uniqueness of the zero solution of a linear equation.
-* `hasDerivAt_det_fderiv_flow`: the rate of change of the determinant of the derivative of a flow.
-* `det_fderiv_flow_pos`: this determinant is positive.
-* `det_smul_eq_fderiv_flow_apply`: the formula for a carried vector field.
+- `eq_zero_of_hasDerivAt_clm` : Uniqueness of the zero solution of a linear equation.
+- `hasDerivAt_det_fderiv_flow` : The rate of change of the determinant of the derivative of a flow.
+- `det_fderiv_flow_pos` : This determinant is positive.
+- `det_smul_eq_fderiv_flow_apply` : The formula for a carried vector field.
+
+## iii. Table of contents
+
+- A. Fields that commute with a flow
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Set
 
+/-!
+
+## A. Fields that commute with a flow
+
+-/
+
 /-- A solution of the linear equation `f' = A f` with continuous coefficients that vanishes at one
 time is zero. -/
-theorem eq_zero_of_hasDerivAt_clm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma eq_zero_of_hasDerivAt_clm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {A : ℝ → E →L[ℝ] E} (hA : Continuous A) {f : ℝ → E}
     (hf : ∀ t, HasDerivAt f (A t (f t)) t) {t₀ : ℝ} (h₀ : f t₀ = 0) (t : ℝ) : f t = 0 := by
   set a := min t t₀ - 1
@@ -57,7 +74,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimension
 
 /-- The determinant of the derivative of a flow changes at the rate given by the trace of the
 derivative of the vector field. -/
-theorem hasDerivAt_det_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
+lemma hasDerivAt_det_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
     (hflow : ∀ t x, HasDerivAt (fun t => Φ t x) (b t (Φ t x)) t)
     (hb : ∀ t, Differentiable ℝ (b t)) (t : ℝ) (x : V) :
     HasDerivAt (fun t => (fderiv ℝ (Φ t) x).det)
@@ -76,7 +93,7 @@ theorem hasDerivAt_det_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
   exact h
 
 omit [FiniteDimensional ℝ V] in
-private theorem continuous_fderiv_along (hΦ : ContDiff ℝ 2 ↿Φ) (hb : ContDiff ℝ 1 ↿b) (x : V) :
+private lemma continuous_fderiv_along (hΦ : ContDiff ℝ 2 ↿Φ) (hb : ContDiff ℝ 1 ↿b) (x : V) :
     Continuous fun t => fderiv ℝ (b t) (Φ t x) := by
   have h1 : (fun t => fderiv ℝ (b t) (Φ t x)) =
       fun t => (fderiv ℝ ↿b (t, Φ t x)).comp (.inr ℝ ℝ V) := by
@@ -91,16 +108,16 @@ private theorem continuous_fderiv_along (hΦ : ContDiff ℝ 2 ↿Φ) (hb : ContD
     continuous_const
 
 omit [FiniteDimensional ℝ V] in
-private theorem differentiable_slice (hb : ContDiff ℝ 1 ↿b) (t : ℝ) : Differentiable ℝ (b t) :=
+private lemma differentiable_slice (hb : ContDiff ℝ 1 ↿b) (t : ℝ) : Differentiable ℝ (b t) :=
   (hb.differentiable one_ne_zero).comp ((differentiable_const t).prodMk differentiable_id)
 
 omit [FiniteDimensional ℝ V] in
-private theorem fderiv_flow_zero (h0 : ∀ x, Φ 0 x = x) (x : V) :
+private lemma fderiv_flow_zero (h0 : ∀ x, Φ 0 x = x) (x : V) :
     fderiv ℝ (Φ 0) x = ContinuousLinearMap.id ℝ V := by
   rw [show Φ 0 = id from funext h0, fderiv_id]
 
 /-- The determinant of the derivative of a flow is positive. -/
-theorem det_fderiv_flow_pos (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
+lemma det_fderiv_flow_pos (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
     (hflow : ∀ t x, HasDerivAt (fun t => Φ t x) (b t (Φ t x)) t) (hb : ContDiff ℝ 1 ↿b) (t : ℝ)
     (x : V) : 0 < (fderiv ℝ (Φ t) x).det := by
   have hd := fun t => hasDerivAt_det_fderiv_flow hΦ hflow (differentiable_slice hb) t x
@@ -129,7 +146,7 @@ theorem det_fderiv_flow_pos (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x
 /-- Cauchy's formula. A vector field with `∂F/∂t + DF b = Db F - (tr Db) F`, multiplied by the
 determinant of the derivative of the flow, is the image of its initial value under this
 derivative. -/
-theorem det_smul_eq_fderiv_flow_apply (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
+lemma det_smul_eq_fderiv_flow_apply (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
     (hflow : ∀ t x, HasDerivAt (fun t => Φ t x) (b t (Φ t x)) t) (hb : ContDiff ℝ 1 ↿b)
     {x : V} (hF : ∀ t, HasDerivAt (fun t => F t (Φ t x)) (fderiv ℝ (b t) (Φ t x) (F t (Φ t x)) -
       LinearMap.trace ℝ V (fderiv ℝ (b t) (Φ t x) : V →ₗ[ℝ] V) • F t (Φ t x)) t) (t : ℝ) :

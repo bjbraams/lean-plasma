@@ -11,6 +11,8 @@ public import Plasma.VelocityDistribution.Gaussian
 
 # The Maxwellian velocity distribution
 
+The velocity distribution in thermal equilibrium and its moments.
+
 ## i. Overview
 
 A species in thermal equilibrium with density `n`, mean velocity `u` and temperature `T` has the
@@ -226,7 +228,8 @@ lemma pressure_biMaxwellian (hperp : 0 < (Tperp : ℝ)) (hpar : 0 < (Tpar : ℝ)
     pressure (s.biMaxwellian kB Tperp Tpar n u) s =
       n * (kB * ((2 * Tperp + Tpar) / 3)) := by
   rw [pressure, pressureTensor_biMaxwellian s kB hperp hpar hn, Matrix.trace_fin_three]
-  simp
+  simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, Matrix.diagonal_apply_eq,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring
 
 end Species

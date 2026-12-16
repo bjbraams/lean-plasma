@@ -63,7 +63,7 @@ open MeasureTheory
 
 /-- The set of pitch-angle cosines of trapped particles has the length `2 √(1 - B / B_max)`. As the
 interval from `-1` to `1` has the length `2`, the local trapped fraction is `√(1 - B / B_max)`. -/
-theorem volume_trapped {B Bmax : ℝ} (hB : 0 ≤ B) (hmax : 0 < Bmax) :
+lemma volume_trapped {B Bmax : ℝ} (hB : 0 ≤ B) (hmax : 0 < Bmax) :
     volume {ξ : ℝ | |ξ| ≤ 1 ∧ B < (1 - ξ ^ 2) * Bmax} =
       ENNReal.ofReal (2 * √(1 - B / Bmax)) := by
   have h : {ξ : ℝ | |ξ| ≤ 1 ∧ B < (1 - ξ ^ 2) * Bmax} =
@@ -93,7 +93,7 @@ noncomputable def effectiveTrappedFraction (σ : Measure α) (B : α → ℝ) (B
 
 /-- The effective trapped fraction does not change if the field strength is multiplied by a positive
 constant. -/
-theorem effectiveTrappedFraction_const_mul (σ : Measure α) (B : α → ℝ) (Bmax : ℝ) {c : ℝ}
+lemma effectiveTrappedFraction_const_mul (σ : Measure α) (B : α → ℝ) (Bmax : ℝ) {c : ℝ}
     (hc : 0 < c) :
     effectiveTrappedFraction σ (fun x => c * B x) (c * Bmax) =
       effectiveTrappedFraction σ B Bmax := by
@@ -134,7 +134,7 @@ private lemma integral_div_sqrt : ∫ l in (0 : ℝ)..1, l / √(1 - l) = 4 / 3 
   norm_num
 
 /-- The effective trapped fraction is zero if the field strength is constant. -/
-theorem effectiveTrappedFraction_const (σ : Measure α) [IsProbabilityMeasure σ] {b : ℝ}
+lemma effectiveTrappedFraction_const (σ : Measure α) [IsProbabilityMeasure σ] {b : ℝ}
     (hb : 0 < b) : effectiveTrappedFraction σ (fun _ => b) b = 0 := by
   have h1 := effectiveTrappedFraction_const_mul σ (fun _ => 1) 1 hb
   simp only [mul_one] at h1

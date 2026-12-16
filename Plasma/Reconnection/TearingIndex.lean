@@ -92,7 +92,7 @@ private lemma exists_tendsto_of_integrableOn_deriv {y g : ℝ → ℝ} {X : ℝ}
 
 /-- The solutions of a linear system of two equations on `(0, X]` with continuous coefficients that
 are integrable up to `0` have limits at `0`. -/
-theorem exists_tendsto_of_integrable_system {y z a b c d : ℝ → ℝ} {X : ℝ} (hX : 0 < X)
+lemma exists_tendsto_of_integrable_system {y z a b c d : ℝ → ℝ} {X : ℝ} (hX : 0 < X)
     (hy : ∀ x ∈ Ioc 0 X, HasDerivAt y (a x * y x + b x * z x) x)
     (hz : ∀ x ∈ Ioc 0 X, HasDerivAt z (c x * y x + d x * z x) x)
     (ha : ContinuousOn a (Ioc 0 X)) (hb : ContinuousOn b (Ioc 0 X))
@@ -196,7 +196,7 @@ theorem exists_tendsto_of_integrable_system {y z a b c d : ℝ → ℝ} {X : ℝ
 
 /-- If the coefficient `V` is integrable up to the resonant surface then the solutions of
 `ψ'' = V ψ` and their derivatives have one-sided limits at the surface. -/
-theorem exists_tendsto_of_integrable {ψ ψ' V : ℝ → ℝ} {X : ℝ} (hX : 0 < X)
+lemma exists_tendsto_of_integrable {ψ ψ' V : ℝ → ℝ} {X : ℝ} (hX : 0 < X)
     (h₁ : ∀ x ∈ Ioc 0 X, HasDerivAt ψ (ψ' x) x) (h₂ : ∀ x ∈ Ioc 0 X, HasDerivAt ψ' (V x * ψ x) x)
     (hV : ContinuousOn V (Ioc 0 X)) (hVi : IntegrableOn V (Ioc 0 X)) :
     (∃ L, Tendsto ψ (𝓝[>] 0) (𝓝 L)) ∧ ∃ L, Tendsto ψ' (𝓝[>] 0) (𝓝 L) := by
@@ -239,7 +239,7 @@ private lemma integrableOn_log_sq (X : ℝ) :
 
 /-- Let `V = c / x + W` with `W` integrable up to the resonant surface. A solution of `ψ'' = V ψ`
 has a limit `ψ(0)` at the surface, and `ψ' - c ψ(0) log x` has a limit. -/
-theorem exists_tendsto_sub_log {ψ ψ' W : ℝ → ℝ} {c X : ℝ} (hX : 0 < X)
+lemma exists_tendsto_sub_log {ψ ψ' W : ℝ → ℝ} {c X : ℝ} (hX : 0 < X)
     (h₁ : ∀ x ∈ Ioc 0 X, HasDerivAt ψ (ψ' x) x)
     (h₂ : ∀ x ∈ Ioc 0 X, HasDerivAt ψ' ((c / x + W x) * ψ x) x)
     (hW : ContinuousOn W (Ioc 0 X)) (hWi : IntegrableOn W (Ioc 0 X)) :
@@ -303,7 +303,7 @@ theorem exists_tendsto_sub_log {ψ ψ' W : ℝ → ℝ} {c X : ℝ} (hX : 0 < X)
   ring
 
 /-- The one-sided limit of `ψ'` exists if and only if `c = 0` or `ψ(0) = 0`. -/
-theorem exists_tendsto_deriv_iff {ψ ψ' W : ℝ → ℝ} {c X L₀ : ℝ} (hX : 0 < X)
+lemma exists_tendsto_deriv_iff {ψ ψ' W : ℝ → ℝ} {c X L₀ : ℝ} (hX : 0 < X)
     (h₁ : ∀ x ∈ Ioc 0 X, HasDerivAt ψ (ψ' x) x)
     (h₂ : ∀ x ∈ Ioc 0 X, HasDerivAt ψ' ((c / x + W x) * ψ x) x)
     (hW : ContinuousOn W (Ioc 0 X)) (hWi : IntegrableOn W (Ioc 0 X))
@@ -333,7 +333,7 @@ theorem exists_tendsto_deriv_iff {ψ ψ' W : ℝ → ℝ} {c X L₀ : ℝ} (hX :
 
 /-- Let `F(0) = 0` and `F'(0) ≠ 0` and let `F''` satisfy a Lipschitz condition at `0`. Then
 `F'' / F` differs from `c / x` with `c = F''(0) / F'(0)` by a bounded function near `0`. -/
-theorem abs_profileRatio_sub_le {F F' F'' : ℝ → ℝ} {M δ : ℝ} (hδ : 0 < δ)
+lemma abs_profileRatio_sub_le {F F' F'' : ℝ → ℝ} {M δ : ℝ} (hδ : 0 < δ)
     (h₁ : ∀ x, HasDerivAt F (F' x) x) (h₂ : ∀ x, HasDerivAt F' (F'' x) x) (h0 : F 0 = 0)
     (h0' : F' 0 ≠ 0) (hM : ∀ x ∈ Icc 0 δ, |F'' x - F'' 0| ≤ M * x) :
     ∃ X > 0, X ≤ δ ∧ ∃ C, ∀ x ∈ Ioc 0 X, F x ≠ 0 ∧ |F'' x / F x - F'' 0 / F' 0 / x| ≤ C := by
@@ -406,7 +406,7 @@ theorem abs_profileRatio_sub_le {F F' F'' : ℝ → ℝ} {M δ : ℝ} (hδ : 0 <
 simple resonant surface. The function `ψ` has a limit `ψ(0)`, and `ψ' - c ψ(0) log x` with
 `c = F''(0) / F'(0)` has a limit. The limit of `ψ'` exists if and only if `F''(0) = 0` or
 `ψ(0) = 0`. -/
-theorem outerEquation_limits {F F' F'' ψ ψ' : ℝ → ℝ} {k M δ : ℝ} (hδ : 0 < δ)
+lemma outerEquation_limits {F F' F'' ψ ψ' : ℝ → ℝ} {k M δ : ℝ} (hδ : 0 < δ)
     (h₁ : ∀ x, HasDerivAt F (F' x) x) (h₂ : ∀ x, HasDerivAt F' (F'' x) x) (hF : Continuous F'')
     (h0 : F 0 = 0) (h0' : F' 0 ≠ 0) (hM : ∀ x ∈ Icc 0 δ, |F'' x - F'' 0| ≤ M * x)
     (g₁ : ∀ x ∈ Ioc 0 δ, HasDerivAt ψ (ψ' x) x)
@@ -448,7 +448,7 @@ theorem outerEquation_limits {F F' F'' ψ ψ' : ℝ → ℝ} {k M δ : ℝ} (hδ
 /-- Let `ψ` satisfy the outer equation on both sides of a simple resonant surface and let its
 one-sided limits be equal. Then the difference `ψ'(x) - ψ'(-x)` has a limit, whether or not the
 one-sided limits of `ψ'` exist. -/
-theorem exists_tendsto_symmetric_difference {F F' F'' ψ ψ' : ℝ → ℝ} {k M δ L₀ : ℝ} (hδ : 0 < δ)
+lemma exists_tendsto_symmetric_difference {F F' F'' ψ ψ' : ℝ → ℝ} {k M δ L₀ : ℝ} (hδ : 0 < δ)
     (h₁ : ∀ x, HasDerivAt F (F' x) x) (h₂ : ∀ x, HasDerivAt F' (F'' x) x) (hF : Continuous F'')
     (h0 : F 0 = 0) (h0' : F' 0 ≠ 0) (hM : ∀ x ∈ Icc (-δ) δ, |F'' x - F'' 0| ≤ M * |x|)
     (g₁ : ∀ x ∈ Icc (-δ) δ, x ≠ 0 → HasDerivAt ψ (ψ' x) x)
@@ -459,7 +459,6 @@ theorem exists_tendsto_symmetric_difference {F F' F'' ψ ψ' : ℝ → ℝ} {k M
     (fun x hx => by simpa [abs_of_nonneg hx.1] using hM x ⟨by linarith [hx.1], hx.2⟩)
     (fun x hx => g₁ x ⟨by linarith [hx.1], hx.2⟩ hx.1.ne')
     (fun x hx => g₂ x ⟨by linarith [hx.1], hx.2⟩ hx.1.ne')
-  -- The reflected functions satisfy an equation of the same form.
   have hneg {f : ℝ → ℝ} {f' x : ℝ} (h : HasDerivAt f f' (-x)) :
       HasDerivAt (fun x => f (-x)) (-f') x := by
     exact (h.comp x (hasDerivAt_neg x)).congr_deriv (by ring)

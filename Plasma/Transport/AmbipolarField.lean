@@ -71,7 +71,7 @@ def radialCurrent (q Γ : ι → ℝ) : ℝ := ∑ s, q s * Γ s
 /-- The balance of charge on a magnetic surface. If the density of each species in the volume
 element `V'` changes by the divergence of its flux and by sources that conserve charge, then the
 charge density changes by the divergence of the radial current. -/
-theorem hasDerivAt_chargeDensity {q : ι → ℝ} {n Γ S : ι → ℝ → ℝ → ℝ} {V' : ℝ → ℝ} {t r : ℝ}
+lemma hasDerivAt_chargeDensity {q : ι → ℝ} {n Γ S : ι → ℝ → ℝ → ℝ} {V' : ℝ → ℝ} {t r : ℝ}
     (hn : ∀ s, DifferentiableAt ℝ (fun t => n s t r) t)
     (hΓ : ∀ s, DifferentiableAt ℝ (fun r => V' r * Γ s t r) r)
     (h : ∀ s, V' r * deriv (fun t => n s t r) t + deriv (fun r => V' r * Γ s t r) r =
@@ -98,7 +98,7 @@ theorem hasDerivAt_chargeDensity {q : ι → ℝ} {n Γ S : ι → ℝ → ℝ �
 
 /-- In a steady state the radial current is zero on every surface with `V' ≠ 0`, because `V'` is
 zero on the axis `r = 0`. -/
-theorem radialCurrent_eq_zero {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {V' : ℝ → ℝ}
+lemma radialCurrent_eq_zero {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {V' : ℝ → ℝ}
     (hd : Differentiable ℝ fun r => V' r * radialCurrent q fun s => Γ s r)
     (h : ∀ r, deriv (fun r => V' r * radialCurrent q fun s => Γ s r) r = 0) (h0 : V' 0 = 0) {r : ℝ}
     (hr : V' r ≠ 0) : radialCurrent q (fun s => Γ s r) = 0 := by
@@ -120,7 +120,7 @@ def IsAmbipolarRoot (q : ι → ℝ) (Γ : ι → ℝ → ℝ) (E : ℝ) : Prop 
 def IsIntrinsicallyAmbipolar (q : ι → ℝ) (Γ : ι → ℝ → ℝ) : Prop := ∀ E, IsAmbipolarRoot q Γ E
 
 /-- A radial current that changes its sign has a root. -/
-theorem exists_isAmbipolarRoot {q : ι → ℝ} {Γ : ι → ℝ → ℝ} (hΓ : ∀ s, Continuous (Γ s)) {a b : ℝ}
+lemma exists_isAmbipolarRoot {q : ι → ℝ} {Γ : ι → ℝ → ℝ} (hΓ : ∀ s, Continuous (Γ s)) {a b : ℝ}
     (hab : a ≤ b) (ha : radialCurrent q (fun s => Γ s a) ≤ 0)
     (hb : 0 ≤ radialCurrent q (fun s => Γ s b)) : ∃ E ∈ Set.Icc a b, IsAmbipolarRoot q Γ E := by
   have hc : Continuous fun E => radialCurrent q fun s => Γ s E :=
@@ -140,7 +140,7 @@ noncomputable def ambipolarRate (κ : ℝ) (q : ι → ℝ) (Γ : ι → ℝ →
 
 /-- A root with an increasing radial current is stable. A field close to the root approaches it
 exponentially. -/
-theorem ambipolarRoot_stable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {E₀ j' c : ℝ}
+lemma ambipolarRoot_stable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {E₀ j' c : ℝ}
     (h₀ : IsAmbipolarRoot q Γ E₀) (hj : HasDerivAt (fun E => radialCurrent q fun s => Γ s E) j' E₀)
     (hc : 0 < c) (hcj : c < j' / κ) :
     ∃ δ > 0, ∀ E : ℝ → ℝ, (∀ t, HasDerivAt E (ambipolarRate κ q Γ (E t)) t) → |E 0 - E₀| < δ →
@@ -152,7 +152,7 @@ theorem ambipolarRoot_stable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → �
 
 /-- A root with a decreasing radial current is unstable. A field that differs from the root leaves a
 fixed neighbourhood. -/
-theorem ambipolarRoot_unstable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {E₀ j' : ℝ} (hκ : 0 < κ)
+lemma ambipolarRoot_unstable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {E₀ j' : ℝ} (hκ : 0 < κ)
     (h₀ : IsAmbipolarRoot q Γ E₀) (hj : HasDerivAt (fun E => radialCurrent q fun s => Γ s E) j' E₀)
     (hj' : j' < 0) :
     ∃ δ > 0, ∀ E : ℝ → ℝ, (∀ t, HasDerivAt E (ambipolarRate κ q Γ (E t)) t) → E 0 ≠ E₀ →

@@ -196,7 +196,7 @@ private lemma continuous_moment {w : ℝ → ℝ} (hw : Continuous w) :
   continuous_iff_continuousAt.mpr fun v => (hasDerivAt_moment h.contDiff hw v).continuousAt
 
 /-- The scattering does not change the number of ions per unit volume and speed. -/
-theorem scatteredSpeedDensity_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) {v : ℝ}
+lemma scatteredSpeedDensity_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) {v : ℝ}
     (hv : v ∈ Icc v₀ vb) : scatteredSpeedDensity f v = beamSpeedDensity S τ vc v := by
   have hv0 := h₀.trans_le hv.1
   have hvb := hv0.trans_le hv.2
@@ -290,7 +290,7 @@ variable (h : IsScatteredBeam S τ vc β v₀ vb ξb f)
 include h
 
 /-- The mean value of `ξ` for the ions that pass the speed `v` is `ξ_b D(v)`. -/
-theorem directedSpeedDensity_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) {v : ℝ}
+lemma directedSpeedDensity_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) {v : ℝ}
     (hv : v ∈ Icc v₀ vb) :
     directedSpeedDensity f v = ξb * directionFactor vc β vb v * beamSpeedDensity S τ vc v := by
   have hv0 := h₀.trans_le hv.1
@@ -348,7 +348,7 @@ theorem directedSpeedDensity_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀
 -/
 
 /-- The current density of the scattered beam along the magnetic field. -/
-theorem current_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (q : ℝ) :
+lemma current_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (q : ℝ) :
     ∫ v in v₀..vb, q * v * directedSpeedDensity f v =
       q * S * ξb * τ * ∫ v in v₀..vb, v ^ 3 / (v ^ 3 + vc ^ 3) * directionFactor vc β vb v := by
   rw [← intervalIntegral.integral_const_mul]
@@ -360,7 +360,7 @@ theorem current_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ 
   field_simp
 
 /-- The scattering reduces the current density of the beam. -/
-theorem abs_current_le (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (hβ : 0 ≤ β)
+lemma abs_current_le (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (hβ : 0 ≤ β)
     {q : ℝ} (hq : 0 ≤ q) (hS : 0 ≤ S) :
     |∫ v in v₀..vb, q * v * directedSpeedDensity f v| ≤
       |ξb| * beamCurrentDensity q S τ vc v₀ vb := by
@@ -393,7 +393,7 @@ theorem abs_current_le (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v
 /-- The momentum along the magnetic field that the beam transfers to the plasma by the drag and by
 the scattering. Each ion brings the mean momentum `m v_b ξ_b`, and it has the mean momentum
 `m v₀ ξ_b D(v₀)` left at the speed `v₀`. -/
-theorem force_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (m : ℝ) :
+lemma force_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (m : ℝ) :
     ∫ v in v₀..vb, m * (-slowingDownRate τ vc v + beamDeflectionFrequency τ vc β v * v) *
         directedSpeedDensity f v =
       S * (m * ξb * (vb - v₀ * directionFactor vc β vb v₀)) := by
@@ -427,7 +427,7 @@ theorem force_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ �
   ring
 
 /-- The scattering does not change the heating power. -/
-theorem power_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (m : ℝ) :
+lemma power_eq (hτ : 0 < τ) (hvc : 0 ≤ vc) (h₀ : 0 < v₀) (hb : v₀ ≤ vb) (m : ℝ) :
     ∫ v in v₀..vb, m * v * -slowingDownRate τ vc v * scatteredSpeedDensity f v =
       S * (m * vb ^ 2 / 2 - m * v₀ ^ 2 / 2) := by
   rw [← beamPowerDensity_eq hτ hvc h₀ hb, beamPowerDensity]

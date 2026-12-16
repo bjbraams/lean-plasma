@@ -8,6 +8,7 @@ module
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import Plasma.ParticleMotion.Basic
 public import Plasma.VectorCalculus.CrossProduct
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The energy of the electromagnetic field
@@ -143,7 +144,7 @@ theorem IsMaxwellEvolution.poynting (h : IsMaxwellEvolution 𝓕 E B J)
     have hsmul : poyntingVector 𝓕 E B t = fun y => (𝓕.μ₀⁻¹ • E t y) ⨯ₑ₃ B t y := by
       funext y
       exact (cross_smul_left _ _ _).symm
-    rw [hsmul, div_cross (hEx.fun_const_smul _) hBx]
+    rw [hsmul, div_cross _ _ (hEx.fun_const_smul _) hBx]
     have hcurl : (∇ ⨯ fun y => 𝓕.μ₀⁻¹ • E t y) x = 𝓕.μ₀⁻¹ • (∇ ⨯ E t) x :=
       congrFun (curl_smul (E t) 𝓕.μ₀⁻¹ hEx) x
     rw [hcurl, real_inner_smul_left, real_inner_smul_right, real_inner_smul_right]

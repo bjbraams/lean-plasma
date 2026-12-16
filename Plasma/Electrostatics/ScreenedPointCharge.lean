@@ -389,7 +389,7 @@ noncomputable def screenedPotentialDistribution (𝓕 : FreeSpace) (Q : ℝ) {k 
     (isDistBounded_screenedPotential 𝓕 Q hk)
 
 /-- The screened potential satisfies `(-Δ + k²) φ = (Q / ε₀) δ` as a distribution on space. -/
-theorem screenedPotentialDistribution_equation (𝓕 : FreeSpace) (Q : ℝ) (hk : 0 ≤ k) :
+lemma screenedPotentialDistribution_equation (𝓕 : FreeSpace) (Q : ℝ) (hk : 0 ≤ k) :
     k ^ 2 • screenedPotentialDistribution 𝓕 Q hk - Δᵈ (screenedPotentialDistribution 𝓕 Q hk) =
       (Q / 𝓕.ε₀) • diracDelta ℝ 0 := by
   have hε := 𝓕.ε₀_ne_zero

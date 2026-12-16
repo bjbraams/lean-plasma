@@ -66,7 +66,7 @@ open MeasureTheory Set
 
 /-- The projection on `cos α` of a current density that is equal to `j` inside the separatrix
 `Ω = 1` and zero outside. It is `4 j w / 3` with the full width `w` of the island. -/
-theorem integral_deficit_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (j : ℝ) :
+lemma integral_deficit_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (j : ℝ) :
     ∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
         {x | islandFunction a b x α / b < 1}.indicator (fun _ => j) x =
       4 / 3 * j * (2 * islandHalfWidth a b) := by
@@ -74,7 +74,6 @@ theorem integral_deficit_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (j : ℝ) :
   set w := islandHalfWidth a b with hw
   have hw0 : 0 < w := mul_pos two_pos (Real.sqrt_pos.mpr (div_pos hb ha))
   have hw2 : w ^ 2 = 4 * b / a := islandHalfWidth_sq ha hb
-  -- At the angle `α` the island has the half-width `w cos (α / 2)`.
   have hinner : ∀ α ∈ Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
       {x | islandFunction a b x α / b < 1}.indicator (fun _ => j) x =
         2 * w * j * (Real.cos (α / 2) * Real.cos α) := by
@@ -117,7 +116,7 @@ theorem integral_deficit_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (j : ℝ) :
 current that responds to the electric field satisfies the assumptions of Rutherford's law. The jump
 `Δ'` results from this current and from the missing current `-j`. The deficit contributes the term
 `β / w` with `β = -64 μ₀ j / (3 π a)` and the full width `w`. -/
-theorem rutherford_growth_deficit {a b' η μ₀ Δ' j t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
+lemma rutherford_growth_deficit {a b' η μ₀ Δ' j t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
     (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
     (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)
     (hohm : ∀ x α, -(b' * Real.cos α) +
@@ -204,7 +203,7 @@ lemma thresholdWidth_pos (hΔ : Δ' < 0) (hwd : 0 < wd) (hβ : 2 * |Δ'| * wd < 
 
 /-- **The threshold of the neoclassical tearing mode.** Let `Δ' < 0` and `β > 2 |Δ'| w_d`. An island
 grows if and only if its width lies between the threshold width and the saturated width. -/
-theorem neoclassicalGrowth_pos_iff (hΔ : Δ' < 0) (hwd : 0 < wd) (hβ : 2 * |Δ'| * wd < β) :
+lemma neoclassicalGrowth_pos_iff (hΔ : Δ' < 0) (hwd : 0 < wd) (hβ : 2 * |Δ'| * wd < β) :
     0 < neoclassicalGrowth Δ' β wd w ↔
       w ∈ Ioo (thresholdWidth Δ' β wd) (saturatedWidth Δ' β wd) := by
   have h1 : 0 < |Δ'| := abs_pos.mpr hΔ.ne
@@ -221,7 +220,7 @@ theorem neoclassicalGrowth_pos_iff (hΔ : Δ' < 0) (hwd : 0 < wd) (hβ : 2 * |Δ
     exact mul_pos (by linarith) (by linarith)
 
 /-- For a mode with `Δ' < 0` there are growing islands if and only if `β > 2 |Δ'| w_d`. -/
-theorem exists_neoclassicalGrowth_pos_iff (hΔ : Δ' < 0) (hwd : 0 < wd) :
+lemma exists_neoclassicalGrowth_pos_iff (hΔ : Δ' < 0) (hwd : 0 < wd) :
     (∃ w > 0, 0 < neoclassicalGrowth Δ' β wd w) ↔ 2 * |Δ'| * wd < β := by
   constructor
   · rintro ⟨w, hw, h⟩

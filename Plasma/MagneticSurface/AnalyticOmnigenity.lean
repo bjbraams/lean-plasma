@@ -292,7 +292,7 @@ private lemma lineAction_eq (H : ℝ) {g : ℝ → ℝ} {c d p q y : ℝ} (hcp :
 field lines that are connected by a continuous family of wells. Here the depth of the well could
 vary with the field line. For a fixed energy the invariant is continuous and it is constant where it
 is not zero, so that all wells have the same depth. -/
-theorem wellIntegral_eq (h : IsMaximumContour ι Bm M N a b B c)
+lemma wellIntegral_eq (h : IsMaximumContour ι Bm M N a b B c)
     (hB : Continuous (Function.uncurry B)) (hpos : ∀ θ ζ, 0 < B θ ζ)
     (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ) (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ)
     {H : ℝ} (hH : H ≠ 0) (homn : IsOmnigenous H ι B) {y : ℝ} (hy : y < Bm) (α β : ℝ) :
@@ -459,7 +459,7 @@ private lemma exists_lower_bound (hB : Continuous (Function.uncurry B)) (hpos : 
 
 /-- **The distance of the turning points.** The length of the part of the well with a field strength
 below `z` is the same on all field lines. -/
-theorem volume_sublevel_eq (h : IsMaximumContour ι Bm M N a b B c)
+lemma volume_sublevel_eq (h : IsMaximumContour ι Bm M N a b B c)
     (hB : Continuous (Function.uncurry B)) (hpos : ∀ θ ζ, 0 < B θ ζ)
     (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ) (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ)
     {H : ℝ} (hH : H ≠ 0) (homn : IsOmnigenous H ι B) {z : ℝ} (hz : z < Bm) (α β : ℝ) :

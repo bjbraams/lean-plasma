@@ -21,9 +21,9 @@ import Plasma.VectorCalculus.CrossProduct
 The double-adiabatic model of Chew, Goldberger and Low consists of the equations
 
 * `∂ₜ ρ + ∇ ⬝ (ρ u) = 0`,
-* `ρ (∂ₜ u + (u ⬝ ∇) u) + ∇ ⬝ P = (∇ × B) × B / μ₀` with `P = p⊥ 1 + (p∥ - p⊥) B B / B²`,
+* `ρ (∂ₜ u + (u ⬝ ∇) u) + ∇ ⬝ P = (∇ ⨯ B) ⨯ B / μ₀` with `P = p⊥ 1 + (p∥ - p⊥) B B / B²`,
 * `d/dt (p⊥ / (ρ |B|)) = 0` and `d/dt (p∥ |B|² / ρ³) = 0`,
-* `∂ₜ B = ∇ × (u × B)` and `∇ ⬝ B = 0`.
+* `∂ₜ B = ∇ ⨯ (u ⨯ B)` and `∇ ⬝ B = 0`.
 
 This module linearizes them about a uniform plasma at rest with the field `B` along the third axis.
 Each field has the form `c + ε Re (a exp (i (kx x + kz z - ω t)))` with the uniform value `c`, the
@@ -186,7 +186,6 @@ amplitude is zero. -/
 lemma realPlaneWave_eq_zero_iff (hk : kx ≠ 0 ∨ kz ≠ 0) (a : ℂ) :
     (∀ t x, realPlaneWave kx kz ω a t x = 0) ↔ a = 0 := by
   refine ⟨fun h => ?_, fun h t x => by rw [h, realPlaneWave_zero]⟩
-  -- The phase takes every value at the time zero.
   have hφ (φ : ℝ) : ∃ x : Space, (kx * x 0 + kz * x 2 : ℝ) = φ := by
     rcases hk with hk | hk
     · exact ⟨(φ / kx) • Space.basis 0, by simp [Space.basis_apply, mul_div_cancel₀ _ hk]⟩
@@ -229,7 +228,6 @@ lemma hasDerivAt_fderiv_param {F : ℝ → V → ℝ} {f : V → ℝ} {x : V}
   have h2 : HasFDerivAt (fderiv ℝ G) (fderiv ℝ (fderiv ℝ G) (0, x)) (0, x) :=
     ((hF.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasFDerivAt
   have hsymm := (hF.isSymmSndFDerivAt (by simp)) (1, 0) (0, v)
-  -- The derivative in the direction `v` as a function of the parameter.
   have hi1 (ε : ℝ) (y : V) : HasFDerivAt (fun y : V => ((ε, y) : ℝ × V))
       (ContinuousLinearMap.inr ℝ ℝ V) y := hasFDerivAt_prodMk_right ε y
   have hi2 (ε : ℝ) (y : V) : HasFDerivAt (fun ε : ℝ => ((ε, y) : ℝ × V))
@@ -469,7 +467,6 @@ private lemma hasDerivAt_residual_induction (t : Time) (x : Space) (i : Fin 3) :
     (v := v) (b := b) t x i j l
   have h0 (i : Fin 3) := hasDerivAt_time_perturbedField (kx := kx) (kz := kz) (ω := ω)
     (axialField B i) (b i) t x
-  -- The components of the curl.
   have e (ε : ℝ) (i : Fin 3) : (∇ ⨯ fun x => perturbedVector kx kz ω (fun _ => 0) v ε t x ⨯ₑ₃
       perturbedVector kx kz ω (axialField B) b ε t x) x i =
       ∂[i + 1] (fun x => perturbedField kx kz ω 0 (v i) ε t x *
@@ -719,7 +716,7 @@ private lemma hasDerivAt_residual_momentum (hB : B ≠ 0) (t : Time) (x : Space)
 
 /-- The derivative of every equation of the model with respect to the amplitude `ε` of the plane
 waves, at `ε = 0`, is the plane wave with the amplitude of the linearized equation. -/
-theorem hasDerivAt_doubleAdiabaticResidual (hρ : ρ ≠ 0) (hB : B ≠ 0) (t : Time) (x : Space)
+lemma hasDerivAt_doubleAdiabaticResidual (hρ : ρ ≠ 0) (hB : B ≠ 0) (t : Time) (x : Space)
     (n : Fin 1 ⊕ Fin 3 ⊕ Fin 2 ⊕ Fin 3 ⊕ Fin 1) :
     HasDerivAt (fun ε => perturbedResidual 𝓕 pPar pPerp ρ B ρ₁ qPar qPerp v b kx kz ω ε t x n)
       (realPlaneWave kx kz ω (-I * doubleAdiabaticAmplitude 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp
@@ -814,7 +811,7 @@ lemma doubleAdiabaticAmplitude_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
 `(kx, 0, kz)` that is not zero. All equations of the double-adiabatic model are satisfied to first
 order in `ε`, at all times and points, if and only if the amplitudes satisfy the equations of
 `Plasma.IsDoubleAdiabaticMode`. -/
-theorem isDoubleAdiabaticMode_iff_linearization (hρ : ρ ≠ 0) (hB : B ≠ 0)
+lemma isDoubleAdiabaticMode_iff_linearization (hρ : ρ ≠ 0) (hB : B ≠ 0)
     (hk : kx ≠ 0 ∨ kz ≠ 0) :
     (∀ t x n, HasDerivAt
         (fun ε => perturbedResidual 𝓕 pPar pPerp ρ B ρ₁ qPar qPerp v b kx kz ω ε t x n) 0 0) ↔

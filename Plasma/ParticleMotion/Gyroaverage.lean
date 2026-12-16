@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 # The gyroaverage of a plane wave
 
+The mean of a plane wave over the gyration circle is a Bessel function.
+
 ## i. Overview
 
 In a uniform magnetic field a particle moves on a circle about its gyrocenter `X`. The gyroradius is
@@ -65,7 +67,7 @@ lemma gyroaverage_const (e₁ e₂ : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) (c :
 
 /-- The gyroaverage multiplies a plane wave with wave vector `k` by `J₀(k⊥ ρ)`, where `k⊥` is the
 length of the component of `k` in the plane of the gyration. -/
-theorem gyroaverage_planeWave (e₁ e₂ k X : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
+lemma gyroaverage_planeWave (e₁ e₂ k X : EuclideanSpace ℝ (Fin 3)) (ρ : ℝ) :
     gyroaverage e₁ e₂ ρ (fun x => cexp (⟪k, x⟫_ℝ * I)) X =
       Real.besselJZero (√(⟪k, e₁⟫_ℝ ^ 2 + ⟪k, e₂⟫_ℝ ^ 2) * ρ) * cexp (⟪k, X⟫_ℝ * I) := by
   have h2π : (2 * Real.pi : ℂ) ≠ 0 := by simp [Real.pi_ne_zero]

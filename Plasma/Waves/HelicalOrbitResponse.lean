@@ -142,7 +142,7 @@ lemma continuous_helicalPhase (v : (ℝ × ℝ) × ℝ) : Continuous (helicalPha
 
 /-- The amplitude `f₁` satisfies the linearized kinetic equation with the source `S`. The
 derivative along the helices contains the term with the unperturbed magnetic field, and the
-equation is `-i ω f₁ + i (k_x v_x + k_z v_z) f₁ + (q / m) (v × B) ⬝ ∂f₁/∂v = S`. -/
+equation is `-i ω f₁ + i (k_x v_x + k_z v_z) f₁ + (q / m) (v ⨯ B) ⬝ ∂f₁/∂v = S`. -/
 def IsHelicalResponse (Ω kx kz : ℝ) (ω : ℂ) (S f₁ : (ℝ × ℝ) × ℝ → ℂ) : Prop :=
   ∀ v, HasDerivAt (fun t : ℝ => f₁ (helix Ω t v))
     (I * (ω - kx * v.1.1 - kz * v.2) * f₁ v + S v) 0
@@ -210,7 +210,6 @@ lemma isHelicalResponse_iff (hΩ : Ω ≠ 0) (hω : 0 < ω.im)
   have hGc : Continuous G := (hS v).mul (continuous_helicalPhase v)
   have hGi (s : ℝ) : IntegrableOn G (Iic s) := integrableOn_mul_helicalPhase hΩ hω (hS v) s
   have hne (s : ℝ) : helicalPhase Ω kx kz ω v s ≠ 0 := exp_ne_zero _
-  -- The solution along the orbit is an integral with a variable limit.
   have hf (s : ℝ) : f₁ (helix Ω s v) =
       (f₁ v + ∫ t in (0 : ℝ)..s, G t) * (helicalPhase Ω kx kz ω v s)⁻¹ := by
     have h1 : f₁ (helix Ω s v) * helicalPhase Ω kx kz ω v s = ∫ t in Iic s, G t := by

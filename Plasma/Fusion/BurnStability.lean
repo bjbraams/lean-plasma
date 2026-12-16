@@ -167,7 +167,7 @@ private lemma hasDerivAt_reactionRate (hS : HasDerivAt M.reactivity S' (U s))
 
 /-- The derivatives of the rates of change along a curve through an equilibrium are given by the
 matrix of partial derivatives. -/
-theorem hasDerivAt_rates (hna : M.density - a s ≠ 0)
+lemma hasDerivAt_rates (hna : M.density - a s ≠ 0)
     (hS : HasDerivAt M.reactivity S' (U s)) (hν : HasDerivAt M.exchange ν' (T s))
     (hP : HasFDerivAt (fun p : ℝ × ℝ => M.loss p.1 p.2) P' (T s, a s))
     (hT : HasDerivAt T T' s) (hU : HasDerivAt U U' s) (ha : HasDerivAt a a' s)
@@ -247,7 +247,7 @@ lemma quadratic_roots_neg_iff (p q : ℝ) :
 
 /-- The criterion of Routh and Hurwitz. All roots of `z³ + c₂ z² + c₁ z + c₀` with real coefficients
 have negative real parts exactly if `c₂ > 0`, `c₀ > 0` and `c₂ c₁ > c₀`. -/
-theorem cubic_roots_neg_iff (c₂ c₁ c₀ : ℝ) :
+lemma cubic_roots_neg_iff (c₂ c₁ c₀ : ℝ) :
     (∀ z : ℂ, z ^ 3 + c₂ * z ^ 2 + c₁ * z + c₀ = 0 → z.re < 0) ↔
       0 < c₂ ∧ 0 < c₀ ∧ c₀ < c₂ * c₁ := by
   -- The polynomial has a real root.

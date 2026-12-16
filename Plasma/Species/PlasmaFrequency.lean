@@ -11,6 +11,8 @@ public import Plasma.Species.ThermalSpeed
 
 # The plasma frequency and the characteristic lengths of a plasma
 
+The plasma frequency, the Debye length and the inertial length of a species.
+
 ## i. Overview
 
 The electrons of a plasma that are displaced from a neutralizing background oscillate at the plasma
@@ -19,25 +21,19 @@ determines the Debye length, over which charges are screened, and the inertial l
 depth, over which electromagnetic fields are screened. This module defines these quantities for one
 species of number density `n` and proves the relations between them.
 
-The plasma beta of a species is the ratio of its pressure to the magnetic pressure `B² / (2 μ₀)`.
-
 ## ii. Key results
 
 - `Plasma.Species.plasmaFrequency` : The plasma frequency.
 - `Plasma.Species.debyeLength` : The Debye length.
 - `Plasma.Species.inertialLength` : The inertial length `c / ω_p`.
-- `Plasma.plasmaBeta` : The ratio of pressure to magnetic pressure.
 - `Plasma.Species.debyeLength_mul_plasmaFrequency` : The product of the Debye length and the plasma
   frequency is the root mean square thermal speed.
-- `Plasma.Species.thermalGyroradius_div_inertialLength_sq` : The squared ratio of the thermal
-  gyroradius to the inertial length is the plasma beta.
 
 ## iii. Table of contents
 
 - A. The plasma frequency
 - B. The Debye length
 - C. The inertial length
-- D. The plasma beta
 
 ## iv. References
 
@@ -53,7 +49,7 @@ open Electromagnetism
 
 namespace Species
 
-variable (s : Species) (𝓕 : FreeSpace) (kB : BoltzmannConstant) (T : Temperature) {n B : ℝ}
+variable (s : Species) (𝓕 : FreeSpace) (kB : BoltzmannConstant) (T : Temperature) {n : ℝ}
 
 /-!
 
@@ -77,8 +73,8 @@ lemma plasmaFrequency_pos (hq : s.charge ≠ 0) (hn : 0 < n) : 0 < s.plasmaFrequ
 
 /-- The plasma frequency does not depend on the sign of the charge. -/
 @[simp]
-lemma plasmaFrequency_conjugate (n : ℝ) :
-    s.conjugate.plasmaFrequency 𝓕 n = s.plasmaFrequency 𝓕 n := by
+lemma plasmaFrequency_chargeConjugate (n : ℝ) :
+    s.chargeConjugate.plasmaFrequency 𝓕 n = s.plasmaFrequency 𝓕 n := by
   simp [plasmaFrequency]
 
 /-!
@@ -115,39 +111,6 @@ lemma inertialLength_sq (hn : 0 ≤ n) :
     s.inertialLength 𝓕 n ^ 2 = s.mass / (𝓕.μ₀ * (n * s.charge ^ 2)) := by
   rw [inertialLength, div_pow, plasmaFrequency_sq _ _ hn, FreeSpace.c_sq, one_div,
     div_div_eq_mul_div, inv_mul_eq_div, mul_div_mul_left _ _ 𝓕.ε₀_ne_zero, div_div]
-
-end Species
-
-/-!
-
-## D. The plasma beta
-
--/
-
-/-- The plasma beta `2 μ₀ p / B²`, the ratio of the pressure `p` to the magnetic pressure in a
-field of strength `B`. -/
-noncomputable def plasmaBeta (𝓕 : FreeSpace) (p B : ℝ) : ℝ := 2 * 𝓕.μ₀ * p / B ^ 2
-
-/-- The plasma beta is the pressure divided by the magnetic pressure `B² / (2 μ₀)`. -/
-lemma plasmaBeta_eq_div_magneticPressure (𝓕 : FreeSpace) (p B : ℝ) :
-    plasmaBeta 𝓕 p B = p / (B ^ 2 / (2 * 𝓕.μ₀)) := by
-  rw [plasmaBeta, div_div_eq_mul_div, mul_comm p]
-
-namespace Species
-
-variable (s : Species) (𝓕 : FreeSpace) (kB : BoltzmannConstant) (T : Temperature) {n B : ℝ}
-
-/-- The squared ratio of the thermal gyroradius to the inertial length is the plasma beta formed
-with the pressure `n k_B T` of the species. -/
-lemma thermalGyroradius_div_inertialLength_sq (hq : s.charge ≠ 0) (hn : 0 < n) :
-    (s.thermalGyroradius kB T B / s.inertialLength 𝓕 n) ^ 2 =
-      plasmaBeta 𝓕 (n * (kB * T)) B := by
-  have hμ := 𝓕.μ₀_ne_zero
-  have hm := s.mass_ne_zero
-  rw [div_pow, thermalGyroradius_sq, inertialLength_sq _ _ hn.le, plasmaBeta]
-  rcases eq_or_ne B 0 with rfl | hB
-  · simp
-  · field_simp
 
 end Species
 

@@ -8,34 +8,53 @@ module
 public import ForMathlib.BesselWeight
 import TauCeti.Analysis.SpecialFunctions.BesselI
 /-!
+
 # The Fourier series of `(cos θ + b (1 - cos θ)²) exp (-b (1 - cos θ))`
+
+## i. Overview
 
 The function `exp (-b (1 - cos θ))` has the Fourier coefficients `besselWeight b n`. Multiplication
 by `cos θ` replaces a sequence of Fourier coefficients by the average of its two neighbours. This
 gives the Fourier coefficients of `(cos θ + b (1 - cos θ)²) exp (-b (1 - cos θ))`, which is the
 correlation function of the velocity components transverse to a wave and a magnetic field.
 
-## Main results
+## ii. Key results
 
-* `neighborAverage`: the average of the two neighbours in a sequence.
-* `besselWeightTransverse`: the Fourier coefficients.
-* `hasSum_besselWeightTransverse_mul_cexp`: the Fourier series.
-* `tendsto_besselWeightTransverse_zero_div`, `tendsto_besselWeightTransverse_one`: the limits of
+- `neighborAverage` : The average of the two neighbours in a sequence.
+- `besselWeightTransverse` : The Fourier coefficients.
+- `hasSum_besselWeightTransverse_mul_cexp` : The Fourier series.
+- `tendsto_besselWeightTransverse_zero_div`, `tendsto_besselWeightTransverse_one` : The limits of
   the coefficients `0` and `1` for `b → 0`.
-* `exists_hasSum_abs_besselWeightTransverse_le`: the sum of the other coefficients is at most
+- `exists_hasSum_abs_besselWeightTransverse_le` : The sum of the other coefficients is at most
   `5 b`.
-* `besselWeightTransverse_eq`: the coefficients in terms of modified Bessel functions.
+- `besselWeightTransverse_eq` : The coefficients in terms of modified Bessel functions.
+
+## iii. Table of contents
+
+- A. The Fourier coefficients
+- B. Small values of the parameter
+- C. The expression with Bessel functions
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Filter Topology
 
+/-!
+
+## A. The Fourier coefficients
+
+-/
+
 /-- The average of the two neighbours in a sequence. -/
 @[expose] noncomputable def neighborAverage (c : ℤ → ℝ) (n : ℤ) : ℝ := (c (n - 1) + c (n + 1)) / 2
 
 /-- The average of nonnegative numbers is not negative. -/
-theorem neighborAverage_nonneg {c : ℤ → ℝ} (hc : ∀ n, 0 ≤ c n) (n : ℤ) :
+lemma neighborAverage_nonneg {c : ℤ → ℝ} (hc : ∀ n, 0 ≤ c n) (n : ℤ) :
     0 ≤ neighborAverage c n := by
   have h1 := hc (n - 1)
   have h2 := hc (n + 1)
@@ -43,7 +62,7 @@ theorem neighborAverage_nonneg {c : ℤ → ℝ} (hc : ∀ n, 0 ≤ c n) (n : �
   positivity
 
 /-- The average over the neighbours does not change the sum. -/
-theorem HasSum.neighborAverage {c : ℤ → ℝ} {s : ℝ} (h : HasSum c s) :
+lemma HasSum.neighborAverage {c : ℤ → ℝ} {s : ℝ} (h : HasSum c s) :
     HasSum (neighborAverage c) s := by
   have h1 := (Equiv.subRight (1 : ℤ)).hasSum_iff.mpr h
   have h2 := (Equiv.addRight (1 : ℤ)).hasSum_iff.mpr h
@@ -51,7 +70,7 @@ theorem HasSum.neighborAverage {c : ℤ → ℝ} {s : ℝ} (h : HasSum c s) :
   ring
 
 /-- The average over the neighbours multiplies the sum of a Fourier series by `cos θ`. -/
-theorem hasSum_neighborAverage_mul_cexp {c : ℤ → ℝ} {θ : ℝ} {s : ℂ}
+lemma hasSum_neighborAverage_mul_cexp {c : ℤ → ℝ} {θ : ℝ} {s : ℂ}
     (h : HasSum (fun n : ℤ => (c n : ℂ) * Complex.exp (n * θ * Complex.I)) s) :
     HasSum (fun n : ℤ => (neighborAverage c n : ℂ) * Complex.exp (n * θ * Complex.I))
       (Real.cos θ * s) := by
@@ -86,7 +105,7 @@ theorem hasSum_neighborAverage_mul_cexp {c : ℤ → ℝ} {θ : ℝ} {s : ℂ}
     2 * neighborAverage (besselWeight b) n + neighborAverage (neighborAverage (besselWeight b)) n)
 
 /-- The coefficients are symmetric. -/
-theorem besselWeightTransverse_neg (b : ℝ) (n : ℤ) :
+lemma besselWeightTransverse_neg (b : ℝ) (n : ℤ) :
     besselWeightTransverse b (-n) = besselWeightTransverse b n := by
   have h1 (n : ℤ) : neighborAverage (besselWeight b) (-n) = neighborAverage (besselWeight b) n := by
     rw [neighborAverage, neighborAverage, show -n - 1 = -(n + 1) by ring,
@@ -99,7 +118,7 @@ theorem besselWeightTransverse_neg (b : ℝ) (n : ℤ) :
   rw [besselWeightTransverse, besselWeightTransverse, h1, h2, besselWeight_neg]
 
 /-- The Fourier series with the coefficients `besselWeightTransverse b n`. -/
-theorem hasSum_besselWeightTransverse_mul_cexp (b θ : ℝ) :
+lemma hasSum_besselWeightTransverse_mul_cexp (b θ : ℝ) :
     HasSum (fun n : ℤ => (besselWeightTransverse b n : ℂ) * Complex.exp (n * θ * Complex.I))
       (((Real.cos θ + b * (1 - Real.cos θ) ^ 2) * Real.exp (-(b * (1 - Real.cos θ))) : ℝ) : ℂ) := by
   have h0 := hasSum_besselWeight_mul_cexp b θ
@@ -114,16 +133,20 @@ theorem hasSum_besselWeightTransverse_mul_cexp (b θ : ℝ) :
     ring
 
 /-- The series of the coefficients `besselWeightTransverse b n` converges absolutely. -/
-theorem summable_besselWeightTransverse (b : ℝ) : Summable (besselWeightTransverse b) := by
+lemma summable_besselWeightTransverse (b : ℝ) : Summable (besselWeightTransverse b) := by
   have h0 := hasSum_besselWeight b
   have h1 := h0.neighborAverage
   exact (h1.add (((h0.sub (h1.mul_left 2)).add h1.neighborAverage).mul_left b)).summable
 
-/-! ### Small values of the parameter -/
+/-!
+
+## B. Small values of the parameter
+
+-/
 
 /-- For `b → 0` the coefficients `besselWeight b n / b` with `n ≠ 0` tend to `1 / 2` if `n` is `1`
 or `-1`, and to zero otherwise. -/
-theorem tendsto_besselWeight_div {n : ℤ} (hn : n ≠ 0) :
+lemma tendsto_besselWeight_div {n : ℤ} (hn : n ≠ 0) :
     Tendsto (fun b : ℝ => besselWeight b n / b) (𝓝[>] 0)
       (𝓝 (if n = 1 ∨ n = -1 then 1 / 2 else 0)) := by
   classical
@@ -146,7 +169,7 @@ theorem tendsto_besselWeight_div {n : ℤ} (hn : n ≠ 0) :
   exact h2
 
 /-- The coefficient `besselWeight b 0` is at least `1 - b`. -/
-theorem one_sub_le_besselWeight_zero (b : ℝ) : 1 - b ≤ besselWeight b 0 := by
+lemma one_sub_le_besselWeight_zero (b : ℝ) : 1 - b ≤ besselWeight b 0 := by
   have h1 : 1 ≤ Real.besselI (0 : ℤ).natAbs b := by
     simpa using Real.one_le_besselI_zero_left b
   have h2 : 1 - b ≤ Real.exp (-b) := by linarith [Real.add_one_le_exp (-b)]
@@ -154,11 +177,11 @@ theorem one_sub_le_besselWeight_zero (b : ℝ) : 1 - b ≤ besselWeight b 0 := b
   nlinarith [Real.exp_pos (-b)]
 
 /-- The coefficients `besselWeight b n` are at most one. -/
-theorem besselWeight_le_one {b : ℝ} (hb : 0 ≤ b) (n : ℤ) : besselWeight b n ≤ 1 :=
+lemma besselWeight_le_one {b : ℝ} (hb : 0 ≤ b) (n : ℤ) : besselWeight b n ≤ 1 :=
   le_hasSum (hasSum_besselWeight b) n fun m _ => besselWeight_nonneg hb m
 
 /-- For `b → 0` the coefficient `besselWeight b 0` tends to one. -/
-theorem tendsto_besselWeight_zero : Tendsto (fun b : ℝ => besselWeight b 0) (𝓝[>] 0) (𝓝 1) := by
+lemma tendsto_besselWeight_zero : Tendsto (fun b : ℝ => besselWeight b 0) (𝓝[>] 0) (𝓝 1) := by
   have h1 : Tendsto (fun b : ℝ => 1 - b) (𝓝[>] 0) (𝓝 1) := by
     have h : Continuous fun b : ℝ => 1 - b := by fun_prop
     simpa using (h.tendsto 0).mono_left nhdsWithin_le_nhds
@@ -167,7 +190,7 @@ theorem tendsto_besselWeight_zero : Tendsto (fun b : ℝ => besselWeight b 0) (�
     (eventually_mem_nhdsWithin.mono fun b hb => besselWeight_le_one (le_of_lt hb) 0)
 
 /-- For `b → 0` the coefficients `besselWeight b n` with `n ≠ 0` tend to zero. -/
-theorem tendsto_besselWeight_of_ne_zero {n : ℤ} (hn : n ≠ 0) :
+lemma tendsto_besselWeight_of_ne_zero {n : ℤ} (hn : n ≠ 0) :
     Tendsto (fun b : ℝ => besselWeight b n) (𝓝[>] 0) (𝓝 0) := by
   have h1 : Tendsto (fun b : ℝ => b) (𝓝[>] 0) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
   have h2 := (tendsto_besselWeight_div hn).mul h1
@@ -176,7 +199,7 @@ theorem tendsto_besselWeight_of_ne_zero {n : ℤ} (hn : n ≠ 0) :
   exact div_mul_cancel₀ _ (ne_of_gt hb)
 
 /-- For `b → 0` the coefficient `besselWeightTransverse b 0 / b` tends to two. -/
-theorem tendsto_besselWeightTransverse_zero_div :
+lemma tendsto_besselWeightTransverse_zero_div :
     Tendsto (fun b : ℝ => besselWeightTransverse b 0 / b) (𝓝[>] 0) (𝓝 2) := by
   have h0 := tendsto_besselWeight_zero
   have h1 := tendsto_besselWeight_of_ne_zero (n := 1) (by norm_num)
@@ -201,7 +224,7 @@ theorem tendsto_besselWeightTransverse_zero_div :
   field_simp
 
 /-- For `b → 0` the coefficient `besselWeightTransverse b 1` tends to `1 / 2`. -/
-theorem tendsto_besselWeightTransverse_one :
+lemma tendsto_besselWeightTransverse_one :
     Tendsto (fun b : ℝ => besselWeightTransverse b 1) (𝓝[>] 0) (𝓝 (1 / 2)) := by
   have h0 := tendsto_besselWeight_zero
   have h1 := tendsto_besselWeight_of_ne_zero (n := 1) (by norm_num)
@@ -226,7 +249,7 @@ theorem tendsto_besselWeightTransverse_one :
 
 /-- The absolute values of the coefficients `besselWeightTransverse b n` other than those with
 `n = 0, 1, -1` are bounded by the terms of a series with the sum at most `5 b`. -/
-theorem exists_hasSum_abs_besselWeightTransverse_le {b : ℝ} (hb : 0 ≤ b) :
+lemma exists_hasSum_abs_besselWeightTransverse_le {b : ℝ} (hb : 0 ≤ b) :
     ∃ z : ℤ → ℝ, (∀ n, 0 ≤ z n) ∧
       (∀ n, n ≠ 0 → n ≠ 1 → n ≠ -1 → |besselWeightTransverse b n| ≤ z n) ∧
         ∃ S ≤ 5 * b, HasSum z S := by
@@ -272,10 +295,14 @@ theorem exists_hasSum_abs_besselWeightTransverse_le {b : ℝ} (hb : 0 ≤ b) :
   · have := one_sub_le_besselWeight_zero b
     linarith
 
-/-! ### The expression with Bessel functions -/
+/-!
+
+## C. The expression with Bessel functions
+
+-/
 
 /-- The recurrence relation of the weights in the integer `n`. -/
-theorem besselWeight_sub_besselWeight {b : ℝ} (hb : b ≠ 0) (n : ℤ) :
+lemma besselWeight_sub_besselWeight {b : ℝ} (hb : b ≠ 0) (n : ℤ) :
     besselWeight b (n - 1) - besselWeight b (n + 1) = 2 * n / b * besselWeight b n := by
   have key (m : ℕ) : besselWeight b ((m : ℤ) - 1) - besselWeight b (m + 1) =
       2 * m / b * besselWeight b m := by
@@ -300,7 +327,7 @@ theorem besselWeight_sub_besselWeight {b : ℝ} (hb : b ≠ 0) (n : ℤ) :
 /-- The coefficients in terms of Bessel functions. The average of the neighbours of
 `besselWeight b n` is the product of `exp (-b)` and the derivative of the modified Bessel
 function. -/
-theorem besselWeightTransverse_eq {b : ℝ} (hb : b ≠ 0) (n : ℤ) :
+lemma besselWeightTransverse_eq {b : ℝ} (hb : b ≠ 0) (n : ℤ) :
     besselWeightTransverse b n = n ^ 2 / b * besselWeight b n +
       2 * b * (besselWeight b n - neighborAverage (besselWeight b) n) := by
   have h0 := besselWeight_sub_besselWeight hb n

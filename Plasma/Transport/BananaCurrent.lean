@@ -121,7 +121,7 @@ private lemma integral_div_sqrt_le {b : ℝ} (hb : 0 < b) (hbm : b ≤ Bmax)
 
 /-- The effective fraction of trapped particles is between zero and one for every variation of the
 field strength. The lower bound is a consequence of the inequality of Cauchy and Schwarz. -/
-theorem IsSurfaceFieldStrength.effectiveTrappedFraction_mem
+lemma IsSurfaceFieldStrength.effectiveTrappedFraction_mem
     (h : IsSurfaceFieldStrength B Bmin Bmax) : effectiveTrappedFraction σ B Bmax ∈ Icc 0 1 := by
   have hB : 0 < Bmax := h.max_pos (σ := σ)
   have hc : 0 < 1 / Bmax := by positivity
@@ -525,7 +525,6 @@ lemma restoringDeterminant_pos (hν : IsCollisionFrequency m T ν₁ ν₂)
     refine integral_nonneg_of_ae ?_
     filter_upwards [ae_speedMeasure_pos m T] with v hv
     exact (hν.mul_ratio_mem hv).1
-  -- Equality would require that the particles do not collide with the heavy particles.
   have hlt : ∫ v, ν₁ v * ν₁ v / (ν₁ v + ν₂ v) ∂speedMeasure m T <
       ∫ v, ν₁ v ∂speedMeasure m T := by
     refine lt_of_le_of_ne hle fun heq => ?_
@@ -592,7 +591,7 @@ lemma current_eq_restoring (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m)
 
 /-- The parallel current is the sum of a conductive part and of the responses to the gradients of
 the pressure and of the temperature. -/
-theorem current_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T) (hq : q ≠ 0)
+lemma current_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T) (hq : q ≠ 0)
     (hn : n ≠ 0) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T)
     (hs : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ A₁ A₂ E W g) {f D R : ℝ}
@@ -620,7 +619,7 @@ theorem current_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0
 /-- Without collisions of the particles with each other the current is the sum of the conductive
 current of the passing particles and of the bootstrap current `-f I p A₁`. The gradient of the
 temperature contributes only as a part of the gradient of the pressure. -/
-theorem current_eq_of_lorentz (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T)
+lemma current_eq_of_lorentz (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T)
     (hq : q ≠ 0) (hν : IsCollisionFrequency m T (fun _ => 0) ν₂)
     (hs : IsBananaSystem σ B Bmax I n m q T (fun _ => 0) ν₂ A₁ A₂ E W g) :
     parallelCurrent σ B Bmax I n m q T A₁ A₂ g =
@@ -632,7 +631,7 @@ theorem current_eq_of_lorentz (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 <
   ring
 
 /-- The restoring velocity and the distribution of the passing particles are unique. -/
-theorem unique (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T) (hq : q ≠ 0)
+lemma unique (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T) (hq : q ≠ 0)
     (hn : n ≠ 0) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T) {W' : ℝ} {g' : ℝ → ℝ → ℝ}
     (hs : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ A₁ A₂ E W g)
@@ -651,7 +650,7 @@ theorem unique (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T
 end IsBananaSystem
 
 /-- The system of averaged equations has a solution for all values of the forces. -/
-theorem exists_isBananaSystem (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T)
+lemma exists_isBananaSystem (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T)
     (hq : q ≠ 0) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T) (I n A₁ A₂ E : ℝ) :
     ∃ W g, IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ A₁ A₂ E W g := by

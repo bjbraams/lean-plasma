@@ -93,7 +93,6 @@ lemma IsCarriedField.convectiveDeriv_norm (h : IsCarriedField u B) (hB : Differe
     ((hBi i).comp ((differentiable_const t).prodMk differentiable_id)) x
   obtain ⟨hnt, hnx⟩ := differentiableAt_fieldStrength hB h0
   have hn0 : ‖B t x‖ ≠ 0 := norm_ne_zero_iff.mpr h0
-  -- The convective derivative of the square of the field strength in two forms.
   have h1 : convectiveDeriv u (fun t x => ‖B t x‖ * ‖B t x‖) t x =
       2 * ∑ i, B t x i * convectiveDeriv u (fun t x => B t x i) t x := by
     have h2 : (fun t x => ‖B t x‖ * ‖B t x‖) = fun t x =>
@@ -157,7 +156,7 @@ include hn hu hB hn0 hB0 hc hcar
 
 /-- The quantity `p⊥ / (n B)` is constant along the motion of the fluid if and only if
 `dp⊥/dt = -p⊥ (2 ∇ ⬝ u - σ)`. -/
-theorem perpendicularInvariant_iff (hp : Differentiable ℝ ↿pPerp) :
+lemma perpendicularInvariant_iff (hp : Differentiable ℝ ↿pPerp) :
     convectiveDeriv u (fun t x => pPerp t x / (n t x * ‖B t x‖)) t x = 0 ↔
       convectiveDeriv u pPerp t x +
         pPerp t x * (2 * (∇ ⬝ u t) x - fieldStretching u B t x) = 0 := by
@@ -199,7 +198,7 @@ theorem perpendicularInvariant_iff (hp : Differentiable ℝ ↿pPerp) :
 
 /-- The quantity `p∥ B² / n³` is constant along the motion of the fluid if and only if
 `dp∥/dt = -p∥ (∇ ⬝ u + 2 σ)`. -/
-theorem parallelInvariant_iff (hp : Differentiable ℝ ↿pPar) :
+lemma parallelInvariant_iff (hp : Differentiable ℝ ↿pPar) :
     convectiveDeriv u (fun t x => pPar t x * ‖B t x‖ ^ 2 / n t x ^ 3) t x = 0 ↔
       convectiveDeriv u pPar t x +
         pPar t x * ((∇ ⬝ u t) x + 2 * fieldStretching u B t x) = 0 := by

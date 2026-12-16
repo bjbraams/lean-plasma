@@ -80,7 +80,7 @@ open MeasureTheory Set Filter Topology
 /-- Let the flux `K p'` through the surfaces inside the separatrix be constant, with `K > 0`. At the
 O-point `Ω = -1` the coefficient `K` tends to zero and the gradient `p'` is bounded. Then the
 pressure is constant inside the separatrix. -/
-theorem pressure_const_of_no_source {K p p' : ℝ → ℝ} (hK : ∀ Ω ∈ Ioo (-1 : ℝ) 1, 0 < K Ω)
+lemma pressure_const_of_no_source {K p p' : ℝ → ℝ} (hK : ∀ Ω ∈ Ioo (-1 : ℝ) 1, 0 < K Ω)
     (hK0 : Tendsto K (𝓝[>] (-1)) (𝓝 0)) (hp : ∀ Ω ∈ Ioo (-1 : ℝ) 1, HasDerivAt p (p' Ω) Ω)
     (hb : ∃ C, ∀ Ω ∈ Ioo (-1 : ℝ) 1, |p' Ω| ≤ C)
     (hflux : ∀ Ω ∈ Ioo (-1 : ℝ) 1, HasDerivAt (fun Ω => K Ω * p' Ω) 0 Ω) :
@@ -91,7 +91,6 @@ theorem pressure_const_of_no_source {K p p' : ℝ → ℝ} (hK : ∀ Ω ∈ Ioo 
     have h := (convex_Ioo (-1 : ℝ) 1).norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
       (fun x hx => (hf x hx).hasDerivWithinAt) (fun x _ => by simp) h₂ h₁
     rwa [zero_mul, norm_le_zero_iff, sub_eq_zero] at h
-  -- The flux tends to zero at the O-point.
   have hlim : Tendsto (fun Ω => K Ω * p' Ω) (𝓝[>] (-1)) (𝓝 0) := by
     obtain ⟨C, hC⟩ := hb
     have hmem : ∀ᶠ Ω in 𝓝[>] (-1 : ℝ), Ω ∈ Ioo (-1 : ℝ) 1 := Ioo_mem_nhdsGT (by norm_num)
@@ -134,7 +133,7 @@ variable {α : Type*} [MeasurableSpace α] {σ : Measure α} [IsProbabilityMeasu
 
 /-- The collisions of the particles with each other increase the coefficient of `A₁`. It is at least
 one, the value for collisions with the heavy particles only. -/
-theorem one_le_pressureCoefficient (hν : IsCollisionFrequency m T ν₁ ν₂)
+lemma one_le_pressureCoefficient (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T) {f : ℝ} (h0 : 0 ≤ f) (h1 : f ≤ 1) :
     1 ≤ pressureCoefficient m T f ν₁ ν₂ := by
   have hD := restoringDeterminant_pos hν hpos h0
@@ -149,7 +148,7 @@ theorem one_le_pressureCoefficient (hν : IsCollisionFrequency m T ν₁ ν₂)
 /-- The current with the gradients `A₁` and `A₂` minus the current at the same electric field
 without gradients. This is the current that is missing where the pressure and the temperature are
 constant. -/
-theorem bootstrap_deficit_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T)
+lemma bootstrap_deficit_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m) (hT : 0 < T)
     (hq : q ≠ 0) (hn : n ≠ 0) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T)
     (hs : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ A₁ A₂ E W g)
@@ -174,7 +173,7 @@ noncomputable def bootstrapDrive (μ₀ a B₀ G : ℝ) : ℝ := 64 * μ₀ * G 
 /-- The growth of an island in which the pressure and the temperature are constant. The current that
 responds to the electric field satisfies the assumptions of Rutherford's law. Outside the island the
 plasma has in addition the bootstrap current that follows from the kinetic equation. -/
-theorem rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m)
+lemma rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m)
     (hT : 0 < T) (hq : q ≠ 0) (hn : n ≠ 0) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T)
     (hs : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ A₁ A₂ E W g)
@@ -211,7 +210,7 @@ theorem rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm
 
 /-- In the model with the width `w_d` a mode with `Δ' < 0` has growing islands if and only if the
 bootstrap current outside the island exceeds a threshold. -/
-theorem exists_growing_island_iff {μ₀ a B₀ Δ' wd G : ℝ} (hμ : 0 < μ₀) (ha : 0 < a) (hB₀ : 0 < B₀)
+lemma exists_growing_island_iff {μ₀ a B₀ Δ' wd G : ℝ} (hμ : 0 < μ₀) (ha : 0 < a) (hB₀ : 0 < B₀)
     (hΔ : Δ' < 0) (hwd : 0 < wd) :
     (∃ w > 0, 0 < neoclassicalGrowth Δ' (bootstrapDrive μ₀ a B₀ G) wd w) ↔
       3 * Real.pi * a * B₀ * |Δ'| * wd / (32 * μ₀) < G := by
@@ -222,7 +221,7 @@ theorem exists_growing_island_iff {μ₀ a B₀ Δ' wd G : ℝ} (hμ : 0 < μ₀
 
 /-- Without a gradient of the temperature the threshold is exceeded if the bootstrap current
 `f I n T A₁` for collisions with the heavy particles only exceeds it. -/
-theorem exists_growing_island_of_pressure {μ₀ a B₀ Δ' wd f : ℝ} (hμ : 0 < μ₀) (ha : 0 < a)
+lemma exists_growing_island_of_pressure {μ₀ a B₀ Δ' wd f : ℝ} (hμ : 0 < μ₀) (ha : 0 < a)
     (hB₀ : 0 < B₀) (hΔ : Δ' < 0) (hwd : 0 < wd) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T) (h0 : 0 ≤ f) (h1 : f ≤ 1)
     (hG : 3 * Real.pi * a * B₀ * |Δ'| * wd / (32 * μ₀) < f * I * (n * T) * A₁) :

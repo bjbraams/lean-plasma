@@ -151,7 +151,7 @@ private lemma integral_localizedTrial {ω x₀ : ℝ} (rs : ℝ) (hω : 0 < ω) 
 /-- Let `f ≤ A (r - r_s)²` and `g ≤ -C` to the right of `r_s` with `4 C > A > 0`. Then arbitrarily
 close to `r_s` there is an interval and a trial function that vanishes at its ends and has negative
 energy. -/
-theorem exists_localized_trial {f g : ℝ → ℝ} {A C rs δ : ℝ} (hA : 0 < A) (hAC : A < 4 * C)
+lemma exists_localized_trial {f g : ℝ → ℝ} {A C rs δ : ℝ} (hA : 0 < A) (hAC : A < 4 * C)
     (hδ : 0 < δ) (hf : ContinuousOn f (Set.Ioo rs (rs + δ)))
     (hg : ContinuousOn g (Set.Ioo rs (rs + δ)))
     (hfA : ∀ r ∈ Set.Ioo rs (rs + δ), f r ≤ A * (r - rs) ^ 2)
@@ -293,7 +293,6 @@ lemma hasDerivAt_parallelWaveNumber {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hr
     HasDerivAt (P.parallelWaveNumber k m) (k * P.Bz rs * (q' / P.safetyFactor R₀ rs)) rs := by
   have hq0 : P.safetyFactor R₀ rs ≠ 0 :=
     div_ne_zero (mul_ne_zero hrs.ne' hBz) (mul_ne_zero hR hBθ)
-  -- Near the resonant radius `F = B_z (k + m / (R₀ q))`.
   have hnear : P.parallelWaveNumber k m =ᶠ[𝓝 rs]
       fun r => P.Bz r * (k + m / (R₀ * P.safetyFactor R₀ r)) := by
     have h1 : ∀ᶠ r in 𝓝 rs, P.Bz r ≠ 0 := hdBz.continuousAt.eventually_ne hBz

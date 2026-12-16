@@ -3,7 +3,6 @@ module
 public import ForMathlib.AbelSublevel
 public import ForMathlib.AbelTransform
 public import ForMathlib.AnalyticMaximum
-public import ForMathlib.Basic
 public import ForMathlib.Bathtub
 public import ForMathlib.BesselJ
 public import ForMathlib.BesselJGaussian

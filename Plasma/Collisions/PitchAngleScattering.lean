@@ -23,7 +23,7 @@ import Plasma.VectorCalculus.AxisymmetricMap
 Collisions of electrons with ions of infinite mass change the direction of the velocity but not the
 speed. The collision operator of this Lorentz model is `C h = (1/2) ν(|v|) Δ_S h`, where `ν` is the
 deflection frequency and `Δ_S` is the Laplacian on the sphere of constant speed. In terms of the
-derivatives `R_i h = (e_i × v) ⬝ ∇h` along the rotations about the three axes, `Δ_S = ∑ R_i²`.
+derivatives `R_i h = (e_i ⨯ v) ⬝ ∇h` along the rotations about the three axes, `Δ_S = ∑ R_i²`.
 
 A solid spherical harmonic of degree `ℓ` is a harmonic function `p` with `p(t v) = t^ℓ p(v)`. The
 product of `p` and a function of the speed is an eigenfunction of `Δ_S`, so that
@@ -157,7 +157,7 @@ private lemma rotationDeriv_rotationDeriv (i : Fin 3) {p : EuclideanSpace ℝ (F
 
 /-- The sum of the second derivatives along the rotations about the three axes is the angular part
 of the Laplacian. -/
-theorem sum_rotationDeriv_rotationDeriv {p : EuclideanSpace ℝ (Fin 3) → ℝ} (hp : ContDiff ℝ 2 p)
+lemma sum_rotationDeriv_rotationDeriv {p : EuclideanSpace ℝ (Fin 3) → ℝ} (hp : ContDiff ℝ 2 p)
     (v : EuclideanSpace ℝ (Fin 3)) : ∑ i, rotationDeriv i (rotationDeriv i p) v =
       ‖v‖ ^ 2 * Δ p v - fderiv ℝ (fderiv ℝ p) v v v - 2 * fderiv ℝ p v v := by
   set H := fderiv ℝ (fderiv ℝ p) v with hH
@@ -229,7 +229,7 @@ private lemma euler_relations {p : EuclideanSpace ℝ (Fin 3) → ℝ} (hp : Con
       simpa using h8.clm_apply (hasDerivAt_const (1 : ℝ) v)
     rw [funext h1, one_smul] at h5
     rw [h5.unique (((hasDerivAt_pow (ℓ - 1) (1 : ℝ)).const_mul (ℓ : ℝ)).mul_const (p v))]
-    simp
+    simp only [one_pow, mul_one]
     ring
   refine ⟨by simpa using h1 1, ?_⟩
   rw [h4]
@@ -237,12 +237,12 @@ private lemma euler_relations {p : EuclideanSpace ℝ (Fin 3) → ℝ} (hp : Con
   | zero => simp
   | succ k =>
     push_cast
-    simp
+    simp only [add_sub_cancel_right]
     ring
 
 /-- The product of a function of the speed and a solid spherical harmonic of degree `ℓ` is an
 eigenfunction of the Lorentz operator at constant speed, with the eigenvalue `-ν ℓ (ℓ + 1) / 2`. -/
-theorem lorentzOperator_harmonic (ν : ℝ → ℝ) {φ : ℝ → ℝ}
+lemma lorentzOperator_harmonic (ν : ℝ → ℝ) {φ : ℝ → ℝ}
     (hφ : ∀ r, 0 < r → DifferentiableAt ℝ φ r) {p : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hp : ContDiff ℝ 2 p) (hharm : Δ p = 0) {ℓ : ℕ} (hom : ∀ (t : ℝ) v, p (t • v) = t ^ ℓ * p v)
     {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0) :
@@ -261,7 +261,7 @@ theorem lorentzOperator_harmonic (ν : ℝ → ℝ) {φ : ℝ → ℝ}
 
 /-- The response to a force along the vector `a`. The source `φ(|v|) (a ⬝ v)` is balanced by
 collisions for the function `-φ(|v|) (a ⬝ v) / ν(|v|)`. -/
-theorem lorentzOperator_driven {ν φ : ℝ → ℝ} (hν : ∀ r, 0 < r → ν r ≠ 0)
+lemma lorentzOperator_driven {ν φ : ℝ → ℝ} (hν : ∀ r, 0 < r → ν r ≠ 0)
     (hνd : ∀ r, 0 < r → DifferentiableAt ℝ ν r) (hφ : ∀ r, 0 < r → DifferentiableAt ℝ φ r)
     (a : EuclideanSpace ℝ (Fin 3)) {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0) :
     lorentzOperator ν (fun v => -(φ ‖v‖ / ν ‖v‖) * ⟪a, v⟫_ℝ) v = φ ‖v‖ * ⟪a, v⟫_ℝ := by
@@ -405,7 +405,6 @@ lemma eq_of_rotationDeriv_eq_zero {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hd :
 support. -/
 private lemma integral_rotationDeriv (i : Fin 3) {F : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hF : ContDiff ℝ 1 F) (hc : HasCompactSupport F) : ∫ v, rotationDeriv i F v = 0 := by
-  -- Each term is a coordinate times a derivative along another axis.
   have hterm {a b : Fin 3} (hab : a ≠ b) :
       Integrable (fun v : EuclideanSpace ℝ (Fin 3) =>
         v a * fderiv ℝ F v (EuclideanSpace.single b 1)) ∧
@@ -470,7 +469,7 @@ lemma rotationDeriv_radial (i : Fin 3) {h : EuclideanSpace ℝ (Fin 3) → ℝ} 
 
 /-- If the deflection frequency is positive, then the functions in the kernel of the Lorentz
 operator that are twice continuously differentiable are those of the speed alone. -/
-theorem lorentzOperator_eq_zero_iff {ν : ℝ → ℝ} (hν : ∀ r, 0 < r → 0 < ν r)
+lemma lorentzOperator_eq_zero_iff {ν : ℝ → ℝ} (hν : ∀ r, 0 < r → 0 < ν r)
     {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : ContDiff ℝ 2 h) :
     (∀ v, lorentzOperator ν h v = 0) ↔ ∃ φ : ℝ → ℝ, ∀ v, h v = φ ‖v‖ := by
   have hd := hh.differentiable two_ne_zero

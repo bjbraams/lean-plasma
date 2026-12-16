@@ -144,7 +144,6 @@ order. The variables are `x = ω / Ω` and `δ = Ω_i / ω`. -/
 lemma tendsto_whistler_L (hΩ : Ω ≠ 0) (hp : p ≠ 0) :
     Tendsto (fun q : ℝ × ℝ => (electronIonPermittivity p Ω (q.1 * q.2) (q.1 * Ω)).L /
       (p / (q.1 * Ω * Ω))) (𝓝 (0, 0) ⊓ 𝓟 {q | q.1 ≠ 0}) (𝓝 (-1)) := by
-  -- Reversal of the sign of the frequency interchanges `R` and `L`.
   have hmap : Tendsto (fun q : ℝ × ℝ => (-q.1, -q.2)) (𝓝 (0, 0) ⊓ 𝓟 {q | q.1 ≠ 0})
       (𝓝 (0, 0) ⊓ 𝓟 {q | q.1 ≠ 0}) := by
     refine Tendsto.inf ?_ (tendsto_principal_principal.mpr fun q hq => neg_ne_zero.mpr hq)
@@ -171,7 +170,6 @@ lemma S_electronIon_eq_zero_iff {P μ ω y : ℝ} (hΩ : Ω ≠ 0) (hP : 0 ≤ P
       y = finiteRoot μ (1 + P + P * μ + μ ^ 2) (P + μ * (1 + P)) ∨
         y = resonantRoot μ (1 + P + P * μ + μ ^ 2) (P + μ * (1 + P)) := by
   have hd : 0 ≤ (1 + P + P * μ + μ ^ 2) ^ 2 - 4 * μ * (P + μ * (1 + P)) := by
-    -- The quadratic polynomial is not positive at `y = 1`.
     have h : (1 + P + P * μ + μ ^ 2) ^ 2 - 4 * μ * (P + μ * (1 + P)) =
         (1 + P + P * μ + μ ^ 2 - 2 * μ) ^ 2 + 4 * μ * (1 - μ) ^ 2 := by ring
     rw [h]

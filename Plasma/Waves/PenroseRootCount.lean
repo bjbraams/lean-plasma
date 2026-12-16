@@ -143,7 +143,7 @@ private lemma isLocalMax_iff (hF : IsSmoothProfile F)
 wavenumber `k ≠ 0` there are finitely many growing waves. Their number with multiplicity is the
 number of local minima `w` of `F` with `P(w) > k²` minus the number of local maxima with `P(w) ≥
 k²`. -/
-theorem growingWaveCount_add_ncard (hF : IsSmoothProfile F) (hfin : {w | deriv F w = 0}.Finite)
+lemma growingWaveCount_add_ncard (hF : IsSmoothProfile F) (hfin : {w | deriv F w = 0}.Finite)
     (hsimple : ∀ w, deriv F w = 0 → deriv (deriv F) w ≠ 0) {k : ℝ} (hk : k ≠ 0) :
     {u : ℂ | 0 < u.im ∧ electrostaticDielectric F k u = 0}.Finite ∧
       growingWaveCount F k + {w | IsLocalMax F w ∧ k ^ 2 ≤ penroseIntegral F w}.ncard =
@@ -195,7 +195,7 @@ theorem growingWaveCount_add_ncard (hF : IsSmoothProfile F) (hfin : {w | deriv F
 /-- The Penrose criterion for an arbitrary wavenumber. Let `F'` have finitely many zeros, all of
 them simple. There is a growing wave with the wavenumber `k ≠ 0` if and only if the local minima `w`
 of `F` with `P(w) > k²` outnumber the local maxima with `P(w) ≥ k²`. -/
-theorem hasGrowingWave_iff_ncard_lt (hF : IsSmoothProfile F) (hfin : {w | deriv F w = 0}.Finite)
+lemma hasGrowingWave_iff_ncard_lt (hF : IsSmoothProfile F) (hfin : {w | deriv F w = 0}.Finite)
     (hsimple : ∀ w, deriv F w = 0 → deriv (deriv F) w ≠ 0) {k : ℝ} (hk : k ≠ 0) :
     HasGrowingWave F k ↔ {w | IsLocalMax F w ∧ k ^ 2 ≤ penroseIntegral F w}.ncard <
       {w | IsLocalMin F w ∧ k ^ 2 < penroseIntegral F w}.ncard := by

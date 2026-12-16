@@ -87,7 +87,7 @@ open Filter Set Topology
 
 /-- The integrated form of the outer equation. The derivative of `r F ψ' + m W ψ` does not contain
 the derivative of `W`. -/
-theorem hasDerivAt_outerIntegrated {F W ψ ψ' : ℝ → ℝ} {F' W' ψ'' m r : ℝ} (hr : r ≠ 0)
+lemma hasDerivAt_outerIntegrated {F W ψ ψ' : ℝ → ℝ} {F' W' ψ'' m r : ℝ} (hr : r ≠ 0)
     (hF : HasDerivAt F F' r) (hW : HasDerivAt W W' r) (hψ : HasDerivAt ψ (ψ' r) r)
     (hψ' : HasDerivAt ψ' ψ'' r)
     (h : F r * (ψ'' + ψ' r / r - m ^ 2 * ψ r / r ^ 2) + m / r * W' * ψ r = 0) :
@@ -105,7 +105,7 @@ theorem hasDerivAt_outerIntegrated {F W ψ ψ' : ℝ → ℝ} {F' W' ψ'' m r : 
 /-- If the current density changes in a thin shell between the radii `r₁` and `r₂` then the change
 of `r F ψ' + m W ψ` is at most the thickness of the shell times a constant that does not depend on
 the gradient of the current density. At a step of the current density the quantity is continuous. -/
-theorem abs_outerIntegrated_sub_le {F F' W W' ψ ψ' ψ'' : ℝ → ℝ} {m r₁ r₂ C : ℝ} (h₀ : 0 < r₁)
+lemma abs_outerIntegrated_sub_le {F F' W W' ψ ψ' ψ'' : ℝ → ℝ} {m r₁ r₂ C : ℝ} (h₀ : 0 < r₁)
     (h₁₂ : r₁ ≤ r₂) (hF : ∀ r ∈ Icc r₁ r₂, HasDerivAt F (F' r) r)
     (hW : ∀ r ∈ Icc r₁ r₂, HasDerivAt W (W' r) r) (hψ : ∀ r ∈ Icc r₁ r₂, HasDerivAt ψ (ψ' r) r)
     (hψ' : ∀ r ∈ Icc r₁ r₂, HasDerivAt ψ' (ψ'' r) r)
@@ -140,7 +140,7 @@ private lemma exists_const_of_deriv_zero {f : ℝ → ℝ} {a b : ℝ} (hab : a 
 
 /-- In a region with constant current density the solutions of the outer equation are combinations
 of `(r / ρ)^m` and `(ρ / r)^m`. -/
-theorem exists_powers_of_euler {ψ ψ' ψ'' : ℝ → ℝ} {m : ℕ} (hm : m ≠ 0) {a b ρ : ℝ} (ha : 0 ≤ a)
+lemma exists_powers_of_euler {ψ ψ' ψ'' : ℝ → ℝ} {m : ℕ} (hm : m ≠ 0) {a b ρ : ℝ} (ha : 0 ≤ a)
     (hab : a < b) (hρ : 0 < ρ) (hψ : ∀ r ∈ Ioo a b, HasDerivAt ψ (ψ' r) r)
     (hψ' : ∀ r ∈ Ioo a b, HasDerivAt ψ' (ψ'' r) r)
     (h : ∀ r ∈ Ioo a b, ψ'' r + ψ' r / r - (m : ℝ) ^ 2 * ψ r / r ^ 2 = 0) :
@@ -271,7 +271,7 @@ lemma tearingDenominator_pos (hm : 2 ≤ m) {x : ℝ} (h0 : 0 < x) (h1 : x < 1) 
 
 /-- The index is positive, and the mode unstable, if and only if
 `m (1 - (r₀ / r_s)²) + (r₀ / b)^(2 m) < 1`. -/
-theorem steppedTearingIndex_pos_iff (hm : 2 ≤ m) (h₀ : 0 < r₀) (h₁ : r₀ < rs) (h₂ : rs < b) :
+lemma steppedTearingIndex_pos_iff (hm : 2 ≤ m) (h₀ : 0 < r₀) (h₁ : r₀ < rs) (h₂ : rs < b) :
     0 < steppedTearingIndex m r₀ rs b ↔ m * (1 - (r₀ / rs) ^ 2) + (r₀ / b) ^ (2 * m) < 1 := by
   have hs : 0 < rs := h₀.trans h₁
   have hb : 0 < b := hs.trans h₂
@@ -333,7 +333,7 @@ namespace IsSteppedOuterSolution
 
 /-- At the resonant surface the derivative of every outer solution has limits on both sides. Their
 difference is `Δ' ψ(r_s)`. -/
-theorem exists_jump (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ : β ≠ 0) (hm : 2 ≤ m)
+lemma exists_jump (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ : β ≠ 0) (hm : 2 ≤ m)
     (h₀ : 0 < r₀) (h₁ : r₀ < rs) (h₂ : rs < b) :
     ∃ l₁ l₂, Tendsto ψ' (𝓝[<] rs) (𝓝 l₁) ∧ Tendsto ψ' (𝓝[>] rs) (𝓝 l₂) ∧
       l₂ - l₁ = steppedTearingIndex m r₀ rs b * ψ rs := by
@@ -470,7 +470,7 @@ private lemma hasDerivAt_powers (hm : m ≠ 0) (A C : ℝ) {ρ r : ℝ} (hρ : 0
 
 /-- For `m ≥ 2` the stepped current has an outer solution that does not vanish at the resonant
 surface. -/
-theorem exists_isSteppedOuterSolution (β : ℝ) (hm : 2 ≤ m) (h₀ : 0 < r₀) (h₁ : r₀ < rs)
+lemma exists_isSteppedOuterSolution (β : ℝ) (hm : 2 ≤ m) (h₀ : 0 < r₀) (h₁ : r₀ < rs)
     (h₂ : rs < b) :
     ∃ ψ ψ' ψ'' : ℝ → ℝ, IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'' ∧ ψ rs ≠ 0 := by
   have hs : 0 < rs := h₀.trans h₁

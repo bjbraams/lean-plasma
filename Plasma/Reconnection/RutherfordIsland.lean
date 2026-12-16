@@ -230,7 +230,7 @@ private lemma abs_surfaceIntegralCos_le_rpow (h : 2 ≤ Ω) :
 /-- The flux-surface average of Ohm's law. The flux is `ψ = a x² / 2 - b cos α`, the perturbed flux
 `-b cos α` changes at the rate `-b' cos α`, and `φ` is the stream function of the flow. The current
 density depends only on the normalized flux `Ω`. The average removes the stream function. -/
-theorem averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b)
+lemma averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b)
     (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)
     (hohm : ∀ x α, -(b' * Real.cos α) +
       (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a b x α) α -
@@ -419,7 +419,7 @@ lemma integrableOn_rutherfordIntegral :
   exact mul_le_mul_of_nonneg_left (abs_surfaceIntegralCos_le h1 h2) (abs_nonneg _)
 
 /-- Rutherford's integral is positive. -/
-theorem rutherfordIntegral_pos : 0 < rutherfordIntegral := by
+lemma rutherfordIntegral_pos : 0 < rutherfordIntegral := by
   rw [rutherfordIntegral, setIntegral_pos_iff_support_of_nonneg_ae ?_
     integrableOn_rutherfordIntegral]
   · refine lt_of_lt_of_le ?_ (measure_mono (s := Ioi (1 : ℝ)) fun Ω hΩ => ⟨?_, ?_⟩)
@@ -493,7 +493,7 @@ private lemma integral_flux_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (F : ℝ �
 
 /-- The projection on `cos α` of the function `S₁ / S₀` of the flux, integrated over the island and
 its exterior, is `√(2 b / a)` times Rutherford's integral. -/
-theorem integral_current_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+lemma integral_current_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
         surfaceIntegralCos (islandFunction a b x α / b) /
           surfaceIntegral (islandFunction a b x α / b) =

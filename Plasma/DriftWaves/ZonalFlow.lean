@@ -91,7 +91,7 @@ lemma integral_average_mul_eq_zero (f : PeriodicPlane) {g : PeriodicPlane} (hg :
 namespace IsModifiedHasegawaMima
 
 /-- The energy `∫ (|∇φ|² + (φ - ⟨φ⟩)²) / 2` is constant. -/
-theorem energy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
+lemma energy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
     integral t (dx φ * dx φ + dy φ * dy φ + fluctuation φ * fluctuation φ) / 2 =
       integral t' (dx φ * dx φ + dy φ * dy φ + fluctuation φ * fluctuation φ) / 2 := by
   congr 1
@@ -116,7 +116,7 @@ theorem energy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
   simpa only [map_neg, map_add, integral_average_mul_eq_zero φ h4, add_zero, neg_zero] using h5
 
 /-- The enstrophy `∫ w² / 2` is constant. -/
-theorem enstrophy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
+lemma enstrophy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
     integral t (modifiedVorticity φ * modifiedVorticity φ) / 2 =
       integral t' (modifiedVorticity φ * modifiedVorticity φ) / 2 := by
   congr 1
@@ -163,7 +163,7 @@ lemma average_dy_mul_modifiedVorticity (φ : PeriodicPlane) :
   rw [← average_dx, ← map_add, h1, map_add, map_add, average_dy, add_zero]
 
 /-- The zonal velocity changes by the Reynolds stress. -/
-theorem dt_zonalVelocity (h : IsModifiedHasegawaMima κ φ) :
+lemma dt_zonalVelocity (h : IsModifiedHasegawaMima κ φ) :
     dt (zonalVelocity φ) = dx (average (dx φ * dy φ)) := by
   set w := modifiedVorticity φ with hw
   have h1 : average w = dx (dx (average φ)) := by
@@ -189,7 +189,7 @@ theorem dt_zonalVelocity (h : IsModifiedHasegawaMima κ φ) :
 -/
 
 /-- The energy `∫ V² / 2` of the zonal flow changes by the work of the Reynolds stress. -/
-theorem hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
+lemma hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
     HasDerivAt (fun t => integral t (zonalVelocity φ * zonalVelocity φ) / 2)
       (-integral t (dx (zonalVelocity φ) * (dx φ * dy φ))) t := by
   set V := zonalVelocity φ with hV
@@ -230,7 +230,7 @@ lemma integral_energy_eq_add (φ : PeriodicPlane) (t : ℝ) :
   ring
 
 /-- The energy of the fluctuations changes by the opposite of the work on the zonal flow. -/
-theorem hasDerivAt_fluctuationEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
+lemma hasDerivAt_fluctuationEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
     HasDerivAt (fun t => integral t (dx (fluctuation φ) * dx (fluctuation φ) +
         dy (fluctuation φ) * dy (fluctuation φ) + fluctuation φ * fluctuation φ) / 2)
       (integral t (dx (zonalVelocity φ) * (dx φ * dy φ))) t := by

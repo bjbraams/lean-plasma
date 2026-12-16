@@ -11,7 +11,10 @@ import ForMathlib.PlasmaDispersionBoundary
 import ForMathlib.QuantitativeZero
 import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
+
 # The weakly damped zero of `d² + 1 + z Z(z)`
+
+## i. Overview
 
 Let `Z` be the plasma dispersion function. For small `d > 0` the equation `d² + 1 + z Z(z) = 0` has
 a simple zero near `z = 1 / (√2 d)`. In terms of `w = √2 d z` its real and imaginary parts are
@@ -25,9 +28,17 @@ number `x` at which the real part of the equation holds. The imaginary part at `
 `√π x exp (-x²)`. The theorem on the displacement of a zero in `ForMathlib.QuantitativeZero` then
 gives the zero with an error that is small relative to the imaginary displacement.
 
-## Main results
+## ii. Key results
 
-* `exists_zero_plasmaDispersion`: the zero, its uniqueness and its real and imaginary parts.
+- `exists_zero_plasmaDispersion` : The zero, its uniqueness and its real and imaginary parts.
+
+## iii. Table of contents
+
+- A. The zero
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -36,8 +47,14 @@ open Complex Metric Set
 
 open scoped Real
 
+/-!
+
+## A. The zero
+
+-/
+
 /-- The expansions of `1 + z Z(z)` and of its derivative. -/
-private theorem exists_norm_one_add_mul_le :
+private lemma exists_norm_one_add_mul_le :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ z : ℂ, 1 ≤ ‖z‖ → -(1 / 2 * |z.re|) ≤ z.im →
       ‖1 + z * plasmaDispersion z + (1 / (2 * z ^ 2) + 3 / (4 * z ^ 4))‖ ≤ C / ‖z‖ ^ 6 ∧
       ‖plasmaDispersion z - 2 * z * (1 + z * plasmaDispersion z) - 1 / z ^ 3‖ ≤ C / ‖z‖ ^ 5 := by
@@ -84,7 +101,7 @@ private theorem exists_norm_one_add_mul_le :
       _ ≤ _ := div_le_div_of_nonneg_right (by linarith) (by positivity)
 
 /-- Differences of inverse cubes near a large real number. -/
-private theorem norm_inv_cube_sub_le {x ρ : ℝ} {z : ℂ} (hx : 0 < x) (hz : ‖z - x‖ ≤ ρ)
+private lemma norm_inv_cube_sub_le {x ρ : ℝ} {z : ℂ} (hx : 0 < x) (hz : ‖z - x‖ ≤ ρ)
     (hρ : ρ ≤ x / 10) : ‖1 / z ^ 3 - 1 / (x : ℂ) ^ 3‖ ≤ 5 * ρ / x ^ 4 := by
   have hxn : ‖(x : ℂ)‖ = x := by rw [norm_real, Real.norm_of_nonneg hx.le]
   have h1 : 9 / 10 * x ≤ ‖z‖ := by
@@ -118,7 +135,7 @@ private theorem norm_inv_cube_sub_le {x ρ : ℝ} {z : ℂ} (hx : 0 < x) (hz : �
     _ ≤ 5 * ρ * (‖z‖ ^ 3 * x ^ 3) := by gcongr
 
 /-- A zero of `d² + 1 + z Z(z)` near a large real number `x` at which the real part vanishes. -/
-private theorem exists_zero_near_real :
+private lemma exists_zero_near_real :
     ∃ X K : ℝ, 2 ≤ X ∧ 0 < K ∧ ∀ x : ℝ, X ≤ x → ∀ d : ℝ,
       d ^ 2 + 1 + x * (plasmaDispersion x).re = 0 →
       ∃ z : ℂ, d ^ 2 + 1 + z * plasmaDispersion z = 0 ∧
@@ -292,7 +309,7 @@ private theorem exists_zero_near_real :
 
 /-- The real part of the equation has a large root `x` if `d` is small, with the expansion
 `2 d² x² = 1 + 3 d² + O(d⁴)`. -/
-private theorem exists_real_root (X : ℝ) :
+private lemma exists_real_root (X : ℝ) :
     ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ d : ℝ, 0 < d → d < d₀ → ∃ x : ℝ, X ≤ x ∧ 1 ≤ x ∧
       d ^ 2 + 1 + x * (plasmaDispersion x).re = 0 ∧ 1 / (2 * x ^ 2) ≤ d ^ 2 ∧
       |2 * d ^ 2 * x ^ 2 - 1 - 3 * d ^ 2| ≤ C * d ^ 4 := by
@@ -390,7 +407,7 @@ private theorem exists_real_root (X : ℝ) :
       _ = _ := by ring
 
 /-- The distance from `1` of a product of two numbers near `1`. -/
-private theorem abs_mul_sub_one_le {a b α β : ℝ} (ha : |a - 1| ≤ α) (hb : |b - 1| ≤ β)
+private lemma abs_mul_sub_one_le {a b α β : ℝ} (ha : |a - 1| ≤ α) (hb : |b - 1| ≤ β)
     (hβ : β ≤ 1) : |a * b - 1| ≤ 2 * α + β := by
   have hα : 0 ≤ α := (abs_nonneg _).trans ha
   have h1 : |b| ≤ 2 := by
@@ -406,7 +423,7 @@ private theorem abs_mul_sub_one_le {a b α β : ℝ} (ha : |a - 1| ≤ α) (hb :
 
 /-- The real part of the zero in the scaled variable. Here `x` is the real root and `u` is the real
 part of the zero. -/
-private theorem abs_re_sq_sub_le {d x u C K : ℝ} (hx0 : 0 < x) (hK : 0 ≤ K)
+private lemma abs_re_sq_sub_le {d x u C K : ℝ} (hx0 : 0 < x) (hK : 0 ≤ K)
     (h1 : |u - x| ≤ K / x ^ 3) (h3 : |u + x| ≤ 3 * x)
     (hxA : |2 * d ^ 2 * x ^ 2 - 1 - 3 * d ^ 2| ≤ C * d ^ 4) (hx2 : 1 / x ^ 2 ≤ 2 * d ^ 2) :
     |(√2 * d * u) ^ 2 - (1 + 3 * d ^ 2)| ≤ (12 * K + C) * d ^ 4 := by
@@ -428,7 +445,7 @@ private theorem abs_re_sq_sub_le {d x u C K : ℝ} (hx0 : 0 < x) (hK : 0 ≤ K)
 
 /-- The imaginary part of the zero in the scaled variable. Here `x` is the real root and `v` is the
 imaginary part of the zero. -/
-private theorem abs_im_add_le {d x v C K : ℝ} (hd0 : 0 < d) (hx0 : 0 < x) (hC : 0 ≤ C) (hK : 0 ≤ K)
+private lemma abs_im_add_le {d x v C K : ℝ} (hd0 : 0 < d) (hx0 : 0 < x) (hC : 0 ≤ C) (hK : 0 ≤ K)
     (hCd : C * d ^ 2 ≤ 1 / 1000) (hKd : K * d ^ 2 ≤ 1 / 1000)
     (h3d : 3 * d ^ 2 ≤ 1 / 1000) (hA1 : |2 * d ^ 2 * x ^ 2 - 1| ≤ (C + 3) * d ^ 2)
     (hxA : |2 * d ^ 2 * x ^ 2 - 1 - 3 * d ^ 2| ≤ C * d ^ 4) (hx2 : 1 / x ^ 2 ≤ 2 * d ^ 2)
@@ -506,7 +523,7 @@ private theorem abs_im_add_le {d x v C K : ℝ} (hd0 : 0 < d) (hx0 : 0 < x) (hC 
 exactly one zero `z` for which `√2 d z` is at a distance at most `1 / 20` from `1`. The zero is
 simple. The number `√2 d z` has a real part with the square `1 + 3 d² + O(d⁴)` and the imaginary
 part `-√(π / 8) d⁻³ exp (-1 / (2 d²) - 3 / 2) (1 + O(d²))`. The last error is relative. -/
-theorem exists_zero_plasmaDispersion :
+lemma exists_zero_plasmaDispersion :
     ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ d : ℝ, 0 < d → d < d₀ → ∃ z : ℂ,
       d ^ 2 + 1 + z * plasmaDispersion z = 0 ∧
       plasmaDispersion z - 2 * z * (1 + z * plasmaDispersion z) ≠ 0 ∧

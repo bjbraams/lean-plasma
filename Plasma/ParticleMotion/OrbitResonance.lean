@@ -15,6 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 # Resonance of fast particles with a wave in a torus
 
+The resonance condition for a periodic orbit and a wave.
+
 ## i. Overview
 
 In an axisymmetric torus the motion of a guiding center in the poloidal plane is periodic with a
@@ -82,7 +84,7 @@ noncomputable def orbitPhaseFactor (τ ωφ : ℝ) (n : ℤ) (ω : ℝ) : ℂ :=
   exp (((n * ωφ - ω) * τ : ℝ) * I)
 
 /-- The phase factor is one exactly at resonance. -/
-theorem orbitPhaseFactor_eq_one_iff (hτ : τ ≠ 0) :
+lemma orbitPhaseFactor_eq_one_iff (hτ : τ ≠ 0) :
     orbitPhaseFactor τ ωφ n ω = 1 ↔ IsOrbitResonance τ ωφ n ω := by
   have hπ := Real.pi_ne_zero
   rw [orbitPhaseFactor, exp_eq_one_iff, IsOrbitResonance]
@@ -125,7 +127,7 @@ lemma orbitAmplitude_add_period (hg : Function.Periodic g τ)
 -/
 
 /-- The time integral over `N` periods is a geometric sum times the integral over one period. -/
-theorem integral_orbit_eq_geom_sum (hg : Function.Periodic g τ) (hgc : Continuous g)
+lemma integral_orbit_eq_geom_sum (hg : Function.Periodic g τ) (hgc : Continuous g)
     (hφ : ∀ t, φ (t + τ) = φ t + ωφ * τ) (hφc : Continuous φ) (N : ℕ) :
     ∫ t in (0 : ℝ)..N * τ, orbitAmplitude g φ n ω t =
       (∑ j ∈ Finset.range N, orbitPhaseFactor τ ωφ n ω ^ j) *
@@ -156,7 +158,7 @@ theorem integral_orbit_eq_geom_sum (hg : Function.Periodic g τ) (hgc : Continuo
     exact intervalIntegral.integral_congr fun t _ => hpow N t
 
 /-- At resonance the integral over `N` periods is `N` times the integral over one period. -/
-theorem integral_orbit_of_resonance (hτ : τ ≠ 0) (hg : Function.Periodic g τ) (hgc : Continuous g)
+lemma integral_orbit_of_resonance (hτ : τ ≠ 0) (hg : Function.Periodic g τ) (hgc : Continuous g)
     (hφ : ∀ t, φ (t + τ) = φ t + ωφ * τ) (hφc : Continuous φ) (h : IsOrbitResonance τ ωφ n ω)
     (N : ℕ) : ∫ t in (0 : ℝ)..N * τ, orbitAmplitude g φ n ω t =
       N * ∫ t in (0 : ℝ)..τ, orbitAmplitude g φ n ω t := by
@@ -164,7 +166,7 @@ theorem integral_orbit_of_resonance (hτ : τ ≠ 0) (hg : Function.Periodic g �
   simp
 
 /-- Without resonance the integral over `N` periods is bounded independently of `N`. -/
-theorem norm_integral_orbit_le (hτ : τ ≠ 0) (hg : Function.Periodic g τ) (hgc : Continuous g)
+lemma norm_integral_orbit_le (hτ : τ ≠ 0) (hg : Function.Periodic g τ) (hgc : Continuous g)
     (hφ : ∀ t, φ (t + τ) = φ t + ωφ * τ) (hφc : Continuous φ) (h : ¬ IsOrbitResonance τ ωφ n ω)
     (N : ℕ) : ‖∫ t in (0 : ℝ)..N * τ, orbitAmplitude g φ n ω t‖ ≤
       2 / ‖orbitPhaseFactor τ ωφ n ω - 1‖ * ‖∫ t in (0 : ℝ)..τ, orbitAmplitude g φ n ω t‖ := by
@@ -187,7 +189,7 @@ theorem norm_integral_orbit_le (hτ : τ ≠ 0) (hg : Function.Periodic g τ) (h
 /-- Let the Hamiltonian depend on the toroidal angle and on time only through the phase `n φ - ω t`,
 with the derivative `h` with respect to the phase. Then `dE/dt = -ω h` and `dP/dt = -n h` for the
 energy and the canonical toroidal momentum, and `n E - ω P` is constant. -/
-theorem waveInvariant_eq {E P h : ℝ → ℝ} {n ω : ℝ} (hE : ∀ t, HasDerivAt E (-ω * h t) t)
+lemma waveInvariant_eq {E P h : ℝ → ℝ} {n ω : ℝ} (hE : ∀ t, HasDerivAt E (-ω * h t) t)
     (hP : ∀ t, HasDerivAt P (-n * h t) t) (t t' : ℝ) : n * E t - ω * P t = n * E t' - ω * P t' := by
   have h1 (t : ℝ) : HasDerivAt (fun t => n * E t - ω * P t) 0 t := by
     refine (((hE t).const_mul n).fun_sub ((hP t).const_mul ω)).congr_deriv ?_
@@ -202,7 +204,7 @@ noncomputable def resonantPower (D ω n fE fP : ℝ) : ℝ := -(D * (ω * fE + n
 
 /-- For a wave with positive frequency the particles lose energy, and drive the wave, exactly if
 `n fP > -ω fE`. -/
-theorem resonantPower_neg_iff {D ω n fE fP : ℝ} (hD : 0 < D) (hω : 0 < ω) :
+lemma resonantPower_neg_iff {D ω n fE fP : ℝ} (hD : 0 < D) (hω : 0 < ω) :
     resonantPower D ω n fE fP < 0 ↔ -(ω * fE) < n * fP := by
   rw [resonantPower, neg_mul, neg_lt_zero, mul_pos_iff_of_pos_right hω,
     mul_pos_iff_of_pos_left hD]
@@ -211,7 +213,7 @@ theorem resonantPower_neg_iff {D ω n fE fP : ℝ} (hD : 0 < D) (hω : 0 < ω) :
 /-- For each distribution that decreases with the energy the sign of the power depends on the
 gradient in `P`. With `n ≠ 0` there is a gradient for which the particles drive the wave and a
 gradient for which they damp it. -/
-theorem exists_resonantPower_sign {D ω n fE : ℝ} (hD : 0 < D) (hω : 0 < ω) (hn : n ≠ 0)
+lemma exists_resonantPower_sign {D ω n fE : ℝ} (hD : 0 < D) (hω : 0 < ω) (hn : n ≠ 0)
     (hfE : fE < 0) : (∃ fP, resonantPower D ω n fE fP < 0) ∧
       ∃ fP, 0 < resonantPower D ω n fE fP := by
   refine ⟨⟨(1 - ω * fE) / n, ?_⟩, 0, ?_⟩

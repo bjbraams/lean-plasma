@@ -102,7 +102,7 @@ lemma logarithmic_balance (h : IsFrictionalEquilibrium Z c nZ ni T) (hZ : Z ≠ 
   linarith
 
 /-- The impurity density at two positions in frictional equilibrium. -/
-theorem density_ratio (h : IsFrictionalEquilibrium Z c nZ ni T) (hZ : Z ≠ 0) (x x₀ : ℝ) :
+lemma density_ratio (h : IsFrictionalEquilibrium Z c nZ ni T) (hZ : Z ≠ 0) (x x₀ : ℝ) :
     nZ x / nZ x₀ = (ni x / ni x₀) ^ Z * (T x / T x₀) ^ (Z * (1 + c) - 1) := by
   have hd (y : ℝ) : HasDerivAt (fun y => Real.log (nZ y) -
       (Z * Real.log (ni y) + (Z * (1 + c) - 1) * Real.log (T y))) 0 y := by
@@ -128,7 +128,7 @@ theorem density_ratio (h : IsFrictionalEquilibrium Z c nZ ni T) (hZ : Z ≠ 0) (
 
 /-- At uniform temperature the impurity density is proportional to the power `Z` of the ion
 density. -/
-theorem density_ratio_isothermal (h : IsFrictionalEquilibrium Z c nZ ni T) (hZ : Z ≠ 0)
+lemma density_ratio_isothermal (h : IsFrictionalEquilibrium Z c nZ ni T) (hZ : Z ≠ 0)
     {x x₀ : ℝ} (hT : T x = T x₀) : nZ x / nZ x₀ = (ni x / ni x₀) ^ Z := by
   rw [h.density_ratio hZ, hT, div_self (h.temperature_pos x₀).ne', Real.one_rpow, mul_one]
 

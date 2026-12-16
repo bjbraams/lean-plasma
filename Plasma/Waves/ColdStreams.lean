@@ -117,7 +117,6 @@ lemma exists_coldStreamMode_iff {k : ℝ} {ω : ℂ} (hk : k ≠ 0) (hn : ∀ i,
         mul_div_cancel₀ _ (hω i)
       rw [mul_assoc, hv]
       linear_combination (-((s i).charge / (s i).mass : ℂ)) * I_sq
-    -- The charge density follows from the first two equations, so Gauss's law is the sum rule.
     have hcharge (i : ι) : (s i).charge * n₁ i = I * k * 𝓕.ε₀ *
         (((s i).plasmaFrequency 𝓕 (n i) ^ 2 : ℝ) / (ω - k * U i) ^ 2) := by
       have hm : ((s i).mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr (s i).mass_ne_zero
@@ -184,7 +183,6 @@ lemma exists_growing_twoStream_iff {a W : ℝ} (ha : 0 ≤ a) (hW : 0 < W) :
     have hy : 0 < ω.im ^ 2 := by positivity
     constructor <;> nlinarith [sq_nonneg (ω.im ^ 2 + a), mul_pos hW hy]
   · rintro ⟨ha0, haW⟩
-    -- The smaller root `-g` of the quadratic equation is negative.
     set r := √(W ^ 2 + 8 * a * W) with hr
     have hr2 : r ^ 2 = W ^ 2 + 8 * a * W := Real.sq_sqrt (by positivity)
     have hg : 0 < (r - (2 * a + W)) / 2 := by

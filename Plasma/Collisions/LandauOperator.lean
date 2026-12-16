@@ -101,14 +101,14 @@ private lemma integral_swap_velocities
 
 /-- Collisions conserve the number of particles of each species. -/
 lemma landauCollisionRate_const (c : ℝ) : landauCollisionRate a b κ fa fb (fun _ => c) = 0 := by
-  have h (v : EuclideanSpace ℝ (Fin 3)) : gradient (fun _ : EuclideanSpace ℝ (Fin 3) => c) v = 0 :=
-      by
+  have h (v : EuclideanSpace ℝ (Fin 3)) :
+      gradient (fun _ : EuclideanSpace ℝ (Fin 3) => c) v = 0 := by
     simp
   simp [landauCollisionRate, h]
 
 /-- The momentum in the direction `e` that species `a` gains in collisions with species `b` is lost
 by species `b`. -/
-theorem landauCollisionRate_momentum (e : EuclideanSpace ℝ (Fin 3)) :
+lemma landauCollisionRate_momentum (e : EuclideanSpace ℝ (Fin 3)) :
     landauCollisionRate a b κ fa fb (fun v => a.mass * ⟪e, v⟫_ℝ) +
       landauCollisionRate b a κ fb fa (fun v => b.mass * ⟪e, v⟫_ℝ) = 0 := by
   have hgrad (m : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
@@ -127,7 +127,7 @@ theorem landauCollisionRate_momentum (e : EuclideanSpace ℝ (Fin 3)) :
 
 /-- The kinetic energy that species `a` gains in collisions with species `b` is lost by
 species `b`. -/
-theorem landauCollisionRate_energy :
+lemma landauCollisionRate_energy :
     landauCollisionRate a b κ fa fb (fun v => a.mass * ‖v‖ ^ 2 / 2) +
       landauCollisionRate b a κ fb fa (fun v => b.mass * ‖v‖ ^ 2 / 2) = 0 := by
   have hgrad (m : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
@@ -135,7 +135,8 @@ theorem landauCollisionRate_energy :
     refine HasGradientAt.gradient (hasGradientAt_iff_hasFDerivAt.mpr ?_)
     refine (((hasStrictFDerivAt_norm_sq v).hasFDerivAt.const_mul m).mul_const (2⁻¹)).congr_fderiv ?_
     ext w
-    simp
+    simp only [smul_apply, coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, map_smul,
+      toDual_apply_apply]
     ring
   have h1 (s : Species) (v : EuclideanSpace ℝ (Fin 3)) : (1 / s.mass) • s.mass • v = v := by
     rw [smul_smul, one_div, inv_mul_cancel₀ s.mass_ne_zero, one_smul]

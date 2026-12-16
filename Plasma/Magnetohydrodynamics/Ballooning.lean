@@ -76,7 +76,7 @@ noncomputable def ballooningEnergy (s α a b : ℝ) (X X' : ℝ → ℝ) : ℝ :
 
 /-- A solution of the ballooning equation that vanishes at the ends of the interval has no
 potential energy. -/
-theorem ballooningEnergy_eq_zero_of_solution {s α a b : ℝ} {X X' : ℝ → ℝ}
+lemma ballooningEnergy_eq_zero_of_solution {s α a b : ℝ} {X X' : ℝ → ℝ}
     (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X')
     (hode : ∀ θ, HasDerivAt (fun θ => (1 + ballooningShear s α θ ^ 2) * X' θ)
       (-(α * (cos θ + ballooningShear s α θ * sin θ) * X θ)) θ) (ha : X a = 0) (hb : X b = 0) :
@@ -102,14 +102,13 @@ theorem ballooningEnergy_eq_zero_of_solution {s α a b : ℝ} {X X' : ℝ → �
 
 /-- Without a pressure gradient the potential energy of a trial function that vanishes at the ends
 of the interval is positive, unless the function is zero. -/
-theorem ballooningEnergy_pos_of_no_pressure (s : ℝ) {a b : ℝ} (hab : a < b) {X X' : ℝ → ℝ}
+lemma ballooningEnergy_pos_of_no_pressure (s : ℝ) {a b : ℝ} (hab : a < b) {X X' : ℝ → ℝ}
     (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X') (ha : X a = 0)
     (hne : ∃ θ ∈ Set.Icc a b, X θ ≠ 0) : 0 < ballooningEnergy s 0 a b X X' := by
   have hc : Continuous fun θ => (1 + ballooningShear s 0 θ ^ 2) * X' θ ^ 2 := by
     unfold ballooningShear
     fun_prop
   simp only [ballooningEnergy, zero_mul, sub_zero]
-  -- The derivative does not vanish everywhere on the interval.
   obtain ⟨c, hc1, hc2⟩ : ∃ c ∈ Set.Icc a b, X' c ≠ 0 := by
     by_contra hcon
     push Not at hcon
@@ -133,7 +132,7 @@ theorem ballooningEnergy_pos_of_no_pressure (s : ℝ) {a b : ℝ} (hab : a < b) 
 
 /-- The potential energy of the trial function `1 + cos θ` on `[-π, π]`. Together with its first
 derivative the function vanishes at the ends of the interval. -/
-theorem ballooningEnergy_trial (s α : ℝ) :
+lemma ballooningEnergy_trial (s α : ℝ) :
     ballooningEnergy s α (-π) π (fun θ => 1 + cos θ) (fun θ => -sin θ) =
       π / 6 * (12 * α ^ 2 - 26 * α * s - 12 * α + (2 * π ^ 2 - 3) * s ^ 2 + 6) := by
   set P : ℝ → ℝ := fun θ =>
@@ -168,7 +167,7 @@ theorem ballooningEnergy_trial (s α : ℝ) :
 
 /-- The point `s = α = 1` is unstable. The energy of the trial function is
 `π (2 π² - 23) / 6 < 0`. -/
-theorem ballooning_unstable_point :
+lemma ballooning_unstable_point :
     ballooningEnergy 1 1 (-π) π (fun θ => 1 + cos θ) (fun θ => -sin θ) < 0 := by
   rw [ballooningEnergy_trial]
   have h1 := pi_lt_d2

@@ -207,7 +207,6 @@ lemma bohm_necessary {M ε : ℝ} (hM : 0 < M) (hε : 0 < ε)
   rw [not_le] at hlt
   have hM2 : M ^ 2 < 1 := pow_lt_one₀ hM.le hlt two_ne_zero
   have hM2pos : 0 < M ^ 2 := by positivity
-  -- At potential drops below `M² (1 - M²)` the quadratic term dominates the cubic one.
   set x := min (ε / 2) (M ^ 2 * (1 - M ^ 2) / 2) with hxdef
   have hgap : 0 < M ^ 2 * (1 - M ^ 2) := mul_pos hM2pos (sub_pos.mpr hM2)
   have hx : 0 < x := lt_min (half_pos hε) (half_pos hgap)

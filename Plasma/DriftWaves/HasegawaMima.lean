@@ -83,7 +83,7 @@ lemma integral_eq_of_hasDerivAt_zero {f : PeriodicPlane}
 namespace IsHasegawaMima
 
 /-- The energy `∫ (|∇φ|² + φ²) / 2` is constant. -/
-theorem energy_eq (h : IsHasegawaMima κ φ) (t t' : ℝ) :
+lemma energy_eq (h : IsHasegawaMima κ φ) (t t' : ℝ) :
     integral t (dx φ * dx φ + dy φ * dy φ + φ * φ) / 2 =
       integral t' (dx φ * dx φ + dy φ * dy φ + φ * φ) / 2 := by
   congr 1
@@ -106,7 +106,7 @@ theorem energy_eq (h : IsHasegawaMima κ φ) (t t' : ℝ) :
   simpa using hasDerivAt_integral_of_eq heq t
 
 /-- The enstrophy `∫ (Δφ - φ)² / 2` is constant. -/
-theorem enstrophy_eq (h : IsHasegawaMima κ φ) (t t' : ℝ) :
+lemma enstrophy_eq (h : IsHasegawaMima κ φ) (t t' : ℝ) :
     integral t (generalizedVorticity φ * generalizedVorticity φ) / 2 =
       integral t' (generalizedVorticity φ * generalizedVorticity φ) / 2 := by
   congr 1
@@ -135,7 +135,7 @@ end IsHasegawaMima
 
 /-- The plane wave `a cos (k x + l y - ω t)` satisfies the equation if and only if its frequency is
 `κ l / (1 + k² + l²)`. The nonlinear term is zero for a single wave. -/
-theorem isHasegawaMima_wave_iff {a ω : ℝ} {k l : ℤ} (ha : a ≠ 0)
+lemma isHasegawaMima_wave_iff {a ω : ℝ} {k l : ℤ} (ha : a ≠ 0)
     (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) :
     IsHasegawaMima κ (a • wave k l ω) ↔ ω = κ * l / (1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2) := by
   have hpos : 0 < 1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2 := by positivity
@@ -160,7 +160,6 @@ theorem isHasegawaMima_wave_iff {a ω : ℝ} {k l : ℤ} (ha : a ≠ 0)
   rw [eq_div_iff hpos.ne']
   constructor
   · intro h
-    -- The phase is `π / 2` at this point.
     set c := Real.pi / 2 / ((k : ℝ) ^ 2 + (l : ℝ) ^ 2)
     have h2 := heval 0 (c * k) (c * l)
     have h3 : (k : ℝ) * (c * k) + l * (c * l) - ω * 0 = Real.pi / 2 := by

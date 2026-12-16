@@ -14,7 +14,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 /-!
+
 # The Abel transform
+
+## i. Overview
 
 The Abel transform of a function `g` is `x ↦ ∫ t in 0..x, g t / √(x - t)`. Applied twice it gives
 `π` times the integral of `g`. Hence the derivative of the Abel transform of the Abel transform of
@@ -22,25 +25,40 @@ a continuous function `g` is `π g`, and `g` is determined by its Abel transform
 
 Some transforms are calculated: those of constants, of the square root and of `arctan √(t / c)`.
 
-## Main results
+## ii. Key results
 
-* `abelTransform_abelTransform`: the Abel transform applied twice.
-* `hasDerivAt_abelTransform_abelTransform`: the inversion formula.
-* `eq_of_abelTransform_eq`: a continuous function is determined by its Abel transform.
-* `abelTransform_sqrt`, `abelTransform_arctan`: examples.
+- `abelTransform_abelTransform` : The Abel transform applied twice.
+- `hasDerivAt_abelTransform_abelTransform` : The inversion formula.
+- `eq_of_abelTransform_eq` : A continuous function is determined by its Abel transform.
+- `abelTransform_sqrt`, `abelTransform_arctan` : examples.
+
+## iii. Table of contents
+
+- A. The transform and its inversion
+- B. Examples
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open MeasureTheory Set
 
+/-!
+
+## A. The transform and its inversion
+
+-/
+
 /-- The Abel transform `∫ t in 0..x, g t / √(x - t)` of `g`. -/
 noncomputable def abelTransform (g : ℝ → ℝ) (x : ℝ) : ℝ := ∫ t in 0..x, g t / √(x - t)
 
-theorem abelTransform_def (g : ℝ → ℝ) (x : ℝ) :
+lemma abelTransform_def (g : ℝ → ℝ) (x : ℝ) :
     abelTransform g x = ∫ t in 0..x, g t / √(x - t) := (rfl)
 
-private theorem hasDerivAt_arcsin_affine {a b s : ℝ} (hs : s ∈ Ioo a b) :
+private lemma hasDerivAt_arcsin_affine {a b s : ℝ} (hs : s ∈ Ioo a b) :
     HasDerivAt (fun s => Real.arcsin ((2 * s - a - b) / (b - a)))
       (1 / (√(b - s) * √(s - a))) s := by
   have h1 : 0 < b - s := sub_pos.mpr hs.2
@@ -66,7 +84,7 @@ private theorem hasDerivAt_arcsin_affine {a b s : ℝ} (hs : s ∈ Ioo a b) :
 
 /-- The function `1 / √((b - s) (s - a))` is integrable, and its integral from `a` to `b` is
 `π`. -/
-theorem integral_one_div_sqrt_mul_sqrt {a b : ℝ} (hab : a < b) :
+lemma integral_one_div_sqrt_mul_sqrt {a b : ℝ} (hab : a < b) :
     IntervalIntegrable (fun s => 1 / (√(b - s) * √(s - a))) volume a b ∧
       ∫ s in a..b, 1 / (√(b - s) * √(s - a)) = Real.pi := by
   have hc : ContinuousOn (fun s => Real.arcsin ((2 * s - a - b) / (b - a))) (Icc a b) :=
@@ -83,7 +101,7 @@ theorem integral_one_div_sqrt_mul_sqrt {a b : ℝ} (hab : a < b) :
     neg_div, div_self h, Real.arcsin_neg, Real.arcsin_one]
   ring
 
-private theorem setIntegral_kernel {g : ℝ → ℝ} {x t : ℝ} (ht : t ∈ Ioo 0 x) :
+private lemma setIntegral_kernel {g : ℝ → ℝ} {x t : ℝ} (ht : t ∈ Ioo 0 x) :
     IntegrableOn (fun s => g t / √(s - t) / √(x - s)) (Ioc 0 x) ∧
       ∫ s in Ioc 0 x, g t / √(s - t) / √(x - s) = Real.pi * g t := by
   obtain ⟨hi, hI⟩ := integral_one_div_sqrt_mul_sqrt ht.2
@@ -105,7 +123,7 @@ private theorem setIntegral_kernel {g : ℝ → ℝ} {x t : ℝ} (ht : t ∈ Ioo
       integral_const_mul, ← intervalIntegral.integral_of_le ht.2.le, hI, mul_comm]
 
 /-- The Abel transform applied twice is `π` times the integral. -/
-theorem abelTransform_abelTransform {g : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x)
+lemma abelTransform_abelTransform {g : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x)
     (hg : IntervalIntegrable g volume 0 x) :
     abelTransform (abelTransform g) x = Real.pi * ∫ t in 0..x, g t := by
   have hg' := (intervalIntegrable_iff_integrableOn_Ioc_of_le hx).mp hg
@@ -142,7 +160,7 @@ theorem abelTransform_abelTransform {g : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x)
 
 /-- The inversion formula for the Abel transform `f` of a continuous function `g`. The derivative
 of the Abel transform of `f` is `π g`. -/
-theorem hasDerivAt_abelTransform_abelTransform {g : ℝ → ℝ} (hg : Continuous g) {x : ℝ}
+lemma hasDerivAt_abelTransform_abelTransform {g : ℝ → ℝ} (hg : Continuous g) {x : ℝ}
     (hx : 0 < x) : HasDerivAt (abelTransform (abelTransform g)) (Real.pi * g x) x := by
   have h := (intervalIntegral.integral_hasDerivAt_right (hg.intervalIntegrable 0 x)
     (hg.stronglyMeasurableAtFilter _ _) hg.continuousAt).const_mul Real.pi
@@ -151,14 +169,14 @@ theorem hasDerivAt_abelTransform_abelTransform {g : ℝ → ℝ} (hg : Continuou
   exact abelTransform_abelTransform hy.le (hg.intervalIntegrable 0 y)
 
 /-- The Abel transform at `x` depends only on the values of the function between `0` and `x`. -/
-theorem abelTransform_congr {f g : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x) (h : ∀ t ∈ Ioc 0 x, f t = g t) :
+lemma abelTransform_congr {f g : ℝ → ℝ} {x : ℝ} (hx : 0 ≤ x) (h : ∀ t ∈ Ioc 0 x, f t = g t) :
     abelTransform f x = abelTransform g x := by
   rw [abelTransform, abelTransform, intervalIntegral.integral_of_le hx,
     intervalIntegral.integral_of_le hx]
   exact setIntegral_congr_fun measurableSet_Ioc fun t ht => by simp only [h t ht]
 
 /-- Continuous functions with the same Abel transform on `(0, c)` are equal there. -/
-theorem eq_of_abelTransform_eq {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁) (h₂ : Continuous g₂) {c : ℝ}
+lemma eq_of_abelTransform_eq {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁) (h₂ : Continuous g₂) {c : ℝ}
     (h : ∀ x ∈ Ioo 0 c, abelTransform g₁ x = abelTransform g₂ x) {x : ℝ} (hx : x ∈ Ioo 0 c) :
     g₁ x = g₂ x := by
   have hd := (hasDerivAt_abelTransform_abelTransform h₂ hx.1).congr_of_eventuallyEq
@@ -168,9 +186,13 @@ theorem eq_of_abelTransform_eq {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁
   exact mul_left_cancel₀ Real.pi_ne_zero
     ((hasDerivAt_abelTransform_abelTransform h₁ hx.1).unique hd)
 
-/-! ### Examples -/
+/-!
 
-private theorem integral_one_div_sqrt {x : ℝ} (hx : 0 ≤ x) :
+## B. Examples
+
+-/
+
+private lemma integral_one_div_sqrt {x : ℝ} (hx : 0 ≤ x) :
     IntervalIntegrable (fun t => 1 / √(x - t)) volume 0 x ∧
       ∫ t in 0..x, 1 / √(x - t) = 2 * √x := by
   have hc : ContinuousOn (fun t => -(2 * √(x - t))) (Icc 0 x) := by fun_prop
@@ -187,13 +209,13 @@ private theorem integral_one_div_sqrt {x : ℝ} (hx : 0 ≤ x) :
   simp
 
 /-- The integrand of the Abel transform of a continuous function is integrable. -/
-theorem intervalIntegrable_div_sqrt_sub {g : ℝ → ℝ} (hg : Continuous g) {x : ℝ} (hx : 0 ≤ x) :
+lemma intervalIntegrable_div_sqrt_sub {g : ℝ → ℝ} (hg : Continuous g) {x : ℝ} (hx : 0 ≤ x) :
     IntervalIntegrable (fun t => g t / √(x - t)) volume 0 x := by
   simpa only [mul_one_div] using
     (integral_one_div_sqrt hx).1.continuousOn_mul hg.continuousOn
 
 /-- The Abel transform of a constant. -/
-theorem abelTransform_const (c : ℝ) {x : ℝ} (hx : 0 ≤ x) :
+lemma abelTransform_const (c : ℝ) {x : ℝ} (hx : 0 ≤ x) :
     abelTransform (fun _ => c) x = 2 * c * √x := by
   have h := (integral_one_div_sqrt hx).2
   simp only [abelTransform, div_eq_mul_one_div c]
@@ -201,7 +223,7 @@ theorem abelTransform_const (c : ℝ) {x : ℝ} (hx : 0 ≤ x) :
   ring
 
 /-- The Abel transform is additive on continuous functions. -/
-theorem abelTransform_add {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {x : ℝ}
+lemma abelTransform_add {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {x : ℝ}
     (hx : 0 ≤ x) :
     abelTransform (fun t => f t + g t) x = abelTransform f x + abelTransform g x := by
   simp only [abelTransform, add_div]
@@ -209,23 +231,23 @@ theorem abelTransform_add {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuo
     (intervalIntegrable_div_sqrt_sub hg hx)
 
 /-- The Abel transform of a multiple of a function. -/
-theorem abelTransform_const_mul (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
+lemma abelTransform_const_mul (c : ℝ) (f : ℝ → ℝ) (x : ℝ) :
     abelTransform (fun t => c * f t) x = c * abelTransform f x := by
   simp only [abelTransform, mul_div_assoc]
   exact intervalIntegral.integral_const_mul _ _
 
 /-- The Abel transform of the square root. -/
-theorem abelTransform_sqrt {x : ℝ} (hx : 0 ≤ x) :
+lemma abelTransform_sqrt {x : ℝ} (hx : 0 ≤ x) :
     abelTransform (fun t => √t) x = Real.pi / 2 * x := by
   have h1 : abelTransform (fun t => √t) x = abelTransform (abelTransform fun _ => 1 / 2) x :=
     abelTransform_congr hx fun t ht => by
       rw [abelTransform_const _ ht.1.le]
       ring
   rw [h1, abelTransform_abelTransform hx intervalIntegrable_const]
-  simp
+  simp only [one_div, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   ring
 
-private theorem abelTransform_one_div_sqrt_add {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
+private lemma abelTransform_one_div_sqrt_add {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
     abelTransform (fun t => 1 / √(c + t)) x = 2 * Real.arctan √(x / c) := by
   have hcont : ContinuousOn (fun t => -(2 * Real.arctan √((x - t) / (c + t)))) (Icc 0 x) := by
     refine ((Real.continuous_arctan.comp_continuousOn (Real.continuous_sqrt.comp_continuousOn
@@ -261,7 +283,7 @@ private theorem abelTransform_one_div_sqrt_add {c x : ℝ} (hc : 0 < c) (hx : 0 
   simp
 
 /-- The Abel transform of `arctan √(t / c)`. -/
-theorem abelTransform_arctan {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
+lemma abelTransform_arctan {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
     abelTransform (fun t => Real.arctan √(t / c)) x = Real.pi * (√(c + x) - √c) := by
   have h1 : abelTransform (fun t => Real.arctan √(t / c)) x =
       abelTransform (fun t => 1 / 2 * abelTransform (fun t => 1 / √(c + t)) t) x :=

@@ -169,7 +169,8 @@ lemma hasFDerivAt_norm {g : E} (hg : g ≠ 0) :
   refine h.congr_fderiv ?_
   ext w
   have : ‖g‖ ≠ 0 := by simpa using hg
-  simp
+  simp only [one_div, mul_inv_rev, smul_apply, coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat,
+    smul_eq_mul, map_smul]
   field_simp
 
 /-- The derivative of the gradient `g / |g|` of the length is the tensor `(I - ĝ ĝ) / |g|`. -/
@@ -222,7 +223,7 @@ lemma integrableOn_norm_inv (hE : 2 ≤ Module.finrank ℝ E) (μ : Measure E) [
   ring
 
 /-- In dimension at least two the tensor is locally integrable. -/
-theorem locallyIntegrable_landauTensor (hE : 2 ≤ Module.finrank ℝ E) (μ : Measure E)
+lemma locallyIntegrable_landauTensor (hE : 2 ≤ Module.finrank ℝ E) (μ : Measure E)
     [μ.IsAddHaarMeasure] : LocallyIntegrable (landauTensor : E → E →L[ℝ] E) μ := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hcont : ContinuousOn (landauTensor : E → E →L[ℝ] E) {0}ᶜ := by

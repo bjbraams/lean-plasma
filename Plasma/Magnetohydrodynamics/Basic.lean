@@ -9,6 +9,7 @@ public import Plasma.ElectromagneticField.Momentum
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.Induction
 public import Plasma.ParticleMotion.CanonicalMomentum
+public import Plasma.VectorCalculus.FieldLineCurvature
 /-!
 
 # Ideal magnetohydrodynamics
@@ -17,7 +18,7 @@ public import Plasma.ParticleMotion.CanonicalMomentum
 
 Ideal magnetohydrodynamics describes a plasma as a perfectly conducting fluid with the mass density
 `ρ`, the velocity `u` and the scalar pressure `p`. The fluid obeys the continuity equation, the
-equation of motion `ρ du/dt = J × B - ∇p` and the adiabatic law. Ohm's law is `E + u × B = 0`, and
+equation of motion `ρ du/dt = J ⨯ B - ∇p` and the adiabatic law. Ohm's law is `E + u ⨯ B = 0`, and
 the fields obey Faraday's law and Ampère's law without the displacement current.
 
 The magnetic force is the sum of the tension `(B ⬝ ∇) B / μ₀` along the field lines and minus the
@@ -30,7 +31,6 @@ fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ �
 ## ii. Key results
 
 - `Plasma.IsIdealMHD` : The equations of ideal magnetohydrodynamics.
-- `Plasma.curl_cross_self_apply` : The magnetic tension and the magnetic pressure.
 - `Plasma.mhdStress` : The stress of the fluid and the magnetic field.
 - `Plasma.IsIdealMHD.momentum_conservation` : The conservation of momentum.
 - `Plasma.IsIdealMHD.convectiveDeriv_magneticField` : The evolution of the magnetic field along the
@@ -41,9 +41,8 @@ fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ �
 ## iii. Table of contents
 
 - A. The equations
-- B. Magnetic tension and pressure
-- C. The conservation of momentum
-- D. The evolution of the magnetic field
+- B. The conservation of momentum
+- C. The evolution of the magnetic field
 
 ## iv. References
 
@@ -84,36 +83,7 @@ structure IsIdealMHD (𝓕 : FreeSpace) (γ : ℝ) (ρ p : Time → Space → �
 
 /-!
 
-## B. Magnetic tension and pressure
-
--/
-
-/-- The gradient of half the square of a vector field. -/
-lemma deriv_inner_self_div_two {v : Space → EuclideanSpace ℝ (Fin 3)} {x : Space}
-    (hv : DifferentiableAt ℝ v x) (i : Fin 3) :
-    ∂[i] (fun x => ⟪v x, v x⟫_ℝ / 2) x = ∑ j, v x j * ∂[i] (fun x => v x j) x := by
-  have hvi (i : Fin 3) : DifferentiableAt ℝ (fun x => v x i) x := by fun_prop
-  have h := (((((hvi 0).hasFDerivAt.mul (hvi 0).hasFDerivAt).fun_add
-    ((hvi 1).hasFDerivAt.mul (hvi 1).hasFDerivAt)).fun_add
-      ((hvi 2).hasFDerivAt.mul (hvi 2).hasFDerivAt)).mul_const 2⁻¹)
-  simp only [inner_eq_three, div_eq_mul_inv, Space.deriv_eq]
-  refine (congrArg (fun L => L (basis i)) h.fderiv).trans ?_
-  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, Fin.sum_univ_three]
-  ring
-
-/-- The vector `(∇ × v) × v` is the difference of the derivative of `v` along itself and the
-gradient of `|v|² / 2`. For the magnetic field, after division by `μ₀`, the first term is the
-tension of the field lines and the second is the gradient of the magnetic pressure. -/
-lemma curl_cross_self_apply {v : Space → EuclideanSpace ℝ (Fin 3)} {x : Space}
-    (hv : DifferentiableAt ℝ v x) (i : Fin 3) :
-    ((∇ ⨯ v) x ⨯ₑ₃ v x) i =
-      ∑ j, v x j * ∂[j] (fun x => v x i) x - ∂[i] (fun x => ⟪v x, v x⟫_ℝ / 2) x := by
-  rw [cross_anticomm, PiLp.neg_apply, cross_curl_apply, deriv_inner_self_div_two hv]
-  ring
-
-/-!
-
-## C. The conservation of momentum
+## B. The conservation of momentum
 
 -/
 
@@ -176,7 +146,7 @@ variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
 
 /-- The conservation of momentum. The flux of momentum is the sum of the flux that is carried by the
 fluid and the total stress. -/
-theorem momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hρ : Differentiable ℝ ↿ρ)
+lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hρ : Differentiable ℝ ↿ρ)
     (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u) (hB : Differentiable ℝ ↿B) (t : Time)
     (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => ρ t x * u t x i) t + ∑ j, ∂[j] (fun x => ρ t x * u t x i * u t x j) x +
@@ -192,7 +162,7 @@ theorem momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hρ : Diffe
 
 /-!
 
-## D. The evolution of the magnetic field
+## C. The evolution of the magnetic field
 
 -/
 
@@ -212,7 +182,7 @@ lemma convectiveDeriv_magneticField (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hu : 
 
 /-- The quotient of the magnetic field and the mass density changes along the motion of the fluid
 like a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ ∇u`. -/
-theorem convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ρ p u E B J)
+lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ρ p u E B J)
     (hρ : Differentiable ℝ ↿ρ) (hu : Differentiable ℝ ↿u) (hB : Differentiable ℝ ↿B)
     {t : Time} {x : Space} (hρ0 : ρ t x ≠ 0) (i : Fin 3) :
     convectiveDeriv u (fun t x => B t x i * (ρ t x)⁻¹) t x =

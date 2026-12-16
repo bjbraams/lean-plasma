@@ -11,6 +11,8 @@ public import Plasma.Species.Gyrofrequency
 
 # The thermal speed of a plasma species
 
+The most probable speed and the root mean square speed at a given temperature.
+
 ## i. Overview
 
 The thermal speed used here is `√(2 k_B T / m)`. It is the most probable speed of a Maxwellian

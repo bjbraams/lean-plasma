@@ -97,7 +97,7 @@ lemma IsBoxVariation.integral_inner_curl (hv : IsBoxVariation a b v) (hA : ContD
   have h1 := integral_box_div_eq_zero (v := fun x => v x ⨯ₑ₃ A x) (contDiff_euclidean.mp
     (contDiff_fun_cross (hv.contDiff.of_le one_le_two) hA)) hab fun i y _ =>
       (hzero y i _ (.inl rfl)).trans (hzero y i _ (.inr rfl)).symm
-  simp only [div_cross (hv.contDiff.differentiable two_ne_zero)
+  simp only [div_cross _ _ (hv.contDiff.differentiable two_ne_zero)
     (hA.differentiable one_ne_zero)] at h1
   have c1 := (contDiff_space_curl (n := 1) hv.contDiff).continuous
   have c2 : Continuous (∇ ⨯ A) := (contDiff_space_curl (n := 0) hA).continuous
@@ -254,7 +254,7 @@ lemma eq_zero_of_integral_inner_eq_zero {F : Space → EuclideanSpace ℝ (Fin 3
 
 /-- A magnetic field is a critical point of the energy at fixed helicity if and only if its curl is
 a constant multiple of the field in the interior of the box. -/
-theorem isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
+lemma isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
     IsRelaxationCritical 𝓕 A a b ↔
       ∃ l : ℝ, ∀ x, IsInsideBox a b x → (∇ ⨯ (∇ ⨯ A)) x = l • (∇ ⨯ A) x := by
   have hB := contDiff_space_curl (n := 1) hA
@@ -381,7 +381,7 @@ private lemma curl_eq_zero_of_eq_zero {F : Space → EuclideanSpace ℝ (Fin 3)}
 
 /-- A magnetic field with the lowest energy among the variations with the same helicity is a
 critical point. -/
-theorem isRelaxationCritical_of_minimal (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) (hab : a ≤ b)
+lemma isRelaxationCritical_of_minimal (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) (hab : a ≤ b)
     (hmin : ∀ v, IsBoxVariation a b v →
       magneticHelicity (fun x => A x + v x) a b = magneticHelicity A a b →
         magneticEnergy 𝓕 A a b ≤ magneticEnergy 𝓕 (fun x => A x + v x) a b) :

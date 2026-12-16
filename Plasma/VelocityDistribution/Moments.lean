@@ -14,6 +14,8 @@ public import Plasma.ParticleMotion.Basic
 
 # Velocity moments of a distribution function
 
+The density, mean velocity, pressure tensor and heat flux of a distribution.
+
 ## i. Overview
 
 In kinetic theory a species is described by a distribution function. At a fixed time and position
@@ -319,6 +321,31 @@ variable (f) in
 noncomputable def energyFlux : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun i => ∫ v, s.kineticEnergy v * v i * f v
 
+/-- The integrand of the second moment relative to the velocity `u` is integrable. -/
+lemma integrable_norm_sub_sq_mul (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
+    (u : EuclideanSpace ℝ (Fin 3)) : Integrable fun v => ‖v - u‖ ^ 2 * f v := by
+  have h := ((integrable_sub_mul_sub_mul h0 h2 u 0 0).add
+    (integrable_sub_mul_sub_mul h0 h2 u 1 1)).add (integrable_sub_mul_sub_mul h0 h2 u 2 2)
+  refine h.congr (Filter.Eventually.of_forall fun v => ?_)
+  simp only [Pi.add_apply, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, PiLp.sub_apply]
+  ring
+
+/-- The integrand of a first moment relative to the velocity component `c` is integrable. -/
+lemma integrable_sub_apply_mul (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
+    (c : ℝ) (j : Fin 3) : Integrable fun v => (v j - c) * f v := by
+  simp only [sub_mul]
+  exact (integrable_apply_mul h0 h2 j).sub (h0.const_mul c)
+
+/-- The first moments relative to the mean velocity are zero. -/
+lemma integral_sub_meanVelocity_mul (h0 : Integrable f)
+    (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) (hn : density f ≠ 0) (j : Fin 3) :
+    ∫ v, (v j - meanVelocity f j) * f v = 0 := by
+  have hd : ∫ v, f v = density f := rfl
+  simp only [sub_mul]
+  rw [integral_sub (integrable_apply_mul h0 h2 j) (h0.const_mul _), integral_const_mul,
+    integral_apply_mul hn, hd]
+  ring
+
 /-- The energy flux is the sum of the energy `(m n |u|² / 2 + 3 p / 2) u` carried by the mean flow,
 the work `P u` done by the pressure and the heat flux. -/
 lemma energyFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
@@ -330,23 +357,9 @@ lemma energyFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * 
   have hp := pressure_eq_integral s h0 h2
   set u := meanVelocity f with hu
   have hc (j : Fin 3) := integrable_sub_mul_sub_mul h0 h2 u i j
-  have hw : Integrable fun v => ‖v - u‖ ^ 2 * f v := by
-    have h := ((integrable_sub_mul_sub_mul h0 h2 u 0 0).add
-      (integrable_sub_mul_sub_mul h0 h2 u 1 1)).add (integrable_sub_mul_sub_mul h0 h2 u 2 2)
-    refine h.congr (Filter.Eventually.of_forall fun v => ?_)
-    simp only [Pi.add_apply, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, PiLp.sub_apply]
-    ring
-  have h1 (j : Fin 3) : Integrable fun v => (v j - u j) * f v := by
-    refine ((integrable_apply_mul h0 h2 j).sub (h0.const_mul (u j))).congr
-      (Filter.Eventually.of_forall fun v => ?_)
-    simp only [Pi.sub_apply]
-    ring
-  have h1z (j : Fin 3) : ∫ v, (v j - u j) * f v = 0 := by
-    have hd : ∫ v, f v = density f := rfl
-    simp only [sub_mul]
-    rw [integral_sub (integrable_apply_mul h0 h2 j) (h0.const_mul _), integral_const_mul,
-      integral_apply_mul hn, hd, ← hu]
-    ring
+  have hw := integrable_norm_sub_sq_mul h0 h2 u
+  have h1 (j : Fin 3) := integrable_sub_apply_mul h0 h2 (u j) j
+  have h1z (j : Fin 3) : ∫ v, (v j - u j) * f v = 0 := integral_sub_meanVelocity_mul h0 h2 hn j
   -- The energy flux is expanded in powers of the velocity relative to the mean.
   have hsplit (v : EuclideanSpace ℝ (Fin 3)) : s.kineticEnergy v * v i * f v =
       s.mass / 2 * (‖v - u‖ ^ 2 * (v i - u i) * f v) + s.mass / 2 * u i * (‖v - u‖ ^ 2 * f v) +

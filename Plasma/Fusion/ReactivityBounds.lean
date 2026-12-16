@@ -163,7 +163,7 @@ lemma hasDerivAt_integral_energy (hT : 0 < T) (hTT : T < T₁)
 /-- The derivative of the reactivity with respect to the temperature. The integral of `ε σ ε`
 divided by the integral of `σ ε`, both with the weight `exp (-ε / T)`, is the mean energy of the
 pairs that react. -/
-theorem hasDerivAt_reactivity (hm : 0 < m) (hT : 0 < T) (hTT : T < T₁)
+lemma hasDerivAt_reactivity (hm : 0 < m) (hT : 0 < T) (hTT : T < T₁)
     (hint : IntegrableOn (fun ε => σ ε * ε * Real.exp (-(ε / T₁))) (Ioi 0)) :
     HasDerivAt (reactivity σ m) (√(8 / (π * m)) * T ^ (-(3 / 2) : ℝ) *
       ((∫ ε in Ioi (0 : ℝ), ε * (σ ε * ε * Real.exp (-(ε / T)))) / T -
@@ -201,7 +201,7 @@ lemma logDeriv_reactivity (hm : 0 < m) (hT : 0 < T) (hTT : T < T₁)
 /-- The error of the reactivity that is calculated from a fit `s` of the cross section on a set
 `D` of energies. The relative error of the fit on `D` is at most `δ`, and outside `D` the cross
 section is at most `g`. -/
-theorem abs_reactivity_sub_le {s g : ℝ → ℝ} {D : Set ℝ} {δ : ℝ} (hm : 0 < m) (hT : 0 < T)
+lemma abs_reactivity_sub_le {s g : ℝ → ℝ} {D : Set ℝ} {δ : ℝ} (hm : 0 < m) (hT : 0 < T)
     (hfit : ∀ ε ∈ D, 0 < ε → |σ ε - s ε| ≤ δ * s ε)
     (htail : ∀ ε, ε ∉ D → 0 < ε → |σ ε| ≤ g ε)
     (hσ : IntegrableOn (fun ε => σ ε * ε * Real.exp (-(ε / T))) (Ioi 0))

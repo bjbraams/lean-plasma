@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Plasma.Equilibrium.Basic
 public import Plasma.Magnetohydrodynamics.Basic
 import Plasma.ParticleMotion.UniformField
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The force operator of ideal magnetohydrodynamics
@@ -16,11 +17,11 @@ import Plasma.ParticleMotion.UniformField
 ## i. Overview
 
 A small displacement `ξ` of the fluid from a static equilibrium changes the magnetic field by
-`B₁ = ∇ × (ξ × B)` and the pressure by `p₁ = -ξ ⬝ ∇p - γ p ∇ ⬝ ξ`. The resulting force
-`ℱ ξ = (∇ × B₁) × B / μ₀ + J × B₁ - ∇p₁` is linear in the displacement. The displacement obeys the
+`B₁ = ∇ ⨯ (ξ ⨯ B)` and the pressure by `p₁ = -ξ ⬝ ∇p - γ p ∇ ⬝ ξ`. The resulting force
+`ℱ ξ = (∇ ⨯ B₁) ⨯ B / μ₀ + J ⨯ B₁ - ∇p₁` is linear in the displacement. The displacement obeys the
 equation `ρ ∂²ξ/∂t² = ℱ ξ`.
 
-The force operator is the linearization of the force `J × B - ∇p` about the equilibrium. The changes
+The force operator is the linearization of the force `J ⨯ B - ∇p` about the equilibrium. The changes
 of the field and the pressure are the solutions of the linearized induction equation and the
 linearized adiabatic law for the velocity `∂ξ/∂t`.
 
@@ -66,7 +67,7 @@ variable {𝓕 : FreeSpace} {B J B₁ : Space → EuclideanSpace ℝ (Fin 3)} {p
 
 -/
 
-/-- The change `∇ × (ξ × B)` of the magnetic field by the displacement `ξ`. -/
+/-- The change `∇ ⨯ (ξ ⨯ B)` of the magnetic field by the displacement `ξ`. -/
 noncomputable def displacementField (B ξ : Space → EuclideanSpace ℝ (Fin 3)) :
     Space → EuclideanSpace ℝ (Fin 3) := ∇ ⨯ fun x => ξ x ⨯ₑ₃ B x
 
@@ -75,7 +76,7 @@ noncomputable def displacementPressure (γ : ℝ) (p : Space → ℝ)
     (ξ : Space → EuclideanSpace ℝ (Fin 3)) (x : Space) : ℝ :=
   -⟪ξ x, ∇ p x⟫_ℝ - γ * p x * (∇ ⬝ ξ) x
 
-/-- The change `(∇ × B₁) × B / μ₀ + J × B₁ - ∇p₁` of the force for the changes `B₁` and `p₁` of the
+/-- The change `(∇ ⨯ B₁) ⨯ B / μ₀ + J ⨯ B₁ - ∇p₁` of the force for the changes `B₁` and `p₁` of the
 magnetic field and the pressure. -/
 noncomputable def linearizedForce (𝓕 : FreeSpace) (B J B₁ : Space → EuclideanSpace ℝ (Fin 3))
     (p₁ : Space → ℝ) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
@@ -92,9 +93,9 @@ noncomputable def forceOperator (𝓕 : FreeSpace) (γ : ℝ) (B J : Space → E
 
 -/
 
-/-- The derivative of the force `(∇ × B) × B / μ₀ - ∇p` at a static equilibrium in the direction of
+/-- The derivative of the force `(∇ ⨯ B) ⨯ B / μ₀ - ∇p` at a static equilibrium in the direction of
 the changes `B₁` and `p₁`. -/
-theorem IsStaticEquilibrium.hasDerivAt_force (h : IsStaticEquilibrium 𝓕 B J p)
+lemma IsStaticEquilibrium.hasDerivAt_force (h : IsStaticEquilibrium 𝓕 B J p)
     (hB : Differentiable ℝ B) (hB₁ : Differentiable ℝ B₁) (hp : Differentiable ℝ p)
     (hp₁ : Differentiable ℝ p₁) (x : Space) :
     HasDerivAt (fun ε : ℝ => 𝓕.μ₀⁻¹ • ((∇ ⨯ fun x => B x + ε • B₁ x) x ⨯ₑ₃ (B x + ε • B₁ x)) -
@@ -109,7 +110,6 @@ theorem IsStaticEquilibrium.hasDerivAt_force (h : IsStaticEquilibrium 𝓕 B J p
     simp only [grad_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Space.deriv_eq]
     rw [fderiv_fun_add (hp x) ((hp₁ x).const_mul ε), fderiv_const_mul (hp₁ x)]
     rfl
-  -- The force is a quadratic polynomial in `ε`.
   have hpoly (ε : ℝ) : 𝓕.μ₀⁻¹ • ((∇ ⨯ fun x => B x + ε • B₁ x) x ⨯ₑ₃ (B x + ε • B₁ x)) -
       ∇ (fun x => p x + ε * p₁ x) x = ε • linearizedForce 𝓕 B J B₁ p₁ x +
         ε ^ 2 • (𝓕.μ₀⁻¹ • ((∇ ⨯ B₁) x ⨯ₑ₃ B₁ x)) := by
@@ -169,7 +169,7 @@ lemma deriv_displacementPressure {ξ : Time → Space → EuclideanSpace ℝ (Fi
   have h2 := (div_differentiable_time ξ hξ x) t
   have h3 := Time.deriv_inner hξt (differentiableAt_const (∇ p x))
   have h4 : ∂ₜ (fun _ : Time => ∇ p x) t = 0 := by simp [Time.deriv_eq]
-  rw [h4, inner_zero_right, zero_add] at h3
+  rw [h4, inner_zero_right, add_zero] at h3
   simp only [displacementPressure]
   rw [← h3, ← time_deriv_div_commute ξ hξ, Time.deriv_eq, fderiv_fun_sub h1.fun_neg
     (h2.const_mul _), fderiv_fun_neg, fderiv_const_mul h2]
@@ -184,7 +184,7 @@ lemma deriv_displacementPressure {ξ : Time → Space → EuclideanSpace ℝ (Fi
 /-- The conservation of energy for a displacement in a normed space `V`. The bilinear forms `M` and
 `W` are symmetric and continuous. They stand for `∫ ρ ξ ⬝ η` and `-∫ η ⬝ ℱ ξ`. The equation of
 motion is tested with all displacements in `V`. -/
-theorem hasDerivAt_displacementEnergy {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+lemma hasDerivAt_displacementEnergy {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {M W : V →L[ℝ] V →L[ℝ] ℝ} (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
     {ξ ξ' ξ'' : ℝ → V} {t : ℝ} (h₁ : HasDerivAt ξ (ξ' t) t) (h₂ : HasDerivAt ξ' (ξ'' t) t)
     (heq : ∀ η, M (ξ'' t) η = -W (ξ t) η) :

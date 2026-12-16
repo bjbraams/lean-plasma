@@ -101,7 +101,6 @@ lemma pitchAngleOperator_eq {ν b ξ : ℝ} {h : ℝ → ℝ} (hb : 0 < b) (h0 :
     simpa using h2
   have hsq {ξ : ℝ} (hξ : 0 < ξ) : √(1 - (1 - ξ ^ 2) / b * b) = ξ := by
     rw [div_mul_cancel₀ _ hb.ne', sub_sub_cancel, Real.sqrt_sq hξ.le]
-  -- The flux in the two variables.
   have hflux : (fun ξ => (1 - ξ ^ 2) * deriv (fun ξ => h ((1 - ξ ^ 2) / b)) ξ) =ᶠ[𝓝 ξ]
       fun ξ => -2 * ((1 - ξ ^ 2) / b * √(1 - (1 - ξ ^ 2) / b * b) *
         deriv h ((1 - ξ ^ 2) / b)) := by
@@ -386,7 +385,7 @@ lemma average_pitchAngleOperator (ν K : ℝ) {l : ℝ} (hl : l ∈ Ioo 0 (1 / B
   ring
 
 /-- The averaged kinetic equation has exactly one solution for the passing particles. -/
-theorem isBounceAveragedSolution_iff (hν : ν ≠ 0) :
+lemma isBounceAveragedSolution_iff (hν : ν ≠ 0) :
     IsBounceAveragedSolution σ B Bmax ν K S g ↔
       ∀ l ∈ Ioo 0 (1 / Bmax), g l = passingResponse σ B Bmax (K - S / ν) l := by
   have hB : 0 < Bmax := h.max_pos (σ := σ)
@@ -671,7 +670,7 @@ lemma average_sq_pos : 0 < ∫ x, B x ^ 2 ∂σ := by
 
 /-- The surface average of `B ∫ ξ f₁ dξ` in terms of the effective fraction of trapped
 particles. -/
-theorem average_mul_pitchMoment (K k : ℝ) :
+lemma average_mul_pitchMoment (K k : ℝ) :
     ∫ x, B x * pitchMoment σ B Bmax K k (B x) ∂σ =
       2 / 3 * (K - (1 - effectiveTrappedFraction σ B Bmax) * k) := by
   rw [effectiveTrappedFraction]
@@ -689,7 +688,7 @@ theorem average_mul_pitchMoment (K k : ℝ) :
 
 /-- The surface average of `B⁻¹ ∫ ξ f₁ dξ` in terms of the effective fraction of trapped
 particles. -/
-theorem average_pitchMoment_div (K k : ℝ) :
+lemma average_pitchMoment_div (K k : ℝ) :
     ∫ x, pitchMoment σ B Bmax K k (B x) / B x ∂σ =
       2 / 3 * (K * (∫ x, (B x ^ 2)⁻¹ ∂σ) -
         (1 - effectiveTrappedFraction σ B Bmax) * k / ∫ x, B x ^ 2 ∂σ) := by

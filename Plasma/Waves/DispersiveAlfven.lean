@@ -285,7 +285,7 @@ private lemma frequency_ne_zero {x y : ℝ} (hy : 0 < y) (h : ω ^ 2 * (x : ℂ)
 
 /-- The dispersion relation of the inertial Alfvén wave, `ω² (1 + k_⊥² d²) = k_∥² v_A²`, where `d`
 is the inertial length of the electrons. -/
-theorem exists_inertialAlfvenMode_iff (hk : kperp ≠ 0) (hkpar : kpar ≠ 0) (hn : 0 < n)
+lemma exists_inertialAlfvenMode_iff (hk : kperp ≠ 0) (hkpar : kpar ≠ 0) (hn : 0 < n)
     (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0) :
     (∃ φ A E u n₁, A ≠ 0 ∧ IsInertialAlfvenMode 𝓕 s n mi B kperp kpar ω φ A E u n₁) ↔
       ω ^ 2 * (1 + kperp ^ 2 * s.inertialLength 𝓕 n ^ 2 : ℝ) =
@@ -304,7 +304,7 @@ theorem exists_inertialAlfvenMode_iff (hk : kperp ≠ 0) (hkpar : kpar ≠ 0) (h
 
 /-- The dispersion relation of the kinetic Alfvén wave, `ω² = k_∥² v_A² (1 + k_⊥² ρ_s²)`, where
 `ρ_s` is the gyroradius of the ions for the temperature of the electrons. -/
-theorem exists_kineticAlfvenMode_iff (hT : 0 < (T : ℝ)) (hk : kperp ≠ 0) (hkpar : kpar ≠ 0)
+lemma exists_kineticAlfvenMode_iff (hT : 0 < (T : ℝ)) (hk : kperp ≠ 0) (hkpar : kpar ≠ 0)
     (hn : 0 < n) (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0) :
     (∃ φ A E u n₁, A ≠ 0 ∧ IsKineticAlfvenMode 𝓕 kB s T n mi B kperp kpar ω φ A E u n₁) ↔
       ω ^ 2 = (kpar ^ 2 * alfvenSpeedSq 𝓕 B (n * mi) *
@@ -325,7 +325,7 @@ theorem exists_kineticAlfvenMode_iff (hT : 0 < (T : ℝ)) (hk : kperp ≠ 0) (hk
 
 /-- The dispersion relation with the inertia and the pressure of the electrons,
 `ω² (1 + k_⊥² d²) = k_∥² v_A² (1 + k_⊥² ρ_s²)`. -/
-theorem exists_warmAlfvenMode_iff (hT : 0 < (T : ℝ)) (hk : kperp ≠ 0) (hkpar : kpar ≠ 0)
+lemma exists_warmAlfvenMode_iff (hT : 0 < (T : ℝ)) (hk : kperp ≠ 0) (hkpar : kpar ≠ 0)
     (hn : 0 < n) (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0) :
     (∃ φ A E u n₁, A ≠ 0 ∧ IsWarmAlfvenMode 𝓕 kB s T n mi B kperp kpar ω φ A E u n₁) ↔
       ω ^ 2 * (1 + kperp ^ 2 * s.inertialLength 𝓕 n ^ 2 : ℝ) =
@@ -356,7 +356,7 @@ private lemma alfvenSpeedSq_pos (𝓕 : FreeSpace) (hn : 0 < n) (hmi : 0 < mi) (
 
 /-- The parallel electric field of the inertial Alfvén wave relative to the perpendicular field
 `-i k_⊥ φ` is `k_∥ k_⊥ d² / (1 + k_⊥² d²)`. -/
-theorem IsInertialAlfvenMode.parallelField
+lemma IsInertialAlfvenMode.parallelField
     (h : IsInertialAlfvenMode 𝓕 s n mi B kperp kpar ω φ A E u n₁) (hk : kperp ≠ 0)
     (hkpar : kpar ≠ 0) (hn : 0 < n) (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0)
     (hA : A ≠ 0) :
@@ -380,7 +380,7 @@ theorem IsInertialAlfvenMode.parallelField
 
 /-- The parallel electric field of the kinetic Alfvén wave relative to the perpendicular field
 `-i k_⊥ φ` is `-k_∥ k_⊥ ρ_s²`. It is opposite to that of the inertial wave. -/
-theorem IsKineticAlfvenMode.parallelField (hT : 0 < (T : ℝ))
+lemma IsKineticAlfvenMode.parallelField (hT : 0 < (T : ℝ))
     (h : IsKineticAlfvenMode 𝓕 kB s T n mi B kperp kpar ω φ A E u n₁) (hk : kperp ≠ 0)
     (hkpar : kpar ≠ 0) (hn : 0 < n) (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0)
     (hA : A ≠ 0) :
@@ -405,7 +405,7 @@ theorem IsKineticAlfvenMode.parallelField (hT : 0 < (T : ℝ))
   ring
 
 /-- The parallel electric field in the model with the inertia and the pressure of the electrons. -/
-theorem IsWarmAlfvenMode.parallelField (hT : 0 < (T : ℝ))
+lemma IsWarmAlfvenMode.parallelField (hT : 0 < (T : ℝ))
     (h : IsWarmAlfvenMode 𝓕 kB s T n mi B kperp kpar ω φ A E u n₁) (hk : kperp ≠ 0)
     (hkpar : kpar ≠ 0) (hn : 0 < n) (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0)
     (hA : A ≠ 0) :
@@ -444,7 +444,7 @@ lemma soundGyroradius_div_inertialLength_sq (𝓕 : FreeSpace) (kB : BoltzmannCo
 /-- The consistency of the inertial ordering. For the inertial Alfvén wave the ratio
 `k_∥² (k_B T / m) / ω²` of the neglected pressure to the inertia is `(ρ_s² / d²) (1 + k_⊥² d²)`. It
 bounds the relative correction `k_⊥² ρ_s²` of `ω²` by the pressure. -/
-theorem inertialOrdering {W : ℝ} (hT : 0 < (T : ℝ)) (hkpar : kpar ≠ 0) (hn : 0 < n)
+lemma inertialOrdering {W : ℝ} (hT : 0 < (T : ℝ)) (hkpar : kpar ≠ 0) (hn : 0 < n)
     (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0)
     (hW : W * (1 + kperp ^ 2 * s.inertialLength 𝓕 n ^ 2) =
       kpar ^ 2 * alfvenSpeedSq 𝓕 B (n * mi)) :
@@ -480,7 +480,7 @@ theorem inertialOrdering {W : ℝ} (hT : 0 < (T : ℝ)) (hkpar : kpar ≠ 0) (hn
 /-- The consistency of the kinetic ordering. For the kinetic Alfvén wave the ratio
 `ω² / (k_∥² k_B T / m)` of the neglected inertia to the pressure is `(d² / ρ_s²) (1 + k_⊥² ρ_s²)`.
 It bounds the relative correction `k_⊥² d²` by the inertia. -/
-theorem kineticOrdering {W : ℝ} (hT : 0 < (T : ℝ)) (hkpar : kpar ≠ 0) (hn : 0 < n)
+lemma kineticOrdering {W : ℝ} (hT : 0 < (T : ℝ)) (hkpar : kpar ≠ 0) (hn : 0 < n)
     (hmi : 0 < mi) (hB : B ≠ 0) (hq : s.charge ≠ 0)
     (hW : W = kpar ^ 2 * alfvenSpeedSq 𝓕 B (n * mi) *
       (1 + kperp ^ 2 * soundGyroradius (kB * T) mi s.charge B ^ 2)) :

@@ -188,7 +188,7 @@ lemma torusCoeff_torusStreaming (f : UnitAddTorus d × EuclideanSpace ℝ d → 
 
 /-- The Fourier coefficient of the density of free particles at time `t` is the Fourier transform
 with respect to the velocity of the coefficient of the initial distribution function. -/
-theorem mFourierCoeff_density_torusStreaming {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
+lemma mFourierCoeff_density_torusStreaming {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
     (hf : Integrable f ((torusMeasure d).prod volume)) (t : ℝ) (n : d → ℤ) :
     torusCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n =
       𝓕 (fun v => torusCoeff (fun x => f (x, v)) n) (torusFrequency L t n) := by
@@ -234,7 +234,7 @@ lemma one_le_norm_torusFrequency {n : d → ℤ} (hn : n ≠ 0) : 1 ≤ ‖torus
 
 /-- Phase mixing. Every Fourier coefficient of the density of free particles with a nonzero
 wavevector tends to zero for large times. -/
-theorem tendsto_mFourierCoeff_density_torusStreaming (hL : L ≠ 0)
+lemma tendsto_mFourierCoeff_density_torusStreaming (hL : L ≠ 0)
     {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
     (hf : Integrable f ((torusMeasure d).prod volume)) {n : d → ℤ} (hn : n ≠ 0) :
     Tendsto (fun t => torusCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n) atTop (𝓝 0) := by
@@ -255,7 +255,7 @@ theorem tendsto_mFourierCoeff_density_torusStreaming (hL : L ≠ 0)
 /-- If the Fourier coefficient of the initial distribution function has `N` integrable derivatives
 with respect to the velocity, then the coefficient of the density decays at least as fast as
 `t^(-N)`. -/
-theorem norm_mFourierCoeff_density_torusStreaming_le (hL : 0 < L)
+lemma norm_mFourierCoeff_density_torusStreaming_le (hL : 0 < L)
     {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
     (hf : Integrable f ((torusMeasure d).prod volume)) {n : d → ℤ} (hn : n ≠ 0) {N : ℕ}
     (hg : ContDiff ℝ N fun v => torusCoeff (fun x => f (x, v)) n)
@@ -271,7 +271,6 @@ theorem norm_mFourierCoeff_density_torusStreaming_le (hL : 0 < L)
     rw [hk, norm_torusFrequency, abs_of_pos ht, abs_of_pos hL]
     exact le_mul_of_one_le_right (by positivity) (one_le_norm_torusFrequency hn)
   have hk0 : 0 < ‖k‖ := (by positivity : 0 < t / L).trans_le hkn
-  -- The Fourier transform of the derivative in the direction of the wavevector.
   have h1 := congrFun (Real.fourier_iteratedFDeriv (N := N) hg
     (fun j hj => hgi j (by exact_mod_cast hj)) le_rfl) k
   have h2 : ‖𝓕 (iteratedFDeriv ℝ N g) k‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N g v‖ :=

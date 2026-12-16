@@ -95,12 +95,12 @@ lemma integral_re_mul_re (a b : ℂ) : (2 * Real.pi)⁻¹ * ∫ θ in 0..2 * Rea
 
 variable (𝓕 : FreeSpace) (k : Fin 3 → ℝ) (w : ℂ) (K : Matrix (Fin 3) (Fin 3) ℂ) (E : Fin 3 → ℂ)
 
-/-- The amplitude of the magnetic field according to Faraday's law `k × E = w B` for a plane wave
+/-- The amplitude of the magnetic field according to Faraday's law `k ⨯ E = w B` for a plane wave
 with wavevector `k` and frequency `w`. -/
 noncomputable def waveMagneticField : Fin 3 → ℂ := w⁻¹ • crossProduct (fun i => (k i : ℂ)) E
 
 /-- The amplitude of the external current according to Ampère's law
-`i k × B = μ₀ (J - i w ε₀ K E)` in a medium with dielectric tensor `K`. -/
+`i k ⨯ B = μ₀ (J - i w ε₀ K E)` in a medium with dielectric tensor `K`. -/
 noncomputable def sourceCurrent : Fin 3 → ℂ :=
   (I / 𝓕.μ₀) • crossProduct (fun i => (k i : ℂ)) (waveMagneticField k w E) +
     (I * w * 𝓕.ε₀) • K.mulVec E

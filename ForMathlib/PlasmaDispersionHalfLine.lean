@@ -12,17 +12,28 @@ import ForMathlib.PlasmaDispersionBoundary
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
+
 # The plasma dispersion function as a Fourier integral on the half-line
+
+## i. Overview
 
 For every complex `z` the plasma dispersion function is `Z z = i ∫_0^∞ exp (i z s - s² / 4) ds`, and
 `1 + z Z z = ∫_0^∞ (s / 2) exp (i z s - s² / 4) ds`. Both sides are entire functions that satisfy
 the same linear differential equation.
 
-## Main results
+## ii. Key results
 
-* `plasmaDispersion_eq_halfLineFourier`: the integral for `Z z`.
-* `one_add_mul_plasmaDispersion_eq_halfLineFourier`: the integral for `1 + z Z z`.
-* `exists_norm_one_add_mul_plasmaDispersion_le`: the bound of `1 + z Z z` for large `z`.
+- `plasmaDispersion_eq_halfLineFourier` : The integral for `Z z`.
+- `one_add_mul_plasmaDispersion_eq_halfLineFourier` : The integral for `1 + z Z z`.
+- `exists_norm_one_add_mul_plasmaDispersion_le` : The bound of `1 + z Z z` for large `z`.
+
+## iii. Table of contents
+
+- A. The Fourier integral
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -31,8 +42,14 @@ open Complex MeasureTheory Filter Topology Set
 
 open scoped Real
 
+/-!
+
+## A. The Fourier integral
+
+-/
+
 /-- The Gaussian function on the half-line is bounded by exponential functions of every rate. -/
-theorem norm_gaussian_quarter_le (c s : ℝ) :
+lemma norm_gaussian_quarter_le (c s : ℝ) :
     ‖exp (-((s : ℂ) ^ 2 / 4))‖ ≤ Real.exp (c ^ 2) * Real.exp (-(c * s)) := by
   have h : -((s : ℂ) ^ 2 / 4) = ((-(s ^ 2 / 4) : ℝ) : ℂ) := by push_cast; ring
   rw [h, norm_exp, ofReal_re, ← Real.exp_add, Real.exp_le_exp]
@@ -40,7 +57,7 @@ theorem norm_gaussian_quarter_le (c s : ℝ) :
 
 /-- The first moment of the Gaussian function on the half-line is bounded by exponential functions
 of every rate. -/
-theorem norm_half_mul_gaussian_quarter_le (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
+lemma norm_half_mul_gaussian_quarter_le (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
     ‖(s : ℂ) / 2 * exp (-((s : ℂ) ^ 2 / 4))‖ ≤ Real.exp ((c + 1) ^ 2) * Real.exp (-(c * s)) := by
   have h1 := norm_gaussian_quarter_le (c + 1) s
   have h2 : s / 2 ≤ Real.exp s := by linarith [Real.add_one_le_exp s]
@@ -55,16 +72,16 @@ theorem norm_half_mul_gaussian_quarter_le (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
       congr 2
       ring
 
-private theorem continuousOn_gaussian :
+private lemma continuousOn_gaussian :
     ContinuousOn (fun s : ℝ => exp (-((s : ℂ) ^ 2 / 4))) (Ici 0) :=
   Continuous.continuousOn (by fun_prop)
 
-private theorem continuousOn_moment :
+private lemma continuousOn_moment :
     ContinuousOn (fun s : ℝ => (s : ℂ) / 2 * exp (-((s : ℂ) ^ 2 / 4))) (Ici 0) :=
   Continuous.continuousOn (by fun_prop)
 
 /-- Integration by parts. -/
-private theorem moment_eq (z : ℂ) :
+private lemma moment_eq (z : ℂ) :
     halfLineFourier (fun s : ℝ => (s : ℂ) / 2 * exp (-((s : ℂ) ^ 2 / 4))) z =
       1 + I * z * halfLineFourier (fun s : ℝ => exp (-((s : ℂ) ^ 2 / 4))) z := by
   have hi0 := integrableOn_halfLineFourier (c := 1 - z.im) (ω := z) continuousOn_gaussian
@@ -109,7 +126,7 @@ private theorem moment_eq (z : ℂ) :
   linear_combination key
 
 /-- The plasma dispersion function is `i ∫_0^∞ exp (i z s - s² / 4) ds` for every complex `z`. -/
-theorem plasmaDispersion_eq_halfLineFourier (z : ℂ) :
+lemma plasmaDispersion_eq_halfLineFourier (z : ℂ) :
     plasmaDispersion z = I * halfLineFourier (fun s : ℝ => exp (-((s : ℂ) ^ 2 / 4))) z := by
   set G : ℂ → ℂ := halfLineFourier (fun s : ℝ => exp (-((s : ℂ) ^ 2 / 4))) with hG
   have hGd (z : ℂ) : HasDerivAt G (2 * I * (1 + I * z * G z)) z := by
@@ -145,7 +162,7 @@ theorem plasmaDispersion_eq_halfLineFourier (z : ℂ) :
   exact sub_eq_zero.mp ((mul_eq_zero.mp hconst).resolve_left (exp_ne_zero _))
 
 /-- The function `1 + z Z z` is `∫_0^∞ (s / 2) exp (i z s - s² / 4) ds` for every complex `z`. -/
-theorem one_add_mul_plasmaDispersion_eq_halfLineFourier (z : ℂ) :
+lemma one_add_mul_plasmaDispersion_eq_halfLineFourier (z : ℂ) :
     1 + z * plasmaDispersion z =
       halfLineFourier (fun s : ℝ => (s : ℂ) / 2 * exp (-((s : ℂ) ^ 2 / 4))) z := by
   rw [moment_eq, plasmaDispersion_eq_halfLineFourier]
@@ -153,7 +170,7 @@ theorem one_add_mul_plasmaDispersion_eq_halfLineFourier (z : ℂ) :
 
 /-- The function `1 + z Z z` is bounded by a constant times `|z|⁻²` for `|z| ≥ 1` in the sector
 `-|Re z| / 2 ≤ Im z`. -/
-theorem exists_norm_one_add_mul_plasmaDispersion_le :
+lemma exists_norm_one_add_mul_plasmaDispersion_le :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, 1 ≤ ‖z‖ → -(1 / 2 * |z.re|) ≤ z.im →
       ‖1 + z * plasmaDispersion z‖ ≤ C / ‖z‖ ^ 2 := by
   obtain ⟨C, hC, h⟩ := exists_norm_plasmaDispersion_add_dawsonSum_le 1 (κ := 1 / 2) (by norm_num)

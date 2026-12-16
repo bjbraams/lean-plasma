@@ -117,7 +117,8 @@ private lemma integral_poly_cos (a b c d : ℝ) :
   have h4 : ∫ θ in (0 : ℝ)..2 * π, Real.cos θ ^ 4 = 3 / 4 * π := by
     rw [integral_cos_pow (n := 2), h2]; simp; ring
   rw [h2, h3, h4, integral_cos]
-  simp
+  simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one, Real.sin_two_pi,
+    Real.sin_zero, sub_self, mul_zero, add_zero]
   ring
 
 private lemma sqrt_add_cos {z : ℝ} (hz : 1 ≤ z) (θ : ℝ) :
@@ -348,7 +349,7 @@ private lemma integral_passingExcess_mem :
             integral_const_mul, integral_rpow_five, integral_rpow_nine]
 
 /-- The coefficient of `√ε` in the effective trapped fraction lies between `1.43` and `1.47`. -/
-theorem trappedFractionCoefficient_mem_Icc :
+lemma trappedFractionCoefficient_mem_Icc :
     trappedFractionCoefficient ∈ Icc (1.43 : ℝ) 1.47 := by
   obtain ⟨h1, h2⟩ := integral_passingExcess_mem
   rw [trappedFractionCoefficient]
@@ -569,7 +570,7 @@ private lemma abs_integral_excess_sub_le {ε : ℝ} (h0 : 0 < ε) (h1 : ε ≤ 1
 /-- **The effective trapped fraction at large aspect ratio.** For a circular surface with the
 inverse aspect ratio `ε ≤ 1 / 2` the effective trapped fraction differs from `c √ε` by at most
 `12 ε`. -/
-theorem abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B₀) (h0 : 0 < ε)
+lemma abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B₀) (h0 : 0 < ε)
     (h1 : ε ≤ 1 / 2) :
     |effectiveTrappedFraction (circularSurfaceMeasure ε) (fun θ => B₀ / (1 + ε * Real.cos θ))
       (B₀ / (1 - ε)) - trappedFractionCoefficient * √ε| ≤ 12 * ε := by
@@ -674,7 +675,7 @@ theorem abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B
 
 /-- The effective trapped fraction of a circular surface, divided by the square root of the inverse
 aspect ratio, has the limit `c`. -/
-theorem tendsto_effectiveTrappedFraction_circular {B₀ : ℝ} (hB : 0 < B₀) :
+lemma tendsto_effectiveTrappedFraction_circular {B₀ : ℝ} (hB : 0 < B₀) :
     Tendsto (fun ε => effectiveTrappedFraction (circularSurfaceMeasure ε)
       (fun θ => B₀ / (1 + ε * Real.cos θ)) (B₀ / (1 - ε)) / √ε) (𝓝[>] 0)
       (𝓝 trappedFractionCoefficient) := by

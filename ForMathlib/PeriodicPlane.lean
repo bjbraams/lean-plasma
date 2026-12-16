@@ -18,7 +18,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
+
 # Smooth functions of time on the periodic plane
+
+## i. Overview
 
 `PeriodicPlane` is the algebra of smooth real functions of `(t, x, y)` with the period `2 π` in `x`
 and in `y`. The partial derivatives are commuting derivations of this algebra. The integral over one
@@ -28,26 +31,41 @@ derivative and vanishes on the derivatives with respect to `x` and `y`.
 With these rules an evolution equation in the periodic plane gives the rate of change of an integral
 by algebra.
 
-## Main definitions
+## ii. Key results
 
-* `PeriodicPlane`: the algebra of smooth functions with the period `2 π` in `x` and `y`.
-* `PeriodicPlane.dt`, `PeriodicPlane.dx`, `PeriodicPlane.dy`: the partial derivatives.
-* `PeriodicPlane.bracket`: the bracket `∂ₓ f ∂_y g - ∂_y f ∂ₓ g`.
-* `PeriodicPlane.integral`: the integral over one period in `x` and `y`.
-* `PeriodicPlane.average`: the average over `y`.
-* `PeriodicPlane.wave`: the function `cos (k x + l y - ν t)` with integers `k` and `l`.
+- `PeriodicPlane` : The algebra of smooth functions with the period `2 π` in `x` and `y`.
+- `PeriodicPlane.dt`, `PeriodicPlane.dx`, `PeriodicPlane.dy` : The partial derivatives.
+- `PeriodicPlane.bracket` : The bracket `∂ₓ f ∂_y g - ∂_y f ∂ₓ g`.
+- `PeriodicPlane.integral` : The integral over one period in `x` and `y`.
+- `PeriodicPlane.average` : The average over `y`.
+- `PeriodicPlane.wave` : The function `cos (k x + l y - ν t)` with integers `k` and `l`.
+- `PeriodicPlane.hasDerivAt_integral` : The time derivative of the integral.
+- `PeriodicPlane.integral_dx`, `PeriodicPlane.integral_dy` : The integral of a derivative is zero.
+- `PeriodicPlane.integral_mul_bracket` : The cyclic identity `∫ h [f, g] = ∫ f [g, h]`.
 
-## Main statements
+## iii. Table of contents
 
-* `PeriodicPlane.hasDerivAt_integral`: the time derivative of the integral.
-* `PeriodicPlane.integral_dx`, `PeriodicPlane.integral_dy`: the integral of a derivative is zero.
-* `PeriodicPlane.integral_mul_bracket`: the cyclic identity `∫ h [f, g] = ∫ f [g, h]`.
+- A. Periodic functions
+- B. Partial derivatives
+- C. The integral over the plane
+- D. The average over `y`
+- E. Plane waves
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open MeasureTheory Function
 open scoped ContDiff
+
+/-!
+
+## A. Periodic functions
+
+-/
 
 /-- The algebra of smooth functions of `(t, x, y)` with the period `2 π` in `x` and in `y`. -/
 def periodicPlaneSubalgebra : Subalgebra ℝ (ℝ × ℝ × ℝ → ℝ) where
@@ -69,34 +87,38 @@ namespace PeriodicPlane
 instance : CoeFun PeriodicPlane fun _ => ℝ × ℝ × ℝ → ℝ := ⟨Subtype.val⟩
 
 /-- Two elements with equal values are equal. -/
-@[ext] theorem ext {f g : PeriodicPlane} (h : ∀ q, f q = g q) : f = g := Subtype.ext (funext h)
+@[ext] lemma ext {f g : PeriodicPlane} (h : ∀ q, f q = g q) : f = g := Subtype.ext (funext h)
 
-theorem contDiff (f : PeriodicPlane) : ContDiff ℝ ∞ f := f.2.1
+lemma contDiff (f : PeriodicPlane) : ContDiff ℝ ∞ f := f.2.1
 
-theorem differentiable (f : PeriodicPlane) : Differentiable ℝ f :=
+lemma differentiable (f : PeriodicPlane) : Differentiable ℝ f :=
   f.contDiff.differentiable (by simp)
 
-theorem periodic_x (f : PeriodicPlane) (t x y : ℝ) : f (t, x + 2 * Real.pi, y) = f (t, x, y) :=
+lemma periodic_x (f : PeriodicPlane) (t x y : ℝ) : f (t, x + 2 * Real.pi, y) = f (t, x, y) :=
   f.2.2.1 t x y
 
-theorem periodic_y (f : PeriodicPlane) (t x y : ℝ) : f (t, x, y + 2 * Real.pi) = f (t, x, y) :=
+lemma periodic_y (f : PeriodicPlane) (t x y : ℝ) : f (t, x, y + 2 * Real.pi) = f (t, x, y) :=
   f.2.2.2 t x y
 
-@[simp] theorem add_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f + g) q = f q + g q := rfl
+@[simp] lemma add_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f + g) q = f q + g q := rfl
 
-@[simp] theorem sub_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f - g) q = f q - g q := rfl
+@[simp] lemma sub_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f - g) q = f q - g q := rfl
 
-@[simp] theorem mul_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f * g) q = f q * g q := rfl
+@[simp] lemma mul_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f * g) q = f q * g q := rfl
 
-@[simp] theorem neg_apply (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (-f) q = -f q := rfl
+@[simp] lemma neg_apply (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (-f) q = -f q := rfl
 
-@[simp] theorem smul_apply (c : ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (c • f) q = c * f q := rfl
+@[simp] lemma smul_apply (c : ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (c • f) q = c * f q := rfl
 
-@[simp] theorem zero_apply (q : ℝ × ℝ × ℝ) : (0 : PeriodicPlane) q = 0 := rfl
+@[simp] lemma zero_apply (q : ℝ × ℝ × ℝ) : (0 : PeriodicPlane) q = 0 := rfl
 
-/-! ### Partial derivatives -/
+/-!
 
-private theorem fderiv_periodic {f : ℝ × ℝ × ℝ → ℝ} {a : ℝ × ℝ × ℝ} (h : ∀ q, f (q + a) = f q)
+## B. Partial derivatives
+
+-/
+
+private lemma fderiv_periodic {f : ℝ × ℝ × ℝ → ℝ} {a : ℝ × ℝ × ℝ} (h : ∀ q, f (q + a) = f q)
     (q : ℝ × ℝ × ℝ) : fderiv ℝ f (q + a) = fderiv ℝ f q := by
   rw [← fderiv_comp_add_right, funext h]
 
@@ -121,11 +143,11 @@ noncomputable def directional (v : ℝ × ℝ × ℝ) : Derivation ℝ PeriodicP
       ext q
       exact congrArg (fun L => L v) (fderiv_mul (f.differentiable q) (g.differentiable q))
 
-theorem directional_apply (v : ℝ × ℝ × ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
+lemma directional_apply (v : ℝ × ℝ × ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
     directional v f q = fderiv ℝ f q v := rfl
 
 /-- Directional derivatives commute. -/
-theorem directional_comm (v w : ℝ × ℝ × ℝ) (f : PeriodicPlane) :
+lemma directional_comm (v w : ℝ × ℝ × ℝ) (f : PeriodicPlane) :
     directional v (directional w f) = directional w (directional v f) := by
   have key (v w : ℝ × ℝ × ℝ) (q : ℝ × ℝ × ℝ) :
       directional v (directional w f) q = fderiv ℝ (fderiv ℝ f) q v w := by
@@ -149,30 +171,30 @@ noncomputable def dy : Derivation ℝ PeriodicPlane PeriodicPlane := directional
 
 variable (f g h : PeriodicPlane)
 
-theorem dx_dt : dx (dt f) = dt (dx f) := directional_comm _ _ f
+lemma dx_dt : dx (dt f) = dt (dx f) := directional_comm _ _ f
 
-theorem dy_dt : dy (dt f) = dt (dy f) := directional_comm _ _ f
+lemma dy_dt : dy (dt f) = dt (dy f) := directional_comm _ _ f
 
-theorem dy_dx : dy (dx f) = dx (dy f) := directional_comm _ _ f
+lemma dy_dx : dy (dx f) = dx (dy f) := directional_comm _ _ f
 
-theorem dt_mul : dt (f * g) = f * dt g + g * dt f := dt.leibniz f g
+lemma dt_mul : dt (f * g) = f * dt g + g * dt f := dt.leibniz f g
 
-theorem dx_mul : dx (f * g) = f * dx g + g * dx f := dx.leibniz f g
+lemma dx_mul : dx (f * g) = f * dx g + g * dx f := dx.leibniz f g
 
-theorem dy_mul : dy (f * g) = f * dy g + g * dy f := dy.leibniz f g
+lemma dy_mul : dy (f * g) = f * dy g + g * dy f := dy.leibniz f g
 
 /-- `dt f` is the derivative of `f` with respect to `t`. -/
-theorem hasDerivAt_dt (t x y : ℝ) : HasDerivAt (fun t => f (t, x, y)) (dt f (t, x, y)) t :=
+lemma hasDerivAt_dt (t x y : ℝ) : HasDerivAt (fun t => f (t, x, y)) (dt f (t, x, y)) t :=
   (f.differentiable (t, x, y)).hasFDerivAt.comp_hasDerivAt t
     ((hasDerivAt_id t).prodMk ((hasDerivAt_const t x).prodMk (hasDerivAt_const t y)))
 
 /-- `dx f` is the derivative of `f` with respect to `x`. -/
-theorem hasDerivAt_dx (t x y : ℝ) : HasDerivAt (fun x => f (t, x, y)) (dx f (t, x, y)) x :=
+lemma hasDerivAt_dx (t x y : ℝ) : HasDerivAt (fun x => f (t, x, y)) (dx f (t, x, y)) x :=
   (f.differentiable (t, x, y)).hasFDerivAt.comp_hasDerivAt x
     ((hasDerivAt_const x t).prodMk ((hasDerivAt_id x).prodMk (hasDerivAt_const x y)))
 
 /-- `dy f` is the derivative of `f` with respect to `y`. -/
-theorem hasDerivAt_dy (t x y : ℝ) : HasDerivAt (fun y => f (t, x, y)) (dy f (t, x, y)) y :=
+lemma hasDerivAt_dy (t x y : ℝ) : HasDerivAt (fun y => f (t, x, y)) (dy f (t, x, y)) y :=
   (f.differentiable (t, x, y)).hasFDerivAt.comp_hasDerivAt y
     ((hasDerivAt_const y t).prodMk ((hasDerivAt_const y x).prodMk (hasDerivAt_id y)))
 
@@ -182,15 +204,19 @@ noncomputable def laplacian : PeriodicPlane := dx (dx f) + dy (dy f)
 /-- The bracket `∂ₓ f ∂_y g - ∂_y f ∂ₓ g`. -/
 noncomputable def bracket : PeriodicPlane := dx f * dy g - dy f * dx g
 
-/-! ### The integral over the plane -/
+/-!
 
-theorem intervalIntegrable_y (t x a b : ℝ) :
+## C. The integral over the plane
+
+-/
+
+lemma intervalIntegrable_y (t x a b : ℝ) :
     IntervalIntegrable (fun y => f (t, x, y)) volume a b :=
   (f.contDiff.continuous.comp (by fun_prop : Continuous fun y : ℝ => (t, x, y))).intervalIntegrable
     a b
 
 /-- The integral over `y` is a smooth function of `t` and `x`. -/
-theorem contDiff_integral_y :
+lemma contDiff_integral_y :
     ContDiff ℝ ∞ fun p : ℝ × ℝ => ∫ y in (0 : ℝ)..2 * Real.pi, f (p.1, p.2, y) :=
   ContDiff.parametric_intervalIntegral (n := (⊤ : ℕ∞))
     (f := fun q : (ℝ × ℝ) × ℝ => f (q.1.1, q.1.2, q.2)) (f.contDiff.comp (by fun_prop))
@@ -211,7 +237,7 @@ noncomputable def average : PeriodicPlane →ₗ[ℝ] PeriodicPlane where
     change _ * ∫ y in (0 : ℝ)..2 * Real.pi, c * f (q.1, q.2.1, y) = c * _
     rw [intervalIntegral.integral_const_mul, mul_left_comm]
 
-theorem average_apply (t x y : ℝ) :
+lemma average_apply (t x y : ℝ) :
     average f (t, x, y) = (2 * Real.pi)⁻¹ * ∫ y in (0 : ℝ)..2 * Real.pi, f (t, x, y) := rfl
 
 /-- The integral over one period in `x` and `y` as a function of time. -/
@@ -227,11 +253,11 @@ noncomputable def integral (t : ℝ) : PeriodicPlane →ₗ[ℝ] ℝ where
   map_smul' c f := by
     simp only [smul_apply, intervalIntegral.integral_const_mul, RingHom.id_apply, smul_eq_mul]
 
-theorem integral_apply (t : ℝ) : integral t f =
+lemma integral_apply (t : ℝ) : integral t f =
     ∫ x in (0 : ℝ)..2 * Real.pi, ∫ y in (0 : ℝ)..2 * Real.pi, f (t, x, y) := rfl
 
 /-- The integral in the opposite order. -/
-theorem integral_eq_swap (t : ℝ) : integral t f =
+lemma integral_eq_swap (t : ℝ) : integral t f =
     ∫ y in (0 : ℝ)..2 * Real.pi, ∫ x in (0 : ℝ)..2 * Real.pi, f (t, x, y) := by
   refine intervalIntegral_intervalIntegral_swap (F := fun x y => f (t, x, y)) ?_
   have hc : Continuous (uncurry fun x y => f (t, x, y)) :=
@@ -239,7 +265,7 @@ theorem integral_eq_swap (t : ℝ) : integral t f =
   exact (hc.continuousOn.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
     (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
 
-private theorem integral_dy_line (t x : ℝ) :
+private lemma integral_dy_line (t x : ℝ) :
     ∫ y in (0 : ℝ)..2 * Real.pi, dy f (t, x, y) = 0 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hasDerivAt_dy f t x y)
     ((dy f).intervalIntegrable_y t x _ _)]
@@ -248,11 +274,11 @@ private theorem integral_dy_line (t x : ℝ) :
   rw [h, sub_self]
 
 /-- The integral of a derivative with respect to `y` is zero. -/
-@[simp] theorem integral_dy (t : ℝ) : integral t (dy f) = 0 := by
+@[simp] lemma integral_dy (t : ℝ) : integral t (dy f) = 0 := by
   simp only [integral_apply, integral_dy_line, intervalIntegral.integral_zero]
 
 /-- The integral of a derivative with respect to `x` is zero. -/
-@[simp] theorem integral_dx (t : ℝ) : integral t (dx f) = 0 := by
+@[simp] lemma integral_dx (t : ℝ) : integral t (dx f) = 0 := by
   have h1 (y : ℝ) : ∫ x in (0 : ℝ)..2 * Real.pi, dx f (t, x, y) = 0 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_dx f t x y)
       (((dx f).contDiff.continuous.comp
@@ -262,7 +288,7 @@ private theorem integral_dy_line (t x : ℝ) :
     rw [h, sub_self]
   simp only [integral_eq_swap, h1, intervalIntegral.integral_zero]
 
-private theorem hasDerivAt_parametric {F : ℝ → ℝ → ℝ} {F' : ℝ → ℝ → ℝ}
+private lemma hasDerivAt_parametric {F : ℝ → ℝ → ℝ} {F' : ℝ → ℝ → ℝ}
     (hF : Continuous (uncurry F)) (hF' : Continuous (uncurry F'))
     (hd : ∀ t x, HasDerivAt (fun t => F t x) (F' t x) t) (a b t : ℝ) :
     HasDerivAt (fun t => ∫ x in a..b, F t x) (∫ x in a..b, F' t x) t := by
@@ -279,7 +305,7 @@ private theorem hasDerivAt_parametric {F : ℝ → ℝ → ℝ} {F' : ℝ → �
     intervalIntegrable_const (.of_forall fun x _ s _ => hd s x)).2
 
 /-- The time derivative of the integral is the integral of the time derivative. -/
-theorem hasDerivAt_integral (t : ℝ) :
+lemma hasDerivAt_integral (t : ℝ) :
     HasDerivAt (fun t => integral t f) (integral t (dt f)) t := by
   have hc (f : PeriodicPlane) :
       Continuous (uncurry fun t x => ∫ y in (0 : ℝ)..2 * Real.pi, f (t, x, y)) :=
@@ -291,20 +317,20 @@ theorem hasDerivAt_integral (t : ℝ) :
 
 /-- Functions with equal time derivative up to `x` and `y` derivatives have the same rate of change
 of the integral. -/
-theorem hasDerivAt_integral_of_eq {f p q r : PeriodicPlane} (h : dt f = r + dx p + dy q) (t : ℝ) :
+lemma hasDerivAt_integral_of_eq {f p q r : PeriodicPlane} (h : dt f = r + dx p + dy q) (t : ℝ) :
     HasDerivAt (fun t => integral t f) (integral t r) t := by
   have h1 := hasDerivAt_integral f t
   rwa [h, map_add, map_add, integral_dx, integral_dy, add_zero, add_zero] at h1
 
 /-- The integral of a bracket is zero. -/
-theorem integral_bracket (t : ℝ) : integral t (bracket f g) = 0 := by
+lemma integral_bracket (t : ℝ) : integral t (bracket f g) = 0 := by
   have h : bracket f g = dx (f * dy g) - dy (f * dx g) := by
     rw [bracket, dx_mul, dy_mul, dy_dx]
     ring
   rw [h, map_sub, integral_dx, integral_dy, sub_zero]
 
 /-- The cyclic identity `∫ h [f, g] = ∫ f [g, h]`. -/
-theorem integral_mul_bracket (t : ℝ) :
+lemma integral_mul_bracket (t : ℝ) :
     integral t (h * bracket f g) = integral t (f * bracket g h) := by
   have h1 : h * bracket f g = f * bracket g h + dx (h * f * dy g) - dy (h * f * dx g) := by
     simp only [bracket, dx_mul, dy_mul, dy_dx]
@@ -312,24 +338,28 @@ theorem integral_mul_bracket (t : ℝ) :
   rw [h1, map_sub, map_add, integral_dx, integral_dy, add_zero, sub_zero]
 
 /-- The integral of `f [f, g]` is zero. -/
-@[simp] theorem integral_mul_bracket_self_left (t : ℝ) : integral t (f * bracket f g) = 0 := by
+@[simp] lemma integral_mul_bracket_self_left (t : ℝ) : integral t (f * bracket f g) = 0 := by
   rw [integral_mul_bracket, integral_mul_bracket]
   simp [bracket, mul_comm]
 
 /-- The integral of `g [f, g]` is zero. -/
-@[simp] theorem integral_mul_bracket_self_right (t : ℝ) : integral t (g * bracket f g) = 0 := by
+@[simp] lemma integral_mul_bracket_self_right (t : ℝ) : integral t (g * bracket f g) = 0 := by
   rw [integral_mul_bracket]
   simp [bracket, mul_comm]
 
 /-- The integral of a nonnegative function is nonnegative. -/
-theorem integral_nonneg (hf : ∀ q, 0 ≤ f q) (t : ℝ) : 0 ≤ integral t f :=
+lemma integral_nonneg (hf : ∀ q, 0 ≤ f q) (t : ℝ) : 0 ≤ integral t f :=
   intervalIntegral.integral_nonneg Real.two_pi_pos.le fun _ _ =>
     intervalIntegral.integral_nonneg Real.two_pi_pos.le fun _ _ => hf _
 
-/-! ### The average over `y` -/
+/-!
+
+## D. The average over `y`
+
+-/
 
 /-- A function that does not depend on `y` is its average. -/
-theorem average_of_dy_eq_zero (hf : dy f = 0) : average f = f := by
+lemma average_of_dy_eq_zero (hf : dy f = 0) : average f = f := by
   have hc (t x y y' : ℝ) : f (t, x, y) = f (t, x, y') :=
     is_const_of_deriv_eq_zero (fun y => (hasDerivAt_dy f t x y).differentiableAt)
       (fun y => by rw [(hasDerivAt_dy f t x y).deriv, hf, zero_apply]) y y'
@@ -339,22 +369,22 @@ theorem average_of_dy_eq_zero (hf : dy f = 0) : average f = f := by
   field_simp
 
 /-- The average does not depend on `y`. -/
-@[simp] theorem dy_average : dy (average f) = 0 := by
+@[simp] lemma dy_average : dy (average f) = 0 := by
   ext ⟨t, x, y⟩
   exact (hasDerivAt_dy (average f) t x y).unique
     (hasDerivAt_const y (average f (t, x, y)))
 
 /-- The average is a projection. -/
-@[simp] theorem average_average : average (average f) = average f :=
+@[simp] lemma average_average : average (average f) = average f :=
   average_of_dy_eq_zero _ (dy_average f)
 
 /-- The average of a derivative with respect to `y` is zero. -/
-@[simp] theorem average_dy : average (dy f) = 0 := by
+@[simp] lemma average_dy : average (dy f) = 0 := by
   ext ⟨t, x, y⟩
   rw [average_apply, integral_dy_line, mul_zero, zero_apply]
 
 /-- The average commutes with the time derivative. -/
-theorem average_dt : average (dt f) = dt (average f) := by
+lemma average_dt : average (dt f) = dt (average f) := by
   ext ⟨t, x, y⟩
   have hl (f : PeriodicPlane) : Continuous (uncurry fun t y => f (t, x, y)) :=
     f.contDiff.continuous.comp (by fun_prop : Continuous fun q : ℝ × ℝ => (q.1, x, q.2))
@@ -362,7 +392,7 @@ theorem average_dt : average (dt f) = dt (average f) := by
     t).const_mul _).unique (hasDerivAt_dt (average f) t x y)
 
 /-- The average commutes with the derivative with respect to `x`. -/
-theorem average_dx : average (dx f) = dx (average f) := by
+lemma average_dx : average (dx f) = dx (average f) := by
   ext ⟨t, x, y⟩
   have hl (f : PeriodicPlane) : Continuous (uncurry fun x y => f (t, x, y)) :=
     f.contDiff.continuous.comp (by fun_prop : Continuous fun q : ℝ × ℝ => (t, q.1, q.2))
@@ -370,21 +400,21 @@ theorem average_dx : average (dx f) = dx (average f) := by
     x).const_mul _).unique (hasDerivAt_dx (average f) t x y)
 
 /-- An average moves out of the average of a product. -/
-theorem average_average_mul : average (average f * g) = average f * average g := by
+lemma average_average_mul : average (average f * g) = average f * average g := by
   ext ⟨t, x, y⟩
   change (2 * Real.pi)⁻¹ * ∫ y' in (0 : ℝ)..2 * Real.pi, average f (t, x, y) * g (t, x, y') =
     average f (t, x, y) * ((2 * Real.pi)⁻¹ * ∫ y' in (0 : ℝ)..2 * Real.pi, g (t, x, y'))
   rw [intervalIntegral.integral_const_mul, mul_left_comm]
 
 /-- The integral of the average is the integral. -/
-@[simp] theorem integral_average (t : ℝ) : integral t (average f) = integral t f := by
+@[simp] lemma integral_average (t : ℝ) : integral t (average f) = integral t f := by
   simp only [integral_apply, average_apply]
   refine intervalIntegral.integral_congr fun x _ => ?_
   simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
   field_simp
 
 /-- If the second derivative with respect to `x` is zero, then the first is zero. -/
-theorem dx_eq_zero_of_dx_dx_eq_zero (hf : dx (dx f) = 0) : dx f = 0 := by
+lemma dx_eq_zero_of_dx_dx_eq_zero (hf : dx (dx f) = 0) : dx f = 0 := by
   ext ⟨t, x, y⟩
   have hc (x' : ℝ) : dx f (t, x', y) = dx f (t, x, y) :=
     is_const_of_deriv_eq_zero (fun x => (hasDerivAt_dx (dx f) t x y).differentiableAt)
@@ -399,7 +429,11 @@ theorem dx_eq_zero_of_dx_dx_eq_zero (hf : dx (dx f) = 0) : dx f = 0 := by
   simp only [hc, intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h1
   exact (mul_eq_zero.mp h1).resolve_left Real.two_pi_pos.ne'
 
-/-! ### Plane waves -/
+/-!
+
+## E. Plane waves
+
+-/
 
 /-- The plane wave `cos (k x + l y - ν t)`. -/
 noncomputable def wave (k l : ℤ) (ν : ℝ) : PeriodicPlane :=
@@ -413,23 +447,23 @@ noncomputable def wave (k l : ℤ) (ν : ℝ) : PeriodicPlane :=
     congr 1
     ring⟩
 
-theorem wave_apply (k l : ℤ) (ν t x y : ℝ) :
+lemma wave_apply (k l : ℤ) (ν t x y : ℝ) :
     wave k l ν (t, x, y) = Real.cos (k * x + l * y - ν * t) := rfl
 
-theorem dt_wave_apply (k l : ℤ) (ν t x y : ℝ) :
+lemma dt_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     dt (wave k l ν) (t, x, y) = ν * Real.sin (k * x + l * y - ν * t) := by
   refine (hasDerivAt_dt _ t x y).unique ?_
   refine (((hasDerivAt_id t).const_mul ν).const_sub (k * x + l * y)).cos.congr_deriv ?_
   simp [mul_comm]
 
-theorem dx_wave_apply (k l : ℤ) (ν t x y : ℝ) :
+lemma dx_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     dx (wave k l ν) (t, x, y) = -k * Real.sin (k * x + l * y - ν * t) := by
   refine (hasDerivAt_dx _ t x y).unique ?_
   refine ((((hasDerivAt_id x).const_mul (k : ℝ)).add_const (l * y)).sub_const
     (ν * t)).cos.congr_deriv ?_
   simp [mul_comm]
 
-theorem dy_wave_apply (k l : ℤ) (ν t x y : ℝ) :
+lemma dy_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     dy (wave k l ν) (t, x, y) = -l * Real.sin (k * x + l * y - ν * t) := by
   refine (hasDerivAt_dy _ t x y).unique ?_
   refine ((((hasDerivAt_id y).const_mul (l : ℝ)).const_add (k * x)).sub_const
@@ -437,7 +471,7 @@ theorem dy_wave_apply (k l : ℤ) (ν t x y : ℝ) :
   simp [mul_comm]
 
 /-- A plane wave is an eigenfunction of the Laplace operator. -/
-theorem laplacian_wave (k l : ℤ) (ν : ℝ) :
+lemma laplacian_wave (k l : ℤ) (ν : ℝ) :
     laplacian (wave k l ν) = -((k : ℝ) ^ 2 + (l : ℝ) ^ 2) • wave k l ν := by
   have hx : dx (dx (wave k l ν)) = -((k : ℝ) ^ 2) • wave k l ν := by
     ext ⟨t, x, y⟩

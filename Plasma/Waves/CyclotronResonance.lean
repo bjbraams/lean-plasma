@@ -124,7 +124,7 @@ noncomputable def phaseFactor : ℂ :=
   Complex.exp (((⟪k, b⟫_ℝ * ⟪v₀, b⟫_ℝ - ω) * s.gyroperiod B : ℝ) * Complex.I)
 
 /-- The phases of successive gyrations agree if and only if the particle is in resonance. -/
-theorem phaseFactor_eq_one_iff (hq : s.charge ≠ 0) (hB : B ≠ 0) :
+lemma phaseFactor_eq_one_iff (hq : s.charge ≠ 0) (hB : B ≠ 0) :
     s.phaseFactor b v₀ k B ω = 1 ↔
       IsCyclotronResonance ω ⟪k, b⟫_ℝ ⟪v₀, b⟫_ℝ (s.gyrofrequency B) := by
   have hT := (s.gyroperiod_pos hq hB).ne'
@@ -194,7 +194,7 @@ lemma integral_phase_eq_geom_sum (hq : s.charge ≠ 0) (hB : B ≠ 0) (N : ℕ) 
 
 /-- In resonance the integral over `N` gyrations is `N` times the integral over a single gyration.
 -/
-theorem integral_phase_of_resonance (hq : s.charge ≠ 0) (hB : B ≠ 0)
+lemma integral_phase_of_resonance (hq : s.charge ≠ 0) (hB : B ≠ 0)
     (h : IsCyclotronResonance ω ⟪k, b⟫_ℝ ⟪v₀, b⟫_ℝ (s.gyrofrequency B)) (N : ℕ) :
     ∫ t in (0 : ℝ)..N * s.gyroperiod B, Complex.exp (s.orbitPhase b v₀ k B ω t * Complex.I) =
       N * ∫ t in (0 : ℝ)..s.gyroperiod B,
@@ -203,7 +203,7 @@ theorem integral_phase_of_resonance (hq : s.charge ≠ 0) (hB : B ≠ 0)
   simp
 
 /-- Without resonance the integral over any number of gyrations has a common bound. -/
-theorem norm_integral_phase_le (hq : s.charge ≠ 0) (hB : B ≠ 0)
+lemma norm_integral_phase_le (hq : s.charge ≠ 0) (hB : B ≠ 0)
     (h : ¬ IsCyclotronResonance ω ⟪k, b⟫_ℝ ⟪v₀, b⟫_ℝ (s.gyrofrequency B)) (N : ℕ) :
     ‖∫ t in (0 : ℝ)..N * s.gyroperiod B, Complex.exp (s.orbitPhase b v₀ k B ω t * Complex.I)‖ ≤
       2 * s.gyroperiod B / ‖s.phaseFactor b v₀ k B ω - 1‖ := by

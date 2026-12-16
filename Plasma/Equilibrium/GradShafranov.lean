@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 ## i. Overview
 
 An axisymmetric magnetic field is determined by the poloidal flux `ψ(R, Z)` and the function
-`F(R, Z) = R B_φ`, `B = (∇ψ × e_φ + F e_φ) / R`. Its components in cylindrical coordinates are
+`F(R, Z) = R B_φ`, `B = (∇ψ ⨯ e_φ + F e_φ) / R`. Its components in cylindrical coordinates are
 `-ψ_Z / R`, `F / R` and `ψ_R / R`. The curl contains the operator
 `Δ*ψ = R ∂_R (ψ_R / R) + ψ_ZZ`.
 
@@ -76,7 +76,7 @@ noncomputable def gradShafranovOperator (ψ : ℝ → ℝ → ℝ) (R Z : ℝ) :
 -/
 
 /-- The magnetic field `B` has the poloidal flux function `ψ` and the toroidal field function
-`F = R B_φ`, that is `B = (∇ψ × e_φ + F e_φ) / R`. -/
+`F = R B_φ`, that is `B = (∇ψ ⨯ e_φ + F e_φ) / R`. -/
 def IsAxisymmetricField (B : Space → EuclideanSpace ℝ (Fin 3)) (ψ F : ℝ → ℝ → ℝ) : Prop :=
   ∀ R φ Z, 0 < R → B (cylindricalPoint R φ Z) = (-(deriv (ψ R) Z / R)) • radialUnit φ +
     (F R Z / R) • azimuthalUnit φ + (deriv (fun r => ψ r Z) R / R) • axialUnit
@@ -96,7 +96,7 @@ private lemma components (h : IsAxisymmetricField B ψ F) (hR : 0 < R) (φ Z : �
   · linear_combination (-(deriv (ψ R) Z / R)) * h0
   · linear_combination F R Z / R * h0
 
-/-- The curl of an axisymmetric field, `∇ × B = (∇F × e_φ - Δ*ψ e_φ) / R`. -/
+/-- The curl of an axisymmetric field, `∇ ⨯ B = (∇F ⨯ e_φ - Δ*ψ e_φ) / R`. -/
 lemma curl_eq (h : IsAxisymmetricField B ψ F) (hR : 0 < R)
     (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hF : DifferentiableAt ℝ (fun r => F r Z) R) :
@@ -285,7 +285,7 @@ lemma gradShafranovOperator_solovevFlux (c₁ c₂ c₃ c₄ c₅ : ℝ) {R : �
 /-- The Solov'ev polynomial satisfies the Grad–Shafranov equation for the pressure
 `p₀ - c₁ ψ / μ₀` and the toroidal field function `√(g₀ - 2 c₂ ψ)`, where the argument of the root is
 positive. -/
-theorem solovev_gradShafranov {μ₀ c₁ c₂ c₃ c₄ c₅ p₀ g₀ R Z : ℝ} (hμ : μ₀ ≠ 0) (hR : R ≠ 0)
+lemma solovev_gradShafranov {μ₀ c₁ c₂ c₃ c₄ c₅ p₀ g₀ R Z : ℝ} (hμ : μ₀ ≠ 0) (hR : R ≠ 0)
     (hg : 0 < g₀ - 2 * c₂ * solovevFlux c₁ c₂ c₃ c₄ c₅ R Z) :
     gradShafranovOperator (solovevFlux c₁ c₂ c₃ c₄ c₅) R Z =
       -(μ₀ * R ^ 2 * deriv (fun ψ => p₀ - c₁ * ψ / μ₀) (solovevFlux c₁ c₂ c₃ c₄ c₅ R Z)) -

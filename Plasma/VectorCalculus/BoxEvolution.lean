@@ -13,6 +13,8 @@ import ForMathlib.ParametricIntegral
 
 # Time-dependent fields in a box
 
+The rate of change of integrals over a box.
+
 ## i. Overview
 
 This module contains rules for the rate of change of integrals over a box. For a continuously

@@ -6,9 +6,12 @@ Authors: Bastiaan Braams
 module
 
 public import Plasma.ParticleMotion.GuidingCenter
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The canonical angular momentum in an axisymmetric field
+
+The canonical angular momentum is constant in fields with rotational symmetry.
 
 ## i. Overview
 
@@ -129,7 +132,7 @@ noncomputable def canonicalAngularMomentum (A : Time → Space → EuclideanSpac
 namespace IsTrajectory
 
 /-- The canonical angular momentum is constant if the potentials have rotational symmetry. -/
-theorem canonicalAngularMomentum_eq (hA : Differentiable ℝ ↿A)
+lemma canonicalAngularMomentum_eq (hA : Differentiable ℝ ↿A)
     (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ A)
       (magneticFieldOfPotential A)) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : ∀ t, IsAxisymmetricVector (A t)) (t t' : Time) :
@@ -171,7 +174,7 @@ theorem canonicalAngularMomentum_eq (hA : Differentiable ℝ ↿A)
 
 /-- The poloidal flux at the position of the particle differs from `P / q` by at most `m R v / |q|`,
 where `R` is a bound on the distance from the axis and `v` is a bound on the speed. -/
-theorem abs_poloidalFlux_sub_le (hq : s.charge ≠ 0) {Rmax vmax : ℝ} {t : Time}
+lemma abs_poloidalFlux_sub_le (hq : s.charge ≠ 0) {Rmax vmax : ℝ} {t : Time}
     (hR : √(x t 0 ^ 2 + x t 1 ^ 2) ≤ Rmax) (hv : ‖∂ₜᵥ x t‖ ≤ vmax) :
     |axialMoment (x t) (A t (x t)) -
       s.canonicalAngularMomentum A t (x t) (∂ₜᵥ x t) / s.charge| ≤
@@ -195,9 +198,9 @@ lemma norm_velocity_le {φ : Space → ℝ} {B : MagneticField} (hφ : Different
     (hU : ∀ x, U ≤ s.charge * φ x) (t₀ t : Time) :
     ‖∂ₜᵥ x t‖ ≤ √(2 * (s.kineticEnergy (∂ₜᵥ x t₀) + s.charge * φ (x t₀) - U) / s.mass) := by
   have hm := s.mass_pos
-  have h1 := h.energy_eq_of_electrostatic hφ t t₀
+  have h1 := h.energy_conserved_of_electrostatic hφ t t₀
   have h2 := hU (x t)
-  rw [kineticEnergy_eq_norm] at h1
+  rw [energy, energy, kineticEnergy_eq_norm] at h1
   refine Real.le_sqrt_of_sq_le ?_
   rw [le_div_iff₀ hm]
   linarith
@@ -212,7 +215,7 @@ end IsTrajectory
 
 /-- The canonical angular momentum of the guiding center is constant if the potentials and the
 direction and strength of the magnetic field have rotational symmetry. -/
-theorem IsGuidingCenterMotion.canonicalAngularMomentum_eq
+lemma IsGuidingCenterMotion.canonicalAngularMomentum_eq
     {b : Time → Space → EuclideanSpace ℝ (Fin 3)} {B : Time → Space → ℝ} {X : Time → Space}
     {u μ θ : Time → ℝ} (h : s.IsGuidingCenterMotion φ A b B X u μ θ) (hφ : Differentiable ℝ ↿φ)
     (hA : Differentiable ℝ ↿A) (hb : Differentiable ℝ ↿b) (hB : Differentiable ℝ ↿B)

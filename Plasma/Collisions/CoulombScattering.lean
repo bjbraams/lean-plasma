@@ -92,7 +92,7 @@ noncomputable def momentumTransferCrossSection (b₉₀ b₁ b₂ : ℝ) : ℝ :
   ∫ b in b₁..b₂, 2 * Real.pi * b * (1 - Real.cos (coulombDeflection b₉₀ b))
 
 /-- The momentum transfer cross section in closed form. -/
-theorem momentumTransferCrossSection_eq {b₉₀ : ℝ} (h : b₉₀ ≠ 0) (b₁ b₂ : ℝ) :
+lemma momentumTransferCrossSection_eq {b₉₀ : ℝ} (h : b₉₀ ≠ 0) (b₁ b₂ : ℝ) :
     momentumTransferCrossSection b₉₀ b₁ b₂ =
       2 * Real.pi * b₉₀ ^ 2 * Real.log ((b₂ ^ 2 + b₉₀ ^ 2) / (b₁ ^ 2 + b₉₀ ^ 2)) := by
   have hpos (b : ℝ) : 0 < b ^ 2 + b₉₀ ^ 2 := by positivity

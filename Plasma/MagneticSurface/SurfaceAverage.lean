@@ -87,7 +87,7 @@ noncomputable def parallelGradient (ι : ℝ) (J f : ℝ → ℝ → ℝ) (θ ζ
 
 /-- The surface average of the derivative along the magnetic field of a periodic function is
 zero. -/
-theorem surfaceAverage_parallelGradient {J f : ℝ → ℝ → ℝ} (ι : ℝ) (hJ : ∀ θ ζ, J θ ζ ≠ 0)
+lemma surfaceAverage_parallelGradient {J f : ℝ → ℝ → ℝ} (ι : ℝ) (hJ : ∀ θ ζ, J θ ζ ≠ 0)
     (hf : ContDiff ℝ 1 (Function.uncurry f)) (hθ : ∀ θ ζ, f (θ + 2 * Real.pi) ζ = f θ ζ)
     (hζ : ∀ θ ζ, f θ (ζ + 2 * Real.pi) = f θ ζ) :
     surfaceAverage J (parallelGradient ι J f) = 0 := by

@@ -93,7 +93,7 @@ private lemma continuous_coefficient_line (h : IsQuasilinearDiffusion 𝒟 f a b
 /-- For a function `G` with positive second derivative the dissipation `∫ G''(f) 𝒟 (∂f/∂v)² dv` is
 zero if and only if the distribution has zero slope wherever the diffusion coefficient is not
 zero. -/
-theorem dissipation_eq_zero_iff (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b)
+lemma dissipation_eq_zero_iff (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b)
     (h𝒟 : ∀ t v, 0 ≤ 𝒟 t v) (hG : ContDiff ℝ 2 G) (hG' : ∀ y, 0 < deriv (deriv G) y) (t : ℝ) :
     ∫ v in a..b, deriv (deriv G) (f t v) * (𝒟 t v * deriv (f t) v ^ 2) = 0 ↔
       ∀ v ∈ Icc a b, 𝒟 t v ≠ 0 → deriv (f t) v = 0 := by
@@ -121,7 +121,7 @@ theorem dissipation_eq_zero_iff (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a
 
 /-- If the dissipation is zero, then the distribution is constant on each interval with a positive
 diffusion coefficient. -/
-theorem eq_of_dissipation_eq_zero (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b)
+lemma eq_of_dissipation_eq_zero (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b)
     (h𝒟 : ∀ t v, 0 ≤ 𝒟 t v) (hG : ContDiff ℝ 2 G) (hG' : ∀ y, 0 < deriv (deriv G) y) {t : ℝ}
     (h0 : ∫ v in a..b, deriv (deriv G) (f t v) * (𝒟 t v * deriv (f t) v ^ 2) = 0) {c d : ℝ}
     (hcd : Icc c d ⊆ Icc a b) (hpos : ∀ v ∈ Ioo c d, 𝒟 t v ≠ 0) {v v' : ℝ} (hv : v ∈ Icc c d)
@@ -146,7 +146,7 @@ theorem eq_of_dissipation_eq_zero (h : IsQuasilinearDiffusion 𝒟 f a b) (hab :
 -/
 
 /-- The number of particles in the interval is constant. -/
-theorem integral_eq (h : IsQuasilinearDiffusion 𝒟 f a b) (t t' : ℝ) :
+lemma integral_eq (h : IsQuasilinearDiffusion 𝒟 f a b) (t t' : ℝ) :
     ∫ v in a..b, f t v = ∫ v in a..b, f t' v := by
   have h1 (t : ℝ) : HasDerivAt (fun t => ∫ v in a..b, f t v) 0 t := by
     have h2 := h.hasDerivAt_integral_comp (G := fun y => y) contDiff_id t
@@ -229,7 +229,7 @@ private lemma integral_sq_sub_mean_le_integral_deriv {g : ℝ → ℝ} (hg : Con
 
 /-- If the diffusion coefficient is at least `d` on the interval, then the mean square deviation of
 the distribution from its mean value decays exponentially. -/
-theorem integral_sq_sub_mean_le (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b) {d : ℝ}
+lemma integral_sq_sub_mean_le (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b) {d : ℝ}
     (hd : 0 ≤ d) (h𝒟 : ∀ t, ∀ v ∈ Icc a b, d ≤ 𝒟 t v) {t : ℝ} (ht : 0 ≤ t) :
     ∫ v in a..b, (f t v - (∫ x in a..b, f 0 x) / (b - a)) ^ 2 ≤
       Real.exp (-(2 * d / (b - a) ^ 2 * t)) *
@@ -329,7 +329,7 @@ private lemma hasDerivAt_integral_time {F : ℝ → ℝ → ℝ} (hF : ContDiff 
 
 /-- For each function `g` of the velocity the sum of `∫ m g f dv` for the particles and
 `∫ g' P dv` for the waves is constant. -/
-theorem integral_add_eq (h : IsQuasilinearSystem m β P f a b) {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g)
+lemma integral_add_eq (h : IsQuasilinearSystem m β P f a b) {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g)
     (t t' : ℝ) : (∫ v in a..b, m * g v * f t v) + ∫ v in a..b, deriv g v * P t v =
       (∫ v in a..b, m * g v * f t' v) + ∫ v in a..b, deriv g v * P t' v := by
   have hgd (v : ℝ) : HasDerivAt g (deriv g v) v := (hg.differentiable two_ne_zero v).hasDerivAt
@@ -370,14 +370,14 @@ theorem integral_add_eq (h : IsQuasilinearSystem m β P f a b) {g : ℝ → ℝ}
     (fun t => (hzero t).deriv) t t'
 
 /-- The sum of the momentum of the particles and the momentum of the waves is constant. -/
-theorem momentum_eq (h : IsQuasilinearSystem m β P f a b) (t t' : ℝ) :
+lemma momentum_eq (h : IsQuasilinearSystem m β P f a b) (t t' : ℝ) :
     (∫ v in a..b, m * v * f t v) + ∫ v in a..b, P t v =
       (∫ v in a..b, m * v * f t' v) + ∫ v in a..b, P t' v := by
   simpa using h.integral_add_eq (g := fun v => v) contDiff_id t t'
 
 /-- The sum of the kinetic energy of the particles and the energy of the waves is constant. The
 energy density of the waves is the product of the phase velocity and the momentum density. -/
-theorem energy_eq (h : IsQuasilinearSystem m β P f a b) (t t' : ℝ) :
+lemma energy_eq (h : IsQuasilinearSystem m β P f a b) (t t' : ℝ) :
     (∫ v in a..b, m * (v ^ 2 / 2) * f t v) + ∫ v in a..b, v * P t v =
       (∫ v in a..b, m * (v ^ 2 / 2) * f t' v) + ∫ v in a..b, v * P t' v := by
   have h1 (v : ℝ) : deriv (fun v : ℝ => v ^ 2 / 2) v = v := by
@@ -389,7 +389,7 @@ theorem energy_eq (h : IsQuasilinearSystem m β P f a b) (t t' : ℝ) :
 
 /-- The difference of the distribution and `(∂P/∂v) / m` is constant in time at each velocity. The
 change of the wave spectrum thus follows from the change of the distribution. -/
-theorem sub_deriv_eq (h : IsQuasilinearSystem m β P f a b) (hm : m ≠ 0) (v t t' : ℝ) :
+lemma sub_deriv_eq (h : IsQuasilinearSystem m β P f a b) (hm : m ≠ 0) (v t t' : ℝ) :
     f t v - deriv (P t) v / m = f t' v - deriv (P t') v / m := by
   have hzero (t : ℝ) : HasDerivAt (fun t => f t v - deriv (P t) v / m) 0 t := by
     have h1 := (hasDerivAt_fst_of_uncurry (h.diffusion.contDiff.differentiable two_ne_zero)

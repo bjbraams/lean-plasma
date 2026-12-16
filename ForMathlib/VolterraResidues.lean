@@ -11,7 +11,10 @@ import ForMathlib.VolterraDecay
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Convolution
 /-!
+
 # The long-time behaviour of solutions of a Volterra equation
+
+## i. Overview
 
 Let `y t = S t + ∫_0^t K (t - s) y s ds` for `t ≥ 0`, where `K` and `S` decay exponentially. With
 the Fourier integral `F ω = ∫_0^∞ exp (i ω t) f t dt` on the half-line, written `K̂` and `Ŝ` for the
@@ -25,22 +28,43 @@ The proof applies the inversion formula to `y - S`, which has the transform `K̂
 assumed that `K̂ ω` is bounded by a constant times `(Re ω)⁻²` in the half-plane `Im ω ≥ -γ`. This is
 the case for a smooth kernel with `K 0 = 0`.
 
-## Main results
+## ii. Key results
 
-* `exists_norm_le_of_volterra_of_ne_one`: exponential decay in the absence of zeros.
-* `exists_norm_sub_sum_le_of_volterra`: the expansion with the residues at the zeros.
+- `exists_norm_le_of_volterra_of_ne_one` : Exponential decay in the absence of zeros.
+- `exists_norm_sub_sum_le_of_volterra` : The expansion with the residues at the zeros.
+
+## iii. Table of contents
+
+- A. Preliminaries
+- B. The Fourier integral of a solution
+- C. Decay in the absence of zeros
+- D. The residues at the zeros
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Complex MeasureTheory Filter Topology Set
 
+/-!
+
+## A. Preliminaries
+
+-/
+
 variable {K : ℝ → ℂ} {B c γ ρ C : ℝ}
 
-/-! ### The Fourier integral of a solution -/
+/-!
+
+## B. The Fourier integral of a solution
+
+-/
 
 /-- The Fourier integral on the half-line of a convolution. -/
-private theorem halfLineFourier_conv {y : ℝ → ℂ} {M Λ : ℝ} {ω : ℂ} (hy : ContinuousOn y (Ici 0))
+private lemma halfLineFourier_conv {y : ℝ → ℂ} {M Λ : ℝ} {ω : ℂ} (hy : ContinuousOn y (Ici 0))
     (hyb : ∀ t, 0 ≤ t → ‖y t‖ ≤ M * Real.exp (Λ * t)) (hKc : ContinuousOn K (Ici 0))
     (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B * Real.exp (-(c * t))) (hω : Λ < ω.im) (hω' : -c < ω.im) :
     halfLineFourier (fun t => ∫ s in (0 : ℝ)..t, K (t - s) * y s) ω =
@@ -64,7 +88,7 @@ private theorem halfLineFourier_conv {y : ℝ → ℂ} {M Λ : ℝ} {ω : ℂ} (
 
 /-- The difference of a solution and the inhomogeneous term, with a bound for its growth and its
 Fourier integral. -/
-private theorem solution_sub {y S : ℝ → ℂ} {A γ₀ : ℝ} (hc : 0 < c) (hγ₀ : 0 < γ₀)
+private lemma solution_sub {y S : ℝ → ℂ} {A γ₀ : ℝ} (hc : 0 < c) (hγ₀ : 0 < γ₀)
     (hKc : ContinuousOn K (Ici 0)) (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B * Real.exp (-(c * t)))
     (hy : ContinuousOn y (Ici 0)) (hSc : ContinuousOn S (Ici 0))
     (hS : ∀ t, 0 ≤ t → ‖S t‖ ≤ A * Real.exp (-(γ₀ * t)))
@@ -114,7 +138,7 @@ private theorem solution_sub {y S : ℝ → ℂ} {A γ₀ : ℝ} (hc : 0 < c) (h
     linear_combination h2 - halfLineFourier K ω * h1
 
 /-- The bound of the quotient `K̂ / (1 - K̂)` far from the imaginary axis. -/
-private theorem norm_div_one_sub_le {w : ℂ} {r : ℝ} (hw : ‖w‖ ≤ r) (hr : r ≤ 1 / 2) :
+private lemma norm_div_one_sub_le {w : ℂ} {r : ℝ} (hw : ‖w‖ ≤ r) (hr : r ≤ 1 / 2) :
     ‖w / (1 - w)‖ ≤ 2 * r := by
   have h1 : 1 / 2 ≤ ‖1 - w‖ := by
     have h2 := norm_sub_norm_le 1 w
@@ -124,20 +148,24 @@ private theorem norm_div_one_sub_le {w : ℂ} {r : ℝ} (hw : ‖w‖ ≤ r) (hr
   nlinarith [norm_nonneg w]
 
 /-- For large `x` the bound `C / x²` is at most one half. -/
-private theorem div_sq_le_half {x : ℝ} (C : ℝ) (h : |C| * 2 + 1 ≤ |x|) : C / x ^ 2 ≤ 1 / 2 := by
+private lemma div_sq_le_half {x : ℝ} (C : ℝ) (h : |C| * 2 + 1 ≤ |x|) : C / x ^ 2 ≤ 1 / 2 := by
   have h0 := abs_nonneg C
   have h1 : 0 < x ^ 2 := by rw [← sq_abs]; exact pow_pos (by linarith) 2
   rw [div_le_iff₀ h1, ← sq_abs]
   nlinarith [le_abs_self C]
 
-/-! ### Decay in the absence of zeros -/
+/-!
+
+## C. Decay in the absence of zeros
+
+-/
 
 /-- Let the kernel `K` be bounded by a multiple of `exp (-c t)`, and let `0 ≤ γ < c`. Let the
 Fourier integral of `K` be different from one for `Im ω ≥ -γ`, and let it be bounded there by `C /
 (Re ω)²` for large `|Re ω|`. If the inhomogeneous term is bounded by `A exp (-γ₀ t)` with `γ₀ > γ`,
 then every continuous solution of the Volterra equation is bounded by a constant times `A exp (-γ
 t)`. The constant depends only on `K`, `γ` and `γ₀`. -/
-theorem exists_norm_le_of_volterra_of_ne_one (hKc : ContinuousOn K (Ici 0))
+lemma exists_norm_le_of_volterra_of_ne_one (hKc : ContinuousOn K (Ici 0))
     (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B * Real.exp (-(c * t))) (hγ : 0 ≤ γ) (hγc : γ < c)
     (hK2 : ∀ ω : ℂ, -γ ≤ ω.im → ρ ≤ |ω.re| → ‖halfLineFourier K ω‖ ≤ C / ω.re ^ 2)
     (hne : ∀ ω : ℂ, -γ ≤ ω.im → halfLineFourier K ω ≠ 1) {γ₀ : ℝ} (hγ₀ : γ < γ₀) :
@@ -185,11 +213,15 @@ theorem exists_norm_le_of_volterra_of_ne_one (hKc : ContinuousOn K (Ici 0))
     _ ≤ _ := add_le_add h5 key
     _ = _ := by ring
 
-/-! ### The residues at the zeros -/
+/-!
+
+## D. The residues at the zeros
+
+-/
 
 /-- The quotient `N / (1 - w)` minus its principal part at a simple zero `z` of `1 - w` has a
 removable singularity at `z`. -/
-private theorem tendsto_mul_principal {w N : ℂ → ℂ} {z : ℂ} (hw : DifferentiableAt ℂ w z)
+private lemma tendsto_mul_principal {w N : ℂ → ℂ} {z : ℂ} (hw : DifferentiableAt ℂ w z)
     (hw1 : w z = 1) (hw' : deriv w z ≠ 0) (hN : ContinuousAt N z) :
     Tendsto (fun ω => (ω - z) * (N ω / (1 - w ω))) (𝓝[≠] z) (𝓝 (-(N z / deriv w z))) := by
   have h1 : Tendsto (slope w z) (𝓝[≠] z) (𝓝 (deriv w z)) := hw.hasDerivAt.tendsto_slope
@@ -211,7 +243,7 @@ solutions of `K̂ z = 1` with `Im z ≥ -γ`. Let none of them have `Im z = -γ`
 all of them. If the inhomogeneous term `S` is bounded by `A exp (-γ₀ t)` with `γ₀ > γ`, then the
 difference of `y t` and the sum of the terms `i Ŝ z / K̂' z exp (-i z t)` is bounded by a constant
 times `exp (-γ t)`. -/
-theorem exists_norm_sub_sum_le_of_volterra (hKc : ContinuousOn K (Ici 0))
+lemma exists_norm_sub_sum_le_of_volterra (hKc : ContinuousOn K (Ici 0))
     (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B * Real.exp (-(c * t))) (hγ : 0 ≤ γ) (hγc : γ < c)
     (hK2 : ∀ ω : ℂ, -γ ≤ ω.im → ρ ≤ |ω.re| → ‖halfLineFourier K ω‖ ≤ C / ω.re ^ 2) (Z : Finset ℂ)
     (hZ : ∀ ω : ℂ, -γ ≤ ω.im → (halfLineFourier K ω = 1 ↔ ω ∈ Z)) (hZγ : ∀ z ∈ Z, -γ < z.im)

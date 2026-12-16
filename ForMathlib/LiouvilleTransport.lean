@@ -16,7 +16,10 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
+
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus at a Liouville number
+
+## i. Overview
 
 For a Liouville number `ι` the divisors `n + ι m` with integers `m` and `n` are smaller than any
 power of `1 / (1 + |m| + |n|)` along a sequence of pairs `(m, n)`. Let `d j` be such a sequence of
@@ -26,13 +29,21 @@ and its mean value is zero. Along the line through the origin a solution of the 
 terms are at least `1 / 2` and the sum of the others is bounded. Hence no solution is bounded, and
 in particular none is continuous and periodic.
 
-## Main statements
+## ii. Key results
 
-* `Liouville.exists_small_divisor`: the small divisors of a Liouville number.
-* `exists_sin_ge_of_lacunary`: a common point where many sines are at least `1 / 2`.
-* `Liouville.exists_smooth_not_transport`: smooth data without a bounded solution.
-* `Liouville.exists_smooth_not_continuous_transport`: smooth data without a continuous periodic
+- `Liouville.exists_small_divisor` : The small divisors of a Liouville number.
+- `exists_sin_ge_of_lacunary` : A common point where many sines are at least `1 / 2`.
+- `Liouville.exists_smooth_not_transport` : Smooth data without a bounded solution.
+- `Liouville.exists_smooth_not_continuous_transport` : Smooth data without a continuous periodic
   solution.
+
+## iii. Table of contents
+
+- A. A smooth source without a solution
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -40,9 +51,15 @@ in particular none is continuous and periodic.
 open Filter Topology
 open scoped ContDiff Real
 
+/-!
+
+## A. A smooth source without a solution
+
+-/
+
 /-- For a Liouville number `ι` there are integers `m ≠ 0` and `n` for which `n + ι m` is positive
 and smaller than `ε (1 + |m| + |n|) ^ (-k)`. -/
-theorem Liouville.exists_small_divisor {ι : ℝ} (hι : Liouville ι) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+lemma Liouville.exists_small_divisor {ι : ℝ} (hι : Liouville ι) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ m n : ℤ, m ≠ 0 ∧ 0 < n + ι * m ∧ (n + ι * m) * (1 + |(m : ℝ)| + |(n : ℝ)|) ^ k < ε := by
   set K : ℝ := 3 + |ι| with hK
   have hK0 : 0 < K := by positivity
@@ -93,11 +110,10 @@ theorem Liouville.exists_small_divisor {ι : ℝ} (hι : Liouville ι) (k : ℕ)
 
 /-- Let `d` be a sequence of positive numbers with `d (j + 1) ≤ d j / 4`. Each interval of length
 `8 π / (3 d N)` has a point `t` at which `sin (d j t) ≥ 1 / 2` for all `j ≤ N`. -/
-theorem exists_sin_ge_of_lacunary {d : ℕ → ℝ} (hd : ∀ j, 0 < d j)
+lemma exists_sin_ge_of_lacunary {d : ℕ → ℝ} (hd : ∀ j, 0 < d j)
     (hd4 : ∀ j, d (j + 1) ≤ d j / 4) (N : ℕ) (x : ℝ) :
     ∃ t, x ≤ t ∧ t ≤ x + 8 * π / 3 / d N ∧ ∀ j ≤ N, 1 / 2 ≤ Real.sin (d j * t) := by
   have hπ := Real.pi_pos
-  -- the beginning of an interval on which a single sine is at least `1 / 2`
   have hstart (e : ℝ) (he : 0 < e) (x : ℝ) : ∃ y, x ≤ y ∧ y ≤ x + 2 * π / e ∧
       ∀ t, y ≤ t → t ≤ y + 2 * π / 3 / e → 1 / 2 ≤ Real.sin (e * t) := by
     set k : ℤ := ⌈(e * x - π / 6) / (2 * π)⌉
@@ -143,7 +159,7 @@ theorem exists_sin_ge_of_lacunary {d : ℕ → ℝ} (hd : ∀ j, 0 < d j)
         exact hy t ht1 (ht2.trans (by linarith))
 
 /-- The sum of the sines of a lacunary sequence of frequencies is not bounded. -/
-theorem not_bddAbove_tsum_sin_of_lacunary {d : ℕ → ℝ} (hd : ∀ j, 0 < d j)
+lemma not_bddAbove_tsum_sin_of_lacunary {d : ℕ → ℝ} (hd : ∀ j, 0 < d j)
     (hd4 : ∀ j, d (j + 1) ≤ d j / 4) (C : ℝ) : ∃ t, C < ∑' j, Real.sin (d j * t) := by
   have hπ := Real.pi_pos
   obtain ⟨N, hN⟩ := exists_nat_gt (2 * (C + 4))
@@ -185,7 +201,7 @@ theorem not_bddAbove_tsum_sin_of_lacunary {d : ℕ → ℝ} (hd : ∀ j, 0 < d j
 
 /-- For a Liouville number `ι` there are pairs `(m j, n j)` whose divisors `n j + ι m j` are
 positive, decrease at least by a factor of four, and decay faster than any power of the pair. -/
-private theorem exists_divisor_sequence {ι : ℝ} (hι : Liouville ι) :
+private lemma exists_divisor_sequence {ι : ℝ} (hι : Liouville ι) :
     ∃ m n : ℕ → ℤ, (∀ j, m j ≠ 0) ∧ (∀ j, 0 < n j + ι * m j) ∧
       (∀ j, n (j + 1) + ι * m (j + 1) ≤ (n j + ι * m j) / 4) ∧
       ∀ j, (n j + ι * m j) * (1 + |(m j : ℝ)| + |(n j : ℝ)|) ^ j ≤ (1 / 2 : ℝ) ^ j := by
@@ -216,7 +232,7 @@ private theorem exists_divisor_sequence {ι : ℝ} (hι : Liouville ι) :
 /-- **Small divisors without a solution.** For each Liouville number `ι` there is a smooth function
 `g` on the torus with the mean value zero, even on each circle of constant `ζ`, for which the
 equation `(∂_ζ + ι ∂_θ) f = g` has no bounded solution. -/
-theorem Liouville.exists_smooth_not_transport {ι : ℝ} (hι : Liouville ι) :
+lemma Liouville.exists_smooth_not_transport {ι : ℝ} (hι : Liouville ι) :
     ∃ g : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry g) ∧ (∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ) ∧
       (∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ) ∧ (∀ ζ, ∫ θ in (0 : ℝ)..2 * π, g θ ζ = 0) ∧
       ¬ ∃ f : ℝ → ℝ → ℝ, (∃ C, ∀ θ ζ, |f θ ζ| ≤ C) ∧
@@ -332,7 +348,7 @@ theorem Liouville.exists_smooth_not_transport {ι : ℝ} (hι : Liouville ι) :
 
 /-- For each Liouville number `ι` there is a smooth function `g` on the torus with the mean value
 zero for which `(∂_ζ + ι ∂_θ) f = g` has no continuous periodic solution. -/
-theorem Liouville.exists_smooth_not_continuous_transport {ι : ℝ} (hι : Liouville ι) :
+lemma Liouville.exists_smooth_not_continuous_transport {ι : ℝ} (hι : Liouville ι) :
     ∃ g : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry g) ∧ (∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ) ∧
       (∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ) ∧ (∀ ζ, ∫ θ in (0 : ℝ)..2 * π, g θ ζ = 0) ∧
       ¬ ∃ f : ℝ → ℝ → ℝ, Continuous (Function.uncurry f) ∧

@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 In an axisymmetric magnetic field with the poloidal flux function `ψ` the toroidal component of the
 magnetic force on a fluid element is determined by the velocity across the surfaces of constant `ψ`,
-`R e_φ ⬝ (v × B) = -v ⬝ ∇ψ`. The balance of toroidal angular momentum of a species in a steady state
+`R e_φ ⬝ (v ⨯ B) = -v ⬝ ∇ψ`. The balance of toroidal angular momentum of a species in a steady state
 therefore determines its radial flux `Γ_s = ⟨n_s v_s ⬝ ∇ψ⟩`.
 
 Let `f_s` be the force density on the species `s` by collisions and `τ_s` the sum of all other
@@ -61,9 +61,9 @@ open InnerProductSpace Matrix Space
 
 -/
 
-/-- In an axisymmetric field with the flux function `ψ` the toroidal component of `v × B`, times the
+/-- In an axisymmetric field with the flux function `ψ` the toroidal component of `v ⨯ B`, times the
 major radius, is the derivative of `ψ` along the velocity `v`. -/
-theorem toroidal_magnetic_force {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ}
+lemma toroidal_magnetic_force {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ}
     (h : IsAxisymmetricField B ψ F) {R : ℝ} (hR : 0 < R) (φ Z : ℝ)
     (v : EuclideanSpace ℝ (Fin 3)) :
     R * ⟪azimuthalUnit φ, v ⨯ₑ₃ B (cylindricalPoint R φ Z)⟫_ℝ =
@@ -104,7 +104,7 @@ magnetic force, the collisional force density `f` and the other toroidal torque 
 the surface with the coordinates `(R θ, ζ, Z θ)` the toroidal angular momentum is in balance. If
 the collisional forces add up to zero, then the radial current is the sum of the surface averages
 of the torque densities `τ`. -/
-theorem radialCurrent_eq_torque {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ}
+lemma radialCurrent_eq_torque {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ}
     (h : IsAxisymmetricField B ψ F) {J : ℝ → ℝ → ℝ} (hJ : Continuous (Function.uncurry J))
     {R Z : ℝ → ℝ} (hR : ∀ θ, 0 < R θ) {q : ι → ℝ} {n τ : ι → ℝ → ℝ → ℝ}
     {v f : ι → ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
@@ -134,7 +134,7 @@ theorem radialCurrent_eq_torque {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F
 /-- The transport is intrinsically ambipolar if no other toroidal torques act than those of the
 collisions and the magnetic force. The densities, the velocities and the collisional forces may
 depend on the radial electric field `E`. -/
-theorem isIntrinsicallyAmbipolar_of_axisymmetric {B : Space → EuclideanSpace ℝ (Fin 3)}
+lemma isIntrinsicallyAmbipolar_of_axisymmetric {B : Space → EuclideanSpace ℝ (Fin 3)}
     {ψ F : ℝ → ℝ → ℝ} (h : IsAxisymmetricField B ψ F) {J : ℝ → ℝ → ℝ}
     (hJ : Continuous (Function.uncurry J)) {R Z : ℝ → ℝ} (hR : ∀ θ, 0 < R θ) {q : ι → ℝ}
     {n : ι → ℝ → ℝ → ℝ → ℝ} {v f : ι → ℝ → ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}

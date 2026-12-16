@@ -10,6 +10,8 @@ public import Plasma.ParticleMotion.AxisymmetricMomentum
 
 # Confinement of orbits in an axisymmetric field
 
+Conservation of angular momentum confines a particle near a flux surface.
+
 ## i. Overview
 
 In static axisymmetric fields the canonical angular momentum of a particle is conserved. The
@@ -74,7 +76,7 @@ lemma abs_poloidalFlux_sub_initial_le (hq : s.charge ≠ 0) (hA : Differentiable
 
 /-- An orbit that starts in a chamber `U` stays in it if the poloidal flux function on the wall
 differs from its initial value by more than `2 m R_max v_max / |q|`. -/
-theorem mem_chamber_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
+lemma mem_chamber_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
     (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ fun _ => A)
       (magneticFieldOfPotential fun _ => A)) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : IsAxisymmetricVector A)
@@ -100,7 +102,7 @@ theorem mem_chamber_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A
 /-- The distance of the orbit from the wall is bounded below if the poloidal flux function
 satisfies a Lipschitz condition with the constant `L` and differs on the wall by at least `D` from
 its initial value. -/
-theorem dist_wall_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
+lemma dist_wall_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
     (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ fun _ => A)
       (magneticFieldOfPotential fun _ => A)) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : IsAxisymmetricVector A)

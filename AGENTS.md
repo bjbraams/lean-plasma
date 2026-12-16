@@ -90,7 +90,7 @@ The handbook on the target branch can be newer than the pinned checkout.
 - Write for a physicist. Explain the model, physical meaning, assumptions,
   units, sign conventions and approximation regime. Match notation to the
   declarations. Document each public declaration so it stands on its own.
-- In physics modules use a `/-! ... -/` header with a `#` title, a one-line
+- In all modules, also those of `ForMathlib/`, use a `/-! ... -/` header with a `#` title, a one-line
   summary, then `## i. Overview`, `## ii. Key results`,
   `## iii. Table of contents` and `## iv. References` in order. List the
   numbered sections in the contents. Use `## A. ...`, `### A.1. ...` and

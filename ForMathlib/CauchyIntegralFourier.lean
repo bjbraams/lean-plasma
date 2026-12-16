@@ -14,7 +14,10 @@ import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
+
 # The Cauchy integral in the upper half-plane as a Fourier integral
+
+## i. Overview
 
 For an integrable function `g` on the real line and `u` in the open upper half-plane
 `∫ g v / (v - u) dv = 2 π i ∫_0^∞ exp (2 π i s u) 𝓕 g s ds`.
@@ -22,17 +25,25 @@ If `𝓕 g` is integrable, the right-hand side is defined and continuous on the 
 tends to zero at infinity. If `s 𝓕 g s` is integrable as well, the right-hand side has a derivative
 in the closed half-plane at each point, including the points of the real axis.
 
-## Main results
+## ii. Key results
 
-* `cauchyExtension`: the integral on the right-hand side.
-* `integral_div_sub_eq_cauchyExtension`: the identity above.
-* `continuousOn_cauchyExtension`, `tendsto_cauchyExtension`: continuity and decay.
-* `hasDerivWithinAt_cauchyExtension`: the derivative, also at real numbers.
-* `exists_norm_cauchyExtension_sub_sub_le`: strict differentiability, also at real numbers.
-* `cauchyExtension_ofReal_im`: for real-valued `g` the imaginary part at a real number `x` is
+- `cauchyExtension` : The integral on the right-hand side.
+- `integral_div_sub_eq_cauchyExtension` : The identity above.
+- `continuousOn_cauchyExtension`, `tendsto_cauchyExtension` : Continuity and decay.
+- `hasDerivWithinAt_cauchyExtension` : The derivative, also at real numbers.
+- `exists_norm_cauchyExtension_sub_sub_le` : Strict differentiability, also at real numbers.
+- `cauchyExtension_ofReal_im` : For real-valued `g` the imaginary part at a real number `x` is
   `π g x`, which is the imaginary part in the Sokhotski–Plemelj formula.
-* `cauchyExtension_ofReal_eq_integral`: the value at a real number where `g v / (v - x)` is
+- `cauchyExtension_ofReal_eq_integral` : The value at a real number where `g v / (v - x)` is
   integrable.
+
+## iii. Table of contents
+
+- A. The Cauchy integral
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -41,6 +52,12 @@ open Complex MeasureTheory Filter Topology Set Bornology
 
 open scoped Real FourierTransform ContDiff ComplexConjugate
 
+/-!
+
+## A. The Cauchy integral
+
+-/
+
 variable {g : ℝ → ℂ}
 
 /-- The function `2 π i ∫_0^∞ exp (2 π i s u) 𝓕 g s ds` of `u` in the closed upper half-plane. It
@@ -48,7 +65,7 @@ extends the Cauchy integral `∫ g v / (v - u) dv` from the open half-plane. -/
 @[expose] noncomputable def cauchyExtension (g : ℝ → ℂ) (u : ℂ) : ℂ :=
   2 * π * I * ∫ s : ℝ in Ioi 0, exp (2 * π * I * s * u) * 𝓕 g s
 
-private theorem norm_exp_phase (s : ℝ) (u : ℂ) :
+private lemma norm_exp_phase (s : ℝ) (u : ℂ) :
     ‖exp (2 * π * I * s * u)‖ = Real.exp (-(2 * π * s * u.im)) := by
   rw [norm_exp]
   congr 1
@@ -56,24 +73,24 @@ private theorem norm_exp_phase (s : ℝ) (u : ℂ) :
   rw [h, re_ofReal_mul, I_mul_re]
   ring
 
-private theorem norm_exp_phase_le {s : ℝ} (hs : 0 ≤ s) {u : ℂ} (hu : 0 ≤ u.im) :
+private lemma norm_exp_phase_le {s : ℝ} (hs : 0 ≤ s) {u : ℂ} (hu : 0 ≤ u.im) :
     ‖exp (2 * π * I * s * u)‖ ≤ 1 := by
   rw [norm_exp_phase, Real.exp_le_one_iff, neg_nonpos]
   have := Real.pi_pos
   positivity
 
-private theorem continuous_phase (u : ℂ) : Continuous fun s : ℝ => exp (2 * π * I * s * u) := by
+private lemma continuous_phase (u : ℂ) : Continuous fun s : ℝ => exp (2 * π * I * s * u) := by
   fun_prop
 
 /-- The integrand of the extension is integrable. -/
-private theorem integrableOn_phase_mul {h : ℝ → ℂ} (hh : Integrable h) {u : ℂ} (hu : 0 ≤ u.im) :
+private lemma integrableOn_phase_mul {h : ℝ → ℂ} (hh : Integrable h) {u : ℂ} (hu : 0 ≤ u.im) :
     IntegrableOn (fun s : ℝ => exp (2 * π * I * s * u) * h s) (Ioi 0) :=
   hh.integrableOn.bdd_mul (continuous_phase u).aestronglyMeasurable
     ((ae_restrict_iff' measurableSet_Ioi).mpr
       (Eventually.of_forall fun _ hs => norm_exp_phase_le (le_of_lt hs) hu))
 
 /-- The Cauchy integral of an integrable function at a point of the open upper half-plane. -/
-theorem integral_div_sub_eq_cauchyExtension (hg : Integrable g) {u : ℂ} (hu : 0 < u.im) :
+lemma integral_div_sub_eq_cauchyExtension (hg : Integrable g) {u : ℂ} (hu : 0 < u.im) :
     ∫ v : ℝ, g v / (v - u) = cauchyExtension g u := by
   have hπ := Real.pi_pos
   have h1 (v : ℝ) : g v / (v - u) =
@@ -121,7 +138,7 @@ theorem integral_div_sub_eq_cauchyExtension (hg : Integrable g) {u : ℂ} (hu : 
   ring
 
 /-- The extension of the Cauchy integral is continuous on the closed upper half-plane. -/
-theorem continuousOn_cauchyExtension (hF : Integrable (𝓕 g)) :
+lemma continuousOn_cauchyExtension (hF : Integrable (𝓕 g)) :
     ContinuousOn (cauchyExtension g) {u | 0 ≤ u.im} := by
   refine continuousOn_const.mul (continuousOn_of_dominated (bound := fun s => ‖𝓕 g s‖)
     (fun u hu => (integrableOn_phase_mul hF hu).aestronglyMeasurable) (fun u hu => ?_)
@@ -131,7 +148,7 @@ theorem continuousOn_cauchyExtension (hF : Integrable (𝓕 g)) :
   exact mul_le_of_le_one_left (norm_nonneg _) (norm_exp_phase_le (le_of_lt hs) hu)
 
 /-- The decay for a smooth function with compact support. -/
-private theorem norm_integral_phase_le {φ : ℝ → ℂ} (hφ : HasCompactSupport φ) (hφ' : ContDiff ℝ ∞ φ)
+private lemma norm_integral_phase_le {φ : ℝ → ℂ} (hφ : HasCompactSupport φ) (hφ' : ContDiff ℝ ∞ φ)
     {u : ℂ} (hu : 0 ≤ u.im) (hu0 : u ≠ 0) :
     ‖∫ s : ℝ in Ioi 0, exp (2 * π * I * s * u) * φ s‖ ≤
       (‖φ 0‖ + ∫ s, ‖deriv φ s‖) / (2 * π * ‖u‖) := by
@@ -177,7 +194,7 @@ private theorem norm_integral_phase_le {φ : ℝ → ℂ} (hφ : HasCompactSuppo
 
 /-- The extension of the Cauchy integral tends to zero at infinity in the closed upper half-plane.
 This is a lemma of Riemann and Lebesgue, uniform in the imaginary part. -/
-theorem tendsto_cauchyExtension (hF : Integrable (𝓕 g)) :
+lemma tendsto_cauchyExtension (hF : Integrable (𝓕 g)) :
     Tendsto (cauchyExtension g) (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0) := by
   have hmain : Tendsto (fun u : ℂ => ∫ s : ℝ in Ioi 0, exp (2 * π * I * s * u) * 𝓕 g s)
       (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0) := by
@@ -221,7 +238,7 @@ theorem tendsto_cauchyExtension (hF : Integrable (𝓕 g)) :
 
 /-- The extension of the Cauchy integral has a derivative in the closed upper half-plane at every
 point, also at the points of the real axis, if `s 𝓕 g s` is integrable. -/
-theorem hasDerivWithinAt_cauchyExtension (hF : Integrable (𝓕 g))
+lemma hasDerivWithinAt_cauchyExtension (hF : Integrable (𝓕 g))
     (hF1 : Integrable fun s : ℝ => (s : ℂ) * 𝓕 g s) {u : ℂ} (hu : 0 ≤ u.im) :
     HasDerivWithinAt (cauchyExtension g)
       (2 * π * I * ∫ s : ℝ in Ioi 0, 2 * π * I * s * exp (2 * π * I * s * u) * 𝓕 g s)
@@ -279,7 +296,7 @@ theorem hasDerivWithinAt_cauchyExtension (hF : Integrable (𝓕 g))
 /-- The extension of the Cauchy integral is strictly differentiable in the closed upper half-plane
 at every point. The error of the linear approximation is uniformly small relative to the distance of
 two points near the given point. -/
-theorem exists_norm_cauchyExtension_sub_sub_le (hF : Integrable (𝓕 g))
+lemma exists_norm_cauchyExtension_sub_sub_le (hF : Integrable (𝓕 g))
     (hF1 : Integrable fun s : ℝ => (s : ℂ) * 𝓕 g s) {u : ℂ} (hu : 0 ≤ u.im) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ w ∈ Metric.ball u δ, ∀ z ∈ Metric.ball u δ, 0 ≤ w.im → 0 ≤ z.im →
       ‖cauchyExtension g w - cauchyExtension g z -
@@ -325,7 +342,7 @@ theorem exists_norm_cauchyExtension_sub_sub_le (hF : Integrable (𝓕 g))
   exact h3
 
 /-- The extension of the Cauchy integral is holomorphic on the open upper half-plane. -/
-theorem differentiableOn_cauchyExtension (hF : Integrable (𝓕 g))
+lemma differentiableOn_cauchyExtension (hF : Integrable (𝓕 g))
     (hF1 : Integrable fun s : ℝ => (s : ℂ) * 𝓕 g s) :
     DifferentiableOn ℂ (cauchyExtension g) {u | 0 < u.im} := by
   have hsub : {u : ℂ | 0 < u.im} ⊆ {u | 0 ≤ u.im} := fun u (hu : 0 < u.im) => hu.le
@@ -334,7 +351,7 @@ theorem differentiableOn_cauchyExtension (hF : Integrable (𝓕 g))
 
 /-- For a real-valued function `g` the imaginary part of the extension of the Cauchy integral at a
 real number `x` is `π g x`. -/
-theorem cauchyExtension_ofReal_im {g : ℝ → ℝ} (hc : Continuous g) (hg : Integrable g)
+lemma cauchyExtension_ofReal_im {g : ℝ → ℝ} (hc : Continuous g) (hg : Integrable g)
     (hF : Integrable (𝓕 fun v => (g v : ℂ))) (x : ℝ) :
     (cauchyExtension (fun v => (g v : ℂ)) x).im = π * g x := by
   set G : ℝ → ℂ := fun v => (g v : ℂ) with hG
@@ -390,7 +407,7 @@ theorem cauchyExtension_ofReal_im {g : ℝ → ℝ} (hc : Continuous g) (hg : In
 
 /-- The extension of the Cauchy integral at a real number `x` is the integral of `g v / (v - x)` if
 this function is integrable. -/
-theorem cauchyExtension_ofReal_eq_integral (hg : Integrable g) (hF : Integrable (𝓕 g)) {x : ℝ}
+lemma cauchyExtension_ofReal_eq_integral (hg : Integrable g) (hF : Integrable (𝓕 g)) {x : ℝ}
     (hx : Integrable fun v : ℝ => g v / (v - x)) :
     cauchyExtension g x = ∫ v : ℝ, g v / (v - x) := by
   have hpath : Tendsto (fun y : ℝ => (x + y * I : ℂ)) (𝓝[>] 0) (𝓝[{u | 0 ≤ u.im}] (x : ℂ)) := by

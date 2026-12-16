@@ -15,7 +15,7 @@ import ForMathlib.MixedPartials
 
 ## i. Overview
 
-Let `B = (∇ψ × e_φ + F e_φ) / R` be an axisymmetric magnetic field in static equilibrium with an
+Let `B = (∇ψ ⨯ e_φ + F e_φ) / R` be an axisymmetric magnetic field in static equilibrium with an
 axisymmetric pressure `p`. The component of the force balance along the field and the toroidal
 component of the force balance are
 
@@ -61,7 +61,7 @@ variable {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F q : ℝ → ℝ → �
 
 /-- In a static equilibrium the gradients of the pressure `q(R, Z)` and of the toroidal field
 function `F(R, Z)` are parallel to the gradient of the flux function. -/
-theorem brackets_eq_zero {R φ Z : ℝ} (h : IsAxisymmetricField B ψ F) (hμ : μ₀ ≠ 0) (hR : 0 < R)
+lemma brackets_eq_zero {R φ Z : ℝ} (h : IsAxisymmetricField B ψ F) (hμ : μ₀ ≠ 0) (hR : 0 < R)
     (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hF : DifferentiableAt ℝ (fun r => F r Z) R)
     (hp : DifferentiableAt ℝ p (cylindricalPoint R φ Z))
@@ -170,7 +170,7 @@ private lemma eventually_exists_eq_smul (h : IsEquilibriumOn μ₀ B p ψ F q U)
 /-- Near a point of an equilibrium with `∇ψ ≠ 0` the pressure and the toroidal field function are
 functions `P` and `G` of the flux function. These functions are differentiable at the value of the
 flux function at this point. -/
-theorem exists_profiles (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0) {x : ℝ × ℝ} (hx : x ∈ U)
+lemma exists_profiles (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0) {x : ℝ × ℝ} (hx : x ∈ U)
     (hreg : fderiv ℝ (Function.uncurry ψ) x ≠ 0) :
     ∃ P G : ℝ → ℝ, (∀ᶠ y in 𝓝 x, q y.1 y.2 = P (ψ y.1 y.2)) ∧
       (∀ᶠ y in 𝓝 x, F y.1 y.2 = G (ψ y.1 y.2)) ∧ DifferentiableAt ℝ P (ψ x.1 x.2) ∧
@@ -188,7 +188,7 @@ theorem exists_profiles (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ �
 /-- The pressure and the toroidal field function of an equilibrium are constant on every
 preconnected set `S` on which the flux function has a constant value and its gradient does not
 vanish. -/
-theorem eq_on_levelSet (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0) {S : Set (ℝ × ℝ)}
+lemma eq_on_levelSet (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0) {S : Set (ℝ × ℝ)}
     (hSU : S ⊆ U) (hS : IsPreconnected S) {a : ℝ} (ha : ∀ x ∈ S, ψ x.1 x.2 = a)
     (hreg : ∀ x ∈ S, fderiv ℝ (Function.uncurry ψ) x ≠ 0) {x y : ℝ × ℝ} (hx : x ∈ S) (hy : y ∈ S) :
     q x.1 x.2 = q y.1 y.2 ∧ F x.1 x.2 = F y.1 y.2 := by

@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 ## i. Overview
 
-A magnetic field with the vector potential `Φ ∇θ + ψ ∇ζ` is `∇Φ × ∇θ + ∇ψ × ∇ζ`. Here `ψ` may depend
+A magnetic field with the vector potential `Φ ∇θ + ψ ∇ζ` is `∇Φ ⨯ ∇θ + ∇ψ ⨯ ∇ζ`. Here `ψ` may depend
 on all three coordinates `Φ`, `θ` and `ζ`, so that magnetic surfaces need not exist. With the
 toroidal angle `ζ` as the time the field lines satisfy the canonical equations
 
@@ -64,7 +64,7 @@ open Space InnerProductSpace Matrix MeasureTheory
 
 -/
 
-/-- The magnetic field `∇Φ × ∇θ + ∇ψ × ∇ζ` in terms of the gradients of the coordinates, where
+/-- The magnetic field `∇Φ ⨯ ∇θ + ∇ψ ⨯ ∇ζ` in terms of the gradients of the coordinates, where
 `ψΦ`, `ψθ` and `ψζ` are the partial derivatives of `ψ`. -/
 noncomputable def canonicalField (ψΦ ψθ ψζ : ℝ) (gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
@@ -86,7 +86,7 @@ lemma inner_canonicalField_toroidal :
 
 /-- With the toroidal angle as the time the field lines satisfy the canonical equations with the
 Hamiltonian `H = -ψ`: the rate of `θ` is `∂H/∂Φ` and the rate of `Φ` is `-∂H/∂θ`. -/
-theorem hamiltonian_fieldLine (hJ : inverseJacobian gΦ gθ gζ ≠ 0) :
+lemma hamiltonian_fieldLine (hJ : inverseJacobian gΦ gθ gζ ≠ 0) :
     ⟪canonicalField ψΦ ψθ ψζ gΦ gθ gζ, gθ⟫_ℝ / ⟪canonicalField ψΦ ψθ ψζ gΦ gθ gζ, gζ⟫_ℝ = -ψΦ ∧
       ⟪canonicalField ψΦ ψθ ψζ gΦ gθ gζ, gΦ⟫_ℝ / ⟪canonicalField ψΦ ψθ ψζ gΦ gθ gζ, gζ⟫_ℝ =
         ψθ := by
@@ -122,7 +122,7 @@ lemma trace_fderiv_canonicalVelocity {H : ℝ × ℝ → ℝ} (hH : ContDiff ℝ
 /-- The map `X ζ` that takes the values of `(θ, Φ)` on the poloidal plane `0` along the field lines
 to their values on the plane `ζ` preserves the area `dθ dΦ`. For a Hamiltonian of period `2 π` the
 map `X (2 π)` is the return map to a poloidal plane. -/
-theorem measurePreserving_fieldLineMap {H : ℝ → ℝ × ℝ → ℝ} (hH : ∀ ζ, ContDiff ℝ 2 (H ζ))
+lemma measurePreserving_fieldLineMap {H : ℝ → ℝ × ℝ → ℝ} (hH : ∀ ζ, ContDiff ℝ 2 (H ζ))
     {X : ℝ → ℝ × ℝ → ℝ × ℝ} (hX : ContDiff ℝ 2 ↿X) (h0 : ∀ z, X 0 z = z)
     (hflow : ∀ ζ z, HasDerivAt (fun ζ => X ζ z) (canonicalVelocity (H ζ) (X ζ z)) ζ) (ζ : ℝ)
     (hbij : Function.Bijective (X ζ)) : MeasurePreserving (X ζ) volume volume := by
@@ -149,7 +149,7 @@ noncomputable def helicalInvariant (H₀ : ℝ → ℝ) (ιs Φs h Φ α : ℝ) 
 
 /-- On a field line with the Hamiltonian `H₀(Φ) + h cos (m θ - n ζ)` the function
 `helicalInvariant` is constant if `m ι_s = n`. -/
-theorem helicalInvariant_eq {H₀ ι : ℝ → ℝ} (hH : ∀ Φ, HasDerivAt H₀ (ι Φ) Φ) {m n ιs Φs h : ℝ}
+lemma helicalInvariant_eq {H₀ ι : ℝ → ℝ} (hH : ∀ Φ, HasDerivAt H₀ (ι Φ) Φ) {m n ιs Φs h : ℝ}
     (hres : m * ιs = n) {θ Φ : ℝ → ℝ} (hθ : ∀ ζ, HasDerivAt θ (ι (Φ ζ)) ζ)
     (hΦ : ∀ ζ, HasDerivAt Φ (m * h * Real.sin (m * θ ζ - n * ζ)) ζ) (ζ ζ' : ℝ) :
     helicalInvariant H₀ ιs Φs h (Φ ζ) (m * θ ζ - n * ζ) =
@@ -167,7 +167,7 @@ theorem helicalInvariant_eq {H₀ ι : ℝ → ℝ} (hH : ∀ Φ, HasDerivAt H�
 /-- Near the resonant surface the invariant is the island function with the coefficients `ι'` and
 `-h`, up to a term of third order in the distance to the surface. The constant `C` bounds the second
 derivative of the rotational transform in the sense of the remainder of its Taylor polynomial. -/
-theorem abs_helicalInvariant_sub_island_le {H₀ ι : ℝ → ℝ} (hH : ∀ Φ, HasDerivAt H₀ (ι Φ) Φ)
+lemma abs_helicalInvariant_sub_island_le {H₀ ι : ℝ → ℝ} (hH : ∀ Φ, HasDerivAt H₀ (ι Φ) Φ)
     {Φs ι' C x : ℝ} (hC : ∀ y, |y| ≤ |x| → |ι (Φs + y) - ι Φs - ι' * y| ≤ C * y ^ 2) (h α : ℝ) :
     |helicalInvariant H₀ (ι Φs) Φs h (Φs + x) α - islandFunction ι' (-h) x α| ≤ C * |x| ^ 3 := by
   have hC0 : 0 ≤ C * x ^ 2 := (abs_nonneg _).trans (hC x le_rfl)

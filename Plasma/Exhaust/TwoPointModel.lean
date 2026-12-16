@@ -91,7 +91,7 @@ lemma pressure_eq (h : IsTwoPointModel m κ₀ γ L q nu Tu nt Tt) (hm : 0 < m) 
 
 /-- The temperature at the target is proportional to the square of the heat flux and inversely
 proportional to the square of the upstream pressure. -/
-theorem target_temperature (h : IsTwoPointModel m κ₀ γ L q nu Tu nt Tt) (hm : 0 < m)
+lemma target_temperature (h : IsTwoPointModel m κ₀ γ L q nu Tu nt Tt) (hm : 0 < m)
     (hTt : 0 < Tt) (hγ : γ ≠ 0) (hu : nu * Tu ≠ 0) :
     Tt = 2 * m * q ^ 2 / (γ * (nu * Tu)) ^ 2 := by
   have h1 := h.pressure_eq hm hTt.le
@@ -107,7 +107,7 @@ theorem target_temperature (h : IsTwoPointModel m κ₀ γ L q nu Tu nt Tt) (hm 
   ring
 
 /-- The density at the target is proportional to the third power of the upstream pressure. -/
-theorem target_density (h : IsTwoPointModel m κ₀ γ L q nu Tu nt Tt) (hm : 0 < m)
+lemma target_density (h : IsTwoPointModel m κ₀ γ L q nu Tu nt Tt) (hm : 0 < m)
     (hTt : 0 < Tt) (hγ : γ ≠ 0) (hu : nu * Tu ≠ 0) (hq : q ≠ 0) :
     nt = γ ^ 2 * (nu * Tu) ^ 3 / (4 * m * q ^ 2) := by
   have h1 := h.pressure_eq hm hTt.le
@@ -165,7 +165,7 @@ lemma eq_transmittedPower {Q A P : ℝ → ℝ} (hA : Continuous A) (hP : Contin
 
 /-- The relation between the temperatures at the two ends of a flux tube of length `L` with the
 cross section `A` that carries the total power `Q` by conduction. -/
-theorem conduction_total_power {T T' Q A : ℝ → ℝ} {κ₀ L : ℝ} (hκ : 0 < κ₀) (hL : 0 ≤ L)
+lemma conduction_total_power {T T' Q A : ℝ → ℝ} {κ₀ L : ℝ} (hκ : 0 < κ₀) (hL : 0 ≤ L)
     (hpos : ∀ l ∈ Icc 0 L, 0 < T l) (hT : ∀ l ∈ Icc 0 L, HasDerivAt T (T' l) l)
     (hA : ∀ l ∈ Icc 0 L, 0 < A l) (hAc : ContinuousOn A (Icc 0 L))
     (hQc : ContinuousOn Q (Icc 0 L))
@@ -201,7 +201,7 @@ def targetPower (Psep s f : ℝ) : ℝ := (1 - f) * (s * Psep)
 /-- The load on the target surface in terms of the power that enters the flux tube upstream. It
 decreases with the radiated power, the expansion of the flux tube and the inclination of the
 surface. -/
-theorem FluxTube.surfaceLoad_target (F : FluxTube) {Q₀ : ℝ} {P : ℝ → ℝ} (L α : ℝ) :
+lemma FluxTube.surfaceLoad_target (F : FluxTube) {Q₀ : ℝ} {P : ℝ → ℝ} (L α : ℝ) :
     FluxTube.surfaceLoad (transmittedPower Q₀ F.area P L / F.area L) α =
       (Q₀ - ∫ s in (0 : ℝ)..L, F.area s * P s) / F.area 0 * (F.field L / F.field 0) *
         Real.sin α := by

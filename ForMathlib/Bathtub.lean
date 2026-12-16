@@ -9,17 +9,28 @@ public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 /-!
+
 # The bathtub principle
+
+## i. Overview
 
 Let `w` be a nonnegative weight on a measure space. Among the sets of a given finite measure, the
 integral of `w` is smallest for a set on which the values of `w` are at most those outside the set.
 By integration over the superlevel sets the integral of `w f` is smallest, among functions `f` with
 given measures of the superlevel sets, for a function that decreases with `w`.
 
-## Main results
+## ii. Key results
 
-* `MeasureTheory.setLIntegral_le_of_measure_eq`: the bathtub principle for sets.
-* `MeasureTheory.lintegral_mul_le_of_measure_eq`: the bathtub principle for functions.
+- `MeasureTheory.setLIntegral_le_of_measure_eq` : The bathtub principle for sets.
+- `MeasureTheory.lintegral_mul_le_of_measure_eq` : The bathtub principle for functions.
+
+## iii. Table of contents
+
+- A. The inequality
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -28,11 +39,17 @@ open Set
 
 namespace MeasureTheory
 
+/-!
+
+## A. The inequality
+
+-/
+
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- The bathtub principle for sets. The set `B` contains the points with the smallest values of the
 weight `w`, and the set `A` has the same finite measure. -/
-theorem setLIntegral_le_of_measure_eq {w : α → ENNReal} {A B : Set α} (hA : MeasurableSet A)
+lemma setLIntegral_le_of_measure_eq {w : α → ENNReal} {A B : Set α} (hA : MeasurableSet A)
     (hB : MeasurableSet B) (hw : ∀ x ∈ B, ∀ y ∉ B, w x ≤ w y) (hμ : μ B = μ A) (hfin : μ A ≠ ⊤) :
     ∫⁻ x in B, w x ∂μ ≤ ∫⁻ x in A, w x ∂μ := by
   have hdiff : μ (B \ A) = μ (A \ B) := by
@@ -51,7 +68,7 @@ theorem setLIntegral_le_of_measure_eq {w : α → ENNReal} {A B : Set α} (hA : 
 
 /-- The bathtub principle for functions. The superlevel sets of `f` and `g` have the same finite
 measures. If `g` decreases with the weight `w`, its weighted integral is at most that of `f`. -/
-theorem lintegral_mul_le_of_measure_eq {w : α → ENNReal} (hw : Measurable w) {f g : α → ENNReal}
+lemma lintegral_mul_le_of_measure_eq {w : α → ENNReal} (hw : Measurable w) {f g : α → ENNReal}
     (hf : Measurable f) (hg : Measurable g) (hmono : ∀ x y, g y < g x → w x ≤ w y)
     (hμ : ∀ t ≠ 0, μ {x | t < g x} = μ {x | t < f x}) (hfin : ∀ t ≠ 0, μ {x | t < f x} ≠ ⊤) :
     ∫⁻ x, w x * g x ∂μ ≤ ∫⁻ x, w x * f x ∂μ := by

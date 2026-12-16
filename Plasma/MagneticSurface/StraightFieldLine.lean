@@ -14,15 +14,15 @@ public import Plasma.FluidModel.Induction
 
 In a region of nested toroidal surfaces a point is described by the toroidal flux `Φ`, divided by
 `2 π`, which labels the surface, and by a poloidal angle `θ` and a toroidal angle `ζ`. The inverse
-Jacobian of these coordinates is `∇Φ ⬝ (∇θ × ∇ζ)`. The angles are straight-field-line coordinates if
-the magnetic field has the form `B = ∇Φ × ∇θ + ι(Φ) ∇ζ × ∇Φ`. The function `ι` is the rotational
+Jacobian of these coordinates is `∇Φ ⬝ (∇θ ⨯ ∇ζ)`. The angles are straight-field-line coordinates if
+the magnetic field has the form `B = ∇Φ ⨯ ∇θ + ι(Φ) ∇ζ ⨯ ∇Φ`. The function `ι` is the rotational
 transform. The derivative along the field is then `B ⬝ ∇ = J⁻¹ (∂_ζ + ι ∂_θ)`.
 
 On a field line `θ` increases by `ι` when `ζ` increases by one. The safety factor `q = 1 / ι` is the
 ratio of the two rates.
 
 The vector potential `Φ ∇θ + ψ ∇ζ` has this field as its curl if `dψ/dΦ = -ι`. With the toroidal
-angle `ζ = φ` the poloidal field is `∇ψ × ∇φ`, in agreement with the sign of the poloidal flux
+angle `ζ = φ` the poloidal field is `∇ψ ⨯ ∇φ`, in agreement with the sign of the poloidal flux
 function of an axisymmetric equilibrium.
 
 If the field also has the form `B = β ∇Φ + I ∇θ + G ∇ζ`, as in Boozer coordinates, then the Jacobian
@@ -61,11 +61,11 @@ open Space InnerProductSpace Matrix
 
 -/
 
-/-- The inverse Jacobian `∇Φ ⬝ (∇θ × ∇ζ)` in terms of the gradients of the coordinates. -/
+/-- The inverse Jacobian `∇Φ ⬝ (∇θ ⨯ ∇ζ)` in terms of the gradients of the coordinates. -/
 noncomputable def inverseJacobian (gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ⟪gΦ, gθ ⨯ₑ₃ gζ⟫_ℝ
 
-/-- The magnetic field `∇Φ × ∇θ + ι ∇ζ × ∇Φ` in terms of the gradients of the coordinates. -/
+/-- The magnetic field `∇Φ ⨯ ∇θ + ι ∇ζ ⨯ ∇Φ` in terms of the gradients of the coordinates. -/
 noncomputable def straightField (ι : ℝ) (gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) := gΦ ⨯ₑ₃ gθ + ι • (gζ ⨯ₑ₃ gΦ)
 
@@ -102,7 +102,7 @@ lemma toroidal_div_poloidal (hJ : inverseJacobian gΦ gθ gζ ≠ 0) :
 
 /-- The derivative along the field of a function `F (Φ, θ, ζ)` of the coordinates is
 `J⁻¹ (∂_ζ F + ι ∂_θ F)`. -/
-theorem fderiv_comp_straightField {Φ θ ζ : Space → ℝ} {x : Space} (hΦ : DifferentiableAt ℝ Φ x)
+lemma fderiv_comp_straightField {Φ θ ζ : Space → ℝ} {x : Space} (hΦ : DifferentiableAt ℝ Φ x)
     (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x) {F : ℝ × ℝ × ℝ → ℝ}
     (hF : DifferentiableAt ℝ F (Φ x, θ x, ζ x)) :
     ⟪straightField ι (∇ Φ x) (∇ θ x) (∇ ζ x), ∇ (fun x => F (Φ x, θ x, ζ x)) x⟫_ℝ =
@@ -133,21 +133,21 @@ theorem fderiv_comp_straightField {Φ θ ζ : Space → ℝ} {x : Space} (hΦ : 
 
 -/
 
-/-- The poloidal part of the field is `∇ψ × ∇ζ` for a function `ψ` of `Φ` with the derivative
+/-- The poloidal part of the field is `∇ψ ⨯ ∇ζ` for a function `ψ` of `Φ` with the derivative
 `-ι`. -/
 lemma straightField_eq_flux :
     straightField ι gΦ gθ gζ = gΦ ⨯ₑ₃ gθ + (-ι • gΦ) ⨯ₑ₃ gζ := by
   rw [straightField, Space.cross_anticomm gζ gΦ, cross_smul_left, smul_neg, neg_smul]
 
 /-- With the opposite sign of the poloidal flux, `dχ/dΦ = ι` for `χ = -ψ`, the poloidal part of the
-field is `∇ζ × ∇χ`. -/
+field is `∇ζ ⨯ ∇χ`. -/
 lemma straightField_eq_flux_neg :
     straightField ι gΦ gθ gζ = gΦ ⨯ₑ₃ gθ + gζ ⨯ₑ₃ (ι • gΦ) := by
   rw [straightField, cross_smul_right]
 
 /-- The vector potential `Φ ∇θ + ψ(Φ) ∇ζ` with `dψ/dΦ = -ι` has the curl
-`∇Φ × ∇θ + ι ∇ζ × ∇Φ`. -/
-theorem curl_coordinatePotential {Φ θ ζ : Space → ℝ} (hΦ : Differentiable ℝ Φ)
+`∇Φ ⨯ ∇θ + ι ∇ζ ⨯ ∇Φ`. -/
+lemma curl_coordinatePotential {Φ θ ζ : Space → ℝ} (hΦ : Differentiable ℝ Φ)
     (hθ : ContDiff ℝ 2 θ) (hζ : ContDiff ℝ 2 ζ) {ψ : ℝ → ℝ} (hψ : Differentiable ℝ ψ) (x : Space)
     {ι : ℝ} (hι : HasDerivAt ψ (-ι) (Φ x)) :
     (∇ ⨯ fun x => Φ x • ∇ θ x + ψ (Φ x) • ∇ ζ x) x =
@@ -190,7 +190,7 @@ lemma normSq_straightField {β I G : ℝ}
   ring
 
 /-- The Jacobian of Boozer coordinates is `(G + ι I) / B²`. -/
-theorem boozerJacobian {β I G : ℝ} (hJ : inverseJacobian gΦ gθ gζ ≠ 0)
+lemma boozerJacobian {β I G : ℝ} (hJ : inverseJacobian gΦ gθ gζ ≠ 0)
     (h : straightField ι gΦ gθ gζ = β • gΦ + I • gθ + G • gζ) :
     (inverseJacobian gΦ gθ gζ)⁻¹ = (G + ι * I) / ‖straightField ι gΦ gθ gζ‖ ^ 2 := by
   have h1 := normSq_straightField ι gΦ gθ gζ h

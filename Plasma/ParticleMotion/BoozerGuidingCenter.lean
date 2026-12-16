@@ -14,6 +14,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # Guiding centers in Boozer coordinates
 
+The guiding center equations in magnetic coordinates.
+
 ## i. Overview
 
 In Boozer coordinates the vector potential is `Φ ∇θ + ψ(Φ) ∇ζ` and the magnetic field is
@@ -94,7 +96,7 @@ noncomputable def boozerLagrangian (Φ θ ζ u Φ' θ' ζ' : ℝ) : ℝ :=
 /-- The product of the momentum `q A + m u B / |B|` and a velocity `w` in terms of the rates of
 change of the coordinates, for the vector potential `Φ ∇θ + ψ ∇ζ` and the field `β ∇Φ + I ∇θ + G ∇ζ`
 with the strength `B`. -/
-theorem inner_guidingCenterMomentum_boozer (gΦ gθ gζ w : EuclideanSpace ℝ (Fin 3))
+lemma inner_guidingCenterMomentum_boozer (gΦ gθ gζ w : EuclideanSpace ℝ (Fin 3))
     (q m u Φ ψ β I G B : ℝ) :
     ⟪q • (Φ • gθ + ψ • gζ) + (m * u) • (B⁻¹ • (β • gΦ + I • gθ + G • gζ)), w⟫_ℝ =
       q * (Φ * ⟪gθ, w⟫_ℝ + ψ * ⟪gζ, w⟫_ℝ) +
@@ -105,7 +107,7 @@ theorem inner_guidingCenterMomentum_boozer (gΦ gθ gζ w : EuclideanSpace ℝ (
 variable {F q m μ}
 
 /-- The Lagrangian depends on the angles only through the field strength and the component `β`. -/
-theorem boozerLagrangian_congr {Φ θ ζ θ₁ ζ₁ : ℝ} (hB : F.B Φ θ₁ ζ₁ = F.B Φ θ ζ)
+lemma boozerLagrangian_congr {Φ θ ζ θ₁ ζ₁ : ℝ} (hB : F.B Φ θ₁ ζ₁ = F.B Φ θ ζ)
     (hβ : F.β Φ θ₁ ζ₁ = F.β Φ θ ζ) (u Φ' θ' ζ' : ℝ) :
     boozerLagrangian F q m μ Φ θ₁ ζ₁ u Φ' θ' ζ' = boozerLagrangian F q m μ Φ θ ζ u Φ' θ' ζ' := by
   rw [boozerLagrangian, boozerLagrangian, hB, hβ]
@@ -124,7 +126,7 @@ variable {F q m}
 
 /-- The canonical momenta are the derivatives of the Lagrangian with respect to the rates of change
 of the angles. -/
-theorem hasDerivAt_boozerLagrangian_rates (Φ θ ζ u Φ' θ' ζ' : ℝ) :
+lemma hasDerivAt_boozerLagrangian_rates (Φ θ ζ u Φ' θ' ζ' : ℝ) :
     HasDerivAt (fun θ' => boozerLagrangian F q m μ Φ θ ζ u Φ' θ' ζ')
         (boozerPoloidalMomentum F q m Φ θ ζ u) θ' ∧
       HasDerivAt (fun ζ' => boozerLagrangian F q m μ Φ θ ζ u Φ' θ' ζ')
@@ -168,7 +170,7 @@ variable {F q m μ}
 
 /-- If the field strength and the component `β` are quasisymmetric on each surface, then the
 momentum `N p_θ + M p_ζ` of each guiding center is constant. -/
-theorem IsBoozerGuidingCenter.quasisymmetric_momentum_eq {M N : ℤ}
+lemma IsBoozerGuidingCenter.quasisymmetric_momentum_eq {M N : ℤ}
     {Φ θ ζ u Φ' θ' ζ' : ℝ → ℝ} (h : IsBoozerGuidingCenter F q m μ Φ θ ζ u Φ' θ' ζ')
     (hB : ∀ Φ, IsQuasisymmetric M N (F.B Φ)) (hβ : ∀ Φ, IsQuasisymmetric M N (F.β Φ))
     (hBd : ∀ Φ, Differentiable ℝ fun p : ℝ × ℝ => F.B Φ p.1 p.2)
@@ -198,7 +200,6 @@ theorem IsBoozerGuidingCenter.quasisymmetric_momentum_eq {M N : ℤ}
     have h2 : deriv (fun y => L (θ t, y)) (ζ t) = A (0, 1) :=
       (HasFDerivAt.comp_hasDerivAt (f := fun y => (θ t, y)) (ζ t) hLd.hasFDerivAt
         ((hasDerivAt_const (ζ t) (θ t)).prodMk (hasDerivAt_id (ζ t)))).deriv
-    -- The Lagrangian is constant along the direction of symmetry.
     have h3 : A (N, M) = 0 := by
       have h4 : HasDerivAt (fun s : ℝ => (θ t + N * s, ζ t + M * s)) ((N : ℝ), (M : ℝ)) 0 := by
         refine HasDerivAt.prodMk ?_ ?_

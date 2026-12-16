@@ -67,7 +67,7 @@ variable {α κ : ℝ} {k l : ℤ} {s a b : ℂ}
 
 /-- A pair of waves satisfies the Hasegawa–Wakatani equations if and only if the amplitudes `a` of
 the potential and `b` of the density satisfy two linear equations. -/
-theorem isHasegawaWakatani_complexWave_iff (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) :
+lemma isHasegawaWakatani_complexWave_iff (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) :
     IsHasegawaWakatani α κ (complexWave k l s a) (complexWave k l s b) ↔
       -((k : ℂ) ^ 2 + (l : ℂ) ^ 2) * s * a = α * (a - b) ∧
         s * b = α * (a - b) - κ * (l * I * a) := by
@@ -108,7 +108,7 @@ noncomputable def densityAmplitude (α : ℝ) (k l : ℤ) (s a : ℂ) : ℂ :=
 
 /-- Waves with the amplitude `a ≠ 0` of the potential exist exactly for the roots of the dispersion
 polynomial, and the amplitude of the density is then determined. -/
-theorem isHasegawaWakatani_wave_iff (hα : α ≠ 0) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
+lemma isHasegawaWakatani_wave_iff (hα : α ≠ 0) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
     (ha : a ≠ 0) : IsHasegawaWakatani α κ (complexWave k l s a) (complexWave k l s b) ↔
       resistiveDispersion α κ k l s = 0 ∧ b = densityAmplitude α k l s a := by
   have hα' : (α : ℂ) ≠ 0 := ofReal_ne_zero.mpr hα
@@ -149,7 +149,7 @@ private lemma resistiveDispersion_eq_zero_iff (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^
 
 /-- For a positive parallel conductivity, a density gradient and a wave number `l ≠ 0` the
 dispersion polynomial has a root with positive real part. -/
-theorem exists_growing_root (hα : 0 < α) (hκ : κ ≠ 0) (hl : l ≠ 0) (k : ℤ) :
+lemma exists_growing_root (hα : 0 < α) (hκ : κ ≠ 0) (hl : l ≠ 0) (k : ℤ) :
     ∃ s : ℂ, 0 < s.re ∧ resistiveDispersion α κ k l s = 0 := by
   have hl' : (l : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hl
   have hK : 0 < (k : ℝ) ^ 2 + (l : ℝ) ^ 2 := by positivity
@@ -191,7 +191,7 @@ theorem exists_growing_root (hα : 0 < α) (hκ : κ ≠ 0) (hl : l ≠ 0) (k : 
 
 /-- The Hasegawa–Wakatani equations have an exponentially growing wave for each wave number `k` and
 each `l ≠ 0` if the parallel conductivity is positive and the density has a gradient. -/
-theorem exists_growing_wave (hα : 0 < α) (hκ : κ ≠ 0) (hl : l ≠ 0) (k : ℤ) :
+lemma exists_growing_wave (hα : 0 < α) (hκ : κ ≠ 0) (hl : l ≠ 0) (k : ℤ) :
     ∃ s b : ℂ, 0 < s.re ∧
       IsHasegawaWakatani α κ (complexWave k l s 1) (complexWave k l s b) := by
   have hl' : (l : ℝ) ≠ 0 := Int.cast_ne_zero.mpr hl
@@ -231,7 +231,7 @@ lemma norm_root_le (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) (h
 
 /-- For large parallel conductivity a root that does not decay is close to `-i κ l / (1 + K²)`,
 the value for a wave of the Hasegawa–Mima equation. The growth rate tends to zero like `1 / α`. -/
-theorem norm_adiabatic_frequency_sub_le (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
+lemma norm_adiabatic_frequency_sub_le (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
     (hs : 0 ≤ s.re) (h : resistiveDispersion α κ k l s = 0) :
     ‖s - -(I * (κ * l / (1 + ((k : ℝ) ^ 2 + (l : ℝ) ^ 2)) : ℝ))‖ ≤
       ((k : ℝ) ^ 2 + (l : ℝ) ^ 2) / (1 + ((k : ℝ) ^ 2 + (l : ℝ) ^ 2)) *
@@ -255,7 +255,7 @@ theorem norm_adiabatic_frequency_sub_le (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l
 
 /-- For large parallel conductivity the density of a wave that does not decay follows the
 potential. -/
-theorem norm_density_sub_potential_le (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
+lemma norm_density_sub_potential_le (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
     (hs : 0 ≤ s.re) (h : resistiveDispersion α κ k l s = 0) (a : ℂ) :
     ‖densityAmplitude α k l s a - a‖ ≤ ((k : ℝ) ^ 2 + (l : ℝ) ^ 2) *
       (|κ * l| / (1 + ((k : ℝ) ^ 2 + (l : ℝ) ^ 2))) / α * ‖a‖ := by

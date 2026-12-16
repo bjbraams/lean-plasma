@@ -18,7 +18,10 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
+
 # Potentials of Schwartz functions
+
+## i. Overview
 
 For a kernel `K` and a Schwartz function `f` let `P` be the function `x ↦ ∫ K(w) f(x - w) dw`. If
 `K` is integrable with a weight that is a negative power of `1 + ‖w‖`, then `P` is smooth, and its
@@ -29,17 +32,25 @@ potential `B`. We prove that `Δ N = -4π f` and that `Δ B = 2 N`. We also prov
 derivative of `B` is the integral of `f` with the second derivative of the norm. The proofs replace
 the norm by `√(‖w‖² + ε²)` and integrate by parts.
 
-## Main definitions
+## ii. Key results
 
-* `SchwartzMap.kernelIntegral`: The function `x ↦ ∫ K(w) f(x - w) dw`.
+- `SchwartzMap.kernelIntegral` : The function `x ↦ ∫ K(w) f(x - w) dw`.
+- `SchwartzMap.hasFDerivAt_kernelIntegral` : The derivative of this function.
+- `SchwartzMap.contDiff_kernelIntegral` : It is smooth.
+- `SchwartzMap.laplacian_kernelIntegral_inv_norm` : The Poisson equation.
+- `SchwartzMap.fderiv_fderiv_kernelIntegral_norm` : The second derivative for the kernel `‖w‖`.
+- `SchwartzMap.laplacian_kernelIntegral_norm` : The Laplacian for the kernel `‖w‖`.
 
-## Main results
+## iii. Table of contents
 
-* `SchwartzMap.hasFDerivAt_kernelIntegral`: The derivative of this function.
-* `SchwartzMap.contDiff_kernelIntegral`: It is smooth.
-* `SchwartzMap.laplacian_kernelIntegral_inv_norm`: The Poisson equation.
-* `SchwartzMap.fderiv_fderiv_kernelIntegral_norm`: The second derivative for the kernel `‖w‖`.
-* `SchwartzMap.laplacian_kernelIntegral_norm`: The Laplacian for the kernel `‖w‖`.
+- A. Potentials as convolutions
+- B. The regularized norm
+- C. The kernel `‖w‖`
+- D. The kernel `‖w‖⁻¹`
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -52,6 +63,12 @@ namespace SchwartzMap
 universe u
 
 section General
+
+/-!
+
+## A. Potentials as convolutions
+
+-/
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -120,7 +137,7 @@ lemma lineDerivOp_comm (f : 𝓢(E, F)) (a b : E) : ∂_{a} (∂_{b} f) = ∂_{b
   exact ((f.smooth 2).contDiffAt.isSymmSndFDerivAt (by simp)).eq a b
 
 /-- The derivative of `kernelIntegral` falls on the Schwartz function. -/
-theorem hasFDerivAt_kernelIntegral (hK : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * K w) μ)
+lemma hasFDerivAt_kernelIntegral (hK : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * K w) μ)
     (f : 𝓢(E, F)) (x : E) :
     HasFDerivAt (kernelIntegral μ K f) (kernelIntegral μ K (fderivCLM ℝ E F f) x) x := by
   obtain ⟨C, hC, hb⟩ := (fderivCLM ℝ E F f).exists_norm_comp_sub_le k
@@ -194,7 +211,7 @@ lemma kernelIntegral_lineDerivOp [μ.IsAddHaarMeasure]
 end General
 
 /-- The function `kernelIntegral` is smooth. -/
-theorem contDiff_kernelIntegral {E F : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma contDiff_kernelIntegral {E F : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup F]
     [NormedSpace ℝ F] {μ : Measure E} {K : E → ℝ} {k : ℕ}
     (hK : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * K w) μ) (f : 𝓢(E, F)) (n : ℕ) :
@@ -265,7 +282,11 @@ private lemma integrable_weight_norm (hE : Module.finrank ℝ E = 3) :
   integrable_weight_of_le hE continuous_norm.aestronglyMeasurable (C := 1)
     fun w => by rw [abs_norm]; linarith
 
-/-! ### The regularized norm -/
+/-!
+
+## B. The regularized norm
+
+-/
 
 /-- The regularized norm `√(‖w‖² + ε²)`. -/
 private noncomputable def regNorm (ε : ℝ) (w : E) : ℝ := √(‖w‖ ^ 2 + ε ^ 2)
@@ -315,7 +336,11 @@ private lemma tendsto_regNorm (w : E) : Tendsto (fun ε => regNorm ε w) (𝓝[>
     Real.sqrt_sq (norm_nonneg w)] at h1
   exact h1.mono_left nhdsWithin_le_nhds
 
-/-! ### The kernel `‖w‖` -/
+/-!
+
+## C. The kernel `‖w‖`
+
+-/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private lemma fderiv_regNorm {ε : ℝ} (hε : 0 < ε) (w a : E) :
@@ -334,13 +359,14 @@ private lemma hasFDerivAt_fderiv_regNorm {ε : ℝ} (hε : 0 < ε) (a w : E) :
   have h2 := (hasDerivAt_inv hp).comp_hasFDerivAt w (hasFDerivAt_regNorm hε w)
   refine (h1.mul h2).congr_fderiv ?_
   ext m
-  simp
+  simp only [neg_smul, smul_neg, Function.comp_apply, add_apply, neg_apply, smul_apply,
+    coe_innerSL_apply, smul_eq_mul, sub_apply]
   field_simp
   ring
 
 /-- The second derivative for the kernel `‖w‖` is the integral with the second derivative of the
 norm. -/
-theorem fderiv_fderiv_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ))
+lemma fderiv_fderiv_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ))
     (x a b : E) :
     fderiv ℝ (fderiv ℝ (kernelIntegral volume (fun w => ‖w‖) f)) x a b =
       kernelIntegral volume
@@ -472,7 +498,7 @@ theorem fderiv_fderiv_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : �
   exact (hreg hε).symm
 
 /-- The Laplacian of the integral with the kernel `‖w‖` is twice the Newton potential. -/
-theorem laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
+lemma laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
     Δ (kernelIntegral volume (fun w => ‖w‖) f) x =
       2 * kernelIntegral volume (fun w => ‖w‖⁻¹) f x := by
   set b := stdOrthonormalBasis ℝ E with hb
@@ -515,7 +541,11 @@ theorem laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(
   rw [← Finset.sum_mul, ← Finset.mul_sum, h2]
   ring
 
-/-! ### The kernel `‖w‖⁻¹` -/
+/-!
+
+## D. The kernel `‖w‖⁻¹`
+
+-/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private lemma hasFDerivAt_inv_regNorm {ε : ℝ} (hε : 0 < ε) (w : E) :
@@ -523,7 +553,7 @@ private lemma hasFDerivAt_inv_regNorm {ε : ℝ} (hε : 0 < ε) (w : E) :
   have hp := (regNorm_pos hε w).ne'
   refine ((hasDerivAt_inv hp).comp_hasFDerivAt w (hasFDerivAt_regNorm hε w)).congr_fderiv ?_
   ext m
-  simp
+  simp only [neg_smul, neg_apply, smul_apply, coe_innerSL_apply, smul_eq_mul, neg_inj]
   field_simp
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -539,7 +569,9 @@ private lemma hasFDerivAt_fderiv_inv_regNorm {ε : ℝ} (hε : 0 < ε) (a w : E)
     ((hasFDerivAt_regNorm hε w).pow 3))
   refine (h2.mul h1).congr_fderiv ?_
   ext m
-  simp
+  simp only [Function.comp_apply, Pi.neg_apply, neg_smul, neg_neg, Nat.add_one_sub_one,
+    nsmul_eq_mul, Nat.cast_ofNat, add_apply, neg_apply, smul_apply, coe_innerSL_apply, smul_eq_mul,
+    sub_apply]
   field_simp
   ring
 
@@ -560,7 +592,7 @@ private lemma integral_regNorm_one (hE : Module.finrank ℝ E = 3) :
         (r ^ 2 * ((√(r ^ 2 + 1 ^ 2)) ^ 5)⁻¹) r := by
       have h1 : HasDerivAt (fun r : ℝ => √(r ^ 2 + 1 ^ 2)) (r / √(r ^ 2 + 1 ^ 2)) r := by
         convert (((hasDerivAt_pow 2 r).add_const (1 ^ 2)).sqrt (by positivity)) using 1
-        simp
+        simp only [one_pow, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
         ring
       refine ((((hasDerivAt_id r).mul (h1.fun_inv (hpos r).ne')).pow 3).div_const 3).congr_deriv ?_
       have hp := (hpos r).ne'
@@ -597,7 +629,7 @@ private lemma integral_regNorm_one (hE : Module.finrank ℝ E = 3) :
   ring
 
 /-- The Newton potential satisfies the Poisson equation. -/
-theorem laplacian_kernelIntegral_inv_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
+lemma laplacian_kernelIntegral_inv_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
     Δ (kernelIntegral volume (fun w => ‖w‖⁻¹) f) x = -(4 * Real.pi) * f x := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   set b := stdOrthonormalBasis ℝ E with hb

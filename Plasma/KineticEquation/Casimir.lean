@@ -8,6 +8,7 @@ module
 public import Plasma.KineticEquation.MomentEquations
 public import Plasma.VectorCalculus.BoxIntegral
 import ForMathlib.ParametricIntegral
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # Conserved integrals of functions of the distribution function
@@ -147,7 +148,7 @@ variable {s : Species} {E : ElectricField} {B : MagneticField}
 
 /-- The conservation of the integral of `G(f)` over phase space for solutions of the Vlasov equation
 that vanish outside a bounded region. -/
-theorem IsVlasovSolution.casimir_of_boundedSupport
+lemma IsVlasovSolution.casimir_of_boundedSupport
     (h : s.IsVlasovSolution (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {L : ℝ} (hL : ∀ t x v, L < ‖x‖ → f t x v = 0)
     (t t' : Time) : ∫ x, ∫ v, G (f t x v) = ∫ x, ∫ v, G (f t' x v) := by
@@ -189,7 +190,7 @@ theorem IsVlasovSolution.casimir_of_boundedSupport
 
 /-- The conservation of the integral of `G(f)` over a cell for solutions of the Vlasov equation that
 are periodic in space with the periods `b i - a i` of the cell along the axes. -/
-theorem IsVlasovSolution.casimir_of_periodic
+lemma IsVlasovSolution.casimir_of_periodic
     (h : s.IsVlasovSolution (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {a b : Fin 3 → ℝ} (hab : a ≤ b)
     (hper : ∀ t x v i, f t (x + (b i - a i) • basis i) v = f t x v) (t t' : Time) :
@@ -234,7 +235,7 @@ private lemma particleFlux_eq_zero_of_reflect {g : VelocityDistribution} {i : Fi
 /-- The conservation of the integral of `G(f)` over a box with walls at which particles are
 reflected specularly. At a wall with normal in direction `i` the distribution function is the same
 for the velocity `v` and the reflected velocity. -/
-theorem IsVlasovSolution.casimir_of_specularReflection
+lemma IsVlasovSolution.casimir_of_specularReflection
     (h : s.IsVlasovSolution (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {a b : Fin 3 → ℝ} (hab : a ≤ b)
     (hrefl : ∀ t i, ∀ y ∈ Set.Icc a b, (y i = a i ∨ y i = b i) → ∀ v,

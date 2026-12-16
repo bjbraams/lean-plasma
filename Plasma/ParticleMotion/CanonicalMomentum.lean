@@ -7,9 +7,12 @@ module
 
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Plasma.ParticleMotion.Basic
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The canonical momentum of a charged particle
+
+The momentum of a particle in given potentials and its conservation by symmetry.
 
 ## i. Overview
 
@@ -60,15 +63,6 @@ noncomputable def electricFieldOfPotentials (φ : Time → Space → ℝ)
 /-- The magnetic field `∇ ⨯ A` of the vector potential `A`. -/
 noncomputable def magneticFieldOfPotential (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
     MagneticField := fun t x => (∇ ⨯ (A t)) x
-
-/-- The component of `v ⨯ (∇ ⨯ A)` in direction `i`. -/
-lemma cross_curl_apply (v : EuclideanSpace ℝ (Fin 3)) (f : Space → EuclideanSpace ℝ (Fin 3))
-    (x : Space) (i : Fin 3) :
-    (v ⨯ₑ₃ (∇ ⨯ f) x) i =
-      ∑ j, v j * ∂[i] (fun x => f x j) x - ∑ j, v j * ∂[j] (fun x => f x i) x := by
-  fin_cases i <;>
-  simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cross_apply_zero, cross_apply_one,
-    cross_apply_two, curl, Fin.sum_univ_three, Fin.isValue, Fin.reduceAdd] <;> ring
 
 namespace Species
 
@@ -135,7 +129,7 @@ lemma IsTrajectory.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
     hAi.comp (differentiable_id.prodMk h.differentiable_position)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
     hA.comp (differentiable_id.prodMk (differentiable_const _))
-  have hnewton := congrArg (fun w => w i) (h.newton t)
+  have hnewton := congrArg (fun w => w i) (h.newton_second_law t)
   simp only [lorentzForce, electricFieldOfPotentials, magneticFieldOfPotential, PiLp.smul_apply,
     PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul] at hnewton
   have hgrad : (∇ (φ t) (x t)) i = ∂[i] (φ t) (x t) := rfl

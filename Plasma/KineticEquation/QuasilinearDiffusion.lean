@@ -88,7 +88,7 @@ namespace IsQuasilinearDiffusion
 variable {𝒟 f : ℝ → ℝ → ℝ} {a b : ℝ} {G : ℝ → ℝ}
 
 /-- The rate of change of `∫ G(f) dv` is `-∫ G''(f) 𝒟 (∂f/∂v)² dv`. -/
-theorem hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : ContDiff ℝ 2 G)
+lemma hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : ContDiff ℝ 2 G)
     (t : ℝ) : HasDerivAt (fun t => ∫ v in a..b, G (f t v))
       (-∫ v in a..b, deriv (deriv G) (f t v) * (𝒟 t v * deriv (f t) v ^ 2)) t := by
   have hf := h.contDiff
@@ -98,7 +98,6 @@ theorem hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : C
   have hft := contDiff_deriv_fst (n := 1) (by rw [one_add_one_eq_two]; exact hf)
   have hfv := contDiff_deriv_snd (n := 1) (by rw [one_add_one_eq_two]; exact hf)
   have hG' : ContDiff ℝ 1 (deriv G) := ContDiff.deriv' (by rw [one_add_one_eq_two]; exact hG)
-  -- Differentiation under the integral.
   have h1 : HasDerivAt (fun t => ∫ v in a..b, G (f t v))
       (∫ v in a..b, deriv G (f t v) * deriv (fun t => f t v) t) t := by
     have hF : ContDiff ℝ 1 (Function.uncurry fun t v => G (f t v)) :=
@@ -120,7 +119,6 @@ theorem hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : C
     rw [ContinuousLinearMap.intervalIntegral_apply (h4.intervalIntegrable _ _)]
     exact intervalIntegral.integral_congr fun v _ => (h3 v).hasFDerivAt.fderiv ▸ by simp
   refine h1.congr_deriv ?_
-  -- Integration by parts.
   have hflux : ContDiff ℝ 1 fun v => 𝒟 t v * deriv (f t) v :=
     (h.contDiff_coefficient.mul hfv).comp (by fun_prop : ContDiff ℝ 1 fun v : ℝ => (t, v))
   have hu (v : ℝ) : HasDerivAt (fun v => deriv G (f t v))
@@ -138,7 +136,7 @@ theorem hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : C
   exact intervalIntegral.integral_congr fun v _ => by ring
 
 /-- For a convex function `G` the integral `∫ G(f) dv` decreases. -/
-theorem antitone_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a ≤ b)
+lemma antitone_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a ≤ b)
     (h𝒟 : ∀ t v, 0 ≤ 𝒟 t v) (hG : ContDiff ℝ 2 G) (hconv : ConvexOn ℝ Set.univ G) :
     Antitone fun t => ∫ v in a..b, G (f t v) := by
   refine antitone_of_deriv_nonpos

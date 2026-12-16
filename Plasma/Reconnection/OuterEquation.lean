@@ -130,7 +130,7 @@ lemma perpLaplacian_perturbedSheetFlux (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x
 
 /-- The bracket `[ψ, ∇_⊥² ψ]` of the perturbed flux function is, to first order in the amplitude,
 `k sin (k y) (ψ₀''' ψ₁ - ψ₀' (ψ₁'' - k² ψ₁))`. -/
-theorem hasDerivAt_poissonBracket_sheet (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x) x)
+lemma hasDerivAt_poissonBracket_sheet (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x) x)
     (h₂ : ∀ x, HasDerivAt ψ₀' (ψ₀'' x) x) (h₃ : ∀ x, HasDerivAt ψ₀'' (ψ₀''' x) x)
     (g₁ : ∀ x, HasDerivAt ψ₁ (ψ₁' x) x) (g₂ : ∀ x, HasDerivAt ψ₁' (ψ₁'' x) x)
     (g₃ : ∀ x, HasDerivAt ψ₁'' (ψ₁''' x) x) (x : Space) :
@@ -160,7 +160,7 @@ theorem hasDerivAt_poissonBracket_sheet (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' 
 
 /-- The forces of first order in the amplitude balance everywhere if and only if `ψ₁` satisfies the
 outer equation. -/
-theorem outerEquation_iff (hk : k ≠ 0) (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x) x)
+lemma outerEquation_iff (hk : k ≠ 0) (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x) x)
     (h₂ : ∀ x, HasDerivAt ψ₀' (ψ₀'' x) x) (h₃ : ∀ x, HasDerivAt ψ₀'' (ψ₀''' x) x)
     (g₁ : ∀ x, HasDerivAt ψ₁ (ψ₁' x) x) (g₂ : ∀ x, HasDerivAt ψ₁' (ψ₁'' x) x)
     (g₃ : ∀ x, HasDerivAt ψ₁'' (ψ₁''' x) x) :
@@ -192,7 +192,7 @@ theorem outerEquation_iff (hk : k ≠ 0) (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀'
 /-- For a Harris sheet the outer equation away from the plane of reversal is
 `ψ₁'' = (k² - 2 / (a² cosh² (x / a))) ψ₁`. The derivative of the flux function is `-B`, and its
 third derivative is the second derivative of `-B`. -/
-theorem HarrisSheet.outerEquation_iff (H : HarrisSheet) (hB : H.B₀ ≠ 0) {B' B'' : ℝ → ℝ}
+lemma HarrisSheet.outerEquation_iff (H : HarrisSheet) (hB : H.B₀ ≠ 0) {B' B'' : ℝ → ℝ}
     (h₁ : ∀ x, HasDerivAt H.magneticField (B' x) x) (h₂ : ∀ x, HasDerivAt B' (B'' x) x) {x : ℝ}
     (hx : x ≠ 0) (y y'' : ℝ) :
     -H.magneticField x * (y'' - k ^ 2 * y) = -B'' x * y ↔

@@ -142,7 +142,7 @@ private lemma cellEnergy_eq_of_local (hf : ∀ i, HasBoundedVelocities (f i) R)
 -/
 
 /-- The energy in a cell is constant for periodic solutions of the Vlasov–Maxwell system. -/
-theorem IsVlasovMaxwellSolution.cellEnergy_eq (h : IsVlasovMaxwellSolution 𝓕 s f E B)
+lemma IsVlasovMaxwellSolution.cellEnergy_eq (h : IsVlasovMaxwellSolution 𝓕 s f E B)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hE : ContDiff ℝ 1 ↿E) (hB : ContDiff ℝ 1 ↿B)
     (hL : 0 ≤ L) (hfp : ∀ i t, IsBoxPeriodic 0 L (f i t)) (hEp : ∀ t, IsBoxPeriodic 0 L (E t))
     (hBp : ∀ t, IsBoxPeriodic 0 L (B t)) (t t' : Time) :
@@ -274,7 +274,7 @@ private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀
 /-- The local conservation of energy in the Vlasov–Poisson system. The energy flux is the flux of
 the kinetic energy plus the product of the potential and the sum of the current density and the
 displacement current. -/
-theorem energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
+lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hφ : ContDiff ℝ 3 ↿φ) (t : Time) (x : Space) :
     ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) +
         fieldEnergyDensity 𝓕 (electrostaticField φ) 0 t x) t +
@@ -350,7 +350,7 @@ lemma isBoxPeriodic_electrostaticField (h : IsPeriodicVlasovPoissonSolution 𝓕
   simp only [electrostaticField, PiLp.neg_apply, Space.grad_apply, hj]
 
 /-- The energy in a cell is constant for solutions of the periodic Vlasov–Poisson system. -/
-theorem cellEnergy_eq (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
+lemma cellEnergy_eq (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hφ : ContDiff ℝ 3 ↿φ) (hL : 0 ≤ L) (t t' : Time) :
     cellEnergy 𝓕 s f (electrostaticField φ) 0 L t =
       cellEnergy 𝓕 s f (electrostaticField φ) 0 L t' := by

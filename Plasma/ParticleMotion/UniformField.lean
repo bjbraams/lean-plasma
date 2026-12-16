@@ -7,9 +7,12 @@ module
 
 public import Plasma.ParticleMotion.Basic
 public import Plasma.Species.Gyrofrequency
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # Charged particle motion in a uniform magnetic field
+
+The helical motion about a guiding center and its drift under a constant force.
 
 ## i. Overview
 
@@ -58,47 +61,6 @@ of the particle from the gyrocenter is the gyroradius.
 
 @[expose] public section
 
-namespace Time
-
-/-- A function of time given by a function of its real coordinate has the derivative of that
-function. -/
-lemma deriv_comp_val {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {γ : ℝ → M} {t : Time}
-    {v : M} (h : HasDerivAt γ v t.val) : ∂ₜ (fun t => γ t.val) t = v :=
-  deriv_comp_toRealCLE_of_hasDerivAt γ t v h
-
-/-- The velocity of a trajectory displaced by a time-dependent vector. -/
-lemma derivVec_vadd {w : Time → EuclideanSpace ℝ (Fin 3)} {x : Time → Space}
-    (hw : Differentiable ℝ w) (hx : Differentiable ℝ x) (t : Time) :
-    ∂ₜᵥ (fun t => w t +ᵥ x t) t = ∂ₜ w t + ∂ₜᵥ x t := by
-  have hs : Differentiable ℝ fun s => x s -ᵥ x t := (Space.vsub_differentiable _).comp hx
-  rw [derivVec_eq_fderiv_vsub _ (x t), derivVec_eq]
-  simp only [vadd_vsub_assoc]
-  rw [fderiv_fun_add (hw t) (hs t), _root_.add_apply, ← Time.deriv_eq]
-
-open Matrix in
-/-- The cross product of a differentiable function of time with a constant vector is
-differentiable. -/
-lemma differentiable_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
-    (c : EuclideanSpace ℝ (Fin 3)) : Differentiable ℝ fun t => f t ⨯ₑ₃ c := by
-  apply Time.differentiable_euclid
-  intro i
-  fin_cases i <;>
-  simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Space.cross_apply_zero,
-    Space.cross_apply_one, Space.cross_apply_two] <;> fun_prop
-
-open Matrix in
-/-- The time derivative of the cross product with a constant vector. -/
-lemma deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
-    (c : EuclideanSpace ℝ (Fin 3)) (t : Time) :
-    ∂ₜ (fun t => f t ⨯ₑ₃ c) t = ∂ₜ f t ⨯ₑ₃ c := by
-  have hneg : (fun t => f t ⨯ₑ₃ c) = -fun t => c ⨯ₑ₃ f t := by
-    funext t
-    exact Space.cross_anticomm _ _
-  rw [hneg, Time.deriv_neg, ← Space.time_deriv_cross_commute hf]
-  exact (Space.cross_anticomm _ _).symm
-
-end Time
-
 namespace Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
@@ -137,7 +99,8 @@ lemma driftVelocity_electric (hq : s.charge ≠ 0) (E : EuclideanSpace ℝ (Fin 
 
 /-- Opposite charges drift in opposite directions under a force that does not depend on the
 charge. -/
-lemma driftVelocity_conjugate : s.conjugate.driftVelocity G b B = -s.driftVelocity G b B := by
+lemma driftVelocity_chargeConjugate :
+    s.chargeConjugate.driftVelocity G b B = -s.driftVelocity G b B := by
   simp [driftVelocity, inv_neg]
 
 /-- The drift velocity is perpendicular to the magnetic field. -/
@@ -149,8 +112,8 @@ variable {s G b B} {x : Time → Space}
 /-- The acceleration in a uniform magnetic field. -/
 lemma IsTrajectory.acceleration_uniformField (h : s.IsTrajectory (s.uniformFieldForce G b B) x)
     (t : Time) : ∂ₜ (∂ₜᵥ x) t = s.mass⁻¹ • G + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
-  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton, uniformFieldForce, smul_add,
-    smul_smul, gyrofrequency, inv_mul_eq_div]
+  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton_second_law, uniformFieldForce,
+    smul_add, smul_smul, gyrofrequency, inv_mul_eq_div]
 
 /-!
 
@@ -357,7 +320,7 @@ lemma uniformFieldPosition_isTrajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
     have hd : Differentiable ℝ (s.uniformFieldVelocity G b B v₀) := fun t =>
       (hasDerivAt_uniformFieldVelocity hb hq hB v₀ t).differentiableAt
     exact hd.comp Time.val_differentiable
-  newton t := by
+  newton_second_law t := by
     rw [derivVec_uniformFieldPosition hq hB,
       deriv_comp_val (hasDerivAt_uniformFieldVelocity hb hq hB v₀ t.val), smul_add,
       smul_inv_smul₀ s.mass_ne_zero, smul_smul, mass_mul_gyrofrequency, uniformFieldForce]

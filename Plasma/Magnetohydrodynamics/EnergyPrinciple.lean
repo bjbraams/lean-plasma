@@ -228,7 +228,7 @@ lemma hasDerivAt_virial (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (hρ : 
   ring
 
 /-- The sum of the kinetic energy and the potential energy of a solution is constant. -/
-theorem energy_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (heq : IsStaticEquilibrium 𝓕 B J p)
+lemma energy_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (heq : IsStaticEquilibrium 𝓕 B J p)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b) (hBw : IsTangentToBox B a b)
     (hρ : ContDiff ℝ 1 ρ) (hξ : ContDiff ℝ 3 ↿ξ) (s t : ℝ) :
     boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) / 2 +
@@ -243,7 +243,6 @@ theorem energy_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (heq : IsStat
     contDiff_uncurry_time_deriv (n := 1) h2
   have hconst {f : Space → EuclideanSpace ℝ (Fin 3)} (hf : ContDiff ℝ 1 f) :
       ContDiff ℝ 1 ↿(fun (_ : Time) x => f x) := hf.comp contDiff_snd
-  -- Differentiation of the exchange relation in one of the two times.
   have hex (t : ℝ) : boxInertia ρ a b (ξ ⟨t⟩)
       (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) t) ⟨t⟩) =
       boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩)
@@ -290,7 +289,7 @@ private lemma initial_le {f f' : ℝ → ℝ} (hf : ∀ t, HasDerivAt f (f' t) t
 
 /-- A solution that starts at rest from a displacement `ξ₀` has an inertia of at least
 `N(ξ₀) - 2 δW(ξ₀) t²`. If the potential energy `δW(ξ₀)` is negative, it grows without bound. -/
-theorem quadratic_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
+lemma quadratic_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b)
     (hBw : IsTangentToBox B a b) (hρ : ContDiff ℝ 1 ρ) (hρ0 : ∀ x, 0 ≤ ρ x)
     (hξ : ContDiff ℝ 3 ↿ξ) (h0 : ∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = 0) {t : ℝ} (ht : 0 ≤ t) :
@@ -322,7 +321,7 @@ theorem quadratic_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
 
 /-- A solution that starts from a displacement `ξ₀` with the velocity `λ ξ₀`, where `0 ≤ λ` and
 `λ² N(ξ₀) = -2 δW(ξ₀)`, has an inertia of at least `N(ξ₀) exp (2 λ t)`. -/
-theorem exponential_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
+lemma exponential_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b)
     (hBw : IsTangentToBox B a b) (hρ : ContDiff ℝ 1 ρ) (hρ0 : ∀ x, 0 ≤ ρ x)
     (hξ : ContDiff ℝ 3 ↿ξ) {rate : ℝ} (h0 : ∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = rate • ξ ⟨0⟩ x)
@@ -344,7 +343,6 @@ theorem exponential_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (contDiff_at_time (contDiff_uncurry_time_deriv (n := 2) hξ) ⟨t⟩).continuous
   have hexp (c t : ℝ) : HasDerivAt (fun t => Real.exp (-(c * t))) (-c * Real.exp (-(c * t))) t :=
     (((hasDerivAt_id' t).const_mul c).fun_neg.exp).congr_deriv (by ring)
-  -- The difference `∫ ρ ξ ⬝ (∂ξ/∂t - λ ξ)` stays nonnegative.
   have h1 {t : ℝ} (ht : 0 ≤ t) : 0 ≤ boxInertia ρ a b (ξ ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) -
       rate * boxInertia ρ a b (ξ ⟨t⟩) (ξ ⟨t⟩) := by
     have h2 := initial_le (fun t => ((h.hasDerivAt_virial hρ hξ t).fun_sub
@@ -371,7 +369,7 @@ end IsLinearizedMotion
 
 /-- A displacement with negative potential energy has positive inertia if the mass density is
 positive. It determines a growth rate `λ > 0` by `λ² N(ξ₀) = -2 δW(ξ₀)`. -/
-theorem exists_rate_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
+lemma exists_rate_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
     {B J ξ₀ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} (hρ : Continuous ρ)
     (hρ0 : ∀ x, 0 < ρ x) (hξ₀ : Continuous ξ₀)
     (hneg : displacementPotential 𝓕 γ B J p a b ξ₀ < 0) :

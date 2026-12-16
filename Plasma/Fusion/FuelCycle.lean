@@ -80,7 +80,7 @@ variable {ν τ : ι → ℝ} {S : ℝ → ι → ℝ} {R : ℝ → ℝ} {n : �
 
 /-- If each reaction conserves the quantity that a particle of the species `i` carries in the
 amount `a i`, then the total changes only by the injection and the exhaust. -/
-theorem hasDerivAt_sum (h : IsFuelCycle ν τ S R n) {a : ι → ℝ} (ha : ∑ i, a i * ν i = 0) (t : ℝ) :
+lemma hasDerivAt_sum (h : IsFuelCycle ν τ S R n) {a : ι → ℝ} (ha : ∑ i, a i * ν i = 0) (t : ℝ) :
     HasDerivAt (fun t => ∑ i, a i * n t i) (∑ i, a i * (S t i - n t i / τ i)) t := by
   refine (HasDerivAt.fun_sum fun i _ => (h t i).const_mul (a i)).congr_deriv ?_
   have h1 (i : ι) : a i * (S t i + ν i * R t - n t i / τ i) =
@@ -89,7 +89,7 @@ theorem hasDerivAt_sum (h : IsFuelCycle ν τ S R n) {a : ι → ℝ} (ha : ∑ 
 
 /-- If the electrons are injected and removed together with the charge of the ions, then the plasma
 stays neutral. -/
-theorem neutral (h : IsFuelCycle ν τ S R n) {Z : ι → ℝ} (hZ : ∑ i, Z i * ν i = 0) {ne : ℝ → ℝ}
+lemma neutral (h : IsFuelCycle ν τ S R n) {Z : ι → ℝ} (hZ : ∑ i, Z i * ν i = 0) {ne : ℝ → ℝ}
     (hne : ∀ t, HasDerivAt ne (∑ i, Z i * (S t i - n t i / τ i)) t)
     (h₀ : ne 0 = electronDensity Z (n 0)) (t : ℝ) : ne t = electronDensity Z (n t) := by
   have h1 (t : ℝ) := (hne t).fun_sub (h.hasDerivAt_sum hZ t)

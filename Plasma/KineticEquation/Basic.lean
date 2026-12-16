@@ -7,6 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Plasma.ParticleMotion.Basic
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The kinetic equation
@@ -122,7 +123,7 @@ lemma IsTrajectory.deriv_comp_phaseSpace {x : Time → Space} (h : s.IsTrajector
     ext i
     simp [derivVec_space hx, deriv_space hx, Time.deriv_eq, basis_apply]
   have hvel : fderiv ℝ (∂ₜᵥ x) t 1 = s.mass⁻¹ • F t (x t) (∂ₜᵥ x t) := by
-    rw [← h.newton t, inv_smul_smul₀ s.mass_ne_zero, Time.deriv_eq]
+    rw [← h.newton_second_law t, inv_smul_smul₀ s.mass_ne_zero, Time.deriv_eq]
   rw [kineticDeriv_eq_fderiv s (hf _), ← hpos, ← hvel, Time.deriv_eq]
   exact congrArg (fun L => L 1) hcomp.fderiv
 
@@ -194,11 +195,6 @@ theorem IsVlasovSolution.comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ
 
 -/
 
-variable (s) in
-/-- The energy `m |v|² / 2 + q φ(x)` of a particle in a static electric potential. -/
-noncomputable def energy (φ : Space → ℝ) (_ : Time) (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
-    ℝ := s.kineticEnergy v + s.charge * φ x
-
 /-- The derivative of the kinetic energy with respect to the velocity. -/
 lemma hasFDerivAt_kineticEnergy (v : EuclideanSpace ℝ (Fin 3)) :
     HasFDerivAt s.kineticEnergy (s.mass • innerSL ℝ v) v := by
@@ -219,7 +215,7 @@ lemma hasFDerivAt_kineticEnergy (v : EuclideanSpace ℝ (Fin 3)) :
 
 /-- The energy in a static electric potential is a differentiable function on phase space. -/
 lemma differentiable_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ) :
-    Differentiable ℝ ↿(s.energy φ) := by
+    Differentiable ℝ ↿(fun _ : Time => s.energy φ) := by
   have h1 : Differentiable ℝ s.kineticEnergy := fun v =>
     hasFDerivAt_kineticEnergy v |>.differentiableAt
   exact (h1.comp (differentiable_snd.comp differentiable_snd)).add
@@ -228,14 +224,14 @@ lemma differentiable_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ) :
 /-- The energy satisfies the Vlasov equation in a static electric field, also in the presence of a
 magnetic field that may depend on time and position. -/
 lemma isVlasovSolution_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ) (B : MagneticField) :
-    s.IsVlasovSolution (s.lorentzForce (fun _ x => -(∇ φ x)) B) (s.energy φ) := by
+    s.IsVlasovSolution (s.lorentzForce (fun _ x => -(∇ φ x)) B) (fun _ => s.energy φ) := by
   intro t x v
-  have ht : ∂ₜ (fun t => s.energy φ t x v) t = 0 := by simp [energy, Time.deriv_eq]
-  have hx (j : Fin 3) : ∂[j] (fun x => s.energy φ t x v) x = s.charge * ∂[j] φ x := by
+  have ht : ∂ₜ (fun t => s.energy φ x v) t = 0 := by simp [energy, Time.deriv_eq]
+  have hx (j : Fin 3) : ∂[j] (fun x => s.energy φ x v) x = s.charge * ∂[j] φ x := by
     simp only [energy, Space.deriv_eq]
     rw [fderiv_const_add, fderiv_const_mul (hφ x)]
     simp
-  have hv : fderiv ℝ (s.energy φ t x) v = s.mass • innerSL ℝ v :=
+  have hv : fderiv ℝ (s.energy φ x) v = s.mass • innerSL ℝ v :=
     ((hasFDerivAt_kineticEnergy v).add_const (s.charge * φ x)).fderiv
   have hsum : ∑ j, v j * ∂[j] φ x = ⟪v, ∇ φ x⟫_ℝ := (inner_grad_eq φ v x).symm
   rw [kineticDeriv, ht, hv, _root_.smul_apply, innerSL_apply_apply, real_inner_comm,
@@ -249,7 +245,7 @@ electric field and any magnetic field. -/
 lemma isVlasovSolution_comp_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ) (B : MagneticField)
     {G : ℝ → ℝ} (hG : Differentiable ℝ G) :
     s.IsVlasovSolution (s.lorentzForce (fun _ x => -(∇ φ x)) B)
-      fun t x v => G (s.energy φ t x v) :=
+      fun _ x v => G (s.energy φ x v) :=
   (isVlasovSolution_energy hφ B).comp (differentiable_energy hφ) hG
 
 /-!

@@ -155,7 +155,7 @@ lemma exists_doubleAdiabaticMode_of_velocity (hB : B ≠ 0) (hω : ω ≠ 0)
 /-- The dispersion relation of the double-adiabatic model. For a nonzero frequency there is a mode
 with a nonzero velocity if and only if the frequency is that of the shear mode or satisfies the
 relation for the motion in the plane of the wavevector and the field. -/
-theorem exists_doubleAdiabaticMode_iff (hB : B ≠ 0) (hω : ω ≠ 0) :
+lemma exists_doubleAdiabaticMode_iff (hB : B ≠ 0) (hω : ω ≠ 0) :
     (∃ ρ₁ qPar qPerp v b, v ≠ 0 ∧
       IsDoubleAdiabaticMode 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp v b) ↔
         ρ * ω ^ 2 = kz ^ 2 * effectiveTension 𝓕 pPar pPerp B ∨
@@ -229,7 +229,7 @@ lemma exists_growing_iff (hρ : 0 < ρ) (r : ℝ) :
 
 /-- The threshold of the firehose instability. A shear mode with a wavevector that is not
 perpendicular to the field grows if and only if `p∥ - p⊥` is larger than `B² / μ₀`. -/
-theorem exists_growing_shear_iff (hρ : 0 < ρ) (hkz : kz ≠ 0) :
+lemma exists_growing_shear_iff (hρ : 0 < ρ) (hkz : kz ≠ 0) :
     (∃ ω : ℂ, 0 < ω.im ∧ ρ * ω ^ 2 = kz ^ 2 * effectiveTension 𝓕 pPar pPerp B) ↔
       B ^ 2 / 𝓕.μ₀ < pPar - pPerp := by
   have h1 := exists_growing_iff hρ (kz ^ 2 * effectiveTension 𝓕 pPar pPerp B)
@@ -244,7 +244,7 @@ theorem exists_growing_shear_iff (hρ : 0 < ρ) (hkz : kz ≠ 0) :
 
 /-- The relation for the motion in the plane of the wavevector and the field has a growing solution
 if and only if the determinant of the coefficients is negative. -/
-theorem exists_growing_compressive_iff (hρ : 0 < ρ) (hp : 0 < pPar) (hkz : kz ≠ 0) :
+lemma exists_growing_compressive_iff (hρ : 0 < ρ) (hp : 0 < pPar) (hkz : kz ≠ 0) :
     (∃ ω : ℂ, 0 < ω.im ∧
       (ρ * ω ^ 2 - perpStiffness 𝓕 pPar pPerp B kx kz) * (ρ * ω ^ 2 - 3 * kz ^ 2 * pPar) =
         (kx * kz * pPerp) ^ 2) ↔
@@ -326,7 +326,7 @@ private lemma tendsto_stiffness_sub :
 
 /-- The mirror instability. If `1 + A β - A² β / 6` is negative, there is a growing mode for all
 sufficiently small `kz` other than zero. -/
-theorem eventually_growing_compressive (hρ : 0 < ρ) (hp : 0 < pPar) (hB : B ≠ 0) (hkx : kx ≠ 0)
+lemma eventually_growing_compressive (hρ : 0 < ρ) (hp : 0 < pPar) (hB : B ≠ 0) (hkx : kx ≠ 0)
     (h : mirrorFunction 𝓕 pPar pPerp B < 0) :
     ∀ᶠ kz : ℝ in nhdsWithin 0 {0}ᶜ, ∃ ω : ℂ, 0 < ω.im ∧
       (ρ * ω ^ 2 - perpStiffness 𝓕 pPar pPerp B kx kz) * (ρ * ω ^ 2 - 3 * kz ^ 2 * pPar) =
@@ -341,7 +341,7 @@ theorem eventually_growing_compressive (hρ : 0 < ρ) (hp : 0 < pPar) (hB : B �
 
 /-- If `1 + A β - A² β / 6` is positive, there is no growing mode in the plane of the wavevector and
 the field for sufficiently small `kz`. -/
-theorem eventually_not_growing_compressive (hρ : 0 < ρ) (hp : 0 < pPar) (hB : B ≠ 0)
+lemma eventually_not_growing_compressive (hρ : 0 < ρ) (hp : 0 < pPar) (hB : B ≠ 0)
     (hkx : kx ≠ 0) (h : 0 < mirrorFunction 𝓕 pPar pPerp B) :
     ∀ᶠ kz : ℝ in nhdsWithin 0 {0}ᶜ, ¬∃ ω : ℂ, 0 < ω.im ∧
       (ρ * ω ^ 2 - perpStiffness 𝓕 pPar pPerp B kx kz) * (ρ * ω ^ 2 - 3 * kz ^ 2 * pPar) =

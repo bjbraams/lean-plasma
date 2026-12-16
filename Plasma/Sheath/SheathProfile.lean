@@ -144,7 +144,7 @@ lemma log_le_sheathDistance (hM : 1 ≤ M) {x : ℝ} (hx : 0 < x) (hxw : x ≤ x
 
 /-- The edge of the sheath, where the potential drop and the field are zero, is at infinite
 distance. -/
-theorem tendsto_sheathDistance (hM : 1 ≤ M) (hxw : 0 < xw) :
+lemma tendsto_sheathDistance (hM : 1 ≤ M) (hxw : 0 < xw) :
     Tendsto (sheathDistance M xw) (𝓝[>] 0) atTop := by
   have h1 : Tendsto (fun x => xw / x) (𝓝[>] 0) atTop := by
     simpa only [div_eq_mul_inv] using tendsto_inv_nhdsGT_zero.const_mul_atTop hxw
@@ -164,7 +164,7 @@ theorem tendsto_sheathDistance (hM : 1 ≤ M) (hxw : 0 < xw) :
 `x(s)`, as a function of the distance `s` from the wall. The potential drop decreases from `xw` at
 the wall to zero at infinity. The field is the square root of `2 S(x)`, and Poisson's equation holds
 at each distance. -/
-theorem exists_sheathProfile (hM : 1 ≤ M) (hxw : 0 < xw) :
+lemma exists_sheathProfile (hM : 1 ≤ M) (hxw : 0 < xw) :
     ∃ x : ℝ → ℝ, x 0 = xw ∧ (∀ s, 0 ≤ s → 0 < x s) ∧ StrictAntiOn x (Ici 0) ∧
       Tendsto x atTop (𝓝 0) ∧ ∀ s, 0 ≤ s → HasDerivAt x (-√(2 * sagdeev M (x s))) s ∧
         HasDerivAt (fun s => -√(2 * sagdeev M (x s)))
@@ -228,7 +228,7 @@ theorem exists_sheathProfile (hM : 1 ≤ M) (hxw : 0 < xw) :
 
 /-- A nonnegative solution of Poisson's equation on an interval is zero if the potential drop and
 the field are zero at its left end. -/
-theorem sheath_eq_zero_of_zero_data (hM : 1 ≤ M) {x x' : ℝ → ℝ} {a b : ℝ}
+lemma sheath_eq_zero_of_zero_data (hM : 1 ≤ M) {x x' : ℝ → ℝ} {a b : ℝ}
     (hx : ∀ ξ ∈ Icc a b, HasDerivAt x (x' ξ) ξ)
     (hpoisson : ∀ ξ ∈ Icc a b,
       HasDerivAt x' (sheathIonDensity M (x ξ) - Real.exp (-x ξ)) ξ)
@@ -236,7 +236,6 @@ theorem sheath_eq_zero_of_zero_data (hM : 1 ≤ M) {x x' : ℝ → ℝ} {a b : �
     x ξ = 0 := by
   have hM0 : 0 < M := by linarith
   have hcont : ContinuousOn x (Icc a b) := fun ξ h => (hx ξ h).continuousAt.continuousWithinAt
-  -- The first integral on the interval.
   have hfirst : ∀ ξ ∈ Icc a b, x' ξ ^ 2 = 2 * sagdeev M (x ξ) := by
     have hd (ξ : ℝ) (h : ξ ∈ Icc a b) :
         HasDerivAt (fun ξ => x' ξ ^ 2 - 2 * sagdeev M (x ξ)) 0 ξ := by

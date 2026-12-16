@@ -540,7 +540,7 @@ lemma collisionForm_comm (h k : trialSpace ι) :
 variable {n}
 
 /-- The pairing is positive definite. -/
-theorem velocityPairing_self_pos (hn : ∀ a, 0 < n a) {h : trialSpace ι} (h0 : h ≠ 0) :
+lemma velocityPairing_self_pos (hn : ∀ a, 0 < n a) {h : trialSpace ι} (h0 : h ≠ 0) :
     0 < velocityPairing s kB hT n u h h := by
   have hpos (a : ι) (v : EuclideanSpace ℝ (Fin 3)) : 0 < (s a).maxwellian kB T (n a) u v :=
     ((s a).isAdmissibleDensity_maxwellian kB hT (hn a) u).pos v
@@ -573,7 +573,7 @@ noncomputable def invariantSpace : Submodule ℝ (trialSpace ι) :=
 
 /-- If the interactions connect all species, then the quadratic form of the linearized operator
 vanishes exactly for the collision invariants. -/
-theorem collisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
+lemma collisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
     (hn : ∀ a, 0 < n a) (hκ : ∀ a b, 0 ≤ κ a b) (hκG : ∀ a b, (a = b ∨ G.Adj a b) → 0 < κ a b)
     (h : trialSpace ι) : collisionForm s κ kB hT n u h h = 0 ↔ h ∈ invariantSpace s :=
   linearizedCollisionForm_self_eq_zero_iff hG hκ hκG

@@ -23,7 +23,7 @@ azimuthal field lines. In a theta pinch there is no azimuthal field, and the tot
 uniform.
 
 The Lundquist field has `b_Z = B₀ J₀(k R)` and `b_φ = B₀ J₁(k R)` with Bessel functions. It
-satisfies `∇ × B = k B` at each point, including the axis, so that the current is parallel to the
+satisfies `∇ ⨯ B = k B` at each point, including the axis, so that the current is parallel to the
 field and the magnetic force vanishes.
 
 ## ii. Key results
@@ -115,7 +115,7 @@ lemma curl_cross_eq (h : IsCylindricalField B bφ bZ) (hR : 0 < R)
 
 /-- In an equilibrium that depends only on the radius the gradient of the sum of the pressure and
 the magnetic pressure balances the tension of the azimuthal field. -/
-theorem pressure_balance {𝓕 : FreeSpace} {J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}
+lemma pressure_balance {𝓕 : FreeSpace} {J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}
     {P : ℝ → ℝ} (h : IsCylindricalField B bφ bZ) (heq : IsStaticEquilibrium 𝓕 B J p)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hP : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = P R) (hR : 0 < R)
@@ -187,12 +187,11 @@ lemma lundquistField_cylindricalPoint (B₀ k R φ Z : ℝ) :
     Matrix.cons_val] <;>
   ring
 
-/-- The curl of the Lundquist field is parallel to the field, `∇ × B = k B`. -/
-theorem curl_lundquistField (B₀ k : ℝ) (x : Space) :
+/-- The curl of the Lundquist field is parallel to the field, `∇ ⨯ B = k B`. -/
+lemma curl_lundquistField (B₀ k : ℝ) (x : Space) :
     (∇ ⨯ lundquistField B₀ k) x = k • lundquistField B₀ k x := by
   obtain ⟨k', hk', hrec⟩ := Real.hasDerivAt_mul_besselJOneSq (k ^ 2 * (x 0 ^ 2 + x 1 ^ 2))
   have hj := Real.hasDerivAt_besselJZeroSq (k ^ 2 * (x 0 ^ 2 + x 1 ^ 2))
-  -- The derivatives of a coordinate and of a function of the squared distance from the axis.
   have hcoord (j : Fin 3) : HasFDerivAt (fun y : Space => y j) (fderiv ℝ (fun y : Space => y j) x)
       x := (by fun_prop : DifferentiableAt ℝ (fun y : Space => y j) x).hasFDerivAt
   have hs := (((hcoord 0).pow 2).fun_add ((hcoord 1).pow 2)).const_mul (k ^ 2)

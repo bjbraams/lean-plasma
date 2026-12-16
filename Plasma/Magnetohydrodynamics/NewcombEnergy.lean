@@ -21,7 +21,7 @@ the components
 `ξ_r = u(r) cos (m θ + k z)`, `ξ_θ = v(r) sin (m θ + k z)`, `ξ_z = w(r) sin (m θ + k z)`.
 
 The potential energy of ideal magnetohydrodynamics is half the integral of
-`Q² / μ₀ - ξ ⬝ (J × Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ + γ p (∇ ⬝ ξ)²` with `Q = ∇ × (ξ × B)`. This module
+`Q² / μ₀ - ξ ⬝ (J ⨯ Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ + γ p (∇ ⬝ ξ)²` with `Q = ∇ ⨯ (ξ ⨯ B)`. This module
 evaluates the integral over the cylindrical shell `a < r < b` and over one period `L` along the
 axis. With `F = k B_z + m B_θ / r`, `N = k² r² + m²` and `η = v B_z - w B_θ` it is `π L / μ₀` times
 
@@ -160,7 +160,7 @@ lemma div_eq (h : IsHelicalDisplacement ξ m k u v w) (hR : 0 < R) (φ Z : ℝ)
   rw [(d1.const_mul (v R)).deriv, (d3.const_mul (w R)).deriv]
   field_simp
 
-/-- The change `Q = ∇ × (ξ × B)` of the magnetic field by a helical displacement. Its radial
+/-- The change `Q = ∇ ⨯ (ξ ⨯ B)` of the magnetic field by a helical displacement. Its radial
 component is `-F u sin (m θ + k z)`. -/
 lemma displacementField_eq (h : IsHelicalDisplacement ξ m k u v w) (hB : IsCylindricalField B bθ bz)
     (hR : 0 < R) (φ Z : ℝ) (hξ : Differentiable ℝ ξ) (hBd : Differentiable ℝ B) {u' bθ' bz' : ℝ}
@@ -307,7 +307,7 @@ noncomputable def minimizingAxial (P : ScrewPinch) (k m : ℝ) (u u' : ℝ → �
 
 /-- At a radius that is not resonant there are components `v` and `w` for which the square in the
 energy and the divergence of the displacement both vanish. -/
-theorem minimizing_components (u u' : ℝ → ℝ) {r : ℝ} (hr : 0 < r) (hmk : m ≠ 0 ∨ k ≠ 0)
+lemma minimizing_components (u u' : ℝ → ℝ) {r : ℝ} (hr : 0 < r) (hmk : m ≠ 0 ∨ k ≠ 0)
     (hF : P.parallelWaveNumber k m r ≠ 0) :
     P.surfaceEnergy k m u u' (P.minimizingAzimuthal k m u u') (P.minimizingAxial k m u u') r = 0 ∧
       u' r + u r / r + m * P.minimizingAzimuthal k m u u' r / r +
@@ -487,7 +487,7 @@ variable {𝓕 : FreeSpace} {B J ξ : Space → EuclideanSpace ℝ (Fin 3)} {p :
 /-- The potential energy of a helical displacement in a cylindrical shell. It is the sum of
 Newcomb's energy, a term at the two radii, and the integrals of a square and of the compression of
 the plasma. -/
-theorem integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = 𝓕.μ₀)
+lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = 𝓕.μ₀)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
@@ -574,7 +574,7 @@ theorem integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP :
 
 /-- Newcomb's energy of the radial component is a lower bound of the potential energy of every
 helical displacement whose radial component vanishes at the two radii. -/
-theorem radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = 𝓕.μ₀)
+lemma radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = 𝓕.μ₀)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
@@ -604,7 +604,7 @@ theorem radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ =
 
 /-- The lower bound is attained. If no radius of the shell is resonant and the components `v` and
 `w` are the minimizing ones, the potential energy is equal to Newcomb's energy. -/
-theorem shellEnergy_eq_radialEnergy
+lemma shellEnergy_eq_radialEnergy
     (h : IsHelicalDisplacement ξ M k u (P.minimizingAzimuthal k M u u')
       (P.minimizingAxial k M u u'))
     (hP : P.μ₀ = 𝓕.μ₀)

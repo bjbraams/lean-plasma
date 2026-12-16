@@ -192,7 +192,7 @@ private lemma hasDerivAt_quadratic (a b c : ℝ) :
 
 /-- Ohm's law for a growing mode to first order in the amplitude is
 `γ ψ₁ - k ψ₀' χ₁ = (η / μ₀) (ψ₁'' - k² ψ₁)`. -/
-theorem hasDerivAt_ohmResidual_sheet (𝓕 : FreeSpace) (η B₀ : ℝ)
+lemma hasDerivAt_ohmResidual_sheet (𝓕 : FreeSpace) (η B₀ : ℝ)
     (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x) x) (h₂ : ∀ x, HasDerivAt ψ₀' (ψ₀'' x) x)
     (g₁ : ∀ x, HasDerivAt ψ₁ (ψ₁' x) x) (g₂ : ∀ x, HasDerivAt ψ₁' (ψ₁'' x) x)
     (f₁ : ∀ x, HasDerivAt χ₁ (χ₁' x) x) (t : Time) (x : Space) :
@@ -224,7 +224,7 @@ theorem hasDerivAt_ohmResidual_sheet (𝓕 : FreeSpace) (η B₀ : ℝ)
 
 /-- The equation for the vorticity of a growing mode to first order in the amplitude is
 `ρ γ (χ₁'' - k² χ₁) = -(k / μ₀) (ψ₀' (ψ₁'' - k² ψ₁) - ψ₀''' ψ₁)`. -/
-theorem hasDerivAt_vorticityResidual_sheet (𝓕 : FreeSpace) (ρ B₀ : ℝ)
+lemma hasDerivAt_vorticityResidual_sheet (𝓕 : FreeSpace) (ρ B₀ : ℝ)
     (h₁ : ∀ x, HasDerivAt ψ₀ (ψ₀' x) x) (h₂ : ∀ x, HasDerivAt ψ₀' (ψ₀'' x) x)
     (h₃ : ∀ x, HasDerivAt ψ₀'' (ψ₀''' x) x)
     (g₁ : ∀ x, HasDerivAt ψ₁ (ψ₁' x) x) (g₂ : ∀ x, HasDerivAt ψ₁' (ψ₁'' x) x)
@@ -381,7 +381,7 @@ variable {χ χ' χ'' ψ' ψ'' : ℝ → ℝ}
 
 /-- The stream function in the layer is a multiple of the bounded solution of `y'' = X² y - X`,
 where `X = x / δ`. -/
-theorem streamFunction_eq (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' ψ' ψ'') (hμ : 0 < μ₀)
+lemma streamFunction_eq (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' ψ' ψ'') (hμ : 0 < μ₀)
     (hρ : 0 < ρ) (hη : 0 < η) (hγ : 0 < γ) (hκ : κ ≠ 0) (x : ℝ) :
     χ x = resistiveLayerAmplitude ρ η γ κ Ψ *
       Real.forcedOscillator (x / resistiveLayerWidth ρ η γ κ) := by
@@ -396,7 +396,6 @@ theorem streamFunction_eq (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ''
     field_simp
   have hmul (X : ℝ) : HasDerivAt (fun X => d * X) d X := by
     simpa using (hasDerivAt_id' X).const_mul d
-  -- The equation for the stream function alone.
   have hχ (x : ℝ) : ρ * η * γ * χ'' x = κ ^ 2 * x ^ 2 * χ x - κ * x * (γ * Ψ) := by
     have h1 := h.ohm x
     have h2 := h.motion x
@@ -455,7 +454,7 @@ lemma fluxSecondDeriv_eq (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' 
 
 /-- The derivative of the flux has limits on both sides of the layer. Their difference is
 `(μ₀ γ δ / η) I Ψ`, where `δ` is the width of the layer and `I = √2 Γ(3/4)²`. -/
-theorem tendsto_fluxDeriv (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' ψ' ψ'') (hμ : 0 < μ₀)
+lemma tendsto_fluxDeriv (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' ψ' ψ'') (hμ : 0 < μ₀)
     (hρ : 0 < ρ) (hη : 0 < η) (hγ : 0 < γ) (hκ : κ ≠ 0) :
     ∃ l r, Tendsto ψ' atBot (𝓝 l) ∧ Tendsto ψ' atTop (𝓝 r) ∧
       r - l = μ₀ * γ * resistiveLayerWidth ρ η γ κ / η * Real.forcedOscillatorConst * Ψ := by
@@ -479,7 +478,7 @@ theorem tendsto_fluxDeriv (h : IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ''
 end IsResistiveLayer
 
 /-- The equations of the layer have a solution for every growth rate `γ > 0` and every flux `Ψ`. -/
-theorem exists_isResistiveLayer (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hγ : 0 < γ)
+lemma exists_isResistiveLayer (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hγ : 0 < γ)
     (hκ : κ ≠ 0) (Ψ : ℝ) :
     ∃ χ χ' χ'' ψ' ψ'' : ℝ → ℝ, IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' ψ' ψ'' := by
   have hδ := resistiveLayerWidth_pos hρ hη hγ hκ
@@ -552,7 +551,7 @@ private lemma tearingGrowthRate_pow {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) 
 
 /-- Matching of the jump `Δ'` of the outer solution with the jump in the layer determines the growth
 rate. -/
-theorem tearing_matching_iff {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hγ : 0 < γ)
+lemma tearing_matching_iff {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hγ : 0 < γ)
     (hκ : κ ≠ 0) (hΔ : 0 < Δ) :
     Δ = μ₀ * γ * resistiveLayerWidth ρ η γ κ / η * Real.forcedOscillatorConst ↔
       γ = tearingGrowthRate μ₀ ρ η κ Δ := by
@@ -575,7 +574,7 @@ theorem tearing_matching_iff {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 
 
 /-- With the flux `Ψ ≠ 0` at the resonant surface there is a growing solution in the layer whose
 jump is `Δ' Ψ` if and only if `Δ' > 0`. -/
-theorem exists_tearing_growth_iff {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hκ : κ ≠ 0)
+lemma exists_tearing_growth_iff {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hκ : κ ≠ 0)
     (hΨ : Ψ ≠ 0) :
     (∃ γ > 0, ∃ χ χ' χ'' ψ' ψ'' : ℝ → ℝ, ∃ l r, IsResistiveLayer μ₀ ρ η γ κ Ψ χ χ' χ'' ψ' ψ'' ∧
       Tendsto ψ' atBot (𝓝 l) ∧ Tendsto ψ' atTop (𝓝 r) ∧ r - l = Δ * Ψ) ↔ 0 < Δ := by
@@ -599,7 +598,7 @@ theorem exists_tearing_growth_iff {Δ : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (h
 /-- The growth rate for a magnetic field `B₀ x / a` near the resonant surface. With the resistive
 time `τ_R = μ₀ a² / η` and the Alfvén time `τ_A = a √(μ₀ ρ) / B₀` it is
 `(Δ' a / I)^(4/5) (k a)^(2/5) τ_R^(-3/5) τ_A^(-2/5)`. -/
-theorem tearingGrowthRate_eq {Δ B₀ a k : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hk : 0 < k)
+lemma tearingGrowthRate_eq {Δ B₀ a k : ℝ} (hμ : 0 < μ₀) (hρ : 0 < ρ) (hη : 0 < η) (hk : 0 < k)
     (hB : 0 < B₀) (ha : 0 < a) (hΔ : 0 < Δ) :
     tearingGrowthRate μ₀ ρ η (k * (B₀ / a)) Δ =
       (Δ * a / Real.forcedOscillatorConst) ^ (4 / 5 : ℝ) * (k * a) ^ (2 / 5 : ℝ) *

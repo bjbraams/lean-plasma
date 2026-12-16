@@ -256,7 +256,7 @@ lemma continuous_fieldKernel (hf₀ : Integrable (deriv f₀)) : Continuous (fie
 
 /-- The initial-value problem for a plasma wave has a solution for every integrable initial
 perturbation `h` of the distribution function. -/
-theorem exists_isLinearMode (𝓕 : FreeSpace) (s : Species) (hk : k ≠ 0)
+lemma exists_isLinearMode (𝓕 : FreeSpace) (s : Species) (hk : k ≠ 0)
     (hf₀ : Integrable (deriv f₀)) {h : ℝ → ℂ} (hh : Integrable h) :
     ∃ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ), IsLinearMode 𝓕 s f₀ k f E ∧ f 0 = h := by
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
@@ -311,7 +311,7 @@ theorem exists_isLinearMode (𝓕 : FreeSpace) (s : Species) (hk : k ≠ 0)
     rw [← h1, div_mul_eq_mul_div, mul_div_cancel₀ _ (mul_ne_zero (mul_ne_zero hI hk') hε)]
 
 /-- The solution of the initial-value problem for a plasma wave is unique. -/
-theorem IsLinearMode.unique {f g : ℝ → ℝ → ℂ} {E E' : ℝ → ℂ} (h : IsLinearMode 𝓕 s f₀ k f E)
+lemma IsLinearMode.unique {f g : ℝ → ℝ → ℂ} {E E' : ℝ → ℂ} (h : IsLinearMode 𝓕 s f₀ k f E)
     (h' : IsLinearMode 𝓕 s f₀ k g E') (hk : k ≠ 0) (hf₀ : Integrable (deriv f₀))
     (h0 : f 0 = g 0) {t : ℝ} (ht : 0 ≤ t) : E t = E' t ∧ f t = g t := by
   have hEE : EqOn E E' (Ici 0) := eqOn_of_volterra h.continuousOn_field h'.continuousOn_field
@@ -496,7 +496,7 @@ private lemma exists_weight {Ω b : ℝ} (hΩ : 0 ≤ Ω) (hb : 0 < b) (hΩb : �
 /-- Landau damping of short waves. In a Maxwellian plasma with `k λ_D > 1` let the field of free
 particles with the initial perturbation decay at the rate `γ₀ > 0`. Then the electric field decays
 exponentially. The rate `γ` and the constant `C` depend only on the plasma, `k` and `γ₀`. -/
-theorem IsLinearMode.exists_norm_field_le (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
+lemma IsLinearMode.exists_norm_field_le (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
     (hk : 0 < k) (hkl : 1 < k * s.debyeLength 𝓕 kB T n) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
     ∃ γ C : ℝ, 0 < γ ∧ 0 < C ∧ ∀ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ) (A : ℝ),
       IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →

@@ -1,6 +1,5 @@
 module
 
-public import Plasma.Basic
 public import Plasma.Collisions.CoulombOrbit
 public import Plasma.Collisions.CoulombScattering
 public import Plasma.Collisions.DreicerField
@@ -71,6 +70,7 @@ public import Plasma.Fusion.LawsonCriterion
 public import Plasma.Fusion.PowerBalance
 public import Plasma.Fusion.PressureLimit
 public import Plasma.Fusion.PulsedBurn
+public import Plasma.Fusion.ReactionRate
 public import Plasma.Fusion.Reactivity
 public import Plasma.Fusion.ReactivityBounds
 public import Plasma.Fusion.SlowingDown
@@ -159,6 +159,7 @@ public import Plasma.ParticleMotion.GuidingCenterLiouville
 public import Plasma.ParticleMotion.Gyroaverage
 public import Plasma.ParticleMotion.Lagrangian
 public import Plasma.ParticleMotion.MagneticMirror
+public import Plasma.ParticleMotion.NewtonianSystem
 public import Plasma.ParticleMotion.OrbitResonance
 public import Plasma.ParticleMotion.PendulumIntegral
 public import Plasma.ParticleMotion.PolarizationDrift
@@ -187,6 +188,7 @@ public import Plasma.Sheath.SheathProfile
 public import Plasma.Sheath.WarmFluidEntry
 public import Plasma.Species.Basic
 public import Plasma.Species.Gyrofrequency
+public import Plasma.Species.PlasmaBeta
 public import Plasma.Species.PlasmaFrequency
 public import Plasma.Species.ThermalEnergy
 public import Plasma.Species.ThermalSpeed
@@ -228,6 +230,8 @@ public import Plasma.VectorCalculus.BoxEvolution
 public import Plasma.VectorCalculus.BoxIntegral
 public import Plasma.VectorCalculus.CrossProduct
 public import Plasma.VectorCalculus.Cylindrical
+public import Plasma.VectorCalculus.FieldLineCurvature
+public import Plasma.VectorCalculus.TimeDerivative
 public import Plasma.VelocityDistribution.Gaussian
 public import Plasma.VelocityDistribution.Maxwellian
 public import Plasma.VelocityDistribution.Moments

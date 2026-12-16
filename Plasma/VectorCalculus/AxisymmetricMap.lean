@@ -11,6 +11,8 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 # Linear maps with symmetry about an axis
 
+The parallel, perpendicular and cross-product coefficients of a linear map.
+
 ## i. Overview
 
 The relation between the fluxes and the forces in a magnetized plasma is a linear map of vectors
@@ -121,7 +123,6 @@ lemma eq_add_of_orthonormal {e : EuclideanSpace ℝ (Fin 3)} (hb : ⟪b, b⟫_�
     norm_num
   have h4 : ⟪e, b⟫_ℝ = 0 := by rw [real_inner_comm, hbe]
   rw [← sub_eq_zero]
-  -- The difference is perpendicular to the three vectors.
   set d := v - (⟪b, v⟫_ℝ • b + ⟪e, v⟫_ℝ • e + ⟪b ⨯ₑ₃ e, v⟫_ℝ • (b ⨯ₑ₃ e)) with hd
   have hdb : ⟪d, b⟫_ℝ = 0 := by
     rw [hd, real_inner_comm]
@@ -143,9 +144,34 @@ lemma eq_add_of_orthonormal {e : EuclideanSpace ℝ (Fin 3)} (hb : ⟪b, b⟫_�
   rw [h5, inner_zero_left, h3, hdf, mul_zero, sub_zero, one_mul] at h6
   exact inner_self_eq_zero.mp h6.symm
 
+/-- There is a unit vector perpendicular to a given unit vector. -/
+lemma exists_unit_inner_eq_zero (hb : ‖b‖ = 1) :
+    ∃ e : EuclideanSpace ℝ (Fin 3), ‖e‖ = 1 ∧ ⟪b, e⟫_ℝ = 0 := by
+  have hfr : 0 < Module.finrank ℝ (ℝ ∙ b)ᗮ := by
+    have h2 := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ b)
+    rw [finrank_span_singleton (by rw [← norm_ne_zero_iff, hb]; exact one_ne_zero),
+      finrank_euclideanSpace_fin] at h2
+    omega
+  have : Nontrivial (ℝ ∙ b)ᗮ := Module.nontrivial_of_finrank_pos hfr
+  obtain ⟨u, hu⟩ := exists_norm_eq (ℝ ∙ b)ᗮ zero_le_one
+  exact ⟨u, hu, Submodule.mem_orthogonal_singleton_iff_inner_right.mp u.2⟩
+
+/-- A linear map that commutes with the rotations about the axis `b` maps the axis to a multiple of
+itself. -/
+lemma apply_axis_of_commute_rotation (hb : ‖b‖ = 1)
+    (L : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3))
+    (h : ∀ θ v, L (rotation b θ v) = rotation b θ (L v)) : L b = ⟪b, L b⟫_ℝ • b := by
+  have h2 := h Real.pi b
+  rw [rotation_axis hb, rotation, Real.cos_pi, Real.sin_pi, zero_smul, add_zero] at h2
+  have h3 : (2 : ℝ) • (L b - ⟪b, L b⟫_ℝ • b) = 0 := by
+    have h4 := sub_eq_zero.mpr h2
+    rw [← h4]
+    module
+  exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_left two_ne_zero)
+
 /-- A linear map commutes with the rotations about the axis `b` if and only if it is determined by a
 parallel, a perpendicular and a cross-product coefficient. -/
-theorem commute_rotation_iff (hb : ‖b‖ = 1)
+lemma commute_rotation_iff (hb : ‖b‖ = 1)
     (L : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) :
     (∀ θ v, L (rotation b θ v) = rotation b θ (L v)) ↔
       ∃ α β γ : ℝ, ∀ v, L v = axisymmetricMap b α β γ v := by
@@ -156,24 +182,9 @@ theorem commute_rotation_iff (hb : ‖b‖ = 1)
   intro h
   have h1 : ⟪b, b⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hb, one_pow]
   -- The half turn shows that the image of the axis is parallel to the axis.
-  have hLb : L b = ⟪b, L b⟫_ℝ • b := by
-    have h2 := h Real.pi b
-    rw [rotation_axis hb, rotation, Real.cos_pi, Real.sin_pi, zero_smul, add_zero] at h2
-    have h3 : (2 : ℝ) • (L b - ⟪b, L b⟫_ℝ • b) = 0 := by
-      have h4 := sub_eq_zero.mpr h2
-      rw [← h4]
-      module
-    exact sub_eq_zero.mp ((smul_eq_zero.mp h3).resolve_left two_ne_zero)
+  have hLb := apply_axis_of_commute_rotation hb L h
   -- A unit vector perpendicular to the axis.
-  obtain ⟨e, he, hbe⟩ : ∃ e : EuclideanSpace ℝ (Fin 3), ‖e‖ = 1 ∧ ⟪b, e⟫_ℝ = 0 := by
-    have hfr : 0 < Module.finrank ℝ (ℝ ∙ b)ᗮ := by
-      have h2 := Submodule.finrank_add_finrank_orthogonal (ℝ ∙ b)
-      rw [finrank_span_singleton (by rw [← norm_ne_zero_iff, hb]; exact one_ne_zero),
-        finrank_euclideanSpace_fin] at h2
-      omega
-    have : Nontrivial (ℝ ∙ b)ᗮ := Module.nontrivial_of_finrank_pos hfr
-    obtain ⟨u, hu⟩ := exists_norm_eq (ℝ ∙ b)ᗮ zero_le_one
-    exact ⟨u, hu, Submodule.mem_orthogonal_singleton_iff_inner_right.mp u.2⟩
+  obtain ⟨e, he, hbe⟩ := exists_unit_inner_eq_zero hb
   have hee : ⟪e, e⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, he, one_pow]
   -- The half turn shows that the image of `e` is perpendicular to the axis.
   have hbL : ⟪b, L e⟫_ℝ = 0 := by

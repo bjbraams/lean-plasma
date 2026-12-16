@@ -84,7 +84,7 @@ variable {Z H D : ℝ} {nZ n T nZ' n' T' : ℝ → ℝ}
 
 /-- If the flux of the impurity is zero on an interval, then the impurity density is proportional
 to `n^Z T^(Z H)`. -/
-theorem impurity_density_eq (hD : D ≠ 0) {a b : ℝ} (hnZ : ∀ r ∈ Icc a b, HasDerivAt nZ (nZ' r) r)
+lemma impurity_density_eq (hD : D ≠ 0) {a b : ℝ} (hnZ : ∀ r ∈ Icc a b, HasDerivAt nZ (nZ' r) r)
     (hn : ∀ r ∈ Icc a b, HasDerivAt n (n' r) r) (hT : ∀ r ∈ Icc a b, HasDerivAt T (T' r) r)
     (hn0 : ∀ r ∈ Icc a b, 0 < n r) (hT0 : ∀ r ∈ Icc a b, 0 < T r)
     (hflux : ∀ r ∈ Icc a b, impurityFlux D Z H (nZ r) (nZ' r) (n r) (n' r) (T r) (T' r) = 0)
@@ -134,7 +134,7 @@ lemma impurity_convection_neg_iff (hD : 0 < D) (hZ : 0 < Z) (n n' T T' : ℝ) :
 
 /-- In a steady state without flux the impurity density at the radius `a` exceeds the value at the
 radius `b` if and only if `n T^H` does. The ratio is the power `Z` of the ratio of `n T^H`. -/
-theorem impurity_accumulation_iff (hD : D ≠ 0) (hZ : 0 < Z) {a b : ℝ} (hab : a ≤ b)
+lemma impurity_accumulation_iff (hD : D ≠ 0) (hZ : 0 < Z) {a b : ℝ} (hab : a ≤ b)
     (hnZ : ∀ r ∈ Icc a b, HasDerivAt nZ (nZ' r) r)
     (hn : ∀ r ∈ Icc a b, HasDerivAt n (n' r) r) (hT : ∀ r ∈ Icc a b, HasDerivAt T (T' r) r)
     (hn0 : ∀ r ∈ Icc a b, 0 < n r) (hT0 : ∀ r ∈ Icc a b, 0 < T r) (hnZ0 : 0 < nZ a)

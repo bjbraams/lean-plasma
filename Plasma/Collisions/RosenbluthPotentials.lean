@@ -91,12 +91,12 @@ lemma rosenbluthG_eq (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) :
   simpa [rosenbluthG, kernelIntegral] using h
 
 /-- The potential `H` satisfies the Poisson equation. -/
-theorem laplacian_rosenbluthH (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
+lemma laplacian_rosenbluthH (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
     Δ (rosenbluthH f) v = -(4 * Real.pi) * f v := by
   rw [rosenbluthH_eq, laplacian_kernelIntegral_inv_norm (by simp)]
 
 /-- The Laplacian of `G` is twice the potential `H`. -/
-theorem laplacian_rosenbluthG (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
+lemma laplacian_rosenbluthG (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
     Δ (rosenbluthG f) v = 2 * rosenbluthH f v := by
   rw [rosenbluthG_eq, rosenbluthH_eq, laplacian_kernelIntegral_norm (by simp)]
 
@@ -157,7 +157,7 @@ lemma inner_velocityDiffusionTensor (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
   simp [real_inner_smul_right]
 
 /-- The second derivative of the potential `G` is the diffusion tensor. -/
-theorem fderiv_fderiv_rosenbluthG (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
+lemma fderiv_fderiv_rosenbluthG (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
     (v a b : EuclideanSpace ℝ (Fin 3)) :
     fderiv ℝ (fderiv ℝ (rosenbluthG f)) v a b = ⟪a, velocityDiffusionTensor f v b⟫_ℝ := by
   rw [rosenbluthG_eq, fderiv_fderiv_kernelIntegral_norm (by simp), inner_velocityDiffusionTensor,
@@ -173,7 +173,7 @@ theorem fderiv_fderiv_rosenbluthG (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
 
 /-- The integral of the Landau tensor with the gradient of `f` is the divergence of the diffusion
 tensor. It is twice the gradient of the potential `H`. -/
-theorem integral_landauTensor_gradient (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
+lemma integral_landauTensor_gradient (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
     (v : EuclideanSpace ℝ (Fin 3)) :
     Integrable (fun v' => landauTensor (v - v') (gradient f v')) ∧
       ∫ v', landauTensor (v - v') (gradient f v') = (2 : ℝ) • gradient (rosenbluthH f) v := by
@@ -227,7 +227,7 @@ theorem integral_landauTensor_gradient (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ
 
 /-- The flux in velocity space that is due to collisions with all particles of species `b`. The
 first term is diffusion and the second term is dynamical friction. -/
-theorem integral_landauFlux (a b : Species) (fa : EuclideanSpace ℝ (Fin 3) → ℝ)
+lemma integral_landauFlux (a b : Species) (fa : EuclideanSpace ℝ (Fin 3) → ℝ)
     (fb : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
     ∫ v', landauFlux a b fa fb v v' =
       (1 / a.mass) • velocityDiffusionTensor fb v (gradient fa v) -
@@ -251,7 +251,7 @@ theorem integral_landauFlux (a b : Species) (fa : EuclideanSpace ℝ (Fin 3) →
 
 /-- The weak form of the operator for test particles. The rate of change of the integral of `h` with
 the distribution function of species `a` is the integral of the flux with the gradient of `h`. -/
-theorem landauCollisionRate_eq_integral (a b : Species) (κ : ℝ)
+lemma landauCollisionRate_eq_integral (a b : Species) (κ : ℝ)
     {fa h : EuclideanSpace ℝ (Fin 3) → ℝ}
     (fb : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
     (hint : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>

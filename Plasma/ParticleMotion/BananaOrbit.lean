@@ -12,6 +12,8 @@ public import Plasma.ParticleMotion.TokamakOrbit
 
 # Bounce frequency and width of banana orbits
 
+The bounce motion of trapped particles at large aspect ratio.
+
 ## i. Overview
 
 In a tokamak with circular flux surfaces and small inverse aspect ratio `ε` the field strength is
@@ -130,7 +132,7 @@ lemma parallelSpeed_largeAspect (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε
 
 /-- The bounce period over the interval `-π L ≤ l ≤ π L` is `L √(m / (ε μ B₀))` times the period
 integral of a pendulum. -/
-theorem bouncePeriod_banana (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hL : 0 < L) :
+lemma bouncePeriod_banana (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hL : 0 < L) :
     bouncePeriod m (effectivePotential μ 0 (largeAspectField B₀ ε L) 0) (-(Real.pi * L))
         (Real.pi * L) E =
       L * √(m / (ε * μ * B₀)) * pendulumIntegral (bananaParameter μ B₀ ε E) := by
@@ -149,7 +151,7 @@ theorem bouncePeriod_banana (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0
   ring
 
 /-- The bounce time of a trapped particle is `4 L √(m / (ε μ B₀)) K(k)`. -/
-theorem bouncePeriod_trapped (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hL : 0 < L)
+lemma bouncePeriod_trapped (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hL : 0 < L)
     (hk0 : 0 < bananaParameter μ B₀ ε E) (hk1 : bananaParameter μ B₀ ε E < 1) :
     bouncePeriod m (effectivePotential μ 0 (largeAspectField B₀ ε L) 0) (-(Real.pi * L))
         (Real.pi * L) E =
@@ -170,7 +172,7 @@ lemma transitTime_eq (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) 
     mul_div_cancel_left₀ _ two_ne_zero]
 
 /-- The transit time of a passing particle is `2 L √(m / (ε μ B₀)) K(1 / k) / √k`. -/
-theorem transitTime_passing (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hL : 0 < L)
+lemma transitTime_passing (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hL : 0 < L)
     (hk : 1 < bananaParameter μ B₀ ε E) :
     transitTime m μ B₀ ε L E = 2 * L * √(m / (ε * μ * B₀)) *
       (completeEllipticK (1 / bananaParameter μ B₀ ε E) / √(bananaParameter μ B₀ ε E)) := by
@@ -191,7 +193,7 @@ private lemma tendsto_bananaParameter (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < 
 
 /-- The bounce time of deeply trapped particles. If the energy tends to the minimum `μ B₀ (1 - ε)`
 of the effective potential then the bounce time tends to `2 π L √(m / (ε μ B₀))`. -/
-theorem tendsto_bouncePeriod_deeplyTrapped (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
+lemma tendsto_bouncePeriod_deeplyTrapped (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
     (hL : 0 < L) :
     Tendsto (fun E => bouncePeriod m (effectivePotential μ 0 (largeAspectField B₀ ε L) 0)
         (-(Real.pi * L)) (Real.pi * L) E) (𝓝[>] (μ * B₀ * (1 - ε)))
@@ -206,7 +208,7 @@ theorem tendsto_bouncePeriod_deeplyTrapped (hm : 0 < m) (hμ : 0 < μ) (hB : 0 <
 /-- The transit time of barely passing particles. If the energy decreases to the maximum
 `μ B₀ (1 + ε)` of the effective potential then the transit time divided by `L √(m / (ε μ B₀))` is
 `2 log (4 / √(1 - 1 / k)) / √k` up to a term that tends to zero. -/
-theorem tendsto_transitTime_barelyPassing (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
+lemma tendsto_transitTime_barelyPassing (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
     (hL : 0 < L) :
     Tendsto (fun E => √(bananaParameter μ B₀ ε E) *
         (transitTime m μ B₀ ε L E / (L * √(m / (ε * μ * B₀)))) -
@@ -239,7 +241,7 @@ noncomputable def bananaOrbitWidth (m q Bθ μ B₀ ε E : ℝ) : ℝ :=
 `2 m v₀ / (|q| B_θ)` with the center `r₀`. On the orbit the parallel velocity `v` is determined by
 the energy, and `m R₀ v + q R₀ B_θ (r - r₀) = 0` is the conservation of the canonical toroidal
 momentum to first order in the distance to the flux surface `r₀` of the turning points. -/
-theorem bananaOrbit_radii {q Bθ R₀ r₀ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
+lemma bananaOrbit_radii {q Bθ R₀ r₀ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
     (hq : q ≠ 0) (hBθ : 0 < Bθ) (hR : R₀ ≠ 0) (hk0 : 0 < bananaParameter μ B₀ ε E)
     (hk1 : bananaParameter μ B₀ ε E < 1) :
     {r | ∃ θ v, m * v ^ 2 / 2 + μ * largeAspectField B₀ ε 1 θ = E ∧
@@ -335,7 +337,7 @@ private lemma energy_bounds (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε) (hε2 
 /-- Away from the boundary `k = 1` the bounce frequency `2 π / τ_b` of a trapped particle has the
 size `√ε v_t / L`, where `v_t = √(2 E / m)` is the speed of the particle and `L = q R₀` the
 connection length. The upper bound is valid for all trapped particles. -/
-theorem bounceFrequency_mem_Icc {k₂ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
+lemma bounceFrequency_mem_Icc {k₂ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
     (hε2 : ε ≤ 1 / 2) (hL : 0 < L) (hk0 : 0 < bananaParameter μ B₀ ε E)
     (hk : bananaParameter μ B₀ ε E ≤ k₂) (hk2 : k₂ < 1) :
     2 * Real.pi / bouncePeriod m (effectivePotential μ 0 (largeAspectField B₀ ε L) 0)
@@ -392,7 +394,7 @@ theorem bounceFrequency_mem_Icc {k₂ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0
 Here `qs` is the safety factor, the poloidal field is `ε B₀ / qs`, and `ρ = m v_t / (|q| B₀)` is the
 gyroradius in the field `B₀` at the speed `v_t = √(2 E / m)`. The upper bound is valid for all
 trapped particles. -/
-theorem bananaOrbitWidth_mem_Icc {q qs k₁ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
+lemma bananaOrbitWidth_mem_Icc {q qs k₁ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
     (hε2 : ε ≤ 1 / 2) (hq : q ≠ 0) (hqs : 0 < qs) (hk₁ : 0 < k₁)
     (hk : k₁ ≤ bananaParameter μ B₀ ε E) (hk1 : bananaParameter μ B₀ ε E < 1) :
     bananaOrbitWidth m q (ε * B₀ / qs) μ B₀ ε E ∈

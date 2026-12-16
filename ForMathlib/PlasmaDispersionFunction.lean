@@ -12,25 +12,30 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
+
 # The plasma dispersion function
+
+## i. Overview
 
 The plasma dispersion function of Fried and Conte is the entire function
 `Z z = i √π exp (-z²) - 2 F z`, where `F` is Dawson's integral. It satisfies the differential
 equation `Z' = -2 (1 + z Z)`. In the upper half-plane it is the Cauchy integral of a Gaussian
 function, `Z z = π^(-1/2) ∫ exp (-t²) / (t - z) dt`.
 
-## Main definitions
+## ii. Key results
 
-* `plasmaDispersion`: the plasma dispersion function.
+- `plasmaDispersion` : The plasma dispersion function.
+- `hasDerivAt_plasmaDispersion` : The differential equation.
+- `plasmaDispersion_neg` : The reflection formula.
+- `plasmaDispersion_eq_integral` : The formula as a Cauchy integral in the upper half-plane.
+- `integral_mul_gaussian_div_sub` : The first moment of the Gaussian function divided by `t - z`.
 
-## Main results
+## iii. Table of contents
 
-* `hasDerivAt_plasmaDispersion`: the differential equation.
-* `plasmaDispersion_neg`: the reflection formula.
-* `plasmaDispersion_eq_integral`: the formula as a Cauchy integral in the upper half-plane.
-* `integral_mul_gaussian_div_sub`: the first moment of the Gaussian function divided by `t - z`.
+- A. The function and its derivative
+- B. The Cauchy integral of a Gaussian function
 
-## References
+## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
 -/
@@ -41,29 +46,35 @@ open Complex MeasureTheory Filter Topology
 
 open scoped Real
 
+/-!
+
+## A. The function and its derivative
+
+-/
+
 /-- The plasma dispersion function `Z z = i √π exp (-z²) - 2 F z`, where `F` is Dawson's
 integral. -/
 noncomputable def plasmaDispersion (z : ℂ) : ℂ :=
   I * (√π : ℝ) * exp (-z ^ 2) - 2 * TauCeti.dawson z
 
 /-- The defining formula of the plasma dispersion function. -/
-theorem plasmaDispersion_def (z : ℂ) :
+lemma plasmaDispersion_def (z : ℂ) :
     plasmaDispersion z = I * (√π : ℝ) * exp (-z ^ 2) - 2 * TauCeti.dawson z := (rfl)
 
 /-- The value of the plasma dispersion function at zero. -/
 @[simp]
-theorem plasmaDispersion_zero : plasmaDispersion 0 = I * (√π : ℝ) := by
+lemma plasmaDispersion_zero : plasmaDispersion 0 = I * (√π : ℝ) := by
   simp [plasmaDispersion_def]
 
-private theorem hasDerivAt_exp_neg_sq (z : ℂ) :
+private lemma hasDerivAt_exp_neg_sq (z : ℂ) :
     HasDerivAt (fun z : ℂ => exp (-z ^ 2)) (-2 * z * exp (-z ^ 2)) z := by
   have h := ((hasDerivAt_pow 2 z).fun_neg).cexp
   refine h.congr_deriv ?_
-  simp
+  simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, mul_neg, neg_mul, neg_inj]
   ring
 
 /-- The plasma dispersion function satisfies the differential equation `Z' = -2 (1 + z Z)`. -/
-theorem hasDerivAt_plasmaDispersion (z : ℂ) :
+lemma hasDerivAt_plasmaDispersion (z : ℂ) :
     HasDerivAt plasmaDispersion (-2 * (1 + z * plasmaDispersion z)) z := by
   have h := ((hasDerivAt_exp_neg_sq z).const_mul (I * (√π : ℝ))).sub
     ((TauCeti.hasDerivAt_dawson z).const_mul 2)
@@ -73,31 +84,35 @@ theorem hasDerivAt_plasmaDispersion (z : ℂ) :
   ring
 
 /-- The plasma dispersion function is entire. -/
-theorem differentiable_plasmaDispersion : Differentiable ℂ plasmaDispersion := fun z =>
+lemma differentiable_plasmaDispersion : Differentiable ℂ plasmaDispersion := fun z =>
   (hasDerivAt_plasmaDispersion z).differentiableAt
 
 /-- The reflection formula of the plasma dispersion function. -/
-theorem plasmaDispersion_neg (z : ℂ) :
+lemma plasmaDispersion_neg (z : ℂ) :
     plasmaDispersion (-z) = 2 * I * (√π : ℝ) * exp (-z ^ 2) - plasmaDispersion z := by
   rw [plasmaDispersion_def, plasmaDispersion_def, TauCeti.dawson_neg, neg_sq]
   ring
 
-/-! ### The Cauchy integral of a Gaussian function -/
+/-!
 
-private theorem im_le_norm_sub (t : ℝ) (z : ℂ) : z.im ≤ ‖(t : ℂ) - z‖ := by
+## B. The Cauchy integral of a Gaussian function
+
+-/
+
+private lemma im_le_norm_sub (t : ℝ) (z : ℂ) : z.im ≤ ‖(t : ℂ) - z‖ := by
   have h := abs_im_le_norm ((t : ℂ) - z)
   rw [sub_im, ofReal_im, zero_sub, abs_neg] at h
   exact (le_abs_self _).trans h
 
-private theorem ofReal_sub_ne_zero {z : ℂ} (hz : 0 < z.im) (t : ℝ) : (t : ℂ) - z ≠ 0 :=
+private lemma ofReal_sub_ne_zero {z : ℂ} (hz : 0 < z.im) (t : ℝ) : (t : ℂ) - z ≠ 0 :=
   norm_pos_iff.mp (hz.trans_le (im_le_norm_sub t z))
 
-private theorem integrable_gaussian : Integrable fun t : ℝ => exp (-(t : ℂ) ^ 2) := by
+private lemma integrable_gaussian : Integrable fun t : ℝ => exp (-(t : ℂ) ^ 2) := by
   have h := (integrable_exp_neg_mul_sq one_pos).ofReal (𝕜 := ℂ)
   refine h.congr (Eventually.of_forall fun t => ?_)
   simp
 
-private theorem integral_exp_neg_ofReal_sq : ∫ t : ℝ, exp (-(t : ℂ) ^ 2) = (√π : ℝ) := by
+private lemma integral_exp_neg_ofReal_sq : ∫ t : ℝ, exp (-(t : ℂ) ^ 2) = (√π : ℝ) := by
   have h := integral_gaussian 1
   rw [div_one] at h
   rw [← h, ← integral_complex_ofReal]
@@ -105,7 +120,7 @@ private theorem integral_exp_neg_ofReal_sq : ∫ t : ℝ, exp (-(t : ℂ) ^ 2) =
   simp
 
 /-- The product of a Gaussian function and a power of `1 / (t - z)` is integrable. -/
-private theorem integrable_gaussian_div_pow {z : ℂ} (hz : 0 < z.im) (n : ℕ) :
+private lemma integrable_gaussian_div_pow {z : ℂ} (hz : 0 < z.im) (n : ℕ) :
     Integrable fun t : ℝ => exp (-(t : ℂ) ^ 2) / (t - z) ^ n := by
   have hc : Continuous fun t : ℝ => (((t : ℂ) - z) ^ n)⁻¹ :=
     Continuous.inv₀ (by fun_prop) fun t => pow_ne_zero n (ofReal_sub_ne_zero hz t)
@@ -115,12 +130,12 @@ private theorem integrable_gaussian_div_pow {z : ℂ} (hz : 0 < z.im) (n : ℕ) 
   exact inv_anti₀ (pow_pos hz n) (pow_le_pow_left₀ hz.le (im_le_norm_sub t z) n)
 
 /-- The Gaussian function divided by `t - z` is integrable if `z` is in the upper half-plane. -/
-theorem integrable_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
+lemma integrable_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
     Integrable fun t : ℝ => exp (-(t : ℂ) ^ 2) / (t - z) := by
   simpa using integrable_gaussian_div_pow hz 1
 
 /-- The first moment of the Gaussian function divided by `t - z`. -/
-theorem integral_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
+lemma integral_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
     ∫ t : ℝ, t * exp (-(t : ℂ) ^ 2) / (t - z) =
       (√π : ℝ) + z * ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z) := by
   rw [← integral_exp_neg_ofReal_sq, ← integral_const_mul,
@@ -130,7 +145,7 @@ theorem integral_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
   field_simp
   ring
 
-private theorem integrable_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
+private lemma integrable_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
     Integrable fun t : ℝ => t * exp (-(t : ℂ) ^ 2) / (t - z) := by
   refine (integrable_gaussian.add ((integrable_gaussian_div_sub hz).const_mul z)).congr
     (Eventually.of_forall fun t => ?_)
@@ -140,7 +155,7 @@ private theorem integrable_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
   ring
 
 /-- Integration by parts in the integral of the Gaussian function divided by `(t - z) ^ 2`. -/
-private theorem integral_gaussian_div_sq {z : ℂ} (hz : 0 < z.im) :
+private lemma integral_gaussian_div_sq {z : ℂ} (hz : 0 < z.im) :
     ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z) ^ 2 =
       -2 * ∫ t : ℝ, t * exp (-(t : ℂ) ^ 2) / (t - z) := by
   have hd (t : ℝ) : HasDerivAt (fun t : ℝ => exp (-(t : ℂ) ^ 2) / (t - z))
@@ -160,7 +175,7 @@ private theorem integral_gaussian_div_sq {z : ℂ} (hz : 0 < z.im) :
 
 /-- The Cauchy integral of the Gaussian function satisfies the differential equation of the plasma
 dispersion function, up to normalization. -/
-private theorem hasDerivAt_cauchy_gaussian {z : ℂ} (hz : 0 < z.im) :
+private lemma hasDerivAt_cauchy_gaussian {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt (fun z => ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z))
       (-2 * ((√π : ℝ) + z * ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z))) z := by
   rw [← integral_mul_gaussian_div_sub hz, ← integral_gaussian_div_sq hz]
@@ -188,7 +203,7 @@ private theorem hasDerivAt_cauchy_gaussian {z : ℂ} (hz : 0 < z.im) :
     simp
 
 /-- The Cauchy integral of the Gaussian function is bounded by `√π / Im z`. -/
-private theorem norm_cauchy_gaussian_le {z : ℂ} (hz : 0 < z.im) :
+private lemma norm_cauchy_gaussian_le {z : ℂ} (hz : 0 < z.im) :
     ‖∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z)‖ ≤ (∫ t : ℝ, ‖exp (-(t : ℂ) ^ 2)‖) / z.im := by
   rw [← integral_div]
   refine norm_integral_le_of_norm_le (integrable_gaussian.norm.div_const _)
@@ -197,7 +212,7 @@ private theorem norm_cauchy_gaussian_le {z : ℂ} (hz : 0 < z.im) :
   exact div_le_div_of_nonneg_left (norm_nonneg _) hz (im_le_norm_sub t z)
 
 /-- The values of `exp (z²) Z z` on the imaginary axis. -/
-private theorem exp_sq_mul_plasmaDispersion_mul_I (y : ℝ) :
+private lemma exp_sq_mul_plasmaDispersion_mul_I (y : ℝ) :
     exp ((y * I) ^ 2) * plasmaDispersion (y * I) =
       I * (√π : ℝ) * (1 - (TauCeti.Real.erf y : ℂ)) := by
   have h1 : (y * I : ℂ) ^ 2 = -((y ^ 2 : ℝ) : ℂ) := by
@@ -211,7 +226,7 @@ private theorem exp_sq_mul_plasmaDispersion_mul_I (y : ℝ) :
 
 /-- In the upper half-plane the plasma dispersion function is the Cauchy integral
 `π^(-1/2) ∫ exp (-t²) / (t - z) dt` of the Gaussian function. -/
-theorem plasmaDispersion_eq_integral {z : ℂ} (hz : 0 < z.im) :
+lemma plasmaDispersion_eq_integral {z : ℂ} (hz : 0 < z.im) :
     plasmaDispersion z = ((√π : ℝ) : ℂ)⁻¹ * ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z) := by
   have hπ : ((√π : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (Real.sqrt_pos.mpr Real.pi_pos).ne'
   let U : Set ℂ := {z | 0 < z.im}

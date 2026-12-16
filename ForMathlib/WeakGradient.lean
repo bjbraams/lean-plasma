@@ -13,7 +13,10 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Group.Prod
 /-!
+
 # Weak gradients and parallel increments
+
+## i. Overview
 
 A locally integrable function `h` on a Euclidean space has the weak gradient `G` if
 `∫ h Dφ(x) w = -∫ φ ⟪G, w⟫` for all smooth functions `φ` with compact support and all vectors `w`.
@@ -24,19 +27,33 @@ Let `G₁` and `G₂` be locally integrable vector fields for which `G₁ v - G�
 translated by the same vector. Therefore the convolutions `φ ⋆ G₁` and `φ ⋆ G₂` have the same
 property for all pairs.
 
-## Main results
+## ii. Key results
 
-* `HasWeakGradient`: the definition.
-* `HasWeakGradient.of_contDiff`: a continuously differentiable function has a weak gradient.
-* `HasWeakGradient.ae_eq`: the weak gradient is unique almost everywhere.
-* `HasWeakGradient.gradient_convolution`: the gradient of a convolution.
-* `exists_smul_convolution_sub`: convolutions of vector fields with parallel increments.
+- `HasWeakGradient` : The definition.
+- `HasWeakGradient.of_contDiff` : A continuously differentiable function has a weak gradient.
+- `HasWeakGradient.ae_eq` : The weak gradient is unique almost everywhere.
+- `HasWeakGradient.gradient_convolution` : The gradient of a convolution.
+- `exists_smul_convolution_sub` : Convolutions of vector fields with parallel increments.
+
+## iii. Table of contents
+
+- A. Weak gradients
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open Filter InnerProductSpace MeasureTheory Set Topology
 open scoped ContDiff Convolution
+
+/-!
+
+## A. Weak gradients
+
+-/
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E] {μ : Measure E}
@@ -51,7 +68,7 @@ structure HasWeakGradient (h : E → ℝ) (G : E → E) (μ : Measure E) : Prop 
 namespace HasWeakGradient
 
 /-- A continuously differentiable function has its gradient as a weak gradient. -/
-theorem of_contDiff [μ.IsAddHaarMeasure] {h : E → ℝ} (hh : ContDiff ℝ 1 h) :
+lemma of_contDiff [μ.IsAddHaarMeasure] {h : E → ℝ} (hh : ContDiff ℝ 1 h) :
     HasWeakGradient h (gradient h) μ := by
   have hg : Continuous (gradient h) :=
     (toDual ℝ E).symm.continuous.comp (hh.continuous_fderiv one_ne_zero)
@@ -72,7 +89,7 @@ theorem of_contDiff [μ.IsAddHaarMeasure] {h : E → ℝ} (hh : ContDiff ℝ 1 h
 
 /-- Functions that are equal almost everywhere have weak gradients that are equal almost
 everywhere. -/
-theorem ae_eq {h₁ h₂ : E → ℝ} {G₁ G₂ : E → E} (H₁ : HasWeakGradient h₁ G₁ μ)
+lemma ae_eq {h₁ h₂ : E → ℝ} {G₁ G₂ : E → E} (H₁ : HasWeakGradient h₁ G₁ μ)
     (H₂ : HasWeakGradient h₂ G₂ μ) (he : h₁ =ᵐ[μ] h₂) : G₁ =ᵐ[μ] G₂ := by
   refine ae_eq_of_integral_contDiff_smul_eq H₁.locallyIntegrable_gradient
     H₂.locallyIntegrable_gradient fun φ hφ hc => ext_inner_right ℝ fun w => ?_
@@ -90,7 +107,7 @@ theorem ae_eq {h₁ h₂ : E → ℝ} {G₁ G₂ : E → E} (H₁ : HasWeakGradi
 
 /-- The gradient of the convolution of a function with a smooth function with compact support is the
 convolution of the weak gradient. -/
-theorem gradient_convolution [μ.IsAddHaarMeasure] {h : E → ℝ} {G : E → E}
+lemma gradient_convolution [μ.IsAddHaarMeasure] {h : E → ℝ} {G : E → E}
     (H : HasWeakGradient h G μ) {φ : E → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (x : E) : gradient (φ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] h) x =
       (φ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] G) x := by
@@ -134,14 +151,14 @@ private noncomputable def parallelDefect (x : E) : E →L[ℝ] E :=
   ‖x‖ ^ 2 • ContinuousLinearMap.id ℝ E - (innerSL ℝ x).smulRight x
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem parallelDefect_apply (x D : E) :
+private lemma parallelDefect_apply (x D : E) :
     parallelDefect x D = ‖x‖ ^ 2 • D - ⟪x, D⟫_ℝ • x := by
   simp [parallelDefect]
 
 /-- Let `G₁ v - G₂ w` be a multiple of `v - w` for almost all pairs `(v, w)`. Then the convolutions
 of the two vector fields with a continuous function with compact support have this property for all
 pairs of different vectors. -/
-theorem exists_smul_convolution_sub [μ.IsAddHaarMeasure] {G₁ G₂ : E → E}
+lemma exists_smul_convolution_sub [μ.IsAddHaarMeasure] {G₁ G₂ : E → E}
     (h₁ : LocallyIntegrable G₁ μ) (h₂ : LocallyIntegrable G₂ μ)
     (h : ∀ᵐ p ∂μ.prod μ, ∃ k : ℝ, G₁ p.1 - G₂ p.2 = k • (p.1 - p.2)) {φ : E → ℝ}
     (hφ : Continuous φ) (hc : HasCompactSupport φ) {v w : E} (hvw : v ≠ w) :

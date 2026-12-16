@@ -48,21 +48,6 @@ determines the small charge density from the electric field.
 
 @[expose] public section
 
-namespace Space
-
-open Matrix
-
-/-- The cross product of two differentiable vector fields is differentiable. -/
-lemma differentiable_fun_cross {f g : Space → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
-    (hg : Differentiable ℝ g) : Differentiable ℝ fun x => f x ⨯ₑ₃ g x := by
-  refine differentiable_euclidean.mpr fun i => ?_
-  fin_cases i <;>
-  simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cross_apply_zero, cross_apply_one,
-    cross_apply_two] <;>
-  fun_prop
-
-end Space
-
 namespace Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix

@@ -6,23 +6,25 @@ Authors: Bastiaan Braams
 module
 
 public import Plasma.ParticleMotion.GuidingCenter
-import Plasma.FluidModel.Induction
+import Plasma.VectorCalculus.CrossProduct
 /-!
 
 # Conservation of phase space volume by guiding centers
+
+Liouville's theorem for the guiding center equations.
 
 ## i. Overview
 
 The motion of a guiding center with fixed magnetic moment `μ` is a motion in the space of positions
 and parallel velocities. The volume element that is conserved is not `dX du` but `B*∥ dX du` with
 the factor `B*∥ = b ⬝ B*`. The flux of volume has the components
-`B*∥ dX/dt = u B* + E* × b` and `B*∥ du/dt = (q / m) E* ⬝ B*`, which are smooth functions of the
+`B*∥ dX/dt = u B* + E* ⨯ b` and `B*∥ du/dt = (q / m) E* ⬝ B*`, which are smooth functions of the
 position also where `B*∥` vanishes.
 
 Liouville's theorem is the identity
 `∂B*∥/∂t + ∇ ⬝ (B*∥ dX/dt) + ∂(B*∥ du/dt)/∂u = 0`. It holds for all potentials and for every
 vector field `b`. It expresses that `B*` and `E*` are the fields of the modified potentials
-`A + (m u / q) b` and `φ + (μ / q) B`. They satisfy `∇ ⬝ B* = 0` and `∂B*/∂t = -∇ × E*`.
+`A + (m u / q) b` and `φ + (μ / q) B`. They satisfy `∇ ⬝ B* = 0` and `∂B*/∂t = -∇ ⨯ E*`.
 
 ## ii. Key results
 
@@ -128,7 +130,7 @@ lemma div_modifiedMagneticField (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 
   simp only [modifiedMagneticField_eq_curl hA hb]
   exact congrFun (div_of_curl_eq_zero _ (slice (contDiff_modifiedVectorPotential hA hb u) t)) x
 
-/-- The modified fields satisfy Faraday's law `∂B*/∂t = -∇ × E*` at a fixed parallel velocity and
+/-- The modified fields satisfy Faraday's law `∂B*/∂t = -∇ ⨯ E*` at a fixed parallel velocity and
 magnetic moment. -/
 lemma curl_modifiedElectricField (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
     (hb : ContDiff ℝ 2 ↿b) (hB : ContDiff ℝ 2 ↿B) (t : Time) (x : Space) (u μ : ℝ) :
@@ -158,7 +160,7 @@ noncomputable def guidingCenterVolumeDensity (t : Time) (x : Space) (u : ℝ) : 
   ⟪b t x, s.modifiedMagneticField A b t x u⟫_ℝ
 
 variable (s φ A b B) in
-/-- The flux of volume `u B* + E* × b` in space. -/
+/-- The flux of volume `u B* + E* ⨯ b` in space. -/
 noncomputable def guidingCenterSpaceFlux (μ : ℝ) (t : Time) (x : Space) (u : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   u • s.modifiedMagneticField A b t x u + s.modifiedElectricField φ A b B t x u μ ⨯ₑ₃ b t x
@@ -241,7 +243,7 @@ theorem guidingCenter_liouville (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿�
           fun x => s.modifiedElectricField φ A b B t x u μ ⨯ₑ₃ b t x := rfl
     rw [h3, div_add _ _ (hBx.const_smul u) (differentiable_fun_cross hEx hbx), Pi.add_apply,
       div_smul _ _ hBx, Pi.smul_apply, div_modifiedMagneticField hA hb, smul_zero, zero_add]
-    exact div_cross hEx hbx x
+    exact div_cross _ _ hEx hbx x
   -- The derivative of the flux in the direction of the parallel velocity.
   have hl : HasDerivAt (fun u : ℝ => s.mass * u / s.charge) (s.mass / s.charge) u := by
     simpa using ((hasDerivAt_id u).const_mul s.mass).div_const s.charge

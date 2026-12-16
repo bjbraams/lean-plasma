@@ -79,7 +79,6 @@ lemma dragVelocity_iff (hm : m ≠ 0) (hν : ν ≠ 0) (hb : ‖b‖ = 1) :
   have hFb : ⟪F ⨯ₑ₃ b, b⟫_ℝ = 0 := inner_cross_right_self _ _
   constructor
   · intro h
-    -- The components of the balance along the field and after a cross product with the field.
     have h2 : m * ν * ⟪b, u⟫_ℝ = ⟪b, F⟫_ℝ := by
       have h3 := congrArg (fun w => ⟪b, w⟫_ℝ) h
       have h4 : ⟪b, u ⨯ₑ₃ b⟫_ℝ = 0 := by rw [real_inner_comm, inner_cross_right_self]

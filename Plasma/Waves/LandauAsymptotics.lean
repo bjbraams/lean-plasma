@@ -375,7 +375,7 @@ lemma IsLinearMode.exists_norm_field_le_of_ne_zero (hq : s.charge ≠ 0) (hn : 0
 /-- Landau damping of waves of every wavenumber. In a Maxwellian plasma let the field of free
 particles with the initial perturbation decay at the rate `γ₀ > 0`. Then the electric field decays
 exponentially. The rate `γ` and the constant `C` depend only on the plasma, `k` and `γ₀`. -/
-theorem IsLinearMode.exists_norm_field_le_of_pos (hq : s.charge ≠ 0) (hn : 0 < n)
+lemma IsLinearMode.exists_norm_field_le_of_pos (hq : s.charge ≠ 0) (hn : 0 < n)
     (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
     ∃ γ C : ℝ, 0 < γ ∧ 0 < C ∧ ∀ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ) (A : ℝ),
       IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →
@@ -399,7 +399,7 @@ dielectric function `D` with `Im z ≥ -γ`, where `γ ≥ 0`. Let the zeros be 
 `Im z = -γ`. Let the field `S` of free particles with the initial perturbation decay at a rate
 `γ₀ > γ`. The difference of the electric field and the sum of the terms
 `-i Ŝ(z) / D'(z) exp (-i z t)` is bounded by a constant times `exp (-γ t)`. -/
-theorem IsLinearMode.exists_norm_field_sub_sum_le {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
+lemma IsLinearMode.exists_norm_field_sub_sum_le {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
     (h : IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E) (hq : s.charge ≠ 0) (hn : 0 < n)
     (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ γ₀ A : ℝ} (hγ : 0 ≤ γ) (hγ₀ : γ < γ₀) (Z : Finset ℂ)
     (hZ : ∀ ω : ℂ, -γ ≤ ω.im → (s.landauDielectric 𝓕 kB T n k ω = 0 ↔ ω ∈ Z))

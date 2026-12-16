@@ -16,28 +16,45 @@ import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.Deriv.Matrix
 /-!
+
 # Liouville's theorem on flows without divergence
+
+## i. Overview
 
 The flow of a vector field without divergence preserves volume. The determinant of a matrix that
 satisfies `M' = A M` satisfies `(det M)' = (tr A) det M`. The derivative of a flow with respect to
 the initial point satisfies such an equation, where `A` is the derivative of the vector field. If
 the trace of `A` is zero, the determinant keeps its initial value one.
 
-## Main results
+## ii. Key results
 
-* `Matrix.hasDerivAt_det_of_hasDerivAt_mul`: the derivative of the determinant.
-* `hasDerivAt_fderiv_flow`: the differential equation of the derivative of a flow.
-* `det_fderiv_flow_eq_one`: the determinant of the derivative of the flow.
-* `measurePreserving_flow`: the flow preserves Haar measure.
+- `Matrix.hasDerivAt_det_of_hasDerivAt_mul` : The derivative of the determinant.
+- `hasDerivAt_fderiv_flow` : The differential equation of the derivative of a flow.
+- `det_fderiv_flow_eq_one` : The determinant of the derivative of the flow.
+- `measurePreserving_flow` : The flow preserves Haar measure.
+
+## iii. Table of contents
+
+- A. The determinant and the volume
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open MeasureTheory
 
+/-!
+
+## A. The determinant and the volume
+
+-/
+
 /-- If the entries of a matrix satisfy `M' = A M`, the determinant satisfies
 `(det M)' = (tr A) det M`. -/
-theorem Matrix.hasDerivAt_det_of_hasDerivAt_mul {n : Type*} [Fintype n] [DecidableEq n]
+lemma Matrix.hasDerivAt_det_of_hasDerivAt_mul {n : Type*} [Fintype n] [DecidableEq n]
     {M : ℝ → Matrix n n ℝ} {A : Matrix n n ℝ} {t : ℝ}
     (h : ∀ i j, HasDerivAt (fun t => M t i j) ((A * M t) i j) t) :
     HasDerivAt (fun t => (M t).det) (A.trace * (M t).det) t := by
@@ -50,7 +67,7 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The derivative of a flow with respect to the initial point satisfies the linearized
 equation. -/
-theorem hasDerivAt_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
+lemma hasDerivAt_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
     (hflow : ∀ t x, HasDerivAt (fun t => Φ t x) (b t (Φ t x)) t)
     (hb : ∀ t, Differentiable ℝ (b t)) (t : ℝ) (x w : V) :
     HasDerivAt (fun t => fderiv ℝ (Φ t) x w) (fderiv ℝ (b t) (Φ t x) (fderiv ℝ (Φ t) x w)) t := by
@@ -93,7 +110,7 @@ theorem hasDerivAt_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
 variable [FiniteDimensional ℝ V]
 
 /-- The derivative of the flow of a vector field without divergence has determinant one. -/
-theorem det_fderiv_flow_eq_one (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
+lemma det_fderiv_flow_eq_one (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
     (hflow : ∀ t x, HasDerivAt (fun t => Φ t x) (b t (Φ t x)) t)
     (hb : ∀ t, Differentiable ℝ (b t))
     (hdiv : ∀ t x, LinearMap.trace ℝ V (fderiv ℝ (b t) x : V →ₗ[ℝ] V) = 0) (t : ℝ) (x : V) :
@@ -120,7 +137,7 @@ theorem det_fderiv_flow_eq_one (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x 
   exact LinearMap.det_id
 
 /-- Liouville's theorem. The flow of a vector field without divergence preserves Haar measure. -/
-theorem measurePreserving_flow [MeasurableSpace V] [BorelSpace V] (μ : Measure V)
+lemma measurePreserving_flow [MeasurableSpace V] [BorelSpace V] (μ : Measure V)
     [μ.IsAddHaarMeasure] (hΦ : ContDiff ℝ 2 ↿Φ) (h0 : ∀ x, Φ 0 x = x)
     (hflow : ∀ t x, HasDerivAt (fun t => Φ t x) (b t (Φ t x)) t)
     (hb : ∀ t, Differentiable ℝ (b t))

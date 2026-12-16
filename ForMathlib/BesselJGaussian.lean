@@ -15,7 +15,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Integral.Prod
 /-!
+
 # Gaussian averages of the Bessel function `J₀` in the plane
+
+## i. Overview
 
 The average of `J₀ (a |v|) ^ 2` over the plane with the Gaussian weight `(β / π) exp (-β |v|²)` is
 `exp (-b) I₀ b` with `b = a² / (2 β)`. This is a case of the second exponential integral of Weber.
@@ -23,11 +26,19 @@ The average of `J₀ (a |v|) ^ 2` over the plane with the Gaussian weight `(β /
 The proof writes both factors `J₀ (a |v|)` as averages of plane waves over the direction of the wave
 vector and takes the Gaussian integral first.
 
-## Main results
+## ii. Key results
 
-* `Real.integral_gaussian_mul_besselJZero_sq`: the average of the square.
-* `Real.besselJZero_sq_le_one`: the function `J₀` is bounded by one.
-* `besselWeight_zero_lt_one`: the average is less than one for `b > 0`.
+- `Real.integral_gaussian_mul_besselJZero_sq` : The average of the square.
+- `Real.besselJZero_sq_le_one` : The function `J₀` is bounded by one.
+- `besselWeight_zero_lt_one` : The average is less than one for `b > 0`.
+
+## iii. Table of contents
+
+- A. Gaussian averages
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -36,7 +47,13 @@ open MeasureTheory Set Complex
 
 namespace Real
 
-private theorem gaussian_mul_exp {β : ℝ} (hβ : 0 < β) (p q : ℝ) :
+/-!
+
+## A. Gaussian averages
+
+-/
+
+private lemma gaussian_mul_exp {β : ℝ} (hβ : 0 < β) (p q : ℝ) :
     Integrable (fun v : ℝ × ℝ => ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ) *
         cexp ((p * v.1 + q * v.2 : ℝ) * I)) ∧
       ∫ v : ℝ × ℝ, ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ) *
@@ -86,7 +103,7 @@ private theorem gaussian_mul_exp {β : ℝ} (hβ : 0 < β) (p q : ℝ) :
     hsq + (cexp (-(p : ℂ) ^ 2 / (4 * β)) * cexp (-(q : ℂ) ^ 2 / (4 * β))) * hnorm
 
 /-- The average of plane waves over the direction of the wave vector. -/
-private theorem integral_cexp_direction (a : ℝ) (v : ℝ × ℝ) :
+private lemma integral_cexp_direction (a : ℝ) (v : ℝ × ℝ) :
     ∫ θ in (0 : ℝ)..2 * π, cexp ((a * (v.1 * cos θ + v.2 * sin θ) : ℝ) * I) =
       2 * π * besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) := by
   set z : ℂ := ⟨v.1, v.2⟩ with hz
@@ -103,7 +120,7 @@ private theorem integral_cexp_direction (a : ℝ) (v : ℝ × ℝ) :
   ring_nf
 
 /-- The average of `exp (-b (1 + cos θ))` over `θ`. -/
-private theorem integral_exp_one_add_cos (b φ : ℝ) :
+private lemma integral_exp_one_add_cos (b φ : ℝ) :
     ∫ θ in (0 : ℝ)..2 * π, rexp (-(b * (1 + cos (θ - φ)))) = 2 * π * besselWeight b 0 := by
   have hper : Function.Periodic (fun θ => rexp (-(b * (1 + cos θ)))) (2 * π) := fun θ => by
     simp only [cos_add_two_pi]
@@ -135,11 +152,11 @@ private theorem integral_exp_one_add_cos (b φ : ℝ) :
     push_cast at h5 ⊢
     exact h5
   rw [ofReal_inj.mp h4]
-  simp
+  simp only [Int.natAbs_zero, CharP.cast_eq_zero]
   ring
 
 /-- The Gaussian function in the plane is integrable. -/
-theorem integrable_gaussian_plane {β : ℝ} (hβ : 0 < β) :
+lemma integrable_gaussian_plane {β : ℝ} (hβ : 0 < β) :
     Integrable fun v : ℝ × ℝ => rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) := by
   refine ((integrable_exp_neg_mul_sq hβ).mul_prod (integrable_exp_neg_mul_sq hβ)).congr
     (.of_forall fun v => ?_)
@@ -147,12 +164,12 @@ theorem integrable_gaussian_plane {β : ℝ} (hβ : 0 < β) :
   rw [← Real.exp_add]
   ring_nf
 
-private theorem integrable_gaussian {β : ℝ} (hβ : 0 < β) :
+private lemma integrable_gaussian {β : ℝ} (hβ : 0 < β) :
     Integrable fun v : ℝ × ℝ => ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ) := by
   simpa using (gaussian_mul_exp hβ 0 0).1
 
 /-- The average over the direction of a wave vector can be taken after the Gaussian integral. -/
-private theorem integral_mul_besselJZero {F : ℝ × ℝ → ℂ} (hF : Integrable F) (a : ℝ) :
+private lemma integral_mul_besselJZero {F : ℝ × ℝ → ℂ} (hF : Integrable F) (a : ℝ) :
     2 * π * ∫ v, F v * besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) =
       ∫ θ in (0 : ℝ)..2 * π, ∫ v, F v * cexp ((a * (v.1 * cos θ + v.2 * sin θ) : ℝ) * I) := by
   rw [intervalIntegral.integral_of_le (by positivity), integral_integral_swap, ← integral_const_mul]
@@ -170,7 +187,7 @@ private theorem integral_mul_besselJZero {F : ℝ × ℝ → ℂ} (hF : Integrab
         (.of_forall fun p => mul_comm _ _)
     rw [norm_exp_ofReal_mul_I]
 
-private theorem abs_besselJZero_le_one (x : ℝ) : |besselJZero x| ≤ 1 := by
+private lemma abs_besselJZero_le_one (x : ℝ) : |besselJZero x| ≤ 1 := by
   have h1 := integral_cexp_mul_cos_sub x 0
   have h2 : ‖∫ θ in (0 : ℝ)..2 * π, cexp (x * cos (θ - 0) * I)‖ ≤ 1 * |2 * π - 0| := by
     refine intervalIntegral.norm_integral_le_of_norm_le_const fun θ _ => ?_
@@ -182,17 +199,17 @@ private theorem abs_besselJZero_le_one (x : ℝ) : |besselJZero x| ≤ 1 := by
   exact (mul_le_iff_le_one_right two_pi_pos).mp h2
 
 /-- The function `J₀` is bounded by one. -/
-theorem besselJZero_sq_le_one (x : ℝ) : besselJZero x ^ 2 ≤ 1 := by
+lemma besselJZero_sq_le_one (x : ℝ) : besselJZero x ^ 2 ≤ 1 := by
   rw [← sq_abs]
   exact pow_le_one₀ (abs_nonneg _) (abs_besselJZero_le_one x)
 
 /-- The function `J₀` is continuous. -/
-theorem continuous_besselJZero : Continuous besselJZero :=
+lemma continuous_besselJZero : Continuous besselJZero :=
   continuous_iff_continuousAt.mpr fun x => (hasDerivAt_besselJZero x).continuousAt
 
 /-- The average of `J₀ (a |v|) ^ 2` with the Gaussian weight `(β / π) exp (-β |v|²)` in the plane is
 `exp (-b) I₀ b` with `b = a² / (2 β)`. -/
-theorem integral_gaussian_mul_besselJZero_sq {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integral_gaussian_mul_besselJZero_sq {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     ∫ v : ℝ × ℝ, β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) *
       besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) ^ 2 = besselWeight (a ^ 2 / (2 * β)) 0 := by
   set b := a ^ 2 / (2 * β) with hb
@@ -253,7 +270,7 @@ theorem integral_gaussian_mul_besselJZero_sq {β : ℝ} (hβ : 0 < β) (a : ℝ)
 end Real
 
 /-- The weight of `n = 0` is less than one for `b > 0`. -/
-theorem besselWeight_zero_lt_one {b : ℝ} (hb : 0 < b) : besselWeight b 0 < 1 := by
+lemma besselWeight_zero_lt_one {b : ℝ} (hb : 0 < b) : besselWeight b 0 < 1 := by
   have h1 := (hasSum_besselWeight b).summable.sum_le_tsum {0, 1}
     (fun n _ => besselWeight_nonneg hb.le n)
   rw [(hasSum_besselWeight b).tsum_eq, Finset.sum_pair (by norm_num)] at h1

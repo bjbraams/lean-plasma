@@ -10,24 +10,41 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 /-!
+
 # Differentiation of integrals of functions with compact support
+
+## i. Overview
 
 For a continuously differentiable function `F` of a parameter `p` and a variable `v` that vanishes
 for `v` outside a fixed compact set, the integral over `v` is differentiable in `p` and its
 derivative is the integral of the derivative.
 
-## Main results
+## ii. Key results
 
-* `hasFDerivAt_setIntegral_of_contDiff`: the derivative of the integral over a compact set.
-* `hasFDerivAt_integral_of_contDiff_of_isCompact`: the derivative of the integral.
-* `contDiff_integral_of_contDiff_of_isCompact`: the integral is continuously differentiable.
-* `fderiv_integral_apply_of_contDiff_of_isCompact`: the derivative of the integral in a given
+- `hasFDerivAt_setIntegral_of_contDiff` : The derivative of the integral over a compact set.
+- `hasFDerivAt_integral_of_contDiff_of_isCompact` : The derivative of the integral.
+- `contDiff_integral_of_contDiff_of_isCompact` : The integral is continuously differentiable.
+- `fderiv_integral_apply_of_contDiff_of_isCompact` : The derivative of the integral in a given
   direction.
+
+## iii. Table of contents
+
+- A. Differentiation under the integral
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open MeasureTheory Set
+
+/-!
+
+## A. Differentiation under the integral
+
+-/
 
 variable {H V E : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimensional ℝ H]
   [NormedAddCommGroup V] [NormedSpace ℝ V] [MeasurableSpace V] [BorelSpace V]
@@ -36,7 +53,7 @@ variable {H V E : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimen
 
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` in a compact set is
 differentiable in the parameter `p`. -/
-theorem hasFDerivAt_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
+lemma hasFDerivAt_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
     (hK : IsCompact K) (p₀ : H) :
     HasFDerivAt (fun p => ∫ v in K, F (p, v) ∂μ)
       (∫ v in K, (fderiv ℝ F (p₀, v)).comp (ContinuousLinearMap.inl ℝ H V) ∂μ) p₀ := by
@@ -63,7 +80,7 @@ theorem hasFDerivAt_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff �
 
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` in a compact set is
 continuously differentiable in the parameter `p`. -/
-theorem contDiff_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
+lemma contDiff_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
     (hK : IsCompact K) : ContDiff ℝ 1 fun p => ∫ v in K, F (p, v) ∂μ := by
   have : ProperSpace H := FiniteDimensional.proper ℝ H
   refine contDiff_one_iff_hasFDerivAt.mpr
@@ -77,7 +94,7 @@ theorem contDiff_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` is differentiable in
 the parameter `p` if `F (p, v)` vanishes for all `v` outside a compact set that does not depend on
 `p`. -/
-theorem hasFDerivAt_integral_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)
+lemma hasFDerivAt_integral_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)
     {K : Set V} (hK : IsCompact K) (hsupp : ∀ p, ∀ v ∉ K, F (p, v) = 0) (p₀ : H) :
     HasFDerivAt (fun p => ∫ v, F (p, v) ∂μ)
       (∫ v, (fderiv ℝ F (p₀, v)).comp (ContinuousLinearMap.inl ℝ H V) ∂μ) p₀ := by
@@ -97,7 +114,7 @@ theorem hasFDerivAt_integral_of_contDiff_of_isCompact {F : H × V → E} (hF : C
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` is continuously
 differentiable in the parameter `p` if `F (p, v)` vanishes for all `v` outside a compact set that
 does not depend on `p`. -/
-theorem contDiff_integral_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)
+lemma contDiff_integral_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)
     {K : Set V} (hK : IsCompact K) (hsupp : ∀ p, ∀ v ∉ K, F (p, v) = 0) :
     ContDiff ℝ 1 fun p => ∫ v, F (p, v) ∂μ := by
   simpa only [setIntegral_eq_integral_of_forall_compl_eq_zero fun v hv => hsupp _ v hv] using
@@ -106,7 +123,7 @@ theorem contDiff_integral_of_contDiff_of_isCompact {F : H × V → E} (hF : Cont
 omit [FiniteDimensional ℝ H] [MeasurableSpace V] [BorelSpace V] [SecondCountableTopology V] in
 /-- The derivative of a continuously differentiable function `F (p, v)` with respect to the
 parameter `p` in a fixed direction is continuous in `v`. -/
-theorem continuous_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 1 F) (p₀ w : H) :
+lemma continuous_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 1 F) (p₀ w : H) :
     Continuous fun v => fderiv ℝ (fun p => F (p, v)) p₀ w := by
   have h (v : V) : fderiv ℝ (fun p => F (p, v)) p₀ w = fderiv ℝ F (p₀, v) (w, 0) := by
     have hd : HasFDerivAt (fun p => F (p, v))
@@ -123,7 +140,7 @@ theorem continuous_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 
 omit [FiniteDimensional ℝ H] [SecondCountableTopology V] in
 /-- Under the hypotheses of `hasFDerivAt_integral_of_contDiff_of_isCompact` the derivative of
 `F (p, v)` with respect to the parameter in a fixed direction is integrable in `v`. -/
-theorem integrable_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
+lemma integrable_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
     (hK : IsCompact K) (hsupp : ∀ p, ∀ v ∉ K, F (p, v) = 0) (p₀ w : H) :
     Integrable (fun v => fderiv ℝ (fun p => F (p, v)) p₀ w) μ := by
   refine (continuous_fderiv_parameter_apply hF p₀ w).integrable_of_hasCompactSupport
@@ -134,7 +151,7 @@ theorem integrable_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 
 
 /-- Under the hypotheses of `hasFDerivAt_integral_of_contDiff_of_isCompact` the derivative of the
 integral in a given direction is the integral of the derivative in that direction. -/
-theorem fderiv_integral_apply_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)
+lemma fderiv_integral_apply_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)
     {K : Set V} (hK : IsCompact K) (hsupp : ∀ p, ∀ v ∉ K, F (p, v) = 0) (p₀ w : H) :
     fderiv ℝ (fun p => ∫ v, F (p, v) ∂μ) p₀ w = ∫ v, fderiv ℝ (fun p => F (p, v)) p₀ w ∂μ := by
   have hd (v : V) : HasFDerivAt (fun p => F (p, v))

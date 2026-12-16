@@ -9,6 +9,7 @@ public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.Magnetohydrodynamics.Resistive
 public import Plasma.ParticleMotion.CanonicalMomentum
 public import Plasma.VectorCalculus.BoxEvolution
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The magnetic helicity
@@ -25,7 +26,7 @@ Such a gauge transformation changes the helicity by `c` times the magnetic flux 
 
 The fields `E = -∇φ - ∂A/∂t` and `B` satisfy the balance
 
-`∂(A ⬝ B)/∂t + ∇ ⬝ (φ B + E × A) = -2 E ⬝ B`.
+`∂(A ⬝ B)/∂t + ∇ ⬝ (φ B + E ⨯ A) = -2 E ⬝ B`.
 
 At a perfectly conducting wall the electric field is normal to the wall and the magnetic field is
 tangent. The flux is then zero and the rate of change of the helicity is `-2 ∫ E ⬝ B`. In a plasma
@@ -91,7 +92,7 @@ lemma curl_add_grad (hA : Differentiable ℝ A) (hχ : ContDiff ℝ 2 χ) :
 /-- The product of a gradient and a curl is a divergence. -/
 lemma div_smul_curl (hA : ContDiff ℝ 2 A) (hχ : Differentiable ℝ χ) (x : Space) :
     (∇ ⬝ fun x => χ x • (∇ ⨯ A) x) x = ⟪∇ χ x, (∇ ⨯ A) x⟫_ℝ := by
-  rw [div_fun_smul hχ ((contDiff_space_curl (n := 1) hA).differentiable one_ne_zero),
+  rw [div_fun_smul _ _ hχ ((contDiff_space_curl (n := 1) hA).differentiable one_ne_zero),
     congrFun (div_of_curl_eq_zero A hA) x]
   simp
 
@@ -106,7 +107,7 @@ lemma integral_inner_grad_curl (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ)
   simp only [div_smul_curl hA (hχ.differentiable two_ne_zero)]
 
 /-- A gauge transformation changes the helicity by the flux of `χ B` through the faces. -/
-theorem magneticHelicity_add_grad (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ) (hab : a ≤ b) :
+lemma magneticHelicity_add_grad (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ) (hab : a ≤ b) :
     magneticHelicity (fun x => A x + ∇ χ x) a b =
       magneticHelicity A a b + boxFlux (fun x => χ x • (∇ ⨯ A) x) a b := by
   have hB := (contDiff_space_curl (n := 1) hA).continuous
@@ -144,7 +145,7 @@ lemma IsTangentToBox.smul {v : Space → EuclideanSpace ℝ (Fin 3)} (hv : IsTan
   simp only [PiLp.smul_apply, (hv i y hy).1, (hv i y hy).2, smul_zero, and_self]
 
 /-- The helicity of a magnetic field that is tangent to the faces is gauge invariant. -/
-theorem magneticHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ) (hab : a ≤ b)
+lemma magneticHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ) (hab : a ≤ b)
     (hB : IsTangentToBox (∇ ⨯ A) a b) :
     magneticHelicity (fun x => A x + ∇ χ x) a b = magneticHelicity A a b := by
   rw [magneticHelicity_add_grad hA hχ hab, boxFlux_eq_zero hab (hB.smul χ), add_zero]
@@ -152,7 +153,7 @@ theorem magneticHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hχ : ContDiff
 /-- Two opposite faces in the direction `j` are identified and the magnetic field is tangent to the
 other faces. A gauge function that increases by `c` from one of the two faces to the other changes
 the helicity by `c` times the magnetic flux through the face. -/
-theorem magneticHelicity_add_grad_of_increment (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ)
+lemma magneticHelicity_add_grad_of_increment (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ)
     (hab : a ≤ b) (j : Fin 3) (c : ℝ)
     (hB : ∀ i ≠ j, ∀ z : Fin 2 → ℝ, (∇ ⨯ A) (pointOfCoord (i.insertNth (a i) z)) i = 0 ∧
       (∇ ⨯ A) (pointOfCoord (i.insertNth (b i) z)) i = 0)
@@ -236,16 +237,16 @@ lemma deriv_inner_vectorPotential_magneticField (hφ : ContDiff ℝ 2 ↿φ) (hA
     have d2 : Differentiable ℝ fun x => E x ⨯ₑ₃ A t x := differentiable_fun_cross dE dA
     rw [h1, div_smul _ _ (d1.add d2), div_add _ _ d1 d2]
     simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, neg_one_mul]
-    rw [div_cross dE dA]
+    rw [div_cross _ _ dE dA]
     exact congrArg (fun r => -(r + _)) (div_smul_curl hAt dφ x)
   rw [htime, hdiv, hcurlE, inner_neg_right]
   have hEx : E x = -(∇ (φ t) x) - D x := rfl
   rw [hEx, inner_sub_left, inner_neg_left]
   ring
 
-/-- The rate of change of the helicity is the flux of `-(φ B + E × A)` through the faces of the box
+/-- The rate of change of the helicity is the flux of `-(φ B + E ⨯ A)` through the faces of the box
 minus twice the integral of `E ⬝ B`. -/
-theorem deriv_magneticHelicity (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b)
+lemma deriv_magneticHelicity (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b)
     (t : Time) :
     ∂ₜ (fun t => magneticHelicity (A t) a b) t =
       boxFlux (fun x => -(φ t x • magneticFieldOfPotential A t x +
@@ -334,7 +335,7 @@ variable {𝓕 : FreeSpace} {γ η : ℝ} {ρ p : Time → Space → ℝ}
 
 /-- The helicity of a resistive plasma with perfectly conducting walls changes at the rate
 `-2 ∫ η J ⬝ B`. -/
-theorem IsResistiveMHD.deriv_magneticHelicity
+lemma IsResistiveMHD.deriv_magneticHelicity
     (h : IsResistiveMHD 𝓕 γ η ρ p u (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) J)
     (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b) (t : Time)
     (hE : IsNormalToBox (electricFieldOfPotentials φ A t) a b)
@@ -382,7 +383,7 @@ noncomputable def relativeHelicity (A A' : Space → EuclideanSpace ℝ (Fin 3))
     ℝ := ∫ y in Set.Icc a b, ⟪A (pointOfCoord y) + A' (pointOfCoord y),
       (∇ ⨯ A) (pointOfCoord y) - (∇ ⨯ A') (pointOfCoord y)⟫_ℝ
 
-/-- The relative helicity is the difference of the helicities plus the flux of `A × A'` through the
+/-- The relative helicity is the difference of the helicities plus the flux of `A ⨯ A'` through the
 faces. -/
 lemma relativeHelicity_eq (hA : ContDiff ℝ 2 A) (hA' : ContDiff ℝ 2 A') (hab : a ≤ b) :
     relativeHelicity A A' a b = magneticHelicity A a b - magneticHelicity A' a b +
@@ -393,7 +394,7 @@ lemma relativeHelicity_eq (hA : ContDiff ℝ 2 A) (hA' : ContDiff ℝ 2 A') (hab
     ((contDiff_fun_cross hA hA').of_le one_le_two)) hab, magneticHelicity, magneticHelicity,
     ← integral_sub (integrableOn_box (hA.continuous.inner hB) a b)
       (integrableOn_box (hA'.continuous.inner hB') a b), relativeHelicity]
-  simp only [div_cross (hA.differentiable two_ne_zero) (hA'.differentiable two_ne_zero)]
+  simp only [div_cross _ _ (hA.differentiable two_ne_zero) (hA'.differentiable two_ne_zero)]
   refine Eq.trans ?_ (integral_add ((integrableOn_box (hA.continuous.inner hB) a b).sub
     (integrableOn_box (hA'.continuous.inner hB') a b))
       (integrableOn_box ((hA'.continuous.inner hB).sub (hA.continuous.inner hB')) a b))
@@ -404,7 +405,7 @@ lemma relativeHelicity_eq (hA : ContDiff ℝ 2 A) (hA' : ContDiff ℝ 2 A') (hab
 
 /-- If the two magnetic fields have the same normal component on the faces, the relative helicity is
 invariant under gauge transformations of both potentials. -/
-theorem relativeHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hA' : ContDiff ℝ 2 A')
+lemma relativeHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hA' : ContDiff ℝ 2 A')
     (hχ : ContDiff ℝ 2 χ) (hχ' : ContDiff ℝ 2 χ') (hab : a ≤ b)
     (hB : IsTangentToBox (fun x => (∇ ⨯ A) x - (∇ ⨯ A') x) a b) :
     relativeHelicity (fun x => A x + ∇ χ x) (fun x => A' x + ∇ χ' x) a b =

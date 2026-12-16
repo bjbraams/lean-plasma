@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 # Cylindrical coordinates
 
+The coordinates and the unit vectors of a cylindrical system.
+
 ## i. Overview
 
 The point with cylindrical coordinates `R`, `φ`, `Z` has the Cartesian coordinates `R cos φ`,

@@ -7,6 +7,7 @@ module
 
 public import Plasma.Magnetohydrodynamics.Basic
 import Plasma.ParticleMotion.UniformField
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # Alfvén waves of any amplitude
@@ -113,7 +114,7 @@ variable {𝓕 : FreeSpace} {ρ σ : ℝ} {p : Time → Space → ℝ}
 
 /-- Each Elsässer field is carried by the other one. Both are accelerated by the gradient of the
 total pressure `p + B² / (2 μ₀)`. -/
-theorem IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u E B J)
+lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u E B J)
     (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u)
     (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) (i : Fin 3) :
     convectiveDeriv (fun t x => elsasserField 𝓕 ρ (-σ) (u t x) (B t x))
@@ -311,7 +312,7 @@ private lemma deriv_const_add {f : Space → ℝ} (a : ℝ) (x : Space) (j : Fin
 /-- A magnetic field of any shape and amplitude without divergence moves through an incompressible
 fluid without change of form. The fluid has the velocity `c + σ b` with `σ = 1` or `σ = -1`, where
 `√(μ₀ ρ) b` is the magnetic field, and the total pressure is constant. -/
-theorem isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
+lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
     (hdiv : ∀ x, (∇ ⬝ b) x = 0) :
     IsIncompressibleMHD 𝓕 ρ (alfvenWavePressure 𝓕 ρ P c b) (alfvenWaveVelocity σ c b)
       (fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x))
@@ -375,7 +376,7 @@ theorem isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : D
 
 /-- If the strength of the magnetic field is uniform, the pressure is uniform and the travelling
 wave is also a solution for an ideal gas with any adiabatic exponent. -/
-theorem isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
+lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
     (hdiv : ∀ x, (∇ ⬝ b) x = 0) {K : ℝ} (hK : ∀ x, ⟪b x, b x⟫_ℝ = K) (γ : ℝ) :
     IsIdealMHD 𝓕 γ (fun _ _ => ρ) (alfvenWavePressure 𝓕 ρ P c b) (alfvenWaveVelocity σ c b)
       (fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x))

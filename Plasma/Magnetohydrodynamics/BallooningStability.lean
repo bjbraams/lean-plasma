@@ -81,7 +81,7 @@ def IsBallooningStable (s α : ℝ) : Prop :=
 variable {s α a b : ℝ} {X X' : ℝ → ℝ}
 
 /-- The potential energy after the addition of the derivative of `(c - α cos θ) Λ X²`. -/
-theorem ballooningEnergy_eq (c : ℝ) (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X')
+lemma ballooningEnergy_eq (c : ℝ) (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X')
     (ha : X a = 0) (hb : X b = 0) :
     ballooningEnergy s α a b X X' = ∫ θ in a..b, (X' θ ^ 2 + (ballooningShear s α θ * X' θ) ^ 2 +
       2 * (c - α * cos θ) * (ballooningShear s α θ * X' θ) * X θ +
@@ -150,7 +150,7 @@ private lemma ballooning_form_nonneg (hα : 0 ≤ α) (h : 4 * α ≤ (s - α) ^
 
 /-- In the region `(s - α)² ≥ 4 α` with `0 ≤ α ≤ 1` or `0 ≤ α ≤ s` the potential energy is at least
 `∫ X'² dθ`. -/
-theorem integral_sq_le_ballooningEnergy (hα : 0 ≤ α) (h : 4 * α ≤ (s - α) ^ 2)
+lemma integral_sq_le_ballooningEnergy (hα : 0 ≤ α) (h : 4 * α ≤ (s - α) ^ 2)
     (h' : α ≤ 1 ∨ α ≤ s) (hab : a ≤ b) (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X')
     (ha : X a = 0) (hb : X b = 0) :
     ∫ θ in a..b, X' θ ^ 2 ≤ ballooningEnergy s α a b X X' := by
@@ -165,13 +165,13 @@ theorem integral_sq_le_ballooningEnergy (hα : 0 ≤ α) (h : 4 * α ≤ (s - α
   linarith
 
 /-- The points with `(s - α)² ≥ 4 α` and `0 ≤ α ≤ 1` or `0 ≤ α ≤ s` are stable. -/
-theorem isBallooningStable_of_sq (hα : 0 ≤ α) (h : 4 * α ≤ (s - α) ^ 2) (h' : α ≤ 1 ∨ α ≤ s) :
+lemma isBallooningStable_of_sq (hα : 0 ≤ α) (h : 4 * α ≤ (s - α) ^ 2) (h' : α ≤ 1 ∨ α ≤ s) :
     IsBallooningStable s α := fun _ _ _ _ hab hX hX' ha hb =>
   (integral_nonneg hab fun _ _ => sq_nonneg _).trans
     (integral_sq_le_ballooningEnergy hα h h' hab hX hX' ha hb)
 
 /-- The points with `0 ≤ α` and `s ≥ α + 2 √α` are stable. -/
-theorem isBallooningStable_of_le (hα : 0 ≤ α) (h : α + 2 * √α ≤ s) : IsBallooningStable s α := by
+lemma isBallooningStable_of_le (hα : 0 ≤ α) (h : α + 2 * √α ≤ s) : IsBallooningStable s α := by
   have h1 := sqrt_nonneg α
   have h2 := sq_sqrt hα
   refine isBallooningStable_of_sq hα ?_ (Or.inr (by linarith))
@@ -179,7 +179,7 @@ theorem isBallooningStable_of_le (hα : 0 ≤ α) (h : α + 2 * √α ≤ s) : I
 
 /-- For every shear `s ≠ 0` the model is stable at all sufficiently small pressure gradients
 `α ≥ 0`. -/
-theorem eventually_isBallooningStable (hs : s ≠ 0) :
+lemma eventually_isBallooningStable (hs : s ≠ 0) :
     ∀ᶠ α in 𝓝[≥] (0 : ℝ), IsBallooningStable s α := by
   have h1 : ∀ᶠ α in 𝓝 (0 : ℝ), 4 * α < (s - α) ^ 2 := by
     refine (by fun_prop : ContinuousAt (fun α : ℝ => 4 * α) 0).eventually_lt
@@ -196,7 +196,7 @@ theorem eventually_isBallooningStable (hs : s ≠ 0) :
 -/
 
 /-- The points at which the trial function `1 + cos θ` has a negative energy are unstable. -/
-theorem not_isBallooningStable_of_trial
+lemma not_isBallooningStable_of_trial
     (h : 12 * α ^ 2 - 26 * α * s - 12 * α + (2 * π ^ 2 - 3) * s ^ 2 + 6 < 0) :
     ¬IsBallooningStable s α := by
   intro hst
@@ -207,7 +207,7 @@ theorem not_isBallooningStable_of_trial
 
 /-- At the shear `s = 1` the model is stable for `0 ≤ α ≤ 3 - 2 √2` and unstable for
 `0.81 ≤ α ≤ 2.35`. -/
-theorem ballooning_boundary_unit_shear :
+lemma ballooning_boundary_unit_shear :
     (∀ α, 0 ≤ α → α ≤ 3 - 2 * √2 → IsBallooningStable 1 α) ∧
       ∀ α, 0.81 ≤ α → α ≤ 2.35 → ¬IsBallooningStable 1 α := by
   refine ⟨fun α h0 h1 => ?_, fun α h0 h1 => ?_⟩

@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 # The adiabatic invariance of the bounce action
 
+A bound on the change of the bounce action in a slowly varying potential.
+
 ## i. Overview
 
 A particle of mass `m` oscillates along a field line in the effective potential `U(x, r)`, where the
@@ -155,7 +157,7 @@ private lemma deriv_potential {z r : ℝ} (hz : |z| < Z) :
 
 /-- The bounce action is the area enclosed by the orbit of the frozen motion, which is a circle in
 the coordinates `z` and `√m v`. -/
-theorem action_eq_circleAction {m R r z v : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z)
+lemma action_eq_circleAction {m R r z v : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z)
     (h : z ^ 2 + m * v ^ 2 ≤ R ^ 2) :
     w.action m R r (m * v ^ 2 / 2 + U (w.position (z, r)) r) =
       circleAction (fun p => √m * w.position p) (z, √m * v, r) := by
@@ -365,7 +367,7 @@ private lemma abs_le_of_confined {m R z v : ℝ} (hm : 0 < m) (hR : 0 ≤ R)
 constant `C` depends on the well, on the bound `R` for the energy and on the range `Λ` of the
 parameter. It does not depend on the rate of change `ε` or on the orbit. If the energy above the
 bottom of the well is at most `R² / 2` up to the time `T`, the action changes by at most `C ε`. -/
-theorem exists_abs_action_sub_le {m R : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z) (Λ : ℝ) :
+lemma exists_abs_action_sub_le {m R : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z) (Λ : ℝ) :
     ∃ C, 0 ≤ C ∧ ∀ (ε T : ℝ) (x v : ℝ → ℝ), 0 ≤ ε → 0 ≤ T → ε * T ≤ Λ →
       IsSlowWellMotion m U ε x v → (∀ t ∈ Icc 0 T, w.Confined m R (ε * t) (x t) (v t)) →
         |w.action m R (ε * T) (slowWellEnergy m U ε x v T) -
@@ -456,7 +458,7 @@ every value of the parameter between `0` and `Λ`. If the parameter changes at a
 rate `ε`, the particle remains in the well with an energy of at most `R² / 2` above the bottom until
 the parameter reaches `Λ`, which is a time of the order of `1 / ε`. During all of this time the
 action differs from its initial value by at most `C ε`. -/
-theorem exists_action_invariance {m R Λ J : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z)
+lemma exists_action_invariance {m R Λ J : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z)
     (hΛ : 0 ≤ Λ) (hJ : ∀ r ∈ Icc 0 Λ, J < w.action m R r (w.bottom r + R ^ 2 / 2)) :
     ∃ C ε₀, 0 ≤ C ∧ 0 < ε₀ ∧ ∀ (ε : ℝ) (x v : ℝ → ℝ), 0 ≤ ε → ε ≤ ε₀ →
       IsSlowWellMotion m U ε x v → w.Confined m R 0 (x 0) (v 0) →

@@ -95,7 +95,6 @@ lemma hasDerivAt_inverse_distribution (hG : ∀ e, HasDerivAt G (G' e) e) (hG' :
   have hanti := strictAnti_of_deriv_neg' hG hG'
   have hinv := Function.leftInverse_invFun hanti.injective
   have hcont : ContinuousAt (Function.invFun G) (G e) := by
-    -- The inverse maps the interval between `G (e + δ)` and `G (e - δ)` into `(e - δ, e + δ)`.
     rw [Metric.continuousAt_iff]
     intro δ hδ
     have h1 := Ioo_mem_nhds (hanti (by linarith : e < e + δ)) (hanti (by linarith : e - δ < e))
@@ -161,7 +160,6 @@ private lemma hasDerivAt_integral_line {X : Type*} [TopologicalSpace X] [Measura
   have hcontc' (s : ℝ) (hs : s ∈ Metric.ball 0 δ) :
       ContinuousOn (fun x => c' (f₀ x + s * g x) * (g x * h x)) K :=
     (hc'.comp (by fun_prop) (hball s hs)).mul (hg.mul hh).continuousOn
-  -- The derivative of the integrand is bounded on a smaller ball.
   have hsub : Metric.closedBall (0 : ℝ) (δ / 2) ⊆ Metric.ball 0 δ :=
     Metric.closedBall_subset_ball (by linarith)
   obtain ⟨C, hC⟩ := ((isCompact_closedBall (0 : ℝ) (δ / 2)).prod hK).exists_bound_of_continuousOn
@@ -491,7 +489,6 @@ lemma secondVariation_pos (hG' : ∀ e, G' e < 0) (hGc : Continuous G') (hφ : C
     (integral_nonneg fun y => sq_nonneg _))
   rw [setIntegral_pos_iff_support_of_nonneg_ae (Eventually.of_forall hnonneg)
     (hcont.continuousOn.integrableOn_compact isCompact_phaseCell)]
-  -- The perturbation differs from zero on a nonempty open subset of the cell.
   have hopen : IsOpen ({z : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) |
       g (pointOfCoord z.1) z.2 ≠ 0} ∩
       (Set.pi univ fun j => Ioo 0 (L j)) ×ˢ univ) :=

@@ -367,7 +367,7 @@ private lemma collisionDifference_sonineTrial (hT : 0 < (T : ℝ))
 
 /-- The matrix element of the linearized Landau operator for collisions between particles of the
 same species with the trial functions that carry a heat flux. -/
-theorem collisionForm_sonineElement_one (hT : 0 < (T : ℝ)) (κ : ℝ)
+lemma collisionForm_sonineElement_one (hT : 0 < (T : ℝ)) (κ : ℝ)
     (a b : EuclideanSpace ℝ (Fin 3)) :
     collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
       (sonineElement s kB T 1 a) (sonineElement s kB T 1 b) =
@@ -567,7 +567,7 @@ lemma lorentzOperator_sonineTrial (hT : 0 < (T : ℝ)) {C : ℝ} (hC : C ≠ 0) 
 
 /-- The matrix elements of the Lorentz operator with the collision frequency `C / |v|³` are
 proportional to the integrals `∫ exp (-x) S_j(x) S_k(x) dx` over the energy. -/
-theorem integral_sonineTrial_mul_lorentzOperator (hT : 0 < (T : ℝ)) {C : ℝ} (hC : C ≠ 0)
+lemma integral_sonineTrial_mul_lorentzOperator (hT : 0 < (T : ℝ)) {C : ℝ} (hC : C ≠ 0)
     (j k : ℕ) (a b : EuclideanSpace ℝ (Fin 3)) :
     ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b v *
         lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T k a) v) =
@@ -675,7 +675,7 @@ lemma integral_exp_mul_sonine :
 -/
 
 /-- The gyration in a magnetic field `B` acts on the trial functions as the rotation of the vector
-`a`. The product of the gradient with `v × B` is the trial function with the vector `B × a`. -/
+`a`. The product of the gradient with `v ⨯ B` is the trial function with the vector `B ⨯ a`. -/
 lemma inner_gradient_sonineTrial_cross (j : ℕ) (a B v : EuclideanSpace ℝ (Fin 3)) :
     ⟪gradient (sonineTrial s kB T j a) v, v ⨯ₑ₃ B⟫_ℝ = sonineTrial s kB T j (B ⨯ₑ₃ a) v := by
   set w := s.thermalSpeed kB T with hwdef

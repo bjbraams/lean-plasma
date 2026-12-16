@@ -15,10 +15,10 @@ import Mathlib.Tactic.FieldSimp
 ## i. Overview
 
 In a uniform magnetic field `B` a species with density `n` and scalar pressure `p` is in force
-balance across the field if `q n v × B = ∇p`. The part of the velocity across the field is the
-diamagnetic velocity `B × ∇p / (q n B²)`.
+balance across the field if `q n v ⨯ B = ∇p`. The part of the velocity across the field is the
+diamagnetic velocity `B ⨯ ∇p / (q n B²)`.
 
-The diamagnetic particle flux `n v = B × ∇p / (q B²)` has zero divergence in a uniform field. The
+The diamagnetic particle flux `n v = B ⨯ ∇p / (q B²)` has zero divergence in a uniform field. The
 diamagnetic flow does not transport density, although it carries a current.
 
 Take the field in the `z` direction and a density that falls in the `x` direction with the inverse
@@ -63,15 +63,15 @@ namespace Species
 
 variable (s : Species) {B v gp : EuclideanSpace ℝ (Fin 3)} {n : ℝ}
 
-/-- The diamagnetic velocity `B × ∇p / (q n B²)` for the density `n` and the pressure gradient
+/-- The diamagnetic velocity `B ⨯ ∇p / (q n B²)` for the density `n` and the pressure gradient
 `gp`. -/
 noncomputable def diamagneticVelocity (B : EuclideanSpace ℝ (Fin 3)) (n : ℝ)
     (gp : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (s.charge * n * ‖B‖ ^ 2)⁻¹ • (B ⨯ₑ₃ gp)
 
 /-- For a velocity and a pressure gradient perpendicular to the field the force balance
-`q n v × B = ∇p` holds exactly for the diamagnetic velocity. -/
-theorem eq_diamagneticVelocity_iff (hq : s.charge ≠ 0) (hn : n ≠ 0) (hB : B ≠ 0)
+`q n v ⨯ B = ∇p` holds exactly for the diamagnetic velocity. -/
+lemma eq_diamagneticVelocity_iff (hq : s.charge ≠ 0) (hn : n ≠ 0) (hB : B ≠ 0)
     (hv : ⟪B, v⟫_ℝ = 0) (hp : ⟪B, gp⟫_ℝ = 0) :
     (s.charge * n) • (v ⨯ₑ₃ B) = gp ↔ v = s.diamagneticVelocity B n gp := by
   have hB2 : ‖B‖ ^ 2 ≠ 0 := by simpa using hB
@@ -98,7 +98,7 @@ theorem eq_diamagneticVelocity_iff (hq : s.charge ≠ 0) (hn : n ≠ 0) (hB : B 
 -/
 
 /-- The diamagnetic particle flux has zero divergence in a uniform magnetic field. -/
-theorem div_diamagneticFlux (B : EuclideanSpace ℝ (Fin 3)) {n p : Space → ℝ} (hn : ∀ x, n x ≠ 0)
+lemma div_diamagneticFlux (B : EuclideanSpace ℝ (Fin 3)) {n p : Space → ℝ} (hn : ∀ x, n x ≠ 0)
     (hp : ContDiff ℝ 2 p) (x : Space) :
     (∇ ⬝ fun x => n x • s.diamagneticVelocity B (n x) (∇ p x)) x = 0 := by
   have hg : Differentiable ℝ (∇ p) := by
@@ -113,7 +113,7 @@ theorem div_diamagneticFlux (B : EuclideanSpace ℝ (Fin 3)) {n p : Space → �
     congr 1
     have := hn y
     rw [mul_right_comm, mul_inv, mul_comm (n y), inv_mul_cancel_right₀ this]
-  have h2 := div_cross (f := fun _ => B) (g := ∇ p) (differentiable_const B) hg x
+  have h2 := div_cross (fun _ => B) (∇ p) (differentiable_const B) hg x
   rw [curl_of_grad_eq_zero _ hp] at h2
   have h3 : (∇ ⨯ fun _ : Space => B) x = 0 := by
     ext i
@@ -121,7 +121,7 @@ theorem div_diamagneticFlux (B : EuclideanSpace ℝ (Fin 3)) {n p : Space → �
   have h4 : ∇ (fun _ : Space => (s.charge * ‖B‖ ^ 2)⁻¹) x = 0 := by
     ext i
     simp
-  rw [h1, div_fun_smul (differentiable_const _)
+  rw [h1, div_fun_smul _ _ (differentiable_const _)
     (differentiable_fun_cross (differentiable_const B) hg), h2, h3, h4]
   simp
 
@@ -140,7 +140,7 @@ noncomputable def diamagneticFrequency (k T e B L : ℝ) : ℝ := k * T / (e * B
 /-- In a field `B` along `z`, with the density `n` of scale length `L` in the `x` direction, the
 product of the wave number and the diamagnetic velocity of a species of charge `-e` is the
 diamagnetic frequency. -/
-theorem Species.mul_diamagneticVelocity_slab (s : Species) {e B L T k : ℝ} (hs : s.charge = -e)
+lemma Species.mul_diamagneticVelocity_slab (s : Species) {e B L T k : ℝ} (hs : s.charge = -e)
     (hB : B ≠ 0) {n : ℝ → ℝ} {n' x : ℝ} (hn : n x ≠ 0) (hL : n' / n x = -(1 / L)) :
     k * s.diamagneticVelocity !₂[0, 0, B] (n x) !₂[T * n', 0, 0] 1 =
       diamagneticFrequency k T e B L := by

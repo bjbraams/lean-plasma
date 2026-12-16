@@ -13,7 +13,7 @@ public import Plasma.VectorCalculus.CrossProduct
 ## i. Overview
 
 In a steady state without inertia the forces on the electrons and on the ions balance,
-`q n (E + u × B) - ∇p + R = 0`. The friction force `R_e = -α (u_e - u_i)` on the electrons is
+`q n (E + u ⨯ B) - ∇p + R = 0`. The friction force `R_e = -α (u_e - u_i)` on the electrons is
 opposite to that on the ions, `R_i = -R_e`, where `α = m_e n_e ν_ei` for a collision frequency
 `ν_ei`. The plasma is quasineutral, `q_e n_e + q_i n_i = 0`.
 
@@ -111,7 +111,7 @@ lemma relative_flow (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
 /-- The flux of the electrons in a direction `N` perpendicular to the magnetic field. The terms are
 the electric drift, the diamagnetic flux and the flux by collisions, which is driven by the gradient
 of the total pressure. -/
-theorem electron_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
+lemma electron_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
     (hq : qe * ne ≠ 0) (hB : B ≠ 0) (hb : ‖b‖ = 1) (hN : ⟪b, N⟫_ℝ = 0) :
     ne * ⟪ue, N⟫_ℝ = ne * ⟪E ⨯ₑ₃ b, N⟫_ℝ / B - ⟪Ge ⨯ₑ₃ b, N⟫_ℝ / (qe * B) -
       α / (qe ^ 2 * ne * B ^ 2) * ⟪Ge + Gi, N⟫_ℝ := by
@@ -127,7 +127,7 @@ theorem electron_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
   linarith
 
 /-- The flux of the ions in a direction `N` perpendicular to the magnetic field. -/
-theorem ion_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
+lemma ion_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
     (hq : qe * ne ≠ 0) (hB : B ≠ 0) (hb : ‖b‖ = 1) (hN : ⟪b, N⟫_ℝ = 0) :
     ni * ⟪ui, N⟫_ℝ = ni * ⟪E ⨯ₑ₃ b, N⟫_ℝ / B - ⟪Gi ⨯ₑ₃ b, N⟫_ℝ / (qi * B) -
       α / (qi ^ 2 * ni * B ^ 2) * ⟪Ge + Gi, N⟫_ℝ := by
@@ -143,7 +143,7 @@ theorem ion_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
 
 /-- The electric current of the two fluxes is the diamagnetic current. The fluxes by the electric
 drift and by collisions carry no current, so that the transport by collisions is ambipolar. -/
-theorem charge_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
+lemma charge_flux (h : IsPairForceBalance qe qi ne ni B α b E Ge Gi ue ui)
     (hB : B ≠ 0) (hb : ‖b‖ = 1) (hN : ⟪b, N⟫_ℝ = 0) :
     qe * (ne * ⟪ue, N⟫_ℝ) + qi * (ni * ⟪ui, N⟫_ℝ) = -(⟪(Ge + Gi) ⨯ₑ₃ b, N⟫_ℝ / B) := by
   have h1 := congrArg (fun x => ⟪x, b ⨯ₑ₃ N⟫_ℝ) h.electron

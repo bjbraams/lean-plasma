@@ -232,7 +232,7 @@ lemma integral_mul_gyrokineticDrive (hs : IsGyrokineticSlab σ B a c h S φ) (i 
 /-- The balance of the free energy of fluctuations in a plasma with gradients. The gradients of the
 background supply free energy through the particle and energy fluxes, and the terms `C` describe the
 collisions. -/
-theorem hasDerivAt_freeEnergy_drive {κn κT : ι → ℝ} {E : ι → ℝ × ℝ → ℝ}
+lemma hasDerivAt_freeEnergy_drive {κn κT : ι → ℝ} {E : ι → ℝ × ℝ → ℝ}
     (hs : IsGyrokineticSlab σ B a c h
       (fun i v => gyrokineticDrive (σ i) B (κn i) (κT i) (E i) φ v + C i v) φ)
     (hE : ∀ i, Integrable (E i) (σ i).weight) (t : ℝ)
@@ -253,7 +253,7 @@ theorem hasDerivAt_freeEnergy_drive {κn κT : ι → ℝ} {E : ι → ℝ × �
 /-- If the free energy does not decrease at a time and the collisions do not supply free energy,
 then the gradients do not extract free energy. The weighted sum of the fluxes is directed down the
 gradients. -/
-theorem injection_nonneg_of_stationary {κn κT : ι → ℝ} {E : ι → ℝ × ℝ → ℝ}
+lemma injection_nonneg_of_stationary {κn κT : ι → ℝ} {E : ι → ℝ × ℝ → ℝ}
     (hs : IsGyrokineticSlab σ B a c h
       (fun i v => gyrokineticDrive (σ i) B (κn i) (κT i) (E i) φ v + C i v) φ)
     (hE : ∀ i, Integrable (E i) (σ i).weight) {t : ℝ}

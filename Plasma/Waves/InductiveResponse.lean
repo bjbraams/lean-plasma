@@ -65,7 +65,7 @@ variable {Ω kx kz q m n T Tperp Tpar : ℝ} {ω E₁ : ℂ} {f₁ : (ℝ × ℝ
 
 -/
 
-/-- The source `-(q / m) (E + v × B) ⬝ ∂f₀/∂v` of the linearized kinetic equation for particles of
+/-- The source `-(q / m) (E + v ⨯ B) ⬝ ∂f₀/∂v` of the linearized kinetic equation for particles of
 charge `q` and mass `m` in a wave with the electric field `E₁` along the `y` axis and the magnetic
 field `(-k_z E₁ / ω, 0, k_x E₁ / ω)`. -/
 noncomputable def inductiveSource (q m : ℝ) (f₀ : (ℝ × ℝ) × ℝ → ℝ) (kx kz : ℝ) (ω E₁ : ℂ)

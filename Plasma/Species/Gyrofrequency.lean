@@ -11,12 +11,20 @@ public import Plasma.Species.Basic
 
 # The gyrofrequency of a plasma species
 
+The frequency, the period and the radius of the gyration in a magnetic field.
+
 ## i. Overview
 
-A particle of charge `q` and mass `m` in a uniform magnetic field of strength `B` rotates about the
-field with angular frequency `q B / m`. The gyrofrequency defined here carries the sign of the
-charge. The rotation takes place through the angle `-Ω t` about the direction of the magnetic
-field, so that positive particles rotate clockwise when the field points towards the observer.
+A particle of charge `q` and mass `m` in a uniform magnetic field moves on a circle about a line
+parallel to the field, if it has no velocity along the field. Let `B` be the component of the field
+along a fixed direction parallel to it, which may be negative. The gyrofrequency is `Ω = q B / m` in
+SI units. It is also called the cyclotron frequency, and it carries the sign of `q B`. Many texts
+use its absolute value.
+
+The velocity rotates through the angle `-Ω t` about the fixed direction. Positive particles
+therefore rotate clockwise when the field points towards the observer. This module defines the
+quantities and proves their algebraic properties. The rotation is derived from the equation of
+motion in `Plasma.ParticleMotion.UniformField`.
 This is proved in `Plasma.ParticleMotion.UniformField`.
 
 ## ii. Key results
@@ -33,8 +41,9 @@ This is proved in `Plasma.ParticleMotion.UniformField`.
 
 ## iv. References
 
-* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on particle
-  motion in uniform fields. [ref: gurnett_bhattacharjee_2017]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 2.4,
+  equation (2.4.3), for the signed frequency, and section 3.1 for the radius.
+  [ref: gurnett_bhattacharjee_2017]
 -/
 
 @[expose] public section
@@ -51,8 +60,8 @@ variable (s : Species)
 
 -/
 
-/-- The gyrofrequency `q B / m` of a species in a magnetic field of strength `B`. It has the sign
-of the charge when `B` is positive. -/
+/-- The gyrofrequency or cyclotron frequency `q B / m` of a species in a magnetic field with the
+component `B` along a fixed direction. It has the sign of the charge when `B` is positive. -/
 noncomputable def gyrofrequency (B : ℝ) : ℝ := s.charge * B / s.mass
 
 /-- The gyrofrequency is `q B / m`. -/
@@ -69,7 +78,8 @@ lemma gyrofrequency_neg (B : ℝ) : s.gyrofrequency (-B) = -s.gyrofrequency B :=
 
 /-- The gyrofrequency changes sign with the charge. -/
 @[simp]
-lemma gyrofrequency_conjugate (B : ℝ) : s.conjugate.gyrofrequency B = -s.gyrofrequency B := by
+lemma gyrofrequency_chargeConjugate (B : ℝ) :
+    s.chargeConjugate.gyrofrequency B = -s.gyrofrequency B := by
   simp [gyrofrequency, neg_div]
 
 /-- A charged particle in a nonzero magnetic field has a nonzero gyrofrequency. -/
@@ -88,7 +98,7 @@ lemma gyrofrequency_neg_of_charge_neg {B : ℝ} (hq : s.charge < 0) (hB : 0 < B)
 
 /-- The product of mass and gyrofrequency is `q B`. -/
 lemma mass_mul_gyrofrequency (B : ℝ) : s.mass * s.gyrofrequency B = s.charge * B := by
-  rw [gyrofrequency, mul_div_cancel₀ _ s.mass_ne_zero]
+  rw [gyrofrequency_eq, mul_div_cancel₀ _ s.mass_ne_zero]
 
 /-!
 
@@ -96,7 +106,8 @@ lemma mass_mul_gyrofrequency (B : ℝ) : s.mass * s.gyrofrequency B = s.charge *
 
 -/
 
-/-- The period `2 π / |Ω|` of the rotation about a magnetic field of strength `B`. -/
+/-- The gyroperiod `2 π / |Ω|`, where `Ω = q B / m` is the gyrofrequency. If the charge or the field
+is zero there is no rotation, and the value is zero by convention. -/
 noncomputable def gyroperiod (B : ℝ) : ℝ := 2 * Real.pi / |s.gyrofrequency B|
 
 /-- The gyroperiod of a charged particle in a nonzero magnetic field is positive. -/
@@ -109,18 +120,19 @@ lemma gyroperiod_pos {B : ℝ} (hq : s.charge ≠ 0) (hB : B ≠ 0) : 0 < s.gyro
 
 -/
 
-/-- The gyroradius `v / |Ω|` of a particle with speed `v` perpendicular to a magnetic field of
-strength `B`. -/
+/-- The gyroradius or Larmor radius `v / |Ω|` of a particle with speed `v` perpendicular to the
+magnetic field, where `Ω = q B / m` is the gyrofrequency. If the charge or the field is zero the
+orbit is a straight line, and the value is zero by convention. -/
 noncomputable def gyroradius (B v : ℝ) : ℝ := v / |s.gyrofrequency B|
 
 /-- The gyroradius is not negative. -/
 lemma gyroradius_nonneg (B : ℝ) {v : ℝ} (hv : 0 ≤ v) : 0 ≤ s.gyroradius B v :=
   div_nonneg hv (abs_nonneg _)
 
-/-- The gyroradius in terms of the perpendicular momentum `m v`. -/
-lemma gyroradius_eq_momentum_div (B v : ℝ) :
+/-- The gyroradius is `m v / (|q| |B|)`. -/
+lemma gyroradius_eq_mass_mul_div (B v : ℝ) :
     s.gyroradius B v = s.mass * v / (|s.charge| * |B|) := by
-  rw [gyroradius, gyrofrequency, abs_div, abs_mul, abs_of_pos s.mass_pos, div_div_eq_mul_div,
+  rw [gyroradius, gyrofrequency_eq, abs_div, abs_mul, abs_of_pos s.mass_pos, div_div_eq_mul_div,
     mul_comm v]
 
 end Species

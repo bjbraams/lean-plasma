@@ -11,20 +11,28 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 /-!
+
 # The plasma dispersion function on the real axis and in the lower half-plane
+
+## i. Overview
 
 In the upper half-plane the plasma dispersion function `Z z` is the integral
 `π^(-1/2) ∫ exp (-t²) / (t - z) dt`. On the real axis the real part of `Z` is the principal value of
 this integral, and the imaginary part is `√π exp (-x²)`. In the lower half-plane the analytic
 continuation differs from the integral by the term `2 i √π exp (-z²)`.
 
-## Main results
+## ii. Key results
 
-* `plasmaDispersion_eq_integral_add`: the formula in the lower half-plane.
-* `plasmaDispersion_ofReal_im`: the imaginary part on the real axis.
-* `tendsto_principalValue_gaussian`: the real part as a principal value.
+- `plasmaDispersion_eq_integral_add` : The formula in the lower half-plane.
+- `plasmaDispersion_ofReal_im` : The imaginary part on the real axis.
+- `tendsto_principalValue_gaussian` : The real part as a principal value.
 
-## References
+## iii. Table of contents
+
+- A. Values on the real axis
+- B. The principal value
+
+## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
 -/
@@ -35,9 +43,15 @@ open Complex MeasureTheory Filter Topology Set
 
 open scoped Real
 
+/-!
+
+## A. Values on the real axis
+
+-/
+
 /-- In the lower half-plane the plasma dispersion function is the sum of the Cauchy integral of the
 Gaussian function and `2 i √π exp (-z²)`. -/
-theorem plasmaDispersion_eq_integral_add {z : ℂ} (hz : z.im < 0) :
+lemma plasmaDispersion_eq_integral_add {z : ℂ} (hz : z.im < 0) :
     plasmaDispersion z = ((√π : ℝ) : ℂ)⁻¹ * (∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - z)) +
       2 * I * (√π : ℝ) * exp (-z ^ 2) := by
   have h1 := plasmaDispersion_eq_integral (z := -z) (by simpa using hz)
@@ -51,7 +65,7 @@ theorem plasmaDispersion_eq_integral_add {z : ℂ} (hz : z.im < 0) :
   linear_combination -h1
 
 /-- The imaginary part of the plasma dispersion function on the real axis. -/
-theorem plasmaDispersion_ofReal_im (x : ℝ) :
+lemma plasmaDispersion_ofReal_im (x : ℝ) :
     (plasmaDispersion x).im = √π * Real.exp (-x ^ 2) := by
   have hd : (TauCeti.dawson x).im = 0 := by
     have h : TauCeti.dawson x =
@@ -68,9 +82,13 @@ theorem plasmaDispersion_ofReal_im (x : ℝ) :
   rw [plasmaDispersion_def, he, sub_im, im_ofReal_mul, I_im, mul_one, mul_im, hd]
   simp
 
-/-! ### The principal value -/
+/-!
 
-private theorem abs_gaussian_sub_le (a b : ℝ) :
+## B. The principal value
+
+-/
+
+private lemma abs_gaussian_sub_le (a b : ℝ) :
     |Real.exp (-a ^ 2) - Real.exp (-b ^ 2)| ≤ |a - b| := by
   have hd (u : ℝ) : HasDerivAt (fun u => Real.exp (-u ^ 2)) (Real.exp (-u ^ 2) * (-(2 * u))) u := by
     simpa using ((hasDerivAt_pow 2 u).fun_neg).exp
@@ -87,11 +105,11 @@ private theorem abs_gaussian_sub_le (a b : ℝ) :
 private noncomputable def oddGaussian (x s : ℝ) : ℝ :=
   (Real.exp (-(x + s) ^ 2) - Real.exp (-(x - s) ^ 2)) / s
 
-private theorem integrable_shift (x : ℝ) : Integrable fun s : ℝ => Real.exp (-(x + s) ^ 2) := by
+private lemma integrable_shift (x : ℝ) : Integrable fun s : ℝ => Real.exp (-(x + s) ^ 2) := by
   have h := (integrable_exp_neg_mul_sq one_pos).comp_add_left x
   simpa using h
 
-private theorem integrableOn_oddGaussian (x : ℝ) : IntegrableOn (oddGaussian x) (Ioi 0) := by
+private lemma integrableOn_oddGaussian (x : ℝ) : IntegrableOn (oddGaussian x) (Ioi 0) := by
   have hm : Measurable (oddGaussian x) := by
     unfold oddGaussian
     fun_prop
@@ -112,13 +130,13 @@ private theorem integrableOn_oddGaussian (x : ℝ) : IntegrableOn (oddGaussian x
     refine (div_le_self (norm_nonneg _) hs'.le).trans ((norm_sub_le _ _).trans_eq ?_)
     simp [sub_eq_add_neg, abs_of_pos (Real.exp_pos _)]
 
-private theorem integral_eq_integral_Ioi {h : ℝ → ℝ} (hh : Integrable h) :
+private lemma integral_eq_integral_Ioi {h : ℝ → ℝ} (hh : Integrable h) :
     ∫ s, h s = ∫ s in Ioi 0, (h s + h (-s)) := by
   rw [integral_add hh.integrableOn hh.comp_neg.integrableOn, integral_comp_neg_Ioi, neg_zero,
     add_comm, intervalIntegral.integral_Iic_add_Ioi hh.integrableOn hh.integrableOn]
 
 /-- The real part of the plasma dispersion function slightly above the real axis. -/
-private theorem re_plasmaDispersion_add (x : ℝ) {y : ℝ} (hy : 0 < y) :
+private lemma re_plasmaDispersion_add (x : ℝ) {y : ℝ} (hy : 0 < y) :
     √π * (plasmaDispersion (x + y * I)).re =
       ∫ s in Ioi 0, s ^ 2 / (s ^ 2 + y ^ 2) * oddGaussian x s := by
   have hz : 0 < (x + y * I : ℂ).im := by simpa using hy
@@ -149,7 +167,7 @@ private theorem re_plasmaDispersion_add (x : ℝ) {y : ℝ} (hy : 0 < y) :
 
 /-- The principal value of the integral of `exp (-t²) / (t - x)` is the real part of the plasma
 dispersion function at `x`, multiplied by `√π`. -/
-theorem tendsto_principalValue_gaussian (x : ℝ) :
+lemma tendsto_principalValue_gaussian (x : ℝ) :
     Tendsto (fun ε => ∫ t in {t | ε < |t - x|}, Real.exp (-t ^ 2) / (t - x)) (𝓝[>] 0)
       (𝓝 (√π * (plasmaDispersion x).re)) := by
   have hg := integrableOn_oddGaussian x

@@ -13,6 +13,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 # Trapping in a magnetic mirror
 
+The condition for the reflection of a particle by a strong magnetic field.
+
 ## i. Overview
 
 A particle moves along a magnetic field line with the arclength `l` and the parallel velocity `u`.
@@ -170,7 +172,7 @@ lemma exists_notMem_Icc_of_lt (hm : 0 < m) (hμ : 0 ≤ μ) (hB : ∀ l ∈ Icc 
 /-- The trapping criterion. A particle has the pitch angle `θ₀` at a point of the well with the
 field strength `B₀`, so that `μ B₀ = ℰ sin² θ₀`. If `sin² θ₀` differs from `B₀ / B_max`, then the
 particle is trapped if and only if `sin² θ₀` is the larger one. -/
-theorem trapped_iff (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB₀ : 0 < B₀) (hmax : 0 < Bmax)
+lemma trapped_iff (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB₀ : 0 < B₀) (hmax : 0 < Bmax)
     (ha : B a = Bmax) (hb : B b = Bmax) (hB : ∀ l ∈ Icc a b, B l ≤ Bmax) {t₀ : ℝ}
     (h₀ : o.position t₀ ∈ Ioo a b) (hpitch : μ * B₀ = ℰ * Real.sin θ₀ ^ 2)
     (hne : Real.sin θ₀ ^ 2 ≠ B₀ / Bmax) :

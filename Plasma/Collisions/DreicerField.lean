@@ -152,7 +152,6 @@ private lemma slope_pos_at : 0 < chandrasekharSlope 0.967 := by
   refine mul_pos (by positivity) ?_
   set x : ℝ := 0.967 with hx
   have hx0 : 0 ≤ x := by norm_num [hx]
-  -- The terms decrease faster than a geometric sequence with ratio `1 / 8`.
   have hgeo (k : ℕ) : term x (k + 8) ≤ term x 8 * (1 / 8) ^ k := by
     induction k with
     | zero => simp
@@ -228,7 +227,7 @@ private lemma sqrt_half_lt : √(1 / 2 : ℝ) < 0.967 := by
 /-- The Chandrasekhar function is strictly increasing on the interval from `0` to a number `x₀`
 between `0.967` and `0.968`, and strictly decreasing beyond `x₀`. Its value at `x₀` is
 `x₀ exp(-x₀²) / √π`, which lies between `0.213` and `0.215`. -/
-theorem exists_chandrasekhar_maximum : ∃ x₀ : ℝ, 0.967 < x₀ ∧ x₀ < 0.968 ∧
+lemma exists_chandrasekhar_maximum : ∃ x₀ : ℝ, 0.967 < x₀ ∧ x₀ < 0.968 ∧
     StrictMonoOn chandrasekhar (Set.Ioc 0 x₀) ∧ StrictAntiOn chandrasekhar (Set.Ici x₀) ∧
       chandrasekhar x₀ = x₀ * Real.exp (-x₀ ^ 2) / √Real.pi ∧
         0.213 < chandrasekhar x₀ ∧ chandrasekhar x₀ < 0.215 := by
@@ -306,7 +305,7 @@ theorem exists_chandrasekhar_maximum : ∃ x₀ : ℝ, 0.967 < x₀ ∧ x₀ < 0
 /-- The drag `C G(v / v_T)` with `C > 0` has the greatest value `C g`, where `g` lies between
 `0.213` and `0.215`. A constant force `F` exceeds the drag at all speeds if and only if it exceeds
 `C g`. -/
-theorem exists_dreicer_threshold : ∃ g : ℝ, 0.213 < g ∧ g < 0.215 ∧
+lemma exists_dreicer_threshold : ∃ g : ℝ, 0.213 < g ∧ g < 0.215 ∧
     (∀ x, 0 < x → chandrasekhar x ≤ g) ∧
       ∀ C F : ℝ, 0 < C → ((∀ x, 0 < x → C * chandrasekhar x < F) ↔ C * g < F) := by
   obtain ⟨x₀, h1, -, hmono, hanti, -, hlo, hhi⟩ := exists_chandrasekhar_maximum

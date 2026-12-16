@@ -60,7 +60,7 @@ variable {c P A v k : ℝ} {ω : ℂ}
 -/
 
 /-- A growing solution of the dispersion relation of transverse waves does not oscillate. -/
-theorem transverseDispersion_eq_zero_re (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P) (hA : 0 ≤ A)
+lemma transverseDispersion_eq_zero_re (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P) (hA : 0 ≤ A)
     (hω : 0 < ω.im) (h : transverseDispersion c P A v k ω = 0) : ω.re = 0 := by
   have hkv := mul_pos hk hv
   set ζ : ℂ := ω / (k * v) with hζ
@@ -103,7 +103,7 @@ theorem transverseDispersion_eq_zero_re (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P)
 
 /-- A growing transverse wave with the wavenumber `k` exists if and only if
 `c² k² < ω_p² (T₁ / T₂ - 1)`. There is then exactly one growing solution. -/
-theorem existsUnique_growing_transverseDispersion_iff (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P)
+lemma existsUnique_growing_transverseDispersion_iff (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P)
     (hA : 0 ≤ A) :
     (∃! ω : ℂ, 0 < ω.im ∧ transverseDispersion c P A v k ω = 0) ↔
       (c * k) ^ 2 < P * (A - 1) := by
@@ -138,7 +138,7 @@ namespace Species
 /-- A bi-Maxwellian plasma is stable for transverse waves of all wavenumbers along an axis with the
 temperature `T₂`, with the electric field along an axis with the temperature `T₁`, if and only if
 `T₁ ≤ T₂`. -/
-theorem weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
     {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
     (∀ k : ℝ, 0 < k → ∀ ω : ℂ, 0 < ω.im → transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
       (T₁ / T₂) (s.thermalSpeed kB T₂) k ω ≠ 0) ↔ (T₁ : ℝ) ≤ T₂ := by

@@ -192,7 +192,7 @@ noncomputable def ringForce (μ₀ a li R I p Bi Be : ℝ) : ℝ :=
 
 /-- With the balance of pressure over the minor radius the total radial force on the ring is
 `μ₀ I² / 2 (log (8 R / a) + β_p + l_i / 2 - 3 / 2)`. -/
-theorem ringForce_eq {p Bi Be : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hI : I ≠ 0)
+lemma ringForce_eq {p Bi Be : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hI : I ≠ 0)
     (hbal : p + Bi ^ 2 / (2 * μ₀) = (Be ^ 2 + surfacePoloidalField μ₀ I a ^ 2) / (2 * μ₀)) :
     ringForce μ₀ a li R I p Bi Be =
       μ₀ * I ^ 2 / 2 * (log (8 * R / a) + poloidalBeta μ₀ I a p + li / 2 - 3 / 2) := by
@@ -207,7 +207,7 @@ theorem ringForce_eq {p Bi Be : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hI : I 
 
 /-- The force `2 π R I B_v` of a vertical field balances the ring if and only if the field has the
 value `μ₀ I / (4 π R) (log (8 R / a) + β_p + l_i / 2 - 3 / 2)`. -/
-theorem verticalField_iff {p Bi Be Bv : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hR : R ≠ 0) (hI : I ≠ 0)
+lemma verticalField_iff {p Bi Be Bv : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hR : R ≠ 0) (hI : I ≠ 0)
     (hbal : p + Bi ^ 2 / (2 * μ₀) = (Be ^ 2 + surfacePoloidalField μ₀ I a ^ 2) / (2 * μ₀)) :
     2 * π * R * I * Bv = ringForce μ₀ a li R I p Bi Be ↔
       Bv = μ₀ * I / (4 * π * R) *

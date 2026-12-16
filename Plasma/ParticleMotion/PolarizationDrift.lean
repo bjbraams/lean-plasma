@@ -8,9 +8,12 @@ module
 public import Plasma.ParticleMotion.UniformField
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The polarization drift
+
+The drift of a particle in an electric field that changes with time.
 
 ## i. Overview
 
@@ -18,13 +21,13 @@ A particle moves in the uniform magnetic field `B b` and a uniform electric fiel
 perpendicular to `b` that changes with time. The velocity of the particle is the sum of
 
 - the constant velocity along the magnetic field,
-- the electric drift `E × b / B`,
+- the electric drift `E ⨯ b / B`,
 - the polarization drift `m / (q B²) dE/dt`,
-- a remainder `w` that satisfies `dw/dt = Ω w × b - m / (q B²) d²E/dt²`.
+- a remainder `w` that satisfies `dw/dt = Ω w ⨯ b - m / (q B²) d²E/dt²`.
 
 The remainder is the gyration. Its magnitude is constant if `E` is a linear function of time. In
 general the magnitude changes over a time `T` by at most `T` times the bound of the last term. The
-center of the gyration, `x + w × b / Ω`, moves with the parallel velocity and the two drifts up to a
+center of the gyration, `x + w ⨯ b / Ω`, moves with the parallel velocity and the two drifts up to a
 term that is proportional to `d²E/dt²`. There is no need for an average over the gyration.
 
 The polarization drift depends on the sign of the charge and is proportional to the mass.
@@ -77,7 +80,7 @@ the electric drift and the polarization drift. -/
 noncomputable def gyrationRemainder (t : Time) : EuclideanSpace ℝ (Fin 3) :=
   ∂ₜᵥ x t - ⟪∂ₜᵥ x t, b⟫_ℝ • b - B⁻¹ • (E t ⨯ₑ₃ b) - s.polarizationDrift B (∂ₜ E t)
 
-/-- The center `x + w × b / Ω` of the gyration. -/
+/-- The center `x + w ⨯ b / Ω` of the gyration. -/
 noncomputable def gyrationCenter (t : Time) : Space :=
   s.gyrocenter b B (x t) (s.gyrationRemainder E b B x t)
 
@@ -95,8 +98,8 @@ lemma IsTrajectory.acceleration_uniform_fields
     (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x) (t : Time) :
     ∂ₜ (∂ₜᵥ x) t =
       (s.charge / s.mass) • E t + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
-  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton, lorentzForce, cross_smul_right,
-    gyrofrequency]
+  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton_second_law, lorentzForce,
+    cross_smul_right, gyrofrequency]
   module
 
 /-- The velocity along the magnetic field is constant. -/
@@ -132,7 +135,7 @@ lemma inner_gyrationRemainder_direction (hE : Differentiable ℝ E) (hEb : ∀ t
 
 /-- The velocity of the gyration rotates with the gyrofrequency and changes due to the second
 derivative of the electric field. -/
-theorem IsTrajectory.deriv_gyrationRemainder
+lemma IsTrajectory.deriv_gyrationRemainder
     (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0)
     (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) (t : Time) :
@@ -175,7 +178,7 @@ theorem IsTrajectory.deriv_gyrationRemainder
 
 /-- The magnitude of the gyration changes between the times `t₀` and `t` by at most `|t - t₀|` times
 the bound `M` of `m / (|q| B²) |d²E/dt²|`. -/
-theorem IsTrajectory.abs_norm_gyrationRemainder_sub_le
+lemma IsTrajectory.abs_norm_gyrationRemainder_sub_le
     (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0)
     (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) {M : ℝ}
@@ -249,7 +252,7 @@ theorem IsTrajectory.abs_norm_gyrationRemainder_sub_le
 /-- The center of the gyration moves with the velocity of the particle along the magnetic field, the
 electric drift and the polarization drift, up to a term proportional to the second derivative of the
 electric field. -/
-theorem IsTrajectory.derivVec_gyrationCenter
+lemma IsTrajectory.derivVec_gyrationCenter
     (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0)
     (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) (t : Time) :

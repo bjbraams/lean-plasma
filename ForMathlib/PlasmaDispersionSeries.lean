@@ -10,19 +10,27 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
+
 # The power series of the plasma dispersion function and Gaussian moments
+
+## i. Overview
 
 The power series of the plasma dispersion function `Z` at zero has the coefficients `c 0 = i √π`,
 `c 1 = -2` and `c (n + 2) = -2 c n / (n + 2)`. The integrals `∫ t ^ n exp (-t²) / (t - z) dt` for
 `z` outside the real line satisfy a recurrence in `n` that reduces them to `Z z`.
 
-## Main results
+## ii. Key results
 
-* `iteratedDeriv_plasmaDispersion`: the recurrence for the derivatives.
-* `hasSum_plasmaDispersion`: the power series at zero.
-* `integral_pow_succ_mul_gaussian_div_sub`: the recurrence for the moments.
+- `iteratedDeriv_plasmaDispersion` : The recurrence for the derivatives.
+- `hasSum_plasmaDispersion` : The power series at zero.
+- `integral_pow_succ_mul_gaussian_div_sub` : The recurrence for the moments.
 
-## References
+## iii. Table of contents
+
+- A. The power series
+- B. Moments
+
+## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
 -/
@@ -33,6 +41,12 @@ open Complex MeasureTheory Filter Topology
 
 open scoped Real
 
+/-!
+
+## A. The power series
+
+-/
+
 /-- The coefficients of the power series of the plasma dispersion function at zero. -/
 noncomputable def plasmaDispersionCoeff : ℕ → ℂ
   | 0 => I * (√π : ℝ)
@@ -40,19 +54,19 @@ noncomputable def plasmaDispersionCoeff : ℕ → ℂ
   | n + 2 => -2 * plasmaDispersionCoeff n / (n + 2)
 
 @[simp]
-theorem plasmaDispersionCoeff_zero : plasmaDispersionCoeff 0 = I * (√π : ℝ) := by
+lemma plasmaDispersionCoeff_zero : plasmaDispersionCoeff 0 = I * (√π : ℝ) := by
   rw [plasmaDispersionCoeff]
 
 @[simp]
-theorem plasmaDispersionCoeff_one : plasmaDispersionCoeff 1 = -2 := by
+lemma plasmaDispersionCoeff_one : plasmaDispersionCoeff 1 = -2 := by
   rw [plasmaDispersionCoeff]
 
-theorem plasmaDispersionCoeff_add_two (n : ℕ) :
+lemma plasmaDispersionCoeff_add_two (n : ℕ) :
     plasmaDispersionCoeff (n + 2) = -2 * plasmaDispersionCoeff n / (n + 2) := by
   rw [plasmaDispersionCoeff]
 
 /-- The coefficients of the even powers are those of `i √π exp (-z²)`. -/
-theorem plasmaDispersionCoeff_two_mul (m : ℕ) :
+lemma plasmaDispersionCoeff_two_mul (m : ℕ) :
     plasmaDispersionCoeff (2 * m) = I * (√π : ℝ) * (-1) ^ m / m.factorial := by
   induction m with
   | zero => simp
@@ -69,7 +83,7 @@ theorem plasmaDispersionCoeff_two_mul (m : ℕ) :
     ring
 
 /-- The recurrence for the derivatives of the plasma dispersion function. -/
-theorem iteratedDeriv_plasmaDispersion (n : ℕ) (z : ℂ) :
+lemma iteratedDeriv_plasmaDispersion (n : ℕ) (z : ℂ) :
     iteratedDeriv (n + 2) plasmaDispersion z = -2 * (z * iteratedDeriv (n + 1) plasmaDispersion z +
       (n + 1) * iteratedDeriv n plasmaDispersion z) := by
   have hs (m : ℕ) (w : ℂ) : HasDerivAt (iteratedDeriv m plasmaDispersion)
@@ -98,7 +112,7 @@ theorem iteratedDeriv_plasmaDispersion (n : ℕ) (z : ℂ) :
     ring
 
 /-- The power series of the plasma dispersion function at zero. -/
-theorem hasSum_plasmaDispersion (z : ℂ) :
+lemma hasSum_plasmaDispersion (z : ℂ) :
     HasSum (fun n => plasmaDispersionCoeff n * z ^ n) (plasmaDispersion z) := by
   have hcoeff (n : ℕ) : ((n.factorial : ℂ))⁻¹ * iteratedDeriv n plasmaDispersion 0 =
       plasmaDispersionCoeff n := by
@@ -120,10 +134,14 @@ theorem hasSum_plasmaDispersion (z : ℂ) :
   rw [sub_zero, ← hcoeff, smul_eq_mul, smul_eq_mul]
   ring
 
-/-! ### Moments -/
+/-!
+
+## B. Moments
+
+-/
 
 /-- The product of a power and a Gaussian function is integrable. -/
-theorem integrable_pow_mul_gaussian (n : ℕ) :
+lemma integrable_pow_mul_gaussian (n : ℕ) :
     Integrable fun t : ℝ => (t : ℂ) ^ n * exp (-(t : ℂ) ^ 2) := by
   have h := (integrable_rpow_mul_exp_neg_mul_sq one_pos (s := n)
     (neg_one_lt_zero.trans_le n.cast_nonneg)).ofReal (𝕜 := ℂ)
@@ -131,7 +149,7 @@ theorem integrable_pow_mul_gaussian (n : ℕ) :
   simp
 
 /-- The function `t ^ n exp (-t²) / (t - z)` is integrable if `z` is not real. -/
-theorem integrable_pow_mul_gaussian_div_sub {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
+lemma integrable_pow_mul_gaussian_div_sub {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
     Integrable fun t : ℝ => (t : ℂ) ^ n * exp (-(t : ℂ) ^ 2) / (t - z) := by
   have him (t : ℝ) : |z.im| ≤ ‖(t : ℂ) - z‖ := by
     have h := abs_im_le_norm ((t : ℂ) - z)
@@ -144,7 +162,7 @@ theorem integrable_pow_mul_gaussian_div_sub {z : ℂ} (hz : z.im ≠ 0) (n : ℕ
   exact inv_anti₀ (abs_pos.mpr hz) (him t)
 
 /-- The recurrence for the moments `∫ t ^ n exp (-t²) / (t - z) dt`, where `z` is not real. -/
-theorem integral_pow_succ_mul_gaussian_div_sub {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
+lemma integral_pow_succ_mul_gaussian_div_sub {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
     ∫ t : ℝ, (t : ℂ) ^ (n + 1) * exp (-(t : ℂ) ^ 2) / (t - z) =
       z * (∫ t : ℝ, (t : ℂ) ^ n * exp (-(t : ℂ) ^ 2) / (t - z)) +
         ∫ t : ℝ, (t : ℂ) ^ n * exp (-(t : ℂ) ^ 2) := by

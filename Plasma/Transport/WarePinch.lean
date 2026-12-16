@@ -73,7 +73,7 @@ lemma turningPoint_potential_eq {m q : ℝ} (hq : q ≠ 0) {A : ℝ × ℝ → �
 /-- The turning points of a trapped particle move along a curve `ρ` on which the vector potential is
 constant, with the velocity `-E / B`. Here `E = -∂A/∂t` is the toroidal electric field and
 `B = -∂A/∂r` is the poloidal magnetic field. -/
-theorem hasDerivAt_turningPoint {A : ℝ × ℝ → ℝ} {ρ : ℝ → ℝ} {ρ' E B t : ℝ} {A' : ℝ × ℝ →L[ℝ] ℝ}
+lemma hasDerivAt_turningPoint {A : ℝ × ℝ → ℝ} {ρ : ℝ → ℝ} {ρ' E B t : ℝ} {A' : ℝ × ℝ →L[ℝ] ℝ}
     (hA : HasFDerivAt A A' (t, ρ t)) (hE : E = -A' (1, 0)) (hB : B = -A' (0, 1)) (hB0 : B ≠ 0)
     (hρ : HasDerivAt ρ ρ' t) (hconst : ∀ t', A (t', ρ t') = A (t, ρ t)) : ρ' = -E / B := by
   have h1 := hA.comp_hasDerivAt (f := fun t => (t, ρ t)) t ((hasDerivAt_id t).prodMk hρ)

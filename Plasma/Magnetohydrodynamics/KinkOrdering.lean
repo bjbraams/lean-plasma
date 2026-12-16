@@ -144,7 +144,7 @@ lemma kinkPlasmaEnergy_add_edge (ha : 0 < a) (hx : ∀ r, HasDerivAt x (x' r) r)
 `(B₀ / R)²`, tends for `R → ∞` to the energy of reduced magnetohydrodynamics with its edge term. The
 screw pinches `P R` have the same inverse safety factor `x`, their axial field tends to `B₀` and
 `R² μ₀ p' / B₀²` is bounded. -/
-theorem tendsto_newcombEnergy_kink {P : ℝ → ScrewPinch} {B₀ C : ℝ} (ha : 0 < a) (hB : B₀ ≠ 0)
+lemma tendsto_newcombEnergy_kink {P : ℝ → ScrewPinch} {B₀ C : ℝ} (ha : 0 < a) (hB : B₀ ≠ 0)
     (hx : ∀ r, HasDerivAt x (x' r) r) (hx' : ∀ r, HasDerivAt x' (x'' r) r) (hx'' : Continuous x'')
     (hξ : ∀ r, HasDerivAt ξ (ξ' r) r) (hξ' : Continuous ξ')
     (hθ : ∀ R, ∀ r ∈ Set.Ioc 0 a, (P R).Bθ r = B₀ * r * x r / R)

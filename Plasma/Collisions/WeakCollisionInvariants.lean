@@ -175,7 +175,7 @@ private lemma exists_collisionInvariant_of_tendsto [Finite ι]
 connected graph. Let the perturbations `h_a` have weak gradients `G_a` for which the integrals in
 the quadratic form of the linearized collision operator converge. Then the form vanishes exactly if
 the perturbations are equal to a collision invariant almost everywhere. -/
-theorem weakCollisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
+lemma weakCollisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
     (hκ : ∀ a b, 0 ≤ κ a b) (hκG : ∀ a b, (a = b ∨ G.Adj a b) → 0 < κ a b)
     (hM : ∀ a v, 0 < M a v) {h : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
     {g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}

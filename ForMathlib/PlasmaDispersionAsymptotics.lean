@@ -11,7 +11,10 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
+
 # Asymptotic expansions of Dawson's integral and the plasma dispersion function
+
+## i. Overview
 
 Let `a j = (2 j)! / (4 ^ j j!)`, so that `√π a j` is the integral of `t ^ (2 j) exp (-t²)`. For
 large `z` Dawson's integral has the expansion `F z ~ ∑ a j / (2 z ^ (2 j + 1))` in closed sectors
@@ -27,13 +30,19 @@ this part.
 The proof for Dawson's integral compares solutions of the differential equation along rays. The
 difference `R` of `F` and the sum of `n` terms satisfies `R' + 2 z R = a n / z ^ (2 n)`.
 
-## Main results
+## ii. Key results
 
-* `norm_dawson_sub_dawsonSum_le`: the expansion of Dawson's integral.
-* `norm_plasmaDispersion_add_dawsonSum_le_of_im_pos`: an explicit bound in the upper half-plane.
-* `exists_norm_plasmaDispersion_add_dawsonSum_le`: the expansion of the plasma dispersion function.
+- `norm_dawson_sub_dawsonSum_le` : The expansion of Dawson's integral.
+- `norm_plasmaDispersion_add_dawsonSum_le_of_im_pos` : An explicit bound in the upper half-plane.
+- `exists_norm_plasmaDispersion_add_dawsonSum_le` : The expansion of the plasma dispersion function.
 
-## References
+## iii. Table of contents
+
+- A. The coefficients
+- B. Dawson's integral in a sector about the real axis
+- C. The plasma dispersion function
+
+## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
 -/
@@ -44,7 +53,11 @@ open Complex MeasureTheory Filter Topology Set
 
 open scoped Real
 
-/-! ### The coefficients -/
+/-!
+
+## A. The coefficients
+
+-/
 
 /-- The coefficients `1, 1/2, 3/4, 15/8, …` of the asymptotic expansion of Dawson's integral. They
 are the moments of even order of the function `π^(-1/2) exp (-t²)`. -/
@@ -53,19 +66,19 @@ are the moments of even order of the function `π^(-1/2) exp (-t²)`. -/
   | n + 1 => (2 * n + 1) / 2 * dawsonCoeff n
 
 @[simp]
-theorem dawsonCoeff_zero : dawsonCoeff 0 = 1 := rfl
+lemma dawsonCoeff_zero : dawsonCoeff 0 = 1 := rfl
 
 /-- The recurrence for the coefficients of the asymptotic expansion. -/
-theorem dawsonCoeff_succ (n : ℕ) : dawsonCoeff (n + 1) = (2 * n + 1) / 2 * dawsonCoeff n := rfl
+lemma dawsonCoeff_succ (n : ℕ) : dawsonCoeff (n + 1) = (2 * n + 1) / 2 * dawsonCoeff n := rfl
 
 /-- The coefficients of the asymptotic expansion are positive. -/
-theorem dawsonCoeff_pos (n : ℕ) : 0 < dawsonCoeff n := by
+lemma dawsonCoeff_pos (n : ℕ) : 0 < dawsonCoeff n := by
   induction n with
   | zero => simp
   | succ n ih => rw [dawsonCoeff_succ]; positivity
 
 /-- The coefficients of the asymptotic expansion in terms of factorials. -/
-theorem dawsonCoeff_eq (n : ℕ) : dawsonCoeff n = (2 * n).factorial / (4 ^ n * n.factorial) := by
+lemma dawsonCoeff_eq (n : ℕ) : dawsonCoeff n = (2 * n).factorial / (4 ^ n * n.factorial) := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -81,22 +94,22 @@ theorem dawsonCoeff_eq (n : ℕ) : dawsonCoeff n = (2 * n).factorial / (4 ^ n * 
   ∑ j ∈ Finset.range n, (dawsonCoeff j : ℂ) / (2 * z ^ (2 * j + 1))
 
 /-- Adding a term to the asymptotic expansion. -/
-theorem dawsonSum_succ (n : ℕ) (z : ℂ) :
+lemma dawsonSum_succ (n : ℕ) (z : ℂ) :
     dawsonSum (n + 1) z = dawsonSum n z + (dawsonCoeff n : ℂ) / (2 * z ^ (2 * n + 1)) :=
   Finset.sum_range_succ _ _
 
 @[simp]
-theorem dawsonSum_zero (z : ℂ) : dawsonSum 0 z = 0 := rfl
+lemma dawsonSum_zero (z : ℂ) : dawsonSum 0 z = 0 := rfl
 
 /-- The sum of the first terms of the asymptotic expansion is an odd function. -/
-theorem dawsonSum_neg (n : ℕ) (z : ℂ) : dawsonSum n (-z) = -dawsonSum n z := by
+lemma dawsonSum_neg (n : ℕ) (z : ℂ) : dawsonSum n (-z) = -dawsonSum n z := by
   rw [dawsonSum, dawsonSum, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Odd.neg_pow ⟨j, rfl⟩, mul_neg, div_neg]
 
 /-- The sum `S` of the first `n` terms of the asymptotic expansion satisfies Dawson's equation
 `S' = 1 - 2 z S` up to the term `-a n / z ^ (2 n)`. -/
-theorem hasDerivAt_dawsonSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
+lemma hasDerivAt_dawsonSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     HasDerivAt (dawsonSum n) (1 - 2 * z * dawsonSum n z - dawsonCoeff n / z ^ (2 * n)) z := by
   induction n with
   | zero =>
@@ -122,10 +135,14 @@ theorem hasDerivAt_dawsonSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
     field_simp
     ring
 
-/-! ### Dawson's integral in a sector about the real axis -/
+/-!
+
+## B. Dawson's integral in a sector about the real axis
+
+-/
 
 /-- The comparison of the remainder along a ray. -/
-private theorem norm_remainder_le_of_ray (n : ℕ) {c s₀ K : ℝ} {ζ : ℂ} (hc : 0 < c) (hs₀ : 1 ≤ s₀)
+private lemma norm_remainder_le_of_ray (n : ℕ) {c s₀ K : ℝ} {ζ : ℂ} (hc : 0 < c) (hs₀ : 1 ≤ s₀)
     (hs₀n : (2 * n + 1) / c ≤ s₀) (hζ : ‖ζ‖ = 1) (hζc : c ≤ (ζ ^ 2).re)
     (hK : dawsonCoeff n / c ≤ K)
     (h0 : ‖TauCeti.dawson (s₀ * ζ) - dawsonSum n (s₀ * ζ)‖ ≤ K / s₀ ^ (2 * n + 1)) {s : ℝ}
@@ -208,7 +225,7 @@ private theorem norm_remainder_le_of_ray (n : ℕ) {c s₀ K : ℝ} {ζ : ℂ} (
 /-- The asymptotic expansion of Dawson's integral in the sector `c |z|² ≤ Re z²` about the real
 axis, for any `c > 0`. The error after `n` terms is at most a constant times `|z| ^ (-(2 n + 1))`
 for `|z| ≥ 1`. -/
-theorem norm_dawson_sub_dawsonSum_le (n : ℕ) {c : ℝ} (hc : 0 < c) :
+lemma norm_dawson_sub_dawsonSum_le (n : ℕ) {c : ℝ} (hc : 0 < c) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, 1 ≤ ‖z‖ → c * ‖z‖ ^ 2 ≤ (z ^ 2).re →
       ‖TauCeti.dawson z - dawsonSum n z‖ ≤ C / ‖z‖ ^ (2 * n + 1) := by
   set s₀ : ℝ := max 1 ((2 * n + 1) / c) with hs₀
@@ -251,10 +268,14 @@ theorem norm_dawson_sub_dawsonSum_le (n : ℕ) {c : ℝ} (hc : 0 < c) :
     have := norm_remainder_le_of_ray n hc h1 (le_max_right _ _) hζ1 hζc (le_max_left _ _) h0 h
     rwa [hzζ] at this
 
-/-! ### The plasma dispersion function -/
+/-!
+
+## C. The plasma dispersion function
+
+-/
 
 /-- The moments of the Gaussian function. -/
-private theorem integral_pow_add_two_mul_gaussian (n : ℕ) :
+private lemma integral_pow_add_two_mul_gaussian (n : ℕ) :
     ∫ t : ℝ, (t : ℂ) ^ (n + 2) * exp (-(t : ℂ) ^ 2) =
       (n + 1) / 2 * ∫ t : ℝ, (t : ℂ) ^ n * exp (-(t : ℂ) ^ 2) := by
   have hd (t : ℝ) : HasDerivAt (fun t : ℝ => (t : ℂ) ^ (n + 1) * exp (-(t : ℂ) ^ 2))
@@ -276,7 +297,7 @@ private theorem integral_pow_add_two_mul_gaussian (n : ℕ) :
   linear_combination -h / 2
 
 /-- The moments of even order of the Gaussian function. -/
-theorem integral_even_pow_mul_gaussian (n : ℕ) :
+lemma integral_even_pow_mul_gaussian (n : ℕ) :
     ∫ t : ℝ, (t : ℂ) ^ (2 * n) * exp (-(t : ℂ) ^ 2) = (√π : ℝ) * dawsonCoeff n := by
   induction n with
   | zero =>
@@ -292,7 +313,7 @@ theorem integral_even_pow_mul_gaussian (n : ℕ) :
     ring
 
 /-- The moments of odd order of the Gaussian function vanish. -/
-theorem integral_odd_pow_mul_gaussian (n : ℕ) :
+lemma integral_odd_pow_mul_gaussian (n : ℕ) :
     ∫ t : ℝ, (t : ℂ) ^ (2 * n + 1) * exp (-(t : ℂ) ^ 2) = 0 := by
   have h : ∫ t : ℝ, (t : ℂ) ^ (2 * n + 1) * exp (-(t : ℂ) ^ 2) =
       -∫ t : ℝ, (t : ℂ) ^ (2 * n + 1) * exp (-(t : ℂ) ^ 2) := by
@@ -305,7 +326,7 @@ theorem integral_odd_pow_mul_gaussian (n : ℕ) :
 
 /-- The remainder of the asymptotic expansion of the plasma dispersion function in the upper
 half-plane is an integral. -/
-theorem plasmaDispersion_add_dawsonSum_eq_integral (n : ℕ) {z : ℂ} (hz : 0 < z.im) :
+lemma plasmaDispersion_add_dawsonSum_eq_integral (n : ℕ) {z : ℂ} (hz : 0 < z.im) :
     plasmaDispersion z + 2 * dawsonSum n z = ((√π : ℝ) : ℂ)⁻¹ *
       (∫ t : ℝ, (t : ℂ) ^ (2 * n) * exp (-(t : ℂ) ^ 2) / (t - z)) / z ^ (2 * n) := by
   have hz0 : z ≠ 0 := fun h => by simp [h] at hz
@@ -321,7 +342,7 @@ theorem plasmaDispersion_add_dawsonSum_eq_integral (n : ℕ) {z : ℂ} (hz : 0 <
 
 /-- The asymptotic expansion of the plasma dispersion function in the upper half-plane, with an
 explicit bound of the error. -/
-theorem norm_plasmaDispersion_add_dawsonSum_le_of_im_pos (n : ℕ) {z : ℂ} (hz : 0 < z.im) :
+lemma norm_plasmaDispersion_add_dawsonSum_le_of_im_pos (n : ℕ) {z : ℂ} (hz : 0 < z.im) :
     ‖plasmaDispersion z + 2 * dawsonSum n z‖ ≤ dawsonCoeff n / (z.im * ‖z‖ ^ (2 * n)) := by
   have hπ : 0 < √π := Real.sqrt_pos.mpr Real.pi_pos
   have hz0 : 0 < ‖z‖ := hz.trans_le (z.im_le_norm)
@@ -358,7 +379,7 @@ theorem norm_plasmaDispersion_add_dawsonSum_le_of_im_pos (n : ℕ) {z : ℂ} (hz
     _ = dawsonCoeff n / (z.im * ‖z‖ ^ (2 * n)) := by field_simp
 
 /-- For every `m` and `c > 0` the function `x ^ m exp (-c x²)` is bounded for `x ≥ 0`. -/
-private theorem exists_pow_mul_exp_neg_le (m : ℕ) {c : ℝ} (hc : 0 < c) :
+private lemma exists_pow_mul_exp_neg_le (m : ℕ) {c : ℝ} (hc : 0 < c) :
     ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 1 ≤ x → Real.exp (-(c * x ^ 2)) ≤ C / x ^ m := by
   refine ⟨m.factorial / c ^ m, by positivity, fun x hx => ?_⟩
   have h1 : (c * x ^ 2) ^ m / m.factorial ≤ Real.exp (c * x ^ 2) :=
@@ -374,7 +395,7 @@ private theorem exists_pow_mul_exp_neg_le (m : ℕ) {c : ℝ} (hc : 0 < c) :
 `-κ |Re z| ≤ Im z` with `κ < 1`. For `0 < κ` this sector contains the upper half-plane and the real
 axis, and its boundary rays make an angle less than `π / 4` with the real axis. The error after `n`
 terms is at most a constant times `|z| ^ (-(2 n + 1))` for `|z| ≥ 1`. -/
-theorem exists_norm_plasmaDispersion_add_dawsonSum_le (n : ℕ) {κ : ℝ} (hκ : κ < 1) :
+lemma exists_norm_plasmaDispersion_add_dawsonSum_le (n : ℕ) {κ : ℝ} (hκ : κ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, 1 ≤ ‖z‖ → -(κ * |z.re|) ≤ z.im →
       ‖plasmaDispersion z + 2 * dawsonSum n z‖ ≤ C / ‖z‖ ^ (2 * n + 1) := by
   -- The sector about the real axis is given by `|Im z| ≤ μ |Re z|`.

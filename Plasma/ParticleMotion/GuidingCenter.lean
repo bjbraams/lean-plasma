@@ -7,9 +7,12 @@ module
 
 public import Plasma.ParticleMotion.Lagrangian
 public import Plasma.ParticleMotion.UniformField
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The motion of the guiding center
+
+The Lagrangian and the equations of motion of a guiding center.
 
 ## i. Overview
 
@@ -21,10 +24,10 @@ and `θ` is the gyrophase. The variables `X`, `u`, `μ` and `θ` are independent
 
 The phase is cyclic, and the magnetic moment is therefore an exact constant of the reduced motion.
 The variation of `μ` gives `dθ/dt = q B / m`, the gyrofrequency. The variation of `u` gives
-`b ⬝ dX/dt = u`. With the modified fields `B* = ∇ × A + (m u / q) ∇ × b` and
+`b ⬝ dX/dt = u`. With the modified fields `B* = ∇ ⨯ A + (m u / q) ∇ ⨯ b` and
 `E* = E - (μ / q) ∇B - (m u / q) ∂b/∂t` the remaining equation is
-`m (du/dt) b = q (E* + dX/dt × B*)`. At each point with `B*∥ = b ⬝ B* ≠ 0` it is solved by
-`dX/dt = (u B* + E* × b) / B*∥` and `m du/dt = q E* ⬝ B* / B*∥`.
+`m (du/dt) b = q (E* + dX/dt ⨯ B*)`. At each point with `B*∥ = b ⬝ B* ≠ 0` it is solved by
+`dX/dt = (u B* + E* ⨯ b) / B*∥` and `m du/dt = q E* ⬝ B* / B*∥`.
 
 For potentials that do not depend on time the energy `m u² / 2 + μ B + q φ` is constant. These
 statements are exact for the reduced Lagrangian. They do not state how well the reduced motion
@@ -118,7 +121,7 @@ structure IsGuidingCenterMotion (X : Time → Space) (u μ θ : Time → ℝ) : 
 
 -/
 
-/-- The modified magnetic field `B* = ∇ × A + (m u / q) ∇ × b`. -/
+/-- The modified magnetic field `B* = ∇ ⨯ A + (m u / q) ∇ ⨯ b`. -/
 noncomputable def modifiedMagneticField (t : Time) (x : Space) (u : ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   magneticFieldOfPotential A t x + (s.mass * u / s.charge) • (∇ ⨯ (b t)) x
@@ -236,8 +239,8 @@ private lemma deriv_guidingCenterMomentum (hA : Differentiable ℝ ↿A) (hb : D
   ring
 
 /-- The Euler–Lagrange equations are equivalent to the equations
-`m (du/dt) b = q (E* + dX/dt × B*)`, `b ⬝ dX/dt = u`, `dθ/dt = q B / m` and `dμ/dt = 0`. -/
-theorem isGuidingCenterMotion_iff (hq : s.charge ≠ 0) (hφ : Differentiable ℝ ↿φ)
+`m (du/dt) b = q (E* + dX/dt ⨯ B*)`, `b ⬝ dX/dt = u`, `dθ/dt = q B / m` and `dμ/dt = 0`. -/
+lemma isGuidingCenterMotion_iff (hq : s.charge ≠ 0) (hφ : Differentiable ℝ ↿φ)
     (hA : Differentiable ℝ ↿A) (hb : Differentiable ℝ ↿b) (hB : Differentiable ℝ ↿B)
     (hX : Differentiable ℝ X) (hu : Differentiable ℝ u) (hμ : Differentiable ℝ μ) :
     s.IsGuidingCenterMotion φ A b B X u μ θ ↔
@@ -318,7 +321,7 @@ end Species
 
 -/
 
-/-- The solution of the equations `m u' b = q (E + w × B)` and `b ⬝ w = u` for the velocity `w` and
+/-- The solution of the equations `m u' b = q (E + w ⨯ B)` and `b ⬝ w = u` for the velocity `w` and
 the parallel acceleration `u'`. The vector `b` has unit length, and `b ⬝ B` is not zero. -/
 lemma guidingCenter_solve {m q u u' : ℝ} (hq : q ≠ 0) {b E B w : EuclideanSpace ℝ (Fin 3)}
     (hb : ‖b‖ = 1) (hB : ⟪b, B⟫_ℝ ≠ 0) :
@@ -357,7 +360,7 @@ namespace IsGuidingCenterMotion
 
 /-- The velocity of the guiding center and the parallel acceleration at each time with
 `b ⬝ B* ≠ 0`. -/
-theorem velocity_eq (h : s.IsGuidingCenterMotion φ A b B X u μ θ) (hq : s.charge ≠ 0)
+lemma velocity_eq (h : s.IsGuidingCenterMotion φ A b B X u μ θ) (hq : s.charge ≠ 0)
     (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A) (hb : Differentiable ℝ ↿b)
     (hB : Differentiable ℝ ↿B) {t : Time} (hunit : ‖b t (X t)‖ = 1)
     (hpar : ⟪b t (X t), s.modifiedMagneticField A b t (X t) (u t)⟫_ℝ ≠ 0) :
@@ -386,7 +389,7 @@ lemma magneticMoment_eq (h : s.IsGuidingCenterMotion φ A b B X u μ θ) (hq : s
 
 /-- The energy of the guiding center is constant if the potentials and the direction and strength of
 the magnetic field do not depend on time. -/
-theorem energy_eq {φ : Space → ℝ} {A b : Space → EuclideanSpace ℝ (Fin 3)} {B : Space → ℝ}
+lemma energy_eq {φ : Space → ℝ} {A b : Space → EuclideanSpace ℝ (Fin 3)} {B : Space → ℝ}
     (h : s.IsGuidingCenterMotion (fun _ => φ) (fun _ => A) (fun _ => b) (fun _ => B) X u μ θ)
     (hq : s.charge ≠ 0) (hφ : Differentiable ℝ φ) (hA : Differentiable ℝ A)
     (hb : Differentiable ℝ b) (hB : Differentiable ℝ B) (t t' : Time) :
@@ -409,7 +412,6 @@ theorem energy_eq {φ : Space → ℝ} {A b : Space → EuclideanSpace ℝ (Fin 
   have hcφ := deriv_field_path hX hφ' t
   have hcB := deriv_field_path hX hB' t
   simp only [hconst, zero_add] at hcφ hcB
-  -- The inner product of the equation of motion with the velocity of the guiding center.
   have hpow := congrArg (fun w => ⟪w, ∂ₜᵥ X t⟫_ℝ) (h1 t)
   have hcA (c : EuclideanSpace ℝ (Fin 3)) : ∂ₜ (fun _ => c) t = 0 := by simp [Time.deriv_eq]
   simp only [real_inner_smul_left, inner_add_left, inner_cross_left_self, add_zero, h2 t,
@@ -441,7 +443,7 @@ noncomputable def gyrophaseVelocity (e₁ e₂ : EuclideanSpace ℝ (Fin 3)) (v 
     EuclideanSpace ℝ (Fin 3) := -(v * Real.sin θ) • e₁ - (v * Real.cos θ) • e₂
 
 /-- In a uniform magnetic field with the right-handed frame `e₁`, `e₂`, `b` the velocity with
-gyrophase `θ` satisfies the equation of motion `dv/dt = Ω v × b` if and only if the gyrophase
+gyrophase `θ` satisfies the equation of motion `dv/dt = Ω v ⨯ b` if and only if the gyrophase
 increases at the rate `Ω`. -/
 lemma gyrophaseVelocity_iff {e₁ e₂ b : EuclideanSpace ℝ (Fin 3)} (h₁ : ‖e₁‖ = 1)
     (h₂ : e₂ ⨯ₑ₃ b = e₁) (h₃ : b ⨯ₑ₃ e₁ = e₂) {v Ω θ' : ℝ} (hv : v ≠ 0) {θ : ℝ → ℝ} {t : ℝ}

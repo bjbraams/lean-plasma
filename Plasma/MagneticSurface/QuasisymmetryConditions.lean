@@ -15,12 +15,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 ## i. Overview
 
-In Boozer coordinates the magnetic field is `B = ∇Φ × ∇θ + ι ∇ζ × ∇Φ = β ∇Φ + I ∇θ + G ∇ζ`, where
+In Boozer coordinates the magnetic field is `B = ∇Φ ⨯ ∇θ + ι ∇ζ ⨯ ∇Φ = β ∇Φ + I ∇θ + G ∇ζ`, where
 `ι`, `I` and `G` depend only on the flux `Φ`. The field is quasisymmetric if its strength is a
 function of `Φ` and of one combination `M θ - N ζ` of the angles. The derivatives of the strength
 `B` along the field and along the surface across the field are then proportional,
 
-`(B × ∇Φ) ⬝ ∇B = F (B ⬝ ∇B)`, `F = (M G + N I) / (M ι - N)`.
+`(B ⨯ ∇Φ) ⬝ ∇B = F (B ⬝ ∇B)`, `F = (M G + N I) / (M ι - N)`.
 
 The factor `F` depends only on `Φ`. This is the two-term condition for quasisymmetry, which does not
 refer to the angles.
@@ -33,7 +33,7 @@ and each `F` is possible.
 The strength and its derivative along the field, `B ⬝ ∇B`, are both functions of `Φ` and
 `M θ - N ζ`. Their gradients and `∇Φ` lie in a plane, which gives the triple-product condition
 
-`(∇Φ × ∇B) ⬝ ∇(B ⬝ ∇B) = 0`.
+`(∇Φ ⨯ ∇B) ⬝ ∇(B ⬝ ∇B) = 0`.
 
 It contains neither the angles nor the flux functions `ι`, `I` and `G`.
 
@@ -84,7 +84,7 @@ lemma inner_straightField_combination :
     inner_straightField_toroidal]
   ring
 
-/-- The derivative in the direction `B × ∇Φ` of a function with the gradient
+/-- The derivative in the direction `B ⨯ ∇Φ` of a function with the gradient
 `p ∇Φ + q ∇θ + r ∇ζ`, for a field with the covariant components `β`, `I` and `G`. -/
 lemma inner_cross_flux_combination :
     ⟪(β • gΦ + I • gθ + G • gζ) ⨯ₑ₃ gΦ, p • gΦ + q • gθ + r • gζ⟫_ℝ =
@@ -143,7 +143,7 @@ lemma grad_comp_pair {χ : Space → ℝ} (hΦ : DifferentiableAt ℝ Φ x) (hχ
 
 /-- The gradient of a function of `Φ` and `M θ - N ζ` in terms of the gradients of the coordinates.
 -/
-theorem grad_comp_symmetryAngle (M N : ℤ) (hΦ : DifferentiableAt ℝ Φ x)
+lemma grad_comp_symmetryAngle (M N : ℤ) (hΦ : DifferentiableAt ℝ Φ x)
     (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x) {b : ℝ × ℝ → ℝ}
     (hb : DifferentiableAt ℝ b (Φ x, symmetryAngle M N θ ζ x)) :
     ∇ (fun x => b (Φ x, symmetryAngle M N θ ζ x)) x =
@@ -174,7 +174,7 @@ lemma fieldline_derivative_quasisymmetric (hΦ : DifferentiableAt ℝ Φ x)
   rw [grad_comp_symmetryAngle M N hΦ hθ hζ hb, inner_straightField_combination]
   ring
 
-/-- In a quasisymmetric field the derivative of the field strength in the direction `B × ∇Φ` is
+/-- In a quasisymmetric field the derivative of the field strength in the direction `B ⨯ ∇Φ` is
 proportional to `M G + N I`. -/
 lemma surface_derivative_quasisymmetric (hΦ : DifferentiableAt ℝ Φ x)
     (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x)
@@ -187,9 +187,9 @@ lemma surface_derivative_quasisymmetric (hΦ : DifferentiableAt ℝ Φ x)
   ring
 
 /-- The two-term condition. On a surface with `M ι ≠ N` the derivatives of a quasisymmetric field
-strength along `B × ∇Φ` and along `B` have the ratio `(M G + N I) / (M ι - N)`, which depends only
+strength along `B ⨯ ∇Φ` and along `B` have the ratio `(M G + N I) / (M ι - N)`, which depends only
 on the surface. -/
-theorem quasisymmetry_two_term {B : EuclideanSpace ℝ (Fin 3)} (hΦ : DifferentiableAt ℝ Φ x)
+lemma quasisymmetry_two_term {B : EuclideanSpace ℝ (Fin 3)} (hΦ : DifferentiableAt ℝ Φ x)
     (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x)
     (hb : DifferentiableAt ℝ b (Φ x, symmetryAngle M N θ ζ x))
     (hB : B = straightField ι (∇ Φ x) (∇ θ x) (∇ ζ x))
@@ -204,7 +204,7 @@ theorem quasisymmetry_two_term {B : EuclideanSpace ℝ (Fin 3)} (hΦ : Different
   field_simp
 
 /-- On a surface with `M ι = N` a quasisymmetric field strength is constant along the field. -/
-theorem quasisymmetry_exceptional (hΦ : DifferentiableAt ℝ Φ x)
+lemma quasisymmetry_exceptional (hΦ : DifferentiableAt ℝ Φ x)
     (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x)
     (hb : DifferentiableAt ℝ b (Φ x, symmetryAngle M N θ ζ x)) (hι : M * ι = N) :
     ⟪straightField ι (∇ Φ x) (∇ θ x) (∇ ζ x),
@@ -212,7 +212,7 @@ theorem quasisymmetry_exceptional (hΦ : DifferentiableAt ℝ Φ x)
   rw [fieldline_derivative_quasisymmetric hΦ hθ hζ hb, hι, sub_self, mul_zero, mul_zero]
 
 /-- If the field strength is a function of `Φ` only, then both derivatives are zero. -/
-theorem quasisymmetry_constant {B : EuclideanSpace ℝ (Fin 3)} {b₀ : ℝ → ℝ}
+lemma quasisymmetry_constant {B : EuclideanSpace ℝ (Fin 3)} {b₀ : ℝ → ℝ}
     (hΦ : DifferentiableAt ℝ Φ x) (hb : DifferentiableAt ℝ b₀ (Φ x))
     (hB : B = straightField ι (∇ Φ x) (∇ θ x) (∇ ζ x)) :
     ⟪B ⨯ₑ₃ ∇ Φ x, ∇ (fun x => b₀ (Φ x)) x⟫_ℝ = 0 ∧ ⟪B, ∇ (fun x => b₀ (Φ x)) x⟫_ℝ = 0 := by
@@ -238,7 +238,7 @@ private lemma grad_congr {f g : Space → ℝ} (h : f =ᶠ[𝓝 x] g) : ∇ f x 
   rw [grad_apply, grad_apply, Space.deriv_eq, Space.deriv_eq, h.fderiv_eq]
 
 /-- The triple product of `∇Φ` and the gradients of two functions of `Φ` and `M θ - N ζ` is zero. -/
-theorem triple_product_comp_symmetryAngle (hΦ : DifferentiableAt ℝ Φ x)
+lemma triple_product_comp_symmetryAngle (hΦ : DifferentiableAt ℝ Φ x)
     (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x) {h : ℝ × ℝ → ℝ}
     (hb : DifferentiableAt ℝ b (Φ x, symmetryAngle M N θ ζ x))
     (hh : DifferentiableAt ℝ h (Φ x, symmetryAngle M N θ ζ x)) :
@@ -252,7 +252,7 @@ theorem triple_product_comp_symmetryAngle (hΦ : DifferentiableAt ℝ Φ x)
 with the flux functions `ι`, `I` and `G`, and its strength is a function of `Φ` and `M θ - N ζ`. The
 gradients of `Φ`, of the field strength and of its derivative along the field then lie in a plane.
 -/
-theorem quasisymmetry_triple_product {B : Space → EuclideanSpace ℝ (Fin 3)} {ι I G : ℝ → ℝ}
+lemma quasisymmetry_triple_product {B : Space → EuclideanSpace ℝ (Fin 3)} {ι I G : ℝ → ℝ}
     {β : Space → ℝ} (hΦ : Differentiable ℝ Φ) (hθ : Differentiable ℝ θ)
     (hζ : Differentiable ℝ ζ) (hι : Differentiable ℝ ι) (hI : Differentiable ℝ I)
     (hG : Differentiable ℝ G) (hb : ContDiff ℝ 2 b)

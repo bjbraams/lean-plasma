@@ -30,7 +30,7 @@ there is an X-point on its boundary.
 
 An X-point is a point with `∇ψ = 0` at which the determinant of the second derivatives of `ψ` is
 negative. The poloidal field vanishes there, and the flux function has a saddle point. The inverse
-Jacobian `∇ψ ⬝ (∇θ × ∇ζ)` of flux coordinates is zero for all angles `θ` and `ζ`, so that `ψ` is
+Jacobian `∇ψ ⬝ (∇θ ⨯ ∇ζ)` of flux coordinates is zero for all angles `θ` and `ζ`, so that `ψ` is
 not a coordinate near an X-point.
 
 ## ii. Key results
@@ -144,7 +144,7 @@ lemma field_eq {B : Space → EuclideanSpace ℝ (Fin 3)} {F : ℝ → ℝ → �
   rw [hB R φ Z hR, h.deriv_radius, h.deriv_height]
   simp
 
-/-- At an X-point the inverse Jacobian `∇ψ ⬝ (∇θ × ∇ζ)` is zero for all angles `θ` and `ζ`. -/
+/-- At an X-point the inverse Jacobian `∇ψ ⬝ (∇θ ⨯ ∇ζ)` is zero for all angles `θ` and `ζ`. -/
 lemma inverseJacobian_eq_zero {Φ : Space → ℝ} (h : IsXPoint ψ R Z) (hR : 0 < R) {φ : ℝ}
     (hΦ : DifferentiableAt ℝ Φ (cylindricalPoint R φ Z))
     (hΦψ : ∀ R φ Z, 0 < R → Φ (cylindricalPoint R φ Z) = ψ R Z) (gθ gζ : EuclideanSpace ℝ (Fin 3)) :
@@ -235,7 +235,7 @@ private lemma deriv_deriv_eq_fderiv {ψ : ℝ → ℝ → ℝ} (hψ : ContDiff �
     exact (k2 (0, 1)).deriv
 
 /-- An X-point is neither a local minimum nor a local maximum of the flux function. -/
-theorem not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
+lemma not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
     ¬IsLocalExtr (Function.uncurry ψ) (R, Z) := by
   have key {ψ : ℝ → ℝ → ℝ} (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
       ¬IsLocalMin (Function.uncurry ψ) (R, Z) := by
@@ -303,7 +303,7 @@ end IsXPoint
 
 /-- The Solov'ev flux function has X-points at `8 c₅ R² = c₂` and
 `8 c₅ Z² = c₁ R² / 2 + 2 c₄ + 4 c₅ R²`, above and below the plane `Z = 0`. -/
-theorem solovev_isXPoint {c₁ c₂ c₃ c₄ c₅ R Z : ℝ} (hc : c₅ ≠ 0) (hR : R ≠ 0) (hZ : Z ≠ 0)
+lemma solovev_isXPoint {c₁ c₂ c₃ c₄ c₅ R Z : ℝ} (hc : c₅ ≠ 0) (hR : R ≠ 0) (hZ : Z ≠ 0)
     (h₁ : 8 * c₅ * R ^ 2 = c₂) (h₂ : 8 * c₅ * Z ^ 2 = c₁ * R ^ 2 / 2 + 2 * c₄ + 4 * c₅ * R ^ 2) :
     IsXPoint (solovevFlux c₁ c₂ c₃ c₄ c₅) R Z := by
   have d1 (r : ℝ) : deriv (fun r => solovevFlux c₁ c₂ c₃ c₄ c₅ r Z) r =

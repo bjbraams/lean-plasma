@@ -92,7 +92,7 @@ structure IsPlateauPerturbation (ω ν S : ℝ) (g : ℝ → ℝ) : Prop where
 variable {ω ν S : ℝ}
 
 /-- The function `S (ω cos θ - ν sin θ) / (ν² + ω²)` is a solution. -/
-theorem isPlateauPerturbation_solution (hν : ν ≠ 0) (ω S : ℝ) :
+lemma isPlateauPerturbation_solution (hν : ν ≠ 0) (ω S : ℝ) :
     IsPlateauPerturbation ω ν S
       fun θ => S * (ω * Real.cos θ - ν * Real.sin θ) / (ν ^ 2 + ω ^ 2) := by
   have hne : ν ^ 2 + ω ^ 2 ≠ 0 := by positivity
@@ -104,7 +104,7 @@ theorem isPlateauPerturbation_solution (hν : ν ≠ 0) (ω S : ℝ) :
     ring
 
 /-- The kinetic equation has only one periodic solution. -/
-theorem IsPlateauPerturbation.eq (hν : ν ≠ 0) {g : ℝ → ℝ} (h : IsPlateauPerturbation ω ν S g)
+lemma IsPlateauPerturbation.eq (hν : ν ≠ 0) {g : ℝ → ℝ} (h : IsPlateauPerturbation ω ν S g)
     (θ : ℝ) : g θ = S * (ω * Real.cos θ - ν * Real.sin θ) / (ν ^ 2 + ω ^ 2) := by
   have h0 := isPlateauPerturbation_solution hν ω S
   set g₀ : ℝ → ℝ := fun θ => S * (ω * Real.cos θ - ν * Real.sin θ) / (ν ^ 2 + ω ^ 2)
@@ -138,7 +138,7 @@ theorem IsPlateauPerturbation.eq (hν : ν ≠ 0) {g : ℝ → ℝ} (h : IsPlate
 
 /-- The average over the surface of the radial flux `w sin θ g` for particles with a given
 velocity. -/
-theorem IsPlateauPerturbation.integral_flux (hν : ν ≠ 0) {g : ℝ → ℝ}
+lemma IsPlateauPerturbation.integral_flux (hν : ν ≠ 0) {g : ℝ → ℝ}
     (h : IsPlateauPerturbation ω ν S g) (w : ℝ) :
     (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..2 * Real.pi, w * Real.sin θ * g θ =
       -(w * S / 2 * (ν / (ν ^ 2 + ω ^ 2))) := by
@@ -155,7 +155,9 @@ theorem IsPlateauPerturbation.integral_flux (hν : ν ≠ 0) {g : ℝ → ℝ}
       Real.sin θ ^ 2).intervalIntegrable _ _), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul, integral_sin_mul_cos₁, integral_sin_sq]
   have hπ := Real.pi_ne_zero
-  simp
+  simp only [mul_inv_rev, Real.sin_two_pi, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
+    Real.sin_zero, sub_self, zero_div, mul_zero, Real.cos_zero, mul_one, Real.cos_two_pi, zero_add,
+    sub_zero, mul_div_cancel_left₀, zero_sub, mul_neg, neg_inj]
   field_simp
 
 /-!
@@ -166,7 +168,7 @@ theorem IsPlateauPerturbation.integral_flux (hν : ν ≠ 0) {g : ℝ → ℝ}
 
 /-- For a bounded continuous function `H` of the parallel velocity the integral with the weight
 `ν / (ν² + (u / L)²)` tends to `π L H(0)` for `ν → 0`. -/
-theorem tendsto_integral_resonance {H : ℝ → ℝ} (hH : Continuous H) {C : ℝ} (hC : ∀ u, |H u| ≤ C)
+lemma tendsto_integral_resonance {H : ℝ → ℝ} (hH : Continuous H) {C : ℝ} (hC : ∀ u, |H u| ≤ C)
     {L : ℝ} (hL : 0 < L) :
     Tendsto (fun ν : ℝ => ∫ u, H u * (ν / (ν ^ 2 + (u / L) ^ 2))) (𝓝[>] 0)
       (𝓝 (Real.pi * L * H 0)) := by
@@ -255,7 +257,7 @@ private lemma integral_perp {v : ℝ} (hv : 0 < v) (u : ℝ) :
 /-- **The plateau regime.** For small collision rate the diffusion coefficient has the limit
 `(√π / 4) q v ρ² / R` with the gyroradius `ρ = v / Ω`. The limit does not depend on the collision
 rate. -/
-theorem tendsto_plateauDiffusivity {v Ω R q : ℝ} (hv : 0 < v) (hΩ : Ω ≠ 0) (hR : 0 < R)
+lemma tendsto_plateauDiffusivity {v Ω R q : ℝ} (hv : 0 < v) (hΩ : Ω ≠ 0) (hR : 0 < R)
     (hq : 0 < q) :
     Tendsto (plateauDiffusivity v Ω R q) (𝓝[>] 0)
       (𝓝 (√Real.pi / 4 * (q * v * (v / Ω) ^ 2 / R))) := by
@@ -304,7 +306,8 @@ theorem tendsto_plateauDiffusivity {v Ω R q : ℝ} (hv : 0 < v) (hΩ : Ω ≠ 0
     have h1 : Real.pi = √Real.pi * √Real.pi := (Real.mul_self_sqrt hπ.le).symm
     simp only [hH, hA]
     nth_rewrite 1 [h1]
-    simp
+    simp only [mul_inv_rev, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul,
+      add_zero, zero_div, neg_zero, Real.exp_zero, mul_one]
     field_simp
     norm_num
   rw [hval] at h

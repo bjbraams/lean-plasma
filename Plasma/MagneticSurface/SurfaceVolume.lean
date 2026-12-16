@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 ## i. Overview
 
 A family of nested toroidal surfaces is described by the position `X(Φ, θ, ζ)` with the Jacobian
-`J = X_Φ ⬝ (X_θ × X_ζ)`. The volume of the shell between the surfaces `Φ₀` and `Φ₁` is the integral
+`J = X_Φ ⬝ (X_θ ⨯ X_ζ)`. The volume of the shell between the surfaces `Φ₀` and `Φ₁` is the integral
 of `|J|` over the labels. If `J` is not negative then the derivative of the volume `V(Φ)` enclosed
 by a surface is `V' = ∫ J dθ dζ`, the weight in the definition of the surface average.
 
@@ -70,7 +70,7 @@ private lemma measurePreserving_coord :
 
 /-- The volume of the image of a set of labels is the integral of the absolute value of the
 Jacobian. -/
-theorem volume_image_eq {X : ℝ × ℝ × ℝ → Space} (hX : Differentiable ℝ X) {s : Set (ℝ × ℝ × ℝ)}
+lemma volume_image_eq {X : ℝ × ℝ × ℝ → Space} (hX : Differentiable ℝ X) {s : Set (ℝ × ℝ × ℝ)}
     (hs : MeasurableSet s) (hinj : Set.InjOn X s) :
     volume (X '' s) = ∫⁻ z in s, ENNReal.ofReal |surfaceJacobian X 1 z| := by
   set c : Space → Fin 3 → ℝ := fun x i => x i with hc
@@ -158,7 +158,7 @@ noncomputable def shell (X : ℝ × ℝ × ℝ → Space) (s₀ s₁ : ℝ) : Se
 
 /-- The volume of the shell between two surfaces is the integral of `V' = ∫ J dθ dζ` over the
 label. -/
-theorem volume_shell_eq {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
+lemma volume_shell_eq {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X) {s₀ s₁ : ℝ} (hs : s₀ ≤ s₁)
     (hinj : Set.InjOn X (Set.Ioc s₀ s₁ ×ˢ Set.Ioc 0 (2 * Real.pi) ×ˢ Set.Ioc 0 (2 * Real.pi)))
     (hJ : ∀ z, 0 ≤ surfaceJacobian X 1 z) :
     volume.real (shell X s₀ s₁) =
@@ -188,7 +188,7 @@ theorem volume_shell_eq {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X
 
 /-- Let the volume enclosed by the surface `s` be `V(s)`, so that the differences of `V` are the
 volumes of the shells. Then the derivative of `V` is `∫ J dθ dζ`. -/
-theorem hasDerivAt_enclosedVolume {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X) {a b : ℝ}
+lemma hasDerivAt_enclosedVolume {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X) {a b : ℝ}
     (hinj : Set.InjOn X (Set.Ioc a b ×ˢ Set.Ioc 0 (2 * Real.pi) ×ˢ Set.Ioc 0 (2 * Real.pi)))
     (hJ : ∀ z, 0 ≤ surfaceJacobian X 1 z) {V₀ : ℝ} {V : ℝ → ℝ}
     (hV : ∀ s ∈ Set.Ioo a b, V s = V₀ + volume.real (shell X a s)) {s : ℝ} (hs : s ∈ Set.Ioo a b) :

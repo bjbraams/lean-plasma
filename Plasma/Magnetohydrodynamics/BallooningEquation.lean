@@ -35,8 +35,8 @@ of the poloidal field by `μ₀ J_∥`, while the poloidal field itself is not c
 has the poloidal component `- n q / r` and the radial component `- (n q / r) Λ` with
 `Λ = s θ - α sin θ`.
 
-**The energy.** For large `n` the displacement is `ξ = X b × k` with the amplitude `X` and the unit
-vector `b` along the field, and the perpendicular field perturbation is `B (b ⬝ ∇X) b × k`. Terms of
+**The energy.** For large `n` the displacement is `ξ = X b ⨯ k` with the amplitude `X` and the unit
+vector `b` along the field, and the perpendicular field perturbation is `B (b ⬝ ∇X) b ⨯ k`. Terms of
 relative order `1 / n` in the displacement remove the compression of the field and of the plasma,
 and the remaining energy density is
 
@@ -87,7 +87,7 @@ open MeasureTheory InnerProductSpace Matrix Space Set
 /-- The parallel current at large aspect ratio. The current is free of divergence if
 `∂J_∥/∂θ = 2 q p' sin θ / B`, where the right-hand side is the divergence of the diamagnetic current
 in the toroidal field. The part with zero average is the Pfirsch–Schlüter current. -/
-theorem parallelCurrent_eq {J : ℝ → ℝ} {q p' B : ℝ}
+lemma parallelCurrent_eq {J : ℝ → ℝ} {q p' B : ℝ}
     (hJ : ∀ θ, HasDerivAt J (2 * q * p' * Real.sin θ / B) θ)
     (hmean : ∫ θ in (0 : ℝ)..2 * Real.pi, J θ = 0) (θ : ℝ) :
     J θ = -(2 * q * p' * Real.cos θ / B) := by
@@ -116,7 +116,7 @@ noncomputable def normalizedPressureGradient (μ₀ R q p' B : ℝ) : ℝ :=
 on the surface. Its radial derivative is that of the cylindrical field plus `μ₀ J_∥` for the
 Pfirsch–Schlüter current. Then the pitch `r B / (R Bp)` has the radial derivative
 `(q / r) (s - α cos θ)` with `s = r q' / q`. -/
-theorem hasDerivAt_fieldLinePitch {Bp q : ℝ → ℝ} {μ₀ R B r q' p' θ : ℝ} (hB : B ≠ 0) (hR : R ≠ 0)
+lemma hasDerivAt_fieldLinePitch {Bp q : ℝ → ℝ} {μ₀ R B r q' p' θ : ℝ} (hB : B ≠ 0) (hR : R ≠ 0)
     (hr : r ≠ 0) (hq0 : q r ≠ 0) (hBp : Bp r = r * B / (R * q r))
     (hBp' : HasDerivAt Bp (B / (R * q r) - r * B * q' / (R * q r ^ 2) +
       μ₀ * -(2 * q r * p' * Real.cos θ / B)) r) :
@@ -139,7 +139,7 @@ theorem hasDerivAt_fieldLinePitch {Bp q : ℝ → ℝ} {μ₀ R B r q' p' θ : �
 
 /-- The integral of the local shear along the field line. The phase `S = ζ - ∫ ν dθ` has the radial
 derivative `- (q / r) Λ` with `Λ = s θ - α sin θ`. -/
-theorem integral_localShear (q r s α θ : ℝ) :
+lemma integral_localShear (q r s α θ : ℝ) :
     -∫ t in (0 : ℝ)..θ, q / r * (s - α * Real.cos t) = -(q / r * ballooningShear s α θ) := by
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub
     (continuous_const.intervalIntegrable _ _)
@@ -171,8 +171,8 @@ noncomputable def localPressureGradient (p' : ℝ) : EuclideanSpace ℝ (Fin 3) 
 -/
 
 /-- The energy density of a perturbation with the wave vector `k` and the amplitude `X` along the
-field line, to leading order in the mode number. The displacement is `ξ = X b × k`, the
-perpendicular field perturbation is `Q = B X' b × k` with the derivative `X'` along the field, and
+field line, to leading order in the mode number. The displacement is `ξ = X b ⨯ k`, the
+perpendicular field perturbation is `Q = B X' b ⨯ k` with the derivative `X'` along the field, and
 `σ = J_∥ / B`. The terms are those of the potential energy of ideal magnetohydrodynamics without
 compression. -/
 noncomputable def fieldLineEnergyDensity (μ₀ B σ : ℝ) (k gp κ : EuclideanSpace ℝ (Fin 3))
@@ -185,7 +185,7 @@ noncomputable def fieldLineEnergyDensity (μ₀ B σ : ℝ) (k gp κ : Euclidean
 /-- The energy density in the local equilibrium. With the derivative `X' / (q R)` along the field it
 is proportional to the energy density of the `s`–`α` model. The parallel current does not
 contribute. -/
-theorem fieldLineEnergyDensity_eq {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B ≠ 0) (hR : R ≠ 0)
+lemma fieldLineEnergyDensity_eq {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B ≠ 0) (hR : R ≠ 0)
     (hq : q ≠ 0) (σ p' kθ s θ X X' : ℝ) :
     fieldLineEnergyDensity μ₀ B σ
         (ballooningWaveVector kθ s (normalizedPressureGradient μ₀ R q p' B) θ)
@@ -211,7 +211,7 @@ theorem fieldLineEnergyDensity_eq {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : 
 
 /-- The energy of a perturbation along the field line between the angles `a` and `b` is proportional
 to the energy of the `s`–`α` model. -/
-theorem integral_fieldLineEnergyDensity {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B ≠ 0) (hR : R ≠ 0)
+lemma integral_fieldLineEnergyDensity {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B ≠ 0) (hR : R ≠ 0)
     (hq : q ≠ 0) (σ p' kθ s a b : ℝ) (X X' : ℝ → ℝ) :
     ∫ θ in a..b, fieldLineEnergyDensity μ₀ B σ
         (ballooningWaveVector kθ s (normalizedPressureGradient μ₀ R q p' B) θ)
@@ -234,7 +234,7 @@ variable {s α a b : ℝ} {X X' L Y Y' : ℝ → ℝ}
 of first order in `t` contains the left-hand side
 `((1 + Λ²) X')' + α (cos θ + Λ sin θ) X` of the ballooning equation, with the derivative `L` of
 `(1 + Λ²) X'`. -/
-theorem ballooningEnergy_add (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X')
+lemma ballooningEnergy_add (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Continuous X')
     (hL : ∀ θ, HasDerivAt (fun θ => (1 + ballooningShear s α θ ^ 2) * X' θ) (L θ) θ)
     (hLc : Continuous L) (hY : ∀ θ, HasDerivAt Y (Y' θ) θ) (hY' : Continuous Y') (ha : Y a = 0)
     (hb : Y b = 0) (t : ℝ) :
@@ -247,7 +247,6 @@ theorem ballooningEnergy_add (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Conti
   have hΛ : Continuous (ballooningShear s α) := by
     unfold ballooningShear
     fun_prop
-  -- the total derivative
   have h1 : ∫ θ in a..b, ((1 + ballooningShear s α θ ^ 2) * X' θ * Y' θ + L θ * Y θ) = 0 := by
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
       (f := fun θ => (1 + ballooningShear s α θ ^ 2) * X' θ * Y θ)
@@ -285,7 +284,7 @@ theorem ballooningEnergy_add (hX : ∀ θ, HasDerivAt X (X' θ) θ) (hX' : Conti
 /-- **The ballooning equation.** The energy is stationary at the amplitude `X`, for all smooth
 changes `Y` with compact support between the angles `a` and `b`, if and only if
 `((1 + Λ²) X')' + α (cos θ + Λ sin θ) X = 0` between these angles. -/
-theorem ballooningEquation_iff (hab : a < b) (hX : ∀ θ, HasDerivAt X (X' θ) θ)
+lemma ballooningEquation_iff (hab : a < b) (hX : ∀ θ, HasDerivAt X (X' θ) θ)
     (hX' : Continuous X')
     (hL : ∀ θ, HasDerivAt (fun θ => (1 + ballooningShear s α θ ^ 2) * X' θ) (L θ) θ)
     (hLc : Continuous L) :

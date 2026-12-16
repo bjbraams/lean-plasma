@@ -13,7 +13,10 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
+
 # Sublevel sets and Abel inversion
+
+## i. Overview
 
 For a positive function `g` and a finite measure `μ` the integrals `∫ √(y - g) / g dμ` as a function
 of `y` determine the measures of the sets `g < z`. The integrand is zero where `g` exceeds `y`.
@@ -22,20 +25,34 @@ The proof applies the Abel transform, which gives the integrals of `(x - g)₊ /
 elementary steps give the integrals of `(x - g)₊`, and their increments are bounded on both sides
 by the measures of the sets `g < z`.
 
-## Main statements
+## ii. Key results
 
-* `measureReal_lt_eq_of_integral_sqrt_eq`: the sublevel sets have equal measures if the integrals
+- `measureReal_lt_eq_of_integral_sqrt_eq` : The sublevel sets have equal measures if the integrals
   are equal.
+
+## iii. Table of contents
+
+- A. Measures of sublevel sets
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open MeasureTheory Set Filter Topology
 
+/-!
+
+## A. Measures of sublevel sets
+
+-/
+
 variable {μ : Measure ℝ} [IsFiniteMeasure μ] {g : ℝ → ℝ} {δ : ℝ}
 
 /-- The Abel transform of a truncated square root. -/
-private theorem integral_sqrt_sub_div_sqrt {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
+private lemma integral_sqrt_sub_div_sqrt {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
     ∫ t in (0 : ℝ)..x, √(t - a) / √(x - t) = Real.pi / 2 * max (x - a) 0 := by
   rcases le_or_gt x a with h | h
   · rw [max_eq_right (by linarith), mul_zero]
@@ -71,7 +88,7 @@ private theorem integral_sqrt_sub_div_sqrt {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ 
     ring
 
 /-- The integrals `∫ √(y - g) / g dμ` determine the integrals of `(x - g)₊ / g`. -/
-private theorem integral_integral_sqrt (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) {x : ℝ}
+private lemma integral_integral_sqrt (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) {x : ℝ}
     (hx : 0 ≤ x) :
     ∫ t in (0 : ℝ)..x, (∫ ζ, √(t - g ζ) / g ζ ∂μ) / √(x - t) =
       Real.pi / 2 * ∫ ζ, max (x - g ζ) 0 / g ζ ∂μ := by
@@ -107,7 +124,7 @@ private theorem integral_integral_sqrt (hg : Continuous g) (hδ : 0 < δ) (hle :
   ring
 
 /-- The truncated difference divided by `g` is bounded. -/
-private theorem integrable_max_div (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) (x : ℝ) :
+private lemma integrable_max_div (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) (x : ℝ) :
     Integrable (fun ζ => max (x - g ζ) 0 / g ζ) μ := by
   have hg0 (ζ : ℝ) : 0 < g ζ := hδ.trans_le (hle ζ)
   refine Integrable.of_bound (Continuous.aestronglyMeasurable
@@ -119,7 +136,7 @@ private theorem integrable_max_div (hg : Continuous g) (hδ : 0 < δ) (hle : ∀
   gcongr
 
 /-- The truncated difference is bounded. -/
-private theorem integrable_max (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) (x : ℝ) :
+private lemma integrable_max (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) (x : ℝ) :
     Integrable (fun ζ => max (x - g ζ) 0) μ := by
   have hg0 (ζ : ℝ) : 0 < g ζ := hδ.trans_le (hle ζ)
   refine Integrable.of_bound (Continuous.aestronglyMeasurable (by fun_prop)) |x|
@@ -128,7 +145,7 @@ private theorem integrable_max (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ,
   exact max_le (by linarith [le_abs_self x, (hg0 ζ).le]) (abs_nonneg x)
 
 /-- The primitive of a truncated difference. -/
-private theorem integral_max_sub {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
+private lemma integral_max_sub {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
     ∫ t in (0 : ℝ)..x, max (t - a) 0 = max (x - a) 0 ^ 2 / 2 := by
   have hc : Continuous fun t : ℝ => max (t - a) 0 := by fun_prop
   rcases le_or_gt x a with h | h
@@ -152,7 +169,7 @@ private theorem integral_max_sub {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
       exact max_eq_right (by linarith [ht.2])
 
 /-- The integrals of `(x - g)₊` are determined by the integrals of `(t - g)₊ / g` for `t ≤ x`. -/
-private theorem integral_max_eq (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) {x : ℝ}
+private lemma integral_max_eq (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, δ ≤ g ζ) {x : ℝ}
     (hx : 0 ≤ x) : ∫ ζ, max (x - g ζ) 0 ∂μ = x * (∫ ζ, max (x - g ζ) 0 / g ζ ∂μ) -
       2 * ∫ t in (0 : ℝ)..x, ∫ ζ, max (t - g ζ) 0 / g ζ ∂μ := by
   have hg0 (ζ : ℝ) : 0 < g ζ := hδ.trans_le (hle ζ)
@@ -190,7 +207,7 @@ private theorem integral_max_eq (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ
   ring
 
 /-- One of the two inequalities for the measures of the sublevel sets. -/
-private theorem measureReal_lt_le {μ₁ μ₂ : Measure ℝ} [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
+private lemma measureReal_lt_le {μ₁ μ₂ : Measure ℝ} [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁) (h₂ : Continuous g₂) (hδ : 0 < δ) (hle₁ : ∀ ζ, δ ≤ g₁ ζ)
     (hle₂ : ∀ ζ, δ ≤ g₂ ζ) {z : ℝ}
     (h : ∀ x ≤ z, ∫ ζ, max (x - g₁ ζ) 0 ∂μ₁ = ∫ ζ, max (x - g₂ ζ) 0 ∂μ₂) :
@@ -256,7 +273,7 @@ private theorem measureReal_lt_le {μ₁ μ₂ : Measure ℝ} [IsFiniteMeasure �
 positive lower bound, and let `μ₁` and `μ₂` be finite measures. If the integrals of `√(y - g) / g`
 are equal for each `y < Y`, then the sets `g₁ < z` and `g₂ < z` have the same measure for each
 `z < Y`. -/
-theorem measureReal_lt_eq_of_integral_sqrt_eq {μ₁ μ₂ : Measure ℝ} [IsFiniteMeasure μ₁]
+lemma measureReal_lt_eq_of_integral_sqrt_eq {μ₁ μ₂ : Measure ℝ} [IsFiniteMeasure μ₁]
     [IsFiniteMeasure μ₂] {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁) (h₂ : Continuous g₂) (hδ : 0 < δ)
     (hle₁ : ∀ ζ, δ ≤ g₁ ζ) (hle₂ : ∀ ζ, δ ≤ g₂ ζ) {Y : ℝ}
     (h : ∀ y < Y, ∫ ζ, √(y - g₁ ζ) / g₁ ζ ∂μ₁ = ∫ ζ, √(y - g₂ ζ) / g₂ ζ ∂μ₂) {z : ℝ} (hz : z < Y) :

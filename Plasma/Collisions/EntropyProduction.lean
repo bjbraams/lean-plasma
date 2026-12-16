@@ -115,7 +115,7 @@ lemma landauFlux_eq_zero (hfa : ∀ v, 0 ≤ fa v) {v : EuclideanSpace ℝ (Fin 
 
 /-- The weak form for two species with the test functions `ha` and `hb`. It holds for distribution
 functions with or without zeros. -/
-theorem landauCollisionRate_add_swap {ha hb : EuclideanSpace ℝ (Fin 3) → ℝ}
+lemma landauCollisionRate_add_swap {ha hb : EuclideanSpace ℝ (Fin 3) → ℝ}
     (h₁ : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       ⟪(1 / a.mass) • gradient ha p.1, landauFlux a b fa fb p.1 p.2⟫_ℝ)
     (h₂ : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
@@ -138,7 +138,7 @@ theorem landauCollisionRate_add_swap {ha hb : EuclideanSpace ℝ (Fin 3) → ℝ
 
 /-- The weak form for a finite family of species with symmetric coefficients `κ a b`. The total rate
 is half the sum over all ordered pairs. -/
-theorem sum_landauCollisionRate {ι : Type*} [Fintype ι] (s : ι → Species) {κ : ι → ι → ℝ}
+lemma sum_landauCollisionRate {ι : Type*} [Fintype ι] (s : ι → Species) {κ : ι → ι → ℝ}
     (hκ : ∀ a b, κ a b = κ b a) {f h : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
     (h₁ : ∀ a b, Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       ⟪(1 / (s a).mass) • gradient (h a) p.1, landauFlux (s a) (s b) (f a) (f b) p.1 p.2⟫_ℝ)
@@ -364,7 +364,7 @@ lemma Species.gradient_log_maxwellian (s : Species) (kB : BoltzmannConstant) {T 
   field_simp
 
 /-- A Maxwellian with positive density and temperature is admissible. -/
-theorem Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConstant)
+lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n : ℝ} (hn : 0 < n) (u : EuclideanSpace ℝ (Fin 3)) :
     IsAdmissibleDensity (s.maxwellian kB T n u) where
   pos v := by
@@ -451,7 +451,7 @@ private lemma gradient_one_add_log (f : EuclideanSpace ℝ (Fin 3) → ℝ) :
 /-- Tested with the logarithms of the admissible distribution functions, the Landau operator gives
 minus the entropy production. Collisions therefore decrease the sum of the integrals of
 `f log f`. -/
-theorem landauCollisionRate_log (ha : IsAdmissibleDensity fa) (hb : IsAdmissibleDensity fb) :
+lemma landauCollisionRate_log (ha : IsAdmissibleDensity fa) (hb : IsAdmissibleDensity fb) :
     landauCollisionRate a b κ fa fb (fun v => 1 + Real.log (fa v)) +
       landauCollisionRate b a κ fb fa (fun v => 1 + Real.log (fb v)) =
         -entropyProduction a b κ fa fb := by
@@ -499,7 +499,7 @@ theorem landauCollisionRate_log (ha : IsAdmissibleDensity fa) (hb : IsAdmissible
 /-- The derivative of the integral of `f log f` with respect to time. The derivative of the
 integrand is `(1 + log f) ∂f/∂t`, and it is assumed to have an integrable bound near the time
 `t₀`. -/
-theorem hasDerivAt_integral_mul_log {f f' : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ} {t₀ : ℝ}
+lemma hasDerivAt_integral_mul_log {f f' : ℝ → EuclideanSpace ℝ (Fin 3) → ℝ} {t₀ : ℝ}
     {s : Set ℝ} (hs : s ∈ 𝓝 t₀) {bound : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hpos : ∀ t v, 0 < f t v) (hf : ∀ t, Measurable (f t)) (hf' : Measurable (f' t₀))
     (hderiv : ∀ v, ∀ t ∈ s, HasDerivAt (fun t => f t v) (f' t v) t)

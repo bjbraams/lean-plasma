@@ -11,6 +11,8 @@ public import Plasma.VelocityDistribution.Maxwellian
 
 # The entropy of a velocity distribution
 
+The Maxwellian has the largest entropy at fixed density, momentum and energy.
+
 ## i. Overview
 
 The entropy density of a velocity distribution is `-k_B ∫ f log (f / f₀) dv`, where `f₀` is a

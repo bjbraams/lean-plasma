@@ -17,7 +17,10 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
+
 # Integrals with an inverse square root
+
+## i. Overview
 
 For a function `U` on a compact interval the integrals `∫ √(E - U x)` and `∫ 1 / √(E - U x)` are
 functions of the number `E`. The square root of a negative number is zero, so only points with
@@ -30,22 +33,36 @@ If `E` approaches a nondegenerate maximum of `U`, the second integral diverges l
 is formulated for a function `V` on `[0, L]` with the minimum `V 0 = 0` and the second derivative
 `k` there. The integral `∫ 1 / √(V y - ε)` divided by `log (1 / ε)` has the limit `1 / √(2 k)`.
 
-## Main results
+## ii. Key results
 
-* `integrableOn_inv_sqrt_abs_sub`: the integral converges if the zeros are simple.
-* `hasDerivAt_setIntegral_sqrt_sub`: the derivative of the integral of the square root.
-* `tendsto_setIntegral_inv_sqrt_div_log`: the logarithmic divergence at a minimum of `V`.
-* `eventually_integrableOn_inv_sqrt_sub`: the integral converges for small `ε > 0`.
-* `not_integrableOn_inv_sqrt`: the integral diverges for `ε = 0`.
+- `integrableOn_inv_sqrt_abs_sub` : The integral converges if the zeros are simple.
+- `hasDerivAt_setIntegral_sqrt_sub` : The derivative of the integral of the square root.
+- `tendsto_setIntegral_inv_sqrt_div_log` : The logarithmic divergence at a minimum of `V`.
+- `eventually_integrableOn_inv_sqrt_sub` : The integral converges for small `ε > 0`.
+- `not_integrableOn_inv_sqrt` : The integral diverges for `ε = 0`.
+
+## iii. Table of contents
+
+- A. The integrals
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open MeasureTheory Set Filter Topology
 
+/-!
+
+## A. The integrals
+
+-/
+
 /-- For real numbers `x ≠ 0` and `y` the square roots differ by at most `|y - x| / √|x|`. This holds
 also for negative numbers, for which the square root is zero. -/
-theorem abs_sqrt_sub_sqrt_le {x : ℝ} (hx : x ≠ 0) (y : ℝ) : |√y - √x| ≤ (√|x|)⁻¹ * |y - x| := by
+lemma abs_sqrt_sub_sqrt_le {x : ℝ} (hx : x ≠ 0) (y : ℝ) : |√y - √x| ≤ (√|x|)⁻¹ * |y - x| := by
   have hpos : 0 < √|x| := Real.sqrt_pos.mpr (abs_pos.mpr hx)
   rw [inv_mul_eq_div, le_div_iff₀ hpos]
   rcases hx.lt_or_gt with h | h
@@ -68,7 +85,7 @@ theorem abs_sqrt_sub_sqrt_le {x : ℝ} (hx : x ≠ 0) (y : ℝ) : |√y - √x| 
       rw [h1]
       exact mul_le_mul_of_nonneg_left (by linarith [Real.sqrt_nonneg y]) (abs_nonneg _)
 
-private theorem inv_sqrt_abs_eq (x : ℝ) :
+private lemma inv_sqrt_abs_eq (x : ℝ) :
     (√|x|)⁻¹ = x ^ (-(1 / 2) : ℝ) + (-x) ^ (-(1 / 2) : ℝ) := by
   have hpos {x : ℝ} (hx : 0 < x) : x ^ (-(1 / 2) : ℝ) = (√x)⁻¹ := by
     rw [Real.rpow_neg hx.le, Real.sqrt_eq_rpow]
@@ -81,7 +98,7 @@ private theorem inv_sqrt_abs_eq (x : ℝ) :
   · rw [hpos h, hneg (neg_lt_zero.mpr h), abs_of_pos h, add_zero]
 
 /-- The function `1 / √|x - a|` is integrable on bounded intervals. -/
-theorem integrableOn_inv_sqrt_abs_sub_const (a c d : ℝ) :
+lemma integrableOn_inv_sqrt_abs_sub_const (a c d : ℝ) :
     IntegrableOn (fun x => (√|x - a|)⁻¹) (Icc c d) := by
   rcases le_or_gt c d with hcd | hcd
   · have h1 (c d : ℝ) : IntervalIntegrable (fun x : ℝ => (√|x|)⁻¹) volume c d := by
@@ -99,7 +116,7 @@ theorem integrableOn_inv_sqrt_abs_sub_const (a c d : ℝ) :
 
 /-- If `U` is continuous and every solution of `U x = E` in a compact interval is a simple zero of
 `E - U`, then the function `1 / √|E - U x|` is integrable on the interval. -/
-theorem integrableOn_inv_sqrt_abs_sub {U : ℝ → ℝ} {c d E : ℝ} (hU : ContinuousOn U (Icc c d))
+lemma integrableOn_inv_sqrt_abs_sub {U : ℝ → ℝ} {c d E : ℝ} (hU : ContinuousOn U (Icc c d))
     (hzero : ∀ x ∈ Icc c d, U x = E → ∃ U', U' ≠ 0 ∧ HasDerivAt U U' x) :
     IntegrableOn (fun x => (√|E - U x|)⁻¹) (Icc c d) := by
   have hmeas : AEStronglyMeasurable (fun x => (√|E - U x|)⁻¹) (volume.restrict (Icc c d)) :=
@@ -137,7 +154,7 @@ theorem integrableOn_inv_sqrt_abs_sub {U : ℝ → ℝ} {c d E : ℝ} (hU : Cont
       (volume.finiteAt_nhdsWithin x _)
 
 /-- If the zeros of `E - U` in a set are simple, the set of zeros has measure zero. -/
-theorem volume_setOf_eq_zero_of_hasDerivAt {U : ℝ → ℝ} {s : Set ℝ} {E : ℝ}
+lemma volume_setOf_eq_zero_of_hasDerivAt {U : ℝ → ℝ} {s : Set ℝ} {E : ℝ}
     (hzero : ∀ x ∈ s, U x = E → ∃ U', U' ≠ 0 ∧ HasDerivAt U U' x) :
     volume {x ∈ s | U x = E} = 0 := by
   refine measure_null_of_locally_null _ fun x hx => ?_
@@ -151,7 +168,7 @@ theorem volume_setOf_eq_zero_of_hasDerivAt {U : ℝ → ℝ} {s : Set ℝ} {E : 
 
 /-- The derivative of the integral of `√(E - U x)` with respect to `E`, if the zeros of `E₀ - U` are
 simple. -/
-theorem hasDerivAt_setIntegral_sqrt_sub {U : ℝ → ℝ} {c d E₀ : ℝ} (hU : ContinuousOn U (Icc c d))
+lemma hasDerivAt_setIntegral_sqrt_sub {U : ℝ → ℝ} {c d E₀ : ℝ} (hU : ContinuousOn U (Icc c d))
     (hzero : ∀ x ∈ Icc c d, U x = E₀ → ∃ U', U' ≠ 0 ∧ HasDerivAt U U' x) :
     HasDerivAt (fun E => ∫ x in Icc c d, √(E - U x)) (∫ x in Icc c d, (2 * √(E₀ - U x))⁻¹) E₀ := by
   have hcont (E : ℝ) : ContinuousOn (fun x => √(E - U x)) (Icc c d) :=
@@ -192,7 +209,7 @@ theorem hasDerivAt_setIntegral_sqrt_sub {U : ℝ → ℝ} {c d E₀ : ℝ} (hU :
   rw [ContinuousLinearMap.integral_apply h.1]
   simp
 
-private theorem hasDerivAt_log_add_sqrt {a y : ℝ} (ha : 0 < a) (hy : a < y) :
+private lemma hasDerivAt_log_add_sqrt {a y : ℝ} (ha : 0 < a) (hy : a < y) :
     HasDerivAt (fun y => Real.log (y + √(y ^ 2 - a ^ 2))) (√(y ^ 2 - a ^ 2))⁻¹ y := by
   have h1 : 0 < y ^ 2 - a ^ 2 := by nlinarith
   have h2 : 0 < √(y ^ 2 - a ^ 2) := Real.sqrt_pos.mpr h1
@@ -205,7 +222,7 @@ private theorem hasDerivAt_log_add_sqrt {a y : ℝ} (ha : 0 < a) (hy : a < y) :
   ring
 
 /-- The integral of `1 / √(y² - a²)` from `a` to `b`. -/
-private theorem integral_inv_sqrt_sq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+private lemma integral_inv_sqrt_sq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     IntegrableOn (fun y => (√(y ^ 2 - a ^ 2))⁻¹) (Ioc a b) ∧
       ∫ y in Ioc a b, (√(y ^ 2 - a ^ 2))⁻¹ = Real.log (b + √(b ^ 2 - a ^ 2)) - Real.log a := by
   have hc : ContinuousOn (fun y => Real.log (y + √(y ^ 2 - a ^ 2))) (Icc a b) := by
@@ -219,7 +236,7 @@ private theorem integral_inv_sqrt_sq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) 
     hab.le hc hd ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab.le).mpr hi)]
   simp
 
-private theorem integral_inv_sqrt_sq_sub_bounds {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+private lemma integral_inv_sqrt_sq_sub_bounds {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     Real.log b - Real.log a ≤ ∫ y in Ioc a b, (√(y ^ 2 - a ^ 2))⁻¹ ∧
       ∫ y in Ioc a b, (√(y ^ 2 - a ^ 2))⁻¹ ≤ Real.log (2 * b) - Real.log a := by
   rw [(integral_inv_sqrt_sq_sub ha hab).2]
@@ -233,7 +250,7 @@ private theorem integral_inv_sqrt_sq_sub_bounds {a b : ℝ} (ha : 0 < a) (hab : 
     linarith
 
 /-- Bounds for `V y - V x` from bounds for the derivative of `V`. -/
-private theorem sub_bounds_of_deriv_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ : ℝ}
+private lemma sub_bounds_of_deriv_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ : ℝ}
     (hcont : ContinuousOn V (Icc 0 δ)) (hd : ∀ y ∈ Ioo 0 δ, HasDerivAt V (V' y) y)
     (hb : ∀ y ∈ Ioo 0 δ, k₁ * y ≤ V' y ∧ V' y ≤ k₂ * y) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y)
     (hy : y ≤ δ) :
@@ -242,7 +259,7 @@ private theorem sub_bounds_of_deriv_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ : 
   have hmem' : y ∈ Icc 0 δ := ⟨hx.trans hxy, hy⟩
   have hsq (k y : ℝ) : HasDerivAt (fun y : ℝ => k / 2 * y ^ 2) (k * y) y := by
     refine ((hasDerivAt_pow 2 y).const_mul (k / 2)).congr_deriv ?_
-    simp
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
     ring
   have h1 : MonotoneOn (fun y => V y - k₁ / 2 * y ^ 2) (Icc 0 δ) := by
     refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 δ) (hcont.sub (by fun_prop))
@@ -265,7 +282,7 @@ private theorem sub_bounds_of_deriv_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ : 
   constructor <;> linarith
 
 /-- The part of the integral near the minimum of `V`. -/
-private theorem near_integral_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ ε : ℝ} (hk₁ : 0 < k₁) (hk₂ : 0 < k₂)
+private lemma near_integral_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ ε : ℝ} (hk₁ : 0 < k₁) (hk₂ : 0 < k₂)
     (hcont : ContinuousOn V (Icc 0 δ)) (hδ : 0 < δ) (h0 : V 0 = 0)
     (hd : ∀ y ∈ Ioo 0 δ, HasDerivAt V (V' y) y)
     (hb : ∀ y ∈ Ioo 0 δ, k₁ * y ≤ V' y ∧ V' y ≤ k₂ * y) (hε : 0 < ε) (hεδ : ε < V δ) :
@@ -343,7 +360,7 @@ private theorem near_integral_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ ε : ℝ
     exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
 /-- Bounds for the integral of `1 / √(V y - ε)` with a logarithmic main term. -/
-private theorem exists_log_bounds {V V' : ℝ → ℝ} {k k₁ k₂ L : ℝ} (hL : 0 < L)
+private lemma exists_log_bounds {V V' : ℝ → ℝ} {k k₁ k₂ L : ℝ} (hL : 0 < L)
     (hcont : ContinuousOn V (Icc 0 L)) (h0 : V 0 = 0) (hpos : ∀ y ∈ Ioc 0 L, 0 < V y)
     (hd : ∀ᶠ y in 𝓝[>] 0, HasDerivAt V (V' y) y)
     (hV' : Tendsto (fun y => V' y / y) (𝓝[>] 0) (𝓝 k)) (hk₁ : 0 < k₁) (h₁ : k₁ < k) (h₂ : k < k₂) :
@@ -421,7 +438,7 @@ private theorem exists_log_bounds {V V' : ℝ → ℝ} {k k₁ k₂ L : ℝ} (hL
 
 /-- The logarithmic divergence of the integral of `1 / √(V y - ε)` for `ε → 0`, if `V` has the
 minimum `V 0 = 0` at the end of the interval and the derivative of `V` is `k y` to leading order. -/
-theorem tendsto_setIntegral_inv_sqrt_div_log {V V' : ℝ → ℝ} {k L : ℝ} (hL : 0 < L) (hk : 0 < k)
+lemma tendsto_setIntegral_inv_sqrt_div_log {V V' : ℝ → ℝ} {k L : ℝ} (hL : 0 < L) (hk : 0 < k)
     (hcont : ContinuousOn V (Icc 0 L)) (h0 : V 0 = 0) (hpos : ∀ y ∈ Ioc 0 L, 0 < V y)
     (hd : ∀ᶠ y in 𝓝[>] 0, HasDerivAt V (V' y) y)
     (hV' : Tendsto (fun y => V' y / y) (𝓝[>] 0) (𝓝 k)) :
@@ -459,7 +476,7 @@ theorem tendsto_setIntegral_inv_sqrt_div_log {V V' : ℝ → ℝ} {k L : ℝ} (h
 
 /-- Under the assumptions of `tendsto_setIntegral_inv_sqrt_div_log` the function `1 / √(V y - ε)` is
 integrable for small `ε > 0`. -/
-theorem eventually_integrableOn_inv_sqrt_sub {V V' : ℝ → ℝ} {k L : ℝ} (hL : 0 < L) (hk : 0 < k)
+lemma eventually_integrableOn_inv_sqrt_sub {V V' : ℝ → ℝ} {k L : ℝ} (hL : 0 < L) (hk : 0 < k)
     (hcont : ContinuousOn V (Icc 0 L)) (h0 : V 0 = 0) (hpos : ∀ y ∈ Ioc 0 L, 0 < V y)
     (hd : ∀ᶠ y in 𝓝[>] 0, HasDerivAt V (V' y) y)
     (hV' : Tendsto (fun y => V' y / y) (𝓝[>] 0) (𝓝 k)) :
@@ -470,7 +487,7 @@ theorem eventually_integrableOn_inv_sqrt_sub {V V' : ℝ → ℝ} {k L : ℝ} (h
 
 /-- The function `1 / √V` is not integrable if `V` has the minimum `V 0 = 0` at the end of the
 interval and the derivative of `V` is `k y` to leading order. -/
-theorem not_integrableOn_inv_sqrt {V V' : ℝ → ℝ} {k L : ℝ} (hL : 0 < L) (hk : 0 < k)
+lemma not_integrableOn_inv_sqrt {V V' : ℝ → ℝ} {k L : ℝ} (hL : 0 < L) (hk : 0 < k)
     (hcont : ContinuousOn V (Icc 0 L)) (h0 : V 0 = 0) (hpos : ∀ y ∈ Ioc 0 L, 0 < V y)
     (hd : ∀ᶠ y in 𝓝[>] 0, HasDerivAt V (V' y) y)
     (hV' : Tendsto (fun y => V' y / y) (𝓝[>] 0) (𝓝 k)) :

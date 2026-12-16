@@ -54,7 +54,7 @@ noncomputable def chirikovParameter (r₁ r₂ w₁ w₂ : ℝ) : ℝ := (w₁ +
 
 /-- The Chirikov parameter is at least one if and only if the radial ranges of the islands have a
 common point. -/
-theorem one_le_chirikovParameter_iff (hr : r₁ < r₂) (hw₁ : 0 ≤ w₁) (hw₂ : 0 ≤ w₂) :
+lemma one_le_chirikovParameter_iff (hr : r₁ < r₂) (hw₁ : 0 ≤ w₁) (hw₂ : 0 ≤ w₂) :
     1 ≤ chirikovParameter r₁ r₂ w₁ w₂ ↔
       (Set.Icc (r₁ - w₁) (r₁ + w₁) ∩ Set.Icc (r₂ - w₂) (r₂ + w₂)).Nonempty := by
   rw [chirikovParameter, one_le_div (sub_pos.mpr hr)]

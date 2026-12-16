@@ -14,8 +14,8 @@ public import Plasma.ElectromagneticField.Energy
 ## i. Overview
 
 In a strong uniform magnetic field `B₀ e_z` the slow motion of a plasma is described by two scalar
-functions. The magnetic field is `B = B₀ e_z + ∇ψ × e_z` with the flux function `ψ`, and the
-velocity is `u = e_z × ∇χ` with the stream function `χ`. The derivative along the magnetic field and
+functions. The magnetic field is `B = B₀ e_z + ∇ψ ⨯ e_z` with the flux function `ψ`, and the
+velocity is `u = e_z ⨯ ∇χ` with the stream function `χ`. The derivative along the magnetic field and
 the derivative along the motion then are `B ⬝ ∇f = B₀ ∂_z f - [ψ, f]` and `u ⬝ ∇f = [χ, f]` with the
 bracket `[f, g] = ∂_x f ∂_y g - ∂_y f ∂_x g`.
 
@@ -76,11 +76,11 @@ lemma poissonBracket_swap (f g : Space → ℝ) (x : Space) :
   rw [poissonBracket, poissonBracket]
   ring
 
-/-- The magnetic field `B₀ e_z + ∇ψ × e_z`. -/
+/-- The magnetic field `B₀ e_z + ∇ψ ⨯ e_z`. -/
 noncomputable def reducedMagneticField (B₀ : ℝ) (ψ : Space → ℝ) (x : Space) :
     EuclideanSpace ℝ (Fin 3) := !₂[∂[1] ψ x, -∂[0] ψ x, B₀]
 
-/-- The velocity `e_z × ∇χ`. -/
+/-- The velocity `e_z ⨯ ∇χ`. -/
 noncomputable def reducedVelocity (χ : Space → ℝ) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   !₂[-∂[1] χ x, ∂[0] χ x, 0]
 
@@ -287,7 +287,7 @@ lemma isReducedMHD_planeWave_iff {𝓕 : FreeSpace} {ρ B₀ a c ω : ℝ} {k : 
 
 /-- A plane wave with nonzero amplitudes exists if and only if the frequency satisfies the
 dispersion relation `ω² = k_z² B₀² / (μ₀ ρ)` of the shear Alfvén wave. -/
-theorem reducedMHD_dispersion {𝓕 : FreeSpace} {ρ B₀ ω : ℝ} (hρ : 0 < ρ) {k : Fin 3 → ℝ}
+lemma reducedMHD_dispersion {𝓕 : FreeSpace} {ρ B₀ ω : ℝ} (hρ : 0 < ρ) {k : Fin 3 → ℝ}
     (hk : k 0 ^ 2 + k 1 ^ 2 ≠ 0) :
     (∃ c a, (c ≠ 0 ∨ a ≠ 0) ∧
       IsReducedMHD 𝓕 ρ 0 B₀ (planeWaveField c k ω) (planeWaveField a k ω)) ↔

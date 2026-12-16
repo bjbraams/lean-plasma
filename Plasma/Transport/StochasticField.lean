@@ -61,7 +61,7 @@ def IsFieldLineDiffusion {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Δr
 
 /-- Particles with the parallel velocity `v` that follow the field lines diffuse with the
 coefficient `D_m |v|`. -/
-theorem IsFieldLineDiffusion.particleDiffusivity {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+lemma IsFieldLineDiffusion.particleDiffusivity {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {Δr : ℝ → Ω → ℝ} {Dm : ℝ} (h : IsFieldLineDiffusion P Δr Dm) (v : ℝ) {t : ℝ} (ht : 0 < t) :
     (∫ ω, Δr (|v| * t) ω ^ 2 ∂P) / (2 * t) = Dm * |v| := by
   rw [h _ (mul_nonneg (abs_nonneg v) ht.le)]
@@ -91,7 +91,7 @@ lemma integral_abs_mul_maxwellian (hT : 0 < (T : ℝ)) (i : Fin 3) :
 
 /-- The average of the diffusion coefficient `D_m |v_∥|` over a Maxwellian distribution is
 `D_m v_t / √π`. -/
-theorem stochasticDiffusivity_maxwellian (hT : 0 < (T : ℝ)) (hn : n ≠ 0) (Dm : ℝ) (i : Fin 3) :
+lemma stochasticDiffusivity_maxwellian (hT : 0 < (T : ℝ)) (hn : n ≠ 0) (Dm : ℝ) (i : Fin 3) :
     (∫ v, Dm * |v i| * s.maxwellian kB T n 0 v) / n = Dm * s.thermalSpeed kB T / √Real.pi := by
   simp only [mul_assoc, integral_const_mul]
   rw [s.integral_abs_mul_maxwellian kB hT]

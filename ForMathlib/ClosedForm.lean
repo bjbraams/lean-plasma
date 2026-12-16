@@ -8,7 +8,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import TauCeti.Analysis.InnerProductSpace.LinearPMap.AdjointComp
 /-!
+
 # The closure of a form and its operator
+
+## i. Overview
 
 Let `S` be a closed linear map from a dense subspace of a real Hilbert space `E` to a real Hilbert
 space `F`. The form `⟪S x, S y⟫` on the domain of `S` is then a closed nonnegative form. The
@@ -20,18 +23,32 @@ In applications `S` is the closure of a map that is given on a space `D` of smoo
 linear maps `i : D → E` and `T : D → F`. The closure is single-valued if there are enough vectors
 `k` in `F` for which `⟪T φ, k⟫` is bounded by the norm of `i φ`.
 
-## Main results
+## ii. Key results
 
-* `LinearPMap.mem_graph_adjointComp_iff`: the representation of the form.
-* `LinearPMap.mem_graph_adjointComp_zero_iff`: the operator and `S` have the same kernel.
-* `closedExtension`: the closure of a map that is given by two linear maps.
-* `graph_closedExtension`: a sufficient condition for the closure to be single-valued.
-* `mem_graph_adjointComp_closedExtension_iff`: it is sufficient to test with vectors of `D`.
+- `LinearPMap.mem_graph_adjointComp_iff` : The representation of the form.
+- `LinearPMap.mem_graph_adjointComp_zero_iff` : The operator and `S` have the same kernel.
+- `closedExtension` : The closure of a map that is given by two linear maps.
+- `graph_closedExtension` : A sufficient condition for the closure to be single-valued.
+- `mem_graph_adjointComp_closedExtension_iff` : It is sufficient to test with vectors of `D`.
+
+## iii. Table of contents
+
+- A. The closure and the self-adjoint operator
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open scoped InnerProductSpace LinearPMap
+
+/-!
+
+## A. The closure and the self-adjoint operator
+
+-/
 
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
   [InnerProductSpace ℝ F]
@@ -41,7 +58,7 @@ namespace LinearPMap
 variable [CompleteSpace E] {S : E →ₗ.[ℝ] F}
 
 /-- The operator `S† S` represents the form `⟪S x, S y⟫`. -/
-theorem mem_graph_adjointComp_iff (hS : Dense (S.domain : Set E)) {x f : E} :
+lemma mem_graph_adjointComp_iff (hS : Dense (S.domain : Set E)) {x f : E} :
     (x, f) ∈ S.adjointComp.graph ↔
       ∃ x' : S.domain, (x' : E) = x ∧ ∀ y : S.domain, ⟪S x', S y⟫_ℝ = ⟪f, (y : E)⟫_ℝ := by
   rw [mem_graph_iff]
@@ -77,7 +94,7 @@ variable {i T}
 
 /-- If the vectors `k` for which `⟪T φ, k⟫` is bounded by a multiple of the norm of `i φ` separate
 the points of `F`, then the closure of the set of pairs `(i φ, T φ)` is the graph of a map. -/
-theorem graph_closedExtension
+lemma graph_closedExtension
     (h : ∀ g : F, (∀ k : F, (∃ C : ℝ, ∀ φ, |⟪T φ, k⟫_ℝ| ≤ C * ‖i φ‖) → ⟪g, k⟫_ℝ = 0) → g = 0) :
     (closedExtension i T).graph = (LinearMap.range (i.prod T)).topologicalClosure := by
   refine Submodule.toLinearPMap_graph_eq _ ?_
@@ -118,7 +135,7 @@ lemma dense_domain_closedExtension (hi : DenseRange i) :
   exact LinearPMap.mem_domain_of_mem_graph (mem_graph_closedExtension hgr φ)
 
 /-- The operator of the closed form is determined by test vectors in `D`. -/
-theorem mem_graph_adjointComp_closedExtension_iff (hi : DenseRange i) {x f : E} :
+lemma mem_graph_adjointComp_closedExtension_iff (hi : DenseRange i) {x f : E} :
     (x, f) ∈ (closedExtension i T).adjointComp.graph ↔
       ∃ k, (x, k) ∈ (closedExtension i T).graph ∧ ∀ φ, ⟪k, T φ⟫_ℝ = ⟪f, i φ⟫_ℝ := by
   rw [LinearPMap.mem_graph_adjointComp_iff (dense_domain_closedExtension hgr hi)]

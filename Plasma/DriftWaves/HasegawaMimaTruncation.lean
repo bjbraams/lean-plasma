@@ -93,7 +93,7 @@ lemma integral_mul_dt_vorticity (h : IsTruncatedHasegawaMima Λ κ φ) (t : ℝ)
     integral_mul_bracket_self_left, smul_zero, sub_zero]
 
 /-- The energy `∫ (|∇φ|² + φ²) / 2` is constant for the truncated equation. -/
-theorem energy_eq (h : IsTruncatedHasegawaMima Λ κ φ) (t t' : ℝ) :
+lemma energy_eq (h : IsTruncatedHasegawaMima Λ κ φ) (t t' : ℝ) :
     integral t (dx φ * dx φ + dy φ * dy φ + φ * φ) / 2 =
       integral t' (dx φ * dx φ + dy φ * dy φ + φ * φ) / 2 := by
   congr 1
@@ -128,7 +128,7 @@ lemma integral_vorticity_mul_dt (h : IsTruncatedHasegawaMima Λ κ φ) (t : ℝ)
     smul_zero, sub_zero]
 
 /-- The enstrophy `∫ (Δφ - φ)² / 2` is constant for the truncated equation. -/
-theorem enstrophy_eq (h : IsTruncatedHasegawaMima Λ κ φ) (t t' : ℝ) :
+lemma enstrophy_eq (h : IsTruncatedHasegawaMima Λ κ φ) (t t' : ℝ) :
     integral t (generalizedVorticity φ * generalizedVorticity φ) / 2 =
       integral t' (generalizedVorticity φ * generalizedVorticity φ) / 2 := by
   congr 1
@@ -174,7 +174,7 @@ lemma truncation_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) 
 
 /-- The plane wave `a cos (k x + l y - ω t)` with wave numbers in the symmetric set `Λ` and the
 frequency `κ l / (1 + k² + l²)` satisfies the truncated equation. -/
-theorem isTruncatedHasegawaMima_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) ∈ Λ) (a : ℝ) :
+lemma isTruncatedHasegawaMima_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) ∈ Λ) (a : ℝ) :
     IsTruncatedHasegawaMima Λ κ
       (a • wave k l (κ * l / (1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2))) := by
   set ω := κ * l / (1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2) with hω

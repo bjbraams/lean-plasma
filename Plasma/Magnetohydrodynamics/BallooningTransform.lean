@@ -137,7 +137,7 @@ lemma IsDecreasingAmplitude.summable (hX : IsDecreasingAmplitude X) (n : ℤ) (q
   exact mul_le_mul_of_nonneg_left (weight_le le_rfl j) hC0
 
 /-- The perturbation has the period `2 π` in the poloidal angle, for every safety factor. -/
-theorem ballooningTransform_add_two_pi_angle (n : ℤ) (X : ℝ → ℂ) (q θ ζ : ℝ) :
+lemma ballooningTransform_add_two_pi_angle (n : ℤ) (X : ℝ → ℂ) (q θ ζ : ℝ) :
     ballooningTransform n X q (θ + 2 * Real.pi) ζ = ballooningTransform n X q θ ζ := by
   rw [ballooningTransform, ballooningTransform, ← (Equiv.addRight (1 : ℤ)).tsum_eq
     fun j : ℤ => X (θ + 2 * Real.pi * j) * ballooningPhase n q (θ + 2 * Real.pi * j) ζ]
@@ -150,7 +150,7 @@ theorem ballooningTransform_add_two_pi_angle (n : ℤ) (X : ℝ → ℂ) (q θ �
   rw [h1]
 
 /-- The perturbation has the period `2 π` in the toroidal angle. -/
-theorem ballooningTransform_add_two_pi_toroidal (n : ℤ) (X : ℝ → ℂ) (q θ ζ : ℝ) :
+lemma ballooningTransform_add_two_pi_toroidal (n : ℤ) (X : ℝ → ℂ) (q θ ζ : ℝ) :
     ballooningTransform n X q θ (ζ + 2 * Real.pi) = ballooningTransform n X q θ ζ := by
   refine tsum_congr fun j => ?_
   rw [ballooningPhase, ballooningPhase, ← mul_one (exp (((n * (ζ - q * (θ + 2 * Real.pi * j)) : ℝ) :
@@ -160,7 +160,7 @@ theorem ballooningTransform_add_two_pi_toroidal (n : ℤ) (X : ℝ → ℂ) (q �
   ring
 
 /-- The multiplication by a function with the period `2 π`. -/
-theorem ballooningTransform_mul {f : ℝ → ℂ} (hf : Function.Periodic f (2 * Real.pi)) (n : ℤ)
+lemma ballooningTransform_mul {f : ℝ → ℂ} (hf : Function.Periodic f (2 * Real.pi)) (n : ℤ)
     (X : ℝ → ℂ) (q θ ζ : ℝ) :
     ballooningTransform n (fun ϑ => f ϑ * X ϑ) q θ ζ = f θ * ballooningTransform n X q θ ζ := by
   rw [ballooningTransform, ballooningTransform, ← tsum_mul_left]
@@ -170,7 +170,7 @@ theorem ballooningTransform_mul {f : ℝ → ℂ} (hf : Function.Periodic f (2 *
     exact hf.int_mul j θ, mul_assoc]
 
 /-- The transform of a sum. -/
-theorem ballooningTransform_add (hX : IsDecreasingAmplitude X) (hY : IsDecreasingAmplitude Y)
+lemma ballooningTransform_add (hX : IsDecreasingAmplitude X) (hY : IsDecreasingAmplitude Y)
     (n : ℤ)
     (q θ ζ : ℝ) : ballooningTransform n (fun ϑ => X ϑ + Y ϑ) q θ ζ =
       ballooningTransform n X q θ ζ + ballooningTransform n Y q θ ζ := by
@@ -186,13 +186,12 @@ theorem ballooningTransform_add (hX : IsDecreasingAmplitude X) (hY : IsDecreasin
 
 /-- **The derivative along the field.** The derivative of the perturbation along a field line, in
 the direction `∂/∂θ + q ∂/∂ζ`, is the transform of the derivative of the amplitude. -/
-theorem hasDerivAt_ballooningTransform_line (hX : IsDecreasingAmplitude X)
+lemma hasDerivAt_ballooningTransform_line (hX : IsDecreasingAmplitude X)
     (hX' : IsDecreasingAmplitude X') (hd : ∀ ϑ, HasDerivAt X (X' ϑ) ϑ) (n : ℤ) (q θ ζ : ℝ) :
     HasDerivAt (fun t => ballooningTransform n X q (θ + t) (ζ + q * t))
       (ballooningTransform n X' q θ ζ) 0 := by
   obtain ⟨C, hC⟩ := hX'
   have hC0 : 0 ≤ C := by simpa using (norm_nonneg _).trans (hC 0)
-  -- the phase is constant on the field line
   have hphase (j : ℤ) (t : ℝ) : ballooningPhase n q (θ + t + 2 * Real.pi * j) (ζ + q * t) =
       ballooningPhase n q (θ + 2 * Real.pi * j) ζ := by
     rw [ballooningPhase, ballooningPhase]
@@ -222,7 +221,7 @@ theorem hasDerivAt_ballooningTransform_line (hX : IsDecreasingAmplitude X)
 
 /-- **The derivative across the surfaces.** The derivative of the perturbation with respect to the
 safety factor is the transform of `- i n ϑ X`. -/
-theorem hasDerivAt_ballooningTransform_safety (hX : IsDecreasingAmplitude X)
+lemma hasDerivAt_ballooningTransform_safety (hX : IsDecreasingAmplitude X)
     (hϑ : IsDecreasingAmplitude fun ϑ => ϑ * X ϑ) (n : ℤ) (q θ ζ : ℝ) :
     HasDerivAt (fun q => ballooningTransform n X q θ ζ)
       (-(n * I) * ballooningTransform n (fun ϑ => ϑ * X ϑ) q θ ζ) q := by
@@ -271,7 +270,7 @@ private lemma IsDecreasingAmplitude.bdd_mul (hX : IsDecreasingAmplitude X) {f : 
 of `X`, `ϑ X` and `(1 + Λ²) X'`. Then the derivative of `Ψ` along the field is
 `- α ((cos θ - α sin² θ) Φ₀ + s sin θ Φ₁)`. The functions `Φ₁` and `(i / n) ∂Φ₀/∂q` are equal, and
 the coefficients have the period `2 π`. -/
-theorem ballooningTransform_of_solution {s α : ℝ} (hX : IsDecreasingAmplitude X)
+lemma ballooningTransform_of_solution {s α : ℝ} (hX : IsDecreasingAmplitude X)
     (hϑ : IsDecreasingAmplitude fun ϑ => ϑ * X ϑ)
     (hP : IsDecreasingAmplitude fun ϑ => ((1 + ballooningShear s α ϑ ^ 2 : ℝ) : ℂ) * X' ϑ)
     (hode : ∀ ϑ, HasDerivAt (fun ϑ => ((1 + ballooningShear s α ϑ ^ 2 : ℝ) : ℂ) * X' ϑ)

@@ -7,6 +7,7 @@ module
 
 public import Plasma.Magnetohydrodynamics.Reduced
 public import Plasma.VectorCalculus.BoxEvolution
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # The energy of reduced magnetohydrodynamics
@@ -112,7 +113,7 @@ private lemma contDiff_perpLaplacian {n : ℕ} {f : Time → Space → ℝ}
     (contDiff_uncurry_space_deriv (contDiff_uncurry_space_deriv hf 1) 1)
 
 /-- The rate of change of the energy density is a divergence minus the resistive heating. -/
-theorem IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ)
+lemma IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ)
     (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) (x : Space) :
     ∂ₜ (fun t => reducedEnergyDensity 𝓕 ρ χ ψ t x) t =
       (∇ ⬝ reducedEnergyFlux 𝓕 ρ B₀ χ ψ t) x - η * reducedCurrent 𝓕 ψ t x ^ 2 := by
@@ -304,7 +305,7 @@ private lemma contDiff_reducedEnergyFlux (hχ : ContDiff ℝ 4 ↿χ) (hψ : Con
   · exact contDiff_const.mul (hχJ.of_le (by norm_num))
 
 /-- The rate of change of the energy in a periodic box is minus the resistive heating. -/
-theorem IsReducedMHD.deriv_reducedEnergy (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ) (hχ : ContDiff ℝ 4 ↿χ)
+lemma IsReducedMHD.deriv_reducedEnergy (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ) (hχ : ContDiff ℝ 4 ↿χ)
     (hψ : ContDiff ℝ 4 ↿ψ) (hab : a ≤ b) (hχp : ∀ t, IsBoxPeriodic a b (χ t))
     (hψp : ∀ t, IsBoxPeriodic a b (ψ t)) (t : Time) :
     ∂ₜ (reducedEnergy 𝓕 ρ χ ψ a b) t =
@@ -319,7 +320,7 @@ theorem IsReducedMHD.deriv_reducedEnergy (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ
   exact h1
 
 /-- Without resistivity the energy in a periodic box is constant. -/
-theorem IsReducedMHD.reducedEnergy_eq (h : IsReducedMHD 𝓕 ρ 0 B₀ χ ψ) (hχ : ContDiff ℝ 4 ↿χ)
+lemma IsReducedMHD.reducedEnergy_eq (h : IsReducedMHD 𝓕 ρ 0 B₀ χ ψ) (hχ : ContDiff ℝ 4 ↿χ)
     (hψ : ContDiff ℝ 4 ↿ψ) (hab : a ≤ b) (hχp : ∀ t, IsBoxPeriodic a b (χ t))
     (hψp : ∀ t, IsBoxPeriodic a b (ψ t)) (t t' : Time) :
     reducedEnergy 𝓕 ρ χ ψ a b t = reducedEnergy 𝓕 ρ χ ψ a b t' := by
@@ -330,7 +331,7 @@ theorem IsReducedMHD.reducedEnergy_eq (h : IsReducedMHD 𝓕 ρ 0 B₀ χ ψ) (h
   exact h1
 
 /-- With resistivity the energy in a periodic box does not increase. -/
-theorem IsReducedMHD.reducedEnergy_le (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ) (hη : 0 ≤ η)
+lemma IsReducedMHD.reducedEnergy_le (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ) (hη : 0 ≤ η)
     (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) (hab : a ≤ b)
     (hχp : ∀ t, IsBoxPeriodic a b (χ t)) (hψp : ∀ t, IsBoxPeriodic a b (ψ t)) {t t' : Time}
     (ht : t.val ≤ t'.val) :

@@ -126,7 +126,7 @@ lemma kineticIonDensity_zero [IsProbabilityMeasure μ] : kineticIonDensity μ 0 
 
 /-- If the mean value of `1 / v²` is finite, then the derivative of the ion density with respect to
 the potential drop is `-∫ v⁻² dμ` at the edge. -/
-theorem hasDerivWithinAt_kineticIonDensity [IsProbabilityMeasure μ]
+lemma hasDerivWithinAt_kineticIonDensity [IsProbabilityMeasure μ]
     (hint : Integrable (fun v => 1 / v ^ 2) μ) :
     HasDerivWithinAt (kineticIonDensity μ) (-∫ v, 1 / v ^ 2 ∂μ) (Ici 0) 0 := by
   rw [← hasDerivWithinAt_Ioi_iff_Ici, hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi]
@@ -156,7 +156,7 @@ theorem hasDerivWithinAt_kineticIonDensity [IsProbabilityMeasure μ]
       have h3 := (h2.sqrt (by simp)).fun_inv (by simp)
       simp only [sheathIonDensity, one_div]
       refine h3.congr_deriv ?_
-      simp
+      simp only [mul_zero, zero_div, add_zero, Real.sqrt_one, mul_one, one_pow, div_one, neg_inj]
       ring
     have h4 := (hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).mp
       (h1.hasDerivWithinAt (s := Ioi 0))
@@ -246,7 +246,7 @@ theorem kineticBohm_sufficient [IsProbabilityMeasure μ] (hpos : ∀ᵐ v ∂μ,
 
 /-- The derivative of the density of a warm fluid with respect to the potential drop. The fluid has
 the flux `M`, the enthalpy `w` as a function of the density and the density one at the edge. -/
-theorem warmFluid_hasDerivWithinAt {M asq n' ε : ℝ} {n w : ℝ → ℝ} (hε : 0 < ε) (hn0 : n 0 = 1)
+lemma warmFluid_hasDerivWithinAt {M asq n' ε : ℝ} {n w : ℝ → ℝ} (hε : 0 < ε) (hn0 : n 0 = 1)
     (hn : HasDerivWithinAt n n' (Ici 0) 0) (hw : HasDerivAt w asq 1)
     (henergy : ∀ x ∈ Ico 0 ε, M ^ 2 / (2 * n x ^ 2) + w (n x) - x = M ^ 2 / 2 + w 1)
     (hM : M ^ 2 ≠ asq) : n' = -(1 / (M ^ 2 - asq)) := by
@@ -271,7 +271,7 @@ theorem warmFluid_hasDerivWithinAt {M asq n' ε : ℝ} {n w : ℝ → ℝ} (hε 
 
 /-- If a warm fluid enters the sheath faster than its own sound speed and the charge density is not
 negative near the edge, then `M² ≥ 1 + a²`. -/
-theorem warmFluidBohm_necessary {M asq n' ε : ℝ} {n w : ℝ → ℝ} (hε : 0 < ε) (hn0 : n 0 = 1)
+lemma warmFluidBohm_necessary {M asq n' ε : ℝ} {n w : ℝ → ℝ} (hε : 0 < ε) (hn0 : n 0 = 1)
     (hn : HasDerivWithinAt n n' (Ici 0) 0) (hw : HasDerivAt w asq 1)
     (henergy : ∀ x ∈ Ico 0 ε, M ^ 2 / (2 * n x ^ 2) + w (n x) - x = M ^ 2 / 2 + w 1)
     (hM : asq < M ^ 2) (hcharge : ∀ x ∈ Ioo 0 ε, Real.exp (-x) ≤ n x) : 1 + asq ≤ M ^ 2 := by

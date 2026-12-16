@@ -106,7 +106,6 @@ lemma perpLaplacian_cylindrical {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (hR 
     exact h.differentiable one_ne_zero
   have hmix (x : Space) : ∂[0] (∂[1] f) x = ∂[1] (∂[0] f) x :=
     congrFun (Space.deriv_commute (u := 0) (v := 1) f hf) x
-  -- The first derivatives as functions of the coordinates.
   have e1 : fr =ᶠ[𝓝 R] fun R => cos φ * ∂[0] f (cylindricalPoint R φ Z) +
       sin φ * ∂[1] f (cylindricalPoint R φ Z) :=
     hfr.mono fun r hr => hr.unique (hasDerivAt_cylindricalPoint_radius (hfd _))
@@ -248,7 +247,7 @@ variable {Ψ₀ Ψ₁ : Space → ℝ} {m k B₀ : ℝ} {ψ₀ ψ₀' ψ₀'' ψ
 function `ψ₀(r)` is
 `-sin (m θ + k z) (F (ψ₁'' + ψ₁' / r - m² ψ₁ / r²) + (m / r) (ψ₀'' + ψ₀' / r)' ψ₁)` with
 `F = k B₀ - m ψ₀' / r`. -/
-theorem hasDerivAt_staticVorticityForce (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
+lemma hasDerivAt_staticVorticityForce (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
     (h₁ : IsHelicalFunction Ψ₁ m k ψ₁) (hΨ₀ : ContDiff ℝ 3 Ψ₀) (hΨ₁ : ContDiff ℝ 3 Ψ₁)
     (f₁ : ∀ r, 0 < r → HasDerivAt ψ₀ (ψ₀' r) r) (f₂ : ∀ r, 0 < r → HasDerivAt ψ₀' (ψ₀'' r) r)
     (f₃ : ∀ r, 0 < r → HasDerivAt ψ₀'' (ψ₀''' r) r)
@@ -268,7 +267,6 @@ theorem hasDerivAt_staticVorticityForce (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ�
   have d₁ := hΨ₁.differentiable (by norm_num)
   have L₀ := h₀.perpLaplacian (hΨ₀.of_le (by norm_num)) f₁ f₂
   have L₁ := h₁.perpLaplacian (hΨ₁.of_le (by norm_num)) g₁ g₂
-  -- The radial derivative of `a'' + a' / r - m² a / r²`.
   have hLd {a a' a'' a''' : ℝ → ℝ} (m : ℝ) (e₁ : ∀ r, 0 < r → HasDerivAt a (a' r) r)
       (e₂ : ∀ r, 0 < r → HasDerivAt a' (a'' r) r) (e₃ : ∀ r, 0 < r → HasDerivAt a'' (a''' r) r) :
       HasDerivAt (fun r => a'' r + a' r / r - m ^ 2 * a r / r ^ 2)
@@ -293,7 +291,7 @@ theorem hasDerivAt_staticVorticityForce (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ�
 
 /-- The forces of first order in the amplitude balance on the cylinder of the radius `r` if and only
 if `ψ₁` satisfies the outer equation there. -/
-theorem cylindricalOuterEquation_iff (hmk : m ≠ 0 ∨ k ≠ 0) (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
+lemma cylindricalOuterEquation_iff (hmk : m ≠ 0 ∨ k ≠ 0) (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
     (h₁ : IsHelicalFunction Ψ₁ m k ψ₁) (hΨ₀ : ContDiff ℝ 3 Ψ₀) (hΨ₁ : ContDiff ℝ 3 Ψ₁)
     (f₁ : ∀ r, 0 < r → HasDerivAt ψ₀ (ψ₀' r) r) (f₂ : ∀ r, 0 < r → HasDerivAt ψ₀' (ψ₀'' r) r)
     (f₃ : ∀ r, 0 < r → HasDerivAt ψ₀'' (ψ₀''' r) r)

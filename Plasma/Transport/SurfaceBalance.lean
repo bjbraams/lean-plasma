@@ -184,7 +184,7 @@ namespace IsLocalBalance
 variable {J : ℝ → ℝ → ℝ → ℝ} {u Γr Γθ Γζ S : ℝ → ℝ → ℝ → ℝ → ℝ}
 
 /-- The balance of the surface averages. The derivatives within the surface do not contribute. -/
-theorem radial_balance (h : IsLocalBalance J u Γr Γθ Γζ S) (t r : ℝ) :
+lemma radial_balance (h : IsLocalBalance J u Γr Γθ Γζ S) (t r : ℝ) :
     deriv (fun t => angleIntegral fun θ ζ => J r θ ζ * u t r θ ζ) t +
       deriv (fun r => angleIntegral fun θ ζ => J r θ ζ * Γr t r θ ζ) r =
         angleIntegral fun θ ζ => J r θ ζ * S t r θ ζ := by
@@ -266,7 +266,7 @@ private lemma contDiff_average {F : ℝ → ℝ → ℝ → ℝ → ℝ}
 
 /-- The contents `V' ⟨u⟩`, the fluxes `V' ⟨Γ^r⟩` and the sources `V' ⟨S⟩` satisfy the radial balance
 equation if the Jacobian is zero at the axis `r = 0`. -/
-theorem isRadialBalance (h : IsLocalBalance J u Γr Γθ Γζ S) (h0 : ∀ θ ζ, J 0 θ ζ = 0) :
+lemma isRadialBalance (h : IsLocalBalance J u Γr Γθ Γζ S) (h0 : ∀ θ ζ, J 0 θ ζ = 0) :
     IsRadialBalance (fun t r => angleIntegral fun θ ζ => J r θ ζ * u t r θ ζ)
       (fun t r => angleIntegral fun θ ζ => J r θ ζ * Γr t r θ ζ)
         fun t r => angleIntegral fun θ ζ => J r θ ζ * S t r θ ζ where
@@ -287,7 +287,7 @@ end IsLocalBalance
 
 /-- Radial diffusion with the diffusivity `D` and without sources reduces `∫ V' u² dr / 2`, if no
 flux passes through the axis `r = 0` and the boundary `r = a`. -/
-theorem hasDerivAt_integral_sq_of_diffusion {u : ℝ → ℝ → ℝ} {V' D : ℝ → ℝ} {a : ℝ}
+lemma hasDerivAt_integral_sq_of_diffusion {u : ℝ → ℝ → ℝ} {V' D : ℝ → ℝ} {a : ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (hV : ContDiff ℝ 1 V') (hD : ContDiff ℝ 1 D)
     (h : ∀ t r, V' r * deriv (fun t => u t r) t = deriv (fun r => V' r * D r * deriv (u t) r) r)
     (h0 : V' 0 = 0) (ha : ∀ t, deriv (u t) a = 0) (t : ℝ) :

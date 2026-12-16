@@ -121,7 +121,7 @@ end Shift
 constants `I` and `G` and a periodic function `h` with `b_θ = I + ∂_θ h` and `b_ζ = G + ∂_ζ h`. The
 condition on the derivatives means that the current density has no component normal to the
 surface. -/
-theorem exists_covariant_potential {bθ bζ : ℝ → ℝ → ℝ} (h₁ : ContDiff ℝ 1 (Function.uncurry bθ))
+lemma exists_covariant_potential {bθ bζ : ℝ → ℝ → ℝ} (h₁ : ContDiff ℝ 1 (Function.uncurry bθ))
     (h₂ : ContDiff ℝ 1 (Function.uncurry bζ)) (h₁θ : ∀ θ ζ, bθ (θ + 2 * Real.pi) ζ = bθ θ ζ)
     (h₁ζ : ∀ θ ζ, bθ θ (ζ + 2 * Real.pi) = bθ θ ζ) (h₂θ : ∀ θ ζ, bζ (θ + 2 * Real.pi) ζ = bζ θ ζ)
     (h₂ζ : ∀ θ ζ, bζ θ (ζ + 2 * Real.pi) = bζ θ ζ)
@@ -257,7 +257,7 @@ components `b_Φ`, `b_θ`, `b_ζ`, and let the function `ν` of the coordinates 
 `(G + ι I) ∂_θ ν = b_θ - I` and `(G + ι I) ∂_ζ ν = b_ζ - G`. In the angles `θ_B = θ + ι ν` and
 `ζ_B = ζ + ν` the field is straight with the same transform, and the covariant components along
 `∇θ_B` and `∇ζ_B` are `I` and `G`. -/
-theorem boozer_form {B : EuclideanSpace ℝ (Fin 3)} {bΦ bθ bζ I G ι' : ℝ}
+lemma boozer_form {B : EuclideanSpace ℝ (Fin 3)} {bΦ bθ bζ I G ι' : ℝ}
     (hΦ : DifferentiableAt ℝ Φ x) (hθ : DifferentiableAt ℝ θ x) (hζ : DifferentiableAt ℝ ζ x)
     (hν : DifferentiableAt ℝ ν (Φ x, θ x, ζ x)) (hι : HasDerivAt ι ι' (Φ x))
     (hB : B = straightField (ι (Φ x)) (∇ Φ x) (∇ θ x) (∇ ζ x))
@@ -280,7 +280,7 @@ end Boozer
 
 /-- The determinant `1 + ∂_ζ ν + ι ∂_θ ν` of the change to the Boozer angles on a surface is
 `J B² / (G + ι I)`. It does not vanish. -/
-theorem boozer_determinant {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} {ι bΦ bθ bζ I G νθ νζ : ℝ}
+lemma boozer_determinant {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} {ι bΦ bθ bζ I G νθ νζ : ℝ}
     (hJ : inverseJacobian gΦ gθ gζ ≠ 0)
     (hb : straightField ι gΦ gθ gζ = bΦ • gΦ + bθ • gθ + bζ • gζ)
     (hGI : G + ι * I ≠ 0) (hθ : (G + ι * I) * νθ = bθ - I) (hζ : (G + ι * I) * νζ = bζ - G) :
@@ -339,7 +339,7 @@ lemma det_fderiv_angleShift (ι : ℝ) {ν : ℝ × ℝ → ℝ} {p : ℝ × ℝ
 
 /-- If the function `ν` is periodic and the determinant does not vanish then the change of the
 angles is a bijection of the plane. -/
-theorem angleShift_bijective (ι : ℝ) {ν : ℝ × ℝ → ℝ} (hν : Differentiable ℝ ν)
+lemma angleShift_bijective (ι : ℝ) {ν : ℝ × ℝ → ℝ} (hν : Differentiable ℝ ν)
     (hθ : ∀ θ ζ, ν (θ + 2 * Real.pi, ζ) = ν (θ, ζ)) (hζ : ∀ θ ζ, ν (θ, ζ + 2 * Real.pi) = ν (θ, ζ))
     (hdet : ∀ p, 1 + fderiv ℝ ν p (0, 1) + ι * fderiv ℝ ν p (1, 0) ≠ 0) :
     Function.Bijective (angleShift ι ν) := by
@@ -442,7 +442,7 @@ def IsSurfaceConstant (f : ℝ → ℝ → ℝ) : Prop := ∀ θ ζ, f θ ζ = f
 of the current, with zero divergence and with `j^θ - ι j^ζ = p'`. For irrational `ι` and `p' ≠ 0`
 the current lines are straight, with constant `kθ` and `kζ`, if and only if the Jacobian is
 constant on the surface. The coordinates with the latter property are Hamada coordinates. -/
-theorem straight_current_iff {ι p' : ℝ} (hι : Irrational ι) (hp : p' ≠ 0) {J kθ kζ : ℝ → ℝ → ℝ}
+lemma straight_current_iff {ι p' : ℝ} (hι : Irrational ι) (hp : p' ≠ 0) {J kθ kζ : ℝ → ℝ → ℝ}
     (hk : Differentiable ℝ (Function.uncurry kζ)) (hθ : ∀ θ ζ, kζ (θ + 2 * Real.pi) ζ = kζ θ ζ)
     (hζ : ∀ θ ζ, kζ θ (ζ + 2 * Real.pi) = kζ θ ζ)
     (hdiv : ∀ θ ζ, deriv (fun θ => kθ θ ζ) θ + deriv (kζ θ) ζ = 0)
@@ -483,7 +483,7 @@ theorem straight_current_iff {ι p' : ℝ} (hι : Irrational ι) (hp : p' ≠ 0)
 function of the angles and let `ι` satisfy a Diophantine condition. Then there is a smooth periodic
 function `ν` such that the Jacobian `J / (1 + ∂_ζ ν + ι ∂_θ ν)` in the angles `θ + ι ν`, `ζ + ν` is
 constant on the surface. -/
-theorem exists_hamada_shift {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
+lemma exists_hamada_shift {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
     (hι : ∀ m n : ℤ, (m, n) ≠ (0, 0) → c / (1 + |(m : ℝ)| + |(n : ℝ)|) ^ τ ≤ |n + m * ι|)
     {J : ℝ → ℝ → ℝ} (hJ : ContDiff ℝ ∞ (Function.uncurry J)) (hpos : ∀ θ ζ, 0 < J θ ζ)
     (hθ : ∀ θ ζ, J (θ + 2 * Real.pi) ζ = J θ ζ) (hζ : ∀ θ ζ, J θ (ζ + 2 * Real.pi) = J θ ζ) :

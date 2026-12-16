@@ -20,7 +20,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 /-!
+
 # The bounded solution of `y'' = x² y - x`
+
+## i. Overview
 
 The equation `y'' = x² y - x` has exactly one bounded solution on the real line. It is the odd
 function
@@ -35,20 +38,27 @@ The integral representation is the integral of the semigroup of the harmonic osc
 `-d²/dx² + x²` applied to the function `x`, after a change of variables. The equation occurs in the
 theory of resistive instabilities of a plasma.
 
-## Main definitions
+## ii. Key results
 
-* `Real.forcedOscillator`: the bounded solution.
-* `Real.forcedOscillatorConst`: the value of the integral of `1 - x y`.
-
-## Main results
-
-* `Real.hasDerivAt_forcedOscillator`, `Real.hasDerivAt_forcedOscillatorDeriv`: the equation.
-* `Real.abs_forcedOscillator_le`: the solution is bounded.
-* `Real.eq_zero_of_bounded_of_oscillator`: the equation `y'' = x² y` has no bounded solution except
+- `Real.forcedOscillator` : The bounded solution.
+- `Real.forcedOscillatorConst` : The value of the integral of `1 - x y`.
+- `Real.hasDerivAt_forcedOscillator`, `Real.hasDerivAt_forcedOscillatorDeriv` : The equation.
+- `Real.abs_forcedOscillator_le` : The solution is bounded.
+- `Real.eq_zero_of_bounded_of_oscillator` : The equation `y'' = x² y` has no bounded solution except
   zero.
-* `Real.eq_forcedOscillator`: the uniqueness.
-* `Real.integral_one_sub_mul_forcedOscillator`: the integral of `1 - x y`.
-* `Real.forcedOscillatorConst_eq`: the integral in terms of the Gamma function.
+- `Real.eq_forcedOscillator` : The uniqueness.
+- `Real.integral_one_sub_mul_forcedOscillator` : The integral of `1 - x y`.
+- `Real.forcedOscillatorConst_eq` : The integral in terms of the Gamma function.
+
+## iii. Table of contents
+
+- A. Exponential moments
+- B. The solution
+- C. The integral of `1 - x y`
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -57,18 +67,22 @@ open MeasureTheory Set Filter Topology intervalIntegral
 
 namespace Real
 
-/-! ### Exponential moments -/
+/-!
+
+## A. Exponential moments
+
+-/
 
 /-- The integral of `sin θ ^ n √(cos θ) exp (-z sin θ)` over `[0, π / 2]`. -/
 noncomputable def oscillatorMoment (n : ℕ) (z : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..π / 2, sin θ ^ n * √(cos θ) * exp (-(z * sin θ))
 
 /-- The integrand of a moment is continuous. -/
-private theorem continuous_moment (n : ℕ) (z : ℝ) :
+private lemma continuous_moment (n : ℕ) (z : ℝ) :
     Continuous fun θ => sin θ ^ n * √(cos θ) * exp (-(z * sin θ)) := by fun_prop
 
 /-- The derivative of a moment is minus the next moment. -/
-theorem hasDerivAt_oscillatorMoment (n : ℕ) (z : ℝ) :
+lemma hasDerivAt_oscillatorMoment (n : ℕ) (z : ℝ) :
     HasDerivAt (oscillatorMoment n) (-oscillatorMoment (n + 1) z) z := by
   have h := intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
     (a := 0) (b := π / 2) (F := fun z θ => sin θ ^ n * √(cos θ) * exp (-(z * sin θ)))
@@ -101,7 +115,7 @@ theorem hasDerivAt_oscillatorMoment (n : ℕ) (z : ℝ) :
     ring
 
 /-- A relation between three consecutive moments. -/
-theorem oscillatorMoment_relation (z : ℝ) :
+lemma oscillatorMoment_relation (z : ℝ) :
     3 / 2 * oscillatorMoment 1 z + z * oscillatorMoment 0 z - z * oscillatorMoment 2 z = 1 := by
   have hπ : (0 : ℝ) ≤ π / 2 := by positivity
   have hcont (n : ℕ) := (continuous_moment n z).intervalIntegrable (μ := volume) 0 (π / 2)
@@ -130,7 +144,11 @@ theorem oscillatorMoment_relation (z : ℝ) :
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at h
   simpa [oscillatorMoment] using h
 
-/-! ### The solution -/
+/-!
+
+## B. The solution
+
+-/
 
 /-- The bounded solution of the equation `y'' = x² y - x`. -/
 noncomputable def forcedOscillator (x : ℝ) : ℝ :=
@@ -141,16 +159,16 @@ noncomputable def forcedOscillatorDeriv (x : ℝ) : ℝ :=
   oscillatorMoment 0 (x ^ 2 / 2) / 2 - x ^ 2 / 2 * oscillatorMoment 1 (x ^ 2 / 2)
 
 /-- The solution in terms of the moment of order zero. -/
-private theorem forcedOscillator_eq (x : ℝ) :
+private lemma forcedOscillator_eq (x : ℝ) :
     forcedOscillator x = x / 2 * oscillatorMoment 0 (x ^ 2 / 2) := by
   simp [forcedOscillator, oscillatorMoment]
 
 /-- The solution is an odd function. -/
-theorem forcedOscillator_neg (x : ℝ) : forcedOscillator (-x) = -forcedOscillator x := by
+lemma forcedOscillator_neg (x : ℝ) : forcedOscillator (-x) = -forcedOscillator x := by
   simp [forcedOscillator, neg_div]
 
 /-- The derivative of a moment at `x² / 2` with respect to `x`. -/
-private theorem hasDerivAt_moment_sq (n : ℕ) (x : ℝ) :
+private lemma hasDerivAt_moment_sq (n : ℕ) (x : ℝ) :
     HasDerivAt (fun x => oscillatorMoment n (x ^ 2 / 2))
       (-oscillatorMoment (n + 1) (x ^ 2 / 2) * x) x := by
   have h := (hasDerivAt_oscillatorMoment n (x ^ 2 / 2)).comp x ((hasDerivAt_pow 2 x).div_const 2)
@@ -159,7 +177,7 @@ private theorem hasDerivAt_moment_sq (n : ℕ) (x : ℝ) :
   ring
 
 /-- The function `forcedOscillatorDeriv` is the derivative of `forcedOscillator`. -/
-theorem hasDerivAt_forcedOscillator (x : ℝ) :
+lemma hasDerivAt_forcedOscillator (x : ℝ) :
     HasDerivAt forcedOscillator (forcedOscillatorDeriv x) x := by
   rw [funext forcedOscillator_eq]
   refine (((hasDerivAt_id' x).div_const 2).fun_mul (hasDerivAt_moment_sq 0 x)).congr_deriv ?_
@@ -167,7 +185,7 @@ theorem hasDerivAt_forcedOscillator (x : ℝ) :
   ring
 
 /-- The function `forcedOscillator` satisfies the equation `y'' = x² y - x`. -/
-theorem hasDerivAt_forcedOscillatorDeriv (x : ℝ) :
+lemma hasDerivAt_forcedOscillatorDeriv (x : ℝ) :
     HasDerivAt forcedOscillatorDeriv (x ^ 2 * forcedOscillator x - x) x := by
   refine (((hasDerivAt_moment_sq 0 x).div_const 2).fun_sub
     (((hasDerivAt_pow 2 x).div_const 2).fun_mul (hasDerivAt_moment_sq 1 x))).congr_deriv ?_
@@ -176,11 +194,11 @@ theorem hasDerivAt_forcedOscillatorDeriv (x : ℝ) :
   linear_combination -x * oscillatorMoment_relation (x ^ 2 / 2)
 
 /-- The solution is continuous. -/
-theorem continuous_forcedOscillator : Continuous forcedOscillator :=
+lemma continuous_forcedOscillator : Continuous forcedOscillator :=
   continuous_iff_continuousAt.mpr fun x => (hasDerivAt_forcedOscillator x).continuousAt
 
 /-- The solution is bounded. -/
-theorem abs_forcedOscillator_le (x : ℝ) : |forcedOscillator x| ≤ π / 2 := by
+lemma abs_forcedOscillator_le (x : ℝ) : |forcedOscillator x| ≤ π / 2 := by
   have hπ : (0 : ℝ) ≤ π / 2 := by positivity
   have h0 : 0 ≤ oscillatorMoment 0 (x ^ 2 / 2) :=
     intervalIntegral.integral_nonneg hπ fun θ _ => by positivity
@@ -231,7 +249,7 @@ theorem abs_forcedOscillator_le (x : ℝ) : |forcedOscillator x| ≤ π / 2 := b
       _ ≤ π / 2 := div_le_self hπ hx.le
 
 /-- A bounded solution of `y'' = x² y` on the real line is zero. -/
-theorem eq_zero_of_bounded_of_oscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : ∀ x, HasDerivAt y (y' x) x)
+lemma eq_zero_of_bounded_of_oscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : ∀ x, HasDerivAt y (y' x) x)
     (h₂ : ∀ x, HasDerivAt y' (x ^ 2 * y x) x) (hC : ∀ x, |y x| ≤ C) (x : ℝ) : y x = 0 := by
   -- The function `y y'` is monotone.
   have hd (x : ℝ) : HasDerivAt (fun x => y x * y' x) (y' x ^ 2 + (x * y x) ^ 2) x :=
@@ -298,7 +316,7 @@ theorem eq_zero_of_bounded_of_oscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : 
   · exact h6
 
 /-- The function `forcedOscillator` is the only bounded solution of `y'' = x² y - x`. -/
-theorem eq_forcedOscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : ∀ x, HasDerivAt y (y' x) x)
+lemma eq_forcedOscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : ∀ x, HasDerivAt y (y' x) x)
     (h₂ : ∀ x, HasDerivAt y' (x ^ 2 * y x - x) x) (hC : ∀ x, |y x| ≤ C) :
     y = forcedOscillator := by
   funext x
@@ -308,14 +326,18 @@ theorem eq_forcedOscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : ∀ x, HasDer
     (fun x => ((h₂ x).fun_sub (hasDerivAt_forcedOscillatorDeriv x)).congr_deriv (by ring))
     (fun x => (abs_sub _ _).trans (add_le_add (hC x) (abs_forcedOscillator_le x))) x)
 
-/-! ### The integral of `1 - x y` -/
+/-!
+
+## C. The integral of `1 - x y`
+
+-/
 
 /-- The integral of `1 - x y` for the bounded solution `y` of `y'' = x² y - x`. -/
 noncomputable def forcedOscillatorConst : ℝ :=
   √(2 * π) * ∫ θ in (0 : ℝ)..π / 2, √(sin θ * cos θ)
 
 /-- The integral of `1 - x y` is positive. -/
-theorem forcedOscillatorConst_pos : 0 < forcedOscillatorConst := by
+lemma forcedOscillatorConst_pos : 0 < forcedOscillatorConst := by
   refine mul_pos (by positivity) (intervalIntegral_pos_of_pos_on
     ((by fun_prop : Continuous fun θ => √(sin θ * cos θ)).intervalIntegrable _ _) (fun θ hθ => ?_)
       (by positivity))
@@ -323,7 +345,7 @@ theorem forcedOscillatorConst_pos : 0 < forcedOscillatorConst := by
     (cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2⟩))
 
 /-- The second moment of a Gaussian function. -/
-private theorem integral_sq_mul_gaussian {s : ℝ} (hs : 0 < s) :
+private lemma integral_sq_mul_gaussian {s : ℝ} (hs : 0 < s) :
     Integrable (fun x : ℝ => x ^ 2 / 2 * exp (-(x ^ 2 / 2 * s))) ∧
       ∫ x : ℝ, x ^ 2 / 2 * exp (-(x ^ 2 / 2 * s)) = √(2 * π) / 2 * (1 / (s * √s)) := by
   have hb : 0 < s / 2 := by positivity
@@ -360,7 +382,7 @@ private theorem integral_sq_mul_gaussian {s : ℝ} (hs : 0 < s) :
   linarith
 
 /-- The function `1 - x y` as a Gaussian function minus an integral with a nonnegative weight. -/
-private theorem one_sub_eq (x : ℝ) : 1 - x * forcedOscillator x = exp (-(x ^ 2 / 2)) -
+private lemma one_sub_eq (x : ℝ) : 1 - x * forcedOscillator x = exp (-(x ^ 2 / 2)) -
     ∫ θ in (0 : ℝ)..π / 2,
       (√(cos θ) - cos θ) * (x ^ 2 / 2 * exp (-(x ^ 2 / 2 * sin θ))) := by
   have h1 : ∫ θ in (0 : ℝ)..π / 2, cos θ * (x ^ 2 / 2 * exp (-(x ^ 2 / 2 * sin θ))) =
@@ -369,7 +391,7 @@ private theorem one_sub_eq (x : ℝ) : 1 - x * forcedOscillator x = exp (-(x ^ 2
         (cos θ * (x ^ 2 / 2 * exp (-(x ^ 2 / 2 * sin θ)))) θ := fun θ _ =>
       ((((hasDerivAt_sin θ).const_mul (x ^ 2 / 2)).fun_neg.exp).fun_neg).congr_deriv (by ring)
     rw [integral_eq_sub_of_hasDerivAt hd (Continuous.intervalIntegrable (by fun_prop) _ _)]
-    simp
+    simp only [sin_pi_div_two, mul_one, sin_zero, mul_zero, neg_zero, exp_zero, sub_neg_eq_add]
     ring
   have h2 : x * forcedOscillator x =
       ∫ θ in (0 : ℝ)..π / 2, √(cos θ) * (x ^ 2 / 2 * exp (-(x ^ 2 / 2 * sin θ))) := by
@@ -383,7 +405,7 @@ private theorem one_sub_eq (x : ℝ) : 1 - x * forcedOscillator x = exp (-(x ^ 2
 
 /-- The weight in the representation of `1 - x y` has an integrable singularity of its second
 moment. -/
-private theorem weight_integral :
+private lemma weight_integral :
     IntegrableOn (fun θ => (√(cos θ) - cos θ) * (1 / (sin θ * √(sin θ)))) (Ioc 0 (π / 2)) ∧
       ∫ θ in (0 : ℝ)..π / 2, (√(cos θ) - cos θ) * (1 / (sin θ * √(sin θ))) =
         2 - 2 * ∫ θ in (0 : ℝ)..π / 2, √(sin θ * cos θ) := by
@@ -469,7 +491,7 @@ private theorem weight_integral :
 
 /-- The function `1 - x y` is integrable for the bounded solution `y`, and its integral is
 `√(2 π) ∫ θ in 0..π/2, √(sin θ cos θ)`. -/
-theorem integral_one_sub_mul_forcedOscillator :
+lemma integral_one_sub_mul_forcedOscillator :
     Integrable (fun x => 1 - x * forcedOscillator x) ∧
       ∫ x, (1 - x * forcedOscillator x) = forcedOscillatorConst := by
   have hπ : (0 : ℝ) ≤ π / 2 := by positivity
@@ -535,7 +557,7 @@ theorem integral_one_sub_mul_forcedOscillator :
   ring
 
 /-- The real beta integral with two equal parameters `3 / 4`. -/
-private theorem beta_three_quarters :
+private lemma beta_three_quarters :
     IntervalIntegrable (fun u : ℝ => u ^ (-(1 / 4) : ℝ) * (1 - u) ^ (-(1 / 4) : ℝ)) volume 0 1 ∧
       ∫ u in (0 : ℝ)..1, u ^ (-(1 / 4) : ℝ) * (1 - u) ^ (-(1 / 4) : ℝ) =
         2 * Gamma (3 / 4) ^ 2 / √π := by
@@ -572,7 +594,7 @@ private theorem beta_three_quarters :
   field_simp
 
 /-- The integral of `1 - x y` is `√2 Γ(3 / 4)²`, approximately `2.12`. -/
-theorem forcedOscillatorConst_eq : forcedOscillatorConst = √2 * Gamma (3 / 4) ^ 2 := by
+lemma forcedOscillatorConst_eq : forcedOscillatorConst = √2 * Gamma (3 / 4) ^ 2 := by
   have hπ : (0 : ℝ) ≤ π / 2 := by positivity
   obtain ⟨hi, hval⟩ := beta_three_quarters
   have him : ∀ θ ∈ Ioo 0 (π / 2), 0 < sin θ ∧ 0 < cos θ := fun θ hθ =>

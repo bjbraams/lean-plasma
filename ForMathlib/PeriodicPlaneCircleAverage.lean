@@ -11,23 +11,31 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Integral.Prod
 /-!
+
 # Averages over circles on the periodic plane
+
+## i. Overview
 
 The average of a smooth periodic function of `(t, x, y)` over the circle with radius `r` about
 `(x, y)` is a smooth periodic function. The average commutes with the derivatives. It is a symmetric
 operator for the integral over one period, because the integral is invariant under translations and
 the points of a circle come in opposite pairs.
 
-## Main definitions
+## ii. Key results
 
-* `PeriodicPlane.shift`: the translation by a vector of the plane.
-* `PeriodicPlane.circleAverage`: the average over circles.
+- `PeriodicPlane.shift` : The translation by a vector of the plane.
+- `PeriodicPlane.circleAverage` : The average over circles.
+- `PeriodicPlane.circleAverage_dt` : The average commutes with the time derivative.
+- `PeriodicPlane.integral_mul_circleAverage` : The average is a symmetric operator.
+- `PeriodicPlane.continuous_circleAverage` : Continuity in a parameter and in the radius.
 
-## Main results
+## iii. Table of contents
 
-* `PeriodicPlane.circleAverage_dt`: the average commutes with the time derivative.
-* `PeriodicPlane.integral_mul_circleAverage`: the average is a symmetric operator.
-* `PeriodicPlane.continuous_circleAverage`: continuity in a parameter and in the radius.
+- A. The average and its properties
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -36,6 +44,12 @@ open MeasureTheory Function
 open scoped ContDiff
 
 namespace PeriodicPlane
+
+/-!
+
+## A. The average and its properties
+
+-/
 
 /-- The function `f (t, x + a, y + b)`. -/
 def shift (a b : ℝ) (f : PeriodicPlane) : PeriodicPlane :=
@@ -48,11 +62,11 @@ def shift (a b : ℝ) (f : PeriodicPlane) : PeriodicPlane :=
       rwa [add_right_comm] at h⟩
 
 /-- The values of a shifted function. -/
-@[simp] theorem shift_apply (a b : ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
+@[simp] lemma shift_apply (a b : ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
     shift a b f q = f (q.1, q.2.1 + a, q.2.2 + b) := rfl
 
 /-- The integral over one period does not change under a translation. -/
-@[simp] theorem integral_shift (a b : ℝ) (f : PeriodicPlane) (t : ℝ) :
+@[simp] lemma integral_shift (a b : ℝ) (f : PeriodicPlane) (t : ℝ) :
     integral t (shift a b f) = integral t f := by
   have hper {g : ℝ → ℝ} (hg : Periodic g (2 * Real.pi)) (c : ℝ) :
       ∫ x in (0 : ℝ)..2 * Real.pi, g (x + c) = ∫ x in (0 : ℝ)..2 * Real.pi, g x := by
@@ -66,7 +80,7 @@ def shift (a b : ℝ) (f : PeriodicPlane) : PeriodicPlane :=
     (fun x => by simp only [periodic_x]) a
 
 /-- The integral over a circle is a smooth function of its center. -/
-theorem contDiff_integral_circle (r : ℝ) (f : PeriodicPlane) :
+lemma contDiff_integral_circle (r : ℝ) (f : PeriodicPlane) :
     ContDiff ℝ ∞ fun q : ℝ × ℝ × ℝ => ∫ θ in (0 : ℝ)..2 * Real.pi,
       f (q.1, q.2.1 + r * Real.cos θ, q.2.2 + r * Real.sin θ) :=
   ContDiff.parametric_intervalIntegral (n := (⊤ : ℕ∞))
@@ -98,12 +112,12 @@ noncomputable def circleAverage (r : ℝ) : PeriodicPlane →ₗ[ℝ] PeriodicPl
     rw [intervalIntegral.integral_const_mul, mul_left_comm]
 
 /-- The values of the average of a function over circles. -/
-theorem circleAverage_apply (r : ℝ) (f : PeriodicPlane) (t x y : ℝ) :
+lemma circleAverage_apply (r : ℝ) (f : PeriodicPlane) (t x y : ℝ) :
     circleAverage r f (t, x, y) = (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..2 * Real.pi,
       f (t, x + r * Real.cos θ, y + r * Real.sin θ) := rfl
 
 /-- The average of a function with values in `[-C, C]` at a given time is in `[-C, C]`. -/
-theorem abs_circleAverage_le {f : PeriodicPlane} {t C : ℝ} (h : ∀ x y, |f (t, x, y)| ≤ C)
+lemma abs_circleAverage_le {f : PeriodicPlane} {t C : ℝ} (h : ∀ x y, |f (t, x, y)| ≤ C)
     (r x y : ℝ) : |circleAverage r f (t, x, y)| ≤ C := by
   have h1 := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 2 * Real.pi)
     (f := fun θ => f (t, x + r * Real.cos θ, y + r * Real.sin θ)) (C := C) fun θ _ => h _ _
@@ -114,7 +128,7 @@ theorem abs_circleAverage_le {f : PeriodicPlane} {t C : ℝ} (h : ∀ x y, |f (t
 
 /-- If a family of functions is continuous in a parameter and the coordinates, then so are the
 averages, also if the radius depends continuously on the parameter. -/
-theorem continuous_circleAverage {V : Type*} [TopologicalSpace V] {f : V → PeriodicPlane}
+lemma continuous_circleAverage {V : Type*} [TopologicalSpace V] {f : V → PeriodicPlane}
     (hf : Continuous fun p : V × ℝ × ℝ × ℝ => f p.1 p.2) {r : V → ℝ} (hr : Continuous r) :
     Continuous fun p : V × ℝ × ℝ × ℝ => circleAverage (r p.1) (f p.1) p.2 := by
   refine continuous_const.mul ?_
@@ -125,7 +139,7 @@ theorem continuous_circleAverage {V : Type*} [TopologicalSpace V] {f : V → Per
     (z.1.1, z.1.2.1, z.1.2.2.1 + r z.1.1 * Real.cos z.2, z.1.2.2.2 + r z.1.1 * Real.sin z.2))
 
 /-- The average over circles commutes with the derivative in a fixed direction. -/
-theorem circleAverage_directional (r : ℝ) (v : ℝ × ℝ × ℝ) (f : PeriodicPlane) :
+lemma circleAverage_directional (r : ℝ) (v : ℝ × ℝ × ℝ) (f : PeriodicPlane) :
     circleAverage r (directional v f) = directional v (circleAverage r f) := by
   ext q
   have hF : ContDiff ℝ 1 fun p : (ℝ × ℝ × ℝ) × ℝ =>
@@ -169,11 +183,11 @@ theorem circleAverage_directional (r : ℝ) (v : ℝ × ℝ × ℝ) (f : Periodi
   rfl
 
 /-- The average over circles commutes with the time derivative. -/
-theorem circleAverage_dt (r : ℝ) (f : PeriodicPlane) :
+lemma circleAverage_dt (r : ℝ) (f : PeriodicPlane) :
     circleAverage r (dt f) = dt (circleAverage r f) := circleAverage_directional r _ f
 
 /-- The average over circles is a symmetric operator. -/
-theorem integral_mul_circleAverage (r : ℝ) (f g : PeriodicPlane) (t : ℝ) :
+lemma integral_mul_circleAverage (r : ℝ) (f g : PeriodicPlane) (t : ℝ) :
     integral t (f * circleAverage r g) = integral t (g * circleAverage r f) := by
   have hswap (f g : PeriodicPlane) : integral t (f * circleAverage r g) =
       (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..2 * Real.pi,

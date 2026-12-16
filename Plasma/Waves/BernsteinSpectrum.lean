@@ -186,7 +186,6 @@ lemma mul_sub_le_harmonicSum_sub (hb : 0 < b) (hΩ : Ω ≠ 0) {n : ℕ} {x y : 
 lemma strictAntiOn_harmonicSum (hb : 0 < b) (hΩ : Ω ≠ 0) (n : ℕ) :
     StrictAntiOn (harmonicSum b Ω) (Ioo (n * |Ω|) ((n + 1) * |Ω|)) := by
   intro x hx y hy hxy
-  -- The harmonic `n + 1` gives a strict inequality.
   have h1 := mul_sub_le_harmonicSum_sub hb hΩ hx hy hxy.le (n + 1)
   have hx0 : 0 < x := (by positivity : 0 ≤ (n : ℝ) * |Ω|).trans_lt hx.1
   have h2 : y ^ 2 < (((n + 1 : ℤ) : ℝ) * Ω) ^ 2 := by
@@ -264,7 +263,6 @@ lemma existsUnique_harmonicSum_eq (hb : 0 < b) (hΩ : Ω ≠ 0) {n : ℕ} (hn : 
   have ha : 0 < (n : ℝ) * |Ω| := by positivity
   have hlt : (n : ℝ) * |Ω| < (n + 1) * |Ω| := by nlinarith
   obtain ⟨m, hm⟩ := exists_between hlt
-  -- A frequency with a large value of the sum.
   obtain ⟨c, hc, hcm, hcy⟩ : ∃ c ∈ Ioo (n * |Ω|) ((n + 1) * |Ω|), c ≤ m ∧
       y ≤ harmonicSum b Ω c := by
     have h1 := tendsto_realHarmonicCoeff_right (Ω := Ω) (j := n) ha (by
@@ -280,7 +278,6 @@ lemma existsUnique_harmonicSum_eq (hb : 0 < b) (hΩ : Ω ≠ 0) {n : ℕ} (hn : 
       rw [mul_comm, ← div_le_iff₀ (besselWeight_pos hb n)]
       linarith
     linarith [le_abs_self (y - harmonicSum b Ω m)]
-  -- A frequency with a small value of the sum.
   obtain ⟨d, hd, hmd, hdy⟩ : ∃ d ∈ Ioo (n * |Ω|) ((n + 1) * |Ω|), m ≤ d ∧
       harmonicSum b Ω d ≤ y := by
     have h1 := tendsto_realHarmonicCoeff_left (Ω := Ω) (j := n + 1) (ha.trans hlt) (by
@@ -306,7 +303,7 @@ lemma existsUnique_harmonicSum_eq (hb : 0 < b) (hΩ : Ω ≠ 0) {n : ℕ} (hn : 
 
 /-- There is exactly one Bernstein mode with a frequency between two successive harmonics `n |Ω|`
 and `(n + 1) |Ω|` of the gyrofrequency, `n ≥ 1`. -/
-theorem existsUnique_bernsteinMode (hκ : 0 < κ) (hb : 0 < b) (hΩ : Ω ≠ 0) {n : ℕ} (hn : 1 ≤ n) :
+lemma existsUnique_bernsteinMode (hκ : 0 < κ) (hb : 0 < b) (hΩ : Ω ≠ 0) {n : ℕ} (hn : 1 ≤ n) :
     ∃! x : ℝ, x ∈ Ioo (n * |Ω|) ((n + 1) * |Ω|) ∧ bernsteinDielectric κ b Ω x = 0 := by
   have h1 (x : ℝ) (hx : x ∈ Ioo (n * |Ω|) ((n + 1) * |Ω|)) :
       bernsteinDielectric κ b Ω x = 0 ↔ harmonicSum b Ω x = κ := by
@@ -330,7 +327,7 @@ private lemma harmonicCoeff_im (Ω : ℝ) (ω : ℂ) (j : ℤ) :
 
 /-- All Bernstein modes have real frequencies above the gyrofrequency. A zero of the dielectric
 function that is not a harmonic is `x` or `-x`, with `x` between two successive harmonics. -/
-theorem exists_mem_Ioo_of_bernsteinDielectric_eq_zero (hκ : 0 < κ) (hb : 0 < b) (hΩ : Ω ≠ 0) {ω : ℂ}
+lemma exists_mem_Ioo_of_bernsteinDielectric_eq_zero (hκ : 0 < κ) (hb : 0 < b) (hΩ : Ω ≠ 0) {ω : ℂ}
     (hω : ∀ j : ℤ, ω ≠ j * Ω) (h : bernsteinDielectric κ b Ω ω = 0) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ x : ℝ, x ∈ Ioo (n * |Ω|) ((n + 1) * |Ω|) ∧ (ω = x ∨ ω = -x) := by
   have hs := summable_besselWeight_mul_harmonicCoeff (b := b) hΩ hω

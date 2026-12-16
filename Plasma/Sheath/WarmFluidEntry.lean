@@ -198,7 +198,7 @@ lemma lt_warmPotentialDrop_exp (hM : 0 < M) {x : ℝ} (hx : 0 < x) :
 
 /-- The supersonic ion fluid has exactly one density between zero and one at every potential
 drop `x ≥ 0`. -/
-theorem existsUnique_warmIonDensity (hM0 : 0 < M) (hM : asq < M ^ 2) {x : ℝ} (hx : 0 ≤ x) :
+lemma existsUnique_warmIonDensity (hM0 : 0 < M) (hM : asq < M ^ 2) {x : ℝ} (hx : 0 ≤ x) :
     ∃! n, n ∈ Ioc (0 : ℝ) 1 ∧ M ^ 2 / (2 * n ^ 2) + w n - x = M ^ 2 / 2 + w 1 := by
   have heq (n : ℝ) : M ^ 2 / (2 * n ^ 2) + w n - x = M ^ 2 / 2 + w 1 ↔
       warmPotentialDrop M w n = x := by
@@ -206,7 +206,6 @@ theorem existsUnique_warmIonDensity (hM0 : 0 < M) (hM : asq < M ^ 2) {x : ℝ} (
     constructor <;> intro h <;> linarith
   simp only [heq]
   have hc : 0 < M ^ 2 - asq := by linarith
-  -- The potential drop at a sufficiently low density exceeds `x`.
   set y := (x + 1) / (M ^ 2 - asq) with hy
   have hy0 : 0 < y := by positivity
   have h1 := hw.lt_warmPotentialDrop_exp hM0 hy0
@@ -229,7 +228,7 @@ theorem existsUnique_warmIonDensity (hM0 : 0 < M) (hM : asq < M ^ 2) {x : ℝ} (
 
 /-- If the ions enter with `M² ≥ 1 + a²`, then the charge density is positive at every positive
 potential drop. -/
-theorem warmFluidBohm_sufficient (hM0 : 0 < M) (hM : 1 + asq ≤ M ^ 2) {x n : ℝ} (hx : 0 < x)
+lemma warmFluidBohm_sufficient (hM0 : 0 < M) (hM : 1 + asq ≤ M ^ 2) {x n : ℝ} (hx : 0 < x)
     (hn : n ∈ Ioc (0 : ℝ) 1) (henergy : M ^ 2 / (2 * n ^ 2) + w n - x = M ^ 2 / 2 + w 1) :
     Real.exp (-x) < n := by
   have h1 := hw.lt_warmPotentialDrop_exp hM0 hx
@@ -252,7 +251,6 @@ lemma hasDerivAt_warmIonDensity (hM : asq < M ^ 2) {n : ℝ → ℝ}
     have h1 := (hn y hy.le).2
     rw [h, warmPotentialDrop_one] at h1
     exact hy.ne h1
-  -- The density is a decreasing function with an open range, so that it is continuous.
   have hnanti : StrictAntiOn n (Ici 0) := fun y hy z hz hyz => by
     refine (hanti.lt_iff_gt (hn y hy).1 (hn z hz).1).mp ?_
     rwa [(hn y hy).2, (hn z hz).2]
@@ -312,7 +310,7 @@ lemma eventually_warmIonDensity_lt (hM : asq < M ^ 2) (hM1 : M ^ 2 < 1 + asq) {n
 
 /-- The Bohm criterion for warm ions. The charge density of ions that enter faster than their own
 sound speed is positive in the whole sheath if and only if `M² ≥ 1 + a²`. -/
-theorem warmFluidBohm_iff (hM0 : 0 < M) (hM : asq < M ^ 2) {n : ℝ → ℝ}
+lemma warmFluidBohm_iff (hM0 : 0 < M) (hM : asq < M ^ 2) {n : ℝ → ℝ}
     (hn : ∀ x, 0 ≤ x → n x ∈ Ioc (0 : ℝ) 1 ∧
       M ^ 2 / (2 * n x ^ 2) + w (n x) - x = M ^ 2 / 2 + w 1) :
     (∀ x, 0 < x → Real.exp (-x) < n x) ↔ 1 + asq ≤ M ^ 2 := by
@@ -331,7 +329,7 @@ theorem warmFluidBohm_iff (hM0 : 0 < M) (hM : asq < M ^ 2) {n : ℝ → ℝ}
 /-- If the criterion holds, then the Sagdeev function, the integral of the charge density over the
 potential drop, is positive at every positive potential drop. By the first integral of Poisson's
 equation it is equal to half the square of the scaled electric field. -/
-theorem warmFluid_sagdeev_pos (hM0 : 0 < M) (hM : 1 + asq ≤ M ^ 2) {n : ℝ → ℝ}
+lemma warmFluid_sagdeev_pos (hM0 : 0 < M) (hM : 1 + asq ≤ M ^ 2) {n : ℝ → ℝ}
     (hn : ∀ x, 0 ≤ x → n x ∈ Ioc (0 : ℝ) 1 ∧
       M ^ 2 / (2 * n x ^ 2) + w (n x) - x = M ^ 2 / 2 + w 1) {x : ℝ} (hx : 0 < x) :
     0 < ∫ y in (0 : ℝ)..x, (n y - Real.exp (-y)) := by

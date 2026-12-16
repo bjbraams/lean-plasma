@@ -67,7 +67,7 @@ open InnerProductSpace Matrix Space
 
 variable {𝓕 : Electromagnetism.FreeSpace} {B J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}
 
-/-- The divergence of the perpendicular current is the derivative of `1 / B²` along `B × ∇p`. -/
+/-- The divergence of the perpendicular current is the derivative of `1 / B²` along `B ⨯ ∇p`. -/
 lemma IsStaticEquilibrium.div_perpendicularCurrent (h : IsStaticEquilibrium 𝓕 B J p)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hB0 : ∀ x, B x ≠ 0) (x : Space) :
     (∇ ⬝ perpendicularCurrent B p) x = ⟪B x ⨯ₑ₃ ∇ p x, ∇ (fun x => (‖B x‖ ^ 2)⁻¹) x⟫_ℝ := by
@@ -82,13 +82,13 @@ lemma IsStaticEquilibrium.div_perpendicularCurrent (h : IsStaticEquilibrium 𝓕
     simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
     ring
   have h3 : (∇ ⨯ ∇ p) x = 0 := by rw [curl_of_grad_eq_zero _ hp]; rfl
-  rw [h1, div_fun_smul hw hc, div_cross hBd hg, h.ampere, h3, real_inner_smul_right, h2,
-    inner_zero_right, mul_zero, sub_zero, mul_zero, zero_add, real_inner_comm]
+  rw [h1, div_fun_smul _ _ hw hc, div_cross _ _ hBd hg, h.ampere, h3, real_inner_smul_right, h2,
+    inner_zero_right, mul_zero, sub_zero, mul_zero, add_zero, real_inner_comm]
 
 /-- The equation for the ratio `σ` of the parallel current and the field at a point where the field
 has the Boozer form. The numbers `wθ`, `wζ` and `sθ`, `sζ` are the derivatives of `1 / B²` and of
 `σ` with respect to the angles. -/
-theorem IsStaticEquilibrium.parallelCurrent_boozer (h : IsStaticEquilibrium 𝓕 B J p)
+lemma IsStaticEquilibrium.parallelCurrent_boozer (h : IsStaticEquilibrium 𝓕 B J p)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hB0 : ∀ x, B x ≠ 0) {x : Space}
     {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} {ι β I G p' wΦ wθ wζ sΦ sθ sζ : ℝ}
     (hJ : inverseJacobian gΦ gθ gζ ≠ 0) (hs : B x = straightField ι gΦ gθ gζ)
@@ -132,7 +132,7 @@ variable {M N : ℤ} {ι p' w₁ I G : ℝ}
 
 /-- The parallel current on a surface with `M ι ≠ N`. Its amplitude has the small denominator
 `M ι - N`. -/
-theorem hasDerivAt_parallelCurrent_harmonic (hι : M * ι - N ≠ 0) (θ ζ : ℝ) :
+lemma hasDerivAt_parallelCurrent_harmonic (hι : M * ι - N ≠ 0) (θ ζ : ℝ) :
     HasDerivAt (fun t => -(p' * w₁ * (M * G + N * I) / (M * ι - N)) *
       Real.cos (M * (θ + ι * t) - N * (ζ + t))) (harmonicCurrentSource M N p' w₁ I G θ ζ) 0 := by
   have h1 : HasDerivAt (fun t => M * (θ + ι * t) - N * (ζ + t)) (M * ι - N) 0 := by
@@ -145,7 +145,7 @@ theorem hasDerivAt_parallelCurrent_harmonic (hι : M * ι - N ≠ 0) (θ ζ : �
 
 /-- **The resonant surface.** If `M ι = N` with `M ≠ 0` and the source is not zero then no function
 on the surface satisfies the equation for the parallel current. -/
-theorem not_exists_parallelCurrent_of_resonance (hM : M ≠ 0) (hι : M * ι = N) (hp : p' ≠ 0)
+lemma not_exists_parallelCurrent_of_resonance (hM : M ≠ 0) (hι : M * ι = N) (hp : p' ≠ 0)
     (hw : w₁ ≠ 0) (hGI : M * G + N * I ≠ 0) :
     ¬ ∃ σ : ℝ → ℝ → ℝ, (∀ θ ζ, σ (θ + 2 * Real.pi) ζ = σ θ ζ) ∧
       (∀ θ ζ, σ θ (ζ + 2 * Real.pi) = σ θ ζ) ∧
@@ -155,7 +155,6 @@ theorem not_exists_parallelCurrent_of_resonance (hM : M ≠ 0) (hι : M * ι = N
   have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM
   set c := p' * w₁ * (M * G + N * I) with hc
   set θ₀ := Real.pi / 2 / M with hθ₀
-  -- the source is constant on the field line through `θ₀`
   have hsrc (t : ℝ) : harmonicCurrentSource M N p' w₁ I G (θ₀ + ι * t) (0 + t) = c := by
     have h1 : M * (θ₀ + ι * t) - N * (0 + t) = Real.pi / 2 := by
       rw [← hι, hθ₀]

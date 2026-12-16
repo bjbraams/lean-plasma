@@ -10,25 +10,42 @@ public import ForMathlib.ParallelIncrements
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!
+
 # Families of maps with parallel increments
+
+## i. Overview
 
 Consider a family of maps `g i : V → V` on a vector space of dimension at least two, indexed by the
 vertices of a connected graph. If `g i v - g i w` is a multiple of `v - w` for every `i`, and
 `g i v - g j w` is a multiple of `v - w` for all `v ≠ w` when `i` and `j` are adjacent, then all
 members of the family are the same affine map `v ↦ a + c • v`.
 
-## Main results
+## ii. Key results
 
-* `eq_zero_of_forall_exists_smul`: a vector that is a multiple of every nonzero vector is zero.
-* `exists_eq_add_smul_of_parallel_increments_family`: the common affine map.
+- `eq_zero_of_forall_exists_smul` : A vector that is a multiple of every nonzero vector is zero.
+- `exists_eq_add_smul_of_parallel_increments_family` : The common affine map.
+
+## iii. Table of contents
+
+- A. Families of maps
+
+## iv. References
+
+* None.
 -/
 
 public section
 
+/-!
+
+## A. Families of maps
+
+-/
+
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 /-- In dimension at least two, a vector that is a multiple of every nonzero vector is zero. -/
-theorem eq_zero_of_forall_exists_smul (hV : 1 < Module.rank K V) {x : V}
+lemma eq_zero_of_forall_exists_smul (hV : 1 < Module.rank K V) {x : V}
     (h : ∀ u : V, u ≠ 0 → ∃ k : K, x = k • u) : x = 0 := by
   by_contra hx
   obtain ⟨y, hy⟩ := exists_linearIndependent_pair_of_one_lt_rank hV hx
@@ -42,7 +59,7 @@ theorem eq_zero_of_forall_exists_smul (hV : 1 < Module.rank K V) {x : V}
 
 /-- Two affine maps `v ↦ a + c • v` and `v ↦ b + d • v` agree if the difference of their values at
 two different vectors is a multiple of the difference of the vectors. -/
-theorem eq_and_eq_of_parallel_increments (hV : 1 < Module.rank K V) [NeZero (2 : K)] {a b : V}
+lemma eq_and_eq_of_parallel_increments (hV : 1 < Module.rank K V) [NeZero (2 : K)] {a b : V}
     {c d : K} (h : ∀ v w : V, v ≠ w → ∃ k : K, a + c • v - (b + d • w) = k • (v - w)) :
     a = b ∧ c = d := by
   have h2 : (2 : K) ≠ 0 := NeZero.ne 2
@@ -87,7 +104,7 @@ theorem eq_and_eq_of_parallel_increments (hV : 1 < Module.rank K V) [NeZero (2 :
 /-- The members of a family of maps indexed by the vertices of a connected graph are the same affine
 map if their increments, and the increments between adjacent members, are parallel to the increments
 of the argument. -/
-theorem exists_eq_add_smul_of_parallel_increments_family (hV : 1 < Module.rank K V)
+lemma exists_eq_add_smul_of_parallel_increments_family (hV : 1 < Module.rank K V)
     [NeZero (2 : K)] {ι : Type*} {G : SimpleGraph ι} (hG : G.Connected) {g : ι → V → V}
     (hself : ∀ i v w, v ≠ w → ∃ k : K, g i v - g i w = k • (v - w))
     (hcross : ∀ i j, G.Adj i j → ∀ v w, v ≠ w → ∃ k : K, g i v - g j w = k • (v - w)) :

@@ -13,7 +13,7 @@ public import Plasma.ElectromagneticField.Energy
 ## i. Overview
 
 A plasma at rest is in equilibrium if the magnetic force balances the gradient of the pressure,
-`J × B = ∇p`. The current density satisfies Ampère's law without displacement current, and the
+`J ⨯ B = ∇p`. The current density satisfies Ampère's law without displacement current, and the
 magnetic field has no divergence. The pressure is constant along the magnetic field and along the
 current.
 
@@ -70,7 +70,7 @@ lemma inner_currentDensity_grad (h : IsStaticEquilibrium 𝓕 B J p) (x : Space)
     ⟪J x, (∇ p) x⟫_ℝ = 0 := by
   rw [← h.force_balance, real_inner_comm, inner_cross_left_self]
 
-/-- The force balance in terms of the magnetic field, `(∇ × B) × B = μ₀ ∇p`. -/
+/-- The force balance in terms of the magnetic field, `(∇ ⨯ B) ⨯ B = μ₀ ∇p`. -/
 lemma curl_cross_eq (h : IsStaticEquilibrium 𝓕 B J p) (x : Space) :
     (∇ ⨯ B) x ⨯ₑ₃ B x = 𝓕.μ₀ • (∇ p) x := by
   rw [h.ampere, cross_smul_left, h.force_balance]

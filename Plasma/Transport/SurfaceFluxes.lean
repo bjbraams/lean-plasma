@@ -110,7 +110,7 @@ lemma angleIntegral_mul_flux (hJ : angleIntegral F.jacobian ≠ 0) (g : ℝ → 
 
 /-- The conductive heat flux is the moment of the radial drift with the weight `W - 5 T / 2`, where
 `W` is the kinetic energy. -/
-theorem conductiveHeatFlux_eq (T : ℝ)
+lemma conductiveHeatFlux_eq (T : ℝ)
     (h₀ : ∀ θ ζ, Integrable (fun v => F.radialDrift θ ζ v * F.distribution θ ζ v)
       (F.velocityMeasure θ ζ))
     (h₁ : ∀ θ ζ, Integrable (fun v => F.energy θ ζ v * (F.radialDrift θ ζ v *

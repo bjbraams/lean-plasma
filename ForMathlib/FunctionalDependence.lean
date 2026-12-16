@@ -12,29 +12,46 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
+
 # Functions with proportional derivatives
+
+## i. Overview
 
 Let `f` and `g` be real functions on a Banach space such that the derivative of `g` is everywhere a
 multiple of the derivative of `f`. Near a point where the derivative of `f` is not zero, `g` is a
 differentiable function of `f`. On a preconnected set of such points with a constant value of `f`
 the function `g` is constant.
 
-## Main statements
+## ii. Key results
 
-* `exists_eventually_eq_comp_of_fderiv_eq_smul`: the local statement.
-* `IsPreconnected.eq_of_fderiv_eq_smul`: the statement for a level set.
+- `exists_eventually_eq_comp_of_fderiv_eq_smul` : The local statement.
+- `IsPreconnected.eq_of_fderiv_eq_smul` : The statement for a level set.
+
+## iii. Table of contents
+
+- A. Proportional derivatives
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open Filter Topology
 
+/-!
+
+## A. Proportional derivatives
+
+-/
+
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {f g : E → ℝ}
 
 /-- If the derivative of `g` is a multiple of the derivative of `f` near a point where the latter is
 not zero, then `g = G ∘ f` near this point, with a function `G` that is differentiable at the value
 of `f`. The derivative of `G` is the factor. -/
-theorem exists_eventually_eq_comp_of_fderiv_eq_smul {x₀ : E} (hf : ContDiffAt ℝ 1 f x₀)
+lemma exists_eventually_eq_comp_of_fderiv_eq_smul {x₀ : E} (hf : ContDiffAt ℝ 1 f x₀)
     (hf0 : fderiv ℝ f x₀ ≠ 0) (hg : ∀ᶠ x in 𝓝 x₀, DifferentiableAt ℝ g x)
     (hgf : ∀ᶠ x in 𝓝 x₀, ∃ c : ℝ, fderiv ℝ g x = c • fderiv ℝ f x) {c₀ : ℝ}
     (hc₀ : fderiv ℝ g x₀ = c₀ • fderiv ℝ f x₀) :
@@ -126,7 +143,7 @@ theorem exists_eventually_eq_comp_of_fderiv_eq_smul {x₀ : E} (hf : ContDiffAt 
 /-- Let `S` be a preconnected set of points with the same value of `f` and with a derivative of `f`
 that is not zero. If the derivative of `g` is a multiple of that of `f` near `S` then `g` is
 constant on `S`. -/
-theorem IsPreconnected.eq_of_fderiv_eq_smul {S : Set E} (hS : IsPreconnected S) {a : ℝ}
+lemma IsPreconnected.eq_of_fderiv_eq_smul {S : Set E} (hS : IsPreconnected S) {a : ℝ}
     (hfS : ∀ x ∈ S, f x = a) (hf : ∀ x ∈ S, ContDiffAt ℝ 1 f x)
     (hf0 : ∀ x ∈ S, fderiv ℝ f x ≠ 0) (hg : ∀ x ∈ S, ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ g y)
     (hgf : ∀ x ∈ S, ∀ᶠ y in 𝓝 x, ∃ c : ℝ, fderiv ℝ g y = c • fderiv ℝ f y) {x y : E} (hx : x ∈ S)

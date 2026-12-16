@@ -104,7 +104,7 @@ private lemma energy_eq (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W �
 
 /-- The virial of a solution with the total energy `E` is at least
 `M(ξ₀, ξ₀) + 2 M(ξ₀, ξ₀') t - 2 E t²`. -/
-theorem quadratic_growth_of_energy_neg (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
+lemma quadratic_growth_of_energy_neg (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
     (hpos : ∀ ξ, 0 ≤ M ξ ξ) (h₁ : ∀ t, HasDerivAt ξ (ξ' t) t) (h₂ : ∀ t, HasDerivAt ξ' (ξ'' t) t)
     (heq : ∀ t η, M (ξ'' t) η = -W (ξ t) η) {t : ℝ} (ht : 0 ≤ t) :
     M (ξ 0) (ξ 0) + 2 * M (ξ 0) (ξ' 0) * t -
@@ -132,7 +132,7 @@ theorem quadratic_growth_of_energy_neg (hM : ∀ ξ η, M ξ η = M η ξ) (hW :
 
 /-- A solution with negative total energy is unbounded. This holds in particular if it starts at
 rest from a displacement with negative potential energy. -/
-theorem tendsto_inertia_of_energy_neg (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
+lemma tendsto_inertia_of_energy_neg (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
     (hpos : ∀ ξ, 0 ≤ M ξ ξ) (h₁ : ∀ t, HasDerivAt ξ (ξ' t) t) (h₂ : ∀ t, HasDerivAt ξ' (ξ'' t) t)
     (heq : ∀ t η, M (ξ'' t) η = -W (ξ t) η)
     (hE : M (ξ' 0) (ξ' 0) / 2 + W (ξ 0) (ξ 0) / 2 < 0) :
@@ -155,7 +155,7 @@ theorem tendsto_inertia_of_energy_neg (hM : ∀ ξ η, M ξ η = M η ξ) (hW : 
 
 /-- A solution that starts from a trial displacement `ξ₀` with the velocity `λ ξ₀`, where
 `λ² M(ξ₀, ξ₀) = -W(ξ₀, ξ₀)`, grows at least as fast as `exp (λ t)`. -/
-theorem exponential_growth_of_trial (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
+lemma exponential_growth_of_trial (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
     (hpos : ∀ ξ, 0 ≤ M ξ ξ) (h₁ : ∀ t, HasDerivAt ξ (ξ' t) t) (h₂ : ∀ t, HasDerivAt ξ' (ξ'' t) t)
     (heq : ∀ t η, M (ξ'' t) η = -W (ξ t) η) {rate : ℝ} (h0 : ξ' 0 = rate • ξ 0)
     (hrate : rate ^ 2 * M (ξ 0) (ξ 0) = -W (ξ 0) (ξ 0)) {t : ℝ} (ht : 0 ≤ t) :
@@ -168,7 +168,6 @@ theorem exponential_growth_of_trial (hM : ∀ ξ η, M ξ η = M η ξ) (hW : �
     rw [h0] at h
     simp only [map_smul, smul_apply, smul_eq_mul] at h
     linarith
-  -- The square `M(ξ' - λ ξ, ξ' - λ ξ)` is nonnegative.
   have hsq (t : ℝ) : 2 * rate * M (ξ t) (ξ' t) - rate ^ 2 * M (ξ t) (ξ t) ≤ M (ξ' t) (ξ' t) := by
     have h := hpos (ξ' t - rate • ξ t)
     simp only [map_sub, map_smul, sub_apply, smul_apply,

@@ -23,7 +23,7 @@ parallel current that satisfies `⟨J_∥ B⟩ = 0` is the Pfirsch–Schlüter c
 
 `J_∥ = F P' B (1 / B² - 1 / ⟨B²⟩)`.
 
-The currents give no transport without a collisional model. With the law of Ohm `E + v × B = η J`
+The currents give no transport without a collisional model. With the law of Ohm `E + v ⨯ B = η J`
 for a scalar resistivity `η` and zero toroidal electric field the toroidal component gives the flow
 across the surface, `⟨v ⬝ ∇ψ⟩ = -η ⟨R J_φ⟩`. The result is
 
@@ -73,7 +73,7 @@ open scoped Topology
 
 /-- The component of the curl of an axisymmetric field along the field, for a toroidal field
 function `G(ψ)`, if the Grad–Shafranov equation holds. -/
-theorem IsAxisymmetricField.curl_inner {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ : ℝ → ℝ → ℝ}
+lemma IsAxisymmetricField.curl_inner {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ : ℝ → ℝ → ℝ}
     {G : ℝ → ℝ} {R φ Z μ₀ P' G' : ℝ} (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z))
     (hR : 0 < R) (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hG : HasDerivAt G G' (ψ R Z)) (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R)
@@ -110,7 +110,7 @@ private lemma surfaceAverage_add {J f g : ℝ → ℝ → ℝ} (hJ : Continuous 
 /-- If the ratio of the parallel current density to the field strength is `F P' / B²` plus a
 constant `C` on a surface and the average of `J_∥ B` is zero, then the parallel current density
 divided by `B` is `F P' (1 / B² - 1 / ⟨B²⟩)`. Here `b θ ζ` is the square of the field strength. -/
-theorem pfirschSchluter_unique {J b σ : ℝ → ℝ → ℝ} {F P' C : ℝ}
+lemma pfirschSchluter_unique {J b σ : ℝ → ℝ → ℝ} {F P' C : ℝ}
     (hJ0 : angleIntegral J ≠ 0) (hJ : Continuous (Function.uncurry J))
     (hbc : Continuous (Function.uncurry b)) (hb : ∀ θ ζ, b θ ζ ≠ 0) (hb0 : surfaceAverage J b ≠ 0)
     (hσ : ∀ θ ζ, σ θ ζ = F * P' / b θ ζ + C)
@@ -138,7 +138,7 @@ theorem pfirschSchluter_unique {J b σ : ℝ → ℝ → ℝ} {F P' C : ℝ}
 
 /-- If the toroidal component of the magnetic force balances the resistive friction with the current
 density, then the velocity across the surface is `v ⬝ ∇ψ = -η (R² P' + G G' / μ₀)`. -/
-theorem IsAxisymmetricField.radialFlow_pointwise {B : Space → EuclideanSpace ℝ (Fin 3)}
+lemma IsAxisymmetricField.radialFlow_pointwise {B : Space → EuclideanSpace ℝ (Fin 3)}
     {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {R φ Z μ₀ P' G' η : ℝ} {v : EuclideanSpace ℝ (Fin 3)}
     (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hμ : μ₀ ≠ 0)
     (hR : 0 < R) (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
@@ -169,7 +169,7 @@ theorem IsAxisymmetricField.radialFlow_pointwise {B : Space → EuclideanSpace �
 the average of `|∇ψ|² / B²`, and of the diffusion that the Pfirsch–Schlüter current causes. The
 functions `b`, `g` and `R` are the squares of the field strength and of `|∇ψ|` and the major radius
 on the surface, and `C` is the constant part of `J_∥ / B`. -/
-theorem radialFlow_eq {J b g R u : ℝ → ℝ → ℝ} {F P' C η : ℝ}
+lemma radialFlow_eq {J b g R u : ℝ → ℝ → ℝ} {F P' C η : ℝ}
     (hJ0 : angleIntegral J ≠ 0) (hJ : Continuous (Function.uncurry J))
     (hbc : Continuous (Function.uncurry b)) (hgc : Continuous (Function.uncurry g))
     (hb : ∀ θ ζ, b θ ζ ≠ 0) (hb0 : surfaceAverage J b ≠ 0)
@@ -310,7 +310,7 @@ lemma surfaceAverage_inv_circularFieldSq {B₀ ε : ℝ} (hB : B₀ ≠ 0) (hε 
   field_simp
 
 /-- The geometric factor for a circular surface. It is `2 ε²` to leading order. -/
-theorem geometricFactor_circular {B₀ ε : ℝ} (hB : B₀ ≠ 0) (hε : |ε| < 1) :
+lemma geometricFactor_circular {B₀ ε : ℝ} (hB : B₀ ≠ 0) (hε : |ε| < 1) :
     geometricFactor B₀ ε = (2 * ε ^ 2 + ε ^ 4 / 8) / (1 + ε ^ 2 / 2) ^ 2 := by
   rw [geometricFactor, surfaceAverage_circularFieldSq hB hε,
     surfaceAverage_inv_circularFieldSq hB hε]
@@ -320,7 +320,7 @@ theorem geometricFactor_circular {B₀ ε : ℝ} (hB : B₀ ≠ 0) (hε : |ε| <
 /-- The ratio of the resistive diffusion to the classical diffusion for a circular surface with
 `F = R₀ B₀` and `|∇ψ| = R₀ B_p`, where `B_p = ε B₀ / q`, tends to `1 + 2 q²` for a small inverse
 aspect ratio `ε`. -/
-theorem tendsto_enhancement {B₀ R₀ : ℝ} (hB : B₀ ≠ 0) (hR : R₀ ≠ 0) (q : ℝ) :
+lemma tendsto_enhancement {B₀ R₀ : ℝ} (hB : B₀ ≠ 0) (hR : R₀ ≠ 0) (q : ℝ) :
     Tendsto (fun ε => 1 + (R₀ * B₀) ^ 2 *
       (surfaceAverage (fun θ _ => 1 / circularFieldSq B₀ ε θ)
         (fun θ _ => 1 / circularFieldSq B₀ ε θ) -

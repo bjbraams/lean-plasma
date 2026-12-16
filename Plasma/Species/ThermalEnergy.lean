@@ -11,6 +11,8 @@ public import Plasma.Species.ThermalSpeed
 
 # Temperature in energy units
 
+The conversion between temperatures and energies in electron volts.
+
 ## i. Overview
 
 In plasma physics the symbol `T` often stands for the energy `k_B T`, and its value is quoted in

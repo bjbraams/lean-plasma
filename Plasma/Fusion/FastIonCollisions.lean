@@ -93,7 +93,7 @@ noncomputable def dragCoefficient (κ n : ℝ) : ℝ := 2 * κ * n / (a.mass * b
 /-- The flux in velocity of particles with an isotropic distribution function by collisions with a
 Maxwellian at rest. The gradient of the distribution function at `v` is `f'` times the unit vector
 along `v`. The first term is the drag and the second term is diffusion in velocity. -/
-theorem integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
+lemma integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {f' : ℝ} {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
     (hf : gradient f v = (f' / ‖v‖) • v) :
     (κ / a.mass) • ∫ v', landauFlux a b f (b.maxwellian kB T n 0) v v' =
@@ -119,7 +119,7 @@ theorem integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
 /-- The flux in velocity of fast ions by collisions with electrons and with ions, without diffusion,
 is the distribution function times the deceleration `fastIonDrag`. The diffusion in velocity has the
 coefficient `k_B T / (m v)` times the drag of each species. -/
-theorem sum_integral_landauFlux_isotropic (e i : Species) {Te Ti : Temperature}
+lemma sum_integral_landauFlux_isotropic (e i : Species) {Te Ti : Temperature}
     (hTe : 0 < (Te : ℝ)) (hTi : 0 < (Ti : ℝ)) (κe κi ne ni : ℝ)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {f' : ℝ} {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
     (hf : gradient f v = (f' / ‖v‖) • v) :

@@ -6,6 +6,7 @@ Authors: Bastiaan Braams
 module
 
 public import ForMathlib.PlasmaDispersionImaginary
+public import Plasma.Species.PlasmaBeta
 public import Plasma.Waves.DoubleAdiabaticWaves
 public import Plasma.Waves.InductiveResponse
 import ForMathlib.GaussianFourierMoments
@@ -622,7 +623,6 @@ lemma exists_mirrorDispersion_eq_zero_iff (𝓕 : FreeSpace) (hB : B ≠ 0) (hm 
     have hμ := 𝓕.μ₀_pos
     set c : ℝ := 𝓕.μ₀ * (n * m) / B ^ 2 with hc
     have hc0 : 0 < c := by positivity
-    -- A growth rate at which the term with the inertia dominates.
     set y : ℝ := √(-D 0 / c) with hy
     have hy0 : 0 ≤ y := Real.sqrt_nonneg _
     have hyc : c * y ^ 2 = -D 0 := by
@@ -655,7 +655,7 @@ lemma exists_mirrorDispersion_eq_zero_iff (𝓕 : FreeSpace) (hB : B ≠ 0) (hm 
 /-- The kinetic threshold of the mirror instability. In a plasma that is stable to the bending of
 field lines, `(β_∥ - β_⊥) / 2 ≤ 1`, a long-wavelength mode grows without oscillation for some
 direction of the wavevector if and only if `T_⊥ / T_∥ - 1 > 1 / β_⊥`. -/
-theorem kinetic_mirror_threshold (𝓕 : FreeSpace) (hB : B ≠ 0) (hm : 0 < m) (hn : 0 < n)
+lemma kinetic_mirror_threshold (𝓕 : FreeSpace) (hB : B ≠ 0) (hm : 0 < m) (hn : 0 < n)
     (hperp : 0 < Tperp) (hpar : 0 < Tpar) (hkx : kx ≠ 0)
     (hbend : (plasmaBeta 𝓕 (n * Tpar) B - plasmaBeta 𝓕 (n * Tperp) B) / 2 ≤ 1) :
     (∃ kz > 0, ∃ γ > 0, mirrorDispersion 𝓕 m n Tperp Tpar B kx kz γ = 0) ↔
@@ -799,7 +799,7 @@ private lemma continuousOn_inductiveDispersion (𝓕 : FreeSpace) (hm : 0 < m) (
 /-- Above the threshold for a given direction of the wavevector the exact dispersion function, with
 all harmonics of the gyrofrequency, has a zero at a frequency `i l γ` with `γ > 0` for all
 sufficiently small wavevectors `l (k_x, 0, k_z)`. -/
-theorem eventually_exists_growing_inductiveMode (𝓕 : FreeSpace) (hB : B ≠ 0) (hq : q ≠ 0)
+lemma eventually_exists_growing_inductiveMode (𝓕 : FreeSpace) (hB : B ≠ 0) (hq : q ≠ 0)
     (hm : 0 < m) (hn : 0 < n) (hperp : 0 < Tperp) (hpar : 0 < Tpar) (hkx : kx ≠ 0) (hkz : 0 < kz)
     (h : kz ^ 2 * (1 + (plasmaBeta 𝓕 (n * Tperp) B - plasmaBeta 𝓕 (n * Tpar) B) / 2) +
       kx ^ 2 * (1 + plasmaBeta 𝓕 (n * Tperp) B * (1 - Tperp / Tpar)) < 0) :

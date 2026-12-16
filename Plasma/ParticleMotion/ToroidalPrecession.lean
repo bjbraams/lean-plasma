@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
 # Toroidal precession of trapped particles
 
+The slow toroidal motion of trapped particles in a tokamak.
+
 ## i. Overview
 
 A tokamak has circular flux surfaces with the minor radius `r`, the major radius `R₀`, the safety
@@ -24,8 +26,8 @@ toroidal angle. In the local orthonormal basis `(e_r, e_θ, e_ζ)` the gradients
 `∇α = e_ζ / R₀ - (qs / r) e_θ - qs' θ e_r`, `∇B = (B₀ / R₀) (- cos θ e_r + sin θ e_θ)`.
 
 A trapped particle with the charge `q`, the kinetic energy `E` and the magnetic moment `μ` has the
-gradient and curvature drift `(μ B + m u²) B × ∇B / (q B³)` with `μ B + m u² = 2 E - μ B`, and in
-the radial electric field `-φ'(r) e_r` the electric drift `E × B / B²`. With the field in the
+gradient and curvature drift `(μ B + m u²) B ⨯ ∇B / (q B³)` with `μ B + m u² = 2 E - μ B`, and in
+the radial electric field `-φ'(r) e_r` the electric drift `E ⨯ B / B²`. With the field in the
 toroidal direction these give
 
 `dα/dt = (2 E - μ B) qs / (q B₀ R₀ r) (cos θ + s θ sin θ) - qs φ' / (r B₀)`.
@@ -101,7 +103,7 @@ lemma continuous_completeEllipticE : Continuous completeEllipticE :=
 
 /-- For `0 < k < 1` the integral of `√(k - sin² (θ / 2))` over the angles of a trapped particle is
 `4 (E(k) - (1 - k) K(k))`. -/
-theorem integral_sqrt_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+lemma integral_sqrt_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     ∫ θ in Ioc (-Real.pi) Real.pi, √(k - Real.sin (θ / 2) ^ 2) =
       4 * (completeEllipticE k - (1 - k) * completeEllipticK k) := by
   have hπ := Real.pi_pos
@@ -117,7 +119,6 @@ theorem integral_sqrt_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
   have hc : Continuous fun φ => (√(1 - k * Real.sin φ ^ 2))⁻¹ :=
     Continuous.inv₀ (by fun_prop) fun φ => (Real.sqrt_pos.mpr (hpos φ)).ne'
   have hs : Continuous fun φ => √(1 - k * Real.sin φ ^ 2) := by fun_prop
-  -- the integrals over both signs of the angle
   have heven (g : ℝ → ℝ) (hg : Continuous g) (he : ∀ φ, g (-φ) = g φ) :
       ∫ φ in Ioo (-(Real.pi / 2)) (Real.pi / 2), g φ =
         2 * ∫ φ in (0 : ℝ)..Real.pi / 2, g φ := by
@@ -186,7 +187,7 @@ private lemma integrableOn_mul_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) {g
 /-- The integral of `θ sin θ / √(k - sin² (θ / 2))` over the angles of a trapped particle is
 `16 (E(k) - (1 - k) K(k))`. This follows from an integration by parts, where the boundary terms are
 zero at the turning points. -/
-theorem integral_mul_sin_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+lemma integral_mul_sin_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     ∫ θ in Ioc (-Real.pi) Real.pi, θ * Real.sin θ * (√(k - Real.sin (θ / 2) ^ 2))⁻¹ =
       16 * (completeEllipticE k - (1 - k) * completeEllipticK k) := by
   have hπ := Real.pi_pos
@@ -221,7 +222,7 @@ theorem integral_mul_sin_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
       have h3 := Real.sin_two_mul (θ / 2)
       rw [mul_div_cancel₀ _ two_ne_zero] at h3
       rw [h3]
-      simp
+      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one, one_div, neg_inj]
       ring
     refine (HasDerivAt.fun_mul (hasDerivAt_id' θ) (h1.sqrt h0)).congr_deriv ?_
     ring
@@ -252,7 +253,7 @@ noncomputable def precessionFactor (k s : ℝ) : ℝ :=
 
 /-- The precession factor is the average of `cos θ + s θ sin θ` with the weight
 `1 / √(k - sin² (θ / 2))`. -/
-theorem integral_precession_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (s : ℝ) :
+lemma integral_precession_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (s : ℝ) :
     ∫ θ in Ioc (-Real.pi) Real.pi, (Real.cos θ + s * (θ * Real.sin θ)) *
         (√(k - Real.sin (θ / 2) ^ 2))⁻¹ = precessionFactor k s * pendulumIntegral k := by
   have hK := completeEllipticK_pos hk1
@@ -265,7 +266,7 @@ theorem integral_precession_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (s : 
   ring
 
 /-- The precession factor of deeply trapped particles is one. -/
-theorem tendsto_precessionFactor_zero (s : ℝ) :
+lemma tendsto_precessionFactor_zero (s : ℝ) :
     Tendsto (fun k => precessionFactor k s) (𝓝 0) (𝓝 1) := by
   have hπ := Real.pi_pos
   have h1 : Tendsto (fun k => completeEllipticE k / completeEllipticK k) (𝓝 0) (𝓝 1) := by
@@ -299,7 +300,7 @@ private lemma tendsto_completeEllipticK_one : Tendsto completeEllipticK (𝓝[<]
   ring
 
 /-- The precession factor of barely trapped particles is `-1` for every value of the shear. -/
-theorem tendsto_precessionFactor_one (s : ℝ) :
+lemma tendsto_precessionFactor_one (s : ℝ) :
     Tendsto (fun k => precessionFactor k s) (𝓝[<] 1) (𝓝 (-1)) := by
   have h1 : Tendsto (fun k => completeEllipticE k / completeEllipticK k) (𝓝[<] 1) (𝓝 0) :=
     ((continuous_completeEllipticE.tendsto 1).mono_left nhdsWithin_le_nhds).div_atTop
@@ -312,7 +313,7 @@ theorem tendsto_precessionFactor_one (s : ℝ) :
   exact h3
 
 /-- For every value of the shear there are trapped particles without magnetic precession. -/
-theorem exists_precessionFactor_eq_zero (s : ℝ) :
+lemma exists_precessionFactor_eq_zero (s : ℝ) :
     ∃ k ∈ Ioo (0 : ℝ) 1, precessionFactor k s = 0 := by
   have hc : ContinuousOn (fun k => precessionFactor k s) (Ioo 0 1) := by
     have h1 : ContinuousOn (fun k => completeEllipticE k / completeEllipticK k) (Ioo 0 1) :=
@@ -345,7 +346,7 @@ open Space Matrix InnerProductSpace in
 components are those in the local basis `(e_r, e_θ, e_ζ)`. The magnetic field is `B₀ e_ζ`, its
 gradient is `(B₀ / R₀) (- cos θ, sin θ, 0)`, the electric field is `-φ' e_r`, and the gradient of
 the label is `(- qs' θ, - qs / r, 1 / R₀)` with `qs' = s qs / r`. -/
-theorem inner_drift_fieldLineLabel {q B₀ R₀ r qs s φ' W θ : ℝ} (hB : B₀ ≠ 0) :
+lemma inner_drift_fieldLineLabel {q B₀ R₀ r qs s φ' W θ : ℝ} (hB : B₀ ≠ 0) :
     ⟪(W / (q * B₀ ^ 3)) • (!₂[(0 : ℝ), 0, B₀] ⨯ₑ₃
           !₂[-(B₀ / R₀ * Real.cos θ), B₀ / R₀ * Real.sin θ, 0]) +
         (1 / B₀ ^ 2) • (!₂[-φ', (0 : ℝ), 0] ⨯ₑ₃ !₂[(0 : ℝ), 0, B₀]),
@@ -403,7 +404,7 @@ private lemma bounce_average_eq {m μ B₀ ε L E : ℝ} (hm : 0 < m) (hμ : 0 <
 
 /-- **Toroidal precession of trapped particles.** The precession frequency is
 `μ qs / (q R₀ r) G(k, s) - qs φ' / (r B₀)` up to an error of the relative order `ε = r / R₀`. -/
-theorem abs_toroidalPrecession_sub_le {m q μ B₀ R₀ r L qs s φ' E : ℝ} (hm : 0 < m) (hμ : 0 < μ)
+lemma abs_toroidalPrecession_sub_le {m q μ B₀ R₀ r L qs s φ' E : ℝ} (hm : 0 < m) (hμ : 0 < μ)
     (hB : 0 < B₀) (hr : 0 < r) (hR : 0 < R₀) (hL : 0 < L)
     (hk0 : 0 < bananaParameter μ B₀ (r / R₀) E) (hk1 : bananaParameter μ B₀ (r / R₀) E < 1) :
     |toroidalPrecession m q μ B₀ R₀ r L qs s φ' E -

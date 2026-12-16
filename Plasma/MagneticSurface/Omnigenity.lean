@@ -127,7 +127,7 @@ lemma lineAction_shift (m E μ H s : ℝ) (g : ℝ → ℝ) {a b : ℝ} (hab : a
       (fun ζ => m * parallelSpeedOfField m E μ (g ζ) * (H / g ζ)) s]
 
 /-- A quasisymmetric field strength is omnigenous. -/
-theorem IsQuasisymmetric.isOmnigenous {M N : ℤ} {B : ℝ → ℝ → ℝ} (hB : IsQuasisymmetric M N B)
+lemma IsQuasisymmetric.isOmnigenous {M N : ℤ} {B : ℝ → ℝ → ℝ} (hB : IsQuasisymmetric M N B)
     (H ι : ℝ) : IsOmnigenous H ι B := by
   obtain ⟨f, -, hf⟩ := hB
   intro m E μ _ _ α₀ α₁ hα a b ha hb hwell

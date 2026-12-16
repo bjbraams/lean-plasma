@@ -120,7 +120,7 @@ noncomputable def maxwellianPlane (n m T : ℝ) (v : ℝ × ℝ) : ℝ :=
 /-- The amplitude `f₁` of the distribution function satisfies the linearized Vlasov equation for
 particles of charge `q` and mass `m` in the potential `φ₁ exp (i (k x - ω t))`. The derivative along
 the gyration is the term with the magnetic field, and the equation is
-`-i ω f₁ + i k v_x f₁ + (q / m) (v × B) ⬝ ∂f₁/∂v = (q / m) i k φ₁ ∂f₀/∂v_x`. -/
+`-i ω f₁ + i k v_x f₁ + (q / m) (v ⨯ B) ⬝ ∂f₁/∂v = (q / m) i k φ₁ ∂f₀/∂v_x`. -/
 def IsGyratingResponse (q m : ℝ) (f₀ : ℝ × ℝ → ℝ) (Ω k : ℝ) (ω φ₁ : ℂ) (f₁ : ℝ × ℝ → ℂ) : Prop :=
   ∀ v : ℝ × ℝ, HasDerivAt (fun t : ℝ => f₁ (gyrate Ω t v))
     (I * (ω - k * v.1) * f₁ v + q / m * (I * k * φ₁) * (deriv (fun u => f₀ (u, v.2)) v.1 : ℝ)) 0

@@ -151,7 +151,7 @@ variable [FiniteDimensional ℝ V]
 /-- The transformation of a conservation law. The expression `∂f/∂t + div (f w)` for the density
 and the velocity with respect to the coordinates is the Jacobian times the expression
 `∂F/∂t + div (F W)` at the corresponding point of phase space. -/
-theorem coordinateDensity_conservation (hψ : ContDiff ℝ 2 ↿ψ)
+lemma coordinateDensity_conservation (hψ : ContDiff ℝ 2 ↿ψ)
     (hinv : (fderiv ℝ (ψ t) z).IsInvertible) (hF : DifferentiableAt ℝ ↿F (t, ψ t z))
     (hW : DifferentiableAt ℝ (W t) (ψ t z)) :
     conservationOperator (coordinateDensity ψ F) (coordinateVelocity ψ W) t z =
@@ -229,7 +229,7 @@ theorem coordinateDensity_conservation (hψ : ContDiff ℝ 2 ↿ψ)
 /-- The density on phase space satisfies a conservation law with the source `S` if and only if the
 density with respect to the coordinates satisfies the conservation law with the velocity of the
 coordinates and the source times the Jacobian. -/
-theorem conservationLaw_iff (hψ : ContDiff ℝ 2 ↿ψ) (hinv : (fderiv ℝ (ψ t) z).IsInvertible)
+lemma conservationLaw_iff (hψ : ContDiff ℝ 2 ↿ψ) (hinv : (fderiv ℝ (ψ t) z).IsInvertible)
     (hF : DifferentiableAt ℝ ↿F (t, ψ t z)) (hW : DifferentiableAt ℝ (W t) (ψ t z))
     (S : ℝ → V → ℝ) :
     conservationOperator F W t (ψ t z) = S t (ψ t z) ↔

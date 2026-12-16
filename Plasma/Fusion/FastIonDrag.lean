@@ -190,7 +190,7 @@ noncomputable def criticalSpeed (Ae Ai ve : ℝ) : ℝ :=
 /-- For speeds between the thermal speeds of the ions and the electrons the deceleration of a fast
 ion is `(v³ + v_c³) / (τ v²)`. The relative error of the electron part is at most `3 v² / (5 v_e²)`
 and the relative error of the ion part is exponentially small in `v² / v_i²`. -/
-theorem fastIonDrag_bounds {Ae Ai ve vi v : ℝ} (hAe : 0 < Ae) (hAi : 0 ≤ Ai) (hve : 0 < ve)
+lemma fastIonDrag_bounds {Ae Ai ve vi v : ℝ} (hAe : 0 < Ae) (hAi : 0 ≤ Ai) (hve : 0 < ve)
     (hvi : 0 < vi) (hv : 0 < v) :
     fastIonDrag Ae Ai ve vi v ≤
         -slowingDownRate (electronSlowingDownTime Ae ve) (criticalSpeed Ae Ai ve) v ∧

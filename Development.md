@@ -8,7 +8,7 @@ B12 are the mathematical developments in its
 
 ## 1. Status
 
-*As of 15 December 2026.*
+*As of 16 December 2026.*
 
 | Targets | Number | State |
 |---|---|---|
@@ -18,12 +18,13 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 14 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 264 modules in `Plasma/` and 54 in `ForMathlib/`. The full build gives no errors
+consists of 268 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
-The joint import with all of Physlib and PhyslibAlpha has not been tested. No contribution
-has been submitted upstream.
+The joint import with all of Physlib, PhyslibAlpha and QuantumInfo works for the eight modules
+of the trial port (Section 8) and has not been tested for the others. No contribution has been
+submitted upstream.
 
 Two longer examples were planned as tests of several parts together. Both are done.
 
@@ -145,7 +146,8 @@ have to be brought into the form described in Section 8.
 1. **Charged-particle motion.** ORBIT.1, ORBIT.2 and GYRO.1 to GYRO.5, with CONV.1 and
    CONV.2. The modules are in `Plasma/Species/` and `Plasma/ParticleMotion/`. This settles
    the species structure, the signed gyrofrequency and the use of Physlib's `Time`, `Space`,
-   `ElectricField` and `MagneticField`.
+   `ElectricField` and `MagneticField`. `Plasma/ParticleMotion/NewtonianSystem.lean` shows that
+   a trajectory is a Newtonian system in the sense of Physlib.
 2. **The Maxwellian.** MOM.1, MOM.2 and MAXW.1 to MAXW.4, with CONV.3. The modules are in
    `Plasma/VelocityDistribution/`. `Gaussian.lean` imports
    `TauCeti.Probability.Distributions.Gaussian.Moments`, which has to be replaced.
@@ -214,3 +216,37 @@ physics result on a TauCeti module. `AGENTS.md` gives the detailed rules.
 Offer one coherent contribution at a time, organized around a physical object, with
 names that a physicist recognizes. The short identifiers of the survey are for planning
 and should not appear in Lean names or docstrings.
+
+### State of preparation
+
+The code was reviewed on 16 December 2026 against the instructions of current Physlib. It passes
+the upstream style script, and versions of the module documentation check and the declaration
+linters adapted to this project.
+
+A trial port to Physlib at commit `9e41c325e7` of 15 December 2026 builds without errors or
+warnings and passes the Alpha checks. It contains `Species/Basic`, `Species/Gyrofrequency` and the
+modules `Basic`, `UniformField`, `TrajectoryCurve` and `NewtonianSystem` of `ParticleMotion/`,
+with the rules for the cross product and the time derivative that they use. Only
+`NewtonianSystem.lean` needed changes, because `ReferenceFrame`, `Particle` and
+`NewtonianSystem` have new fields in current Physlib. No other module has been ported.
+
+The proposed first submission is smaller: `Species/Basic`, `Species/Gyrofrequency`,
+`ParticleMotion/Basic` and two lemmas on the time derivative. The `handbook-alignment` review was
+run on it with one agent for three chapters instead of one per chapter, and the corrections were
+made here and in the port. Left for the maintainers is whether the motion of one charged particle
+belongs in a directory on plasma physics, and how to divide the definitions into files.
+
+Before a port:
+
+- Use the lemmas `Time.deriv_inner`, `Space.div_cross` and `Space.div_fun_smul` of current
+  Physlib. The copies in `Plasma/VectorCalculus/` have the same form and are then deleted. The
+  rest of that directory belongs in the Physlib files on `Time` and `Space`.
+- Register the `theorem`s. There are 20 in `Plasma/`, each a result with an established name
+  or role. None is in the first two contributions.
+- Enter each `[ref: key]` in the upstream bibliography file. The author checks every reference
+  and adds the exact location where a header gives only the subject.
+- Add the one-line summary below the title. It is present in `Species/`, `ParticleMotion/`,
+  `VectorCalculus/` and `VelocityDistribution/`.
+- Split long proofs. About 160 have more than 50 lines, and 34 of these more than 100. None is
+  in the modules of the first two contributions.
+- Reduce the use of `change` (72) and `unfold` (91), which the handbook discourages.

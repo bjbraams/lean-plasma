@@ -151,7 +151,7 @@ variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
 
 /-- Cauchy's formula `B(t, X) det DX = (DX) B₀` for the magnetic field at a moving element of
 fluid. -/
-theorem IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
+lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
     (hu : ContDiff ℝ 1 ↿u) (hB : Differentiable ℝ ↿B) (t : Time) (a : Space) (i : Fin 3) :
     (fderiv ℝ (X t) a).det * B t (X t a) i = ∑ j, B 0 a j * ∂[j] (fun a => X t a i) a := by
   have hud := hu.differentiable one_ne_zero

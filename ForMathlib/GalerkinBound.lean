@@ -10,7 +10,10 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 /-!
+
 # Variational solution of symmetric positive linear equations
+
+## i. Overview
 
 Let `A` be a symmetric linear map on a real inner product space and `b` a vector. The quadratic
 functional `⟪x, A x⟫ / 2 - ⟪b, x⟫` is minimal at a solution of `A x = b` if `A` is positive. On a
@@ -18,20 +21,31 @@ subspace `U` the minimum is attained at the Galerkin solution `x ∈ U`, which s
 `⟪u, A x⟫ = ⟪u, b⟫` for all `u ∈ U`. The value `⟪b, x⟫` at the Galerkin solution increases with
 the subspace. It is therefore a lower bound for the exact value `⟪b, A⁻¹ b⟫`.
 
-## Main definitions
+## ii. Key results
 
-* `IsGalerkinSolution`: the solution in a subspace.
+- `IsGalerkinSolution` : The solution in a subspace.
+- `IsGalerkinSolution.quadratic_sub_eq` : The excess of the functional over its minimum.
+- `IsGalerkinSolution.inner_le` : The monotone lower bounds.
+- `existsUnique_isGalerkinSolution` : Existence and uniqueness in a subspace of finite dimension.
 
-## Main results
+## iii. Table of contents
 
-* `IsGalerkinSolution.quadratic_sub_eq`: the excess of the functional over its minimum.
-* `IsGalerkinSolution.inner_le`: the monotone lower bounds.
-* `existsUnique_isGalerkinSolution`: existence and uniqueness in a subspace of finite dimension.
+- A. The variational solution
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open scoped InnerProductSpace
+
+/-!
+
+## A. The variational solution
+
+-/
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A : E →ₗ[ℝ] E} {b x y z : E}
   {U V : Submodule ℝ E}
@@ -44,14 +58,14 @@ structure IsGalerkinSolution (A : E →ₗ[ℝ] E) (b : E) (U : Submodule ℝ E)
   inner_eq : ∀ u ∈ U, ⟪u, A x⟫_ℝ = ⟪u, b⟫_ℝ
 
 /-- A solution of the equation is the Galerkin solution in the whole space. -/
-theorem isGalerkinSolution_top (h : A x = b) : IsGalerkinSolution A b ⊤ x :=
+lemma isGalerkinSolution_top (h : A x = b) : IsGalerkinSolution A b ⊤ x :=
   ⟨Submodule.mem_top, fun u _ => by rw [h]⟩
 
 namespace IsGalerkinSolution
 
 /-- The quadratic functional at a vector of the subspace exceeds its value at the Galerkin solution
 by half the quadratic form of the difference. -/
-theorem quadratic_sub_eq (hA : A.IsSymmetric) (hx : IsGalerkinSolution A b U x) (hy : y ∈ U) :
+lemma quadratic_sub_eq (hA : A.IsSymmetric) (hx : IsGalerkinSolution A b U x) (hy : y ∈ U) :
     (⟪y, A y⟫_ℝ / 2 - ⟪b, y⟫_ℝ) - (⟪x, A x⟫_ℝ / 2 - ⟪b, x⟫_ℝ) = ⟪y - x, A (y - x)⟫_ℝ / 2 := by
   have h1 := hx.inner_eq y hy
   have h2 := hx.inner_eq x hx.mem
@@ -61,7 +75,7 @@ theorem quadratic_sub_eq (hA : A.IsSymmetric) (hx : IsGalerkinSolution A b U x) 
   ring
 
 /-- The Galerkin solution minimizes the quadratic functional on the subspace. -/
-theorem quadratic_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
+lemma quadratic_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
     (hx : IsGalerkinSolution A b U x) (hy : y ∈ U) :
     ⟪x, A x⟫_ℝ / 2 - ⟪b, x⟫_ℝ ≤ ⟪y, A y⟫_ℝ / 2 - ⟪b, y⟫_ℝ := by
   have h := hx.quadratic_sub_eq hA hy
@@ -69,13 +83,13 @@ theorem quadratic_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
   linarith
 
 /-- The minimum of the quadratic functional is `-⟪b, x⟫ / 2`. -/
-theorem quadratic_eq (hx : IsGalerkinSolution A b U x) :
+lemma quadratic_eq (hx : IsGalerkinSolution A b U x) :
     ⟪x, A x⟫_ℝ / 2 - ⟪b, x⟫_ℝ = -(⟪b, x⟫_ℝ / 2) := by
   rw [hx.inner_eq x hx.mem, real_inner_comm x b]
   ring
 
 /-- The value `⟪b, x⟫` at the Galerkin solution increases with the subspace. -/
-theorem inner_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ) (hUV : U ≤ V)
+lemma inner_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ) (hUV : U ≤ V)
     (hx : IsGalerkinSolution A b U x) (hy : IsGalerkinSolution A b V y) :
     ⟪b, x⟫_ℝ ≤ ⟪b, y⟫_ℝ := by
   have h := hy.quadratic_le hA hpos (hUV hx.mem)
@@ -84,7 +98,7 @@ theorem inner_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ) (hU
 
 /-- The value `⟪b, x⟫` at a Galerkin solution is a lower bound for the value at an exact
 solution. -/
-theorem inner_le_of_eq (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
+lemma inner_le_of_eq (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
     (hx : IsGalerkinSolution A b U x) (hy : A y = b) : ⟪b, x⟫_ℝ ≤ ⟪b, y⟫_ℝ :=
   hx.inner_le hA hpos le_top (isGalerkinSolution_top hy)
 
@@ -92,7 +106,7 @@ end IsGalerkinSolution
 
 /-- For a positive definite map there is exactly one Galerkin solution in a subspace of finite
 dimension. -/
-theorem existsUnique_isGalerkinSolution (hpos : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫_ℝ) (b : E)
+lemma existsUnique_isGalerkinSolution (hpos : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫_ℝ) (b : E)
     (U : Submodule ℝ E) [FiniteDimensional ℝ U] : ∃! x, IsGalerkinSolution A b U x := by
   let T : U →ₗ[ℝ] U := (U.orthogonalProjectionOnto : E →ₗ[ℝ] U) ∘ₗ A ∘ₗ U.subtype
   have hT (u x : U) : ⟪u, T x⟫_ℝ = ⟪(u : E), A x⟫_ℝ := by

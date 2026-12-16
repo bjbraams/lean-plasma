@@ -16,7 +16,10 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Algebra.Module.Cardinality
 import TauCeti.Analysis.Complex.Conformal.Rouche
 /-!
+
 # The number of roots in the upper half-plane
+
+## i. Overview
 
 Let `f` be continuous on the closed upper half-plane, holomorphic on the open half-plane and zero in
 the limit at infinity. The number of roots `u` of `f u = κ` in the open half-plane, for `κ > 0`, is
@@ -31,17 +34,36 @@ of the two sides is locally constant in `κ`. Roots in the open half-plane persi
 theorem. If `κ` passes through a value `f x`, one root enters or leaves the half-plane at `x`. There
 is no root for large `κ`.
 
-## Main results
+## ii. Key results
 
-* `halfPlaneRootCount`: the number of roots with multiplicity.
-* `finite_setOf_im_pos_eq`: the set of the roots is finite.
-* `halfPlaneRootCount_add_card`: the formula for the number of roots.
-* `halfPlaneRootCount_eq_zero_iff`: the number is zero if and only if there is no root.
+- `halfPlaneRootCount` : The number of roots with multiplicity.
+- `finite_setOf_im_pos_eq` : The set of the roots is finite.
+- `halfPlaneRootCount_add_card` : The formula for the number of roots.
+- `halfPlaneRootCount_eq_zero_iff` : The number is zero if and only if there is no root.
+
+## iii. Table of contents
+
+- A. Values near the boundary
+- B. The set of the roots
+- C. The roots near a root in the open half-plane
+- D. The roots near a real number
+- E. The number of roots near a given value
+- F. The formula for the number of roots
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Complex Filter Topology Set Metric Bornology
+
+/-!
+
+## A. Values near the boundary
+
+-/
 
 /-- The number of roots `u` of `f u = κ` in the open upper half-plane, counted with multiplicity.
 The value is zero if there are infinitely many roots. -/
@@ -50,16 +72,16 @@ The value is zero if there are infinitely many roots. -/
 
 variable {f : ℂ → ℂ}
 
-private theorem isOpen_im_pos : IsOpen {u : ℂ | 0 < u.im} :=
+private lemma isOpen_im_pos : IsOpen {u : ℂ | 0 < u.im} :=
   isOpen_lt continuous_const continuous_im
 
-private theorem order_eq_zero {κ u : ℂ} (h : f u ≠ κ) :
+private lemma order_eq_zero {κ u : ℂ} (h : f u ≠ κ) :
     analyticOrderNatAt (fun w => f w - κ) u = 0 := by
   by_contra h1
   exact h (sub_eq_zero.mp
     (apply_eq_zero_of_analyticOrderNatAt_ne_zero (f := fun w => f w - κ) h1))
 
-private theorem finsum_mem_eq_single {g : ℂ → ℕ} {s : Set ℂ} {a : ℂ} (ha : a ∈ s)
+private lemma finsum_mem_eq_single {g : ℂ → ℕ} {s : Set ℂ} {a : ℂ} (ha : a ∈ s)
     (h : ∀ u ∈ s, u ≠ a → g u = 0) : ∑ᶠ u ∈ s, g u = g a := by
   rw [finsum_eq_single _ a fun u hu => ?_]
   · simp [ha]
@@ -67,12 +89,16 @@ private theorem finsum_mem_eq_single {g : ℂ → ℕ} {s : Set ℂ} {a : ℂ} (
     · simp [hus, h u hus hu]
     · simp [hus]
 
-/-! ### The set of the roots -/
+/-!
+
+## B. The set of the roots
+
+-/
 
 /-- Let `f` be continuous on the closed upper half-plane, holomorphic on the open half-plane and
 zero in the limit at infinity. The equation `f u = κ` with `κ ≠ 0` has finitely many roots in the
 open half-plane if the roots do not accumulate at a real number. -/
-theorem finite_setOf_im_pos_eq (hc : ContinuousOn f {u | 0 ≤ u.im})
+lemma finite_setOf_im_pos_eq (hc : ContinuousOn f {u | 0 ≤ u.im})
     (hd : DifferentiableOn ℂ f {u | 0 < u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ : ℂ} (hκ : κ ≠ 0)
     (hreal : ∀ x : ℝ, f x = κ → ∃ δ > 0, ∀ u ∈ ball (x : ℂ) δ, 0 < u.im → f u ≠ κ) :
@@ -123,9 +149,13 @@ theorem finite_setOf_im_pos_eq (hc : ContinuousOn f {u | 0 ≤ u.im})
     rw [heq h1] at h2
     exact lt_irrefl _ h2
 
-/-! ### The roots near a root in the open half-plane -/
+/-!
 
-private theorem eventually_interior (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {κ₀ : ℝ} {p : ℂ}
+## C. The roots near a root in the open half-plane
+
+-/
+
+private lemma eventually_interior (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {κ₀ : ℝ} {p : ℂ}
     (hp : 0 < p.im) (hfin : {u : ℂ | 0 < u.im ∧ f u = κ₀}.Finite) :
     ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ κ in 𝓝 κ₀,
       ∑ᶠ u ∈ ball p r ∩ {u | 0 < u.im}, analyticOrderNatAt (fun w => f w - (κ : ℝ)) u =
@@ -143,7 +173,6 @@ private theorem eventually_interior (hd : DifferentiableOn ℂ f {u | 0 < u.im})
   have hba : AnalyticOnNhd ℂ f (closedBall p r) := han.mono fun u hu => (hcb hu).1
   have hinter : ball p r ∩ {u | 0 < u.im} = ball p r :=
     inter_eq_left.mpr fun u hu => (hcb (ball_subset_closedBall hu)).1
-  -- The smallest distance from `κ₀` on the circle.
   obtain ⟨η, hη, hηs⟩ : ∃ η > 0, ∀ u ∈ sphere p r, η ≤ ‖f u - κ₀‖ := by
     have hcs : ContinuousOn (fun u => ‖f u - κ₀‖) (sphere p r) :=
       ((hba.continuousOn.mono sphere_subset_closedBall).sub continuousOn_const).norm
@@ -163,10 +192,14 @@ private theorem eventually_interior (hd : DifferentiableOn ℂ f {u | 0 < u.im})
     rw [h1, norm_real]
     exact hκ
 
-/-! ### The roots near a real number -/
+/-!
+
+## D. The roots near a real number
+
+-/
 
 /-- The sign of the imaginary part of an approximate solution of `c v = t`. -/
-private theorem im_sign {c v : ℂ} {t : ℝ} (hci : c.im ≠ 0) (ht : t ≠ 0)
+private lemma im_sign {c v : ℂ} {t : ℝ} (hci : c.im ≠ 0) (ht : t ≠ 0)
     (h : ‖(t : ℂ) - c * v‖ ≤ |c.im| / 4 * ‖v‖) : 0 < v.im ↔ 0 < -t * c.im := by
   have hc0 : c ≠ 0 := fun h => hci (by simp [h])
   have hcn : 0 < ‖c‖ := norm_pos_iff.mpr hc0
@@ -203,10 +236,10 @@ private theorem im_sign {c v : ℂ} {t : ℝ} (hci : c.im ≠ 0) (ht : t ≠ 0)
 /-- The projection of the plane on the closed upper half-plane. -/
 private noncomputable def halfProj (u : ℂ) : ℂ := ⟨u.re, max u.im 0⟩
 
-private theorem halfProj_of_nonneg {u : ℂ} (hu : 0 ≤ u.im) : halfProj u = u :=
+private lemma halfProj_of_nonneg {u : ℂ} (hu : 0 ≤ u.im) : halfProj u = u :=
   Complex.ext rfl (max_eq_left hu)
 
-private theorem norm_halfProj_sub_le (u w : ℂ) : ‖halfProj u - halfProj w‖ ≤ ‖u - w‖ := by
+private lemma norm_halfProj_sub_le (u w : ℂ) : ‖halfProj u - halfProj w‖ ≤ ‖u - w‖ := by
   have h1 : |max u.im 0 - max w.im 0| ≤ |u.im - w.im| := abs_max_sub_max_le_abs _ _ _
   rw [Complex.norm_def, Complex.norm_def]
   refine Real.sqrt_le_sqrt ?_
@@ -218,7 +251,7 @@ private theorem norm_halfProj_sub_le (u w : ℂ) : ‖halfProj u - halfProj w‖
 /-- Near a real number `x` at which `f` has the real value `κ₀` and the derivative `c` with a
 nonzero imaginary part, the equation `f u = κ` has one simple root in the open half-plane if `κ -
 κ₀` and `Im c` have opposite signs, and no root otherwise. -/
-private theorem eventually_boundary (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {x κ₀ : ℝ} {c : ℂ}
+private lemma eventually_boundary (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {x κ₀ : ℝ} {c : ℂ}
     (hx : f x = κ₀) (hci : c.im ≠ 0)
     (hs : ∀ ε > 0, ∃ δ : ℝ, 0 < δ ∧ ∀ w ∈ ball (x : ℂ) δ, ∀ z ∈ ball (x : ℂ) δ,
       0 ≤ w.im → 0 ≤ z.im → ‖f w - f z - c * (w - z)‖ ≤ ε * ‖w - z‖) :
@@ -334,10 +367,14 @@ private theorem eventually_boundary (hd : DifferentiableOn ℂ f {u | 0 < u.im})
   · exact finsum_mem_eq_zero_of_forall_eq_zero fun u hu =>
       order_eq_zero fun hfu => hpos (hside hu.1 hu.2 hfu)
 
-/-! ### The number of roots near a given value -/
+/-!
+
+## E. The number of roots near a given value
+
+-/
 
 /-- The roots for `κ` near `κ₀` are near the roots for `κ₀`. -/
-private theorem eventually_count_eq_sum (hc : ContinuousOn f {u | 0 ≤ u.im})
+private lemma eventually_count_eq_sum (hc : ContinuousOn f {u | 0 ≤ u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ₀ : ℝ} (hκ₀ : 0 < κ₀)
     (hfin : ∀ κ : ℝ, 0 < κ → {u : ℂ | 0 < u.im ∧ f u = κ}.Finite) (A : Finset ℂ)
     (hA : ∀ u : ℂ, 0 ≤ u.im → f u = κ₀ → u ∈ A) (N : ℂ → ℝ → ℕ)
@@ -420,7 +457,11 @@ private theorem eventually_count_eq_sum (hc : ContinuousOn f {u | 0 ≤ u.im})
   refine Finset.sum_congr rfl fun p hp => ?_
   rw [← hκN p hp, hreduce]
 
-/-! ### The formula for the number of roots -/
+/-!
+
+## F. The formula for the number of roots
+
+-/
 
 /-- The number of roots in the upper half-plane. Let `f` be continuous on the closed upper
 half-plane, holomorphic on the open half-plane and zero in the limit at infinity. Let `W` be a
@@ -429,7 +470,7 @@ W` let `f x = P x` be real and let `f` be strictly differentiable at `x` from wi
 half-plane with a derivative `c x` that is not real. For every `κ > 0` the number of the roots `u`
 of `f u = κ` in the open half-plane, with multiplicity, plus the number of `x ∈ W` with `P x ≥ κ`
 and `Im c x < 0` is equal to the number of `x ∈ W` with `P x > κ` and `Im c x > 0`. -/
-theorem halfPlaneRootCount_add_card (hc : ContinuousOn f {u | 0 ≤ u.im})
+lemma halfPlaneRootCount_add_card (hc : ContinuousOn f {u | 0 ≤ u.im})
     (hd : DifferentiableOn ℂ f {u | 0 < u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) (W : Finset ℝ) (P : ℝ → ℝ)
     (c : ℝ → ℂ) (hP : ∀ x ∈ W, f x = P x) (hci : ∀ x ∈ W, (c x).im ≠ 0)
@@ -597,7 +638,7 @@ theorem halfPlaneRootCount_add_card (hc : ContinuousOn f {u | 0 ≤ u.im})
 
 /-- The number of roots in the open upper half-plane is zero if and only if there is no root. The
 set of the roots is assumed to be finite. -/
-theorem halfPlaneRootCount_eq_zero_iff (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {κ : ℂ}
+lemma halfPlaneRootCount_eq_zero_iff (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {κ : ℂ}
     (hfin : {u : ℂ | 0 < u.im ∧ f u = κ}.Finite) :
     halfPlaneRootCount f κ = 0 ↔ ∀ u : ℂ, 0 < u.im → f u ≠ κ := by
   constructor

@@ -166,7 +166,7 @@ private lemma integral_inner_flux_perturbation (a b : Species) (kB : BoltzmannCo
 include hT in
 /-- The moments of the Landau collision operator for perturbed Maxwellians are the sum of a term of
 first order, with the form of the linearized operator, and a term of second order. -/
-theorem sum_landauCollisionRate_perturbation (hn : ∀ a, 0 < n a) (hκ : ∀ a b, κ a b = κ b a)
+lemma sum_landauCollisionRate_perturbation (hn : ∀ a, 0 < n a) (hκ : ∀ a b, κ a b = κ b a)
     (ε : ℝ) (h ψ : trialSpace ι) :
     ∑ a, ∑ b, landauCollisionRate (s a) (s b) (κ a b) (perturbedMaxwellian s kB n u T ε h a)
         (perturbedMaxwellian s kB n u T ε h b) (ψ.1 a) =
@@ -232,7 +232,7 @@ variable {G₀ G₁ : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
 /-- The moment equation of Grad is the projected equation of Chapman and Enskog plus a remainder of
 first order in `ε`. The remainder contains the streaming of the perturbation and the collisional
 moments of second degree. -/
-theorem gradResidual_eq (hn : ∀ a, 0 < n a) (hκ : ∀ a b, κ a b = κ b a) {ε : ℝ} (hε : ε ≠ 0)
+lemma gradResidual_eq (hn : ∀ a, 0 < n a) (hκ : ∀ a b, κ a b = κ b a) {ε : ℝ} (hε : ε ≠ 0)
     (h ψ : trialSpace ι) (h₀ : ∀ a, Integrable fun v => ψ.1 a v * G₀ a v)
     (h₁ : ∀ a, Integrable fun v => ψ.1 a v * G₁ a v) :
     gradResidual s κ kB n u T ε G₀ G₁ h ψ =
@@ -287,7 +287,7 @@ lemma IsChapmanEnskogSolution.self {U : Submodule ℝ (trialSpace ι)} {h : tria
 /-- The equation holds for the collision invariants as additional test functions if and only if
 their moments of the streaming terms vanish. These conditions are the conservation laws in lowest
 order. -/
-theorem isChapmanEnskogSolution_sup_invariantSpace {U W : Submodule ℝ (trialSpace ι)}
+lemma isChapmanEnskogSolution_sup_invariantSpace {U W : Submodule ℝ (trialSpace ι)}
     {h : trialSpace ι} (h₀ : ∀ ψ : trialSpace ι, ∀ a, Integrable fun v => ψ.1 a v * G₀ a v) :
     IsChapmanEnskogSolution s κ kB hT n u G₀ U (W ⊔ invariantSpace s) h ↔
       IsChapmanEnskogSolution s κ kB hT n u G₀ U W h ∧
@@ -340,7 +340,7 @@ include hG hn hκ hκG
 
 /-- For a trial space of finite dimension without collision invariants the projected equation, with
 the same trial and test functions, has exactly one solution. -/
-theorem existsUnique_isChapmanEnskogSolution {U : Submodule ℝ (trialSpace ι)}
+lemma existsUnique_isChapmanEnskogSolution {U : Submodule ℝ (trialSpace ι)}
     [FiniteDimensional ℝ U] (hU : Disjoint U (invariantSpace s))
     (h₀ : ∀ ψ : trialSpace ι, ∀ a, Integrable fun v => ψ.1 a v * G₀ a v) :
     ∃! h, IsChapmanEnskogSolution s κ kB hT n u G₀ U U h :=
@@ -358,7 +358,7 @@ omit hG hκ hκG in
 /-- Let the two methods use the same trial and test spaces. A perturbation satisfies the moment
 equations of Grad in lowest order in `ε` if and only if it satisfies the projected equation of
 Chapman and Enskog. -/
-theorem isChapmanEnskogSolution_iff_tendsto (hκs : ∀ a b, κ a b = κ b a)
+lemma isChapmanEnskogSolution_iff_tendsto (hκs : ∀ a b, κ a b = κ b a)
     {U W : Submodule ℝ (trialSpace ι)} {h : trialSpace ι} (hh : h ∈ U)
     (h₀ : ∀ ψ : trialSpace ι, ∀ a, Integrable fun v => ψ.1 a v * G₀ a v)
     (h₁ : ∀ ψ : trialSpace ι, ∀ a, Integrable fun v => ψ.1 a v * G₁ a v) :
@@ -391,7 +391,7 @@ theorem isChapmanEnskogSolution_iff_tendsto (hκs : ∀ a b, κ a b = κ b a)
 
 /-- The solution in a smaller trial space is the solution in a larger one if and only if the latter
 belongs to the smaller space. -/
-theorem IsChapmanEnskogSolution.eq_iff_mem {U₁ U₂ : Submodule ℝ (trialSpace ι)} (hU : U₁ ≤ U₂)
+lemma IsChapmanEnskogSolution.eq_iff_mem {U₁ U₂ : Submodule ℝ (trialSpace ι)} (hU : U₁ ≤ U₂)
     (hd : Disjoint U₁ (invariantSpace s)) {h₁ h₂ : trialSpace ι}
     (H₁ : IsChapmanEnskogSolution s κ kB hT n u G₀ U₁ U₁ h₁)
     (H₂ : IsChapmanEnskogSolution s κ kB hT n u G₀ U₂ U₂ h₂) : h₁ = h₂ ↔ h₂ ∈ U₁ := by
@@ -405,7 +405,7 @@ theorem IsChapmanEnskogSolution.eq_iff_mem {U₁ U₂ : Submodule ℝ (trialSpac
 omit hG hn hκ hκG in
 /-- The dissipation `-Q(h, h)` of the solution in a larger trial space is that in the smaller space
 plus the dissipation of the difference, which is not negative. -/
-theorem IsChapmanEnskogSolution.dissipation_eq {U₁ U₂ : Submodule ℝ (trialSpace ι)} (hU : U₁ ≤ U₂)
+lemma IsChapmanEnskogSolution.dissipation_eq {U₁ U₂ : Submodule ℝ (trialSpace ι)} (hU : U₁ ≤ U₂)
     {h₁ h₂ : trialSpace ι} (H₁ : IsChapmanEnskogSolution s κ kB hT n u G₀ U₁ U₁ h₁)
     (H₂ : IsChapmanEnskogSolution s κ kB hT n u G₀ U₂ U₂ h₂) :
     -collisionForm s κ kB hT n u h₂ h₂ = -collisionForm s κ kB hT n u h₁ h₁ +
@@ -454,7 +454,7 @@ private lemma exists_matrixMap {J : Type*} [Fintype J]
 the solution `∑ x_j(t) φ_j`. There is a positive rate `l`, which depends on the trial functions
 only, such that the difference decays as `exp (-l t / ε)` up to a remainder of order `ε`. The number
 `K` bounds the rate of change of the solution of the equation of Chapman and Enskog. -/
-theorem gradMoments_relaxation {J : Type*} [Fintype J] {φ : J → trialSpace ι}
+lemma gradMoments_relaxation {J : Type*} [Fintype J] {φ : J → trialSpace ι}
     (hφ : LinearIndependent ℝ φ)
     (hd : Disjoint (Submodule.span ℝ (Set.range φ)) (invariantSpace s)) :
     ∃ l, 0 < l ∧ ∀ (ε K : ℝ) (c c' x x' : ℝ → EuclideanSpace ℝ J)

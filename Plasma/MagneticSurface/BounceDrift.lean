@@ -98,10 +98,10 @@ noncomputable def radialDrift (q m μ G I ι B Bθ Bζ u : ℝ) : ℝ :=
   -((μ * B + m * u ^ 2) * (G * Bθ - I * Bζ) / (q * B * (G + ι * I)))
 
 open Space Matrix in
-/-- The scalar product of `∇Φ` and the drift velocity `(μ B + m u²) B × ∇B / (q B³)`, in terms of
+/-- The scalar product of `∇Φ` and the drift velocity `(μ B + m u²) B ⨯ ∇B / (q B³)`, in terms of
 the Boozer coordinates. The drift velocity is that in a static equilibrium, where the component of
 the curvature within the surface is that of `∇B / B`. -/
-theorem inner_gradientCurvatureDrift_flux {q m μ G I ι β u Bv Bθ Bζ Bp : ℝ}
+lemma inner_gradientCurvatureDrift_flux {q m μ G I ι β u Bv Bθ Bζ Bp : ℝ}
     {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} (hB : 0 < Bv)
     (hJ : Bv ^ 2 = (G + ι * I) * inverseJacobian gΦ gθ gζ) :
     ⟪((μ * Bv + m * u ^ 2) / (q * Bv ^ 3)) • ((β • gΦ + I • gθ + G • gζ) ⨯ₑ₃
@@ -321,7 +321,7 @@ private lemma continuous_partials {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1
 
 /-- The derivative of the second invariant with respect to the label `α` of the field line. The
 contribution of the turning points is zero because the parallel speed is zero there. -/
-theorem hasDerivAt_lineAction {B : ℝ → ℝ → ℝ} (hB : ContDiff ℝ 1 (Function.uncurry B))
+lemma hasDerivAt_lineAction {B : ℝ → ℝ → ℝ} (hB : ContDiff ℝ 1 (Function.uncurry B))
     (hpos : ∀ θ ζ, 0 < B θ ζ) (hm : 0 < m) (hμ : 0 < μ) (H : ℝ) {α₀ c d : ℝ}
     (hreg : ∀ ζ ∈ Icc c d, μ * B (α₀ + ι * ζ) ζ = E →
       ∃ g', g' ≠ 0 ∧ HasDerivAt (fun ζ => B (α₀ + ι * ζ) ζ) g' ζ) :
@@ -461,7 +461,7 @@ private lemma displacement_integrand (hH : G + ι * I ≠ 0) {B u : ℝ} (hB : B
 
 /-- The derivative of the second invariant with respect to the label of the field line is the
 product of the charge and the change of the flux `Φ` in a bounce. -/
-theorem hasDerivAt_lineAction_displacement {B : ℝ → ℝ → ℝ} (hB : ContDiff ℝ 1 (Function.uncurry B))
+lemma hasDerivAt_lineAction_displacement {B : ℝ → ℝ → ℝ} (hB : ContDiff ℝ 1 (Function.uncurry B))
     (hpos : ∀ θ ζ, 0 < B θ ζ) (hm : 0 < m) (hμ : 0 < μ) (hq : q ≠ 0) (hH : G + ι * I ≠ 0)
     {α₀ c a b d : ℝ} (hwell : IsLineWell E μ (fun ζ => B (α₀ + ι * ζ) ζ) c a b d) :
     HasDerivAt (fun α => lineAction m E μ (G + ι * I) (fun ζ => B (α + ι * ζ) ζ) c d)
@@ -507,7 +507,7 @@ theorem hasDerivAt_lineAction_displacement {B : ℝ → ℝ → ℝ} (hB : ContD
 /-- In a field without poloidal covariant component a particle in a well where the field strength
 increases with the poloidal angle has a displacement to smaller `Φ` in each bounce, for positive
 charge. -/
-theorem bounceDisplacement_neg (hm : 0 < m) (hμ : 0 < μ) (hq : 0 < q) (hG : 0 < G)
+lemma bounceDisplacement_neg (hm : 0 < m) (hμ : 0 < μ) (hq : 0 < q) (hG : 0 < G)
     {g Bθ Bζ : ℝ → ℝ} (hg : Continuous g) (hBθ : Continuous Bθ) (hpos : ∀ ζ, 0 < g ζ)
     {c a b d : ℝ} (hwell : IsLineWell E μ g c a b d) (hsign : ∀ ζ ∈ Ioo a b, 0 < Bθ ζ) :
     bounceDisplacement q m E μ G 0 ι g Bθ Bζ c d < 0 := by
@@ -552,7 +552,7 @@ theorem bounceDisplacement_neg (hm : 0 < m) (hμ : 0 < μ) (hq : 0 < q) (hG : 0 
     positivity
 
 /-- In a quasisymmetric field the displacement in a bounce is zero for each well. -/
-theorem bounceDisplacement_eq_zero {M N : ℤ} {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
+lemma bounceDisplacement_eq_zero {M N : ℤ} {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hpos : ∀ χ, 0 < f χ) (hm : 0 < m) (hμ : 0 < μ) (hH : G + ι * I ≠ 0) {α c a b d : ℝ}
     (hwell : IsLineWell E μ (fun ζ => f (M * (α + ι * ζ) - N * ζ)) c a b d) :
     bounceDisplacement q m E μ G I ι (fun ζ => f (M * (α + ι * ζ) - N * ζ))
@@ -625,7 +625,7 @@ noncomputable def rippleField (B₀ ε η : ℝ) (n : ℕ) (θ ζ : ℝ) : ℝ :
 
 /-- A particle in a local ripple well above the midplane, where `0 < θ < π`, has a displacement in
 one direction in each bounce. The drifts of successive bounces add up. -/
-theorem ripple_displacement_neg {B₀ ε η : ℝ} {n : ℕ} (hB₀ : 0 < B₀) (hε : 0 < ε)
+lemma ripple_displacement_neg {B₀ ε η : ℝ} {n : ℕ} (hB₀ : 0 < B₀) (hε : 0 < ε)
     (hη : 0 ≤ η) (hsum : ε + η < 1) (hm : 0 < m) (hμ : 0 < μ) (hq : 0 < q) (hG : 0 < G)
     {α c a b d : ℝ}
     (hwell : IsLineWell E μ (fun ζ => rippleField B₀ ε η n (α + ι * ζ) ζ) c a b d)
@@ -702,7 +702,7 @@ lemma isLineWell_ripple {B₀ ε η α : ℝ} {n : ℕ} (hB₀ : 0 < B₀) (hη 
 
 /-- A trapped particle in an axisymmetric field, with the field strength a function of `θ`, has no
 displacement in a bounce. The drifts above and below the midplane cancel. -/
-theorem banana_displacement_eq_zero {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (hpos : ∀ θ, 0 < f θ)
+lemma banana_displacement_eq_zero {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (hpos : ∀ θ, 0 < f θ)
     (hm : 0 < m) (hμ : 0 < μ) (hH : G + ι * I ≠ 0) {α c a b d : ℝ}
     (hwell : IsLineWell E μ (fun ζ => f (α + ι * ζ)) c a b d) :
     bounceDisplacement q m E μ G I ι (fun ζ => f (α + ι * ζ)) (fun ζ => deriv f (α + ι * ζ))

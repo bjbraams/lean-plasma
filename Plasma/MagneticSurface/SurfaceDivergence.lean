@@ -17,11 +17,11 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 A family of nested toroidal surfaces is described by the position `X(Φ, θ, ζ)` as a function of the
 label `Φ` and two angles. The tangent vectors `X_Φ`, `X_θ`, `X_ζ` are the derivatives of the
-position, and `J = X_Φ ⬝ (X_θ × X_ζ)` is the Jacobian. If `Φ` is also the function of position with
-the value `Φ` on the surface then `X_θ × X_ζ = J ∇Φ`. The element of area is `|X_θ × X_ζ| dθ dζ`, so
+position, and `J = X_Φ ⬝ (X_θ ⨯ X_ζ)` is the Jacobian. If `Φ` is also the function of position with
+the value `Φ` on the surface then `X_θ ⨯ X_ζ = J ∇Φ`. The element of area is `|X_θ ⨯ X_ζ| dθ dζ`, so
 that `J dθ dζ = dS / |∇Φ|` for positive `J`.
 
-The flux of a vector field `a` through a surface is the integral of `a ⬝ (X_θ × X_ζ)` over the
+The flux of a vector field `a` through a surface is the integral of `a ⬝ (X_θ ⨯ X_ζ)` over the
 angles. Its derivative with respect to the label is the integral of `J ∇ ⬝ a`, that is
 
 `⟨∇ ⬝ a⟩ = (1 / V') d/dΦ (V' ⟨a ⬝ ∇Φ⟩)`, `V' = ∫ J dθ dζ`.
@@ -34,7 +34,7 @@ velocity of a point with fixed label and angles. The conservation law `∂_t n +
 ## ii. Key results
 
 - `Plasma.tangentVector` : The derivative of the position in a direction of the labels.
-- `Plasma.surfaceNormal_eq` : The relation `X_θ × X_ζ = J ∇Φ`.
+- `Plasma.surfaceNormal_eq` : The relation `X_θ ⨯ X_ζ = J ∇Φ`.
 - `Plasma.sum_fderiv_flux` : The divergence in general coordinates.
 - `Plasma.hasDerivAt_surfaceFlux` : The derivative of the flux through a surface.
 - `Plasma.surfaceAverage_div` : The surface average of a divergence.
@@ -159,8 +159,8 @@ private lemma sum_fderiv_triple (hX : ContDiff ℝ 2 X) {b : V → EuclideanSpac
   ring
 
 /-- The divergence of a vector field `a` in general coordinates, multiplied by the Jacobian, is the
-sum of the derivatives of the fluxes `a ⬝ (X_v × X_w)` through the coordinate surfaces. -/
-theorem sum_fderiv_flux (hX : ContDiff ℝ 2 X) {a : Space → EuclideanSpace ℝ (Fin 3)} {z : V}
+sum of the derivatives of the fluxes `a ⬝ (X_v ⨯ X_w)` through the coordinate surfaces. -/
+lemma sum_fderiv_flux (hX : ContDiff ℝ 2 X) {a : Space → EuclideanSpace ℝ (Fin 3)} {z : V}
     (ha : DifferentiableAt ℝ a (X z)) (u v w : V) :
     fderiv ℝ (fun z => ⟪a (X z), tangentVector X z v ⨯ₑ₃ tangentVector X z w⟫_ℝ) z u +
       fderiv ℝ (fun z => ⟪a (X z), tangentVector X z w ⨯ₑ₃ tangentVector X z u⟫_ℝ) z v +
@@ -185,7 +185,7 @@ theorem sum_fderiv_flux (hX : ContDiff ℝ 2 X) {a : Space → EuclideanSpace �
 
 /-- The rate of change of the Jacobian is the sum of the derivatives of the fluxes of the grid
 velocity, the tangent vector in the direction `e` of the time. -/
-theorem fderiv_coordinateJacobian (hX : ContDiff ℝ 2 X) (z e u v w : V) :
+lemma fderiv_coordinateJacobian (hX : ContDiff ℝ 2 X) (z e u v w : V) :
     fderiv ℝ (fun z => coordinateJacobian X z u v w) z e =
       fderiv ℝ (fun z => ⟪tangentVector X z e, tangentVector X z v ⨯ₑ₃ tangentVector X z w⟫_ℝ) z u +
       fderiv ℝ (fun z => ⟪tangentVector X z e, tangentVector X z w ⨯ₑ₃ tangentVector X z u⟫_ℝ) z v +
@@ -204,7 +204,7 @@ theorem fderiv_coordinateJacobian (hX : ContDiff ℝ 2 X) (z e u v w : V) :
 `τ(z)`, where `τ` is a linear function of the labels with `τ(e) = 1` that does not depend on the
 other labels. The derivative at fixed labels of `n J` and the derivatives of the fluxes of
 `Γ - n ∂_t X` add up to `(∂_t n + ∇ ⬝ Γ) J`. -/
-theorem conservation_movingCoordinates (hX : ContDiff ℝ 2 X) {τ : V →L[ℝ] ℝ} {e u v w : V}
+lemma conservation_movingCoordinates (hX : ContDiff ℝ 2 X) {τ : V →L[ℝ] ℝ} {e u v w : V}
     (he : τ e = 1) (hu : τ u = 0) (hv : τ v = 0) (hw : τ w = 0) {n : ℝ × Space → ℝ}
     {Γ : ℝ × Space → EuclideanSpace ℝ (Fin 3)} (hn : Differentiable ℝ n) (hΓ : Differentiable ℝ Γ)
     (z : V) :
@@ -391,12 +391,12 @@ private lemma angleIntegral_add {f g : ℝ × ℝ → ℝ} (hf : Continuous f) (
 
 -/
 
-/-- The vector `X_θ × X_ζ`, normal to the surface, with the element of area as its length. -/
+/-- The vector `X_θ ⨯ X_ζ`, normal to the surface, with the element of area as its length. -/
 noncomputable def surfaceNormal (X : W × ℝ × ℝ → Space) (z : W × ℝ × ℝ) :
     EuclideanSpace ℝ (Fin 3) :=
   tangentVector X z (0, 1, 0) ⨯ₑ₃ tangentVector X z (0, 0, 1)
 
-/-- The Jacobian `X_w ⬝ (X_θ × X_ζ)` for the direction `w` of the labels of the surfaces. -/
+/-- The Jacobian `X_w ⬝ (X_θ ⨯ X_ζ)` for the direction `w` of the labels of the surfaces. -/
 noncomputable def surfaceJacobian (X : W × ℝ × ℝ → Space) (w : W) (z : W × ℝ × ℝ) : ℝ :=
   coordinateJacobian X z (w, 0, 0) (0, 1, 0) (0, 0, 1)
 
@@ -429,7 +429,7 @@ private lemma IsPeriodicPosition.tangentVector_eq (h : IsPeriodicPosition X) (p 
     simp
 
 /-- The normal vector is the gradient of the label multiplied by the Jacobian. -/
-theorem surfaceNormal_eq {X : ℝ × ℝ × ℝ → Space} {Φ : Space → ℝ} {z : ℝ × ℝ × ℝ}
+lemma surfaceNormal_eq {X : ℝ × ℝ × ℝ → Space} {Φ : Space → ℝ} {z : ℝ × ℝ × ℝ}
     (hX : Differentiable ℝ X) (hΦ : DifferentiableAt ℝ Φ (X z)) (hlabel : ∀ z, Φ (X z) = z.1) :
     surfaceNormal X z = surfaceJacobian X 1 z • ∇ Φ (X z) := by
   have h (u : ℝ × ℝ × ℝ) : ⟪∇ Φ (X z), tangentVector X z u⟫_ℝ = u.1 := by
@@ -454,9 +454,9 @@ theorem surfaceNormal_eq {X : ℝ × ℝ × ℝ → Space} {Φ : Space → ℝ} 
   · linear_combination (b 1 * c 0 - b 0 * c 1) * h1 + (a 0 * c 1 - a 1 * c 0) * h2 +
       (a 1 * b 0 - a 0 * b 1) * h3
 
-/-- The measure `J dθ dζ` of the surface average is `dS / |∇Φ|`, where `dS = |X_θ × X_ζ| dθ dζ` is
+/-- The measure `J dθ dζ` of the surface average is `dS / |∇Φ|`, where `dS = |X_θ ⨯ X_ζ| dθ dζ` is
 the element of area. -/
-theorem abs_surfaceJacobian_eq {X : ℝ × ℝ × ℝ → Space} {Φ : Space → ℝ} {z : ℝ × ℝ × ℝ}
+lemma abs_surfaceJacobian_eq {X : ℝ × ℝ × ℝ → Space} {Φ : Space → ℝ} {z : ℝ × ℝ × ℝ}
     (hX : Differentiable ℝ X) (hΦ : DifferentiableAt ℝ Φ (X z)) (hlabel : ∀ z, Φ (X z) = z.1) :
     |surfaceJacobian X 1 z| = ‖surfaceNormal X z‖ / ‖∇ Φ (X z)‖ := by
   have hne : ∇ Φ (X z) ≠ 0 := fun h0 => by
@@ -467,7 +467,7 @@ theorem abs_surfaceJacobian_eq {X : ℝ × ℝ × ℝ → Space} {Φ : Space →
   rw [surfaceNormal_eq hX hΦ hlabel, norm_smul, Real.norm_eq_abs,
     mul_div_cancel_right₀ _ (norm_ne_zero_iff.mpr hne)]
 
-/-- The flux component `⟪b, X_u × X_v⟫` has continuous derivatives. -/
+/-- The flux component `⟪b, X_u ⨯ X_v⟫` has continuous derivatives. -/
 private lemma contDiff_triple {X : V → Space} (hX : ContDiff ℝ 2 X)
     {b : V → EuclideanSpace ℝ (Fin 3)} (hb : ContDiff ℝ 1 b) (u v : V) :
     ContDiff ℝ 1 fun z => ⟪b z, tangentVector X z u ⨯ₑ₃ tangentVector X z v⟫_ℝ := by
@@ -481,7 +481,7 @@ private lemma contDiff_triple {X : V → Space} (hX : ContDiff ℝ 2 X)
 
 /-- The derivative with respect to the label of the flux of a vector field through a surface is the
 integral of the divergence over the angles with the Jacobian as a weight. -/
-theorem hasDerivAt_surfaceFlux {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X)
+lemma hasDerivAt_surfaceFlux {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X)
     (hper : IsPeriodicPosition X) {a : Space → EuclideanSpace ℝ (Fin 3)} (ha : ContDiff ℝ 1 a)
     (s : ℝ) :
     HasDerivAt (fun s => angleIntegral fun θ ζ => ⟪a (X (s, θ, ζ)), surfaceNormal X (s, θ, ζ)⟫_ℝ)
@@ -514,7 +514,7 @@ theorem hasDerivAt_surfaceFlux {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff 
       simp only [hper.toroidal, (hper.tangentVector_eq p θ ζ _).2]), add_zero, add_zero]
 
 /-- The surface average of a divergence is `(1 / V') d/dΦ (V' ⟨a ⬝ ∇Φ⟩)`. -/
-theorem surfaceAverage_div {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X)
+lemma surfaceAverage_div {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X)
     (hper : IsPeriodicPosition X) {a : Space → EuclideanSpace ℝ (Fin 3)} (ha : ContDiff ℝ 1 a)
     {Φ : Space → ℝ} (hΦ : ∀ z, DifferentiableAt ℝ Φ (X z)) (hlabel : ∀ z, Φ (X z) = z.1)
     (hV : ∀ s, (angleIntegral fun θ ζ => surfaceJacobian X 1 (s, θ, ζ)) ≠ 0) (s : ℝ) :
@@ -542,9 +542,9 @@ theorem surfaceAverage_div {X : ℝ × ℝ × ℝ → Space} (hX : ContDiff ℝ 
 /-- The conservation law for moving surfaces. The position is a function of the time, the label and
 the angles, `n` is the density, `Γ` the flux and `S = ∂_t n + ∇ ⬝ Γ` the source. The derivative
 with respect to time of the content `∫ n J` per unit of the label and the derivative with respect to
-the label of the flux `∫ (Γ - n ∂_t X) ⬝ (X_θ × X_ζ)` relative to the moving surface add up to
+the label of the flux `∫ (Γ - n ∂_t X) ⬝ (X_θ ⨯ X_ζ)` relative to the moving surface add up to
 `∫ S J`. -/
-theorem movingSurface_balance {X : (ℝ × ℝ) × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X)
+lemma movingSurface_balance {X : (ℝ × ℝ) × ℝ × ℝ → Space} (hX : ContDiff ℝ 2 X)
     (hper : IsPeriodicPosition X) {n S : ℝ × Space → ℝ} {Γ : ℝ × Space → EuclideanSpace ℝ (Fin 3)}
     (hn : ContDiff ℝ 1 n) (hΓ : ContDiff ℝ 1 Γ)
     (hbal : ∀ t x, deriv (fun t => n (t, x)) t + (∇ ⬝ fun x => Γ (t, x)) x = S (t, x)) (t s : ℝ) :

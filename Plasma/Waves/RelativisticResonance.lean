@@ -73,7 +73,7 @@ of the rest-mass gyrofrequency to the wave frequency. -/
 def IsRelativisticResonance (n y u w : ℝ) : Prop := √(1 + u ^ 2 + w ^ 2) = y + n * u
 
 /-- The condition `γ ω - k p_∥ / m = j Ω` in terms of the normalized quantities. -/
-theorem isRelativisticResonance_iff_frequency {m c ω : ℝ} (hm : m ≠ 0) (hc : c ≠ 0) (hω : ω ≠ 0)
+lemma isRelativisticResonance_iff_frequency {m c ω : ℝ} (hm : m ≠ 0) (hc : c ≠ 0) (hω : ω ≠ 0)
     (k jΩ p q : ℝ) : √(1 + (p ^ 2 + q ^ 2) / (m * c) ^ 2) * ω - k * p / m = jΩ ↔
       IsRelativisticResonance (c * k / ω) (jΩ / ω) (p / (m * c)) (q / (m * c)) := by
   have h1 : 1 + (p ^ 2 + q ^ 2) / (m * c) ^ 2 = 1 + (p / (m * c)) ^ 2 + (q / (m * c)) ^ 2 := by
@@ -106,7 +106,7 @@ lemma IsRelativisticResonance.one_le (h : IsRelativisticResonance n y u w) : 1 �
 
 /-- For `|n| < 1` the resonance condition is the equation of an ellipse, with the restriction
 `y > 0`. The right-hand side is negative for `y² < 1 - n²`. -/
-theorem isRelativisticResonance_iff_ellipse (hn : n ^ 2 < 1) :
+lemma isRelativisticResonance_iff_ellipse (hn : n ^ 2 < 1) :
     IsRelativisticResonance n y u w ↔ 0 < y ∧
       (1 - n ^ 2) * (u - n * y / (1 - n ^ 2)) ^ 2 + w ^ 2 =
         (y ^ 2 - (1 - n ^ 2)) / (1 - n ^ 2) := by
@@ -121,19 +121,17 @@ theorem isRelativisticResonance_iff_ellipse (hn : n ^ 2 < 1) :
   · rintro ⟨h1, h2⟩
     refine ⟨?_, h1⟩
     by_contra hy
-    -- If `y ≤ 0`, then `0 ≤ y + n u ≤ n u`, so that `1 + u² + w² ≤ n² u²`.
     have h3 : (y + n * u) ^ 2 ≤ (n * u) ^ 2 := pow_le_pow_left₀ h2 (by linarith) 2
     nlinarith [sq_nonneg u, sq_nonneg w, mul_nonneg h0.le (sq_nonneg u)]
   · rintro ⟨hy, h1⟩
     refine ⟨h1, ?_⟩
     by_contra hneg
-    -- If `y + n u < 0`, then `(y + n u)² ≤ n² u²`.
     have h3 : (y + n * u) ^ 2 ≤ (n * u) ^ 2 := by
       nlinarith [mul_pos hy (neg_pos.mpr (not_le.mp hneg)), sq_nonneg y]
     nlinarith [sq_nonneg u, sq_nonneg w, mul_nonneg h0.le (sq_nonneg u)]
 
 /-- For `|n| < 1` and `y < √(1 - n²)` there is no resonance. -/
-theorem not_isRelativisticResonance_of_lt (hn : n ^ 2 < 1) (hy : y < √(1 - n ^ 2)) :
+lemma not_isRelativisticResonance_of_lt (hn : n ^ 2 < 1) (hy : y < √(1 - n ^ 2)) :
     ¬ IsRelativisticResonance n y u w := by
   rw [isRelativisticResonance_iff_ellipse hn]
   rintro ⟨hy0, h⟩
@@ -145,7 +143,7 @@ theorem not_isRelativisticResonance_of_lt (hn : n ^ 2 < 1) (hy : y < √(1 - n ^
 
 /-- For `|n| < 1` and `y = √(1 - n²)` the resonance is at the single point `u = n / √(1 - n²)`,
 `w = 0`. -/
-theorem isRelativisticResonance_iff_of_eq (hn : n ^ 2 < 1) (hy : y = √(1 - n ^ 2)) :
+lemma isRelativisticResonance_iff_of_eq (hn : n ^ 2 < 1) (hy : y = √(1 - n ^ 2)) :
     IsRelativisticResonance n y u w ↔ u = n / y ∧ w = 0 := by
   have h0 : 0 < 1 - n ^ 2 := by linarith
   have hy0 : 0 < y := hy ▸ Real.sqrt_pos.mpr h0
@@ -169,7 +167,7 @@ theorem isRelativisticResonance_iff_of_eq (hn : n ^ 2 < 1) (hy : y = √(1 - n ^
 /-- For `|n| < 1` and `y > √(1 - n²)` the semiaxes of the ellipse are positive. The ellipse has the
 semiaxis `√(y² - (1 - n²)) / (1 - n²)` along `u` and the semiaxis `√((y² - (1 - n²)) / (1 - n²))`
 along `w`. -/
-theorem isRelativisticResonance_iff_semiaxes (hn : n ^ 2 < 1) (hy : √(1 - n ^ 2) < y) :
+lemma isRelativisticResonance_iff_semiaxes (hn : n ^ 2 < 1) (hy : √(1 - n ^ 2) < y) :
     0 < √(y ^ 2 - (1 - n ^ 2)) / (1 - n ^ 2) ∧ 0 < √((y ^ 2 - (1 - n ^ 2)) / (1 - n ^ 2)) ∧
       (IsRelativisticResonance n y u w ↔
         ((u - n * y / (1 - n ^ 2)) / (√(y ^ 2 - (1 - n ^ 2)) / (1 - n ^ 2))) ^ 2 +
@@ -200,7 +198,7 @@ theorem isRelativisticResonance_iff_semiaxes (hn : n ^ 2 < 1) (hy : √(1 - n ^ 
 
 /-- For `|n| = 1` the resonance is the parabola `w² = y² - 1 + 2 n y u` if `y > 0`, and there is no
 resonance if `y ≤ 0`. -/
-theorem isRelativisticResonance_iff_parabola (hn : n ^ 2 = 1) :
+lemma isRelativisticResonance_iff_parabola (hn : n ^ 2 = 1) :
     IsRelativisticResonance n y u w ↔ 0 < y ∧ w ^ 2 = y ^ 2 - 1 + 2 * n * y * u := by
   rw [isRelativisticResonance_iff_sq]
   have heq : (y + n * u) ^ 2 = y ^ 2 + 2 * n * y * u + u ^ 2 := by linear_combination u ^ 2 * hn
@@ -214,7 +212,6 @@ theorem isRelativisticResonance_iff_parabola (hn : n ^ 2 = 1) :
     nlinarith [sq_nonneg w]
   · rintro ⟨hy, h1⟩
     refine ⟨by linarith, ?_⟩
-    -- The product `2 y (y + n u) = 1 + w² + y²` is positive.
     have h3 : 2 * y * (y + n * u) = 1 + w ^ 2 + y ^ 2 := by linarith
     have h4 : 0 < 2 * y * (y + n * u) := by rw [h3]; positivity
     exact (pos_of_mul_pos_right h4 (by linarith)).le
@@ -227,7 +224,7 @@ theorem isRelativisticResonance_iff_parabola (hn : n ^ 2 = 1) :
 
 /-- For `|n| > 1` the resonance is the branch of a hyperbola on which `n (u + n y / (n² - 1))` is
 positive. -/
-theorem isRelativisticResonance_iff_hyperbola (hn : 1 < n ^ 2) :
+lemma isRelativisticResonance_iff_hyperbola (hn : 1 < n ^ 2) :
     IsRelativisticResonance n y u w ↔ 0 < n * (u + n * y / (n ^ 2 - 1)) ∧
       (n ^ 2 - 1) * (u + n * y / (n ^ 2 - 1)) ^ 2 - w ^ 2 = 1 + y ^ 2 / (n ^ 2 - 1) := by
   have h0 : 0 < n ^ 2 - 1 := by linarith
@@ -241,7 +238,6 @@ theorem isRelativisticResonance_iff_hyperbola (hn : 1 < n ^ 2) :
   rw [isRelativisticResonance_iff_sq, ← sub_eq_zero (b := 1 + y ^ 2 / (n ^ 2 - 1)), heq,
     sub_eq_zero, eq_comm (a := (y + n * u) ^ 2)]
   set z := u + n * y / (n ^ 2 - 1) with hz
-  -- On the hyperbola `n² z²` exceeds `(y / (n² - 1))²`.
   have hbound (h : 1 + u ^ 2 + w ^ 2 = (y + n * u) ^ 2) : (y / (n ^ 2 - 1)) ^ 2 < (n * z) ^ 2 := by
     have h1 : (n ^ 2 - 1) * z ^ 2 = 1 + w ^ 2 + y ^ 2 / (n ^ 2 - 1) := by
       rw [← sub_eq_zero] at h
@@ -267,7 +263,7 @@ theorem isRelativisticResonance_iff_hyperbola (hn : 1 < n ^ 2) :
 
 /-- For `|n| > 1` there is for each `y` and each perpendicular momentum exactly one resonant
 parallel momentum. -/
-theorem existsUnique_isRelativisticResonance (hn : 1 < n ^ 2) (y w : ℝ) :
+lemma existsUnique_isRelativisticResonance (hn : 1 < n ^ 2) (y w : ℝ) :
     ∃! u, IsRelativisticResonance n y u w := by
   have h0 : 0 < n ^ 2 - 1 := by linarith
   have hn0 : n ≠ 0 := by

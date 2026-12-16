@@ -13,10 +13,12 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # The adiabatic invariance of the magnetic moment
 
+A bound on the change of the magnetic moment in a slowly varying field.
+
 ## i. Overview
 
 A particle with velocity `v` in a magnetic field `B` has the magnetic moment
-`μ = m |v × b|² / (2 |B|)`, where `b = B / |B|`. In a field that varies in space `μ` is not
+`μ = m |v ⨯ b|² / (2 |B|)`, where `b = B / |B|`. In a field that varies in space `μ` is not
 constant. Its rate of change is of the order of `μ V / L`, where `V` is the speed and `L` is the
 length scale of the field, but the main part of that rate oscillates with the gyration and has
 average zero because the field has no divergence.
@@ -38,7 +40,7 @@ magnetic moment in the reduced guiding-center equations.
 
 ## ii. Key results
 
-- `Plasma.Species.magneticMoment` : The magnetic moment `m |v × b|² / (2 |B|)`.
+- `Plasma.Species.magneticMoment` : The magnetic moment `m |v ⨯ b|² / (2 |B|)`.
 - `Plasma.momentCorrection` : The correction, before multiplication by `m² / q`.
 - `Plasma.Species.correctedMagneticMoment` : The corrected moment.
 - `Plasma.abs_momentCorrection_le` : A bound for the correction.
@@ -76,7 +78,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 -/
 
 /-- The perpendicular energy per unit mass divided by the field strength, for a particle with
-velocity `v` in a field `f`. It is equal to `|v × b|² / (2 |f|)` with `b = f / |f|`. -/
+velocity `v` in a field `f`. It is equal to `|v ⨯ b|² / (2 |f|)` with `b = f / |f|`. -/
 noncomputable def perpEnergyRatio (f v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ‖v‖ ^ 2 / 2 * ‖f‖⁻¹ - ⟪v, f⟫_ℝ ^ 2 / 2 * ‖f‖⁻¹ ^ 3
 
@@ -96,7 +98,7 @@ noncomputable def momentCorrection (f : EuclideanSpace ℝ (Fin 3))
 
 -/
 
-/-- The trace of a linear map in terms of its action on the vectors `f`, `v` and `v × f`. -/
+/-- The trace of a linear map in terms of its action on the vectors `f`, `v` and `v ⨯ f`. -/
 private lemma trace_identity (f v : EuclideanSpace ℝ (Fin 3))
     (a : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) :
     ‖v ⨯ₑ₃ f‖ ^ 2 * ∑ i, a (EuclideanSpace.single i 1) i =
@@ -323,7 +325,7 @@ namespace Species
 
 variable (s : Species)
 
-/-- The magnetic moment `m |v × b|² / (2 |B|)` of a particle with velocity `v` at the position `x`,
+/-- The magnetic moment `m |v ⨯ b|² / (2 |B|)` of a particle with velocity `v` at the position `x`,
 where `b = B / |B|` is the direction of the field. -/
 noncomputable def magneticMoment (B : Space → EuclideanSpace ℝ (Fin 3)) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
@@ -359,7 +361,7 @@ field. The strength of the field on the path is at least `B₀`, and its first a
 are at most `B₀ / L` and `B₀ / L²`. In the time `t₂ - t₁` the corrected moment changes by at most
 `26 (m V² / B₀) (ρ / L) (V (t₂ - t₁) / L)`, where `V` is the speed and `ρ` is the gyroradius of a
 particle of speed `V` in the field `B₀`. -/
-theorem IsTrajectory.abs_correctedMagneticMoment_sub_le
+lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
     (h : s.IsTrajectory (s.lorentzForce 0 (fun _ => B)) x) (hq : s.charge ≠ 0)
     (hB : ContDiff ℝ 2 B) (hdiv : ∀ y, (∇ ⬝ B) y = 0) {B₀ L V : ℝ} (hB₀ : 0 < B₀) (hL : 0 < L)
     {t₁ t₂ : Time} (ht : t₁.val ≤ t₂.val) (hV : ‖∂ₜᵥ x t₁‖ = V)
@@ -390,7 +392,7 @@ theorem IsTrajectory.abs_correctedMagneticMoment_sub_le
       ((fderiv ℝ (fderiv ℝ B) (x ⟨t⟩) (ι (∂ₜᵥ x ⟨t⟩))).comp ι) t := by
     have h3 := (hB' (x ⟨t⟩)).hasFDerivAt.comp_hasDerivAt t (hpos t)
     exact (h3.clm_comp (hasDerivAt_const t ι)).congr_deriv (by simp)
-  have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = V := (h.speed_eq_of_magnetic t t₁).trans hV
+  have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = V := (h.norm_velocity_eq_of_magnetic t t₁).trans hV
   have key (t : ℝ) (htI : t ∈ Set.Icc t₁.val t₂.val) : ∃ r,
       HasDerivAt (fun τ : ℝ => s.correctedMagneticMoment B (x ⟨τ⟩) (∂ₜᵥ x ⟨τ⟩)) r t ∧
         |r| ≤ 26 * (s.mass * V ^ 2 / B₀) * (s.gyroradius B₀ V / L) * (V / L) := by
@@ -442,7 +444,7 @@ theorem IsTrajectory.abs_correctedMagneticMoment_sub_le
 /-- The adiabatic invariance of the magnetic moment for the Lorentz equation. Under the assumptions
 of `abs_correctedMagneticMoment_sub_le` the magnetic moment itself changes in the time `t₂ - t₁` by
 at most `(m V² / B₀) (ρ / L) (5 + 26 V (t₂ - t₁) / L)`. -/
-theorem IsTrajectory.abs_magneticMoment_sub_le
+lemma IsTrajectory.abs_magneticMoment_sub_le
     (h : s.IsTrajectory (s.lorentzForce 0 (fun _ => B)) x) (hq : s.charge ≠ 0)
     (hB : ContDiff ℝ 2 B) (hdiv : ∀ y, (∇ ⬝ B) y = 0) {B₀ L V : ℝ} (hB₀ : 0 < B₀) (hL : 0 < L)
     {t₁ t₂ : Time} (ht : t₁.val ≤ t₂.val) (hV : ‖∂ₜᵥ x t₁‖ = V)
@@ -464,7 +466,7 @@ theorem IsTrajectory.abs_magneticMoment_sub_le
     have hA : ‖fieldDerivative B (x t)‖ ≤ B₀ / L := (norm_fieldDerivative_le _ _).trans (h1 t htI)
     have hc := abs_momentCorrection_le (v := ∂ₜᵥ x t) (a := fieldDerivative B (x t))
       (norm_pos_iff.mp hbpos)
-    rw [h.speed_eq_of_magnetic t t₁, hV] at hc
+    rw [h.norm_velocity_eq_of_magnetic t t₁, hV] at hc
     rw [abs_mul, abs_div, abs_of_pos (pow_pos hm 2), gyroradius, gyrofrequency, abs_div, abs_mul,
       abs_of_pos hm, abs_of_pos hB₀]
     calc _ ≤ s.mass ^ 2 / |s.charge| * (5 / 2 * (V ^ 3 * (B₀ / L) * B₀⁻¹ ^ 3)) := by

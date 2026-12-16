@@ -97,7 +97,8 @@ private lemma IsPhaseFlow.hasDerivAt (h : s.IsPhaseFlow F Φ)
     simp [derivVec_space hx, deriv_space hx, Time.deriv_eq, basis_apply]
   have hvel : fderiv ℝ (fun t => (Φ t z).2) (r • (1 : Time)) 1 =
       s.mass⁻¹ • F (r • (1 : Time)) (Φ (r • (1 : Time)) z).1 (Φ (r • (1 : Time)) z).2 := by
-    rw [hfun, ← h.velocity, ← (h.trajectory z).newton, inv_smul_smul₀ s.mass_ne_zero, Time.deriv_eq]
+    rw [hfun, ← h.velocity, ← (h.trajectory z).newton_second_law, inv_smul_smul₀ s.mass_ne_zero,
+      Time.deriv_eq]
   have hv' : Differentiable ℝ fun t => (Φ t z).2 := by
     rwa [hfun]
   have h1 := HasFDerivAt.comp_hasDerivAt (f := fun r : ℝ => r • (1 : Time)) r

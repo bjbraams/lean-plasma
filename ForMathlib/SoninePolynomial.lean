@@ -13,23 +13,31 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.RingTheory.Polynomial.Pochhammer
 /-!
+
 # Associated Laguerre polynomials with a real parameter
+
+## i. Overview
 
 For a real number `α > -1` the Sonine polynomial, or associated Laguerre polynomial, of degree `n`
 is `∑ (-1)^i Γ(n + α + 1) / (Γ(α + i + 1) (n - i)! i!) x^i`. These polynomials are orthogonal on the
 half-line with the weight `x^α exp(-x)`. The proof expresses the integral of the product with a
 power `x^k` as a finite difference of order `n` of a polynomial of degree `k`.
 
-## Main definitions
+## ii. Key results
 
-* `soninePolynomial`: the polynomials.
-
-## Main results
-
-* `integral_rpow_mul_soninePolynomial_of_lt`: the polynomial of degree `n` is orthogonal to lower
+- `soninePolynomial` : The polynomials.
+- `integral_rpow_mul_soninePolynomial_of_lt` : The polynomial of degree `n` is orthogonal to lower
   powers.
-* `integral_soninePolynomial_mul_of_ne`: polynomials of different degrees are orthogonal.
-* `integral_soninePolynomial_sq`: the normalization.
+- `integral_soninePolynomial_mul_of_ne` : Polynomials of different degrees are orthogonal.
+- `integral_soninePolynomial_sq` : The normalization.
+
+## iii. Table of contents
+
+- A. The polynomials and their orthogonality
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -37,6 +45,12 @@ power `x^k` as a finite difference of order `n` of a polynomial of degree `k`.
 open Polynomial MeasureTheory Finset
 open Set (EqOn)
 open scoped Nat fwdDiff
+
+/-!
+
+## A. The polynomials and their orthogonality
+
+-/
 
 variable {α : ℝ} {n m k : ℕ}
 
@@ -49,17 +63,17 @@ noncomputable def soninePolynomial (α : ℝ) (n : ℕ) : ℝ[X] :=
   ∑ i ∈ range (n + 1), monomial i (sonineCoeff α n i)
 
 /-- The value of a Sonine polynomial. -/
-theorem eval_soninePolynomial (α : ℝ) (n : ℕ) (x : ℝ) :
+lemma eval_soninePolynomial (α : ℝ) (n : ℕ) (x : ℝ) :
     (soninePolynomial α n).eval x = ∑ i ∈ range (n + 1), sonineCoeff α n i * x ^ i := by
   simp [soninePolynomial, Polynomial.eval_finsetSum]
 
 /-- The Sonine polynomial of degree zero is one. -/
-theorem soninePolynomial_zero (hα : -1 < α) : soninePolynomial α 0 = 1 := by
+lemma soninePolynomial_zero (hα : -1 < α) : soninePolynomial α 0 = 1 := by
   have h : Real.Gamma (α + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   simp [soninePolynomial, sonineCoeff, h]
 
 /-- The Sonine polynomial of degree one is `α + 1 - x`. -/
-theorem eval_soninePolynomial_one (hα : -1 < α) (x : ℝ) :
+lemma eval_soninePolynomial_one (hα : -1 < α) (x : ℝ) :
     (soninePolynomial α 1).eval x = α + 1 - x := by
   have h : Real.Gamma (α + 1) ≠ 0 := (Real.Gamma_pos_of_pos (by linarith)).ne'
   have h1 : Real.Gamma (α + 1 + 1) = (α + 1) * Real.Gamma (α + 1) :=
@@ -74,7 +88,7 @@ theorem eval_soninePolynomial_one (hα : -1 < α) (x : ℝ) :
   ring
 
 /-- The Gamma function at an argument that is shifted by a natural number. -/
-private theorem gamma_add_nat {x : ℝ} (hx : 0 < x) (k : ℕ) :
+private lemma gamma_add_nat {x : ℝ} (hx : 0 < x) (k : ℕ) :
     Real.Gamma (x + k) = (ascPochhammer ℝ k).eval x * Real.Gamma x := by
   induction k with
   | zero => simp
@@ -83,7 +97,7 @@ private theorem gamma_add_nat {x : ℝ} (hx : 0 < x) (k : ℕ) :
     ring
 
 /-- The product of the weight and a power is integrable, and its integral is a Gamma function. -/
-private theorem integral_weight (hα : -1 < α) (j : ℕ) :
+private lemma integral_weight (hα : -1 < α) (j : ℕ) :
     IntegrableOn (fun x => x ^ α * Real.exp (-x) * x ^ j) (Set.Ioi 0) ∧
       ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) * x ^ j = Real.Gamma (α + j + 1) := by
   have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
@@ -98,7 +112,7 @@ private theorem integral_weight (hα : -1 < α) (j : ℕ) :
     rw [Real.Gamma_eq_integral hpos, setIntegral_congr_fun measurableSet_Ioi heq]⟩
 
 /-- The integral of the product of a Sonine polynomial and a power is a finite difference. -/
-private theorem integral_eq_fwdDiff (hα : -1 < α) (n k : ℕ) :
+private lemma integral_eq_fwdDiff (hα : -1 < α) (n k : ℕ) :
     IntegrableOn (fun x => x ^ α * Real.exp (-x) * (x ^ k * (soninePolynomial α n).eval x))
         (Set.Ioi 0) ∧
       ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) * (x ^ k * (soninePolynomial α n).eval x) =
@@ -128,7 +142,8 @@ private theorem integral_eq_fwdDiff (hα : -1 < α) (n k : ℕ) :
       (ascPochhammer ℝ k).eval (α + i + 1) := by
     rw [eval_comp]
     congr 1
-    simp
+    simp only [nsmul_eq_mul, mul_one, zero_add, map_add, map_one, eval_add, eval_X, eval_C,
+      eval_one]
     ring
   have h3 : (n.choose i : ℝ) = n ! / (i ! * (n - i)!) := Nat.cast_choose ℝ hin
   have h4 : ((-1 : ℝ)) ^ n * (-1) ^ (n - i) = (-1) ^ i := by
@@ -141,7 +156,7 @@ private theorem integral_eq_fwdDiff (hα : -1 < α) (n k : ℕ) :
   field_simp
 
 /-- The Sonine polynomial of degree `n` is orthogonal to the powers with exponents less than `n`. -/
-theorem integral_rpow_mul_soninePolynomial_of_lt (hα : -1 < α) (h : k < n) :
+lemma integral_rpow_mul_soninePolynomial_of_lt (hα : -1 < α) (h : k < n) :
     ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) * (x ^ k * (soninePolynomial α n).eval x) =
       0 := by
   rw [(integral_eq_fwdDiff hα n k).2, Polynomial.fwdDiff_iter_eq_zero_of_degree_lt]
@@ -150,7 +165,7 @@ theorem integral_rpow_mul_soninePolynomial_of_lt (hα : -1 < α) (h : k < n) :
     exact h
 
 /-- The integral of the product of the Sonine polynomial of degree `n` and the power `x ^ n`. -/
-theorem integral_rpow_mul_soninePolynomial_self (hα : -1 < α) (n : ℕ) :
+lemma integral_rpow_mul_soninePolynomial_self (hα : -1 < α) (n : ℕ) :
     ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) * (x ^ n * (soninePolynomial α n).eval x) =
       (-1) ^ n * Real.Gamma (n + α + 1) := by
   have hn0 : (n ! : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
@@ -163,12 +178,12 @@ theorem integral_rpow_mul_soninePolynomial_self (hα : -1 < α) (n : ℕ) :
   have h := P.fwdDiff_iter_degree_eq_factorial
   rw [hdeg, hlead] at h
   rw [(integral_eq_fwdDiff hα n n).2, ← hP, h]
-  simp
+  simp only [Pi.smul_apply, Pi.natCast_apply, smul_eq_mul, one_mul]
   field_simp
 
 /-- The integral of the product of two Sonine polynomials as a sum over the powers in the second
 one. -/
-private theorem integral_mul_eq_sum (hα : -1 < α) (n m : ℕ) :
+private lemma integral_mul_eq_sum (hα : -1 < α) (n m : ℕ) :
     ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) *
         ((soninePolynomial α n).eval x * (soninePolynomial α m).eval x) =
       ∑ k ∈ range (m + 1), sonineCoeff α m k * ∫ x in Set.Ioi (0 : ℝ),
@@ -182,7 +197,7 @@ private theorem integral_mul_eq_sum (hα : -1 < α) (n m : ℕ) :
   ring
 
 /-- Sonine polynomials of different degrees are orthogonal with the weight `x ^ α exp(-x)`. -/
-theorem integral_soninePolynomial_mul_of_ne (hα : -1 < α) (h : n ≠ m) :
+lemma integral_soninePolynomial_mul_of_ne (hα : -1 < α) (h : n ≠ m) :
     ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) *
       ((soninePolynomial α n).eval x * (soninePolynomial α m).eval x) = 0 := by
   wlog hnm : m < n generalizing n m
@@ -193,7 +208,7 @@ theorem integral_soninePolynomial_mul_of_ne (hα : -1 < α) (h : n ≠ m) :
   rw [integral_rpow_mul_soninePolynomial_of_lt hα (by have := mem_range.mp hk; omega), mul_zero]
 
 /-- The normalization of the Sonine polynomials. -/
-theorem integral_soninePolynomial_sq (hα : -1 < α) (n : ℕ) :
+lemma integral_soninePolynomial_sq (hα : -1 < α) (n : ℕ) :
     ∫ x in Set.Ioi (0 : ℝ), x ^ α * Real.exp (-x) * (soninePolynomial α n).eval x ^ 2 =
       Real.Gamma (n + α + 1) / n ! := by
   simp_rw [pow_two]

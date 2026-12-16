@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
 # Integrals over a box in space
 
+The divergence theorem for a box and its consequences.
+
 ## i. Overview
 
 A box consists of the points with coordinates between those of two opposite corners. The integral of

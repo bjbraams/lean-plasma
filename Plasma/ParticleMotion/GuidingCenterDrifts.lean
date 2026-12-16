@@ -5,28 +5,29 @@ Authors: Bastiaan Braams
 -/
 module
 
-public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.ParticleMotion.GuidingCenterLiouville
 public import Plasma.ParticleMotion.UniformField
-import Plasma.Magnetohydrodynamics.Basic
+public import Plasma.VectorCalculus.FieldLineCurvature
 /-!
 
 # The drifts of a guiding center
+
+The gradient, curvature and electric drifts in terms of the guiding center velocity.
 
 ## i. Overview
 
 The velocity of a guiding center in the field `B b` with `|b| = 1` consists of the velocity `u`
 along the field and a drift across the field. The drift is the one that a constant force `G` causes
-in a uniform field, `G × b / (q B)`, multiplied by the factor `B / B*∥`. The force is
+in a uniform field, `G ⨯ b / (q B)`, multiplied by the factor `B / B*∥`. The force is
 `G = q E - μ ∇B - m u² (b ⬝ ∇) b - m u ∂b/∂t`. Its terms give
 
-- the electric drift `E × b / B`,
-- the gradient drift `(μ / (q B)) b × ∇B`,
-- the curvature drift `(m u² / (q B)) b × (b ⬝ ∇) b`,
-- a drift `(m u / (q B)) b × ∂b/∂t`, which vanishes in a static field.
+- the electric drift `E ⨯ b / B`,
+- the gradient drift `(μ / (q B)) b ⨯ ∇B`,
+- the curvature drift `(m u² / (q B)) b ⨯ (b ⬝ ∇) b`,
+- a drift `(m u / (q B)) b ⨯ ∂b/∂t`, which vanishes in a static field.
 
 This decomposition is exact for the guiding-center equations. The factor is given by
-`B*∥ / B = 1 + (u / Ω) b ⬝ (∇ × b)`, where `Ω` is the gyrofrequency. The second term is the ratio
+`B*∥ / B = 1 + (u / Ω) b ⬝ (∇ ⨯ b)`, where `Ω` is the gyrofrequency. The second term is the ratio
 of the parallel gyroradius `u / Ω` to the length on which the field lines are twisted. If this ratio
 is at most `r < 1`, then the usual drift formula has a relative error of at most `r / (1 - r)`.
 
@@ -41,9 +42,8 @@ is at most `r < 1`, then the usual drift formula has a relative error of at most
 
 ## iii. Table of contents
 
-- A. The curvature of the field lines
-- B. The drifts
-- C. The velocity of the guiding center
+- A. The drifts
+- B. The velocity of the guiding center
 
 ## iv. References
 
@@ -59,28 +59,6 @@ namespace Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-/-!
-
-## A. The curvature of the field lines
-
--/
-
-/-- The curvature of the field lines is `(∇ × b) × b` for a field `b` of unit vectors. -/
-lemma fieldLineCurvature_eq {b : Space → EuclideanSpace ℝ (Fin 3)} {x : Space}
-    (hb : DifferentiableAt ℝ b x) (hunit : ∀ y, ‖b y‖ = 1) :
-    fieldLineCurvature b x = (∇ ⨯ b) x ⨯ₑ₃ b x := by
-  ext i
-  rw [curl_cross_self_apply hb]
-  simp [fieldLineCurvature, hunit, Space.deriv_const]
-
-/-- The curl of a field `b` of unit vectors has the part `b × (b ⬝ ∇) b` perpendicular to `b`. -/
-lemma curl_direction_eq {b : Space → EuclideanSpace ℝ (Fin 3)} {x : Space}
-    (hb : DifferentiableAt ℝ b x) (hunit : ∀ y, ‖b y‖ = 1) :
-    (∇ ⨯ b) x = ⟪b x, (∇ ⨯ b) x⟫_ℝ • b x + b x ⨯ₑ₃ fieldLineCurvature b x := by
-  rw [fieldLineCurvature_eq hb hunit, Space.cross_anticomm (b x), cross_cross_eq,
-    real_inner_self_eq_norm_sq, hunit, real_inner_comm]
-  module
-
 namespace Species
 
 variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
@@ -88,7 +66,7 @@ variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → E
 
 /-!
 
-## B. The drifts
+## A. The drifts
 
 -/
 
@@ -125,7 +103,7 @@ lemma guidingCenterVolumeDensity_eq {t : Time} {x : Space} (hunit : ‖b t x‖ 
   ring
 
 /-- The ratio `B*∥ / B` differs from one by the parallel gyroradius `u / Ω` times the twist
-`b ⬝ (∇ × b)` of the field lines. -/
+`b ⬝ (∇ ⨯ b)` of the field lines. -/
 lemma guidingCenterVolumeDensity_div {t : Time} {x : Space} (hunit : ‖b t x‖ = 1)
     (hAB : magneticFieldOfPotential A t x = B t x • b t x) (hB : B t x ≠ 0) (u : ℝ) :
     s.guidingCenterVolumeDensity A b t x u / B t x =
@@ -156,7 +134,7 @@ lemma guidingCenterSpaceFlux_eq (hq : s.charge ≠ 0) {t : Time} {x : Space}
 
 /-!
 
-## C. The velocity of the guiding center
+## B. The velocity of the guiding center
 
 -/
 
@@ -164,7 +142,7 @@ variable {X : Time → Space} {u μ θ : Time → ℝ}
 
 /-- The velocity of a guiding center is the parallel velocity plus the drift velocity multiplied by
 `B / B*∥`. This is exact for the guiding-center equations. -/
-theorem IsGuidingCenterMotion.velocity_eq_drift (h : s.IsGuidingCenterMotion φ A b B X u μ θ)
+lemma IsGuidingCenterMotion.velocity_eq_drift (h : s.IsGuidingCenterMotion φ A b B X u μ θ)
     (hq : s.charge ≠ 0) (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A)
     (hb : Differentiable ℝ ↿b) (hB : Differentiable ℝ ↿B) {t : Time} (hunit : ∀ y, ‖b t y‖ = 1)
     (hAB : magneticFieldOfPotential A t (X t) = B t (X t) • b t (X t)) (hB0 : B t (X t) ≠ 0)
@@ -183,7 +161,7 @@ theorem IsGuidingCenterMotion.velocity_eq_drift (h : s.IsGuidingCenterMotion φ 
 /-- The accuracy of the usual drift formula. If the parallel gyroradius times the twist of the field
 lines is at most `r < 1`, the velocity of a guiding center is the sum of the parallel velocity and
 the drifts with a relative error of at most `r / (1 - r)`. -/
-theorem IsGuidingCenterMotion.norm_velocity_sub_drift_le
+lemma IsGuidingCenterMotion.norm_velocity_sub_drift_le
     (h : s.IsGuidingCenterMotion φ A b B X u μ θ)
     (hq : s.charge ≠ 0) (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A)
     (hb : Differentiable ℝ ↿b) (hB : Differentiable ℝ ↿B) {t : Time} (hunit : ∀ y, ‖b t y‖ = 1)

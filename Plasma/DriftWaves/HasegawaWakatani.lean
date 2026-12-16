@@ -72,7 +72,7 @@ namespace IsHasegawaWakatani
 
 /-- The rate of change of the energy is the difference of the source `-κ ∫ n ∂φ/∂y` and the
 dissipation `α ∫ (n - φ)²`. -/
-theorem hasDerivAt_energy (h : IsHasegawaWakatani α κ φ n) (t : ℝ) :
+lemma hasDerivAt_energy (h : IsHasegawaWakatani α κ φ n) (t : ℝ) :
     HasDerivAt (fun t => integral t (dx φ * dx φ + dy φ * dy φ + n * n) / 2)
       (-κ * integral t (n * dy φ) - α * integral t ((n - φ) * (n - φ))) t := by
   set L := laplacian φ with hL

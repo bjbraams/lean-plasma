@@ -16,28 +16,45 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
+
 # An analytic coordinate at a nondegenerate maximum
+
+## i. Overview
 
 Let `f` be a real analytic function of a real variable with a nondegenerate maximum at zero. There
 is an analytic function `S` with `S 0 = 0` and `f (S x) = f 0 - x²`. The two solutions `s` of
 `f s = f 0 - x²` close to zero are thus `S x` and `S (-x)`.
 
-## Main statements
+## ii. Key results
 
-* `exists_analytic_coordinate_of_max`: the function `S`, on an interval that depends only on simple
+- `exists_analytic_coordinate_of_max` : The function `S`, on an interval that depends only on simple
   bounds for `f`.
+
+## iii. Table of contents
+
+- A. The coordinate at a maximum
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open Set Filter Topology
 
+/-!
+
+## A. The coordinate at a maximum
+
+-/
+
 /-- **An analytic coordinate at a maximum.** The function `f` is analytic, its derivative is
 positive to the left of zero and negative to the right up to the distance `r`, and the second
 derivative at zero is negative. If `f` decreases by at least `c²` up to the distance `r` on both
 sides, then there is an analytic function `S` on `(-c, c)` with `f (S x) = f 0 - x²`, where `S x`
 has the sign of `x`. -/
-theorem exists_analytic_coordinate_of_max {f : ℝ → ℝ} (hf : AnalyticOnNhd ℝ f univ) {r c : ℝ}
+lemma exists_analytic_coordinate_of_max {f : ℝ → ℝ} (hf : AnalyticOnNhd ℝ f univ) {r c : ℝ}
     (hr : 0 < r) (hc : 0 < c) (hd : ∀ s, s ≠ 0 → |s| ≤ r → deriv f s * s < 0)
     (hdd : deriv (deriv f) 0 < 0) (hright : c ^ 2 ≤ f 0 - f r) (hleft : c ^ 2 ≤ f 0 - f (-r)) :
     ∃ S : ℝ → ℝ, AnalyticOnNhd ℝ S (Ioo (-c) c) ∧ S 0 = 0 ∧

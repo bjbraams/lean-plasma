@@ -99,7 +99,7 @@ noncomputable def bananaWidth (ε q ρ : ℝ) : ℝ := q * ρ / √ε
 
 /-- The random walk of the trapped fraction `√ε` with the width of the orbit as the step and the
 inverse detrapping time as the rate has the diffusion coefficient `q² ρ² ν / ε^(3/2)`. -/
-theorem bananaDiffusivity_eq (hε : 0 < ε) :
+lemma bananaDiffusivity_eq (hε : 0 < ε) :
     randomWalkDiffusivity (√ε) (bananaWidth ε q ρ) (detrappingTime ε ν)⁻¹ =
       q ^ 2 / (ε * √ε) * (ρ ^ 2 * ν) := by
   have h1 : √ε ^ 2 = ε := Real.sq_sqrt hε.le

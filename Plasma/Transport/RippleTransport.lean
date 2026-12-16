@@ -396,7 +396,7 @@ private lemma integral_sin (h : w.IsPerturbation ν Ω a p b r) (hν : ν ≠ 0)
 
 /-- The radial flux is equal to the dissipation by collisions. The precession does not appear in
 this relation. -/
-theorem two_mul_flux (h : w.IsPerturbation ν Ω a p b r) (hν : ν ≠ 0)
+lemma two_mul_flux (h : w.IsPerturbation ν Ω a p b r) (hν : ν ≠ 0)
     (hΩ : ContinuousOn Ω (Icc 0 1)) :
     2 * w.flux b = ν * ((∫ x in (0 : ℝ)..1, p x * p x / w.diffusion x) +
       ∫ x in (0 : ℝ)..1, r x * r x / w.diffusion x) := by
@@ -411,7 +411,7 @@ theorem two_mul_flux (h : w.IsPerturbation ν Ω a p b r) (hν : ν ≠ 0)
   linarith
 
 /-- The radial flux is directed down the gradient. -/
-theorem flux_nonneg (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν)
+lemma flux_nonneg (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν)
     (hΩ : ContinuousOn Ω (Icc 0 1)) : 0 ≤ w.flux b := by
   have h1 := two_mul_flux h hν.ne' hΩ
   have h2 := mul_nonneg hν.le (add_nonneg (dissipation_nonneg (w := w) p)
@@ -426,7 +426,7 @@ theorem flux_nonneg (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν)
 
 /-- **The `1 / ν` regime.** Without precession the radial flux is
 `(1 / (2 ν)) ∫ (∫₀ˣ T S)² / D dx`. -/
-theorem flux_of_no_precession (h : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (hν : ν ≠ 0) :
+lemma flux_of_no_precession (h : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (hν : ν ≠ 0) :
     w.flux b₀ = 1 / (2 * ν) * ∫ x in (0 : ℝ)..1,
       (∫ t in (0 : ℝ)..x, w.bounceWeight t * w.source t) ^ 2 / w.diffusion x := by
   have h0 : ContinuousOn (0 : ℝ → ℝ) (Icc 0 1) := continuousOn_const
@@ -463,7 +463,7 @@ theorem flux_of_no_precession (h : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (h
 -/
 
 /-- The precession does not increase the flux. -/
-theorem flux_le (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀)
+lemma flux_le (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀)
     (hν : 0 < ν) (hΩ : ContinuousOn Ω (Icc 0 1)) : w.flux b ≤ w.flux b₀ := by
   have h0 : ContinuousOn (0 : ℝ → ℝ) (Icc 0 1) := continuousOn_const
   have hri := h.integrable_sinFlux hΩ
@@ -492,7 +492,7 @@ theorem flux_le (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν
 
 /-- **The limit set by the precession.** If the rate of precession is at least `Ω₀` then the flux is
 at most `(1 / (4 Ω₀)) ∫ T S² dx`, for each collision frequency. -/
-theorem flux_le_of_precession (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν)
+lemma flux_le_of_precession (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν)
     (hΩ : ContinuousOn Ω (Icc 0 1)) {Ω₀ : ℝ} (hΩ₀ : 0 < Ω₀) (hle : ∀ x ∈ Ioo (0 : ℝ) 1, Ω₀ ≤ Ω x) :
     w.flux b ≤ 1 / (4 * Ω₀) * ∫ x in (0 : ℝ)..1, w.bounceWeight x * w.source x ^ 2 := by
   have ha := h.continuousOn_cos
@@ -510,7 +510,6 @@ theorem flux_le_of_precession (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν
   have i3 := integrable_weight₂ (w := w) hS ha
   have i4 := integrable_weight₂ (w := w) hS hb
   have i5 := integrable_weight_sq (w := w) hS
-  -- the pointwise inequality
   have h4 : ∫ x in (0 : ℝ)..1, -(w.bounceWeight x * (w.source x * b x)) ≤
       ∫ x in (0 : ℝ)..1, (w.bounceWeight x * (Ω x * b x * b x) +
         w.bounceWeight x * (Ω x * a x * a x) - w.bounceWeight x * (w.source x * a x) +
@@ -542,7 +541,7 @@ theorem flux_le_of_precession (h : w.IsPerturbation ν Ω a p b r) (hν : 0 < ν
 /-- The flux is smaller than the value of the `1 / ν` regime if
 `ν ∫ T S² < 2 Ω₀ ∫ (∫₀ˣ T S)² / D`. The regime ends when the collision frequency is of the order of
 the rate of precession. -/
-theorem flux_lt_of_precession (h : w.IsPerturbation ν Ω a p b r)
+lemma flux_lt_of_precession (h : w.IsPerturbation ν Ω a p b r)
     (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (hν : 0 < ν) (hΩ : ContinuousOn Ω (Icc 0 1)) {Ω₀ : ℝ}
     (hΩ₀ : 0 < Ω₀) (hle : ∀ x ∈ Ioo (0 : ℝ) 1, Ω₀ ≤ Ω x)
     (hsmall : ν * ∫ x in (0 : ℝ)..1, w.bounceWeight x * w.source x ^ 2 <
@@ -558,7 +557,7 @@ theorem flux_lt_of_precession (h : w.IsPerturbation ν Ω a p b r)
 bounce time and `∫ₓ¹ dt / D`, so that `τ / ν` is a bound for the time of the loss from the well by
 scattering, and let `Ω₁` be a bound for the rate of precession. With `ε = Ω₁ τ / ν` the flux of the
 `1 / ν` regime exceeds the flux by at most the factor `1 + ε² + ε⁴`. -/
-theorem le_flux (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀)
+lemma le_flux (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀)
     (hν : 0 < ν) (hΩ : ContinuousOn Ω (Icc 0 1)) {Ω₁ τ : ℝ}
     (hle : ∀ x ∈ Ioo (0 : ℝ) 1, |Ω x| ≤ Ω₁)
     (hD : ∀ x ∈ Ioo (0 : ℝ) 1, IntervalIntegrable (fun t => 1 / w.diffusion t) volume x 1)

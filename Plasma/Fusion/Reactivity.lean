@@ -86,7 +86,7 @@ private lemma integral_comp_kinetic_energy {m : ℝ} (hm : 0 < m) (g : ℝ → �
   ring
 
 /-- The reactivity as an integral over the kinetic energy of the relative motion. -/
-theorem reactivity_eq_integral_energy (σ : ℝ → ℝ) {m T : ℝ} (hm : 0 < m) (hT : 0 < T) :
+lemma reactivity_eq_integral_energy (σ : ℝ → ℝ) {m T : ℝ} (hm : 0 < m) (hT : 0 < T) :
     reactivity σ m T = √(8 / (π * m)) * T ^ (-(3 / 2) : ℝ) *
       ∫ ε in Ioi (0 : ℝ), σ ε * ε * Real.exp (-(ε / T)) := by
   have hπ := Real.pi_pos

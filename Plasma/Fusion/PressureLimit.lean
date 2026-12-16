@@ -5,7 +5,7 @@ Authors: Bastiaan Braams
 -/
 module
 
-public import Plasma.Species.PlasmaFrequency
+public import Plasma.Species.PlasmaBeta
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic

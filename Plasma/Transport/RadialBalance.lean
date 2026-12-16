@@ -144,7 +144,6 @@ lemma steady_cylindrical_profile {T T' : ℝ → ℝ} {κ S a r : ℝ} (hκ : κ
     (hT : ∀ r, 0 ≤ r → HasDerivAt T (T' r) r)
     (hbal : ∀ r, 0 ≤ r → HasDerivAt (fun r => r * (-κ * T' r)) (r * S) r) (hr : 0 ≤ r)
     (hra : r ≤ a) : T r = T a + S * (a ^ 2 - r ^ 2) / (4 * κ) := by
-  -- The heat that passes a cylinder equals the heat produced within it.
   have hflux (x : ℝ) (hx : 0 ≤ x) : x * (-κ * T' x) = S * x ^ 2 / 2 := by
     have hd (y : ℝ) (hy : 0 ≤ y) :
         HasDerivAt (fun y => y * (-κ * T' y) - S * y ^ 2 / 2) 0 y := by

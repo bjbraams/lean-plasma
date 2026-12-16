@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 # Sonine moments of a velocity distribution
 
+The expansion coefficients of a distribution in Sonine polynomials.
+
 ## i. Overview
 
 A distribution function that is close to a Maxwellian is expanded in Sonine polynomials of the
@@ -105,7 +107,7 @@ private lemma integral_sonine_space (ℓ : ℕ) (g : ℝ → ℝ) :
 
 /-- Sonine polynomials of different degrees in the squared speed are orthogonal with the weight
 `|v|^(2ℓ) exp(-|v|²)` over velocity space. -/
-theorem integral_sonine_mul_of_ne (ℓ : ℕ) {n m : ℕ} (h : n ≠ m) :
+lemma integral_sonine_mul_of_ne (ℓ : ℕ) {n m : ℕ} (h : n ≠ m) :
     ∫ v : EuclideanSpace ℝ (Fin 3), ‖v‖ ^ (2 * ℓ) * (Real.exp (-‖v‖ ^ 2) *
       ((soninePolynomial (ℓ + 1 / 2) n).eval (‖v‖ ^ 2) *
         (soninePolynomial (ℓ + 1 / 2) m).eval (‖v‖ ^ 2))) = 0 := by
@@ -115,7 +117,7 @@ theorem integral_sonine_mul_of_ne (ℓ : ℕ) {n m : ℕ} (h : n ≠ m) :
     mul_zero]
 
 /-- The normalization of the Sonine polynomials over velocity space. -/
-theorem integral_sonine_sq (ℓ n : ℕ) :
+lemma integral_sonine_sq (ℓ n : ℕ) :
     ∫ v : EuclideanSpace ℝ (Fin 3), ‖v‖ ^ (2 * ℓ) * (Real.exp (-‖v‖ ^ 2) *
       (soninePolynomial (ℓ + 1 / 2) n).eval (‖v‖ ^ 2) ^ 2) =
         2 * Real.pi * (Real.Gamma (n + ℓ + 3 / 2) / n.factorial) := by

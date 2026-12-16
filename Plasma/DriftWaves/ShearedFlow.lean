@@ -135,7 +135,7 @@ lemma deriv_deriv_shearedWave_y (D σ k₀ l t x y : ℝ) :
   ring
 
 /-- The plane wave solves the equation for a scalar in the flow `σ x` with the diffusivity `D`. -/
-theorem shearedWave_equation (D σ k₀ l t x y : ℝ) :
+lemma shearedWave_equation (D σ k₀ l t x y : ℝ) :
     deriv (fun t => shearedWave D σ k₀ l t x y) t +
         σ * x * deriv (fun y => shearedWave D σ k₀ l t x y) y =
       D * (deriv (deriv fun x => shearedWave D σ k₀ l t x y) x +

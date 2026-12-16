@@ -101,7 +101,7 @@ variable {ωn ωT ωD τ k csq : ℝ} {ω : ℂ}
 
 /-- A mode with the frequency `ω ≠ 0` and a potential different from zero exists if and only if `ω`
 satisfies the dispersion relation. -/
-theorem exists_ionTemperatureGradientMode_iff (hω : ω ≠ 0) {φ : ℂ} (hφ : φ ≠ 0) :
+lemma exists_ionTemperatureGradientMode_iff (hω : ω ≠ 0) {φ : ℂ} (hφ : φ ≠ 0) :
     (∃ n u T, IsIonTemperatureGradientMode ωn ωT ωD τ k csq ω φ n u T) ↔
       temperatureGradientDispersion ωn ωT ωD τ k csq ω = 0 := by
   rw [temperatureGradientDispersion]
@@ -175,7 +175,7 @@ private lemma exists_im_pos_iff {a b c : ℝ} (ha : 0 < a) :
 
 /-- For zero parallel wave number there is a growing mode exactly if
 `(ω_n - (1 + 5 τ / 3) ω_D)² < 4 τ ω_D (ω_T - (2 / 3) ω_n)`. -/
-theorem exists_unstable_iff (hτ : 0 < τ) {φ : ℂ} (hφ : φ ≠ 0) :
+lemma exists_unstable_iff (hτ : 0 < τ) {φ : ℂ} (hφ : φ ≠ 0) :
     (∃ ω n u T, 0 < ω.im ∧ IsIonTemperatureGradientMode ωn ωT ωD τ 0 csq ω φ n u T) ↔
       (ωn - (1 + 5 * τ / 3) * ωD) ^ 2 < 4 * τ * (ωD * (ωT - 2 / 3 * ωn)) := by
   rw [← exists_im_pos_iff hτ]
@@ -198,7 +198,7 @@ theorem exists_unstable_iff (hτ : 0 < τ) {φ : ℂ} (hφ : φ ≠ 0) :
 
 /-- Without curvature, or with a curvature and a temperature gradient in opposite directions, there
 is no growing mode with zero parallel wave number. -/
-theorem not_unstable_of_no_drive (hτ : 0 < τ) {φ : ℂ} (hφ : φ ≠ 0)
+lemma not_unstable_of_no_drive (hτ : 0 < τ) {φ : ℂ} (hφ : φ ≠ 0)
     (h : ωD * (ωT - 2 / 3 * ωn) ≤ 0) :
     ¬ ∃ ω n u T, 0 < ω.im ∧ IsIonTemperatureGradientMode ωn ωT ωD τ 0 csq ω φ n u T := by
   rw [exists_unstable_iff hτ hφ, not_lt]
@@ -207,7 +207,7 @@ theorem not_unstable_of_no_drive (hτ : 0 < τ) {φ : ℂ} (hφ : φ ≠ 0)
 /-- For a flat density and unfavorable curvature the mode with zero parallel wave number grows
 exactly if `ω_T` exceeds `(1 + 5 τ / 3)² ω_D / (4 τ)`. The critical gradient is proportional to the
 curvature. -/
-theorem exists_unstable_flat_density_iff (hτ : 0 < τ) (hD : 0 < ωD) {φ : ℂ} (hφ : φ ≠ 0) :
+lemma exists_unstable_flat_density_iff (hτ : 0 < τ) (hD : 0 < ωD) {φ : ℂ} (hφ : φ ≠ 0) :
     (∃ ω n u T, 0 < ω.im ∧ IsIonTemperatureGradientMode 0 ωT ωD τ 0 csq ω φ n u T) ↔
       (1 + 5 * τ / 3) ^ 2 / (4 * τ) * ωD < ωT := by
   have h3 : (1 + 5 * τ / 3) ^ 2 / (4 * τ) * ωD < ωT ↔

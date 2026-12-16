@@ -17,8 +17,8 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 ## i. Overview
 
 The relative motion of two charged particles satisfies `m r'' = K r / |r|³`, where `m` is the
-reduced mass and `K = q_a q_b / (4π ε₀)`. The angular momentum per unit mass `L = r × v` is
-constant, and so is the vector `v × L + (K / m) r / |r|`, which is the Laplace-Runge-Lenz vector up
+reduced mass and `K = q_a q_b / (4π ε₀)`. The angular momentum per unit mass `L = r ⨯ v` is
+constant, and so is the vector `v ⨯ L + (K / m) r / |r|`, which is the Laplace-Runge-Lenz vector up
 to a factor.
 
 In a scattering orbit the distance tends to infinity at early and at late times, and the velocity
@@ -148,7 +148,7 @@ lemma energy_eq (h : IsCoulombScattering m K r v vi vf) (t t' : ℝ) :
     ring
   exact is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) (fun t => (hd t).deriv) t t'
 
-/-- The vector `v × L + (K / m) r / |r|` is constant. -/
+/-- The vector `v ⨯ L + (K / m) r / |r|` is constant. -/
 lemma lenz_eq (h : IsCoulombScattering m K r v vi vf) (t t' : ℝ) :
     v t ⨯ₑ₃ (r t ⨯ₑ₃ v t) + (K / m) • ‖r t‖⁻¹ • r t =
       v t' ⨯ₑ₃ (r t' ⨯ₑ₃ v t') + (K / m) • ‖r t'‖⁻¹ • r t' := by
@@ -305,7 +305,7 @@ lemma inner_angularMomentum (h : IsCoulombScattering m K r v vi vf) :
 
 /-- The angle of deflection `χ` in a Coulomb collision with the relative speed `g = |vi|` and the
 impact parameter `b = |L| / g` satisfies `tan (χ / 2) = b₉₀ / b`, where `b₉₀ = |K| / (m g²)`. -/
-theorem tan_half_angle (h : IsCoulombScattering m K r v vi vf) {b : ℝ} (hb : 0 < b)
+lemma tan_half_angle (h : IsCoulombScattering m K r v vi vf) {b : ℝ} (hb : 0 < b)
     (hL : ‖r 0 ⨯ₑ₃ v 0‖ = ‖vi‖ * b) :
     Real.tan (InnerProductGeometry.angle vi vf / 2) = |K| / (m * ‖vi‖ ^ 2) / b := by
   set L := r 0 ⨯ₑ₃ v 0 with hLdef

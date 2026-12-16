@@ -507,7 +507,7 @@ lemma HasGrowingWave.of_mem_Ioo (hF : IsSmoothProfile F) {a b k k' : ℝ} (ha : 
 /-- The Penrose criterion for a fixed wavenumber. Let `F` have a nondegenerate minimum at `w₀` and
 let `P(w) ≤ a` at all other zeros `w` of `F'`, where `a ≥ 0`. A wave with `k² > a` grows if and only
 if `k² < P(w₀)`. -/
-theorem hasGrowingWave_iff_sq_lt (hF : IsSmoothProfile F) {w₀ a k : ℝ} (hw₀ : deriv F w₀ = 0)
+lemma hasGrowingWave_iff_sq_lt (hF : IsSmoothProfile F) {w₀ a k : ℝ} (hw₀ : deriv F w₀ = 0)
     (hw₀' : 0 < deriv (deriv F) w₀) (ha : 0 ≤ a)
     (hother : ∀ w, w ≠ w₀ → deriv F w = 0 → penroseIntegral F w ≤ a) (hk : a < k ^ 2) :
     HasGrowingWave F k ↔ k ^ 2 < penroseIntegral F w₀ := by
@@ -534,7 +534,7 @@ theorem hasGrowingWave_iff_sq_lt (hF : IsSmoothProfile F) {w₀ a k : ℝ} (hw�
 and let `P(w) ≤ 0` at all other zeros `w` of `F'`. This holds if `F` has its largest value at all
 other zeros. Then one of the waves with the wavenumbers `2 π m / L` grows if and only if
 `(2 π / L)² < P(w₀)`. -/
-theorem exists_hasGrowingWave_torus_iff (hF : IsSmoothProfile F) {w₀ L : ℝ} (hL : 0 < L)
+lemma exists_hasGrowingWave_torus_iff (hF : IsSmoothProfile F) {w₀ L : ℝ} (hL : 0 < L)
     (hw₀ : deriv F w₀ = 0) (hw₀' : 0 < deriv (deriv F) w₀)
     (hother : ∀ w, w ≠ w₀ → deriv F w = 0 → penroseIntegral F w ≤ 0) :
     (∃ m : ℤ, m ≠ 0 ∧ HasGrowingWave F (2 * Real.pi * m / L)) ↔

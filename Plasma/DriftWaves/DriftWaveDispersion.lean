@@ -91,7 +91,7 @@ structure IsDriftWave (n L T m e B : ℝ) (φ n₁ u v : ℝ → ℝ → ℝ →
 
 /-- A plane wave `a cos (k x + l y - ω t)` of the potential belongs to a drift wave if and only if
 its frequency is `ω_* / (1 + (k² + l²) ρ²)`, where `ω_*` is the diamagnetic frequency. -/
-theorem isDriftWave_iff {n L T m e B a k l ω : ℝ} (hn : n ≠ 0) (hL : L ≠ 0) (hT : 0 < T)
+lemma isDriftWave_iff {n L T m e B a k l ω : ℝ} (hn : n ≠ 0) (hL : L ≠ 0) (hT : 0 < T)
     (hm : 0 < m) (he : e ≠ 0) (hB : B ≠ 0) (ha : a ≠ 0) (hkl : k ^ 2 + l ^ 2 ≠ 0) :
     (∃ n₁ u v, IsDriftWave n L T m e B (fun t x y => a * Real.cos (k * x + l * y - ω * t)) n₁ u v) ↔
       ω = diamagneticFrequency l T e B L /

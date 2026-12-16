@@ -12,7 +12,10 @@ import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Topology.Order.IntermediateValue
 /-!
+
 # Positive real values of a holomorphic function on the upper half-plane
+
+## i. Overview
 
 Let `f` be continuous on the closed upper half-plane, holomorphic on the open upper half-plane and
 zero in the limit at infinity. Let `S` be the set of the positive numbers `κ` for which `f u = κ`
@@ -20,25 +23,39 @@ has a solution `u` in the open half-plane. The endpoints of `S` are controlled b
 on the real axis. This replaces the argument principle in questions about the existence of
 solutions.
 
-## Main results
+## ii. Key results
 
-* `exists_real_gt_of_im_pos`: if `S` is not empty then its supremum is the value of `f` at some real
-  number, and `S` does not contain its supremum.
-* `exists_im_pos_eq_of_mem_Ioo`: if `f` has no value in the interval `(a, b)` on the real axis, then
-  `S` contains all of the interval or no part of it.
-* `exists_im_pos_eq_near`: a real value at a real number `x` is a limit of elements of `S` if the
+- `exists_real_gt_of_im_pos` : If `S` is not empty then its supremum is the value of `f` at some
+  real number, and `S` does not contain its supremum.
+- `exists_im_pos_eq_of_mem_Ioo` : If `f` has no value in the interval `(a, b)` on the real axis,
+  then `S` contains all of the interval or no part of it.
+- `exists_im_pos_eq_near` : A real value at a real number `x` is a limit of elements of `S` if the
   derivative of `f` at `x` is not real. The sign of its imaginary part gives the side.
+
+## iii. Table of contents
+
+- A. Positive real values
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Complex Filter Topology Set Metric Bornology
 
+/-!
+
+## A. Positive real values
+
+-/
+
 variable {f : ℂ → ℂ}
 
 /-- A function that tends to zero at infinity in the closed upper half-plane is small outside of a
 large disc. -/
-theorem exists_forall_norm_lt_of_tendsto
+lemma exists_forall_norm_lt_of_tendsto
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
     ∃ R : ℝ, ∀ u : ℂ, 0 ≤ u.im → R < ‖u‖ → ‖f u‖ < ε := by
   have h1 := h0 (ball_mem_nhds 0 hε)
@@ -50,12 +67,12 @@ theorem exists_forall_norm_lt_of_tendsto
   simpa using h2
 
 /-- The part of the closed upper half-plane in a closed ball is compact. -/
-theorem isCompact_closedBall_inter_im_nonneg (R : ℝ) :
+lemma isCompact_closedBall_inter_im_nonneg (R : ℝ) :
     IsCompact (closedBall (0 : ℂ) R ∩ {u | 0 ≤ u.im}) :=
   (isCompact_closedBall 0 R).inter_right (isClosed_le continuous_const continuous_im)
 
 /-- A nonzero limit of values on the open upper half-plane is a value on the closed half-plane. -/
-private theorem exists_eq_of_mem_closure (hc : ContinuousOn f {u | 0 ≤ u.im})
+private lemma exists_eq_of_mem_closure (hc : ContinuousOn f {u | 0 ≤ u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ : ℂ} (hκ : κ ≠ 0)
     (h : κ ∈ closure (f '' {u | 0 < u.im})) : ∃ u : ℂ, 0 ≤ u.im ∧ f u = κ := by
   have hκ' : 0 < ‖κ‖ := norm_pos_iff.mpr hκ
@@ -77,7 +94,7 @@ private theorem exists_eq_of_mem_closure (hc : ContinuousOn f {u | 0 ≤ u.im})
 
 /-- The set of real numbers that are values on the open upper half-plane is open if it has a nonzero
 element. -/
-private theorem isOpen_setOf_real (hd : DifferentiableOn ℂ f {u | 0 < u.im})
+private lemma isOpen_setOf_real (hd : DifferentiableOn ℂ f {u | 0 < u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ : ℝ} (hκ : κ ≠ 0)
     (h : ∃ u : ℂ, 0 < u.im ∧ f u = κ) : IsOpen {κ : ℝ | ∃ u : ℂ, 0 < u.im ∧ f u = κ} := by
   have hU : IsOpen {u : ℂ | 0 < u.im} := isOpen_lt continuous_const continuous_im
@@ -100,7 +117,7 @@ private theorem isOpen_setOf_real (hd : DifferentiableOn ℂ f {u | 0 < u.im})
 /-- Let `f` be continuous on the closed upper half-plane, holomorphic on the open half-plane and
 zero at infinity. If `f` has a positive real value on the open half-plane, then the supremum of
 these values is larger than each of them and is the value of `f` at a real number. -/
-theorem exists_real_gt_of_im_pos (hc : ContinuousOn f {u | 0 ≤ u.im})
+lemma exists_real_gt_of_im_pos (hc : ContinuousOn f {u | 0 ≤ u.im})
     (hd : DifferentiableOn ℂ f {u | 0 < u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ : ℝ} (hκ : 0 < κ)
     (h : ∃ u : ℂ, 0 < u.im ∧ f u = κ) :
@@ -144,7 +161,7 @@ theorem exists_real_gt_of_im_pos (hc : ContinuousOn f {u | 0 ≤ u.im})
 zero at infinity. If no value of `f` on the real axis lies in the interval `(a, b)` of positive
 numbers and one element of the interval is a value of `f` on the open half-plane, then all
 elements are. -/
-theorem exists_im_pos_eq_of_mem_Ioo (hc : ContinuousOn f {u | 0 ≤ u.im})
+lemma exists_im_pos_eq_of_mem_Ioo (hc : ContinuousOn f {u | 0 ≤ u.im})
     (hd : DifferentiableOn ℂ f {u | 0 < u.im})
     (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {a b κ κ' : ℝ} (ha : 0 ≤ a)
     (hab : ∀ x : ℝ, ∀ κ ∈ Ioo a b, f x ≠ κ) (hκ : κ ∈ Ioo a b) (hκ' : κ' ∈ Ioo a b)
@@ -169,7 +186,7 @@ theorem exists_im_pos_eq_of_mem_Ioo (hc : ContinuousOn f {u | 0 ≤ u.im})
 `c` at the real number `x`. If `c` is not real, then the open half-plane contains points at which
 `f` has real values arbitrarily close to `κ₀`. These values are smaller than `κ₀` if `Im c > 0` and
 larger if `Im c < 0`. -/
-theorem exists_im_pos_eq_near {x κ₀ : ℝ} {c : ℂ} (hc : ContinuousOn f {u | 0 < u.im})
+lemma exists_im_pos_eq_near {x κ₀ : ℝ} {c : ℂ} (hc : ContinuousOn f {u | 0 < u.im})
     (hd : HasDerivWithinAt f c {u | 0 < u.im} x) (hx : f x = κ₀) (hci : c.im ≠ 0) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ u : ℂ, ∃ κ : ℝ, 0 < u.im ∧ f u = κ ∧ |κ - κ₀| < ε ∧ 0 < (κ₀ - κ) * c.im := by

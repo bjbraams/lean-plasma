@@ -103,7 +103,7 @@ lemma dist_cylindricalPoint (R₁ φ Z₁ R₂ φ' Z₂ : ℝ) :
     R₂ ^ 2 * sin_sq_add_cos_sq φ'
 
 /-- The mutual inductance of two coaxial circles with the smallest distance `d`. -/
-theorem circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h₁ : 0 < R₁) (h₂ : 0 < R₂)
+lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h₁ : 0 < R₁) (h₂ : 0 < R₂)
     (hd0 : d ≠ 0) (hd : d ^ 2 = (R₁ - R₂) ^ 2 + (Z₁ - Z₂) ^ 2) :
     circleMutualInductance μ₀ R₁ Z₁ R₂ Z₂ =
       μ₀ * √(R₁ * R₂) * ringIntegral (d / √(R₁ * R₂)) := by
@@ -215,7 +215,7 @@ private lemma integral_ring_remainder :
 
 /-- For a small distance of the circles the integral has the expansion
 `G(ε) = log (8 / ε) - 2 + o(1)`. -/
-theorem tendsto_ringIntegral_sub_log :
+lemma tendsto_ringIntegral_sub_log :
     Tendsto (fun ε => ringIntegral ε - (log (8 / ε) - 2)) (𝓝[>] 0) (𝓝 0) := by
   -- The numerator is `cos (θ / 2)` minus a term of second order in `θ`.
   set r : ℝ → ℝ := fun θ => cos (θ / 2) - cos θ with hr
@@ -336,7 +336,7 @@ variable {μ₀ R : ℝ}
 /-- The external inductance. The flux of a wire at the centre of the ring through the circle on the
 surface at the angle `α` is `μ₀ R (log (8 R / a) - 2)` per unit current, up to terms that vanish
 with `a / R` in comparison with `μ₀ R`. -/
-theorem tendsto_externalInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α : ℝ) :
+lemma tendsto_externalInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α : ℝ) :
     Tendsto (fun a => circleMutualInductance μ₀ R 0 (R + a * cos α) (a * sin α) / (μ₀ * R) -
       (log (8 * R / a) - 2)) (𝓝[>] 0) (𝓝 0) := by
   -- The geometric mean of the two radii in units of `R`.
@@ -421,7 +421,7 @@ lemma internalFieldEnergy_eq {Bθ : ℝ → ℝ} {a I : ℝ} (hμ : μ₀ ≠ 0)
 /-- The sum of the external inductance and of the internal inductance `μ₀ R l_i / 2` is the
 inductance `μ₀ R (log (8 R / a) - 2 + l_i / 2)` of a thin ring, up to terms that vanish with `a / R`
 in comparison with `μ₀ R`. -/
-theorem tendsto_inductance_sub_ringInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α li : ℝ) :
+lemma tendsto_inductance_sub_ringInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α li : ℝ) :
     Tendsto (fun a => (circleMutualInductance μ₀ R 0 (R + a * cos α) (a * sin α) +
       μ₀ * R * (li / 2) - ringInductance μ₀ a li R) / (μ₀ * R)) (𝓝[>] 0) (𝓝 0) := by
   refine (tendsto_externalInductance hμ hR α).congr fun a => ?_

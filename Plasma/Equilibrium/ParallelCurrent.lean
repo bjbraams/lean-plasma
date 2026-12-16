@@ -12,7 +12,7 @@ public import Plasma.Equilibrium.Basic
 
 ## i. Overview
 
-In a static equilibrium `J × B = ∇p` the current perpendicular to the field is `B × ∇p / B²`, the
+In a static equilibrium `J ⨯ B = ∇p` the current perpendicular to the field is `B ⨯ ∇p / B²`, the
 diamagnetic current. The parallel current is `σ B` with `σ = J ⬝ B / B²`. The perpendicular current
 by itself has a divergence if the field strength varies. Because the complete current and the
 magnetic field have zero divergence, the parallel current satisfies
@@ -54,7 +54,7 @@ variable {𝓕 : FreeSpace} {B J : Space → EuclideanSpace ℝ (Fin 3)} {p : Sp
 
 -/
 
-/-- The perpendicular current `B × ∇p / B²`. -/
+/-- The perpendicular current `B ⨯ ∇p / B²`. -/
 noncomputable def perpendicularCurrent (B : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ)
     (x : Space) : EuclideanSpace ℝ (Fin 3) := (‖B x‖ ^ 2)⁻¹ • (B x ⨯ₑ₃ ∇ p x)
 
@@ -80,7 +80,7 @@ lemma IsStaticEquilibrium.currentDensity_eq_add (h : IsStaticEquilibrium 𝓕 B 
 
 /-- The derivative of `σ = J ⬝ B / B²` along the magnetic field is the opposite of the divergence of
 the perpendicular current. -/
-theorem IsStaticEquilibrium.inner_grad_parallelCurrentRatio (h : IsStaticEquilibrium 𝓕 B J p)
+lemma IsStaticEquilibrium.inner_grad_parallelCurrentRatio (h : IsStaticEquilibrium 𝓕 B J p)
     (hB' : ContDiff ℝ 2 B) (hB0 : ∀ x, B x ≠ 0) (x : Space) :
     ⟪B x, ∇ (parallelCurrentRatio B J) x⟫_ℝ = -(∇ ⬝ perpendicularCurrent B p) x := by
   have hB := hB'.differentiable two_ne_zero
@@ -100,8 +100,8 @@ theorem IsStaticEquilibrium.inner_grad_parallelCurrentRatio (h : IsStaticEquilib
     funext x
     rw [Pi.sub_apply, h.currentDensity_eq_add (hB0 x), add_sub_cancel_right]
   have hσB : Differentiable ℝ fun x => parallelCurrentRatio B J x • B x := hσ.smul hB
-  have h1 := div_fun_smul hσ hB x
-  rw [h.div_eq_zero, mul_zero, zero_add, real_inner_comm] at h1
+  have h1 := div_fun_smul _ _ hσ hB x
+  rw [h.div_eq_zero, mul_zero, add_zero, real_inner_comm] at h1
   have h2 : (∇ ⬝ perpendicularCurrent B p) x =
       (∇ ⬝ J) x - (∇ ⬝ fun x => parallelCurrentRatio B J x • B x) x := by
     have hi {f : Space → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f) (i : Fin 3) :

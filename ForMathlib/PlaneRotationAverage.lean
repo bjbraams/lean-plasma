@@ -17,7 +17,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
+
 # Averages over rotations of a plane and the action of a closed curve
+
+## i. Overview
 
 The plane with the coordinates `z` and `p` is rotated about the origin, and `r` is a parameter. For
 a continuously differentiable function `F (z, p, r)` whose averages over the circles about the
@@ -32,19 +35,34 @@ over the circle through `(z, p)` is the area enclosed by the curve with the coor
 has average zero over each circle. It is therefore the derivative of a function along the rotation.
 This is the first step of averaging for an oscillation in a potential well that changes slowly.
 
-## Main results
+## ii. Key results
 
-* `phaseRotation`: the rotation.
-* `exists_fderiv_rotation_eq`: solution of the equation for the derivative along the rotation.
-* `circleAction`: the area enclosed by a closed curve.
-* `fderiv_circleAction_rotation`: the area is invariant under rotations.
-* `exists_circleAction_corrector`: the function that corrects the action to first order.
-* `circleAction_eq_setIntegral`: the action as an integral over the position.
+- `phaseRotation` : The rotation.
+- `exists_fderiv_rotation_eq` : Solution of the equation for the derivative along the rotation.
+- `circleAction` : The area enclosed by a closed curve.
+- `fderiv_circleAction_rotation` : The area is invariant under rotations.
+- `exists_circleAction_corrector` : The function that corrects the action to first order.
+- `circleAction_eq_setIntegral` : The action as an integral over the position.
+
+## iii. Table of contents
+
+- A. Averages over rotations
+- B. The action
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open MeasureTheory Set Real
+
+/-!
+
+## A. Averages over rotations
+
+-/
 
 /-- The rotation of the first two coordinates through the angle `s`. The third coordinate is a
 parameter. -/
@@ -116,7 +134,7 @@ private lemma fderiv_integral_apply {f : (ℝ × ℝ × ℝ) × ℝ → ℝ} (hf
 
 /-- If the averages of `F` over the circles about the origin vanish, then `F` is the derivative
 along the rotation of a continuously differentiable function. -/
-theorem exists_fderiv_rotation_eq {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F)
+lemma exists_fderiv_rotation_eq {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F)
     (hmean : ∀ q, ∫ s in (0 : ℝ)..2 * π, F (phaseRotation q s) = 0) :
     ∃ g : ℝ × ℝ × ℝ → ℝ, ContDiff ℝ 1 g ∧ ∀ q, fderiv ℝ g q (q.2.1, -q.1, 0) = F q := by
   set G : ℝ × ℝ × ℝ → ℝ := fun q => ∫ s in (0 : ℝ)..2 * π, s * F (phaseRotation q s) with hG
@@ -125,7 +143,6 @@ theorem exists_fderiv_rotation_eq {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff
     (contDiff_snd.mul (hF.comp contDiff_phaseRotation))
   refine ⟨fun q => (2 * π)⁻¹ * G q, contDiff_const.mul hG1, fun q => ?_⟩
   have hGd := (hG1.differentiable one_ne_zero q).hasFDerivAt
-  -- The function along the rotation is the integral over a moving interval.
   set φ : ℝ → ℝ := fun s => F (phaseRotation q s) with hφ
   have hφc : Continuous φ := hF.continuous.comp (continuous_phaseRotation q)
   have hφp (s : ℝ) : φ (s + 2 * π) = φ s := by simp only [hφ, phaseRotation_add_two_pi]
@@ -167,7 +184,11 @@ theorem exists_fderiv_rotation_eq {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff
   have := pi_pos.ne'
   field_simp
 
-/-! ### The action -/
+/-!
+
+## B. The action
+
+-/
 
 variable {x : ℝ × ℝ → ℝ}
 
@@ -188,7 +209,7 @@ lemma circleAction_phaseRotation (x : ℝ × ℝ → ℝ) (q : ℝ × ℝ × ℝ
   integral_phaseRotation_phaseRotation (fun q => q.1 * x (q.1, q.2.2)) q t
 
 /-- The derivative of the action along the rotation vanishes. -/
-theorem fderiv_circleAction_rotation (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ) :
+lemma fderiv_circleAction_rotation (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ) :
     fderiv ℝ (circleAction x) q (q.2.1, -q.1, 0) = 0 := by
   have h1 := hasDerivAt_phaseRotation q 0
   rw [phaseRotation_zero] at h1
@@ -249,7 +270,6 @@ lemma fderiv_circleAction_fst (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ) :
     have h3 : HasDerivAt (fun z : ℝ => z * cos s + q.2.1 * sin s) (cos s) q.1 := by
       simpa using ((hasDerivAt_id q.1).mul_const (cos s)).add_const (q.2.1 * sin s)
     exact h2.unique (h3.fun_mul ((hxz _).comp q.1 h3))
-  -- Integration by parts over the full turn.
   have hparts : ∫ s in (0 : ℝ)..2 * π, (cos s * x (Z s, q.2.2) + sin s * (D s * P s)) = 0 := by
     have h1 (s : ℝ) : HasDerivAt (fun s => sin s * x (Z s, q.2.2))
         (cos s * x (Z s, q.2.2) + sin s * (D s * P s)) s :=
@@ -271,7 +291,7 @@ lemma fderiv_circleAction_fst (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ) :
 
 /-- The combination of derivatives that drives the slow change of the action is the derivative along
 the rotation of a continuously differentiable function. -/
-theorem exists_circleAction_corrector (hx : ContDiff ℝ 2 x) :
+lemma exists_circleAction_corrector (hx : ContDiff ℝ 2 x) :
     ∃ g : ℝ × ℝ × ℝ → ℝ, ContDiff ℝ 1 g ∧ ∀ q, fderiv ℝ g q (q.2.1, -q.1, 0) =
       fderiv ℝ x (q.1, q.2.2) (1, 0) * fderiv ℝ (circleAction x) q (0, 0, 1) -
         fderiv ℝ (circleAction x) q (1, 0, 0) * fderiv ℝ x (q.1, q.2.2) (0, 1) := by
@@ -287,7 +307,6 @@ theorem exists_circleAction_corrector (hx : ContDiff ℝ 2 x) :
       Continuous fun s => fderiv ℝ x ((phaseRotation q s).1, q.2.2) w :=
     ((hx1.continuous_fderiv one_ne_zero).comp
       ((continuous_phaseRotation q).fst.prodMk continuous_const)).clm_apply continuous_const
-  -- Both derivatives of the action are known on the whole circle.
   have hparam (s : ℝ) : fderiv ℝ (circleAction x) (phaseRotation q s) (0, 0, 1) =
       fderiv ℝ (circleAction x) q (0, 0, 1) := by
     rw [fderiv_circleAction_param hx1, fderiv_circleAction_param hx1]
@@ -323,7 +342,7 @@ theorem exists_circleAction_corrector (hx : ContDiff ℝ 2 x) :
 /-- The action as an integral over the position. The circle through `(z, p)` has the radius
 `√(z² + p²)`, and the momentum at the coordinate `u` is `√(z² + p² - u²)`. The interval may extend
 beyond the circle, where the square root is zero. -/
-theorem circleAction_eq_setIntegral (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ) {R : ℝ} (hR : 0 ≤ R)
+lemma circleAction_eq_setIntegral (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ) {R : ℝ} (hR : 0 ≤ R)
     (hq : q.1 ^ 2 + q.2.1 ^ 2 ≤ R ^ 2) :
     circleAction x q =
       2 * ∫ u in Icc (-R) R, √(q.1 ^ 2 + q.2.1 ^ 2 - u ^ 2) * fderiv ℝ x (u, q.2.2) (1, 0) := by

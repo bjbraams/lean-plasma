@@ -7,21 +7,29 @@ module
 
 public import ForMathlib.PlasmaDispersionFunction
 /-!
+
 # The plasma dispersion function on the imaginary axis
+
+## i. Overview
 
 For a positive real number `y` the number `1 + z Z(z)` at `z = i y`, with the plasma dispersion
 function `Z`, is real and equal to `π ^ (-1/2) ∫ t² / (t² + y²) exp (-t²) dt`. It decreases from
 the value one at `y = 0`.
 
-## Main definitions
+## ii. Key results
 
-* `plasmaDispersionImag`: the function `1 + i y Z(i y)`.
+- `plasmaDispersionImag` : The function `1 + i y Z(i y)`.
+- `ofReal_plasmaDispersionImag` : The function is real.
+- `plasmaDispersionImag_eq_integral` : The integral representation.
+- `antitoneOn_plasmaDispersionImag` : The function is antitone.
 
-## Main results
+## iii. Table of contents
 
-* `ofReal_plasmaDispersionImag`: the function is real.
-* `plasmaDispersionImag_eq_integral`: the integral representation.
-* `antitoneOn_plasmaDispersionImag`: the function is antitone.
+- A. Values on the imaginary axis
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -30,23 +38,29 @@ open Complex MeasureTheory Set
 
 open scoped Real
 
+/-!
+
+## A. Values on the imaginary axis
+
+-/
+
 /-- The real part of `1 + i y Z(i y)` for the plasma dispersion function `Z`. -/
 noncomputable def plasmaDispersionImag (y : ℝ) : ℝ := (1 + I * y * plasmaDispersion (I * y)).re
 
-theorem plasmaDispersionImag_def (y : ℝ) :
+lemma plasmaDispersionImag_def (y : ℝ) :
     plasmaDispersionImag y = (1 + I * y * plasmaDispersion (I * y)).re := (rfl)
 
 @[simp]
-theorem plasmaDispersionImag_zero : plasmaDispersionImag 0 = 1 := by
+lemma plasmaDispersionImag_zero : plasmaDispersionImag 0 = 1 := by
   simp [plasmaDispersionImag_def]
 
 @[fun_prop]
-theorem continuous_plasmaDispersionImag : Continuous plasmaDispersionImag := by
+lemma continuous_plasmaDispersionImag : Continuous plasmaDispersionImag := by
   have h := differentiable_plasmaDispersion.continuous
   rw [funext plasmaDispersionImag_def]
   fun_prop
 
-private theorem integrable_sq_div (y : ℝ) :
+private lemma integrable_sq_div (y : ℝ) :
     Integrable fun t : ℝ => t ^ 2 / (t ^ 2 + y ^ 2) * Real.exp (-t ^ 2) := by
   have h : Integrable fun t : ℝ => Real.exp (-t ^ 2) := by
     simpa using integrable_exp_neg_mul_sq one_pos
@@ -55,7 +69,7 @@ private theorem integrable_sq_div (y : ℝ) :
   rw [Real.norm_of_nonneg (by positivity)]
   exact div_le_one_of_le₀ (le_add_of_nonneg_right (sq_nonneg y)) (by positivity)
 
-private theorem one_add_mul_plasmaDispersion {y : ℝ} (hy : 0 < y) :
+private lemma one_add_mul_plasmaDispersion {y : ℝ} (hy : 0 < y) :
     1 + I * y * plasmaDispersion (I * y) =
       (((√π)⁻¹ * ∫ t : ℝ, t ^ 2 / (t ^ 2 + y ^ 2) * Real.exp (-t ^ 2) : ℝ) : ℂ) := by
   have hz : 0 < (I * y : ℂ).im := by simpa using hy
@@ -92,17 +106,17 @@ private theorem one_add_mul_plasmaDispersion {y : ℝ} (hy : 0 < y) :
   field_simp
 
 /-- The integral representation on the positive imaginary axis. -/
-theorem plasmaDispersionImag_eq_integral {y : ℝ} (hy : 0 < y) :
+lemma plasmaDispersionImag_eq_integral {y : ℝ} (hy : 0 < y) :
     plasmaDispersionImag y = (√π)⁻¹ * ∫ t : ℝ, t ^ 2 / (t ^ 2 + y ^ 2) * Real.exp (-t ^ 2) := by
   rw [plasmaDispersionImag_def, one_add_mul_plasmaDispersion hy, ofReal_re]
 
 /-- The function `1 + z Z(z)` is real on the positive imaginary axis. -/
-theorem ofReal_plasmaDispersionImag {y : ℝ} (hy : 0 < y) :
+lemma ofReal_plasmaDispersionImag {y : ℝ} (hy : 0 < y) :
     (plasmaDispersionImag y : ℂ) = 1 + I * y * plasmaDispersion (I * y) := by
   rw [one_add_mul_plasmaDispersion hy, plasmaDispersionImag_eq_integral hy]
 
 /-- The function `1 + i y Z(i y)` is antitone for `y ≥ 0`. -/
-theorem antitoneOn_plasmaDispersionImag : AntitoneOn plasmaDispersionImag (Ici 0) := by
+lemma antitoneOn_plasmaDispersionImag : AntitoneOn plasmaDispersionImag (Ici 0) := by
   have h : AntitoneOn plasmaDispersionImag (Ioi 0) := fun x (hx : 0 < x) y (hy : 0 < y) hxy => by
     rw [plasmaDispersionImag_eq_integral hx, plasmaDispersionImag_eq_integral hy]
     refine mul_le_mul_of_nonneg_left (integral_mono (integrable_sq_div y) (integrable_sq_div x)
@@ -110,7 +124,6 @@ theorem antitoneOn_plasmaDispersionImag : AntitoneOn plasmaDispersionImag (Ici 0
     dsimp only
     gcongr
   intro x (hx : 0 ≤ x) y (hy : 0 ≤ y) hxy
-  -- The value at zero is a limit of values at positive numbers.
   have hlim (a : ℝ) : Filter.Tendsto (fun d => plasmaDispersionImag (a + d)) (nhdsWithin 0 (Ioi 0))
       (nhds (plasmaDispersionImag a)) := by
     have hc : Continuous fun d => plasmaDispersionImag (a + d) := by fun_prop
@@ -120,5 +133,5 @@ theorem antitoneOn_plasmaDispersionImag : AntitoneOn plasmaDispersionImag (Ici 0
   exact h (add_pos_of_nonneg_of_pos hx hd) (add_pos_of_nonneg_of_pos hy hd) (by gcongr)
 
 /-- The function `1 + i y Z(i y)` is at most one for `y ≥ 0`. -/
-theorem plasmaDispersionImag_le_one {y : ℝ} (hy : 0 ≤ y) : plasmaDispersionImag y ≤ 1 := by
+lemma plasmaDispersionImag_le_one {y : ℝ} (hy : 0 ≤ y) : plasmaDispersionImag y ≤ 1 := by
   simpa using antitoneOn_plasmaDispersionImag (mem_Ici.mpr le_rfl) (mem_Ici.mpr hy) hy

@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 # The bounce period and the bounce action
 
+The period of a trapped particle as the derivative of its action.
+
 ## i. Overview
 
 A guiding center that moves along a magnetic field line with the arclength `l` has the energy
@@ -107,7 +109,7 @@ private lemma parallelSpeed_eq (hm : 0 < m) (l : ℝ) :
 
 /-- The time in which a particle moves from the turning point `a` to the turning point `b` is the
 integral of the inverse speed. -/
-theorem sub_eq_setIntegral_inv_speed {x v : ℝ → ℝ} {a b t₀ t₁ : ℝ} (hm : 0 < m) (ht : t₀ ≤ t₁)
+lemma sub_eq_setIntegral_inv_speed {x v : ℝ → ℝ} {a b t₀ t₁ : ℝ} (hm : 0 < m) (ht : t₀ ≤ t₁)
     (hx : ∀ t, HasDerivAt x (v t) t) (hE : ∀ t, m * v t ^ 2 / 2 + U (x t) = E)
     (hv : ∀ t ∈ Ioo t₀ t₁, 0 < v t) (ha : x t₀ = a) (hb : x t₁ = b) :
     t₁ - t₀ = ∫ l in Ioo a b, (parallelSpeed m U E l)⁻¹ := by
@@ -139,7 +141,7 @@ theorem sub_eq_setIntegral_inv_speed {x v : ℝ → ℝ} {a b t₀ t₁ : ℝ} (
 /-- The bounce period is twice the time in which the particle moves between the turning points. The
 interval from `c` to `d` may extend beyond the turning points if the motion is not possible
 there. -/
-theorem bouncePeriod_eq_two_mul_sub {x v : ℝ → ℝ} {a b t₀ t₁ : ℝ} (hm : 0 < m) (ht : t₀ ≤ t₁)
+lemma bouncePeriod_eq_two_mul_sub {x v : ℝ → ℝ} {a b t₀ t₁ : ℝ} (hm : 0 < m) (ht : t₀ ≤ t₁)
     (hx : ∀ t, HasDerivAt x (v t) t) (hE : ∀ t, m * v t ^ 2 / 2 + U (x t) = E)
     (hv : ∀ t ∈ Ioo t₀ t₁, 0 < v t) (ha : x t₀ = a) (hb : x t₁ = b) (hca : c ≤ a) (hbd : b ≤ d)
     (hout : ∀ l ∈ Icc c d, l ∉ Ioo a b → E ≤ U l) :
@@ -158,7 +160,7 @@ theorem bouncePeriod_eq_two_mul_sub {x v : ℝ → ℝ} {a b t₀ t₁ : ℝ} (h
 -/
 
 /-- The integral for the bounce period converges if the turning points are simple. -/
-theorem integrableOn_inv_parallelSpeed (hm : 0 < m) (hU : ContinuousOn U (Icc c d))
+lemma integrableOn_inv_parallelSpeed (hm : 0 < m) (hU : ContinuousOn U (Icc c d))
     (hturn : ∀ l ∈ Icc c d, U l = E → ∃ U', U' ≠ 0 ∧ HasDerivAt U U' l) :
     IntegrableOn (fun l => (parallelSpeed m U E l)⁻¹) (Icc c d) := by
   refine Integrable.mono' ((integrableOn_inv_sqrt_abs_sub hU hturn).const_mul (√(2 / m))⁻¹)
@@ -173,7 +175,7 @@ theorem integrableOn_inv_parallelSpeed (hm : 0 < m) (hU : ContinuousOn U (Icc c 
 
 /-- The derivative of the bounce action with respect to the energy is the bounce period, if the
 turning points are simple. -/
-theorem hasDerivAt_bounceAction (hm : 0 < m) (hU : ContinuousOn U (Icc c d))
+lemma hasDerivAt_bounceAction (hm : 0 < m) (hU : ContinuousOn U (Icc c d))
     (hturn : ∀ l ∈ Icc c d, U l = E → ∃ U', U' ≠ 0 ∧ HasDerivAt U U' l) :
     HasDerivAt (bounceAction m U c d) (bouncePeriod m U c d E) E := by
   have h := ((hasDerivAt_setIntegral_sqrt_sub hU hturn).const_mul √(2 * m)).const_mul 2
@@ -258,7 +260,7 @@ private lemma tendsto_half {W : ℝ → ℝ} {k L Umax : ℝ} (hL : 0 < L) (hk :
 maxima of the same height `Umax` at the ends `c` and `d` of the well with the second derivatives
 `-k₁` and `-k₂`. For `E → Umax` from below the bounce period is
 `(√(m / k₁) + √(m / k₂)) log (1 / (Umax - E))` to leading order. -/
-theorem tendsto_bouncePeriod_div_log {Umax k₁ k₂ : ℝ} (hm : 0 < m) (hcd : c < d)
+lemma tendsto_bouncePeriod_div_log {Umax k₁ k₂ : ℝ} (hm : 0 < m) (hcd : c < d)
     (hU : ContDiff ℝ 2 U) (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hc0 : U c = Umax) (hd0 : U d = Umax)
     (hc1 : deriv U c = 0) (hd1 : deriv U d = 0) (hc2 : deriv (deriv U) c = -k₁)
     (hd2 : deriv (deriv U) d = -k₂) (hlt : ∀ l ∈ Ioo c d, U l < Umax) :
@@ -313,7 +315,7 @@ theorem tendsto_bouncePeriod_div_log {Umax k₁ k₂ : ℝ} (hm : 0 < m) (hcd : 
 
 /-- At the energy of the separatrix the integral for the bounce period diverges. The particle does
 not reach the maximum of the effective potential in a finite time. -/
-theorem not_integrableOn_inv_parallelSpeed {Umax k : ℝ} (hm : 0 < m) (hcd : c < d)
+lemma not_integrableOn_inv_parallelSpeed {Umax k : ℝ} (hm : 0 < m) (hcd : c < d)
     (hU : ContDiff ℝ 2 U) (hk : 0 < k) (hc0 : U c = Umax) (hc1 : deriv U c = 0)
     (hc2 : deriv (deriv U) c = -k) (hlt : ∀ l ∈ Ioo c d, U l < Umax) :
     ¬IntegrableOn (fun l => (parallelSpeed m U Umax l)⁻¹) (Icc c d) := by

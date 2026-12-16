@@ -9,25 +9,42 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!
+
 # Fourier integrals of a Gaussian function with polynomial factors
+
+## i. Overview
 
 For `β > 0` the Fourier integrals of `exp (-β x²)`, `x exp (-β x²)` and `x² exp (-β x²)` are the
 product of `√(π / β) exp (-a² / (4 β))` and a polynomial in the frequency `a`. Products of a
 Gaussian function and a power of `1 + |x|` are integrable.
 
-## Main results
+## ii. Key results
 
-* `integrable_one_add_abs_pow_mul_exp_neg_mul_sq`: the integrability.
-* `integral_cexp_mul_gaussian`, `integral_mul_cexp_mul_gaussian`,
-  `integral_sq_mul_cexp_mul_gaussian`: the Fourier integrals.
+- `integrable_one_add_abs_pow_mul_exp_neg_mul_sq` : The integrability.
+- `integral_cexp_mul_gaussian`, `integral_mul_cexp_mul_gaussian`,
+  `integral_sq_mul_cexp_mul_gaussian` : The Fourier integrals.
+
+## iii. Table of contents
+
+- A. Fourier integrals with polynomial factors
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open Complex MeasureTheory Filter
 
+/-!
+
+## A. Fourier integrals with polynomial factors
+
+-/
+
 /-- A Gaussian function dominates every power of `1 + |x|`. -/
-theorem exists_one_add_abs_pow_mul_exp_neg_mul_sq_le {β : ℝ} (hβ : 0 < β) (N : ℕ) :
+lemma exists_one_add_abs_pow_mul_exp_neg_mul_sq_le {β : ℝ} (hβ : 0 < β) (N : ℕ) :
     ∃ C : ℝ, ∀ x : ℝ, (1 + |x|) ^ N * Real.exp (-β * x ^ 2) ≤ C * Real.exp (-(β / 2) * x ^ 2) := by
   refine ⟨N.factorial * Real.exp (1 + 1 / (2 * β)), fun x => ?_⟩
   have h1 : (1 + |x|) ^ N ≤ N.factorial * Real.exp (1 + |x|) := by
@@ -51,7 +68,7 @@ theorem exists_one_add_abs_pow_mul_exp_neg_mul_sq_le {β : ℝ} (hβ : 0 < β) (
     _ = _ := by rw [Real.exp_add _ (-(β / 2) * x ^ 2), mul_assoc]
 
 /-- The product of a Gaussian function and a power of `1 + |x|` is integrable. -/
-theorem integrable_one_add_abs_pow_mul_exp_neg_mul_sq {β : ℝ} (hβ : 0 < β) (N : ℕ) :
+lemma integrable_one_add_abs_pow_mul_exp_neg_mul_sq {β : ℝ} (hβ : 0 < β) (N : ℕ) :
     Integrable fun x : ℝ => (1 + |x|) ^ N * Real.exp (-β * x ^ 2) := by
   obtain ⟨C, hC⟩ := exists_one_add_abs_pow_mul_exp_neg_mul_sq_le hβ N
   have hc : Continuous fun x : ℝ => (1 + |x|) ^ N * Real.exp (-β * x ^ 2) := by fun_prop
@@ -62,7 +79,7 @@ theorem integrable_one_add_abs_pow_mul_exp_neg_mul_sq {β : ℝ} (hβ : 0 < β) 
 
 /-- The product of a continuous function that is bounded by a power of `1 + |x|` and a Gaussian
 function is integrable. -/
-theorem integrable_mul_exp_neg_mul_sq_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+lemma integrable_mul_exp_neg_mul_sq_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [SecondCountableTopology E] {β : ℝ} (hβ : 0 < β) {g : ℝ → E} (hg : Continuous g) {C : ℝ}
     {N : ℕ} (hC : ∀ x, ‖g x‖ ≤ C * (1 + |x|) ^ N) :
     Integrable fun x : ℝ => Real.exp (-β * x ^ 2) • g x := by
@@ -72,7 +89,7 @@ theorem integrable_mul_exp_neg_mul_sq_of_le {E : Type*} [NormedAddCommGroup E] [
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
   nlinarith [hC x, Real.exp_pos (-β * x ^ 2)]
 
-private theorem integrable_pow_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) (n : ℕ) :
+private lemma integrable_pow_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) (n : ℕ) :
     Integrable fun x : ℝ => (x : ℂ) ^ n * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ)) := by
   have h := integrable_mul_exp_neg_mul_sq_of_le hβ (C := 1) (N := n)
     (g := fun x : ℝ => (x : ℂ) ^ n * exp (I * a * x)) (by fun_prop) fun x => ?_
@@ -87,22 +104,22 @@ private theorem integrable_pow_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (
     exact pow_le_pow_left₀ (abs_nonneg x) (by linarith) n
 
 /-- The integrand of the Fourier integral of a Gaussian function is integrable. -/
-theorem integrable_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integrable_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     Integrable fun x : ℝ => exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ) := by
   simpa using integrable_pow_mul_cexp_mul_gaussian hβ a 0
 
 /-- The integrand of the Fourier integral of `x exp (-β x²)` is integrable. -/
-theorem integrable_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integrable_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     Integrable fun x : ℝ => (x : ℂ) * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ)) := by
   simpa using integrable_pow_mul_cexp_mul_gaussian hβ a 1
 
 /-- The integrand of the Fourier integral of `x² exp (-β x²)` is integrable. -/
-theorem integrable_sq_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integrable_sq_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     Integrable fun x : ℝ => (x : ℂ) ^ 2 * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ)) :=
   integrable_pow_mul_cexp_mul_gaussian hβ a 2
 
 /-- The Fourier integral of a Gaussian function. -/
-theorem integral_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integral_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     ∫ x : ℝ, exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ) =
       (√(Real.pi / β) * Real.exp (-a ^ 2 / (4 * β)) : ℝ) := by
   have h := fourierIntegral_gaussian (b := (β : ℂ)) (by simpa using hβ) (a : ℂ)
@@ -113,7 +130,7 @@ theorem integral_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
   push_cast
   rw [← h]
 
-private theorem hasDerivAt_cexp_mul_gaussian (β a x : ℝ) :
+private lemma hasDerivAt_cexp_mul_gaussian (β a x : ℝ) :
     HasDerivAt (fun x : ℝ => exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ))
       ((I * a - 2 * β * x) * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ))) x := by
   have h1 : HasDerivAt (fun x : ℝ => exp (I * a * x)) (exp (I * a * x) * (I * a)) x := by
@@ -128,7 +145,7 @@ private theorem hasDerivAt_cexp_mul_gaussian (β a x : ℝ) :
   ring
 
 /-- The Fourier integral of `x exp (-β x²)`. -/
-theorem integral_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integral_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     ∫ x : ℝ, (x : ℂ) * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ)) =
       I * a / (2 * β) * (√(Real.pi / β) * Real.exp (-a ^ 2 / (4 * β)) : ℝ) := by
   have h0 := integrable_cexp_mul_gaussian hβ a
@@ -149,7 +166,7 @@ theorem integral_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
   linear_combination -hz
 
 /-- The Fourier integral of `x² exp (-β x²)`. -/
-theorem integral_sq_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
+lemma integral_sq_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
     ∫ x : ℝ, (x : ℂ) ^ 2 * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ)) =
       (1 / (2 * β) - a ^ 2 / (4 * β ^ 2)) *
         (√(Real.pi / β) * Real.exp (-a ^ 2 / (4 * β)) : ℝ) := by

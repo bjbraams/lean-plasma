@@ -14,7 +14,10 @@ import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.Complex.CauchyIntegral
 /-!
+
 # The Fourier integral on the half-line at complex frequencies
+
+## i. Overview
 
 For a function `f` on the half-line let `G ω = ∫_0^∞ exp (i ω t) f t dt`. If `f t` is bounded by
 `A exp (-c t)`, then `G` is holomorphic in the half-plane `Im ω > -c`. Conversely let `f` be
@@ -22,13 +25,22 @@ continuous with `f 0 = 0`. If `G` has a holomorphic continuation to the strip do
 that decays as `|ω|⁻²`, then `f t` is bounded by a constant times `exp (-γ t)`. The proof moves the
 line of integration in the inversion formula.
 
-## Main results
+## ii. Key results
 
-* `halfLineFourier`: the Fourier integral on the half-line.
-* `hasDerivAt_halfLineFourier`: the derivative with respect to the frequency.
-* `integral_line_eq_of_strip`: an integral along a horizontal line does not change if the line is
+- `halfLineFourier` : The Fourier integral on the half-line.
+- `hasDerivAt_halfLineFourier` : The derivative with respect to the frequency.
+- `integral_line_eq_of_strip` : An integral along a horizontal line does not change if the line is
   moved in a strip in which the integrand is holomorphic and decays.
-* `norm_le_of_continuation`: exponential decay from a continuation of the Fourier integral.
+- `norm_le_of_continuation` : Exponential decay from a continuation of the Fourier integral.
+
+## iii. Table of contents
+
+- A. The Fourier integral and its derivative
+- B. Moving the line of integration
+
+## iv. References
+
+* None.
 -/
 
 public section
@@ -37,6 +49,12 @@ open Complex MeasureTheory Filter Topology Set
 
 open scoped Real FourierTransform
 
+/-!
+
+## A. The Fourier integral and its derivative
+
+-/
+
 /-- The Fourier integral `∫_0^∞ exp (i ω t) f t dt` of a function on the half-line at the complex
 frequency `ω`. -/
 @[expose] noncomputable def halfLineFourier (f : ℝ → ℂ) (ω : ℂ) : ℂ :=
@@ -44,12 +62,12 @@ frequency `ω`. -/
 
 variable {f : ℝ → ℂ} {A c : ℝ} {ω : ℂ}
 
-private theorem norm_phase (ω : ℂ) (t : ℝ) : ‖exp (I * ω * t)‖ = Real.exp (-(ω.im * t)) := by
+private lemma norm_phase (ω : ℂ) (t : ℝ) : ‖exp (I * ω * t)‖ = Real.exp (-(ω.im * t)) := by
   rw [norm_exp, re_mul_ofReal, I_mul_re, neg_mul]
 
 /-- The integrand of the Fourier integral on the half-line is integrable if the function decays
 faster than the exponential grows. -/
-theorem integrableOn_halfLineFourier (hf : ContinuousOn f (Ici 0))
+lemma integrableOn_halfLineFourier (hf : ContinuousOn f (Ici 0))
     (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (-(c * t))) (hω : -c < ω.im) :
     IntegrableOn (fun t : ℝ => exp (I * ω * t) * f t) (Ioi 0) := by
   have h1 : IntegrableOn (fun t : ℝ => A * Real.exp (-(c + ω.im) * t)) (Ioi 0) :=
@@ -62,7 +80,7 @@ theorem integrableOn_halfLineFourier (hf : ContinuousOn f (Ici 0))
     exact mul_le_mul_of_nonneg_left (hb t (le_of_lt ht)) (Real.exp_pos _).le
 
 /-- The bound `A / (c + Im ω)` of the Fourier integral on the half-line. -/
-theorem norm_halfLineFourier_le (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (-(c * t)))
+lemma norm_halfLineFourier_le (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (-(c * t)))
     (hω : -c < ω.im) : ‖halfLineFourier f ω‖ ≤ A / (c + ω.im) := by
   have h1 : IntegrableOn (fun t : ℝ => A * Real.exp (-(c + ω.im) * t)) (Ioi 0) :=
     (integrableOn_exp_mul_Ioi (by linarith) 0).const_mul A
@@ -78,7 +96,7 @@ theorem norm_halfLineFourier_le (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.
 
 /-- The Fourier integral on the half-line is differentiable with respect to the frequency in the
 half-plane `Im ω > -c` if the function is bounded by a multiple of `exp (-c t)`. -/
-theorem hasDerivAt_halfLineFourier (hf : ContinuousOn f (Ici 0))
+lemma hasDerivAt_halfLineFourier (hf : ContinuousOn f (Ici 0))
     (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (-(c * t))) (hω : -c < ω.im) :
     HasDerivAt (halfLineFourier f) (halfLineFourier (fun t => I * t * f t) ω) ω := by
   set δ : ℝ := (c + ω.im) / 2 with hδ
@@ -127,7 +145,7 @@ theorem hasDerivAt_halfLineFourier (hf : ContinuousOn f (Ici 0))
     ring
 
 /-- The Fourier integral of an exponential function on the half-line. -/
-theorem halfLineFourier_exp {z : ℂ} (h : z.im < ω.im) :
+lemma halfLineFourier_exp {z : ℂ} (h : z.im < ω.im) :
     halfLineFourier (fun t => exp (-(I * z * t))) ω = I / (ω - z) := by
   have h1 : (I * (ω - z)).re < 0 := by
     rw [I_mul_re, sub_im]
@@ -147,11 +165,15 @@ theorem halfLineFourier_exp {z : ℂ} (h : z.im < ω.im) :
   field_simp
   linear_combination -I_sq
 
-/-! ### Moving the line of integration -/
+/-!
+
+## B. Moving the line of integration
+
+-/
 
 /-- Let `g` be continuous on the closed strip `a ≤ Im z ≤ b`, holomorphic in its interior and
 bounded by `C / (1 + (Re z)²)`. The integrals of `g` along the two boundary lines are equal. -/
-theorem integral_line_eq_of_strip {g : ℂ → ℂ} {a b C : ℝ} (hab : a ≤ b)
+lemma integral_line_eq_of_strip {g : ℂ → ℂ} {a b C : ℝ} (hab : a ≤ b)
     (hc : ContinuousOn g {z | a ≤ z.im ∧ z.im ≤ b})
     (hd : DifferentiableOn ℂ g {z | a < z.im ∧ z.im < b})
     (hb : ∀ z : ℂ, a ≤ z.im → z.im ≤ b → ‖g z‖ ≤ C / (1 + z.re ^ 2)) :
@@ -204,7 +226,7 @@ theorem integral_line_eq_of_strip {g : ℂ → ℂ} {a b C : ℝ} (hab : a ≤ b
   exact sub_eq_zero.mp (tendsto_nhds_unique h1 h3)
 
 /-- The inversion formula for the Fourier integral on the half-line. -/
-private theorem inversion (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0) {Λ η : ℝ} (hη : Λ < η)
+private lemma inversion (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0) {Λ η : ℝ} (hη : Λ < η)
     (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (Λ * t))
     (hi : Integrable fun x : ℝ => halfLineFourier f (x + η * I)) {t : ℝ} (ht : 0 ≤ t) :
     f t = (2 * π : ℂ)⁻¹ *
@@ -281,7 +303,7 @@ private theorem inversion (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0) {Λ η :
 
 /-- A function that is continuous on a closed horizontal strip and bounded by `C / (Re z)²` for
 large `|Re z|` is bounded by a multiple of `1 / (1 + (Re z)²)` on the whole strip. -/
-theorem exists_norm_le_div_one_add_sq {G : ℂ → ℂ} {a b ρ C : ℝ}
+lemma exists_norm_le_div_one_add_sq {G : ℂ → ℂ} {a b ρ C : ℝ}
     (hGc : ContinuousOn G {z | a ≤ z.im ∧ z.im ≤ b})
     (hGb : ∀ z : ℂ, a ≤ z.im → z.im ≤ b → ρ ≤ |z.re| → ‖G z‖ ≤ C / z.re ^ 2) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ z : ℂ, a ≤ z.im → z.im ≤ b → ‖G z‖ ≤ B / (1 + z.re ^ 2) := by
@@ -308,7 +330,7 @@ half-line with `f 0 = 0` and at most exponential growth, `|f t| ≤ A exp (Λ t)
 continuous on the closed strip `-γ ≤ Im ω ≤ η`, where `η > Λ`, and holomorphic in its interior. Let
 `G` be bounded by `B / (1 + (Re ω)²)` and equal to the Fourier integral of `f` on the upper
 boundary. Then `|f t| ≤ B / 2 exp (-γ t)`. -/
-theorem norm_le_of_continuation (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0)
+lemma norm_le_of_continuation (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0)
     {Λ η γ B : ℝ} (hη : Λ < η) (hγη : -γ ≤ η)
     (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (Λ * t)) {G : ℂ → ℂ}
     (hGc : ContinuousOn G {z | -γ ≤ z.im ∧ z.im ≤ η})

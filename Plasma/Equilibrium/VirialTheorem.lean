@@ -119,7 +119,7 @@ theorem integral_box_virial (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff 
 
 /-- An equilibrium in all of space with nonnegative pressure is trivial if the flux of `x ⬝ T`
 through the surface of large cubes tends to zero. -/
-theorem eq_zero_of_tendsto_boxFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
+lemma eq_zero_of_tendsto_boxFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
     (hB : ContDiff ℝ 1 B) (hp0 : ∀ x, 0 ≤ p x)
     (hlim : Tendsto (fun R : ℝ => boxFlux (virialFlux 𝓕 p B) (fun _ => -R) fun _ => R) atTop
       (𝓝 0)) (x : Space) : p x = 0 ∧ B x = 0 := by

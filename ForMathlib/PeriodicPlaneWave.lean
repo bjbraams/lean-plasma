@@ -8,7 +8,10 @@ module
 public import ForMathlib.PeriodicPlane
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
+
 # Plane waves with a complex amplitude and a complex frequency
+
+## i. Overview
 
 For integers `k` and `l` and complex numbers `a` and `s` the function
 `Re (a exp (s t + i (k x + l y)))` is smooth and has the period `2 π` in `x` and `y`. The
@@ -16,17 +19,22 @@ derivatives with respect to `t`, `x` and `y` multiply the amplitude `a` by `s`, 
 Linear equations with constant coefficients for such waves are therefore algebraic equations for the
 amplitudes.
 
-## Main definitions
+## ii. Key results
 
-* `PeriodicPlane.complexWave` : The wave.
-
-## Main results
-
-* `PeriodicPlane.dt_complexWave`, `PeriodicPlane.dx_complexWave`,
+- `PeriodicPlane.complexWave` : The wave.
+- `PeriodicPlane.dt_complexWave`, `PeriodicPlane.dx_complexWave`,
   `PeriodicPlane.dy_complexWave` : The derivatives.
-* `PeriodicPlane.bracket_complexWave` : The bracket of two waves with the same wave numbers and
+- `PeriodicPlane.bracket_complexWave` : The bracket of two waves with the same wave numbers and
   amplitudes in a real ratio is zero.
-* `PeriodicPlane.complexWave_eq_zero_iff` : A wave is zero if and only if its amplitude is zero.
+- `PeriodicPlane.complexWave_eq_zero_iff` : A wave is zero if and only if its amplitude is zero.
+
+## iii. Table of contents
+
+- A. Complex plane waves
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
@@ -34,6 +42,12 @@ amplitudes.
 open Complex
 
 namespace PeriodicPlane
+
+/-!
+
+## A. Complex plane waves
+
+-/
 
 variable (k l : ℤ) (s a b : ℂ)
 
@@ -49,12 +63,12 @@ noncomputable def complexWave : PeriodicPlane :=
     simp only [h, Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi]⟩
 
 /-- The value of the complex wave. -/
-theorem complexWave_apply (t x y : ℝ) : complexWave k l s a (t, x, y) =
+lemma complexWave_apply (t x y : ℝ) : complexWave k l s a (t, x, y) =
     Real.exp (s.re * t) * (a.re * Real.cos (s.im * t + k * x + l * y) -
       a.im * Real.sin (s.im * t + k * x + l * y)) := rfl
 
 /-- The wave is the real part of a complex exponential. -/
-theorem complexWave_eq_re (t x y : ℝ) :
+lemma complexWave_eq_re (t x y : ℝ) :
     complexWave k l s a (t, x, y) = (a * exp (s * t + (k * x + l * y : ℝ) * I)).re := by
   rw [complexWave_apply, mul_re, exp_re, exp_im]
   simp only [add_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero, I_re, I_im, mul_one,
@@ -63,7 +77,7 @@ theorem complexWave_eq_re (t x y : ℝ) :
   ring
 
 /-- The derivative with respect to time multiplies the amplitude by `s`. -/
-theorem dt_complexWave : dt (complexWave k l s a) = complexWave k l s (s * a) := by
+lemma dt_complexWave : dt (complexWave k l s a) = complexWave k l s (s * a) := by
   ext ⟨t, x, y⟩
   refine (hasDerivAt_dt _ t x y).unique ?_
   have h1 : HasDerivAt (fun t => s.im * t + k * x + l * y) s.im t := by
@@ -75,7 +89,7 @@ theorem dt_complexWave : dt (complexWave k l s a) = complexWave k l s (s * a) :=
   ring
 
 /-- The derivative with respect to `x` multiplies the amplitude by `i k`. -/
-theorem dx_complexWave : dx (complexWave k l s a) = complexWave k l s (k * I * a) := by
+lemma dx_complexWave : dx (complexWave k l s a) = complexWave k l s (k * I * a) := by
   ext ⟨t, x, y⟩
   refine (hasDerivAt_dx _ t x y).unique ?_
   have h1 : HasDerivAt (fun x => s.im * t + k * x + l * y) k x := by
@@ -83,11 +97,13 @@ theorem dx_complexWave : dx (complexWave k l s a) = complexWave k l s (k * I * a
   refine (((h1.cos.const_mul a.re).fun_sub (h1.sin.const_mul a.im)).const_mul
     (Real.exp (s.re * t))).congr_deriv ?_
   rw [complexWave_apply]
-  simp
+  simp only [neg_mul, mul_neg, mul_re, intCast_re, I_re, mul_zero, intCast_im, I_im, mul_one,
+    sub_self, zero_mul, mul_im, add_zero, zero_sub, zero_add, mul_eq_mul_left_iff, Real.exp_ne_zero,
+    or_false]
   ring
 
 /-- The derivative with respect to `y` multiplies the amplitude by `i l`. -/
-theorem dy_complexWave : dy (complexWave k l s a) = complexWave k l s (l * I * a) := by
+lemma dy_complexWave : dy (complexWave k l s a) = complexWave k l s (l * I * a) := by
   ext ⟨t, x, y⟩
   refine (hasDerivAt_dy _ t x y).unique ?_
   have h1 : HasDerivAt (fun y => s.im * t + k * x + l * y) l y := by
@@ -95,32 +111,34 @@ theorem dy_complexWave : dy (complexWave k l s a) = complexWave k l s (l * I * a
   refine (((h1.cos.const_mul a.re).fun_sub (h1.sin.const_mul a.im)).const_mul
     (Real.exp (s.re * t))).congr_deriv ?_
   rw [complexWave_apply]
-  simp
+  simp only [neg_mul, mul_neg, mul_re, intCast_re, I_re, mul_zero, intCast_im, I_im, mul_one,
+    sub_self, zero_mul, mul_im, add_zero, zero_sub, zero_add, mul_eq_mul_left_iff, Real.exp_ne_zero,
+    or_false]
   ring
 
 /-- The sum of two waves with the same wave numbers and the same frequency. -/
-theorem complexWave_add :
+lemma complexWave_add :
     complexWave k l s (a + b) = complexWave k l s a + complexWave k l s b := by
   ext ⟨t, x, y⟩
   simp only [add_apply, complexWave_apply, add_re, add_im]
   ring
 
 /-- The product of a wave with a real number. -/
-theorem complexWave_smul (c : ℝ) :
+lemma complexWave_smul (c : ℝ) :
     complexWave k l s (c * a) = c • complexWave k l s a := by
   ext ⟨t, x, y⟩
   simp only [smul_apply, complexWave_apply, re_ofReal_mul, im_ofReal_mul]
   ring
 
 /-- The difference of two waves with the same wave numbers and the same frequency. -/
-theorem complexWave_sub :
+lemma complexWave_sub :
     complexWave k l s (a - b) = complexWave k l s a - complexWave k l s b := by
   ext ⟨t, x, y⟩
   simp only [sub_apply, complexWave_apply, sub_re, sub_im]
   ring
 
 /-- A wave is an eigenfunction of the Laplace operator. -/
-theorem laplacian_complexWave :
+lemma laplacian_complexWave :
     laplacian (complexWave k l s a) = -((k : ℝ) ^ 2 + (l : ℝ) ^ 2) • complexWave k l s a := by
   rw [laplacian, dx_complexWave, dx_complexWave, dy_complexWave, dy_complexWave,
     ← complexWave_add, ← complexWave_smul]
@@ -129,7 +147,7 @@ theorem laplacian_complexWave :
   linear_combination ((k : ℂ) ^ 2 * a + (l : ℂ) ^ 2 * a) * I_sq
 
 /-- The bracket of two waves with the same wave numbers is zero. -/
-theorem bracket_complexWave : bracket (complexWave k l s a) (complexWave k l s b) = 0 := by
+lemma bracket_complexWave : bracket (complexWave k l s a) (complexWave k l s b) = 0 := by
   have hx (a : ℂ) : dx (complexWave k l s a) = (k : ℝ) • complexWave k l s (I * a) := by
     rw [dx_complexWave, ← complexWave_smul]
     push_cast
@@ -144,7 +162,7 @@ theorem bracket_complexWave : bracket (complexWave k l s a) (complexWave k l s b
 
 /-- A wave with wave numbers that are not both zero is zero if and only if its amplitude is
 zero. -/
-theorem complexWave_eq_zero_iff {k l : ℤ} (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) :
+lemma complexWave_eq_zero_iff {k l : ℤ} (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0) :
     complexWave k l s a = 0 ↔ a = 0 := by
   constructor
   · intro h

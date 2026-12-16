@@ -74,7 +74,7 @@ namespace IsWavePowerBalance
 variable {W A P : ℝ → ℝ}
 
 /-- The power absorbed between two points of the ray is the difference of the power in the beam. -/
-theorem integral_eq (h : IsWavePowerBalance W A P) (hcont : Continuous fun l => A l * P l)
+lemma integral_eq (h : IsWavePowerBalance W A P) (hcont : Continuous fun l => A l * P l)
     (l₀ l₁ : ℝ) : ∫ l in l₀..l₁, A l * P l = W l₀ - W l₁ := by
   have h1 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := l₀) (b := l₁)
     (fun l _ => h l) (hcont.neg.intervalIntegrable _ _)
@@ -83,7 +83,7 @@ theorem integral_eq (h : IsWavePowerBalance W A P) (hcont : Continuous fun l => 
 
 /-- In a medium with a Hermitian dielectric tensor along the ray the power in the beam is constant.
 -/
-theorem eq_of_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
+lemma eq_of_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
     (𝓕 : Electromagnetism.FreeSpace) (ω : ℝ)
     {K : ℝ → Matrix n n ℂ} {E : ℝ → n → ℂ}
     (h : IsWavePowerBalance W A fun l => absorbedPower 𝓕 ω (K l) (E l))
@@ -95,7 +95,7 @@ theorem eq_of_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- If the absorption is proportional to the power in the beam, with the coefficient `α` per unit of
 length, then the power decreases exponentially with the optical depth. -/
-theorem eq_exp (h : IsWavePowerBalance W A P) {α : ℝ → ℝ} (hα : Continuous α)
+lemma eq_exp (h : IsWavePowerBalance W A P) {α : ℝ → ℝ} (hα : Continuous α)
     (habs : ∀ l, A l * P l = α l * W l) (l₀ l : ℝ) :
     W l = W l₀ * Real.exp (-∫ x in l₀..l, α x) := by
   have hτ (l : ℝ) : HasDerivAt (fun l => ∫ x in l₀..l, α x) (α l) l :=
@@ -119,7 +119,7 @@ theorem eq_exp (h : IsWavePowerBalance W A P) {α : ℝ → ℝ} (hα : Continuo
 distance `l` on the ray, with the derivative `ρ'`. If the power absorbed on a part of the ray is
 spread over the surfaces that it crosses inward, then the integral of `Q` between two surfaces is
 the power that the beam loses between them. -/
-theorem integral_heating_profile (h : IsWavePowerBalance W A P)
+lemma integral_heating_profile (h : IsWavePowerBalance W A P)
     (hcont : Continuous fun l => A l * P l) {Q ρ ρ' : ℝ → ℝ} (hQ : Continuous Q)
     (hρ : ∀ l, HasDerivAt ρ (ρ' l) l) (hρ' : Continuous ρ')
     (hspread : ∀ l, Q (ρ l) * -ρ' l = A l * P l) (l₀ l₁ : ℝ) :
@@ -134,7 +134,7 @@ theorem integral_heating_profile (h : IsWavePowerBalance W A P)
 /-- In a steady state of the radial heat balance, with the absorbed power of a ray that ends on the
 axis as the only source, the heat flux through the surface at `ρ(l₀)` is the power that the beam
 loses after it enters this surface. -/
-theorem steady_flux (h : IsWavePowerBalance W A P) (hcont : Continuous fun l => A l * P l)
+lemma steady_flux (h : IsWavePowerBalance W A P) (hcont : Continuous fun l => A l * P l)
     {Q ρ ρ' : ℝ → ℝ} (hQ : Continuous Q) (hρ : ∀ l, HasDerivAt ρ (ρ' l) l) (hρ' : Continuous ρ')
     (hspread : ∀ l, Q (ρ l) * -ρ' l = A l * P l) {l₀ l₁ : ℝ} (haxis : ρ l₁ = 0)
     {U G : ℝ → ℝ → ℝ} (hbal : IsRadialBalance U G fun _ => Q) {t : ℝ}

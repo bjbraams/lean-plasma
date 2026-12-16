@@ -14,7 +14,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
+
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus for rational `ι`
+
+## i. Overview
 
 For `ι = p / q` the lines `θ - ι ζ = const` on the torus are closed, with the length `2 π q` in the
 angle `ζ`. The equation `(∂_ζ + ι ∂_θ) f = g` has a periodic solution if and only if the integral
@@ -24,17 +27,31 @@ of `g` over every closed line is zero. This is the condition of Newcomb. The sol
 
 has the same differentiability class as `g`.
 
-## Main statements
+## ii. Key results
 
-* `closedLineSolution`: the solution.
-* `hasDerivAt_closedLineSolution`: it satisfies the equation.
-* `exists_transport_rational_iff`: Newcomb's condition.
+- `closedLineSolution` : The solution.
+- `hasDerivAt_closedLineSolution` : It satisfies the equation.
+- `exists_transport_rational_iff` : Newcomb's condition.
+
+## iii. Table of contents
+
+- A. Solvability
+
+## iv. References
+
+* None.
 -/
 
 @[expose] public section
 
 open MeasureTheory
 open scoped Real
+
+/-!
+
+## A. Solvability
+
+-/
 
 /-- The function `(2 π q)⁻¹ ∫ s g(θ + p / q s, ζ + s) ds` with the integral over a closed line. -/
 noncomputable def closedLineSolution (p : ℤ) (q : ℕ) (g : ℝ → ℝ → ℝ) (θ ζ : ℝ) : ℝ :=
@@ -45,7 +62,7 @@ section
 variable {p : ℤ} {q : ℕ} {g : ℝ → ℝ → ℝ}
 
 /-- The values of a periodic function on a line `θ - p / q ζ = const` are periodic. -/
-private theorem periodic_line (hq : 0 < q) {f : ℝ → ℝ → ℝ}
+private lemma periodic_line (hq : 0 < q) {f : ℝ → ℝ → ℝ}
     (hθ : ∀ θ ζ, f (θ + 2 * π) ζ = f θ ζ) (hζ : ∀ θ ζ, f θ (ζ + 2 * π) = f θ ζ) (θ ζ : ℝ) :
     Function.Periodic (fun s => f (θ + p / q * s) (ζ + s)) (2 * π * q) := by
   intro s
@@ -63,7 +80,7 @@ private theorem periodic_line (hq : 0 < q) {f : ℝ → ℝ → ℝ}
 
 /-- If the integral of `g` over every closed line is zero then the function `closedLineSolution`
 satisfies `(∂_ζ + p / q ∂_θ) f = g`. -/
-theorem hasDerivAt_closedLineSolution (hq : 0 < q) (hg : Continuous (Function.uncurry g))
+lemma hasDerivAt_closedLineSolution (hq : 0 < q) (hg : Continuous (Function.uncurry g))
     (hθ : ∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ) (hζ : ∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ) {θ ζ : ℝ}
     (h0 : ∫ s in (0 : ℝ)..2 * π * q, g (θ + p / q * s) (ζ + s) = 0) :
     HasDerivAt (fun t => closedLineSolution p q g (θ + p / q * t) (ζ + t)) (g θ ζ) 0 := by
@@ -76,7 +93,6 @@ theorem hasDerivAt_closedLineSolution (hq : 0 < q) (hg : Continuous (Function.un
     rw [hper.intervalIntegral_add_eq t 0, zero_add]
     exact h0
   have hM : Continuous fun s => s * G s := continuous_id.mul hG
-  -- The function at a point of the line is an integral over a shifted interval.
   have hform (t : ℝ) : closedLineSolution p q g (θ + p / q * t) (ζ + t) =
       (2 * π * q)⁻¹ * ((∫ s in (0 : ℝ)..t + 2 * π * q, s * G s) - ∫ s in (0 : ℝ)..t, s * G s) := by
     have e1 : (fun s => s * g (θ + p / q * t + p / q * s) (ζ + t + s)) =
@@ -106,7 +122,7 @@ theorem hasDerivAt_closedLineSolution (hq : 0 < q) (hg : Continuous (Function.un
 /-- **Newcomb's condition.** For a periodic function `g` of class `C^n` the equation
 `(∂_ζ + p / q ∂_θ) f = g` has a periodic solution of class `C^n` if and only if the integral of `g`
 over every closed line is zero. -/
-theorem exists_transport_rational_iff (hq : 0 < q) {n : ℕ∞}
+lemma exists_transport_rational_iff (hq : 0 < q) {n : ℕ∞}
     (hg : ContDiff ℝ n (Function.uncurry g)) (hθ : ∀ θ ζ, g (θ + 2 * π) ζ = g θ ζ)
     (hζ : ∀ θ ζ, g θ (ζ + 2 * π) = g θ ζ) :
     (∃ f : ℝ → ℝ → ℝ, (∀ θ ζ, f (θ + 2 * π) ζ = f θ ζ) ∧ (∀ θ ζ, f θ (ζ + 2 * π) = f θ ζ) ∧

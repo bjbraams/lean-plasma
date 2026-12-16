@@ -11,6 +11,8 @@ public import Plasma.ParticleMotion.MagneticMirror
 
 # Passing and trapped orbits in a tokamak
 
+The separation of passing and trapped particles on a circular flux surface.
+
 ## i. Overview
 
 On a circular surface of a tokamak with the inverse aspect ratio `ε` the field strength is
@@ -101,7 +103,7 @@ namespace MirrorOrbit
 variable (o : MirrorOrbit (tokamakField B₀ ε L) m μ ℰ)
 
 /-- A particle with `λ B₀ > 1 - ε`, where `λ = μ / ℰ`, does not reach the inner side. -/
-theorem tokamak_trapped (hm : 0 ≤ m) (hℰ : 0 < ℰ) (hε1 : ε < 1) (hL : L ≠ 0)
+lemma tokamak_trapped (hm : 0 ≤ m) (hℰ : 0 < ℰ) (hε1 : ε < 1) (hL : L ≠ 0)
     (h : 1 - ε < μ / ℰ * B₀) {t₀ : ℝ}
     (h₀ : o.position t₀ ∈ Ioo (-(Real.pi * L)) (Real.pi * L)) (t : ℝ) :
     o.position t ∈ Ioo (-(Real.pi * L)) (Real.pi * L) := by
@@ -111,7 +113,7 @@ theorem tokamak_trapped (hm : 0 ≤ m) (hℰ : 0 < ℰ) (hε1 : ε < 1) (hL : L 
   linarith
 
 /-- A particle with `λ B₀ < 1 - ε`, where `λ = μ / ℰ`, passes the inner side. -/
-theorem tokamak_passing (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB : 0 ≤ B₀) (hε : 0 ≤ ε)
+lemma tokamak_passing (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB : 0 ≤ B₀) (hε : 0 ≤ ε)
     (hε1 : ε < 1) (h : μ / ℰ * B₀ < 1 - ε) (t₀ : ℝ) :
     ∃ t > t₀, o.position t ∉ Icc (-(Real.pi * L)) (Real.pi * L) := by
   refine o.exists_notMem_Icc_of_lt hm hμ (fun l _ => tokamakField_le hB hε hε1 l) ?_ t₀
@@ -121,7 +123,7 @@ theorem tokamak_passing (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB : 0 �
 
 /-- For `λ B₀ = 1 - ε` the parallel velocity is zero on the inner side and nonzero between two
 passages of the inner side. -/
-theorem tokamak_marginal (hm : m ≠ 0) (hμ : 0 < μ) (hℰ : 0 < ℰ) (hB : 0 < B₀) (hε : 0 < ε)
+lemma tokamak_marginal (hm : m ≠ 0) (hμ : 0 < μ) (hℰ : 0 < ℰ) (hB : 0 < B₀) (hε : 0 < ε)
     (hε1 : ε < 1) (hL : 0 < L) (h : μ / ℰ * B₀ = 1 - ε) (t : ℝ) :
     (o.position t = Real.pi * L → o.velocity t = 0) ∧
       (o.position t ∈ Ioo (-(Real.pi * L)) (Real.pi * L) → o.velocity t ≠ 0) := by

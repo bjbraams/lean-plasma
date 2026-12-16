@@ -79,7 +79,6 @@ lemma runaway_lower_bound (hC : 0 ≤ C) (hF : 0 < F) {m : ℝ} (hm : 0 < m) {v 
     {t : ℝ} (ht : 0 ≤ t) : v 0 + (F - C / v 0 ^ 2) / m * t ≤ v t := by
   have hv₀ : 0 < v 0 := (Real.sqrt_nonneg _).trans_lt h₀
   have ha : 0 < (F - C / v 0 ^ 2) / m := div_pos ((runaway_net_force_pos_iff hF hv₀).mpr h₀) hm
-  -- The speed does not fall below its initial value.
   have hstay (s : ℝ) (hs : 0 ≤ s) : v 0 ≤ v s := by
     have h := image_le_of_deriv_right_lt_deriv_boundary (a := 0) (b := s) (f := fun s => -v s)
       (B := fun _ => -v 0) (B' := fun _ => 0)
@@ -147,7 +146,6 @@ lemma exists_runaway_momentum_iff (hC : 0 < C) (hm : 0 < m) (hc : 0 < c) :
     exact absurd h (relativistic_net_force_neg hC hm hc (not_lt.mp hF) hp).not_gt
   · intro h
     have hg : 0 < F - C / c ^ 2 := sub_pos.mpr h
-    -- The drag is `C / c² + C m² / p²`.
     have hdrag (p : ℝ) (hp : 0 < p) : C / relativisticSpeed m c p ^ 2 =
         C / c ^ 2 + C * m ^ 2 / p ^ 2 := by
       rw [relativisticSpeed, div_pow, Real.sq_sqrt (by positivity)]

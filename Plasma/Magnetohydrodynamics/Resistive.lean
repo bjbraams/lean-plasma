@@ -8,13 +8,14 @@ module
 public import Physlib.FluidDynamics.CauchyFlow.Inviscid
 public import Physlib.FluidDynamics.CauchyFlow.Momentum
 public import Plasma.Magnetohydrodynamics.Basic
+import Plasma.VectorCalculus.TimeDerivative
 /-!
 
 # Resistive magnetohydrodynamics
 
 ## i. Overview
 
-A plasma with the resistivity `η` satisfies Ohm's law `E + u × B = η J` in the frame of the moving
+A plasma with the resistivity `η` satisfies Ohm's law `E + u ⨯ B = η J` in the frame of the moving
 fluid. The current heats the fluid at the rate `η J²` per unit volume, and the pressure then obeys
 `dp/dt + γ p ∇ ⬝ u = (γ - 1) η J²`. The other equations are those of ideal magnetohydrodynamics,
 which is the case `η = 0`.
@@ -25,7 +26,7 @@ descriptions satisfy the momentum equation of a Cauchy flow.
 
 The energy density is the sum `ρ u² / 2 + p / (γ - 1) + B² / (2 μ₀)` of the kinetic, the internal
 and the magnetic energy. The flux of energy is the sum of the flux of kinetic energy
-`(ρ u² / 2) u`, the flux of enthalpy `γ / (γ - 1) p u` and the Poynting vector `E × B / μ₀`. The
+`(ρ u² / 2) u`, the flux of enthalpy `γ / (γ - 1) p u` and the Poynting vector `E ⨯ B / μ₀`. The
 total energy is conserved for every resistivity, since the magnetic energy that is lost by the
 resistivity appears as internal energy.
 
@@ -106,7 +107,7 @@ lemma isResistiveMHD_zero_iff :
 
 -/
 
-/-- The fluid as a Cauchy flow with the stress `-p I` and the magnetic force `J × B / ρ` per unit
+/-- The fluid as a Cauchy flow with the stress `-p I` and the magnetic force `J ⨯ B / ρ` per unit
 mass. -/
 noncomputable def lorentzCauchyFlow (ρ p : Time → Space → ℝ)
     (u : Time → Space → EuclideanSpace ℝ (Fin 3)) (B : MagneticField) (J : CurrentDensity) :
@@ -266,7 +267,7 @@ lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hE : 
     ring
   have h2 : (∇ ⬝ poyntingVector 𝓕 E B t) x =
       𝓕.μ₀⁻¹ * (⟪B t x, (∇ ⨯ E t) x⟫_ℝ - ⟪E t x, (∇ ⨯ B t) x⟫_ℝ) := by
-    rw [← div_cross hEx hBx, ← smul_eq_mul]
+    rw [← div_cross _ _ hEx hBx, ← smul_eq_mul]
     exact congrFun (div_smul _ _ (differentiable_fun_cross hEx hBx)) x
   rw [h1, h2, h.lowFrequency.faraday, h.lowFrequency.ampere, inner_neg_right,
     real_inner_smul_right, real_inner_comm (E t x) (J t x)]
@@ -276,7 +277,7 @@ lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hE : 
 /-- The conservation of energy. The energy density is the sum of the kinetic, the internal and the
 magnetic energy, and the flux is the sum of the fluxes of kinetic energy and enthalpy and the
 Poynting vector. The resistivity does not change the total energy. -/
-theorem energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1)
+lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1)
     (hρ : Differentiable ℝ ↿ρ) (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u)
     (hE : Differentiable ℝ ↿E) (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) :
     ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) + p t x / (γ - 1) +

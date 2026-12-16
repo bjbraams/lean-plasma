@@ -11,7 +11,10 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.FDeriv.Det.Basic
 /-!
+
 # The Piola identity
+
+## i. Overview
 
 Let `ψ` be a twice differentiable map of a finite-dimensional vector space with invertible
 derivative. For a vector field `Y` along `ψ` let `(det Dψ) (Dψ)⁻¹ Y` be the field that is pulled
@@ -21,23 +24,37 @@ back with the weight of a density. The divergence of the pulled back field is
 
 The divergence of a vector field is written as the trace of its derivative.
 
-## Main results
+## ii. Key results
 
-* `hasDerivAt_det_clm`: the derivative of the determinant of a path of invertible linear maps.
-* `hasDerivAt_inverse_clm`: the derivative of the inverse along such a path.
-* `trace_fderiv_piola`: the Piola identity.
-* `trace_fderiv_piola_comp`: the case of a composition.
+- `hasDerivAt_det_clm` : The derivative of the determinant of a path of invertible linear maps.
+- `hasDerivAt_inverse_clm` : The derivative of the inverse along such a path.
+- `trace_fderiv_piola` : The Piola identity.
+- `trace_fderiv_piola_comp` : The case of a composition.
+
+## iii. Table of contents
+
+- A. The determinant and the identity
+
+## iv. References
+
+* None.
 -/
 
 public section
 
 open ContinuousLinearMap
 
+/-!
+
+## A. The determinant and the identity
+
+-/
+
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
 /-- The derivative of the determinant of a path of linear maps at an invertible map is
 `(det M) tr (M⁻¹ M')`. -/
-theorem hasDerivAt_det_clm {M : ℝ → V →L[ℝ] V} {M' : V →L[ℝ] V} {t : ℝ} (hM : HasDerivAt M M' t)
+lemma hasDerivAt_det_clm {M : ℝ → V →L[ℝ] V} {M' : V →L[ℝ] V} {t : ℝ} (hM : HasDerivAt M M' t)
     (hinv : (M t).IsInvertible) : HasDerivAt (fun t => (M t).det)
       ((M t).det * LinearMap.trace ℝ V ((M t).inverse.comp M' : V →ₗ[ℝ] V)) t := by
   classical
@@ -63,7 +80,7 @@ theorem hasDerivAt_det_clm {M : ℝ → V →L[ℝ] V} {M' : V →L[ℝ] V} {t :
 
 /-- The derivative of the inverse along a path of linear maps at an invertible map is
 `-M⁻¹ M' M⁻¹`. -/
-theorem hasDerivAt_inverse_clm {M : ℝ → V →L[ℝ] V} {M' : V →L[ℝ] V} {t : ℝ}
+lemma hasDerivAt_inverse_clm {M : ℝ → V →L[ℝ] V} {M' : V →L[ℝ] V} {t : ℝ}
     (hM : HasDerivAt M M' t) (hinv : (M t).IsInvertible) :
     HasDerivAt (fun t => (M t).inverse) (-((M t).inverse.comp (M'.comp (M t).inverse))) t := by
   have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
@@ -79,7 +96,7 @@ theorem hasDerivAt_inverse_clm {M : ℝ → V →L[ℝ] V} {M' : V →L[ℝ] V} 
 
 /-- The Piola identity. The divergence of the field `(det Dψ) (Dψ)⁻¹ Y` is
 `(det Dψ) tr ((Dψ)⁻¹ DY)`. -/
-theorem trace_fderiv_piola {ψ : V → V} {Y : V → V} (hψ : ContDiff ℝ 2 ψ) {z : V}
+lemma trace_fderiv_piola {ψ : V → V} {Y : V → V} (hψ : ContDiff ℝ 2 ψ) {z : V}
     (hinv : (fderiv ℝ ψ z).IsInvertible) (hY : DifferentiableAt ℝ Y z) :
     LinearMap.trace ℝ V (fderiv ℝ (fun z => (fderiv ℝ ψ z).det • (fderiv ℝ ψ z).inverse (Y z)) z :
       V →ₗ[ℝ] V) = (fderiv ℝ ψ z).det *
@@ -143,7 +160,7 @@ theorem trace_fderiv_piola {ψ : V → V} {Y : V → V} (hψ : ContDiff ℝ 2 ψ
 
 /-- The Piola identity for a composition. The divergence of `(det Dψ) (Dψ)⁻¹ (X ∘ ψ)` is
 `(det Dψ) (div X) ∘ ψ`. -/
-theorem trace_fderiv_piola_comp {ψ X : V → V} (hψ : ContDiff ℝ 2 ψ) {z : V}
+lemma trace_fderiv_piola_comp {ψ X : V → V} (hψ : ContDiff ℝ 2 ψ) {z : V}
     (hinv : (fderiv ℝ ψ z).IsInvertible) (hX : DifferentiableAt ℝ X (ψ z)) :
     LinearMap.trace ℝ V (fderiv ℝ (fun z =>
       (fderiv ℝ ψ z).det • (fderiv ℝ ψ z).inverse (X (ψ z))) z : V →ₗ[ℝ] V) =
