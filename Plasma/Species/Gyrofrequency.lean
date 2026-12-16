@@ -44,6 +44,8 @@ This is proved in `Plasma.ParticleMotion.UniformField`.
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 2.4,
   equation (2.4.3), for the signed frequency, and section 3.1 for the radius.
   [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 28, for the
+  gyrofrequency and the gyroradius in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

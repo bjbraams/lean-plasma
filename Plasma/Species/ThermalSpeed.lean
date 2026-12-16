@@ -36,6 +36,8 @@ an explicit argument, as elsewhere in Physlib.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
   characteristic parameters of a plasma. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 29. The thermal
+  velocity there is the speed `√(k_B T / m)`, called `thermalSpeedRMS` here. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

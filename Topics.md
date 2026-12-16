@@ -143,7 +143,8 @@ the electron volt.
   $R>0$, with the orthonormal frame $(\mathbf e_R,\mathbf e_\varphi,\mathbf e_Z)$ right
   handed. Treat regularity on the axis separately. *Needs* CALC.1.
 
-**Syntheses and textbooks.** [Gurnett and Bhattacharjee (2017)](#ref-gurnett), plasma
+**Syntheses and textbooks.** [Beresnyak (2023)](#ref-nrl), fundamental plasma parameters;
+[Gurnett and Bhattacharjee (2017)](#ref-gurnett), plasma
 scales and dimensionless parameters.
 
 **Original and research works.** [Debye and Hückel (1923)](#ref-debyehueckel1923),
@@ -182,7 +183,8 @@ of cross products. This section is the recommended first contribution.
 - **GYRO.5** [X1] Check the field-free case from the original equation, since the formulas
   above divide by $B$.
 
-**Syntheses and textbooks.** [Gurnett and Bhattacharjee (2017)](#ref-gurnett), uniform
+**Syntheses and textbooks.** [Beresnyak (2023)](#ref-nrl), Lorentz force and gyration;
+[Gurnett and Bhattacharjee (2017)](#ref-gurnett), uniform
 fields and particle orbits; [Cary and Brizard (2009)](#ref-carybrizard2009), from exact
 motion to guiding centers; [Fitzpatrick (2022)](#ref-fitzpatrick2022), uniform fields,
 magnetic drifts and adiabatic invariants.
@@ -1930,6 +1932,7 @@ or page before it is cited in Lean.
 **Syntheses and textbooks**
 
 - <a id="ref-bellan"></a>P. M. Bellan, *Fundamentals of Plasma Physics*, Cambridge University Press, 2006. [doi:10.1017/CBO9780511807183](https://doi.org/10.1017/CBO9780511807183)
+- <a id="ref-nrl"></a>A. Beresnyak, [NRL Plasma Formulary](https://www.nrl.navy.mil/ppd/content/nrl-plasma-formulary), Naval Research Laboratory, 2023.
 - <a id="ref-chapmancowling1970"></a>S. Chapman and T. G. Cowling, *The Mathematical Theory of Non-Uniform Gases*, 3rd ed., Cambridge, 1970.
 - <a id="ref-fitzpatrick2022"></a>R. Fitzpatrick, *Plasma Physics: An Introduction*, 2nd ed., CRC Press, 2022.
 - <a id="ref-gurnett"></a>D. A. Gurnett and A. Bhattacharjee, [Introduction to Plasma Physics with Space, Laboratory and Astrophysical Applications](https://www.cambridge.org/core/books/abs/introduction-to-plasma-physics/introduction/FC2E1099BFAF49B264BEB782B31E0A98), second edition, Cambridge University Press (2017).

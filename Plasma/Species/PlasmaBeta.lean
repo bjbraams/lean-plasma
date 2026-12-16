@@ -34,6 +34,8 @@ thermal gyroradius to the inertial length, so that the two lengths are equal at 
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
   characteristic parameters of a plasma. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 29, for the ratio
+  of thermal to magnetic energy in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

@@ -60,6 +60,8 @@ time.
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 3.1,
   equations (3.1.1) and (3.1.2), for the motion in a magnetic field.
   [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 19, for the
+  Lorentz force in SI units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

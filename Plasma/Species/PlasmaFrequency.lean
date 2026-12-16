@@ -39,6 +39,8 @@ species of number density `n` and proves the relations between them.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
   characteristic parameters of a plasma. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 28, for the plasma
+  frequency, the Debye length and the inertial length in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
