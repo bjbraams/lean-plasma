@@ -5,6 +5,7 @@ Authors: Bastiaan Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Plasma.ParticleMotion.Basic
 import Plasma.VectorCalculus.TimeDerivative
@@ -55,14 +56,34 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 
 -/
 
-/-- The electric field `-∇ φ - ∂A/∂t` of the scalar potential `φ` and the vector potential `A`. -/
+/-- The electric field `-∇ φ - ∂A/∂t` of the scalar potential `φ` and the vector potential `A`. This
+is the electric field of the electromagnetic potential of Physlib with these components, see
+`Plasma.ofPotentials_electricField_eq`. The speed of light does not occur in it. -/
 noncomputable def electricFieldOfPotentials (φ : Time → Space → ℝ)
     (A : Time → Space → EuclideanSpace ℝ (Fin 3)) : ElectricField :=
   fun t x => -(∇ (φ t) x) - ∂ₜ (fun t => A t x) t
 
-/-- The magnetic field `∇ ⨯ A` of the vector potential `A`. -/
+/-- The magnetic field `∇ ⨯ A` of the vector potential `A`, see
+`Plasma.ofPotentials_magneticField_eq`. -/
 noncomputable def magneticFieldOfPotential (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
     MagneticField := fun t x => (∇ ⨯ (A t)) x
+
+/-- The electric field of the electromagnetic potential with the components `φ` and `A`. -/
+lemma ofPotentials_electricField_eq (c : SpeedOfLight) (φ : Time → Space → ℝ)
+    (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
+    (ElectromagneticPotential.ofPotentials c φ A).electricField c =
+      electricFieldOfPotentials φ A := by
+  unfold ElectromagneticPotential.electricField electricFieldOfPotentials
+  rw [ElectromagneticPotential.ofPotentials_scalarPotential,
+    ElectromagneticPotential.ofPotentials_vectorPotential]
+
+/-- The magnetic field of the electromagnetic potential with the components `φ` and `A`. -/
+lemma ofPotentials_magneticField_eq (c : SpeedOfLight) (φ : Time → Space → ℝ)
+    (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
+    (ElectromagneticPotential.ofPotentials c φ A).magneticField c =
+      magneticFieldOfPotential A := by
+  unfold ElectromagneticPotential.magneticField magneticFieldOfPotential
+  rw [ElectromagneticPotential.ofPotentials_vectorPotential]
 
 namespace Species
 

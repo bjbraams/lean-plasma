@@ -31,7 +31,9 @@ multiplied by the wave number, and `W = ψ₀'' + ψ₀' / r` is the perpendicul
 
 `ψ₁'' + ψ₁' / r - m² ψ₁ / r² = (m μ₀ j' / (r F)) ψ₁`
 
-away from the resonant surface `F = 0`, where it is singular. With the safety factor
+away from the resonant surface `F = 0`, where it is singular. The flux function of the mode is not
+smooth at this surface. All results below hold on an open set `S` of radii, which need not contain
+the resonant radius. With the safety factor
 `q = r B₀ / (R₀ B_θ)` and `k = -n / R₀` one has `F = (B₀ / R₀) (m / q - n)`.
 
 ## ii. Key results
@@ -88,37 +90,56 @@ lemma poissonBracket_cylindrical {f g : Space → ℝ} (hR : R ≠ 0) {fr fθ gr
     ∂[1] f (cylindricalPoint R φ Z) * ∂[0] g (cylindricalPoint R φ Z)))) *
       Real.sin_sq_add_cos_sq φ
 
+/-- A partial derivative has one order of differentiability less. -/
+private lemma contDiffAt_space_deriv {n : ℕ} {f : Space → ℝ} {x : Space}
+    (hf : ContDiffAt ℝ (n + 1 : ℕ) f x) (i : Fin 3) : ContDiffAt ℝ n (∂[i] f) x := by
+  have h1 : ∂[i] f = fun x => fderiv ℝ f x (basis i) := funext fun x => Space.deriv_eq i f x
+  rw [h1]
+  exact (hf.fderiv_right (by norm_cast)).clm_apply contDiffAt_const
+
 /-- The perpendicular Laplace operator in cylindrical coordinates is
 `∂_r² f + ∂_r f / r + ∂_θ² f / r²`. The functions `fr` and `fθ` are the first derivatives near the
 point. -/
-lemma perpLaplacian_cylindrical {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (hR : R ≠ 0)
+lemma perpLaplacian_cylindrical {f : Space → ℝ}
+    (hf : ContDiffAt ℝ 2 f (cylindricalPoint R φ Z)) (hR : R ≠ 0)
     {fr fθ : ℝ → ℝ} {frr fθθ : ℝ}
     (hfr : ∀ᶠ R in 𝓝 R, HasDerivAt (fun R => f (cylindricalPoint R φ Z)) (fr R) R)
-    (hfθ : ∀ φ, HasDerivAt (fun φ => f (cylindricalPoint R φ Z)) (fθ φ) φ)
+    (hfθ : ∀ᶠ φ in 𝓝 φ, HasDerivAt (fun φ => f (cylindricalPoint R φ Z)) (fθ φ) φ)
     (hfrr : HasDerivAt fr frr R) (hfθθ : HasDerivAt fθ fθθ φ) :
     perpLaplacian f (cylindricalPoint R φ Z) = frr + fr R / R + fθθ / R ^ 2 := by
-  have hfd : Differentiable ℝ f := hf.differentiable two_ne_zero
-  have hd (i : Fin 3) : Differentiable ℝ (∂[i] f) := by
-    have h : ContDiff ℝ 1 (∂[i] f) := by
-      have h1 : ∂[i] f = fun x => fderiv ℝ f x (basis i) := funext fun x => Space.deriv_eq i f x
-      rw [h1]
-      exact (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
-    exact h.differentiable one_ne_zero
-  have hmix (x : Space) : ∂[0] (∂[1] f) x = ∂[1] (∂[0] f) x :=
-    congrFun (Space.deriv_commute (u := 0) (v := 1) f hf) x
+  have hfd : ∀ᶠ x in 𝓝 (cylindricalPoint R φ Z), DifferentiableAt ℝ f x :=
+    (hf.eventually (by simp)).mono fun x hx => hx.differentiableAt two_ne_zero
+  have hcR : ContinuousAt (fun R => cylindricalPoint R φ Z) R := by
+    unfold cylindricalPoint
+    fun_prop
+  have hcφ : ContinuousAt (fun φ => cylindricalPoint R φ Z) φ := by
+    unfold cylindricalPoint
+    fun_prop
+  have hd (i : Fin 3) : DifferentiableAt ℝ (∂[i] f) (cylindricalPoint R φ Z) :=
+    (contDiffAt_space_deriv (n := 1) hf i).differentiableAt one_ne_zero
+  have hmix : ∂[0] (∂[1] f) (cylindricalPoint R φ Z) = ∂[1] (∂[0] f) (cylindricalPoint R φ Z) := by
+    have h2 (i j : Fin 3) : ∂[i] (∂[j] f) (cylindricalPoint R φ Z) =
+        fderiv ℝ (fderiv ℝ f) (cylindricalPoint R φ Z) (basis i) (basis j) := by
+      have h1 : ∂[j] f = fun x => fderiv ℝ f x (basis j) := funext fun x => Space.deriv_eq j f x
+      have h3 : DifferentiableAt ℝ (fderiv ℝ f) (cylindricalPoint R φ Z) :=
+        (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+      rw [h1, Space.deriv_eq, fderiv_clm_apply h3 (differentiableAt_const _)]
+      simp
+    rw [h2, h2, (hf.isSymmSndFDerivAt (by simp)).eq]
   have e1 : fr =ᶠ[𝓝 R] fun R => cos φ * ∂[0] f (cylindricalPoint R φ Z) +
       sin φ * ∂[1] f (cylindricalPoint R φ Z) :=
-    hfr.mono fun r hr => hr.unique (hasDerivAt_cylindricalPoint_radius (hfd _))
-  have e2 : fθ = fun φ => R * (cos φ * ∂[1] f (cylindricalPoint R φ Z) -
+    (hfr.and (hcR.eventually hfd)).mono fun r hr =>
+      hr.1.unique (hasDerivAt_cylindricalPoint_radius hr.2)
+  have e2 : fθ =ᶠ[𝓝 φ] fun φ => R * (cos φ * ∂[1] f (cylindricalPoint R φ Z) -
       sin φ * ∂[0] f (cylindricalPoint R φ Z)) :=
-    funext fun φ => (hfθ φ).unique (hasDerivAt_cylindricalPoint_azimuth (hfd _))
+    (hfθ.and (hcφ.eventually hfd)).mono fun φ hφ =>
+      hφ.1.unique (hasDerivAt_cylindricalPoint_azimuth hφ.2)
   have d1 := (hfrr.congr_of_eventuallyEq e1.symm).unique
-    (((hasDerivAt_cylindricalPoint_radius (hd 0 _)).const_mul (cos φ)).fun_add
-      ((hasDerivAt_cylindricalPoint_radius (hd 1 _)).const_mul (sin φ)))
-  rw [e2] at hfθθ
-  have d2 := hfθθ.unique ((((Real.hasDerivAt_cos φ).fun_mul
-    (hasDerivAt_cylindricalPoint_azimuth (hd 1 _))).fun_sub ((Real.hasDerivAt_sin φ).fun_mul
-      (hasDerivAt_cylindricalPoint_azimuth (hd 0 _)))).const_mul R)
+    (((hasDerivAt_cylindricalPoint_radius (hd 0)).const_mul (cos φ)).fun_add
+      ((hasDerivAt_cylindricalPoint_radius (hd 1)).const_mul (sin φ)))
+  have d2 := (hfθθ.congr_of_eventuallyEq e2.symm).unique ((((Real.hasDerivAt_cos φ).fun_mul
+    (hasDerivAt_cylindricalPoint_azimuth (hd 1))).fun_sub ((Real.hasDerivAt_sin φ).fun_mul
+      (hasDerivAt_cylindricalPoint_azimuth (hd 0)))).const_mul R)
   have d3 := e1.eq_of_nhds
   have h := Real.sin_sq_add_cos_sq φ
   rw [d1, d2, d3, perpLaplacian, hmix]
@@ -132,23 +153,23 @@ lemma perpLaplacian_cylindrical {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (hR 
 
 -/
 
-/-- The function `f` is `a(r) cos (m θ + k z)` in cylindrical coordinates. -/
-def IsHelicalFunction (f : Space → ℝ) (m k : ℝ) (a : ℝ → ℝ) : Prop :=
-  ∀ R φ Z, 0 < R → f (cylindricalPoint R φ Z) = a R * cos (m * φ + k * Z)
+/-- The function `f` is `a(r) cos (m θ + k z)` in cylindrical coordinates for the radii in `S`. -/
+def IsHelicalFunctionOn (S : Set ℝ) (f : Space → ℝ) (m k : ℝ) (a : ℝ → ℝ) : Prop :=
+  ∀ R φ Z, R ∈ S → f (cylindricalPoint R φ Z) = a R * cos (m * φ + k * Z)
 
-namespace IsHelicalFunction
+namespace IsHelicalFunctionOn
 
-variable {f : Space → ℝ} {m k : ℝ} {a a' a'' : ℝ → ℝ}
+variable {S : Set ℝ} {f : Space → ℝ} {m k : ℝ} {a a' a'' : ℝ → ℝ}
 
 /-- The derivatives of a function `a(r) cos (m θ + k z)`. -/
-lemma hasDerivAt (h : IsHelicalFunction f m k a) (hR : 0 < R) {d : ℝ} (ha : HasDerivAt a d R)
-    (φ Z : ℝ) :
+lemma hasDerivAt (h : IsHelicalFunctionOn S f m k a) (hS : IsOpen S) (hR : R ∈ S) {d : ℝ}
+    (ha : HasDerivAt a d R) (φ Z : ℝ) :
     HasDerivAt (fun R => f (cylindricalPoint R φ Z)) (d * cos (m * φ + k * Z)) R ∧
       HasDerivAt (fun φ => f (cylindricalPoint R φ Z)) (-(m * a R * sin (m * φ + k * Z))) φ ∧
       HasDerivAt (fun Z => f (cylindricalPoint R φ Z)) (-(k * a R * sin (m * φ + k * Z))) Z := by
   refine ⟨?_, ?_, ?_⟩
   · exact (ha.mul_const _).congr_of_eventuallyEq
-      ((lt_mem_nhds hR).mono fun r hr => h r φ Z hr)
+      ((hS.eventually_mem hR).mono fun r hr => h r φ Z hr)
   · rw [funext fun φ => h R φ Z hR]
     exact ((((hasDerivAt_id' φ).const_mul m).add_const (k * Z)).cos.const_mul (a R)).congr_deriv
       (by ring)
@@ -158,22 +179,24 @@ lemma hasDerivAt (h : IsHelicalFunction f m k a) (hR : 0 < R) {d : ℝ} (ha : Ha
 
 /-- The perpendicular Laplace operator of `a(r) cos (m θ + k z)` is
 `(a'' + a' / r - m² a / r²) cos (m θ + k z)`. -/
-lemma perpLaplacian (h : IsHelicalFunction f m k a) (hf : ContDiff ℝ 2 f)
-    (ha : ∀ r, 0 < r → HasDerivAt a (a' r) r) (ha' : ∀ r, 0 < r → HasDerivAt a' (a'' r) r) :
-    IsHelicalFunction (Plasma.perpLaplacian f) m k
+lemma perpLaplacian (h : IsHelicalFunctionOn S f m k a) (hS : IsOpen S)
+    (hS0 : S ⊆ Set.Ioi 0) (hf : ∀ R ∈ S, ∀ φ Z, ContDiffAt ℝ 2 f (cylindricalPoint R φ Z))
+    (ha : ∀ r ∈ S, HasDerivAt a (a' r) r) (ha' : ∀ r ∈ S, HasDerivAt a' (a'' r) r) :
+    IsHelicalFunctionOn S (Plasma.perpLaplacian f) m k
       (fun r => a'' r + a' r / r - m ^ 2 * a r / r ^ 2) := by
   intro R φ Z hR
   have h1 : HasDerivAt (fun φ => -(m * a R * sin (m * φ + k * Z)))
       (-(m * a R * (cos (m * φ + k * Z) * m))) φ :=
     (((((hasDerivAt_id' φ).const_mul m).add_const (k * Z)).sin.const_mul (m * a R)).fun_neg
       ).congr_deriv (by ring)
-  rw [perpLaplacian_cylindrical hf hR.ne'
-    ((lt_mem_nhds hR).mono fun r hr => (h.hasDerivAt hr (ha r hr) φ Z).1)
-    (fun φ => (h.hasDerivAt hR (ha R hR) φ Z).2.1) ((ha' R hR).mul_const _) h1]
+  have hR0 : R ≠ 0 := (hS0 hR).ne'
+  rw [perpLaplacian_cylindrical (hf R hR φ Z) hR0
+    ((hS.eventually_mem hR).mono fun r hr => (h.hasDerivAt hS hr (ha r hr) φ Z).1)
+    (.of_forall fun φ => (h.hasDerivAt hS hR (ha R hR) φ Z).2.1) ((ha' R hR).mul_const _) h1]
   field_simp
   ring
 
-end IsHelicalFunction
+end IsHelicalFunctionOn
 
 /-!
 
@@ -187,88 +210,96 @@ noncomputable def staticVorticityForce (B₀ : ℝ) (ψ : Space → ℝ) (x : Sp
   B₀ * ∂[2] (perpLaplacian ψ) x - poissonBracket ψ (perpLaplacian ψ) x
 
 /-- A partial derivative of `f + ε g`. -/
-private lemma deriv_add_smul {f g : Space → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
-    (ε : ℝ) (i : Fin 3) :
-    ∂[i] (fun x => f x + ε * g x) = fun x => ∂[i] f x + ε * ∂[i] g x := by
-  funext x
+private lemma deriv_add_smul {f g : Space → ℝ} {x : Space} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) (ε : ℝ) (i : Fin 3) :
+    ∂[i] (fun x => f x + ε * g x) x = ∂[i] f x + ε * ∂[i] g x := by
   simp only [Space.deriv_eq]
-  rw [((hf x).hasFDerivAt.fun_add ((hg x).hasFDerivAt.const_mul ε)).fderiv]
+  rw [(hf.hasFDerivAt.fun_add (hg.hasFDerivAt.const_mul ε)).fderiv]
   simp
 
-/-- A partial derivative has one order of differentiability less. -/
-private lemma contDiff_space_deriv {n : ℕ} {f : Space → ℝ} (hf : ContDiff ℝ (n + 1 : ℕ) f)
-    (i : Fin 3) : ContDiff ℝ n (∂[i] f) := by
-  have h1 : ∂[i] f = fun x => fderiv ℝ f x (basis i) := funext fun x => Space.deriv_eq i f x
-  rw [h1]
-  exact (hf.fderiv_right (by norm_cast)).clm_apply contDiff_const
+/-- The partial derivatives of functions that are equal near a point. -/
+private lemma deriv_congr_nhds {f g : Space → ℝ} {x : Space} (h : f =ᶠ[𝓝 x] g) (i : Fin 3) :
+    ∂[i] f x = ∂[i] g x := by
+  rw [Space.deriv_eq, Space.deriv_eq, h.fderiv_eq]
+
+/-- The perpendicular Laplace operator of a function with three derivatives is differentiable. -/
+private lemma differentiableAt_perpLaplacian {f : Space → ℝ} {x : Space}
+    (hf : ContDiffAt ℝ 3 f x) : DifferentiableAt ℝ (perpLaplacian f) x := by
+  have h1 (i : Fin 3) : ContDiffAt ℝ 1 (∂[i] (∂[i] f)) x :=
+    contDiffAt_space_deriv (n := 1) (contDiffAt_space_deriv (n := 2) hf i) i
+  exact ((h1 0).add (h1 1)).differentiableAt one_ne_zero
+
+/-- The perpendicular Laplace operator of `f + ε g`. -/
+private lemma perpLaplacian_add_smul {f g : Space → ℝ} {x : Space} (hf : ContDiffAt ℝ 3 f x)
+    (hg : ContDiffAt ℝ 3 g x) (ε : ℝ) :
+    perpLaplacian (fun x => f x + ε * g x) x = perpLaplacian f x + ε * perpLaplacian g x := by
+  have e (i : Fin 3) : ∂[i] (∂[i] (fun x => f x + ε * g x)) x =
+      ∂[i] (∂[i] f) x + ε * ∂[i] (∂[i] g) x := by
+    have h : ∂[i] (fun x => f x + ε * g x) =ᶠ[𝓝 x] fun x => ∂[i] f x + ε * ∂[i] g x :=
+      ((hf.eventually (by simp)).and (hg.eventually (by simp))).mono fun y hy =>
+        deriv_add_smul (hy.1.differentiableAt (by simp)) (hy.2.differentiableAt (by simp)) ε i
+    rw [deriv_congr_nhds h, deriv_add_smul
+      ((contDiffAt_space_deriv (n := 2) hf i).differentiableAt (by simp))
+      ((contDiffAt_space_deriv (n := 2) hg i).differentiableAt (by simp))]
+  have e0 := e 0
+  have e1 := e 1
+  unfold perpLaplacian
+  linear_combination e0 + e1
 
 /-- The derivative of the force with respect to the amplitude of a perturbation. -/
-private lemma hasDerivAt_force {B₀ : ℝ} {f g : Space → ℝ} (hf : ContDiff ℝ 3 f)
-    (hg : ContDiff ℝ 3 g) (x : Space) :
+private lemma hasDerivAt_force {B₀ : ℝ} {f g : Space → ℝ} {x : Space} (hf : ContDiffAt ℝ 3 f x)
+    (hg : ContDiffAt ℝ 3 g x) :
     HasDerivAt (fun ε => staticVorticityForce B₀ (fun x => f x + ε * g x) x)
       (B₀ * ∂[2] (perpLaplacian g) x - poissonBracket f (perpLaplacian g) x -
         poissonBracket g (perpLaplacian f) x) 0 := by
-  have hd {f : Space → ℝ} (hf : ContDiff ℝ 3 f) :
-      Differentiable ℝ f ∧ (∀ i, Differentiable ℝ (∂[i] f)) ∧
-        Differentiable ℝ (perpLaplacian f) := by
-    have h2 (i : Fin 3) : ContDiff ℝ 2 (∂[i] f) := contDiff_space_deriv (n := 2) hf i
-    have h1 (i j : Fin 3) : ContDiff ℝ 1 (∂[j] (∂[i] f)) := contDiff_space_deriv (n := 1) (h2 i) j
-    exact ⟨hf.differentiable (by norm_num), fun i => (h2 i).differentiable two_ne_zero,
-      ((h1 0 0).add (h1 1 1)).differentiable one_ne_zero⟩
-  obtain ⟨f1, f2, f3⟩ := hd hf
-  obtain ⟨g1, g2, g3⟩ := hd hg
-  have hL (ε : ℝ) : perpLaplacian (fun x => f x + ε * g x) =
-      fun x => perpLaplacian f x + ε * perpLaplacian g x := by
-    funext x
-    have e (i : Fin 3) : ∂[i] (fun x => ∂[i] (fun x => f x + ε * g x) x) x =
-        ∂[i] (∂[i] f) x + ε * ∂[i] (∂[i] g) x := by
-      have h := deriv_add_smul f1 g1 ε i
-      rw [show (fun x => ∂[i] (fun x => f x + ε * g x) x) = fun x => ∂[i] f x + ε * ∂[i] g x from h,
-        deriv_add_smul (f2 i) (g2 i)]
-    rw [perpLaplacian, e, e, perpLaplacian, perpLaplacian]
-    ring
+  have f1 := hf.differentiableAt (by simp)
+  have g1 := hg.differentiableAt (by simp)
+  have hL (ε : ℝ) (i : Fin 3) : ∂[i] (perpLaplacian (fun x => f x + ε * g x)) x =
+      ∂[i] (perpLaplacian f) x + ε * ∂[i] (perpLaplacian g) x := by
+    rw [← deriv_add_smul (differentiableAt_perpLaplacian hf) (differentiableAt_perpLaplacian hg)]
+    exact deriv_congr_nhds (((hf.eventually (by simp)).and (hg.eventually (by simp))).mono
+      fun y hy => perpLaplacian_add_smul hy.1 hy.2 ε) i
   have hpoly : (fun ε => staticVorticityForce B₀ (fun x => f x + ε * g x) x) = fun ε =>
       (staticVorticityForce B₀ f x + ε * (B₀ * ∂[2] (perpLaplacian g) x -
         poissonBracket f (perpLaplacian g) x - poissonBracket g (perpLaplacian f) x)) +
           ε ^ 2 * (-poissonBracket g (perpLaplacian g) x) := by
     funext ε
-    rw [staticVorticityForce, hL, poissonBracket, deriv_add_smul f1 g1, deriv_add_smul f1 g1,
-      deriv_add_smul f3 g3, deriv_add_smul f3 g3, deriv_add_smul f3 g3, staticVorticityForce,
-      poissonBracket, poissonBracket, poissonBracket, poissonBracket]
+    simp only [staticVorticityForce, poissonBracket, hL, deriv_add_smul f1 g1]
     ring
   rw [hpoly]
   refine ((((hasDerivAt_id' (0 : ℝ)).mul_const _).const_add _).fun_add
     ((hasDerivAt_pow 2 (0 : ℝ)).mul_const _)).congr_deriv ?_
   simp
 
-variable {Ψ₀ Ψ₁ : Space → ℝ} {m k B₀ : ℝ} {ψ₀ ψ₀' ψ₀'' ψ₀''' ψ₁ ψ₁' ψ₁'' ψ₁''' : ℝ → ℝ}
+variable {S : Set ℝ} {Ψ₀ Ψ₁ : Space → ℝ} {m k B₀ : ℝ} {ψ₀ ψ₀' ψ₀'' ψ₀''' ψ₁ ψ₁' ψ₁'' ψ₁''' : ℝ → ℝ}
 
 /-- The force of first order in the amplitude of a perturbation `ψ₁(r) cos (m θ + k z)` of the flux
 function `ψ₀(r)` is
 `-sin (m θ + k z) (F (ψ₁'' + ψ₁' / r - m² ψ₁ / r²) + (m / r) (ψ₀'' + ψ₀' / r)' ψ₁)` with
 `F = k B₀ - m ψ₀' / r`. -/
-lemma hasDerivAt_staticVorticityForce (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
-    (h₁ : IsHelicalFunction Ψ₁ m k ψ₁) (hΨ₀ : ContDiff ℝ 3 Ψ₀) (hΨ₁ : ContDiff ℝ 3 Ψ₁)
-    (f₁ : ∀ r, 0 < r → HasDerivAt ψ₀ (ψ₀' r) r) (f₂ : ∀ r, 0 < r → HasDerivAt ψ₀' (ψ₀'' r) r)
-    (f₃ : ∀ r, 0 < r → HasDerivAt ψ₀'' (ψ₀''' r) r)
-    (g₁ : ∀ r, 0 < r → HasDerivAt ψ₁ (ψ₁' r) r) (g₂ : ∀ r, 0 < r → HasDerivAt ψ₁' (ψ₁'' r) r)
-    (g₃ : ∀ r, 0 < r → HasDerivAt ψ₁'' (ψ₁''' r) r) (hR : 0 < R) (φ Z : ℝ) :
+lemma hasDerivAt_staticVorticityForce (hS : IsOpen S)
+    (hS0 : S ⊆ Set.Ioi 0) (h₀ : IsHelicalFunctionOn S Ψ₀ 0 0 ψ₀)
+    (h₁ : IsHelicalFunctionOn S Ψ₁ m k ψ₁)
+    (hΨ₀ : ∀ R ∈ S, ∀ φ Z, ContDiffAt ℝ 3 Ψ₀ (cylindricalPoint R φ Z))
+    (hΨ₁ : ∀ R ∈ S, ∀ φ Z, ContDiffAt ℝ 3 Ψ₁ (cylindricalPoint R φ Z))
+    (f₁ : ∀ r ∈ S, HasDerivAt ψ₀ (ψ₀' r) r) (f₂ : ∀ r ∈ S, HasDerivAt ψ₀' (ψ₀'' r) r)
+    (f₃ : ∀ r ∈ S, HasDerivAt ψ₀'' (ψ₀''' r) r)
+    (g₁ : ∀ r ∈ S, HasDerivAt ψ₁ (ψ₁' r) r) (g₂ : ∀ r ∈ S, HasDerivAt ψ₁' (ψ₁'' r) r)
+    (g₃ : ∀ r ∈ S, HasDerivAt ψ₁'' (ψ₁''' r) r) (hR : R ∈ S) (φ Z : ℝ) :
     HasDerivAt (fun ε => staticVorticityForce B₀ (fun x => Ψ₀ x + ε * Ψ₁ x)
         (cylindricalPoint R φ Z))
       (-(sin (m * φ + k * Z) * ((k * B₀ - m * ψ₀' R / R) *
           (ψ₁'' R + ψ₁' R / R - m ^ 2 * ψ₁ R / R ^ 2) +
         m / R * (ψ₀''' R + ψ₀'' R / R - ψ₀' R / R ^ 2) * ψ₁ R))) 0 := by
-  have hR' := hR.ne'
-  have hd {f : Space → ℝ} (hf : ContDiff ℝ 3 f) : Differentiable ℝ (perpLaplacian f) := by
-    have h1 (i : Fin 3) : ContDiff ℝ 1 (∂[i] (∂[i] f)) :=
-      contDiff_space_deriv (n := 1) (contDiff_space_deriv (n := 2) hf i) i
-    exact ((h1 0).add (h1 1)).differentiable one_ne_zero
-  have d₀ := hΨ₀.differentiable (by norm_num)
-  have d₁ := hΨ₁.differentiable (by norm_num)
-  have L₀ := h₀.perpLaplacian (hΨ₀.of_le (by norm_num)) f₁ f₂
-  have L₁ := h₁.perpLaplacian (hΨ₁.of_le (by norm_num)) g₁ g₂
-  have hLd {a a' a'' a''' : ℝ → ℝ} (m : ℝ) (e₁ : ∀ r, 0 < r → HasDerivAt a (a' r) r)
-      (e₂ : ∀ r, 0 < r → HasDerivAt a' (a'' r) r) (e₃ : ∀ r, 0 < r → HasDerivAt a'' (a''' r) r) :
+  have hR' : R ≠ 0 := (hS0 hR).ne'
+  have d₀ := (hΨ₀ R hR φ Z).differentiableAt (by simp)
+  have d₁ := (hΨ₁ R hR φ Z).differentiableAt (by simp)
+  have D₀ := differentiableAt_perpLaplacian (hΨ₀ R hR φ Z)
+  have D₁ := differentiableAt_perpLaplacian (hΨ₁ R hR φ Z)
+  have L₀ := h₀.perpLaplacian hS hS0 (fun R hR φ Z => (hΨ₀ R hR φ Z).of_le (by norm_num)) f₁ f₂
+  have L₁ := h₁.perpLaplacian hS hS0 (fun R hR φ Z => (hΨ₁ R hR φ Z).of_le (by norm_num)) g₁ g₂
+  have hLd {a a' a'' a''' : ℝ → ℝ} (m : ℝ) (e₁ : ∀ r ∈ S, HasDerivAt a (a' r) r)
+      (e₂ : ∀ r ∈ S, HasDerivAt a' (a'' r) r) (e₃ : ∀ r ∈ S, HasDerivAt a'' (a''' r) r) :
       HasDerivAt (fun r => a'' r + a' r / r - m ^ 2 * a r / r ^ 2)
         (a''' R + (a'' R * R - a' R) / R ^ 2 -
           (m ^ 2 * a' R * R ^ 2 - m ^ 2 * a R * (2 * R)) / (R ^ 2) ^ 2) R := by
@@ -277,31 +308,36 @@ lemma hasDerivAt_staticVorticityForce (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
         ).congr_deriv ?_
     push_cast
     ring
-  obtain ⟨a1, a2, -⟩ := h₀.hasDerivAt hR (f₁ R hR) φ Z
-  obtain ⟨b1, b2, -⟩ := h₁.hasDerivAt hR (g₁ R hR) φ Z
-  obtain ⟨A1, A2, -⟩ := L₀.hasDerivAt hR (hLd 0 f₁ f₂ f₃) φ Z
-  obtain ⟨C1, C2, C3⟩ := L₁.hasDerivAt hR (hLd m g₁ g₂ g₃) φ Z
-  refine (hasDerivAt_force hΨ₀ hΨ₁ _).congr_deriv ?_
-  rw [poissonBracket_cylindrical hR' (d₀ _) (hd hΨ₁ _) a1 a2 C1 C2,
-    poissonBracket_cylindrical hR' (d₁ _) (hd hΨ₀ _) b1 b2 A1 A2,
-    ← C3.unique (hasDerivAt_cylindricalPoint_axial (hd hΨ₁ _))]
+  obtain ⟨a1, a2, -⟩ := h₀.hasDerivAt hS hR (f₁ R hR) φ Z
+  obtain ⟨b1, b2, -⟩ := h₁.hasDerivAt hS hR (g₁ R hR) φ Z
+  obtain ⟨A1, A2, -⟩ := L₀.hasDerivAt hS hR (hLd 0 f₁ f₂ f₃) φ Z
+  obtain ⟨C1, C2, C3⟩ := L₁.hasDerivAt hS hR (hLd m g₁ g₂ g₃) φ Z
+  refine (hasDerivAt_force (hΨ₀ R hR φ Z) (hΨ₁ R hR φ Z)).congr_deriv ?_
+  rw [poissonBracket_cylindrical hR' d₀ D₁ a1 a2 C1 C2,
+    poissonBracket_cylindrical hR' d₁ D₀ b1 b2 A1 A2,
+    ← C3.unique (hasDerivAt_cylindricalPoint_axial D₁)]
   simp only [zero_mul, add_zero, Real.cos_zero, Real.sin_zero, mul_zero, neg_zero, mul_one]
   field_simp
   ring
 
 /-- The forces of first order in the amplitude balance on the cylinder of the radius `r` if and only
-if `ψ₁` satisfies the outer equation there. -/
-lemma cylindricalOuterEquation_iff (hmk : m ≠ 0 ∨ k ≠ 0) (h₀ : IsHelicalFunction Ψ₀ 0 0 ψ₀)
-    (h₁ : IsHelicalFunction Ψ₁ m k ψ₁) (hΨ₀ : ContDiff ℝ 3 Ψ₀) (hΨ₁ : ContDiff ℝ 3 Ψ₁)
-    (f₁ : ∀ r, 0 < r → HasDerivAt ψ₀ (ψ₀' r) r) (f₂ : ∀ r, 0 < r → HasDerivAt ψ₀' (ψ₀'' r) r)
-    (f₃ : ∀ r, 0 < r → HasDerivAt ψ₀'' (ψ₀''' r) r)
-    (g₁ : ∀ r, 0 < r → HasDerivAt ψ₁ (ψ₁' r) r) (g₂ : ∀ r, 0 < r → HasDerivAt ψ₁' (ψ₁'' r) r)
-    (g₃ : ∀ r, 0 < r → HasDerivAt ψ₁'' (ψ₁''' r) r) (hR : 0 < R) :
+if `ψ₁` satisfies the outer equation there. The functions are smooth on an open set `S` of radii
+that contains `r`. This set need not contain the radius of the resonant surface. -/
+lemma cylindricalOuterEquation_iff (hmk : m ≠ 0 ∨ k ≠ 0) (hS : IsOpen S)
+    (hS0 : S ⊆ Set.Ioi 0) (h₀ : IsHelicalFunctionOn S Ψ₀ 0 0 ψ₀)
+    (h₁ : IsHelicalFunctionOn S Ψ₁ m k ψ₁)
+    (hΨ₀ : ∀ R ∈ S, ∀ φ Z, ContDiffAt ℝ 3 Ψ₀ (cylindricalPoint R φ Z))
+    (hΨ₁ : ∀ R ∈ S, ∀ φ Z, ContDiffAt ℝ 3 Ψ₁ (cylindricalPoint R φ Z))
+    (f₁ : ∀ r ∈ S, HasDerivAt ψ₀ (ψ₀' r) r) (f₂ : ∀ r ∈ S, HasDerivAt ψ₀' (ψ₀'' r) r)
+    (f₃ : ∀ r ∈ S, HasDerivAt ψ₀'' (ψ₀''' r) r)
+    (g₁ : ∀ r ∈ S, HasDerivAt ψ₁ (ψ₁' r) r) (g₂ : ∀ r ∈ S, HasDerivAt ψ₁' (ψ₁'' r) r)
+    (g₃ : ∀ r ∈ S, HasDerivAt ψ₁'' (ψ₁''' r) r) (hR : R ∈ S) :
     (∀ φ Z, HasDerivAt (fun ε => staticVorticityForce B₀ (fun x => Ψ₀ x + ε * Ψ₁ x)
         (cylindricalPoint R φ Z)) 0 0) ↔
       (k * B₀ - m * ψ₀' R / R) * (ψ₁'' R + ψ₁' R / R - m ^ 2 * ψ₁ R / R ^ 2) +
         m / R * (ψ₀''' R + ψ₀'' R / R - ψ₀' R / R ^ 2) * ψ₁ R = 0 := by
-  have key := hasDerivAt_staticVorticityForce (B₀ := B₀) h₀ h₁ hΨ₀ hΨ₁ f₁ f₂ f₃ g₁ g₂ g₃ hR
+  have key := hasDerivAt_staticVorticityForce (B₀ := B₀) hS hS0 h₀ h₁ hΨ₀ hΨ₁ f₁ f₂ f₃
+    g₁ g₂ g₃ hR
   constructor
   · intro h
     obtain ⟨φ, Z, hs⟩ : ∃ φ Z, sin (m * φ + k * Z) = 1 := by

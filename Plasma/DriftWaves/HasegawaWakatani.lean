@@ -16,13 +16,16 @@ In a collisional plasma the electrons respond to a drift wave with a delay becau
 resistivity. The Hasegawa–Wakatani equations couple the potential `φ` and the density perturbation
 `n`,
 
-`∂Δφ/∂t + [φ, Δφ] = α (φ - n)`, `∂n/∂t + [φ, n] = α (φ - n) - κ ∂φ/∂y`,
+`∂Δφ/∂t + [φ, Δφ] = α (σ φ - n)`, `∂n/∂t + [φ, n] = α (σ φ - n) - κ ∂φ/∂y`,
 
 where `α` measures the parallel conductivity and `κ` is the inverse length of the background density
-gradient. The functions have the period `2 π` in `x` and `y`.
+gradient. The functions have the period `2 π` in `x` and `y`. The units are those of the
+Hasegawa–Mima equation, and the number `σ` is the square of the ratio of the unit of length and the
+ion sound gyroradius. Electrons in equilibrium along the field have the density `n = σ φ`. For
+`σ = 1` the equations have the usual form with lengths in units of the gyroradius.
 
-The energy `∫ (|∇φ|² + n²) / 2` grows by the particle flux `-∫ n ∂φ/∂y` down the density gradient
-and is dissipated by the parallel current `α (φ - n)`.
+The energy `∫ (σ |∇φ|² + n²) / 2` grows by the particle flux `-∫ n ∂φ/∂y` down the density gradient
+and is dissipated by the parallel current `α (σ φ - n)`.
 
 ## ii. Key results
 
@@ -47,7 +50,7 @@ namespace Plasma
 
 open PeriodicPlane
 
-variable {α κ : ℝ} {φ n : PeriodicPlane}
+variable {σ α κ : ℝ} {φ n : PeriodicPlane}
 
 /-!
 
@@ -56,11 +59,11 @@ variable {α κ : ℝ} {φ n : PeriodicPlane}
 -/
 
 /-- The Hasegawa–Wakatani equations for the potential `φ` and the density perturbation `n`. -/
-structure IsHasegawaWakatani (α κ : ℝ) (φ n : PeriodicPlane) : Prop where
+structure IsHasegawaWakatani (σ α κ : ℝ) (φ n : PeriodicPlane) : Prop where
   /-- The vorticity equation. -/
-  vorticity : dt (laplacian φ) + bracket φ (laplacian φ) = α • (φ - n)
+  vorticity : dt (laplacian φ) + bracket φ (laplacian φ) = α • (σ • φ - n)
   /-- The density equation. -/
-  density : dt n + bracket φ n = α • (φ - n) - κ • dy φ
+  density : dt n + bracket φ n = α • (σ • φ - n) - κ • dy φ
 
 /-!
 
@@ -71,35 +74,41 @@ structure IsHasegawaWakatani (α κ : ℝ) (φ n : PeriodicPlane) : Prop where
 namespace IsHasegawaWakatani
 
 /-- The rate of change of the energy is the difference of the source `-κ ∫ n ∂φ/∂y` and the
-dissipation `α ∫ (n - φ)²`. -/
-lemma hasDerivAt_energy (h : IsHasegawaWakatani α κ φ n) (t : ℝ) :
-    HasDerivAt (fun t => integral t (dx φ * dx φ + dy φ * dy φ + n * n) / 2)
-      (-κ * integral t (n * dy φ) - α * integral t ((n - φ) * (n - φ))) t := by
+dissipation `α ∫ (n - σ φ)²`. -/
+lemma hasDerivAt_energy (h : IsHasegawaWakatani σ α κ φ n) (t : ℝ) :
+    HasDerivAt (fun t => integral t (σ • (dx φ * dx φ + dy φ * dy φ) + n * n) / 2)
+      (-κ * integral t (n * dy φ) - α * integral t ((n - σ • φ) * (n - σ • φ))) t := by
   set L := laplacian φ with hL
   set K := algebraMap ℝ PeriodicPlane κ
   set A := algebraMap ℝ PeriodicPlane α
-  have heq : dt (dx φ * dx φ + dy φ * dy φ + n * n) =
+  set S := algebraMap ℝ PeriodicPlane σ with hS
+  have hSt : dt S = 0 := dt.map_algebraMap σ
+  have hSx : dx S = 0 := dx.map_algebraMap σ
+  have hSy : dy S = 0 := dy.map_algebraMap σ
+  have heq : dt (σ • (dx φ * dx φ + dy φ * dy φ) + n * n) =
       (-(K * (n * dy φ) + K * (n * dy φ)) -
-        (A * ((n - φ) * (n - φ)) + A * ((n - φ) * (n - φ)))) +
-      dx (φ * dt (dx φ) + φ * dt (dx φ) + φ * φ * dy L + dy φ * (n * n)) +
-        dy (φ * dt (dy φ) + φ * dt (dy φ) - φ * φ * dx L - dx φ * (n * n)) := by
+        (A * ((n - σ • φ) * (n - σ • φ)) + A * ((n - σ • φ) * (n - σ • φ)))) +
+      dx (S * (φ * dt (dx φ) + φ * dt (dx φ) + φ * φ * dy L) + dy φ * (n * n)) +
+        dy (S * (φ * dt (dy φ) + φ * dt (dy φ) - φ * φ * dx L) - dx φ * (n * n)) := by
     have h1 := h.vorticity
     have h2 := h.density
-    rw [Algebra.smul_def, ← hL, bracket] at h1
-    rw [Algebra.smul_def, Algebra.smul_def, bracket] at h2
+    rw [Algebra.smul_def, Algebra.smul_def, ← hL, bracket] at h1
+    rw [Algebra.smul_def, Algebra.smul_def, Algebra.smul_def, bracket] at h2
     have h3 : dt L = dt (dx (dx φ)) + dt (dy (dy φ)) := by rw [hL, laplacian, map_add]
-    simp only [map_add, map_sub, dt_mul, dx_mul, dy_mul, dx_dt, dy_dt, dy_dx]
-    linear_combination (-(φ + φ)) * h1 + (n + n) * h2 + (φ + φ) * h3
+    simp only [Algebra.smul_def, ← hS, map_add, map_sub, dt_mul, dx_mul, dy_mul, dx_dt, dy_dt,
+      dy_dx, hSt, hSx, hSy]
+    linear_combination (-(S * (φ + φ))) * h1 + (n + n) * h2 + S * (φ + φ) * h3
   have h4 := (hasDerivAt_integral_of_eq heq t).div_const 2
   refine h4.congr_deriv ?_
   simp only [K, A, ← Algebra.smul_def, map_sub, map_neg, map_add, map_smul, smul_eq_mul]
   ring
 
 /-- Without a density gradient the energy does not grow. -/
-lemma deriv_energy_nonpos (h : IsHasegawaWakatani α 0 φ n) (hα : 0 ≤ α) (t : ℝ) :
-    deriv (fun t => integral t (dx φ * dx φ + dy φ * dy φ + n * n) / 2) t ≤ 0 := by
+lemma deriv_energy_nonpos (h : IsHasegawaWakatani σ α 0 φ n) (hα : 0 ≤ α) (t : ℝ) :
+    deriv (fun t => integral t (σ • (dx φ * dx φ + dy φ * dy φ) + n * n) / 2) t ≤ 0 := by
   rw [(h.hasDerivAt_energy t).deriv]
-  have h1 := mul_nonneg hα (integral_nonneg ((n - φ) * (n - φ)) (fun q => mul_self_nonneg _) t)
+  have h1 := mul_nonneg hα (integral_nonneg ((n - σ • φ) * (n - σ • φ)) (fun q => mul_self_nonneg _)
+      t)
   linarith
 
 end IsHasegawaWakatani

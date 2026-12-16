@@ -17,13 +17,14 @@ import Plasma.VectorCalculus.TimeDerivative
 
 Without collisions every function `G(f)` of a distribution function `f` is itself a solution of the
 kinetic equation. The integral of `G(f)` over the velocities satisfies an equation of continuity,
-and the integral over phase space changes only by the flux through the boundary. With `G(f) = -f log
-f` this is the conservation of the entropy.
+and the integral over phase space changes only by the flux through the boundary.
 
 The flux does not contribute in three cases, which are stated separately. The distribution function
 vanishes at large distances, it is periodic in space, or particles are reflected specularly at the
 walls of a box. The function `G` is continuously differentiable with `G 0 = 0`, and the velocities
-are bounded.
+are bounded. This excludes the entropy with `G(f) = -f log f`, which is not differentiable at
+`f = 0`. For functions `G` that are not differentiable see
+`Plasma.Species.IsVlasovSolution.integral_comp_eq`.
 
 ## ii. Key results
 
@@ -89,8 +90,8 @@ lemma Species.IsVlasovSolution.casimir_continuity {s : Species} {E : ElectricFie
     {B : MagneticField} (h : s.IsVlasovSolution (s.lorentzForce E B) f)
     (hf : HasBoundedVelocities f R) (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) (t : Time) (x : Space) :
     ∂ₜ (fun t => ∫ v, G (f t x v)) t + (∇ ⬝ fun x => particleFlux fun v => G (f t x v)) x = 0 := by
-  have hc := (h.comp (hf.contDiff.differentiable one_ne_zero)
-    (hG.differentiable one_ne_zero)).isKineticSolution.continuity (hf.comp hG hG0) t x
+  have hc := (h.comp (hG.differentiable one_ne_zero)).isKineticSolution.continuity (hf.comp hG hG0)
+      t x
   rw [integral_zero] at hc
   exact hc
 

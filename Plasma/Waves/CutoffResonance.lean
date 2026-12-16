@@ -19,13 +19,16 @@ that is if one of the elements `P`, `R` and `L` of the permittivity is zero.
 
 At a resonance one of the solutions is unbounded. This happens where `A` tends to zero while `B`
 does not. For `B > 0` the solution `2 C / (B + √(B² - 4 A C))` stays finite and tends to `C / B`,
-and the other solution `(B + √(B² - 4 A C)) / (2 A)` is unbounded.
+and the other solution `(B + √(B² - 4 A C)) / (2 A)` is unbounded. Along a change of the density, of
+the magnetic field or of the direction of propagation all three coefficients change. The limits are
+therefore stated for coefficients that depend on a parameter.
 
 ## ii. Key results
 
 - `Plasma.ColdPermittivity.cutoff_iff` : The condition for a cutoff.
 - `Plasma.tendsto_finiteRoot` : The solution that stays finite at a resonance.
 - `Plasma.tendsto_resonantRoot` : The solution that is unbounded at a resonance.
+- `Plasma.ColdPermittivity.tendsto_resonantRoot` : The resonance of a cold plasma.
 
 ## iii. Table of contents
 
@@ -83,31 +86,45 @@ lemma quadratic_iff_finiteRoot_or_resonantRoot (hA : A ≠ 0) (hB : 0 < B)
     linear_combination x * hs
   rw [hf, mul_eq_zero, or_iff_right hA, mul_eq_zero, sub_eq_zero, sub_eq_zero]
 
-private lemma tendsto_denominator (hB : 0 < B) :
-    Tendsto (fun A => B + √(B ^ 2 - 4 * A * C)) (𝓝 0) (𝓝 (2 * B)) := by
-  have h : Continuous fun A => B + √(B ^ 2 - 4 * A * C) := by fun_prop
-  have h0 := h.tendsto 0
-  simp only [mul_zero, zero_mul, sub_zero, Real.sqrt_sq hB.le, ← two_mul] at h0
-  exact h0
+variable {ι : Type*} {l : Filter ι} {a b c : ι → ℝ}
 
-/-- The finite root tends to `C / B` at a resonance. -/
-lemma tendsto_finiteRoot (hB : 0 < B) :
-    Tendsto (fun A => finiteRoot A B C) (𝓝 0) (𝓝 (C / B)) := by
-  have h := (tendsto_const_nhds (x := 2 * C)).div (tendsto_denominator (C := C) hB)
-    (mul_pos two_pos hB).ne'
+private lemma tendsto_denominator (ha : Tendsto a l (𝓝 0)) (hb : Tendsto b l (𝓝 B))
+    (hc : Tendsto c l (𝓝 C)) (hB : 0 < B) :
+    Tendsto (fun i => b i + √(b i ^ 2 - 4 * a i * c i)) l (𝓝 (2 * B)) := by
+  have h := hb.add (((hb.pow 2).sub ((ha.const_mul 4).mul hc)).sqrt)
+  simpa only [mul_zero, zero_mul, sub_zero, Real.sqrt_sq hB.le, ← two_mul] using h
+
+/-- Let the coefficients change such that `A → 0`, `B → B₀ > 0` and `C → C₀`. The finite root then
+tends to `C₀ / B₀`. -/
+lemma tendsto_finiteRoot (ha : Tendsto a l (𝓝 0)) (hb : Tendsto b l (𝓝 B))
+    (hc : Tendsto c l (𝓝 C)) (hB : 0 < B) :
+    Tendsto (fun i => finiteRoot (a i) (b i) (c i)) l (𝓝 (C / B)) := by
+  have h := (hc.const_mul 2).div (tendsto_denominator ha hb hc hB) (mul_pos two_pos hB).ne'
   rwa [mul_div_mul_left _ _ two_ne_zero] at h
 
-/-- The resonant root is unbounded at a resonance. -/
-lemma tendsto_resonantRoot (hB : 0 < B) :
-    Tendsto (fun A => |resonantRoot A B C|) (𝓝[≠] 0) atTop := by
-  have h1 : Tendsto (fun A => |B + √(B ^ 2 - 4 * A * C)|) (𝓝[≠] 0) (𝓝 |2 * B|) :=
-    ((tendsto_denominator hB).mono_left nhdsWithin_le_nhds).abs
+/-- Let the coefficients change such that `A → 0` with `A ≠ 0`, `B → B₀ > 0` and `C → C₀`. The
+resonant root is then unbounded. -/
+lemma tendsto_resonantRoot (ha : Tendsto a l (𝓝[≠] 0)) (hb : Tendsto b l (𝓝 B))
+    (hc : Tendsto c l (𝓝 C)) (hB : 0 < B) :
+    Tendsto (fun i => |resonantRoot (a i) (b i) (c i)|) l atTop := by
+  have h1 := (tendsto_denominator (ha.mono_right nhdsWithin_le_nhds) hb hc hB).abs
   have h2 : Tendsto (fun A : ℝ => |(2 * A)⁻¹|) (𝓝[≠] 0) atTop := by
     have h : Tendsto (fun A : ℝ => 2⁻¹ * ‖A⁻¹‖) (𝓝[≠] 0) atTop :=
       (tendsto_norm_inv_nhdsNE_zero_atTop).const_mul_atTop (by norm_num)
     refine h.congr fun A => ?_
     rw [mul_inv, abs_mul, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 2⁻¹)]
-  refine (h1.pos_mul_atTop (abs_pos.mpr (mul_pos two_pos hB).ne') h2).congr fun A => ?_
-  rw [resonantRoot, div_eq_mul_inv, abs_mul]
+  refine (h1.pos_mul_atTop (abs_pos.mpr (mul_pos two_pos hB).ne') (h2.comp ha)).congr fun i => ?_
+  rw [Function.comp_apply, resonantRoot, div_eq_mul_inv, abs_mul]
+
+/-- At a resonance of a cold plasma, where `A → 0` while `B` has a positive limit, one solution for
+the square of the refractive index is unbounded. The permittivity `K` and the angle `θ` between the
+wave vector and the magnetic field may both change. -/
+lemma ColdPermittivity.tendsto_resonantRoot {K : ι → ColdPermittivity} {θ : ι → ℝ}
+    (ha : Tendsto (fun i => (K i).coeffA (θ i)) l (𝓝[≠] 0))
+    (hb : Tendsto (fun i => (K i).coeffB (θ i)) l (𝓝 B))
+    (hc : Tendsto (fun i => (K i).coeffC) l (𝓝 C)) (hB : 0 < B) :
+    Tendsto (fun i => |resonantRoot ((K i).coeffA (θ i)) ((K i).coeffB (θ i)) (K i).coeffC|)
+      l atTop :=
+  Plasma.tendsto_resonantRoot ha hb hc hB
 
 end Plasma

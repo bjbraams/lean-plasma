@@ -80,6 +80,10 @@ structure IsIncompressibleMHD (𝓕 : FreeSpace) (ρ : ℝ) (p : Time → Space 
     (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x
   /-- The electric field vanishes in the frame of the fluid. -/
   ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0
+  /-- The pressure is differentiable in time and space. -/
+  differentiable_pressure : Differentiable ℝ ↿p
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿u
 
 private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
@@ -338,7 +342,24 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
   have hampere (t : Time) (x : Space) : (∇ ⨯ alfvenWaveField 𝓕 ρ c b t) x =
       𝓕.μ₀ • (𝓕.μ₀⁻¹ • ∇ ⨯ alfvenWaveField 𝓕 ρ c b t) x := by
     rw [Pi.smul_apply, smul_inv_smul₀ hμ.ne']
-  refine ⟨⟨fun t x => ?_, hampere⟩, hdB, hdu, fun t x i => ?_, fun t x => neg_add_cancel _⟩
+  have hB' : Differentiable ℝ ↿(alfvenWaveField 𝓕 ρ c b) := by
+    have h1 := hw.fun_const_smul (√(𝓕.μ₀ * ρ))
+    exact h1
+  have hu' : Differentiable ℝ ↿(alfvenWaveVelocity σ c b) := by
+    have h1 := (hw.fun_const_smul σ).const_add c
+    exact h1
+  have hE' : Differentiable ℝ
+      ↿(fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)) := by
+    have h1 := (differentiable_fun_cross hu' hB').neg
+    exact h1
+  have hp' : Differentiable ℝ ↿(alfvenWavePressure 𝓕 ρ P c b) := by
+    have h1 : Differentiable ℝ fun q : Time × Space =>
+        ⟪alfvenWaveField 𝓕 ρ c b q.1 q.2, alfvenWaveField 𝓕 ρ c b q.1 q.2⟫_ℝ := hB'.inner ℝ hB'
+    have h2 : Differentiable ℝ fun q : Time × Space => P - 𝓕.μ₀⁻¹ *
+        (⟪alfvenWaveField 𝓕 ρ c b q.1 q.2, alfvenWaveField 𝓕 ρ c b q.1 q.2⟫_ℝ / 2) := by fun_prop
+    exact h2
+  refine ⟨⟨fun t x => ?_, hampere, hE', hB'⟩, hdB, hdu, fun t x i => ?_,
+    fun t x => neg_add_cancel _, hp', hu'⟩
   · have hc : (∇ ⨯ fun x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)) x =
         -(∇ ⨯ fun x => alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x) x :=
       congrFun (curl_neg _ (differentiable_fun_cross (hud t) (hBd t))) x
@@ -388,7 +409,8 @@ lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiab
       travellingField, hK, ← mul_assoc, Real.mul_self_sqrt (mul_pos 𝓕.μ₀_pos hρ).le]
   have hud (t : Time) : Differentiable ℝ (alfvenWaveVelocity σ c b t) :=
     ((differentiable_at_time (differentiable_travellingField c hb) t).fun_const_smul _).const_add _
-  refine ⟨h.lowFrequency, h.div_magneticField, fun t x => ?_, h.momentum, h.ohm, fun t x => ?_⟩
+  refine ⟨h.lowFrequency, h.div_magneticField, fun t x => ?_, h.momentum, h.ohm, fun t x => ?_,
+    differentiable_const ρ, h.differentiable_pressure, h.differentiable_velocity⟩
   · have h1 := congrFun (div_smul _ ρ (hud t)) x
     rw [Pi.smul_apply, h.div_velocity, smul_zero] at h1
     have h2 : ∂ₜ (fun _ : Time => ρ) t = 0 := by simp [Time.deriv_eq]

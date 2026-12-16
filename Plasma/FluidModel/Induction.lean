@@ -67,6 +67,10 @@ structure IsLowFrequencyEvolution (𝓕 : FreeSpace) (E : ElectricField) (B : Ma
     (J : CurrentDensity) : Prop where
   faraday : ∀ t x, ∂ₜ (fun t => B t x) t = -(∇ ⨯ E t) x
   ampere : ∀ t x, (∇ ⨯ B t) x = 𝓕.μ₀ • J t x
+  /-- The electric field is differentiable in time and space. -/
+  differentiable_electricField : Differentiable ℝ ↿E
+  /-- The magnetic field is differentiable in time and space. -/
+  differentiable_magneticField : Differentiable ℝ ↿B
 
 namespace IsLowFrequencyEvolution
 

@@ -46,7 +46,7 @@ characteristic polynomial `z³ + c₂ z² + c₁ z + c₀` have negative real pa
 - `Plasma.BurnModel` : The parameters of the model.
 - `Plasma.BurnModel.hasDerivAt_rates` : The linear equations at an equilibrium.
 - `Plasma.cubic_roots_neg_iff` : The criterion of Routh and Hurwitz for degree three.
-- `Plasma.BurnModel.stable_iff` : The criterion for the stability of the burn.
+- `Plasma.BurnModel.stable_iff` : The criterion for the matrix of the burn.
 
 ## iii. Table of contents
 
@@ -337,9 +337,12 @@ lemma eigenvalues_neg_iff (A : Matrix (Fin 3) (Fin 3) ℝ) :
     ring
   rw [h1]
 
-/-- The burn is linearly stable, with three eigenvalues of negative real part, exactly if the matrix
-of partial derivatives `J` satisfies `tr J < 0`, `det J < 0` and the inequality of Routh and Hurwitz
-between its trace, its principal minors of order two and its determinant. -/
+/-- The three eigenvalues of the matrix `J` of the model have negative real parts exactly if `J`
+satisfies `tr J < 0`, `det J < 0` and the inequality of Routh and Hurwitz
+between its trace, its principal minors of order two and its determinant. The statement holds for
+all values of the arguments. It is the criterion for linear stability if `(T, U, a)` is an
+equilibrium and `S'`, `ν'`, `P₁` and `P₂` are the derivatives of the functions of the model there,
+because `J` is then the matrix of partial derivatives by `Plasma.BurnModel.hasDerivAt_rates`. -/
 lemma BurnModel.stable_iff (M : BurnModel) (T U a S' ν' P₁ P₂ : ℝ) :
     let J := M.matrix T U a S' ν' P₁ P₂
     (∀ z : ℂ, (z • (1 : Matrix (Fin 3) (Fin 3) ℂ) - J.map Complex.ofReal).det = 0 → z.re < 0) ↔

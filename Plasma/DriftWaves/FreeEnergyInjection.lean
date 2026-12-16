@@ -39,6 +39,7 @@ phase space with a measure that includes the average over a volume.
 - `Plasma.localMaxwellian` : The equilibrium distribution as a function of the energy.
 - `Plasma.hasDerivAt_localMaxwellian` : Its gradient at fixed energy.
 - `Plasma.freeEnergyInjection_eq` : The injection in terms of the fluxes.
+- `Plasma.freeEnergyInjection_pos_iff` : The sign of the injection for a flat density.
 - `Plasma.hasDerivAt_freeEnergyDensity` : The rate of change of the free energy density.
 
 ## iii. Table of contents
@@ -146,17 +147,17 @@ lemma freeEnergyInjection_eq {Z : Type*} [MeasurableSpace Z] {μ : Measure Z} {E
   rw [integral_add (hΓ.const_mul _) (hQ.const_mul _), integral_const_mul, integral_const_mul]
   ring
 
-/-- For a flat density the background injects free energy exactly if the energy flux in excess of
-`(3 / 2) T Γ` is directed down the temperature gradient. -/
-lemma freeEnergyInjection_pos_iff {T T' Γ Q : ℝ} (hT : 0 < T) (hT' : T' < 0) :
-    0 < -((Q - 3 / 2 * T * Γ) * (T' / T)) ↔ 3 / 2 * T * Γ < Q := by
+/-- For a flat density and a temperature that decreases with the radius the background injects free
+energy exactly if the energy flux exceeds `(3 / 2) T` times the particle flux. -/
+lemma freeEnergyInjection_pos_iff {Z : Type*} [MeasurableSpace Z] {μ : Measure Z} {E w f G : Z → ℝ}
+    {m n T T' : ℝ} (hm : 0 < m) (hn : 0 < n) (hT : 0 < T) (hT' : T' < 0)
+    (hG : ∀ z, G z = (E z / T - 3 / 2) * (T' / T) * localMaxwellian m n T (E z))
+    (hΓ : Integrable (fun z => w z * f z) μ) (hQ : Integrable (fun z => E z * (w z * f z)) μ) :
+    0 < -∫ z, T * (f z / localMaxwellian m n T (E z)) * (w z * G z) ∂μ ↔
+      3 / 2 * T * ∫ z, w z * f z ∂μ < ∫ z, E z * (w z * f z) ∂μ := by
   have h1 : T' / T < 0 := div_neg_of_neg_of_pos hT' hT
-  rw [neg_pos, mul_neg_iff]
-  constructor
-  · rintro (h | h)
-    · linarith
-    · linarith
-  · intro h
-    exact Or.inl ⟨by linarith, h1⟩
+  rw [freeEnergyInjection_eq (n' := 0) hm hn hT (fun z => by rw [hG, zero_div, zero_add]) hΓ hQ,
+    zero_div, mul_zero, zero_add, neg_pos, ← sub_pos (a := ∫ z, E z * (w z * f z) ∂μ)]
+  exact ⟨fun h => (pos_iff_neg_of_mul_neg h).mpr h1, fun h => mul_neg_of_pos_of_neg h h1⟩
 
 end Plasma

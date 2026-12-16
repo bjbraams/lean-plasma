@@ -9,6 +9,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 /-!
@@ -44,6 +47,7 @@ distribution of the energy alone would give. The resonance condition does not fi
 - `Plasma.IsOrbitResonance` : The resonance condition.
 - `Plasma.orbitPhaseFactor_eq_one_iff` : The condition for successive periods to add up.
 - `Plasma.integral_orbit_of_resonance`, `Plasma.norm_integral_orbit_le` : The sum over many periods.
+- `Plasma.hasDerivAt_energy_of_phase` : The exchange of energy and momentum with the wave.
 - `Plasma.waveInvariant_eq` : The invariant `n E - ω P`.
 - `Plasma.resonantPower_neg_iff` : The sign of the energy transfer.
 
@@ -186,9 +190,26 @@ lemma norm_integral_orbit_le (hτ : τ ≠ 0) (hg : Function.Periodic g τ) (hgc
 
 -/
 
-/-- Let the Hamiltonian depend on the toroidal angle and on time only through the phase `n φ - ω t`,
-with the derivative `h` with respect to the phase. Then `dE/dt = -ω h` and `dP/dt = -n h` for the
-energy and the canonical toroidal momentum, and `n E - ω P` is constant. -/
+/-- Let the Hamiltonian `H(P, χ)` depend on the toroidal angle `φ` and on time only through the
+phase `χ = n φ - ω t`. The equations of motion are `dφ/dt = ∂H/∂P` and `dP/dt = -∂H/∂φ = -n h` with
+`h = ∂H/∂χ`. The energy `E`, the value of `H` along the motion, then has the rate of change `-ω h`.
+The motion in the poloidal plane is left out here, since it does not change the value of `H`. -/
+lemma hasDerivAt_energy_of_phase {H : ℝ × ℝ → ℝ} {φ P : ℝ → ℝ} {t HP h n ω : ℝ}
+    (hH : HasFDerivAt H (HP • ContinuousLinearMap.fst ℝ ℝ ℝ + h • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (P t, n * φ t - ω * t))
+    (hφ : HasDerivAt φ HP t) (hP : HasDerivAt P (-n * h) t) :
+    HasDerivAt (fun t => H (P t, n * φ t - ω * t)) (-ω * h) t := by
+  have h1 : HasDerivAt (fun t => n * φ t - ω * t) (n * HP - ω) t := by
+    simpa using (hφ.const_mul n).fun_sub ((hasDerivAt_id' t).const_mul ω)
+  refine (HasFDerivAt.comp_hasDerivAt (f := fun t => (P t, n * φ t - ω * t)) t hH
+      (hP.prodMk h1)).congr_deriv ?_
+  simp only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.coe_fst',
+    ContinuousLinearMap.coe_snd', smul_eq_mul]
+  ring
+
+/-- Let the energy and the canonical toroidal momentum of a particle change with the rates
+`dE/dt = -ω h` and `dP/dt = -n h`. These rates hold for a Hamiltonian that depends on the toroidal
+angle and on time only through the phase `n φ - ω t`. Then `n E - ω P` is constant. -/
 lemma waveInvariant_eq {E P h : ℝ → ℝ} {n ω : ℝ} (hE : ∀ t, HasDerivAt E (-ω * h t) t)
     (hP : ∀ t, HasDerivAt P (-n * h t) t) (t t' : ℝ) : n * E t - ω * P t = n * E t' - ω * P t' := by
   have h1 (t : ℝ) : HasDerivAt (fun t => n * E t - ω * P t) 0 t := by

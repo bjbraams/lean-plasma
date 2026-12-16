@@ -17,7 +17,9 @@ In a numerical solution of the Hasegawa–Mima equation the potential has a fini
 modes, with the wave numbers in a finite set `Λ`. The nonlinear term creates modes outside `Λ`, and
 these are removed by the truncation `P`. The equation for the potential `φ = P φ` is
 
-`∂w/∂t + P [φ, w] - κ ∂φ/∂y = 0`, `w = Δφ - φ`.
+`∂w/∂t + P [φ, w] - κ ∂φ/∂y = 0`, `w = Δφ - σ φ`.
+
+The number `σ` is the square of the ratio of the unit of length and the ion sound gyroradius.
 
 The energy and the enstrophy are both invariants of the truncated equation. The reason is that the
 truncation is symmetric for the integral over the plane. The functions `φ` and `w` have no modes
@@ -49,7 +51,7 @@ namespace Plasma
 
 open PeriodicPlane
 
-variable {κ : ℝ} {φ : PeriodicPlane} {Λ : Finset (ℤ × ℤ)}
+variable {σ κ : ℝ} {φ : PeriodicPlane} {Λ : Finset (ℤ × ℤ)}
 
 /-!
 
@@ -58,19 +60,19 @@ variable {κ : ℝ} {φ : PeriodicPlane} {Λ : Finset (ℤ × ℤ)}
 -/
 
 /-- The Hasegawa–Mima equation truncated to the Fourier modes with wave numbers in `Λ`. -/
-structure IsTruncatedHasegawaMima (Λ : Finset (ℤ × ℤ)) (κ : ℝ) (φ : PeriodicPlane) : Prop where
+structure IsTruncatedHasegawaMima (Λ : Finset (ℤ × ℤ)) (σ κ : ℝ) (φ : PeriodicPlane) : Prop where
   /-- The potential has no modes outside `Λ`. -/
   truncation_eq : truncation Λ φ = φ
   /-- The evolution equation, with the truncation of the nonlinear term. -/
-  evolution : dt (generalizedVorticity φ) +
-    truncation Λ (bracket φ (generalizedVorticity φ)) - κ • dy φ = 0
+  evolution : dt (generalizedVorticity σ φ) +
+    truncation Λ (bracket φ (generalizedVorticity σ φ)) - κ • dy φ = 0
 
 namespace IsTruncatedHasegawaMima
 
 /-- The generalized vorticity has no modes outside `Λ`. -/
-lemma truncation_generalizedVorticity (h : IsTruncatedHasegawaMima Λ κ φ) :
-    truncation Λ (generalizedVorticity φ) = generalizedVorticity φ := by
-  rw [generalizedVorticity, map_sub, truncation_laplacian, h.truncation_eq]
+lemma truncation_generalizedVorticity (h : IsTruncatedHasegawaMima Λ σ κ φ) :
+    truncation Λ (generalizedVorticity σ φ) = generalizedVorticity σ φ := by
+  rw [generalizedVorticity, map_sub, truncation_laplacian, map_smul, h.truncation_eq]
 
 /-!
 
@@ -79,9 +81,9 @@ lemma truncation_generalizedVorticity (h : IsTruncatedHasegawaMima Λ κ φ) :
 -/
 
 /-- The product of the potential and the rate of change of the vorticity has zero integral. -/
-lemma integral_mul_dt_vorticity (h : IsTruncatedHasegawaMima Λ κ φ) (t : ℝ) :
-    integral t (φ * dt (generalizedVorticity φ)) = 0 := by
-  set w := generalizedVorticity φ with hw
+lemma integral_mul_dt_vorticity (h : IsTruncatedHasegawaMima Λ σ κ φ) (t : ℝ) :
+    integral t (φ * dt (generalizedVorticity σ φ)) = 0 := by
+  set w := generalizedVorticity σ φ with hw
   have h1 : φ * dt w = κ • (φ * dy φ) - φ * truncation Λ (bracket φ w) := by
     rw [← mul_smul_comm]
     linear_combination φ * h.evolution
@@ -92,34 +94,36 @@ lemma integral_mul_dt_vorticity (h : IsTruncatedHasegawaMima Λ κ φ) (t : ℝ)
   rw [h1, map_sub, map_smul, h2, integral_mul_truncation, h.truncation_eq,
     integral_mul_bracket_self_left, smul_zero, sub_zero]
 
-/-- The energy `∫ (|∇φ|² + φ²) / 2` is constant for the truncated equation. -/
-lemma energy_eq (h : IsTruncatedHasegawaMima Λ κ φ) (t t' : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + φ * φ) / 2 =
-      integral t' (dx φ * dx φ + dy φ * dy φ + φ * φ) / 2 := by
+/-- The energy `∫ (|∇φ|² + σ φ²) / 2` is constant for the truncated equation. -/
+lemma energy_eq (h : IsTruncatedHasegawaMima Λ σ κ φ) (t t' : ℝ) :
+    integral t (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2 =
+      integral t' (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2 := by
   congr 1
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
-  have heq : dt (dx φ * dx φ + dy φ * dy φ + φ * φ) =
-      (-2 : ℝ) • (φ * dt (generalizedVorticity φ)) + dx (φ * dt (dx φ) + φ * dt (dx φ)) +
+  have heq : dt (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) =
+      (-2 : ℝ) • (φ * dt (generalizedVorticity σ φ)) + dx (φ * dt (dx φ) + φ * dt (dx φ)) +
         dy (φ * dt (dy φ) + φ * dt (dy φ)) := by
-    simp only [generalizedVorticity, laplacian, map_add, map_sub, dt_mul, dx_mul, dy_mul, dx_dt,
-      dy_dt]
-    rw [Algebra.smul_def, map_neg, map_ofNat]
+    simp only [generalizedVorticity, laplacian, map_add, map_sub, Derivation.map_smul, dt_mul,
+      dx_mul, dy_mul, dx_dt, dy_dt]
+    simp only [Algebra.smul_def, map_neg, map_ofNat]
     ring
   have h1 := hasDerivAt_integral_of_eq heq t
   rwa [map_smul, h.integral_mul_dt_vorticity, smul_zero] at h1
 
 /-- The product of the vorticity and its rate of change has zero integral. -/
-lemma integral_vorticity_mul_dt (h : IsTruncatedHasegawaMima Λ κ φ) (t : ℝ) :
-    integral t (generalizedVorticity φ * dt (generalizedVorticity φ)) = 0 := by
+lemma integral_vorticity_mul_dt (h : IsTruncatedHasegawaMima Λ σ κ φ) (t : ℝ) :
+    integral t (generalizedVorticity σ φ * dt (generalizedVorticity σ φ)) = 0 := by
   have hP := h.truncation_generalizedVorticity
-  set w := generalizedVorticity φ with hw
+  set w := generalizedVorticity σ φ with hw
   have h1 : w * dt w = κ • (w * dy φ) - w * truncation Λ (bracket φ w) := by
     rw [← mul_smul_comm]
     linear_combination w * h.evolution
   have h2 : integral t (w * dy φ) = 0 := by
     have h3 : w * dy φ + w * dy φ = dx (dx φ * dy φ + dx φ * dy φ) +
-        dy (dy φ * dy φ - dx φ * dx φ - φ * φ) := by
-      simp only [hw, generalizedVorticity, laplacian, map_add, map_sub, dx_mul, dy_mul, dy_dx]
+        dy (dy φ * dy φ - dx φ * dx φ - σ • (φ * φ)) := by
+      simp only [hw, generalizedVorticity, laplacian, map_add, map_sub, Derivation.map_smul, dx_mul,
+        dy_mul, dy_dx]
+      simp only [Algebra.smul_def]
       ring
     have h4 := congrArg (integral t) h3
     rw [map_add, map_add, integral_dx, integral_dy] at h4
@@ -127,14 +131,14 @@ lemma integral_vorticity_mul_dt (h : IsTruncatedHasegawaMima Λ κ φ) (t : ℝ)
   rw [h1, map_sub, map_smul, h2, integral_mul_truncation, hP, integral_mul_bracket_self_right,
     smul_zero, sub_zero]
 
-/-- The enstrophy `∫ (Δφ - φ)² / 2` is constant for the truncated equation. -/
-lemma enstrophy_eq (h : IsTruncatedHasegawaMima Λ κ φ) (t t' : ℝ) :
-    integral t (generalizedVorticity φ * generalizedVorticity φ) / 2 =
-      integral t' (generalizedVorticity φ * generalizedVorticity φ) / 2 := by
+/-- The enstrophy `∫ (Δφ - σ φ)² / 2` is constant for the truncated equation. -/
+lemma enstrophy_eq (h : IsTruncatedHasegawaMima Λ σ κ φ) (t t' : ℝ) :
+    integral t (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2 =
+      integral t' (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2 := by
   congr 1
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
-  have heq : dt (generalizedVorticity φ * generalizedVorticity φ) =
-      (2 : ℝ) • (generalizedVorticity φ * dt (generalizedVorticity φ)) + dx 0 + dy 0 := by
+  have heq : dt (generalizedVorticity σ φ * generalizedVorticity σ φ) =
+      (2 : ℝ) • (generalizedVorticity σ φ * dt (generalizedVorticity σ φ)) + dx 0 + dy 0 := by
     rw [dt_mul, map_zero, map_zero, Algebra.smul_def, map_ofNat]
     ring
   have h1 := hasDerivAt_integral_of_eq heq t
@@ -173,19 +177,20 @@ lemma truncation_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) 
     truncation_cosWave hΛ hkl, truncation_sinWave hΛ hkl]
 
 /-- The plane wave `a cos (k x + l y - ω t)` with wave numbers in the symmetric set `Λ` and the
-frequency `κ l / (1 + k² + l²)` satisfies the truncated equation. -/
-lemma isTruncatedHasegawaMima_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) ∈ Λ) (a : ℝ) :
-    IsTruncatedHasegawaMima Λ κ
-      (a • wave k l (κ * l / (1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2))) := by
-  set ω := κ * l / (1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2) with hω
-  have hpos : 0 < 1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2 := by positivity
-  have hw : generalizedVorticity (a • wave k l ω) =
-      (-(1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2)) • (a • wave k l ω) := by
+frequency `κ l / (σ + k² + l²)` satisfies the truncated equation. -/
+lemma isTruncatedHasegawaMima_wave (hσ : 0 < σ) (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ}
+    (hkl : (k, l) ∈ Λ) (a : ℝ) :
+    IsTruncatedHasegawaMima Λ σ κ
+      (a • wave k l (κ * l / (σ + (k : ℝ) ^ 2 + (l : ℝ) ^ 2))) := by
+  set ω := κ * l / (σ + (k : ℝ) ^ 2 + (l : ℝ) ^ 2) with hω
+  have hpos : 0 < σ + (k : ℝ) ^ 2 + (l : ℝ) ^ 2 := by positivity
+  have hw : generalizedVorticity σ (a • wave k l ω) =
+      (-(σ + (k : ℝ) ^ 2 + (l : ℝ) ^ 2)) • (a • wave k l ω) := by
     have h1 : laplacian (a • wave k l ω) = a • laplacian (wave k l ω) := by
       simp only [laplacian, Derivation.map_smul, smul_add]
     rw [generalizedVorticity, h1, laplacian_wave]
     module
-  have hb : bracket (a • wave k l ω) (generalizedVorticity (a • wave k l ω)) = 0 := by
+  have hb : bracket (a • wave k l ω) (generalizedVorticity σ (a • wave k l ω)) = 0 := by
     rw [hw]
     simp only [bracket, Derivation.map_smul, mul_smul_comm, smul_mul_assoc]
     rw [mul_comm (dy (wave k l ω)), sub_self]
@@ -194,7 +199,7 @@ lemma isTruncatedHasegawaMima_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (
   ext ⟨t, x, y⟩
   simp only [Derivation.map_smul, PeriodicPlane.sub_apply, PeriodicPlane.smul_apply, dt_wave_apply,
     dy_wave_apply, PeriodicPlane.zero_apply]
-  have h1 : (1 + (k : ℝ) ^ 2 + (l : ℝ) ^ 2) * ω = κ * l := mul_div_cancel₀ _ hpos.ne'
+  have h1 : (σ + (k : ℝ) ^ 2 + (l : ℝ) ^ 2) * ω = κ * l := mul_div_cancel₀ _ hpos.ne'
   linear_combination (-(a * Real.sin (k * x + l * y - ω * t))) * h1
 
 end Plasma

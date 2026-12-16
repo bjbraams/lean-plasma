@@ -47,25 +47,15 @@ The results are standard calculus.
 
 open MeasureTheory
 
+namespace Plasma
+
+open Time Space Matrix
+
 /-!
 
 ## A. Partial derivatives of functions of time and position
 
 -/
-
-/-- The derivative of a function of time with respect to the real coordinate of time. -/
-lemma Time.hasDerivAt_comp_mk {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → M}
-    {r : ℝ} (hf : DifferentiableAt ℝ f ⟨r⟩) :
-    HasDerivAt (fun r : ℝ => f ⟨r⟩) (Time.deriv f ⟨r⟩) r := by
-  have h1 := hf.hasFDerivAt.comp_hasDerivAt r (Time.toRealCLE.symm : ℝ →L[ℝ] Time).hasDerivAt
-  refine h1.congr_deriv ?_
-  rw [Time.deriv_eq]
-  have h2 : Time.toRealCLE.symm (1 : ℝ) = 1 := Time.ext (Time.one_val).symm
-  exact congrArg _ h2
-
-namespace Plasma
-
-open Time Space Matrix
 
 variable {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
 

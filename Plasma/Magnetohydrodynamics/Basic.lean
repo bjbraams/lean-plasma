@@ -80,6 +80,12 @@ structure IsIdealMHD (𝓕 : FreeSpace) (γ : ℝ) (ρ p : Time → Space → �
   ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0
   /-- The adiabatic law. -/
   adiabatic : ∀ t x, convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x = 0
+  /-- The mass density is differentiable in time and space. -/
+  differentiable_density : Differentiable ℝ ↿ρ
+  /-- The pressure is differentiable in time and space. -/
+  differentiable_pressure : Differentiable ℝ ↿p
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿u
 
 /-!
 

@@ -25,8 +25,10 @@ diffusion in velocity,
 
 `∂f/∂t = ∂/∂v (𝒟 ∂f/∂v)`,
 
-where the coefficient `𝒟 ≥ 0` depends on the wave spectrum. On an interval of velocities with zero
-flux `𝒟 ∂f/∂v` at the ends every convex functional `∫ G(f) dv` decreases,
+where the coefficient `𝒟 ≥ 0` depends on the wave spectrum. The equation holds for the times `t ≥ 0`
+after the initial time. Diffusion cannot be followed backwards from an arbitrary distribution. On an
+interval of velocities with zero flux `𝒟 ∂f/∂v` at the ends every convex functional `∫ G(f) dv`
+decreases,
 
 `d/dt ∫ G(f) dv = -∫ G''(f) 𝒟 (∂f/∂v)² dv ≤ 0`.
 
@@ -36,7 +38,7 @@ For `G(f) = f²` the diffusion reduces the variation of the distribution, which 
 
 - `Plasma.IsQuasilinearDiffusion` : The diffusion equation with zero flux at the ends.
 - `Plasma.IsQuasilinearDiffusion.hasDerivAt_integral_comp` : The rate of change of `∫ G(f) dv`.
-- `Plasma.IsQuasilinearDiffusion.antitone_integral_comp` : It decreases for convex `G`.
+- `Plasma.IsQuasilinearDiffusion.antitoneOn_integral_comp` : It decreases for convex `G`.
 
 ## iii. Table of contents
 
@@ -64,18 +66,19 @@ open MeasureTheory
 -/
 
 /-- The distribution `f` of time and velocity obeys the diffusion equation with the coefficient `𝒟`
-on the interval from `a` to `b`, with zero flux at the ends. -/
+on the interval from `a` to `b`, with zero flux at the ends, for the times `t ≥ 0`. The functions
+are defined and smooth also for `t < 0`, but their values at these times have no meaning. -/
 structure IsQuasilinearDiffusion (𝒟 f : ℝ → ℝ → ℝ) (a b : ℝ) : Prop where
   /-- The distribution has two continuous derivatives. -/
   contDiff : ContDiff ℝ 2 (Function.uncurry f)
   /-- The coefficient has a continuous derivative. -/
   contDiff_coefficient : ContDiff ℝ 1 (Function.uncurry 𝒟)
   /-- The diffusion equation. -/
-  equation : ∀ t v, deriv (fun t => f t v) t = deriv (fun v => 𝒟 t v * deriv (f t) v) v
+  equation : ∀ t, 0 ≤ t → ∀ v, deriv (fun t => f t v) t = deriv (fun v => 𝒟 t v * deriv (f t) v) v
   /-- The flux at the left end is zero. -/
-  flux_left : ∀ t, 𝒟 t a * deriv (f t) a = 0
+  flux_left : ∀ t, 0 ≤ t → 𝒟 t a * deriv (f t) a = 0
   /-- The flux at the right end is zero. -/
-  flux_right : ∀ t, 𝒟 t b * deriv (f t) b = 0
+  flux_right : ∀ t, 0 ≤ t → 𝒟 t b * deriv (f t) b = 0
 
 /-!
 
@@ -89,7 +92,7 @@ variable {𝒟 f : ℝ → ℝ → ℝ} {a b : ℝ} {G : ℝ → ℝ}
 
 /-- The rate of change of `∫ G(f) dv` is `-∫ G''(f) 𝒟 (∂f/∂v)² dv`. -/
 lemma hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : ContDiff ℝ 2 G)
-    (t : ℝ) : HasDerivAt (fun t => ∫ v in a..b, G (f t v))
+    {t : ℝ} (ht : 0 ≤ t) : HasDerivAt (fun t => ∫ v in a..b, G (f t v))
       (-∫ v in a..b, deriv (deriv G) (f t v) * (𝒟 t v * deriv (f t) v ^ 2)) t := by
   have hf := h.contDiff
   have hfd := hf.differentiable two_ne_zero
@@ -130,23 +133,27 @@ lemma hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : Con
     ((((hG'.continuous_deriv le_rfl).comp (hline hf.continuous)).mul
       (hline hfv.continuous)).intervalIntegrable _ _)
     ((hflux.continuous_deriv le_rfl).intervalIntegrable _ _)
-  simp only [h.equation t]
-  rw [h6, h.flux_left, h.flux_right, mul_zero, mul_zero, sub_zero, zero_sub]
+  simp only [h.equation t ht]
+  rw [h6, h.flux_left t ht, h.flux_right t ht, mul_zero, mul_zero, sub_zero, zero_sub]
   congr 1
   exact intervalIntegral.integral_congr fun v _ => by ring
 
-/-- For a convex function `G` the integral `∫ G(f) dv` decreases. -/
-lemma antitone_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a ≤ b)
-    (h𝒟 : ∀ t v, 0 ≤ 𝒟 t v) (hG : ContDiff ℝ 2 G) (hconv : ConvexOn ℝ Set.univ G) :
-    Antitone fun t => ∫ v in a..b, G (f t v) := by
-  refine antitone_of_deriv_nonpos
-    (fun t => (h.hasDerivAt_integral_comp hG t).differentiableAt) fun t => ?_
-  rw [(h.hasDerivAt_integral_comp hG t).deriv, neg_nonpos]
+/-- For a convex function `G` the integral `∫ G(f) dv` decreases from the initial time on. -/
+lemma antitoneOn_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a ≤ b)
+    (h𝒟 : ∀ t, 0 ≤ t → ∀ v, 0 ≤ 𝒟 t v) (hG : ContDiff ℝ 2 G)
+    (hconv : ConvexOn ℝ Set.univ G) :
+    AntitoneOn (fun t => ∫ v in a..b, G (f t v)) (Set.Ici 0) := by
+  refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
+    (fun t ht => (h.hasDerivAt_integral_comp hG ht).continuousAt.continuousWithinAt)
+    (fun t ht => (h.hasDerivAt_integral_comp hG
+      (interior_subset ht)).differentiableAt.differentiableWithinAt) fun t ht => ?_
+  have ht0 : 0 ≤ t := interior_subset ht
+  rw [(h.hasDerivAt_integral_comp hG ht0).deriv, neg_nonpos]
   have hmono : Monotone (deriv G) := by
     have h1 := hconv.monotoneOn_deriv fun x _ => hG.differentiable two_ne_zero x
     exact monotoneOn_univ.mp h1
   exact intervalIntegral.integral_nonneg hab fun v _ =>
-    mul_nonneg hmono.deriv_nonneg (mul_nonneg (h𝒟 t v) (sq_nonneg _))
+    mul_nonneg hmono.deriv_nonneg (mul_nonneg (h𝒟 t ht0 v) (sq_nonneg _))
 
 end IsQuasilinearDiffusion
 

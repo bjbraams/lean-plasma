@@ -15,16 +15,19 @@ public import Plasma.DriftWaves.HasegawaMima
 Cold ions move in a uniform magnetic field in the `z` direction, and the electrons are in
 equilibrium along the field with the constant temperature `T`. Take as units
 
-- the ion sound gyroradius `ρ = √(T / m) / Ω` for length,
+- a length `ℓ`, which is the length of the periodic plane divided by `2 π`,
 - `1 / (ε Ω)` for time,
-- `ε √(T / m)` for velocity,
-- `ε T / e` for the electrostatic potential.
+- `ε ℓ Ω` for velocity,
+- `ε ℓ² Ω B = ε σ T / e` for the electrostatic potential.
 
-Here `ε` is a small parameter. The frequencies are small compared to the gyrofrequency `Ω`, and the
-relative perturbation of the density and the ratio of `ρ` to the scale length of the density are of
-the same order `ε`. The background density is `exp (-ε κ x)` and the logarithm of the density of the
-electrons is `ε (φ - κ x)`. By quasineutrality this is also the density of the ions. The equations
-for the ions are then
+The number `σ = ℓ² / ρ²` is the square of the ratio of the unit of length and the ion sound
+gyroradius `ρ = √(T / m) / Ω`. For `σ = 1` these are the usual units with lengths measured in `ρ`.
+
+The number `ε` is a small parameter. The frequencies are small compared to the gyrofrequency `Ω`,
+and the relative perturbation of the density and the ratio of `ℓ` to the scale length of the density
+are of the same order `ε`. The background density is `exp (-ε κ x)` and the logarithm of the density
+of the electrons is `ε (σ φ - κ x)`. By quasineutrality this is also the density of the ions. The
+equations for the ions are then
 
 `∂ₜ ln n + v ⬝ ∇ ln n + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`.
 
@@ -33,7 +36,7 @@ Take for the velocity the electric drift and the polarization drift,
 `v = v_E + ε v_p`, `v_E = (-∂_y φ, ∂ₓ φ)`, `v_p = -(∂ₜ + v_E ⬝ ∇) ∇φ`.
 
 This velocity satisfies the momentum equation up to terms of order `ε²`. The left-hand side of the
-continuity equation is `-ε` times that of the Hasegawa–Mima equation, plus `ε² v_p ⬝ ∇ (φ - κ x)`.
+continuity equation is `-ε` times that of the Hasegawa–Mima equation, plus `ε² v_p ⬝ ∇ (σ φ - κ x)`.
 The Hasegawa–Mima equation is thus the continuity equation at the lowest order, and both errors are
 given exactly. The theorems do not compare solutions of the two systems.
 
@@ -79,9 +82,10 @@ noncomputable def convectiveDerivative (u v f : PeriodicPlane) : PeriodicPlane :
   dt f + u * dx f + v * dy f
 
 /-- The left-hand side of the continuity equation `∂ₜ ln n + v ⬝ ∇ ln n + ∇ ⬝ v = 0` for the
-density `n = exp (ε (φ - κ x))` and the velocity components `u` and `v`. -/
-noncomputable def continuityResidual (ε κ : ℝ) (φ u v : PeriodicPlane) : PeriodicPlane :=
-  ε • dt φ + u * (ε • (dx φ - algebraMap ℝ PeriodicPlane κ)) + v * (ε • dy φ) + (dx u + dy v)
+density `n = exp (ε (σ φ - κ x))` and the velocity components `u` and `v`. -/
+noncomputable def continuityResidual (σ ε κ : ℝ) (φ u v : PeriodicPlane) : PeriodicPlane :=
+  ε • σ • dt φ + u * (ε • (σ • dx φ - algebraMap ℝ PeriodicPlane κ)) + v * (ε • σ • dy φ) +
+    (dx u + dy v)
 
 /-- The difference of the two sides of the `x` component of the momentum equation
 `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`. -/
@@ -129,20 +133,21 @@ lemma div_polarizationDrift (φ : PeriodicPlane) :
 
 /-- For the sum of the electric drift and the polarization drift the left-hand side of the
 continuity equation is `-ε` times that of the Hasegawa–Mima equation plus a term of order `ε²`. -/
-lemma continuityResidual_eq (ε κ : ℝ) (φ : PeriodicPlane) :
-    continuityResidual ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
+lemma continuityResidual_eq (σ ε κ : ℝ) (φ : PeriodicPlane) :
+    continuityResidual σ ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
         (electricDriftY φ + ε • polarizationDriftY φ) =
-      (-ε) • (dt (generalizedVorticity φ) + bracket φ (generalizedVorticity φ) - κ • dy φ) +
-        ε ^ 2 • (polarizationDriftX φ * (dx φ - algebraMap ℝ PeriodicPlane κ) +
-          polarizationDriftY φ * dy φ) := by
+      (-ε) • (dt (generalizedVorticity σ φ) + bracket φ (generalizedVorticity σ φ) - κ • dy φ) +
+        ε ^ 2 • (polarizationDriftX φ * (σ • dx φ - algebraMap ℝ PeriodicPlane κ) +
+          polarizationDriftY φ * (σ • dy φ)) := by
   have h1 := div_polarizationDrift φ
   have h2 : dx (-dy φ) + dy (dx φ) = 0 := by
     rw [map_neg, dy_dx, neg_add_cancel]
-  have h3 : bracket φ (generalizedVorticity φ) = bracket φ (laplacian φ) := by
-    simp only [generalizedVorticity, bracket, map_sub]
+  have h3 : bracket φ (generalizedVorticity σ φ) = bracket φ (laplacian φ) := by
+    simp only [generalizedVorticity, bracket, map_sub, Derivation.map_smul]
+    simp only [Algebra.smul_def]
     ring
-  have h4 : dt (generalizedVorticity φ) = dt (laplacian φ) - dt φ := by
-    rw [generalizedVorticity, map_sub]
+  have h4 : dt (generalizedVorticity σ φ) = dt (laplacian φ) - σ • dt φ := by
+    rw [generalizedVorticity, map_sub, Derivation.map_smul]
   rw [continuityResidual, h3, h4]
   simp only [map_add, Derivation.map_smul]
   simp only [Algebra.smul_def, map_neg, map_pow]
@@ -153,12 +158,12 @@ lemma continuityResidual_eq (ε κ : ℝ) (φ : PeriodicPlane) :
 
 /-- The potential satisfies the Hasegawa–Mima equation if and only if the left-hand side of the
 continuity equation for the sum of the two drifts contains only the term of order `ε²`. -/
-lemma isHasegawaMima_iff_continuityResidual {ε : ℝ} (hε : ε ≠ 0) (κ : ℝ) (φ : PeriodicPlane) :
-    IsHasegawaMima κ φ ↔
-      continuityResidual ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
+lemma isHasegawaMima_iff_continuityResidual (σ : ℝ) {ε : ℝ} (hε : ε ≠ 0) (κ : ℝ)
+    (φ : PeriodicPlane) : IsHasegawaMima σ κ φ ↔
+      continuityResidual σ ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
           (electricDriftY φ + ε • polarizationDriftY φ) =
-        ε ^ 2 • (polarizationDriftX φ * (dx φ - algebraMap ℝ PeriodicPlane κ) +
-          polarizationDriftY φ * dy φ) := by
+        ε ^ 2 • (polarizationDriftX φ * (σ • dx φ - algebraMap ℝ PeriodicPlane κ) +
+          polarizationDriftY φ * (σ • dy φ)) := by
   rw [continuityResidual_eq, add_eq_right, smul_eq_zero, or_iff_right (neg_ne_zero.mpr hε),
     IsHasegawaMima]
 

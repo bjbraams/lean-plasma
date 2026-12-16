@@ -223,6 +223,23 @@ The code was reviewed on 16 December 2026 against the instructions of current Ph
 the upstream style script, and versions of the module documentation check and the declaration
 linters adapted to this project.
 
+All of `Plasma/` was then reviewed along the lines of the `handbook-alignment` skill. The review gave
+359 suggestions, of which 38 were rated serious. The serious ones have been checked and the confirmed
+ones corrected, except where noted below. The others have not been checked. The main corrections are:
+
+- The definitions of solutions of a model contain the differentiability of the fields. Otherwise
+  the derivatives in the equations would be zero by convention for fields that are not smooth.
+- Static equilibria can be given on an open region, and the local results on parallel and resonant
+  currents use this.
+- The Hasegawa–Mima, Hasegawa–Wakatani and related equations contain the size of the periodic
+  domain in units of the sound gyroradius. The quasilinear equations hold for times `t ≥ 0`.
+- The ballooning transform includes the inertia and is stated for growing modes.
+- Definitions that exist in Mathlib, Physlib or PhyslibAlpha are used directly or linked by a lemma.
+
+Two of the serious points are open: the arguments of the linearized Landau operator in
+`Collisions/LinearizedLandau` should form a structure, and `thermalGaussian` could be built on the
+Gaussian of Physlib. Long proofs and references without a page or section also remain.
+
 A trial port to Physlib at commit `9e41c325e7` of 15 December 2026 builds without errors or
 warnings and passes the Alpha checks. It contains `Species/Basic`, `Species/Gyrofrequency` and the
 modules `Basic`, `UniformField`, `TrajectoryCurve` and `NewtonianSystem` of `ParticleMotion/`,
@@ -249,4 +266,4 @@ Before a port:
   `VectorCalculus/` and `VelocityDistribution/`.
 - Split long proofs. About 160 have more than 50 lines, and 34 of these more than 100. None is
   in the modules of the first two contributions.
-- Reduce the use of `change` (72) and `unfold` (91), which the handbook discourages.
+- Reduce the use of `change` and `unfold`, which the handbook discourages.

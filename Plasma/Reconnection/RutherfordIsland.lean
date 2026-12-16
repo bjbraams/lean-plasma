@@ -34,6 +34,11 @@ Let `φ` be the stream function of the flow. Ohm's law with the resistivity `η`
 
 `-b' cos α + (∂_x φ ∂_α ψ - ∂_α φ ∂_x ψ) = η J(Ω)`.
 
+Here `J` is the component of the current density along the unit vector `e` in the direction of
+symmetry if the magnetic field across `e` is `e ⨯ ∇ψ`, so that `μ₀ J` is the Laplacian of `ψ`. With
+the convention `∇ψ ⨯ e` of `Plasma.IsReducedMHD` it is the opposite of that component. Rutherford's
+law does not depend on this choice.
+
 The integral over a flux surface with the weight `1 / |∂_x ψ|` removes the stream function. The
 current density is therefore
 
@@ -551,10 +556,11 @@ lemma integral_current_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 -/
 
 /-- **Rutherford's law.** Let the helical flux be `ψ = a x² / 2 - b(t) cos α` with `b(t) > 0`, let
-Ohm's law hold with a current density `J` that is a function of the normalized flux, and let the
-current in the island give the jump `Δ'` of the logarithmic derivative of the perturbed flux outside
-the island. Then the full width of the island grows at the rate `(√2 π / A) (η / μ₀) Δ'`, where `A`
-is Rutherford's integral. The rate does not depend on the width. -/
+Ohm's law hold with a current density `J` that is a function of the normalized flux, with the sign
+of `μ₀ J = ∇²ψ`, and let the current in the island give the jump `Δ'` of the logarithmic derivative
+of the perturbed flux outside the island. Then the full width of the island grows at the rate
+`(√2 π / A) (η / μ₀) Δ'`, where `A` is Rutherford's integral. The rate does not depend on the
+width. -/
 theorem rutherford_growth {a b' η μ₀ Δ' t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
     (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
     (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)

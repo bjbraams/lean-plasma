@@ -73,6 +73,12 @@ structure IsBarotropicMHD (𝓕 : FreeSpace) (π : ℝ → ℝ) (ρ : Time → S
     (J t x ⨯ₑ₃ B t x) i - ∂[i] (fun x => π (ρ t x)) x
   /-- The electric field vanishes in the frame of the fluid. -/
   ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0
+  /-- The mass density is differentiable in time and space. -/
+  differentiable_density : Differentiable ℝ ↿ρ
+  /-- The pressure is differentiable in time and space. -/
+  differentiable_pressure : Differentiable ℝ ↿(fun t x => π (ρ t x))
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿u
 
 variable {𝓕 : FreeSpace} {π w : ℝ → ℝ} {ρ p : Time → Space → ℝ}
   {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
@@ -87,6 +93,12 @@ lemma IsIdealMHD.isBarotropicMHD {γ : ℝ} (h : IsIdealMHD 𝓕 γ ρ p u E B J
   momentum t x i := by
     rw [h.momentum t x i, funext (hp t)]
   ohm := h.ohm
+  differentiable_density := h.differentiable_density
+  differentiable_pressure := by
+    have h1 : (fun t x => π (ρ t x)) = p := funext fun t => funext fun x => (hp t x).symm
+    rw [h1]
+    exact h.differentiable_pressure
+  differentiable_velocity := h.differentiable_velocity
 
 /-!
 

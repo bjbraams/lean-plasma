@@ -94,7 +94,7 @@ lemma div_virialFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p
       Space.deriv_component]
   have h2 (i : Fin 3) : ∑ j, ∂[j] (fun x => mhdStress 𝓕 (p x) (B x) i j) x = 0 := by
     rw [sum_deriv_mhdStress (hp.differentiable one_ne_zero) (hB.differentiable one_ne_zero)
-      (h.div_eq_zero x) (h.ampere x), h.force_balance]
+      (h.div_eq_zero x) (h.ampere x), h.force_balance x trivial]
     exact sub_self _
   rw [← trace_mhdStress]
   simp only [Space.div, h1, Finset.sum_add_distrib]

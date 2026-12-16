@@ -225,7 +225,7 @@ lemma isVlasovSolution_iff (hT : 0 < (T : ℝ)) (hn : n₀ ≠ 0) :
   rw [← hiff]
   constructor
   · intro h
-    have h1 := h 0 (H.a • Space.basis 0) (EuclideanSpace.single 0 1)
+    have h1 := h.equation 0 (H.a • Space.basis 0) (EuclideanSpace.single 0 1)
     rw [H.kineticDeriv_harrisDistribution s kB T _ _ _ hT] at h1
     have hx : (H.a • Space.basis 0 : Space) 0 = H.a := by simp
     have h2 : H.harrisDistribution s kB T n₀ V (H.a • Space.basis 0)
@@ -240,9 +240,20 @@ lemma isVlasovSolution_iff (hT : 0 < (T : ℝ)) (hn : n₀ ≠ 0) :
       exact div_ne_zero (Real.sinh_pos_iff.mpr one_pos).ne' (Real.cosh_pos 1).ne'
     rw [hx, div_self ha] at h1
     simpa [h2, h3] using h1
-  · intro h t x v
-    rw [H.kineticDeriv_harrisDistribution s kB T _ _ _ hT, h]
-    ring
+  · intro h
+    refine ⟨fun t x v => ?_, ?_⟩
+    · rw [H.kineticDeriv_harrisDistribution s kB T _ _ _ hT, h]
+      ring
+    · have h1 : Differentiable ℝ fun q : Time × Space × EuclideanSpace ℝ (Fin 3) =>
+          q.2.1 0 / H.a := by fun_prop
+      have h2 : Differentiable ℝ fun q : Time × Space × EuclideanSpace ℝ (Fin 3) =>
+          ‖q.2.2 - V • EuclideanSpace.single 2 1‖ ^ 2 :=
+        (by fun_prop : Differentiable ℝ fun q : Time × Space × EuclideanSpace ℝ (Fin 3) =>
+          q.2.2 - V • EuclideanSpace.single 2 1).norm_sq ℝ
+      simp only [harrisDistribution, maxwellian, harrisDensity, Function.HasUncurry.uncurry, id_eq,
+        div_eq_mul_inv]
+      exact (((h1.cosh.pow 2).inv fun q => (pow_pos (Real.cosh_pos _) 2).ne').const_mul n₀
+        |>.mul_const _).mul (h2.mul_const _).neg.exp
 
 /-!
 
@@ -275,6 +286,11 @@ lemma curl_sheetField (𝓕 : FreeSpace) (x : Space) :
   · refine ext_three ?_ ?_ ?_ <;> simp [curl, c0, c1, c2, h1, h0]
   · simp [Space.div, Fin.sum_univ_three, c0, c1, c2, h1, h0]
 
+/-- The magnetic field of the sheet is differentiable. -/
+lemma differentiable_sheetField (𝓕 : FreeSpace) : Differentiable ℝ H.sheetField := fun x =>
+  ((H.hasDerivAt_magneticField 𝓕 (x 0)).differentiableAt.comp x
+    (by fun_prop : DifferentiableAt ℝ (fun x : Space => x 0) x)).smul_const _
+
 /-- The kinetic Harris sheet. Let the drift velocities of the species satisfy
 `q V B₀ a = 2 k_B T`, let the charge density at the center vanish, and let the pressure at the
 center be `B₀² / (2 μ₀)`. Then the distribution functions and the magnetic field of the sheet are a
@@ -289,8 +305,11 @@ lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : �
   have hc (x : Space) : (Real.cosh (x 0 / H.a)) ≠ 0 := (Real.cosh_pos _).ne'
   have hμ := 𝓕.μ₀_ne_zero
   have ha := H.a_pos.ne'
+  have hBd : Differentiable ℝ ↿(fun _ => H.sheetField : MagneticField) := fun q =>
+    (H.differentiable_sheetField 𝓕 q.2).comp q differentiableAt_snd
   refine ⟨fun i => (H.isVlasovSolution_iff (s i) kB (T i) (hT i) (hn i)).mpr (hV i),
-    ⟨fun t x => ?_, fun t x => ?_⟩, fun t x => ?_, fun t x => (H.curl_sheetField 𝓕 x).2⟩
+    ⟨fun t x => ?_, fun t x => ?_, differentiable_const _, hBd⟩, fun t x => ?_, fun t x =>
+      (H.curl_sheetField 𝓕 x).2⟩
   · have h1 : (0 : ElectricField) t = fun _ => 0 := rfl
     rw [h1]
     simp [Time.deriv_eq]

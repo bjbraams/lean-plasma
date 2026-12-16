@@ -176,7 +176,7 @@ private lemma time_deriv_growing (A C ε γ : ℝ) (t : Time) :
     ∂ₜ (fun t : Time => A + ε * exp (γ * t.val) * C) t = ε * exp (γ * t.val) * γ * C := by
   have hd : DifferentiableAt ℝ (fun t : Time => A + ε * exp (γ * t.val) * C) ⟨t.val⟩ := by
     fun_prop
-  have h1 := Time.hasDerivAt_comp_mk hd
+  have h1 := Time.hasDerivAt_comp_toRealCLE_symm _ t.val hd
   have h2 : HasDerivAt (fun r : ℝ => A + ε * exp (γ * r) * C) (ε * exp (γ * t.val) * γ * C)
       t.val :=
     ((((((hasDerivAt_id' t.val).const_mul γ).exp).const_mul ε).mul_const C).const_add A).congr_deriv
@@ -282,7 +282,8 @@ lemma hasDerivAt_vorticityResidual_sheet (𝓕 : FreeSpace) (ρ B₀ : ℝ)
   exact hasDerivAt_quadratic _ _ _
 
 /-- The equations of reduced magnetohydrodynamics state that the two residuals vanish. -/
-lemma isReducedMHD_iff_residual {𝓕 : FreeSpace} {ρ η B₀ : ℝ} {χ ψ : Time → Space → ℝ} :
+lemma isReducedMHD_iff_residual {𝓕 : FreeSpace} {ρ η B₀ : ℝ} {χ ψ : Time → Space → ℝ}
+    (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) :
     IsReducedMHD 𝓕 ρ η B₀ χ ψ ↔
       ∀ t x, ohmResidual 𝓕 η B₀ χ ψ t x = 0 ∧ vorticityResidual 𝓕 ρ B₀ χ ψ t x = 0 := by
   have hd (f : Space → ℝ) (i : Fin 3) (x : Space) :
@@ -305,7 +306,7 @@ lemma isReducedMHD_iff_residual {𝓕 : FreeSpace} {ρ η B₀ : ℝ} {χ ψ : T
     · rw [vorticityResidual, poissonBracket, poissonBracket, h2]
       ring
   · intro h
-    refine ⟨fun t x => ?_, fun t x => ?_⟩
+    refine ⟨fun t x => ?_, fun t x => ?_, hχ, hψ⟩
     · have h1 := (h t x).1
       rw [ohmResidual] at h1
       linarith

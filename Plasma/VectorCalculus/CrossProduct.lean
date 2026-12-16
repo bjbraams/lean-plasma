@@ -178,7 +178,8 @@ lemma hasDerivAt_cross {u w : ℝ → EuclideanSpace ℝ (Fin 3)} {u' w' : Eucli
     simp
 
 /-- The cross product of two differentiable vector fields is differentiable. -/
-lemma differentiable_fun_cross {f g : Space → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
+lemma differentiable_fun_cross {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : E → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
     (hg : Differentiable ℝ g) : Differentiable ℝ fun x => f x ⨯ₑ₃ g x := by
   refine differentiable_euclidean.mpr fun i => ?_
   fin_cases i <;>
@@ -268,6 +269,20 @@ lemma div_fun_smul (a : Space → ℝ) (f : Space → EuclideanSpace ℝ (Fin 3)
     (∇ ⬝ fun y => a y • f y) x = ⟪∇ a x, f x⟫_ℝ + a x * (∇ ⬝ f) x := by
   simp only [div, Fin.sum_univ_three, PiLp.smul_apply, smul_eq_mul, deriv_mul_apply ha hf,
     inner_eq_three, grad_apply]
+  ring
+
+/-- The divergence at a point of the product of a scalar field and a vector field that are
+differentiable at this point. -/
+lemma div_fun_smul_of_differentiableAt {a : Space → ℝ} {f : Space → EuclideanSpace ℝ (Fin 3)}
+    {x : Space} (ha : DifferentiableAt ℝ a x) (hf : DifferentiableAt ℝ f x) :
+    (∇ ⬝ fun y => a y • f y) x = ⟪∇ a x, f x⟫_ℝ + a x * (∇ ⬝ f) x := by
+  have h (i : Fin 3) : ∂[i] (fun y => a y * f y i) x = ∂[i] a x * f x i + a x * ∂[i] (f · i) x := by
+    have hi : DifferentiableAt ℝ (fun y => f y i) x := differentiableAt_euclidean.mp hf i
+    simp only [Space.deriv_eq]
+    rw [fderiv_fun_mul ha hi]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    ring
+  simp only [div, Fin.sum_univ_three, PiLp.smul_apply, smul_eq_mul, h, inner_eq_three, grad_apply]
   ring
 
 /-- The curl of the product of a scalar field and a vector field. -/

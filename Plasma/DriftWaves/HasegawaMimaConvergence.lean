@@ -17,16 +17,18 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Cold ions in a uniform magnetic field with electrons in equilibrium along the field satisfy, in the
 units of the drift ordering with the small parameter `ε`, the equations
 
-`ε (∂ₜ φ + v ⬝ ∇ φ - κ v_x) + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`
+`ε (σ (∂ₜ φ + v ⬝ ∇ φ) - κ v_x) + ∇ ⬝ v = 0` and `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`
 
-for the potential `φ` and the velocity `v`. This module compares their solutions with a solution `Φ`
-of the Hasegawa–Mima equation. The velocity that belongs to `Φ` is the sum `V` of the electric drift
-and of the polarization drift. It satisfies the equations of the ions up to terms of the order `ε²`.
+for the potential `φ` and the velocity `v`. The number `σ > 0` is the square of the ratio of the
+unit of length and the ion sound gyroradius. This module compares their solutions with a solution
+`Φ` of the Hasegawa–Mima equation. The velocity that belongs to `Φ` is the sum `V` of the electric
+drift and of the polarization drift. It satisfies the equations of the ions up to terms of the order
+`ε²`.
 
 The equations contain the fast motion, the rotation with the gyrofrequency and the ion sound wave,
 with the rates `1 / ε`. The terms of this motion are antisymmetric and do not change the quantity
 
-`E(t) = ∫ ((φ - Φ)² + |v - V|²) dx dy`.
+`E(t) = ∫ (σ (φ - Φ)² + |v - V|²) dx dy`.
 
 Its rate of change is therefore bounded uniformly in `ε`, and the inequality of Grönwall gives
 
@@ -35,9 +37,9 @@ Its rate of change is therefore bounded uniformly in `ε`, and the inequality of
 If the initial values agree up to terms of the order `ε` then the potentials and the velocities
 differ by terms of the order `ε` on the whole interval, in the mean over the plane.
 
-The constant `C` depends on `Φ`, on `T` and on an upper bound `K` for the divergence of the velocity
-of the ions. The result assumes this bound, and it assumes that both solutions exist and are smooth
-on the interval.
+The constant `C` depends on `Φ`, on `σ`, on `T` and on an upper bound `K` for the divergence of the
+velocity of the ions. The result assumes this bound, and it assumes that both solutions exist and
+are smooth on the interval.
 
 ## ii. Key results
 
@@ -73,36 +75,43 @@ open PeriodicPlane Set
 
 /-- The potential `φ` and the velocity components `u` and `v` satisfy the continuity equation and
 the momentum equation of the cold ions. -/
-structure IsColdIonFlow (ε κ : ℝ) (φ u v : PeriodicPlane) : Prop where
+structure IsColdIonFlow (σ ε κ : ℝ) (φ u v : PeriodicPlane) : Prop where
   /-- The continuity equation. -/
-  continuity : continuityResidual ε κ φ u v = 0
+  continuity : continuityResidual σ ε κ φ u v = 0
   /-- The momentum equation in the `x` direction. -/
   momentumX : momentumResidualX ε φ u v = 0
   /-- The momentum equation in the `y` direction. -/
   momentumY : momentumResidualY ε φ u v = 0
 
-/-- The sum of the squares of three functions. -/
-noncomputable def squareSum (χ w z : PeriodicPlane) : PeriodicPlane := χ * χ + w * w + z * z
+/-- The sum `σ χ² + w² + z²` of the squares of three functions. -/
+noncomputable def squareSum (σ : ℝ) (χ w z : PeriodicPlane) : PeriodicPlane :=
+  σ • (χ * χ) + w * w + z * z
 
 /-- The sum of the squares is nonnegative. -/
-lemma squareSum_nonneg (χ w z : PeriodicPlane) (q : ℝ × ℝ × ℝ) : 0 ≤ squareSum χ w z q :=
-  add_nonneg (add_nonneg (mul_self_nonneg (χ q)) (mul_self_nonneg (w q))) (mul_self_nonneg (z q))
+lemma squareSum_nonneg {σ : ℝ} (hσ : 0 ≤ σ) (χ w z : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
+    0 ≤ squareSum σ χ w z q :=
+  add_nonneg (add_nonneg (mul_nonneg hσ (mul_self_nonneg (χ q))) (mul_self_nonneg (w q)))
+      (mul_self_nonneg (z q))
 
 /-- The rate of change of the squared difference, up to derivatives with respect to `x` and `y`. The
 fast motion with the rate `1 / ε` contributes only to these derivatives. -/
-lemma dt_difference_eq {ε : ℝ} (hε : ε ≠ 0)
+lemma dt_difference_eq (σ : ℝ) {ε : ℝ} (hε : ε ≠ 0)
     {χ w z u v a b c d f g R₀ R₁ R₂ : PeriodicPlane}
-    (h₀ : ε • (dt χ + u * dx χ + v * dy χ + w * a + z * b) + (dx w + dy z) = -(ε ^ 2 • R₀))
+    (h₀ : ε • (σ • (dt χ + u * dx χ + v * dy χ) + w * a + z * b) + (dx w + dy z) = -(ε ^ 2 • R₀))
     (h₁ : ε • (dt w + u * dx w + v * dy w + w * c + z * d) + dx χ - z = -(ε ^ 2 • R₁))
     (h₂ : ε • (dt z + u * dx z + v * dy z + w * f + z * g) + dy χ + w = -(ε ^ 2 • R₂)) :
-    dt (squareSum χ w z) =
-      ((dx u + dy v) * squareSum χ w z - (2 : ℝ) • (χ * w * a + χ * z * b + w * w * c +
+    dt (squareSum σ χ w z) =
+      ((dx u + dy v) * squareSum σ χ w z - (2 : ℝ) • (χ * w * a + χ * z * b + w * w * c +
         w * z * d + z * w * f + z * z * g) - (2 * ε) • (χ * R₀ + w * R₁ + z * R₂)) +
-      dx (-(u * squareSum χ w z) - (2 * ε⁻¹) • (χ * w)) +
-        dy (-(v * squareSum χ w z) - (2 * ε⁻¹) • (χ * z)) := by
+      dx (-(u * squareSum σ χ w z) - (2 * ε⁻¹) • (χ * w)) +
+        dy (-(v * squareSum σ χ w z) - (2 * ε⁻¹) • (χ * z)) := by
   simp only [Algebra.smul_def, map_mul, map_pow, map_ofNat] at h₀ h₁ h₂ ⊢
   set e := algebraMap ℝ PeriodicPlane ε with he
   set i := algebraMap ℝ PeriodicPlane ε⁻¹ with hi
+  set S := algebraMap ℝ PeriodicPlane σ with hS
+  have hSt : dt S = 0 := dt.map_algebraMap _
+  have hSx : dx S = 0 := dx.map_algebraMap _
+  have hSy : dy S = 0 := dy.map_algebraMap _
   have hei : e * i = 1 := by rw [he, hi, ← map_mul, mul_inv_cancel₀ hε, map_one]
   have hdx : dx i = 0 := dx.map_algebraMap _
   have hdy : dy i = 0 := dy.map_algebraMap _
@@ -112,16 +121,18 @@ lemma dt_difference_eq {ε : ℝ} (hε : ε ≠ 0)
   have h2y : dy (2 : PeriodicPlane) = 0 := by
     have h := dy.map_natCast 2
     simpa using h
-  simp only [squareSum, map_add, map_sub, map_neg, dt_mul, dx_mul, dy_mul, hdx, hdy, h2x, h2y]
+  simp only [squareSum, Algebra.smul_def, ← hS, map_add, map_sub, map_neg, dt_mul, dx_mul, dy_mul,
+    hdx, hdy, h2x, h2y, hSt, hSx, hSy]
   linear_combination 2 * i * (χ * h₀ + w * h₁ + z * h₂) -
-    2 * (χ * (dt χ + u * dx χ + v * dy χ + w * a + z * b) +
+    2 * (χ * (S * (dt χ + u * dx χ + v * dy χ) + w * a + z * b) +
       w * (dt w + u * dx w + v * dy w + w * c + z * d) +
         z * (dt z + u * dx z + v * dy z + w * f + z * g) +
           e * (χ * R₀ + w * R₁ + z * R₂)) * hei
 
 /-- The errors of the two drifts in the equations for the ions, divided by `ε²`. -/
-noncomputable def driftError (κ ε : ℝ) (Φ : PeriodicPlane) : Fin 3 → PeriodicPlane :=
-  ![polarizationDriftX Φ * (dx Φ - algebraMap ℝ PeriodicPlane κ) + polarizationDriftY Φ * dy Φ,
+noncomputable def driftError (σ κ ε : ℝ) (Φ : PeriodicPlane) : Fin 3 → PeriodicPlane :=
+  ![polarizationDriftX Φ * (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) +
+      polarizationDriftY Φ * (σ • dy Φ),
     convectiveDerivative (electricDriftX Φ + ε • polarizationDriftX Φ)
         (electricDriftY Φ + ε • polarizationDriftY Φ) (polarizationDriftX Φ) +
       polarizationDriftX Φ * dx (electricDriftX Φ) + polarizationDriftY Φ * dy (electricDriftX Φ),
@@ -130,28 +141,28 @@ noncomputable def driftError (κ ε : ℝ) (Φ : PeriodicPlane) : Fin 3 → Peri
       polarizationDriftX Φ * dx (electricDriftY Φ) + polarizationDriftY Φ * dy (electricDriftY Φ)]
 
 /-- The squared difference of a solution for the ions and of the potential `Φ` with the sum of the
-electric drift and the polarization drift. -/
-noncomputable def squaredDifference (ε : ℝ) (φ u v Φ : PeriodicPlane) : PeriodicPlane :=
-  squareSum (φ - Φ) (u - (electricDriftX Φ + ε • polarizationDriftX Φ))
+electric drift and the polarization drift. The potential has the weight `σ`. -/
+noncomputable def squaredDifference (σ ε : ℝ) (φ u v Φ : PeriodicPlane) : PeriodicPlane :=
+  squareSum σ (φ - Φ) (u - (electricDriftX Φ + ε • polarizationDriftX Φ))
     (v - (electricDriftY Φ + ε • polarizationDriftY Φ))
 
 /-- The integral of the squared difference over the plane. -/
-noncomputable def comparisonEnergy (ε : ℝ) (φ u v Φ : PeriodicPlane) (t : ℝ) : ℝ :=
-  PeriodicPlane.integral t (squaredDifference ε φ u v Φ)
+noncomputable def comparisonEnergy (σ ε : ℝ) (φ u v Φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  PeriodicPlane.integral t (squaredDifference σ ε φ u v Φ)
 
 /-- The equations for the difference of the two solutions. -/
-private lemma difference_equations {ε κ : ℝ} (hε : ε ≠ 0) {φ u v Φ : PeriodicPlane}
-    (h : IsColdIonFlow ε κ φ u v) (hΦ : IsHasegawaMima κ Φ) {U V : PeriodicPlane}
+private lemma difference_equations {σ ε κ : ℝ} (hε : ε ≠ 0) {φ u v Φ : PeriodicPlane}
+    (h : IsColdIonFlow σ ε κ φ u v) (hΦ : IsHasegawaMima σ κ Φ) {U V : PeriodicPlane}
     (hU : U = electricDriftX Φ + ε • polarizationDriftX Φ)
     (hV : V = electricDriftY Φ + ε • polarizationDriftY Φ) :
-    ε • (dt (φ - Φ) + u * dx (φ - Φ) + v * dy (φ - Φ) +
-        (u - U) * (dx Φ - algebraMap ℝ PeriodicPlane κ) + (v - V) * dy Φ) +
-          (dx (u - U) + dy (v - V)) = -(ε ^ 2 • driftError κ ε Φ 0) ∧
+    ε • (σ • (dt (φ - Φ) + u * dx (φ - Φ) + v * dy (φ - Φ)) +
+        (u - U) * (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) + (v - V) * (σ • dy Φ)) +
+          (dx (u - U) + dy (v - V)) = -(ε ^ 2 • driftError σ κ ε Φ 0) ∧
       ε • (dt (u - U) + u * dx (u - U) + v * dy (u - U) + (u - U) * dx U + (v - V) * dy U) +
-          dx (φ - Φ) - (v - V) = -(ε ^ 2 • driftError κ ε Φ 1) ∧
+          dx (φ - Φ) - (v - V) = -(ε ^ 2 • driftError σ κ ε Φ 1) ∧
       ε • (dt (v - V) + u * dx (v - V) + v * dy (v - V) + (u - U) * dx V + (v - V) * dy V) +
-          dy (φ - Φ) + (u - U) = -(ε ^ 2 • driftError κ ε Φ 2) := by
-  have e0 := (isHasegawaMima_iff_continuityResidual hε κ Φ).mp hΦ
+          dy (φ - Φ) + (u - U) = -(ε ^ 2 • driftError σ κ ε Φ 2) := by
+  have e0 := (isHasegawaMima_iff_continuityResidual σ hε κ Φ).mp hΦ
   have e1 := momentumResidualX_eq ε Φ
   have e2 := momentumResidualY_eq ε Φ
   rw [← hU, ← hV] at e0 e1 e2
@@ -204,12 +215,13 @@ private lemma integral_le_of_le {f g : PeriodicPlane} {t : ℝ}
         (g.intervalIntegrable_y _ _ _ _) fun y hy => h x hx y hy
 
 /-- The pointwise bound for the rate of change. -/
-private lemma rate_le {M K ε χ w z D a b c d f g R₀ R₁ R₂ : ℝ} (hD : D ≤ K) (ha : |a| ≤ M)
-    (hb : |b| ≤ M) (hc : |c| ≤ M) (hd : |d| ≤ M) (hf : |f| ≤ M) (hg : |g| ≤ M) (h₀ : |R₀| ≤ M)
+private lemma rate_le {M K σ ε χ w z D a b c d f g R₀ R₁ R₂ : ℝ} (hσ : 0 < σ) (hD : D ≤ K)
+    (ha : |a| ≤ M) (hb : |b| ≤ M) (hc : |c| ≤ M) (hd : |d| ≤ M) (hf : |f| ≤ M) (hg : |g| ≤ M)
+      (h₀ : |R₀| ≤ M)
     (h₁ : |R₁| ≤ M) (h₂ : |R₂| ≤ M) :
-    D * (χ * χ + w * w + z * z) - 2 * (χ * w * a + χ * z * b + w * w * c + w * z * d +
+    D * (σ * (χ * χ) + w * w + z * z) - 2 * (χ * w * a + χ * z * b + w * w * c + w * z * d +
         z * w * f + z * z * g) - 2 * ε * (χ * R₀ + w * R₁ + z * R₂) ≤
-      (K + 5 * M + 1) * (χ * χ + w * w + z * z) + 3 * M ^ 2 * ε ^ 2 := by
+      (K + (5 * M + 1) * (1 + σ⁻¹)) * (σ * (χ * χ) + w * w + z * z) + 3 * M ^ 2 * ε ^ 2 := by
   have hM : 0 ≤ M := (abs_nonneg a).trans ha
   have h (x y a : ℝ) (ha : |a| ≤ M) : -(2 * (x * y * a)) ≤ M * (x * x + y * y) := by
     obtain ⟨h1, h2⟩ := abs_le.mp ha
@@ -218,9 +230,10 @@ private lemma rate_le {M K ε χ w z D a b c d f g R₀ R₁ R₂ : ℝ} (hD : D
   have h' (x R : ℝ) (hR : |R| ≤ M) : -(2 * ε * (x * R)) ≤ x * x + M ^ 2 * ε ^ 2 := by
     have h1 : R ^ 2 ≤ M ^ 2 := sq_le_sq' (abs_le.mp hR).1 (abs_le.mp hR).2
     nlinarith [sq_nonneg (x + ε * R), mul_le_mul_of_nonneg_right h1 (sq_nonneg ε)]
-  have hD' : D * (χ * χ + w * w + z * z) ≤ K * (χ * χ + w * w + z * z) :=
+  have hD' : D * (σ * (χ * χ) + w * w + z * z) ≤ K * (σ * (χ * χ) + w * w + z * z) :=
     mul_le_mul_of_nonneg_right hD
-      (add_nonneg (add_nonneg (mul_self_nonneg χ) (mul_self_nonneg w)) (mul_self_nonneg z))
+      (add_nonneg (add_nonneg (mul_nonneg hσ.le (mul_self_nonneg χ)) (mul_self_nonneg w))
+        (mul_self_nonneg z))
   have t1 := h χ w a ha
   have t2 := h χ z b hb
   have t3 := h w w c hc
@@ -231,6 +244,17 @@ private lemma rate_le {M K ε χ w z D a b c d f g R₀ R₁ R₂ : ℝ} (hD : D
   have t8 := h' w R₁ h₁
   have t9 := h' z R₂ h₂
   have t10 := mul_nonneg hM (mul_self_nonneg χ)
+  have t11 : χ * χ + w * w + z * z ≤ (1 + σ⁻¹) * (σ * (χ * χ) + w * w + z * z) := by
+    have e1 : (1 + σ⁻¹) * (σ * (χ * χ) + w * w + z * z) = χ * χ + w * w + z * z +
+        (σ * (χ * χ) + σ⁻¹ * (w * w) + σ⁻¹ * (z * z)) := by
+      field_simp
+      ring
+    rw [e1, le_add_iff_nonneg_right]
+    have e2 := mul_self_nonneg χ
+    have e3 := mul_self_nonneg w
+    have e4 := mul_self_nonneg z
+    positivity
+  have t12 := mul_le_mul_of_nonneg_left t11 (by linarith : 0 ≤ 5 * M + 1)
   linarith
 
 /-!
@@ -274,25 +298,26 @@ private lemma le_exp_mul_of_deriv_le {y y' : ℝ → ℝ} {L s T : ℝ} (hL : 0 
 `ε` in `(0, 1]` and every solution for the ions whose velocity has a divergence of at most `K` for
 `0 ≤ t ≤ T`, the difference of the solutions satisfies `E(t) ≤ exp (C t) (E(0) + C ε² t)` on this
 interval. -/
-lemma comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima κ Φ) (T : ℝ) {K : ℝ}
+lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ : IsHasegawaMima σ κ Φ)
+    (T : ℝ) {K : ℝ}
     (hK : 0 ≤ K) :
-    ∃ C, 0 ≤ C ∧ ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow ε κ φ u v →
+    ∃ C, 0 ≤ C ∧ ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
-        ∀ t ∈ Icc 0 T, comparisonEnergy ε φ u v Φ t ≤
-          Real.exp (C * t) * (comparisonEnergy ε φ u v Φ 0 + C * ε ^ 2 * t) := by
+        ∀ t ∈ Icc 0 T, comparisonEnergy σ ε φ u v Φ t ≤
+          Real.exp (C * t) * (comparisonEnergy σ ε φ u v Φ 0 + C * ε ^ 2 * t) := by
   set pX := polarizationDriftX Φ with hpX
   set pY := polarizationDriftY Φ with hpY
   set eX := electricDriftX Φ with heX
   set eY := electricDriftY Φ with heY
   -- The bounds for the coefficients and for the errors.
-  obtain ⟨M₁, p₁, b₁⟩ := exists_bound (dx Φ - algebraMap ℝ PeriodicPlane κ) 0 T
-  obtain ⟨M₂, p₂, b₂⟩ := exists_bound (dy Φ) 0 T
+  obtain ⟨M₁, p₁, b₁⟩ := exists_bound (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) 0 T
+  obtain ⟨M₂, p₂, b₂⟩ := exists_bound (σ • dy Φ) 0 T
   obtain ⟨M₃, p₃, b₃⟩ := exists_bound (dx eX) (dx pX) T
   obtain ⟨M₄, p₄, b₄⟩ := exists_bound (dy eX) (dy pX) T
   obtain ⟨M₅, p₅, b₅⟩ := exists_bound (dx eY) (dx pY) T
   obtain ⟨M₆, p₆, b₆⟩ := exists_bound (dy eY) (dy pY) T
   obtain ⟨M₇, p₇, b₇⟩ := exists_bound
-    (pX * (dx Φ - algebraMap ℝ PeriodicPlane κ) + pY * dy Φ) 0 T
+    (pX * (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) + pY * (σ • dy Φ)) 0 T
   obtain ⟨M₈, p₈, b₈⟩ := exists_bound (convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX)
     (pX * dx pX + pY * dy pX) T
   obtain ⟨M₉, p₉, b₉⟩ := exists_bound (convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY)
@@ -300,28 +325,30 @@ lemma comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima 
   set M := M₁ + M₂ + M₃ + M₄ + M₅ + M₆ + M₇ + M₈ + M₉ with hM
   set s := PeriodicPlane.integral 0 (1 : PeriodicPlane) with hs
   have hs0 : 0 ≤ s := PeriodicPlane.integral_nonneg _ (fun _ => zero_le_one) 0
-  refine ⟨K + 5 * M + 1 + 3 * M ^ 2 * s, by positivity, fun ε hε φ u v h hdiv => ?_⟩
+  refine ⟨K + (5 * M + 1) * (1 + σ⁻¹) + 3 * M ^ 2 * s, by positivity, fun ε hε φ u v h hdiv => ?_⟩
   obtain ⟨g₀, g₁, g₂⟩ := difference_equations hε.1.ne' h hΦ rfl rfl
   rw [← heX, ← hpX, ← heY, ← hpY] at g₀ g₁ g₂
-  have hid := dt_difference_eq hε.1.ne' g₀ g₁ g₂
+  have hid := dt_difference_eq σ hε.1.ne' g₀ g₁ g₂
   have hderiv := hasDerivAt_integral_of_eq hid
-  have hL : 0 ≤ K + 5 * M + 1 := by positivity
+  have hL : 0 ≤ K + (5 * M + 1) * (1 + σ⁻¹) := by positivity
   have hmain := le_exp_mul_of_deriv_le (T := T) hL (s := 3 * M ^ 2 * ε ^ 2 * s) (by positivity)
     hderiv fun t ht => ?_
   · intro t ht
     refine (hmain t ht).trans ?_
-    have hE : 0 ≤ comparisonEnergy ε φ u v Φ 0 := by
+    have hE : 0 ≤ comparisonEnergy σ ε φ u v Φ 0 := by
       refine PeriodicPlane.integral_nonneg _ (fun q => ?_) 0
-      exact squareSum_nonneg _ _ _ q
+      exact squareSum_nonneg hσ.le _ _ _ q
     have e1 : 0 ≤ 3 * M ^ 2 * s := by positivity
     refine mul_le_mul (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith) ht.1))
       (add_le_add le_rfl (mul_le_mul_of_nonneg_right ?_ ht.1)) ?_ (Real.exp_pos _).le
     · nlinarith [sq_nonneg ε]
     · have := ht.1
       exact add_nonneg hE (by positivity)
-  · have hint : (K + 5 * M + 1) * PeriodicPlane.integral t (squareSum (φ - Φ) (u - (eX + ε • pX))
+  · have hint : (K + (5 * M + 1) * (1 + σ⁻¹)) * PeriodicPlane.integral t
+      (squareSum σ (φ - Φ) (u - (eX + ε • pX))
         (v - (eY + ε • pY))) + 3 * M ^ 2 * ε ^ 2 * s = PeriodicPlane.integral t
-          ((K + 5 * M + 1) • squareSum (φ - Φ) (u - (eX + ε • pX)) (v - (eY + ε • pY)) +
+          ((K + (5 * M + 1) * (1 + σ⁻¹)) • squareSum σ (φ - Φ) (u - (eX + ε • pX))
+            (v - (eY + ε • pY)) +
             (3 * M ^ 2 * ε ^ 2) • (1 : PeriodicPlane)) := by
       rw [map_add, map_smul, map_smul]
       rfl
@@ -338,12 +365,12 @@ lemma comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima 
     have c₈ := b₈ ε hε _ hq
     have c₉ := b₉ ε hε _ hq
     rw [smul_zero, add_zero] at c₁ c₂ c₇
-    have r₁ : driftError κ ε Φ 1 = convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX +
+    have r₁ : driftError σ κ ε Φ 1 = convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX +
         ε • (pX * dx pX + pY * dy pX) := by
       simp only [driftError, ← heX, ← hpX, ← heY, ← hpY, Matrix.cons_val_one, Matrix.cons_val_zero,
         convectiveDerivative, Algebra.smul_def]
       ring
-    have r₂ : driftError κ ε Φ 2 = convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY +
+    have r₂ : driftError σ κ ε Φ 2 = convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY +
         ε • (pX * dx pY + pY * dy pY) := by
       simp only [driftError, ← heX, ← hpX, ← heY, ← hpY, Matrix.cons_val,
         convectiveDerivative, Algebra.smul_def]
@@ -355,7 +382,7 @@ lemma comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima 
       mul_one _
     change _ ≤ _ + (3 * M ^ 2 * ε ^ 2) * (1 : PeriodicPlane) (t, x, y)
     rw [hone]
-    exact rate_le (hdiv t ht x y) (c₁.trans (by linarith)) (c₂.trans (by linarith))
+    exact rate_le hσ (hdiv t ht x y) (c₁.trans (by linarith)) (c₂.trans (by linarith))
       (c₃.trans (by linarith)) (c₄.trans (by linarith)) (c₅.trans (by linarith))
       (c₆.trans (by linarith)) (c₇.trans (by linarith)) (c₈.trans (by linarith))
       (c₉.trans (by linarith))
@@ -363,32 +390,32 @@ lemma comparisonEnergy_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima 
 /-- Let the initial values for the ions agree with those of a solution `Φ` of the Hasegawa–Mima
 equation up to terms of the order `ε` in the mean. Then for `0 ≤ t ≤ T` the potential differs from
 `Φ`, and the velocity from the electric drift of `Φ`, by terms of the order `ε` in the mean. -/
-lemma IsColdIonFlow.difference_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHasegawaMima κ Φ) (T : ℝ)
-    {K : ℝ} (hK : 0 ≤ K) (C₀ : ℝ) :
-    ∃ C, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow ε κ φ u v →
+lemma IsColdIonFlow.difference_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane}
+    (hΦ : IsHasegawaMima σ κ Φ) (T : ℝ) {K : ℝ} (hK : 0 ≤ K) (C₀ : ℝ) :
+    ∃ C, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
-        comparisonEnergy ε φ u v Φ 0 ≤ C₀ * ε ^ 2 → ∀ t ∈ Icc 0 T,
+        comparisonEnergy σ ε φ u v Φ 0 ≤ C₀ * ε ^ 2 → ∀ t ∈ Icc 0 T,
           PeriodicPlane.integral t
-            (squareSum (φ - Φ) (u - electricDriftX Φ) (v - electricDriftY Φ)) ≤ C * ε ^ 2 := by
-  obtain ⟨C, hC, hmain⟩ := comparisonEnergy_le hΦ T hK
+            (squareSum σ (φ - Φ) (u - electricDriftX Φ) (v - electricDriftY Φ)) ≤ C * ε ^ 2 := by
+  obtain ⟨C, hC, hmain⟩ := comparisonEnergy_le hσ hΦ T hK
   obtain ⟨N, -, hN⟩ := exists_bound (polarizationDriftX Φ * polarizationDriftX Φ +
     polarizationDriftY Φ * polarizationDriftY Φ) 0 T
   set s := PeriodicPlane.integral 0 (1 : PeriodicPlane) with hs
   refine ⟨2 * (Real.exp (C * T) * (C₀ + C * T)) + 2 * N * s, fun ε hε φ u v h hdiv h0 t ht => ?_⟩
   have h1 := hmain ε hε φ u v h hdiv t ht
   have hT : 0 ≤ T := ht.1.trans ht.2
-  have h2 : comparisonEnergy ε φ u v Φ t ≤ Real.exp (C * T) * (C₀ + C * T) * ε ^ 2 := by
+  have h2 : comparisonEnergy σ ε φ u v Φ t ≤ Real.exp (C * T) * (C₀ + C * T) * ε ^ 2 := by
     refine h1.trans ?_
     rw [mul_assoc (Real.exp (C * T))]
     refine mul_le_mul (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht.2 hC)) ?_ ?_
       (Real.exp_pos _).le
     · have h3 := mul_le_mul_of_nonneg_left ht.2 (mul_nonneg hC (sq_nonneg ε))
       linarith
-    · exact add_nonneg (PeriodicPlane.integral_nonneg _ (fun q => squareSum_nonneg _ _ _ q) 0)
+    · exact add_nonneg (PeriodicPlane.integral_nonneg _ (fun q => squareSum_nonneg hσ.le _ _ _ q) 0)
         (mul_nonneg (mul_nonneg hC (sq_nonneg ε)) ht.1)
   have h4 : PeriodicPlane.integral t
-      (squareSum (φ - Φ) (u - electricDriftX Φ) (v - electricDriftY Φ)) ≤
-        PeriodicPlane.integral t ((2 : ℝ) • squaredDifference ε φ u v Φ +
+      (squareSum σ (φ - Φ) (u - electricDriftX Φ) (v - electricDriftY Φ)) ≤
+        PeriodicPlane.integral t ((2 : ℝ) • squaredDifference σ ε φ u v Φ +
           (2 * N * ε ^ 2) • (1 : PeriodicPlane)) := by
     refine integral_le_of_le fun x hx y hy => ?_
     have h5 := hN ε hε (t, x, y) ⟨ht, hx, hy⟩
@@ -405,10 +432,10 @@ lemma IsColdIonFlow.difference_le {κ : ℝ} {Φ : PeriodicPlane} (hΦ : IsHaseg
     generalize electricDriftX Φ (t, x, y) = e at *
     generalize electricDriftY Φ (t, x, y) = f at *
     nlinarith [sq_nonneg (u (t, x, y) - (e + ε * p) - ε * p),
-      sq_nonneg (v (t, x, y) - (f + ε * q) - ε * q), sq_nonneg a]
+      sq_nonneg (v (t, x, y) - (f + ε * q) - ε * q), mul_nonneg hσ.le (mul_self_nonneg a)]
   refine h4.trans ?_
   rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-  change 2 * comparisonEnergy ε φ u v Φ t + 2 * N * ε ^ 2 * s ≤ _
+  change 2 * comparisonEnergy σ ε φ u v Φ t + 2 * N * ε ^ 2 * s ≤ _
   linarith
 
 end Plasma

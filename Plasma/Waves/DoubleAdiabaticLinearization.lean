@@ -95,9 +95,24 @@ noncomputable def doubleAdiabaticResidual (𝓕 : FreeSpace) (ρ pPar pPerp : Ti
 
 /-- The mass density, the two pressures, the velocity and the magnetic field satisfy the equations
 of the double-adiabatic model. -/
-def IsDoubleAdiabaticFlow (𝓕 : FreeSpace) (ρ pPar pPerp : Time → Space → ℝ)
-    (u B : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop :=
-  ∀ t x n, doubleAdiabaticResidual 𝓕 ρ pPar pPerp u B t x n = 0
+structure IsDoubleAdiabaticFlow (𝓕 : FreeSpace) (ρ pPar pPerp : Time → Space → ℝ)
+    (u B : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- The equations of the model. -/
+  equation : ∀ t x n, doubleAdiabaticResidual 𝓕 ρ pPar pPerp u B t x n = 0
+  /-- The mass density is positive. -/
+  density_pos : ∀ t x, 0 < ρ t x
+  /-- The magnetic field is not zero. -/
+  magneticField_ne_zero : ∀ t x, B t x ≠ 0
+  /-- The mass density is differentiable in time and space. -/
+  differentiable_density : Differentiable ℝ ↿ρ
+  /-- The parallel pressure is differentiable in time and space. -/
+  differentiable_parallelPressure : Differentiable ℝ ↿pPar
+  /-- The perpendicular pressure is differentiable in time and space. -/
+  differentiable_perpendicularPressure : Differentiable ℝ ↿pPerp
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿u
+  /-- The magnetic field is differentiable in time and space. -/
+  differentiable_magneticField : Differentiable ℝ ↿B
 
 /-!
 
@@ -729,9 +744,14 @@ lemma hasDerivAt_doubleAdiabaticResidual (hρ : ρ ≠ 0) (hB : B ≠ 0) (t : Ti
   · exact hasDerivAt_residual_divergence t x n
 
 /-- The uniform plasma at rest is a solution of the model. -/
-lemma isDoubleAdiabaticFlow_uniform (𝓕 : FreeSpace) (ρ pPar pPerp B : ℝ) :
+lemma isDoubleAdiabaticFlow_uniform (𝓕 : FreeSpace) {ρ B : ℝ} (hρ : 0 < ρ) (hB : B ≠ 0)
+    (pPar pPerp : ℝ) :
     IsDoubleAdiabaticFlow 𝓕 (fun _ _ => ρ) (fun _ _ => pPar) (fun _ _ => pPerp) (fun _ _ => 0)
       (fun _ _ => WithLp.toLp 2 (axialField B)) := by
+  refine ⟨?_, fun _ _ => hρ, fun _ _ h => hB ?_, differentiable_const _, differentiable_const _,
+    differentiable_const _, differentiable_const _, differentiable_const _⟩
+  swap
+  · simpa [axialField] using congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w 2) h
   rintro t x (n | n | n | n | n)
   · simp [doubleAdiabaticResidual, Time.deriv_eq, Space.deriv_eq]
   · have h : (∇ ⨯ fun _ : Space => WithLp.toLp 2 (axialField B)) x = 0 := by

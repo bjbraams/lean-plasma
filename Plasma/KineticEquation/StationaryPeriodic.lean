@@ -26,8 +26,9 @@ uniform or distribution functions that increase with energy in some range.
 
 ## ii. Key results
 
-- `Plasma.energyDensity_strictAnti` : The density is a decreasing function of the potential energy.
-- `Plasma.energyChargeDensity_strictAnti` : The charge density is a decreasing function of the
+- `Plasma.numberDensityOfEnergy_strictAnti` : The density is a decreasing function of the potential
+  energy.
+- `Plasma.chargeDensityOfPotential_strictAnti` : The charge density is a decreasing function of the
   potential.
 - `Plasma.laplacian_nonpos_of_isMaxOn` : The Laplacian is not positive at a maximum.
 - `Plasma.eq_const_of_poisson_of_strictAnti` : A periodic solution of Poisson's equation with such
@@ -60,19 +61,19 @@ open Space MeasureTheory Electromagnetism
 
 /-- The density of particles with the distribution function `G (m |v|² / 2 + w)` where the potential
 energy is `w`. -/
-noncomputable def energyDensity (s : Species) (G : ℝ → ℝ) (w : ℝ) : ℝ :=
+noncomputable def numberDensityOfEnergy (s : Species) (G : ℝ → ℝ) (w : ℝ) : ℝ :=
   ∫ v : EuclideanSpace ℝ (Fin 3), G (s.mass * ‖v‖ ^ 2 / 2 + w)
 
 /-- If the distribution function decreases with energy, the density is a decreasing function of the
 potential energy. -/
-lemma energyDensity_strictAnti {s : Species} {G : ℝ → ℝ} (hG : StrictAnti G)
+lemma numberDensityOfEnergy_strictAnti {s : Species} {G : ℝ → ℝ} (hG : StrictAnti G)
     (hint : ∀ w, Integrable fun v : EuclideanSpace ℝ (Fin 3) => G (s.mass * ‖v‖ ^ 2 / 2 + w)) :
-    StrictAnti (energyDensity s G) := by
+    StrictAnti (numberDensityOfEnergy s G) := by
   intro w₁ w₂ hw
   have hlt (v : EuclideanSpace ℝ (Fin 3)) :
       G (s.mass * ‖v‖ ^ 2 / 2 + w₂) < G (s.mass * ‖v‖ ^ 2 / 2 + w₁) := hG (by linarith)
   refine sub_pos.mp ?_
-  rw [energyDensity, energyDensity, ← integral_sub (hint w₁) (hint w₂),
+  rw [numberDensityOfEnergy, numberDensityOfEnergy, ← integral_sub (hint w₁) (hint w₂),
     integral_pos_iff_support_of_nonneg (fun v => (sub_pos.mpr (hlt v)).le)
       ((hint w₁).sub (hint w₂))]
   have hsupp : (Function.support fun v : EuclideanSpace ℝ (Fin 3) =>
@@ -85,18 +86,18 @@ variable {ι : Type} [Fintype ι]
 
 /-- The charge density in the potential `φ` of species with distribution functions `G i` of the
 energy. -/
-noncomputable def energyChargeDensity (s : ι → Species) (G : ι → ℝ → ℝ) (φ : ℝ) : ℝ :=
-  ∑ i, (s i).charge * energyDensity (s i) (G i) ((s i).charge * φ)
+noncomputable def chargeDensityOfPotential (s : ι → Species) (G : ι → ℝ → ℝ) (φ : ℝ) : ℝ :=
+  ∑ i, (s i).charge * numberDensityOfEnergy (s i) (G i) ((s i).charge * φ)
 
 /-- If the distribution function of every species decreases with energy, the charge density is a
 decreasing function of the potential. -/
-lemma energyChargeDensity_strictAnti [Nonempty ι] {s : ι → Species} {G : ι → ℝ → ℝ}
+lemma chargeDensityOfPotential_strictAnti [Nonempty ι] {s : ι → Species} {G : ι → ℝ → ℝ}
     (hq : ∀ i, (s i).charge ≠ 0) (hG : ∀ i, StrictAnti (G i))
     (hint : ∀ i w, Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
-      G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) : StrictAnti (energyChargeDensity s G) := by
+      G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) : StrictAnti (chargeDensityOfPotential s G) := by
   intro φ₁ φ₂ hφ
   refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => ?_
-  have h := energyDensity_strictAnti (hG i) (hint i)
+  have h := numberDensityOfEnergy_strictAnti (hG i) (hint i)
   rcases lt_or_gt_of_ne (hq i) with hi | hi
   · exact mul_lt_mul_of_neg_left (h (mul_lt_mul_of_neg_left hφ hi)) hi
   · exact mul_lt_mul_of_pos_left (h (mul_lt_mul_of_pos_left hφ hi)) hi
@@ -213,8 +214,8 @@ lemma potential_eq_const_of_energyDistributions [Nonempty ι] {κ : Type*} [Fini
     (hint : ∀ i w, Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
       G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ)
     (hper : ∀ a ∈ Submodule.span ℤ (Set.range b), ∀ x, φ (x + a) = φ x) {ρ₀ : ℝ}
-    (hP : ∀ x, -𝓕.ε₀ * Δ φ x = energyChargeDensity s G (φ x) + ρ₀) : ∃ c, ∀ x, φ x = c :=
+    (hP : ∀ x, -𝓕.ε₀ * Δ φ x = chargeDensityOfPotential s G (φ x) + ρ₀) : ∃ c, ∀ x, φ x = c :=
   eq_const_of_poisson_of_strictAnti b 𝓕 hφ hper
-    ((energyChargeDensity_strictAnti hq hG hint).add_const ρ₀) hP
+    ((chargeDensityOfPotential_strictAnti hq hG hint).add_const ρ₀) hP
 
 end Plasma

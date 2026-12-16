@@ -133,7 +133,7 @@ private lemma hasDerivAt_boxInertia (hρ : ContDiff ℝ 1 ρ)
   have hw : ContDiff ℝ 1 ↿(fun (t : Time) x => ρ x * ⟪f t x, g t x⟫_ℝ) :=
     (hρ.comp contDiff_snd).mul (hf.inner ℝ hg)
   have h1 := deriv_integral_box hw a b
-  refine (Time.hasDerivAt_comp_mk (h1.1 ⟨t⟩)).congr_deriv ?_
+  refine (Time.hasDerivAt_comp_toRealCLE_symm _ t (h1.1 _)).congr_deriv ?_
   have hf' : Continuous ↿(fun t x => ∂ₜ (fun t => f t x) t) :=
     (contDiff_uncurry_time_deriv (n := 0) hf).continuous
   have hg' : Continuous ↿(fun t x => ∂ₜ (fun t => g t x) t) :=
@@ -149,7 +149,7 @@ private lemma hasDerivAt_boxInertia (hρ : ContDiff ℝ 1 ρ)
     (hh.comp (contDiff_id.prodMk contDiff_const)).differentiable one_ne_zero _
   have h2 := ((hd hf).hasFDerivAt.inner ℝ (hd hg).hasFDerivAt).const_mul (ρ (pointOfCoord y))
   simp only [Time.deriv_eq]
-  rw [h2.fderiv]
+  refine (congrArg (fun A => A 1) h2.fderiv).trans ?_
   simp [fderivInnerCLM_apply, mul_add, add_comm]
 
 /-!
@@ -167,6 +167,8 @@ structure IsLinearizedMotion (𝓕 : FreeSpace) (γ : ℝ) (ρ : Space → ℝ)
   motion : ∀ t x, ρ x • ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) t = forceOperator 𝓕 γ B J p (ξ t) x
   /-- The displacement is tangent to the walls. -/
   tangent : ∀ t, IsTangentToBox (ξ t) a b
+  /-- The displacement has two continuous derivatives in time and space. -/
+  contDiff : ContDiff ℝ 2 ↿ξ
 
 namespace IsLinearizedMotion
 
@@ -393,7 +395,8 @@ lemma exists_rate_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
 
 /-- If the potential energy of a displacement `ξ₀` is negative, the equilibrium is unstable. There
 is a rate `λ > 0` such that the inertia of every solution with the initial displacement `ξ₀` and the
-initial velocity `λ ξ₀` is at least `N(ξ₀) exp (2 λ t)` with `N(ξ₀) > 0`. -/
+initial velocity `λ ξ₀` is at least `N(ξ₀) exp (2 λ t)` with `N(ξ₀) > 0`. The existence of such a
+solution is not proved here. Without a solution for these initial values the statement is empty. -/
 theorem instability_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
     {B J ξ₀ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b)

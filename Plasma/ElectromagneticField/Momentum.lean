@@ -6,6 +6,7 @@ Authors: Bastiaan Braams
 module
 
 public import Plasma.ElectromagneticField.Energy
+import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 /-!
 
 # The momentum of the electromagnetic field
@@ -54,35 +55,14 @@ variable {𝓕 : FreeSpace} {E : ElectricField} {B : MagneticField} {J : Current
 
 -/
 
-/-- Ampère's law with the displacement current and Gauss's law imply the conservation of charge. -/
+/-- Ampère's law with the displacement current and Gauss's law imply the conservation of charge.
+This is the lemma `Electromagnetism.ThreeDimension.continuity_of_gauss_ampere` of PhyslibAlpha. -/
 lemma IsMaxwellEvolution.charge_conservation (h : IsMaxwellEvolution 𝓕 E B J)
-    (hE : ContDiff ℝ 2 ↿E) (hB : ContDiff ℝ 2 ↿B) (hJ : ∀ t, Differentiable ℝ (J t))
+    (hE : ContDiff ℝ 2 ↿E) (hB : ContDiff ℝ 2 ↿B)
     (hG : ∀ t x, (∇ ⬝ E t) x = ρ t x / 𝓕.ε₀) (t : Time) (x : Space) :
     ∂ₜ (fun t => ρ t x) t + (∇ ⬝ J t) x = 0 := by
-  have hμ := 𝓕.μ₀_ne_zero
-  have hε := 𝓕.ε₀_ne_zero
-  have hBx : ContDiff ℝ 2 (B t) := hB.comp (contDiff_const.prodMk contDiff_id)
-  have hcB := (curl_contDiff (n := 1) (B t) hBx).differentiable one_ne_zero
-  have hfield : (fun x => ∂ₜ (fun t => E t x) t) =
-      (𝓕.μ₀ * 𝓕.ε₀)⁻¹ • (∇ ⨯ B t) + (-𝓕.ε₀⁻¹) • J t := by
-    funext x
-    rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, h.ampere, smul_add, smul_smul, smul_smul,
-      smul_smul]
-    have h1 : (𝓕.μ₀ * 𝓕.ε₀)⁻¹ * 𝓕.μ₀ = 𝓕.ε₀⁻¹ := by field_simp
-    rw [h1, inv_mul_cancel₀ hε, one_smul, neg_smul]
-    abel
-  have hρ : (fun t => ρ t x) = fun t => 𝓕.ε₀ * (∇ ⬝ E t) x := by
-    funext t
-    rw [hG, mul_div_cancel₀ _ hε]
-  have hd : ∂ₜ (fun t => (∇ ⬝ E t) x) t = -𝓕.ε₀⁻¹ * (∇ ⬝ J t) x := by
-    rw [time_deriv_div_commute E hE, hfield, div_add _ _ (hcB.const_smul _)
-      ((hJ t).const_smul _), div_smul _ _ hcB, div_smul _ _ (hJ t), div_of_curl_eq_zero _ hBx]
-    simp only [Pi.add_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul]
-    ring
-  rw [hρ, Time.deriv_eq, fderiv_const_mul (div_differentiable_time E hE x t), _root_.smul_apply,
-    ← Time.deriv_eq, hd, smul_eq_mul]
-  field_simp
-  ring
+  have hBx (t : Time) : ContDiff ℝ 2 (B t) := hB.comp (contDiff_const.prodMk contDiff_id)
+  exact Electromagnetism.ThreeDimension.continuity_of_gauss_ampere 𝓕 hE hBx hG h.ampere t x
 
 /-!
 

@@ -213,12 +213,10 @@ private lemma tendsto_hybrid_coefficients (P : ℝ) :
 lemma tendsto_lowerHybrid {P : ℝ} (hP : 0 ≤ P) :
     Tendsto (fun μ => finiteRoot μ (1 + P + P * μ + μ ^ 2) (P + μ * (1 + P))) (𝓝 0)
       (𝓝 (P / (1 + P))) := by
-  have h1 : Continuous fun μ : ℝ => 2 * (P + μ * (1 + P)) := by fun_prop
-  have h2 : 1 + P + √((1 + P) ^ 2) = 2 * (1 + P) := by
-    rw [Real.sqrt_sq (by positivity)]
-    ring
-  have h := (h1.tendsto 0).div (tendsto_hybrid_coefficients P) (by rw [h2]; positivity)
-  rwa [h2, zero_mul, add_zero, mul_div_mul_left _ _ two_ne_zero] at h
+  have hb : Continuous fun μ : ℝ => 1 + P + P * μ + μ ^ 2 := by fun_prop
+  have hc : Continuous fun μ : ℝ => P + μ * (1 + P) := by fun_prop
+  exact tendsto_finiteRoot tendsto_id (by simpa using hb.tendsto 0) (by simpa using hc.tendsto 0)
+    (by positivity)
 
 /-- The upper hybrid resonance. For a small mass ratio the squared frequency in units of `Ω²` tends
 to `1 + P`, where `P = ω_p² / Ω²`. This is the relation `ω² = Ω² + ω_p²`. -/

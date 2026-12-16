@@ -6,6 +6,7 @@ Authors: Bastiaan Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Physlib.FluidDynamics.FluidFlow.Kinematics
 public import Physlib.SpaceAndTime.Space.Derivatives.Div
 public import Physlib.SpaceAndTime.Time.Derivatives
 /-!
@@ -25,6 +26,7 @@ this is the pressure equation `(∂/∂t + u ⬝ ∇) p + γ p ∇ ⬝ u = 0`.
 ## ii. Key results
 
 - `Plasma.convectiveDeriv` : The convective derivative.
+- `Plasma.materialDerivative_eq_convectiveDeriv` : It is the material derivative of Physlib.
 - `Plasma.convectiveDeriv_density` : The equation of continuity in convective form.
 - `Plasma.adiabatic_iff_pressure_equation` : The adiabatic law as an equation for the pressure.
 
@@ -44,7 +46,7 @@ this is the pressure equation `(∂/∂t + u ⬝ ∇) p + γ p ∇ ⬝ u = 0`.
 
 namespace Plasma
 
-open Time Space
+open Time Space InnerProductSpace
 
 /-!
 
@@ -53,13 +55,26 @@ open Time Space
 -/
 
 /-- The convective derivative `∂g/∂t + u ⬝ ∇ g` of a function of time and space for a fluid with
-velocity `u`. -/
+velocity `u`. It depends only on the velocity. For a fluid with a density it is the material
+derivative of Physlib, see `Plasma.materialDerivative_eq_convectiveDeriv`. -/
 noncomputable def convectiveDeriv (u : Time → Space → EuclideanSpace ℝ (Fin 3))
     (g : Time → Space → ℝ) (t : Time) (x : Space) : ℝ :=
   ∂ₜ (fun t => g t x) t + ∑ j, u t x j * ∂[j] (g t) x
 
 variable {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {g h : Time → Space → ℝ} {t : Time}
   {x : Space}
+
+/-- The material derivative of Physlib is the convective derivative for the velocity of the
+fluid. -/
+lemma materialDerivative_eq_convectiveDeriv (fluid : FluidDynamics.FluidFlow 3)
+    (g : Time → Space → ℝ) :
+    FluidDynamics.FluidFlow.materialDerivative 3 fluid g = convectiveDeriv fluid.velocity g := by
+  funext t x
+  rw [FluidDynamics.FluidFlow.materialDerivative, convectiveDeriv, PiLp.inner_apply]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Space.grad_apply]
+  exact mul_comm _ _
 
 /-- The product rule for the convective derivative. -/
 lemma convectiveDeriv_mul (hgt : DifferentiableAt ℝ (fun t => g t x) t)

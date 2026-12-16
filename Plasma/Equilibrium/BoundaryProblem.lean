@@ -93,6 +93,7 @@ structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → 
   contDiffOn_plasma : ContDiffOn ℝ 2 (Function.uncurry ψ) Ω
   equation_plasma : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
     -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
+  contDiffOn_vacuum : ContDiffOn ℝ 2 (Function.uncurry ψ) ({x | 0 < x.1} \ closure Ω)
   equation_vacuum : ∀ x, 0 < x.1 → x ∉ closure Ω →
     gradShafranovOperator ψ x.1 x.2 = -(μ₀ * x.1 * J x.1 x.2)
   lt_of_mem : ∀ x ∈ Ω, ψb < ψ x.1 x.2
@@ -126,6 +127,7 @@ structure IsXPoint (ψ : ℝ → ℝ → ℝ) (R Z : ℝ) : Prop where
   deriv_height : deriv (ψ R) Z = 0
   hessian_neg : deriv (fun r => deriv (fun r => ψ r Z) r) R * deriv (deriv (ψ R)) Z -
     deriv (fun r => deriv (ψ r) Z) R ^ 2 < 0
+  contDiffAt : ContDiffAt ℝ 2 (Function.uncurry ψ) (R, Z)
 
 /-- The plasma is limited. Its boundary touches the wall of the chamber. -/
 def IsLimited (W Ω : Set (ℝ × ℝ)) : Prop := (frontier Ω ∩ frontier W).Nonempty
@@ -282,7 +284,7 @@ lemma not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncu
   rcases hext with hmin | hmax
   · exact key h hψ hmin
   · have h1 : IsXPoint (fun r z => -ψ r z) R Z := by
-      refine ⟨?_, ?_, ?_⟩
+      refine ⟨?_, ?_, ?_, h.contDiffAt.neg⟩
       · simp [h.deriv_radius]
       · simp [h.deriv_height]
       · have h2 := h.hessian_neg
@@ -324,7 +326,7 @@ lemma solovev_isXPoint {c₁ c₂ c₃ c₄ c₅ R Z : ℝ} (hc : c₅ ≠ 0) (h
         (((h2.const_mul (4 * r ^ 2)).const_sub (r ^ 4)).const_mul c₅)).congr_deriv ?_
     push_cast
     ring
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, by unfold solovevFlux Function.uncurry; fun_prop⟩
   · rw [d1]
     linear_combination (-R) * h₂
   · rw [d2]

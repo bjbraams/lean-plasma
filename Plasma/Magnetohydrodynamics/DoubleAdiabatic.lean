@@ -69,9 +69,14 @@ noncomputable def fieldStretching (u B : Time → Space → EuclideanSpace ℝ (
 
 /-- The magnetic field `B` is carried by the fluid with velocity `u`,
 `dB/dt = (B ⬝ ∇) u - B (∇ ⬝ u)`. -/
-def IsCarriedField (u B : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop :=
-  ∀ t x i, convectiveDeriv u (fun t x => B t x i) t x =
+structure IsCarriedField (u B : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- The equation for the rate of change of the field. -/
+  equation : ∀ t x i, convectiveDeriv u (fun t x => B t x i) t x =
     ∑ j, B t x j * ∂[j] (fun x => u t x i) x - B t x i * (∇ ⬝ u t) x
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿u
+  /-- The magnetic field is differentiable in time and space. -/
+  differentiable_magneticField : Differentiable ℝ ↿B
 
 private lemma differentiableAt_fieldStrength (hB : Differentiable ℝ ↿B) (h0 : B t x ≠ 0) :
     DifferentiableAt ℝ (fun t => ‖B t x‖) t ∧ DifferentiableAt ℝ (fun x => ‖B t x‖) x := by
@@ -82,9 +87,10 @@ private lemma differentiableAt_fieldStrength (hB : Differentiable ℝ ↿B) (h0 
   exact ⟨hBt.norm ℝ h0, hBx.norm ℝ h0⟩
 
 /-- The strength of a field that is carried by the fluid changes at the rate `B (σ - ∇ ⬝ u)`. -/
-lemma IsCarriedField.convectiveDeriv_norm (h : IsCarriedField u B) (hB : Differentiable ℝ ↿B)
+lemma IsCarriedField.convectiveDeriv_norm (h : IsCarriedField u B)
     (h0 : B t x ≠ 0) : convectiveDeriv u (fun t x => ‖B t x‖) t x =
       ‖B t x‖ * (fieldStretching u B t x - (∇ ⬝ u t) x) := by
+  have hB := h.differentiable_magneticField
   have hBi (i : Fin 3) : Differentiable ℝ ↿(fun t x => B t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
   have hBit (i : Fin 3) : DifferentiableAt ℝ (fun t => B t x i) t :=
@@ -121,7 +127,7 @@ lemma IsCarriedField.convectiveDeriv_norm (h : IsCarriedField u B) (hB : Differe
     have h6 : ‖B t x‖ ^ 2 = B t x 0 * B t x 0 + B t x 1 * B t x 1 + B t x 2 * B t x 2 := by
       rw [← real_inner_self_eq_norm_sq, inner_eq_three]
     rw [mul_sub, fieldStretching, mul_div_cancel₀ _ (pow_ne_zero 2 hn0), h6]
-    simp only [h t x, Fin.sum_univ_three]
+    simp only [h.equation t x, Fin.sum_univ_three]
     ring
   rw [h5] at h1
   refine mul_left_cancel₀ hn0 ?_
@@ -173,7 +179,7 @@ lemma perpendicularInvariant_iff (hp : Differentiable ℝ ↿pPerp) :
   obtain ⟨hbt, hbx⟩ := differentiableAt_fieldStrength hB (hB0 t x)
   have hb0 (t : Time) (x : Space) : ‖B t x‖ ≠ 0 := norm_ne_zero_iff.mpr (hB0 t x)
   have hnb := convectiveDeriv_mul (u := u) (h := fun t x => ‖B t x‖) hnt hnx hbt hbx
-  rw [hcar.convectiveDeriv_norm hB (hB0 t x), convectiveDeriv_density hnx hux (hc t x)] at hnb
+  rw [hcar.convectiveDeriv_norm (hB0 t x), convectiveDeriv_density hnx hux (hc t x)] at hnb
   have h1 (t : Time) (x : Space) : n t x * ‖B t x‖ ≠ 0 := mul_ne_zero (hn0 t x) (hb0 t x)
   have hnbt := hnt.fun_mul hbt
   have hnbx := hnx.fun_mul hbx
@@ -218,7 +224,7 @@ lemma parallelInvariant_iff (hp : Differentiable ℝ ↿pPar) :
   have hb2 := convectiveDeriv_comp (u := u) (g := fun t x => ‖B t x‖)
     (hasDerivAt_pow 2 ‖B t x‖) hbt hbx
   have hn3 := convectiveDeriv_comp (u := u) (hasDerivAt_pow 3 (n t x)) hnt hnx
-  rw [hcar.convectiveDeriv_norm hB (hB0 t x)] at hb2
+  rw [hcar.convectiveDeriv_norm (hB0 t x)] at hb2
   rw [convectiveDeriv_density hnx hux (hc t x)] at hn3
   have hb2t := hbt.fun_pow 2
   have hb2x := hbx.fun_pow 2

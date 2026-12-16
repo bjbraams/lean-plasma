@@ -6,6 +6,7 @@ Authors: Bastiaan Braams
 module
 
 public import Plasma.DriftWaves.DiamagneticFlow
+public import Plasma.Species.Gyrofrequency
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
@@ -61,6 +62,10 @@ namespace Plasma
 the ion mass `m`, the ion charge `e` and the magnetic field `B`. -/
 noncomputable def soundGyroradius (T m e B : ℝ) : ℝ := √(T / m) / |e * B / m|
 
+/-- The sound gyroradius is the gyroradius of an ion with the perpendicular speed `√(T / m)`. -/
+lemma soundGyroradius_eq_gyroradius (s : Species) (T B : ℝ) :
+    soundGyroradius T s.mass s.charge B = s.gyroradius B √(T / s.mass) := rfl
+
 /-- The square of the sound gyroradius. -/
 lemma soundGyroradius_sq {T m e B : ℝ} (hT : 0 < T) (hm : 0 < m) :
     soundGyroradius T m e B ^ 2 = m * T / (e * B) ^ 2 := by
@@ -82,6 +87,8 @@ structure IsDriftWave (n L T m e B : ℝ) (φ n₁ u v : ℝ → ℝ → ℝ →
   `-n / L`. -/
   continuity : ∀ t x y, deriv (fun t => n₁ t x y) t + -deriv (fun y => φ t x y) y / B * (-(n / L)) +
     n * (deriv (fun x => u t x y) x + deriv (fun y => v t x y) y) = 0
+  /-- The potential has three continuous derivatives. -/
+  contDiff : ContDiff ℝ 3 fun q : ℝ × ℝ × ℝ => φ q.1 q.2.1 q.2.2
 
 /-!
 
@@ -164,7 +171,8 @@ lemma isDriftWave_iff {n L T m e B a k l ω : ℝ} (hn : n ≠ 0) (hL : L ≠ 0)
       (mul_ne_zero (mul_ne_zero ha hn) (div_ne_zero he hT.ne'))
     linarith
   · intro h
-    refine ⟨_, _, _, fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ _ => rfl, fun t x y => ?_⟩
+    refine ⟨_, _, _, fun _ _ _ => rfl, fun _ _ _ => rfl, fun _ _ _ => rfl, fun t x y => ?_,
+      by fun_prop⟩
     rw [hcont, h]
     ring
 

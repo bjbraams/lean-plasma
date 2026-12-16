@@ -336,7 +336,7 @@ lemma IsReducedMHD.reducedEnergy_le (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ) (h�
     (hχp : ∀ t, IsBoxPeriodic a b (χ t)) (hψp : ∀ t, IsBoxPeriodic a b (ψ t)) {t t' : Time}
     (ht : t.val ≤ t'.val) :
     reducedEnergy 𝓕 ρ χ ψ a b t' ≤ reducedEnergy 𝓕 ρ χ ψ a b t := by
-  have hd (r : ℝ) := Time.hasDerivAt_comp_mk (r := r)
+  have hd (r : ℝ) := Time.hasDerivAt_comp_toRealCLE_symm _ r
     ((deriv_integral_box (contDiff_reducedEnergyDensity (𝓕 := 𝓕) (ρ := ρ) hχ hψ) a b).1 ⟨r⟩)
   have h1 : Antitone fun r : ℝ => reducedEnergy 𝓕 ρ χ ψ a b ⟨r⟩ := by
     refine antitone_of_deriv_nonpos (fun r => (hd r).differentiableAt) fun r => ?_

@@ -20,7 +20,7 @@ velocity follows by implicit differentiation.
 
 A wave of real frequency `ω` with electric field amplitude `E` drives the current density
 `J = -i ω ε₀ (K - 1) E` in a medium with dielectric tensor `K`. The mean power absorbed per unit
-volume is `Re (E* ⬝ J) / 2`. It depends only on the anti-Hermitian part of the dielectric tensor. A
+volume is `Re (E* ⬝ J) / 2`. It depends only on the Hermitian matrix `(K - K†) / (2 i)`. A
 cold plasma absorbs no power away from its resonances.
 
 ## ii. Key results
@@ -28,7 +28,7 @@ cold plasma absorbs no power away from its resonances.
 - `Plasma.fderiv_branch_eq` : The group velocity by implicit differentiation.
 - `Plasma.transverse_groupVelocity_mul_phaseVelocity` : For transverse waves without a magnetic
   field the product of the group velocity and the phase velocity is `c²`.
-- `Plasma.absorbedPower_eq` : The absorbed power in terms of the anti-Hermitian part of `K`.
+- `Plasma.absorbedPower_eq` : The absorbed power in terms of `(K - K†) / (2 i)`.
 - `Plasma.absorbedPower_of_isHermitian` : A Hermitian dielectric tensor gives no absorption.
 
 ## iii. Table of contents
@@ -45,7 +45,7 @@ cold plasma absorbs no power away from its resonances.
 
 namespace Plasma
 
-open Matrix Complex Electromagnetism
+open Matrix Complex Electromagnetism ComplexStarModule
 
 /-!
 
@@ -107,26 +107,27 @@ noncomputable def responseCurrent : n → ℂ := (-I * ω * 𝓕.ε₀) • (K -
 to the medium. -/
 noncomputable def absorbedPower : ℝ := (star E ⬝ᵥ responseCurrent 𝓕 ω K E).re / 2
 
-/-- The anti-Hermitian part `(K - K†) / (2 i)` of a dielectric tensor. -/
-noncomputable def antiHermitianPart (K : Matrix n n ℂ) : Matrix n n ℂ :=
-  (2 * I)⁻¹ • (K - K.conjTranspose)
-
 omit [DecidableEq n] in
-/-- The quadratic form of the anti-Hermitian part of `K` is the imaginary part of that of `K`. -/
-lemma dotProduct_antiHermitianPart_mulVec :
-    star E ⬝ᵥ (antiHermitianPart K).mulVec E = ((star E ⬝ᵥ K.mulVec E).im : ℂ) := by
+/-- The quadratic form of the Hermitian matrix `ℑ K = (K - K†) / (2 i)` is the imaginary part of the
+quadratic form of `K`. -/
+lemma dotProduct_imaginaryPart_mulVec :
+    star E ⬝ᵥ (ℑ K : Matrix n n ℂ).mulVec E = ((star E ⬝ᵥ K.mulVec E).im : ℂ) := by
   have h : star E ⬝ᵥ K.conjTranspose.mulVec E = starRingEnd ℂ (star E ⬝ᵥ K.mulVec E) := by
     rw [starRingEnd_apply, star_dotProduct, star_mulVec, conjTranspose_conjTranspose,
       ← dotProduct_mulVec]
-  rw [antiHermitianPart, smul_mulVec, dotProduct_smul, sub_mulVec, dotProduct_sub, h, sub_conj,
-    smul_eq_mul]
+  have h1 : (ℑ K : Matrix n n ℂ) = (-I / 2) • (K - K.conjTranspose) := by
+    rw [imaginaryPart_apply_coe, star_eq_conjTranspose, ← Complex.coe_smul, smul_smul]
+    congr 1
+    push_cast
+    ring
+  rw [h1, smul_mulVec, dotProduct_smul, sub_mulVec, dotProduct_sub, h, sub_conj, smul_eq_mul]
   push_cast
-  field_simp
+  linear_combination (-((star E ⬝ᵥ K.mulVec E).im : ℂ)) * I_mul_I
 
-/-- The absorbed power is `ω ε₀ / 2` times the quadratic form of the anti-Hermitian part of the
-dielectric tensor. -/
+/-- The absorbed power is `ω ε₀ / 2` times the quadratic form of the part
+`ℑ K = (K - K†) / (2 i)` of the dielectric tensor. -/
 lemma absorbedPower_eq : (absorbedPower 𝓕 ω K E : ℂ) =
-    ω * 𝓕.ε₀ / 2 * (star E ⬝ᵥ (antiHermitianPart K).mulVec E) := by
+    ω * 𝓕.ε₀ / 2 * (star E ⬝ᵥ (ℑ K : Matrix n n ℂ).mulVec E) := by
   have hE : (star E ⬝ᵥ E).im = 0 := conj_eq_iff_im.mp (star_dotProduct E E).symm
   have h : absorbedPower 𝓕 ω K E = ω * 𝓕.ε₀ / 2 * (star E ⬝ᵥ K.mulVec E).im := by
     have hc : -I * ω * 𝓕.ε₀ = ((ω * 𝓕.ε₀ : ℝ) : ℂ) * -I := by
@@ -136,14 +137,16 @@ lemma absorbedPower_eq : (absorbedPower 𝓕 ω K E : ℂ) =
       smul_eq_mul, hc, mul_assoc, re_ofReal_mul]
     simp only [neg_mul, neg_re, I_mul_re, neg_neg, sub_im, hE, sub_zero]
     ring
-  rw [dotProduct_antiHermitianPart_mulVec, h]
+  rw [dotProduct_imaginaryPart_mulVec, h]
   push_cast
   rfl
 
 /-- A medium with a Hermitian dielectric tensor absorbs no power. -/
 lemma absorbedPower_of_isHermitian (hK : K.IsHermitian) : absorbedPower 𝓕 ω K E = 0 := by
   have h := absorbedPower_eq 𝓕 ω K E
-  rw [antiHermitianPart, hK.eq, sub_self, smul_zero, zero_mulVec, dotProduct_zero, mul_zero] at h
+  have h1 : (ℑ K : Matrix n n ℂ) = 0 := by
+    rw [imaginaryPart_apply_coe, star_eq_conjTranspose, hK.eq, sub_self, smul_zero, smul_zero]
+  rw [h1, zero_mulVec, dotProduct_zero, mul_zero] at h
   exact_mod_cast h
 
 /-- A cold plasma absorbs no power at real frequencies. -/

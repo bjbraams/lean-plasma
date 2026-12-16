@@ -40,8 +40,9 @@ space.
 - `Plasma.boozerLagrangian` : The Lagrangian.
 - `Plasma.inner_guidingCenterMomentum_boozer` : Its relation to the vector form.
 - `Plasma.boozerLagrangian_congr` : The dependence on the angles.
-- `Plasma.IsBoozerGuidingCenter` : The Euler–Lagrange equations for the angles.
+- `Plasma.IsBoozerGuidingCenter` : The Euler–Lagrange equations.
 - `Plasma.IsBoozerGuidingCenter.quasisymmetric_momentum_eq` : The conserved momentum.
+- `Plasma.IsBoozerGuidingCenter.parallelVelocity_eq` : The meaning of the parallel velocity.
 
 ## iii. Table of contents
 
@@ -155,10 +156,22 @@ lemma hasDerivAt_boozerLagrangian_rates (Φ θ ζ u Φ' θ' ζ' : ℝ) :
 
 variable (F q m μ)
 
-/-- The Euler–Lagrange equations of the guiding center for the two angles. The motion is
-`(Φ(t), θ(t), ζ(t), u(t))` and the rates of change of the coordinates are `Φ'`, `θ'` and `ζ'`. The
-equations for `Φ` and `u` are not needed here. -/
+/-- The Euler–Lagrange equations of the guiding center for the coordinates `Φ`, `θ`, `ζ` and the
+parallel velocity `u`. The motion is `(Φ(t), θ(t), ζ(t), u(t))` and the rates of change of the
+coordinates are `Φ'`, `θ'` and `ζ'`. The Lagrangian does not contain the rate of change of `u`. -/
 structure IsBoozerGuidingCenter (Φ θ ζ u Φ' θ' ζ' : ℝ → ℝ) : Prop where
+  /-- The rate of change of the flux coordinate is `Φ'`. -/
+  hasDerivAt_flux : ∀ t, HasDerivAt Φ (Φ' t) t
+  /-- The rate of change of the poloidal angle is `θ'`. -/
+  hasDerivAt_poloidalAngle : ∀ t, HasDerivAt θ (θ' t) t
+  /-- The rate of change of the toroidal angle is `ζ'`. -/
+  hasDerivAt_toroidalAngle : ∀ t, HasDerivAt ζ (ζ' t) t
+  /-- The equation for the flux coordinate, whose canonical momentum is `m u β / B`. -/
+  radial : ∀ t, HasDerivAt (fun t => m * u t * F.β (Φ t) (θ t) (ζ t) / F.B (Φ t) (θ t) (ζ t))
+    (deriv (fun y => boozerLagrangian F q m μ y (θ t) (ζ t) (u t) (Φ' t) (θ' t) (ζ' t)) (Φ t)) t
+  /-- The equation for the parallel velocity: the velocity along the field is `u`. -/
+  parallel : ∀ t, HasDerivAt
+    (fun y => boozerLagrangian F q m μ (Φ t) (θ t) (ζ t) y (Φ' t) (θ' t) (ζ' t)) 0 (u t)
   /-- The equation for the poloidal angle. -/
   poloidal : ∀ t, HasDerivAt (fun t => boozerPoloidalMomentum F q m (Φ t) (θ t) (ζ t) (u t))
     (deriv (fun y => boozerLagrangian F q m μ (Φ t) y (ζ t) (u t) (Φ' t) (θ' t) (ζ' t)) (θ t)) t
@@ -219,5 +232,24 @@ lemma IsBoozerGuidingCenter.quasisymmetric_momentum_eq {M N : ℤ}
     exact h3
   exact is_const_of_deriv_eq_zero (fun t => (hzero t).differentiableAt)
     (fun t => (hzero t).deriv) t t'
+
+/-- The parallel velocity of a guiding center is the component of its velocity along the field,
+`u = (β Φ' + I θ' + G ζ') / B`. -/
+lemma IsBoozerGuidingCenter.parallelVelocity_eq {Φ θ ζ u Φ' θ' ζ' : ℝ → ℝ}
+    (h : IsBoozerGuidingCenter F q m μ Φ θ ζ u Φ' θ' ζ') (hm : m ≠ 0) (t : ℝ) :
+    u t = (F.β (Φ t) (θ t) (ζ t) * Φ' t + F.I (Φ t) * θ' t + F.G (Φ t) * ζ' t) /
+      F.B (Φ t) (θ t) (ζ t) := by
+  set b := F.B (Φ t) (θ t) (ζ t)
+  set c := F.β (Φ t) (θ t) (ζ t) * Φ' t + F.I (Φ t) * θ' t + F.G (Φ t) * ζ' t
+  have h1 : HasDerivAt
+      (fun y => boozerLagrangian F q m μ (Φ t) (θ t) (ζ t) y (Φ' t) (θ' t) (ζ' t))
+      (m * 1 / b * c - m * (2 * u t) / 2) (u t) := by
+    have h2 : HasDerivAt (fun y : ℝ => y ^ 2) (2 * u t) (u t) := by
+      simpa using hasDerivAt_pow 2 (u t)
+    exact (((((hasDerivAt_id' (u t)).const_mul m).div_const b).mul_const c).const_add _).fun_sub
+      ((((h2.const_mul m).div_const 2).add_const _).add_const _)
+  have h3 := (h.parallel t).unique h1
+  refine mul_left_cancel₀ hm ?_
+  linear_combination h3
 
 end Plasma

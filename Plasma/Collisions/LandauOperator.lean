@@ -17,8 +17,9 @@ public import Plasma.Species.Basic
 ## i. Overview
 
 The collisions of the particles of species `a` with those of species `b` change the distribution
-function `f_a` at a rate `C_ab`. The Landau operator is the divergence in velocity space of a flux
-that depends on both distribution functions. Its weak form gives the rate of change of the velocity
+function `f_a` at a rate `C_ab`. The Landau operator is the divergence in velocity space of a vector
+that depends on both distribution functions. The flux of particles in velocity space is the opposite
+of this vector. Its weak form gives the rate of change of the velocity
 integral of a test function `h`,
 `∫ h C_ab dv = -κ ∬ (∇h(v) / m_a) ⬝ U(v - v') G(v, v') dv dv'`,
 with `G(v, v') = f_b(v') ∇f_a(v) / m_a - f_a(v) ∇f_b(v') / m_b`.
@@ -34,7 +35,7 @@ then has no physical content.
 
 ## ii. Key results
 
-- `Plasma.landauFlux` : The velocity-space flux that is exchanged by two particles.
+- `Plasma.landauFlux` : The vector whose divergence gives the operator.
 - `Plasma.landauCollisionRate` : The weak form of the Landau operator.
 - `Plasma.landauCollisionRate_const` : The conservation of the number of particles.
 - `Plasma.landauCollisionRate_momentum` : The exchange of momentum.
@@ -66,8 +67,10 @@ variable (a b : Species) (κ : ℝ) (fa fb : EuclideanSpace ℝ (Fin 3) → ℝ)
 
 -/
 
-/-- The flux `U(v - v') (f_b(v') ∇f_a(v) / m_a - f_a(v) ∇f_b(v') / m_b)` in the velocity space of
-species `a` at `v` that is due to the particles of species `b` at `v'`. -/
+/-- The vector `U(v - v') (f_b(v') ∇f_a(v) / m_a - f_a(v) ∇f_b(v') / m_b)` in the velocity space of
+species `a` at `v` that is due to the particles of species `b` at `v'`. The collision operator is
+the divergence of a positive multiple of its integral over `v'`, so that the flux of particles in
+velocity space has the opposite sign. -/
 noncomputable def landauFlux (v v' : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   landauTensor (v - v') ((fb v' / a.mass) • gradient fa v - (fa v / b.mass) • gradient fb v')
 

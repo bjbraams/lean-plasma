@@ -78,7 +78,7 @@ lemma newcombF_kink (hB : B₀ ≠ 0) (hR : R ≠ 0) (hr : r ≠ 0) (hθ : P.Bθ
       r ^ 3 * (y - P.Bz r / B₀) ^ 2 / (1 + (r / R) ^ 2) := by
   have h : (-1 / R) ^ 2 * r ^ 2 + 1 ^ 2 = 1 + (r / R) ^ 2 := by ring
   have h1 : 1 + (r / R) ^ 2 ≠ 0 := by positivity
-  rw [newcombF, parallelWaveNumber, hθ, h]
+  rw [newcombF, waveVectorDotField, hθ, h]
   generalize 1 + (r / R) ^ 2 = N at *
   field_simp
   ring
@@ -92,7 +92,7 @@ lemma newcombG_kink (hB : B₀ ≠ 0) (hR : R ≠ 0) (hr : r ≠ 0) (hθ : P.Bθ
         2 * r * (P.Bz r / B₀ + y) * (y - P.Bz r / B₀) / (1 + (r / R) ^ 2) ^ 2) := by
   have h : (-1 / R) ^ 2 * r ^ 2 + 1 ^ 2 = 1 + (r / R) ^ 2 := by ring
   have h1 : 1 + (r / R) ^ 2 ≠ 0 := by positivity
-  rw [newcombG, parallelWaveNumber, hθ, h, add_sub_cancel_left]
+  rw [newcombG, waveVectorDotField, hθ, h, add_sub_cancel_left]
   generalize 1 + (r / R) ^ 2 = N at *
   field_simp
   ring
@@ -222,7 +222,7 @@ lemma tendsto_newcombEnergy_kink {P : ℝ → ScrewPinch} {B₀ C : ℝ} (ha : 0
       have n2 : ∀ r ∈ Set.Ioc 0 a, (-1 / R) ^ 2 * r ^ 2 + 1 ^ 2 ≠ 0 := fun r _ => by positivity
       have n3 : ∀ r ∈ Set.Ioc 0 a, ((-1 / R) ^ 2 * r ^ 2 + 1 ^ 2) ^ 2 ≠ 0 := fun r _ => by
         positivity
-      unfold ScrewPinch.newcombF ScrewPinch.newcombG ScrewPinch.parallelWaveNumber
+      unfold ScrewPinch.newcombF ScrewPinch.newcombG ScrewPinch.waveVectorDotField
       fun_prop (disch := assumption)
     · filter_upwards [hlarge, hzC, hpC] with R hR h1 h2
       refine ae_of_all _ fun r hr => ?_

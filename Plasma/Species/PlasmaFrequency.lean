@@ -89,13 +89,13 @@ lemma plasmaFrequency_chargeConjugate (n : ℝ) :
 temperature `T`. -/
 noncomputable def debyeLength (n : ℝ) : ℝ := √(𝓕.ε₀ * (kB * T) / (n * s.charge ^ 2))
 
-/-- A thermal particle travels a Debye length, up to a factor of order one, in the inverse plasma
-frequency. -/
+/-- The Debye length times the plasma frequency is the root mean square `√(k_B T / m)` of one
+component of the velocity. -/
 lemma debyeLength_mul_plasmaFrequency (hq : s.charge ≠ 0) (hn : 0 < n) :
-    s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n = s.thermalSpeedRMS kB T := by
+    s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n = s.rmsVelocityComponent kB T := by
   have hT : 0 ≤ (kB : ℝ) * T := mul_nonneg kB.val_nonneg T.val.2
   have hε := 𝓕.ε₀_pos
-  rw [debyeLength, plasmaFrequency, thermalSpeedRMS, ← Real.sqrt_mul (by positivity)]
+  rw [debyeLength, plasmaFrequency, rmsVelocityComponent, ← Real.sqrt_mul (by positivity)]
   congr 1
   field_simp [s.mass_ne_zero]
 

@@ -33,8 +33,9 @@ In an axisymmetric torus the viscosity does not contribute to the average balanc
 momentum, `-e n E - e Γ B - m n ν u = 0`. This determines the radial particle flux `Γ`. Its part
 that is proportional to the electric field is the Ware pinch `-f n E / B`. In terms of the forces
 `E` and `-p' / n` the coefficients of the bootstrap current and of the Ware pinch have the same
-magnitude `f n / B` and opposite signs, in agreement with the reciprocity of Onsager for a force
-that is even and a force that is odd under the reversal of time.
+magnitude `f n / B` and opposite signs. Both forces are even under the reversal of time, and the
+coefficients are odd in the magnetic field. The result therefore agrees with the reciprocity of
+Onsager and Casimir, in which the field is reversed in one of the two coefficients.
 
 The model is a closure. Coefficients that are valid for all collision rates and shapes of the plasma
 follow from the kinetic equation, and fitted formulas for them have a limited domain of validity.

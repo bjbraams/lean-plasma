@@ -41,7 +41,8 @@ and adds the internal inductance `μ₀ R l_i / 2`. The sum is the inductance
 `μ₀ R (log (8 R / a) - 2 + l_i / 2)`.
 
 The deviation of the external field from that of the central wire, which is of relative order
-`a / R`, is not calculated.
+`a / R`, is not calculated, and neither is the deviation of the internal field from that of a
+straight column.
 
 ## ii. Key results
 
@@ -50,7 +51,8 @@ The deviation of the external field from that of the central wire, which is of r
 - `Plasma.tendsto_ringIntegral_sub_log` : The expansion for a small distance.
 - `Plasma.tendsto_externalInductance` : The external inductance.
 - `Plasma.internalFieldEnergy_eq` : The internal inductance.
-- `Plasma.tendsto_inductance_sub_ringInductance` : The self-inductance of a thin ring.
+- `Plasma.tendsto_inductance_sub_ringInductance` : The sum of the external inductance and of the
+  internal inductance.
 
 ## iii. Table of contents
 
@@ -418,9 +420,11 @@ lemma internalFieldEnergy_eq {Bθ : ℝ → ℝ} {a I : ℝ} (hμ : μ₀ ≠ 0)
   rw [h1, internalInductance, hB, surfacePoloidalField]
   field_simp
 
-/-- The sum of the external inductance and of the internal inductance `μ₀ R l_i / 2` is the
-inductance `μ₀ R (log (8 R / a) - 2 + l_i / 2)` of a thin ring, up to terms that vanish with `a / R`
-in comparison with `μ₀ R`. -/
+/-- The sum of the external inductance, calculated with the field of the central wire, and of the
+number `μ₀ R l_i / 2` is the expression `μ₀ R (log (8 R / a) - 2 + l_i / 2)`, up to terms that
+vanish with `a / R` in comparison with `μ₀ R`. The second term is the internal inductance by
+`Plasma.internalFieldEnergy_eq`, if the field in the plasma is that of a straight column. The two
+approximations for the field of a thin ring are assumed and not derived. -/
 lemma tendsto_inductance_sub_ringInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α li : ℝ) :
     Tendsto (fun a => (circleMutualInductance μ₀ R 0 (R + a * cos α) (a * sin α) +
       μ₀ * R * (li / 2) - ringInductance μ₀ a li R) / (μ₀ * R)) (𝓝[>] 0) (𝓝 0) := by

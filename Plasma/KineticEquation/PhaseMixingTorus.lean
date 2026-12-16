@@ -140,9 +140,10 @@ lemma measurePreserving_torusStreaming (L t : ℝ) :
 
 -/
 
-/-- The Fourier coefficient with the wavevector `2 π n / L` of a function on the torus. -/
-noncomputable def torusCoeff (g : UnitAddTorus d → ℂ) (n : d → ℤ) : ℂ :=
-  ∫ x, mFourier (-n) x * g x ∂torusMeasure d
+/-- The Fourier coefficient of Mathlib, here with the wavevector `2 π n / L`, as an integral with
+the measure of the torus. -/
+lemma mFourierCoeff_eq_integral_torusMeasure (g : UnitAddTorus d → ℂ) (n : d → ℤ) :
+    mFourierCoeff g n = ∫ x, mFourier (-n) x * g x ∂torusMeasure d := rfl
 
 /-- The frequency vector `t n / L` in velocity space. -/
 noncomputable def torusFrequency (L t : ℝ) (n : d → ℤ) : EuclideanSpace ℝ d :=
@@ -173,15 +174,16 @@ private lemma mFourier_torusDisplacement (L t : ℝ) (n : d → ℤ) (v : Euclid
   ring
 
 /-- Free streaming multiplies the Fourier coefficients at a fixed velocity by a phase. -/
-lemma torusCoeff_torusStreaming (f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ) (t : ℝ)
+lemma mFourierCoeff_torusStreaming (f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ) (t : ℝ)
     (v : EuclideanSpace ℝ d) (n : d → ℤ) :
-    torusCoeff (fun x => torusStreaming L f t (x, v)) n =
-      mFourier (-n) (torusDisplacement L t v) * torusCoeff (fun x => f (x, v)) n := by
+    mFourierCoeff (fun x => torusStreaming L f t (x, v)) n =
+      mFourier (-n) (torusDisplacement L t v) * mFourierCoeff (fun x => f (x, v)) n := by
   have h := integral_sub_right_eq_self (μ := torusMeasure d)
     (fun x : UnitAddTorus d => mFourier (-n) (x + torusDisplacement L t v) * f (x, v))
     (torusDisplacement L t v)
   simp only [sub_add_cancel] at h
-  rw [torusCoeff, torusCoeff, ← integral_const_mul]
+  rw [mFourierCoeff_eq_integral_torusMeasure, mFourierCoeff_eq_integral_torusMeasure,
+    ← integral_const_mul]
   refine h.trans (integral_congr_ae (Eventually.of_forall fun x => ?_))
   simp only [mFourier_add_apply]
   ring
@@ -190,8 +192,8 @@ lemma torusCoeff_torusStreaming (f : UnitAddTorus d × EuclideanSpace ℝ d → 
 with respect to the velocity of the coefficient of the initial distribution function. -/
 lemma mFourierCoeff_density_torusStreaming {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
     (hf : Integrable f ((torusMeasure d).prod volume)) (t : ℝ) (n : d → ℤ) :
-    torusCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n =
-      𝓕 (fun v => torusCoeff (fun x => f (x, v)) n) (torusFrequency L t n) := by
+    mFourierCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n =
+      𝓕 (fun v => mFourierCoeff (fun x => f (x, v)) n) (torusFrequency L t n) := by
   have hft : Integrable (torusStreaming L f t) ((torusMeasure d).prod volume) :=
     (measurePreserving_torusStreaming L t).integrable_comp_of_integrable hf
   have hint : Integrable (Function.uncurry fun (x : UnitAddTorus d) (v : EuclideanSpace ℝ d) =>
@@ -201,11 +203,11 @@ lemma mFourierCoeff_density_torusStreaming {f : UnitAddTorus d × EuclideanSpace
     · exact ((mFourier (-n)).continuous.comp continuous_fst).aestronglyMeasurable
     · exact Eventually.of_forall fun z =>
         ((mFourier (-n)).norm_coe_le_norm z.1).trans mFourier_norm.le
-  rw [torusCoeff, Real.fourier_eq']
+  rw [mFourierCoeff_eq_integral_torusMeasure, Real.fourier_eq']
   simp only [← integral_const_mul]
   rw [integral_integral_swap hint]
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
-  refine (torusCoeff_torusStreaming f t v n).trans ?_
+  refine (mFourierCoeff_torusStreaming f t v n).trans ?_
   rw [mFourier_torusDisplacement]
   rfl
 
@@ -237,9 +239,9 @@ wavevector tends to zero for large times. -/
 lemma tendsto_mFourierCoeff_density_torusStreaming (hL : L ≠ 0)
     {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
     (hf : Integrable f ((torusMeasure d).prod volume)) {n : d → ℤ} (hn : n ≠ 0) :
-    Tendsto (fun t => torusCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n) atTop (𝓝 0) := by
+    Tendsto (fun t => mFourierCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n) atTop (𝓝 0) := by
   simp only [mFourierCoeff_density_torusStreaming hf]
-  have h1 : Tendsto (𝓕 fun v => torusCoeff (fun x => f (x, v)) n) (cocompact _) (𝓝 0) :=
+  have h1 : Tendsto (𝓕 fun v => mFourierCoeff (fun x => f (x, v)) n) (cocompact _) (𝓝 0) :=
     tendsto_integral_exp_inner_smul_cocompact _
   refine h1.comp ?_
   rw [← Metric.cobounded_eq_cocompact, ← tendsto_norm_atTop_iff_cobounded]
@@ -258,14 +260,14 @@ with respect to the velocity, then the coefficient of the density decays at leas
 lemma norm_mFourierCoeff_density_torusStreaming_le (hL : 0 < L)
     {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ}
     (hf : Integrable f ((torusMeasure d).prod volume)) {n : d → ℤ} (hn : n ≠ 0) {N : ℕ}
-    (hg : ContDiff ℝ N fun v => torusCoeff (fun x => f (x, v)) n)
-    (hgi : ∀ j ≤ N, Integrable (iteratedFDeriv ℝ j fun v => torusCoeff (fun x => f (x, v)) n))
+    (hg : ContDiff ℝ N fun v => mFourierCoeff (fun x => f (x, v)) n)
+    (hgi : ∀ j ≤ N, Integrable (iteratedFDeriv ℝ j fun v => mFourierCoeff (fun x => f (x, v)) n))
     {t : ℝ} (ht : 0 < t) :
-    ‖torusCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n‖ ≤
+    ‖mFourierCoeff (fun x => ∫ v, torusStreaming L f t (x, v)) n‖ ≤
       (L / (2 * π * t)) ^ N *
-        ∫ v, ‖iteratedFDeriv ℝ N (fun v => torusCoeff (fun x => f (x, v)) n) v‖ := by
+        ∫ v, ‖iteratedFDeriv ℝ N (fun v => mFourierCoeff (fun x => f (x, v)) n) v‖ := by
   rw [mFourierCoeff_density_torusStreaming hf]
-  set g := fun v => torusCoeff (fun x => f (x, v)) n with hgdef
+  set g := fun v => mFourierCoeff (fun x => f (x, v)) n with hgdef
   set k := torusFrequency L t n with hk
   have hkn : t / L ≤ ‖k‖ := by
     rw [hk, norm_torusFrequency, abs_of_pos ht, abs_of_pos hL]

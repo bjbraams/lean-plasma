@@ -437,7 +437,8 @@ lemma isReducedMHD_iff_resistive (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff �
   · intro h t x
     exact ⟨by rw [h.flux, sub_self], by rw [h.vorticity, sub_self]⟩
   · intro h
-    exact ⟨fun t x => (sub_eq_zero.mp (h t x).1).symm, fun t x => sub_eq_zero.mp (h t x).2⟩
+    exact ⟨fun t x => (sub_eq_zero.mp (h t x).1).symm, fun t x => sub_eq_zero.mp (h t x).2,
+      hχ.of_le (by norm_num), hψ.of_le (by norm_num)⟩
 
 /-!
 
@@ -460,6 +461,16 @@ lemma axialScaling_inv (hε : ε ≠ 0) (x : Space) : axialScaling ε (axialScal
   ext i
   fin_cases i <;> simp [axialScaling, Space.basis_apply]
   linear_combination x 2 * mul_inv_cancel₀ hε
+
+/-- The scaled perturbation has the same number of continuous derivatives. -/
+lemma contDiff_scaledPerturbation {n : WithTop ℕ∞} (ε : ℝ) {f : Time → Space → ℝ}
+    (hf : ContDiff ℝ n ↿f) : ContDiff ℝ n ↿(scaledPerturbation ε f) := by
+  have h1 : ContDiff ℝ n fun q : Time × Space => (ε • q.1, axialScaling ε q.2) := by
+    have h2 : ContDiff ℝ n fun q : Time × Space => ε • q.1 := contDiff_fst.const_smul ε
+    have h3 : ContDiff ℝ n fun q : Time × Space => (ε - 1) * q.2 2 :=
+      contDiff_const.mul (by fun_prop)
+    exact h2.prodMk (contDiff_snd.add (h3.smul contDiff_const))
+  exact contDiff_const.mul (hf.comp h1)
 
 /-- The partial derivatives of `c f(x, y, ε z)`. -/
 private lemma d_scaled (c : ℝ) {f : Space → ℝ} (hf : Differentiable ℝ f) (x : Space) :
@@ -633,7 +644,7 @@ lemma isReducedMHD_scaled_iff (hε : ε ≠ 0) (hχ : ContDiff ℝ 3 ↿χ) (hψ
   have hε2 : ε ^ 2 ≠ 0 := pow_ne_zero 2 hε
   constructor
   · intro h
-    refine ⟨fun t x => ?_, fun t x => ?_⟩
+    refine ⟨fun t x => ?_, fun t x => ?_, hχ, hψ⟩
     · have h1 := reducedOhmResidual_scaled_two (𝓕 := 𝓕) (ε := ε) (η := η) (B₀ := B₀) hχ2 hψ2
         (ε⁻¹ • t) (axialScaling ε⁻¹ x)
       rw [reducedOhmResidual_two, h.flux, sub_self, smul_inv_smul₀ hε, axialScaling_inv hε,
@@ -643,7 +654,8 @@ lemma isReducedMHD_scaled_iff (hε : ε ≠ 0) (hχ : ContDiff ℝ 3 ↿χ) (hψ
       rw [h.vorticity, sub_self, smul_inv_smul₀ hε, axialScaling_inv hε] at h1
       exact sub_eq_zero.mp ((mul_eq_zero.mp h1.symm).resolve_left hε2)
   · intro h
-    refine ⟨fun t x => ?_, fun t x => ?_⟩
+    refine ⟨fun t x => ?_, fun t x => ?_, contDiff_scaledPerturbation ε hχ,
+      contDiff_scaledPerturbation ε hψ⟩
     · have h1 := reducedOhmResidual_scaled_two (𝓕 := 𝓕) (ε := ε) (η := η) (B₀ := B₀) hχ2 hψ2 t x
       rw [reducedOhmResidual_two (χ := χ), h.flux, sub_self, mul_zero, reducedOhmResidual_two] at h1
       exact (sub_eq_zero.mp h1).symm

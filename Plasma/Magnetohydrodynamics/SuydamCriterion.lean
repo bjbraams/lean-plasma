@@ -39,7 +39,7 @@ equality is not decided. The formula of Newcomb for the energy is taken as given
 ## ii. Key results
 
 - `Plasma.exists_localized_trial` : Localized trial functions near a double zero of `f`.
-- `Plasma.ScrewPinch.hasDerivAt_parallelWaveNumber` : The shear of the field at a resonance.
+- `Plasma.ScrewPinch.hasDerivAt_waveVectorDotField` : The shear of the field at a resonance.
 - `Plasma.ScrewPinch.suydam` : The criterion for instability.
 
 ## iii. Table of contents
@@ -266,20 +266,20 @@ namespace ScrewPinch
 
 variable (P : ScrewPinch) (k m : ℝ)
 
-/-- The component `F = k B_z + m B_θ / r` of the magnetic field along the wave vector, multiplied by
-the wave number. -/
-noncomputable def parallelWaveNumber (r : ℝ) : ℝ := k * P.Bz r + m * P.Bθ r / r
+/-- The scalar product `F = k B_z + m B_θ / r` of the wave vector and the magnetic field. It is the
+wave number along the field times the field strength. -/
+noncomputable def waveVectorDotField (r : ℝ) : ℝ := k * P.Bz r + m * P.Bθ r / r
 
 /-- Newcomb's coefficient `f` of the square of the derivative of the displacement. -/
 noncomputable def newcombF (r : ℝ) : ℝ :=
-  r ^ 3 * P.parallelWaveNumber k m r ^ 2 / (k ^ 2 * r ^ 2 + m ^ 2)
+  r ^ 3 * P.waveVectorDotField k m r ^ 2 / (k ^ 2 * r ^ 2 + m ^ 2)
 
 /-- Newcomb's coefficient `g` of the square of the displacement. -/
 noncomputable def newcombG (r : ℝ) : ℝ :=
   2 * k ^ 2 * r ^ 2 * P.μ₀ * P.p' r / (k ^ 2 * r ^ 2 + m ^ 2) +
-    (k ^ 2 * r ^ 2 + m ^ 2 - 1) / (k ^ 2 * r ^ 2 + m ^ 2) * r * P.parallelWaveNumber k m r ^ 2 +
+    (k ^ 2 * r ^ 2 + m ^ 2 - 1) / (k ^ 2 * r ^ 2 + m ^ 2) * r * P.waveVectorDotField k m r ^ 2 +
     2 * k ^ 2 * r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2) ^ 2 * (k * P.Bz r - m * P.Bθ r / r) *
-      P.parallelWaveNumber k m r
+      P.waveVectorDotField k m r
 
 /-- The safety factor `r B_z / (R₀ B_θ)` of a column of the length `2 π R₀`. -/
 noncomputable def safetyFactor (R₀ r : ℝ) : ℝ := r * P.Bz r / (R₀ * P.Bθ r)
@@ -287,17 +287,17 @@ noncomputable def safetyFactor (R₀ r : ℝ) : ℝ := r * P.Bz r / (R₀ * P.B�
 variable {P k m}
 
 /-- At a resonant radius the derivative of `F` is `k B_z q' / q`. -/
-lemma hasDerivAt_parallelWaveNumber {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs)
+lemma hasDerivAt_waveVectorDotField {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs)
     (hBθ : P.Bθ rs ≠ 0) (hBz : P.Bz rs ≠ 0) (hdBz : HasDerivAt P.Bz dBz rs)
-    (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hres : P.parallelWaveNumber k m rs = 0) :
-    HasDerivAt (P.parallelWaveNumber k m) (k * P.Bz rs * (q' / P.safetyFactor R₀ rs)) rs := by
+    (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hres : P.waveVectorDotField k m rs = 0) :
+    HasDerivAt (P.waveVectorDotField k m) (k * P.Bz rs * (q' / P.safetyFactor R₀ rs)) rs := by
   have hq0 : P.safetyFactor R₀ rs ≠ 0 :=
     div_ne_zero (mul_ne_zero hrs.ne' hBz) (mul_ne_zero hR hBθ)
-  have hnear : P.parallelWaveNumber k m =ᶠ[𝓝 rs]
+  have hnear : P.waveVectorDotField k m =ᶠ[𝓝 rs]
       fun r => P.Bz r * (k + m / (R₀ * P.safetyFactor R₀ r)) := by
     have h1 : ∀ᶠ r in 𝓝 rs, P.Bz r ≠ 0 := hdBz.continuousAt.eventually_ne hBz
     filter_upwards [h1, eventually_ne_nhds hrs.ne'] with r h1 h3
-    rw [parallelWaveNumber, safetyFactor]
+    rw [waveVectorDotField, safetyFactor]
     rcases eq_or_ne (P.Bθ r) 0 with h0 | h0
     · rw [h0]
       simp [mul_comm]
@@ -326,7 +326,7 @@ lemma hasDerivAt_parallelWaveNumber {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hr
 neighbourhood of this radius there is a trial function with negative energy. -/
 theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k ≠ 0)
     (hBθ : P.Bθ rs ≠ 0) (hBz : P.Bz rs ≠ 0) (hdBz : HasDerivAt P.Bz dBz rs)
-    (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hres : P.parallelWaveNumber k m rs = 0)
+    (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hres : P.waveVectorDotField k m rs = 0)
     (hcrit : P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀) < 0)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ a b, rs < a ∧ a < b ∧ b < rs + δ ∧ ∃ ξ ξ' : ℝ → ℝ,
@@ -334,7 +334,7 @@ theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k �
       ContinuousOn ξ' (Set.Icc a b) ∧ ξ a = 0 ∧ ξ b = 0 ∧
         radialEnergy (P.newcombF k m) (P.newcombG k m) ξ ξ' a b < 0 := by
   have hμ := P.μ₀_pos
-  have hF := hasDerivAt_parallelWaveNumber hR hrs hBθ hBz hdBz hq hres
+  have hF := hasDerivAt_waveVectorDotField hR hrs hBθ hBz hdBz hq hres
   set φ := k * P.Bz rs * (q' / P.safetyFactor R₀ rs) with hφ
   set N := k ^ 2 * rs ^ 2 + m ^ 2 with hN
   have hN0 : 0 < N := by positivity
@@ -356,7 +356,7 @@ theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k �
   have cθ : ContinuousAt P.Bθ rs := P.continuousOn_Bθ.continuousAt hrs'
   have cz : ContinuousAt P.Bz rs := P.continuousOn_Bz.continuousAt hrs'
   have cp : ContinuousAt P.p' rs := P.continuousOn_p'.continuousAt hrs'
-  have cF : ContinuousAt (P.parallelWaveNumber k m) rs := hF.continuousAt
+  have cF : ContinuousAt (P.waveVectorDotField k m) rs := hF.continuousAt
   -- The limits of the coefficients at the resonant radius.
   have hG : Tendsto (P.newcombG k m) (𝓝 rs) (𝓝 (-C)) := by
     have hval : P.newcombG k m rs = -C := by
@@ -406,8 +406,8 @@ theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k �
   have c1 := P.continuousOn_Bθ.mono hsub
   have c2 := P.continuousOn_Bz.mono hsub
   have c3 := P.continuousOn_p'.mono hsub
-  have cF' : ContinuousOn (P.parallelWaveNumber k m) (Set.Ioo rs (rs + min δ η)) := by
-    unfold parallelWaveNumber
+  have cF' : ContinuousOn (P.waveVectorDotField k m) (Set.Ioo rs (rs + min δ η)) := by
+    unfold waveVectorDotField
     fun_prop (disch := assumption)
   have cf : ContinuousOn (P.newcombF k m) (Set.Ioo rs (rs + min δ η)) := by
     unfold newcombF

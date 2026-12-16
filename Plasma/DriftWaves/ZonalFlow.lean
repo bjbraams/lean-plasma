@@ -15,10 +15,11 @@ public import Plasma.DriftWaves.HasegawaMima
 A potential that does not depend on `y` gives an electric drift in the `y` direction, a zonal flow.
 The electrons cannot respond to such a potential by motion along the magnetic field. In the modified
 Hasegawa–Mima equation the average over `y` is therefore removed from the electron response and the
-generalized vorticity is `w = Δφ - (φ - ⟨φ⟩)`.
+generalized vorticity is `w = Δφ - σ (φ - ⟨φ⟩)`. The number `σ` is the square of the ratio of the
+unit of length and the ion sound gyroradius.
 
-The modified equation conserves `∫ (|∇φ|² + (φ - ⟨φ⟩)²) / 2` and `∫ w² / 2`. The zonal potential no
-longer contributes to the energy by its square, only by its gradient.
+The modified equation conserves `∫ (|∇φ|² + σ (φ - ⟨φ⟩)²) / 2` and `∫ w² / 2`. The zonal potential
+no longer contributes to the energy by its square, only by its gradient.
 
 The zonal velocity `V = ∂⟨φ⟩/∂x` changes by the Reynolds stress, `∂V/∂t = ∂⟨∂ₓφ ∂_yφ⟩/∂x`. The drift
 velocity is `(-∂_yφ, ∂ₓφ)`, so that the right-hand side is minus the divergence of the stress
@@ -51,7 +52,7 @@ namespace Plasma
 
 open PeriodicPlane
 
-variable {κ : ℝ} {φ : PeriodicPlane}
+variable {σ κ : ℝ} {φ : PeriodicPlane}
 
 /-!
 
@@ -65,13 +66,13 @@ noncomputable def fluctuation (φ : PeriodicPlane) : PeriodicPlane := φ - avera
 /-- The zonal velocity `∂⟨φ⟩/∂x`. -/
 noncomputable def zonalVelocity (φ : PeriodicPlane) : PeriodicPlane := dx (average φ)
 
-/-- The generalized vorticity `Δφ - (φ - ⟨φ⟩)`. -/
-noncomputable def modifiedVorticity (φ : PeriodicPlane) : PeriodicPlane :=
-  laplacian φ - fluctuation φ
+/-- The generalized vorticity `Δφ - σ (φ - ⟨φ⟩)`. -/
+noncomputable def modifiedVorticity (σ : ℝ) (φ : PeriodicPlane) : PeriodicPlane :=
+  laplacian φ - σ • fluctuation φ
 
 /-- The Hasegawa–Mima equation without the zonal average in the electron response. -/
-def IsModifiedHasegawaMima (κ : ℝ) (φ : PeriodicPlane) : Prop :=
-  dt (modifiedVorticity φ) + bracket φ (modifiedVorticity φ) - κ • dy φ = 0
+def IsModifiedHasegawaMima (σ κ : ℝ) (φ : PeriodicPlane) : Prop :=
+  dt (modifiedVorticity σ φ) + bracket φ (modifiedVorticity σ φ) - κ • dy φ = 0
 
 /-- The average of the fluctuation is zero. -/
 @[simp] lemma average_fluctuation (φ : PeriodicPlane) : average (fluctuation φ) = 0 := by
@@ -90,49 +91,57 @@ lemma integral_average_mul_eq_zero (f : PeriodicPlane) {g : PeriodicPlane} (hg :
 
 namespace IsModifiedHasegawaMima
 
-/-- The energy `∫ (|∇φ|² + (φ - ⟨φ⟩)²) / 2` is constant. -/
-lemma energy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + fluctuation φ * fluctuation φ) / 2 =
-      integral t' (dx φ * dx φ + dy φ * dy φ + fluctuation φ * fluctuation φ) / 2 := by
+/-- The energy `∫ (|∇φ|² + σ (φ - ⟨φ⟩)²) / 2` is constant. -/
+lemma energy_eq (h : IsModifiedHasegawaMima σ κ φ) (t t' : ℝ) :
+    integral t (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2 =
+      integral t' (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2 := by
   congr 1
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   set K := algebraMap ℝ PeriodicPlane κ
   have hK : dy K = 0 := dy.map_algebraMap κ
   set N := fluctuation φ with hN
-  set w := modifiedVorticity φ with hw
-  have heq : dt (dx φ * dx φ + dy φ * dy φ + N * N) =
-      -(average φ * dt N + average φ * dt N) +
+  set w := modifiedVorticity σ φ with hw
+  set S := algebraMap ℝ PeriodicPlane σ with hS
+  have hS0 : dt S = 0 := dt.map_algebraMap σ
+  have heq : dt (dx φ * dx φ + dy φ * dy φ + σ • (N * N)) =
+      -(σ • (average φ * dt N) + σ • (average φ * dt N)) +
       dx (φ * dt (dx φ) + φ * dt (dx φ) + φ * φ * dy w) +
         dy (φ * dt (dy φ) + φ * dt (dy φ) - φ * φ * dx w - K * (φ * φ)) := by
     have h1 := h
     rw [IsModifiedHasegawaMima, Algebra.smul_def, ← hw, bracket] at h1
-    have h2 : dt w = dt (dx (dx φ)) + dt (dy (dy φ)) - dt N := by
-      rw [hw, modifiedVorticity, laplacian, map_sub, map_add]
+    have h2 : dt w = dt (dx (dx φ)) + dt (dy (dy φ)) - S * dt N := by
+      rw [hw, modifiedVorticity, laplacian, Algebra.smul_def, ← hS, map_sub, map_add, dt_mul, hS0]
+      ring
     have h3 : N = φ - average φ := hN
-    simp only [map_add, map_sub, dt_mul, dx_mul, dy_mul, dx_dt, dy_dt, dy_dx, hK]
-    linear_combination (-(φ + φ)) * h1 + (φ + φ) * h2 + (dt N + dt N) * h3
+    simp only [Algebra.smul_def, ← hS, map_add, map_sub, dt_mul, dx_mul, dy_mul, dx_dt, dy_dt,
+      dy_dx, hK, hS0]
+    linear_combination (-(φ + φ)) * h1 + (φ + φ) * h2 + S * (dt N + dt N) * h3
   have h4 : average (dt N) = 0 := by rw [average_dt, average_fluctuation, map_zero]
   have h5 := hasDerivAt_integral_of_eq heq t
-  simpa only [map_neg, map_add, integral_average_mul_eq_zero φ h4, add_zero, neg_zero] using h5
+  simpa only [map_neg, map_add, map_smul, integral_average_mul_eq_zero φ h4, smul_zero, add_zero,
+    neg_zero] using h5
 
 /-- The enstrophy `∫ w² / 2` is constant. -/
-lemma enstrophy_eq (h : IsModifiedHasegawaMima κ φ) (t t' : ℝ) :
-    integral t (modifiedVorticity φ * modifiedVorticity φ) / 2 =
-      integral t' (modifiedVorticity φ * modifiedVorticity φ) / 2 := by
+lemma enstrophy_eq (h : IsModifiedHasegawaMima σ κ φ) (t t' : ℝ) :
+    integral t (modifiedVorticity σ φ * modifiedVorticity σ φ) / 2 =
+      integral t' (modifiedVorticity σ φ * modifiedVorticity σ φ) / 2 := by
   congr 1
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   set K := algebraMap ℝ PeriodicPlane κ
   have hK : dy K = 0 := dy.map_algebraMap κ
   have hK' : dx K = 0 := dx.map_algebraMap κ
   set N := fluctuation φ with hN
-  set w := modifiedVorticity φ with hw
+  set w := modifiedVorticity σ φ with hw
+  set S := algebraMap ℝ PeriodicPlane σ with hS
+  have hS0 : dy S = 0 := dy.map_algebraMap σ
   have heq : dt (w * w) = 0 + dx (dy φ * (w * w) + K * (dx φ * dy φ + dx φ * dy φ)) +
-      dy (K * (dy φ * dy φ - dx φ * dx φ - N * N) - dx φ * (w * w)) := by
+      dy (K * (dy φ * dy φ - dx φ * dx φ - S * (N * N)) - dx φ * (w * w)) := by
     have h1 := h
     rw [IsModifiedHasegawaMima, Algebra.smul_def, ← hw, bracket] at h1
-    have h2 : w = dx (dx φ) + dy (dy φ) - N := hw
+    have h2 : w = dx (dx φ) + dy (dy φ) - S * N := by
+      rw [hw, modifiedVorticity, laplacian, Algebra.smul_def]
     have h3 : dy N = dy φ := by rw [hN, fluctuation, map_sub, dy_average, sub_zero]
-    simp only [map_add, map_sub, dt_mul, dx_mul, dy_mul, dy_dx, hK, hK', h3]
+    simp only [map_add, map_sub, dt_mul, dx_mul, dy_mul, dy_dx, hK, hK', hS0, h3]
     linear_combination (w + w) * h1 + (K * dy φ + K * dy φ) * h2
   simpa using hasDerivAt_integral_of_eq heq t
 
@@ -149,25 +158,27 @@ private lemma eq_of_add_self_eq {f g : PeriodicPlane} (h : f + f = g + g) : f = 
   linarith
 
 /-- The average flux of vorticity is the derivative of the Reynolds stress. -/
-lemma average_dy_mul_modifiedVorticity (φ : PeriodicPlane) :
-    average (dy φ * modifiedVorticity φ) = dx (average (dx φ * dy φ)) := by
+lemma average_dy_mul_modifiedVorticity (σ : ℝ) (φ : PeriodicPlane) :
+    average (dy φ * modifiedVorticity σ φ) = dx (average (dx φ * dy φ)) := by
   set N := fluctuation φ with hN
   have h3 : dy N = dy φ := by rw [hN, fluctuation, map_sub, dy_average, sub_zero]
-  have h1 : dy φ * modifiedVorticity φ + dy φ * modifiedVorticity φ =
-      dx (dx φ * dy φ) + dx (dx φ * dy φ) + dy (dy φ * dy φ - dx φ * dx φ - N * N) := by
-    have h2 : modifiedVorticity φ = dx (dx φ) + dy (dy φ) - N := rfl
+  have h1 : dy φ * modifiedVorticity σ φ + dy φ * modifiedVorticity σ φ =
+      dx (dx φ * dy φ) + dx (dx φ * dy φ) + dy (dy φ * dy φ - dx φ * dx φ - σ • (N * N)) := by
+    have h2 : modifiedVorticity σ φ = dx (dx φ) + dy (dy φ) - σ • N := rfl
     rw [h2]
-    simp only [map_sub, dx_mul, dy_mul, dy_dx, h3]
+    simp only [map_sub, Derivation.map_smul, dx_mul, dy_mul, dy_dx, h3]
+    simp only [Algebra.smul_def]
     ring
   refine eq_of_add_self_eq ?_
   rw [← average_dx, ← map_add, h1, map_add, map_add, average_dy, add_zero]
 
 /-- The zonal velocity changes by the Reynolds stress. -/
-lemma dt_zonalVelocity (h : IsModifiedHasegawaMima κ φ) :
+lemma dt_zonalVelocity (h : IsModifiedHasegawaMima σ κ φ) :
     dt (zonalVelocity φ) = dx (average (dx φ * dy φ)) := by
-  set w := modifiedVorticity φ with hw
+  set w := modifiedVorticity σ φ with hw
   have h1 : average w = dx (dx (average φ)) := by
-    rw [hw, modifiedVorticity, map_sub, average_fluctuation, sub_zero, laplacian, map_add,
+    rw [hw, modifiedVorticity, map_sub, map_smul, average_fluctuation, smul_zero, sub_zero,
+      laplacian, map_add,
       average_dy, add_zero, average_dx, average_dx]
   have h2 : bracket φ w = dy (dx φ * w) - dx (dy φ * w) := by
     simp only [bracket, dx_mul, dy_mul, dy_dx]
@@ -189,7 +200,7 @@ lemma dt_zonalVelocity (h : IsModifiedHasegawaMima κ φ) :
 -/
 
 /-- The energy `∫ V² / 2` of the zonal flow changes by the work of the Reynolds stress. -/
-lemma hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
+lemma hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima σ κ φ) (t : ℝ) :
     HasDerivAt (fun t => integral t (zonalVelocity φ * zonalVelocity φ) / 2)
       (-integral t (dx (zonalVelocity φ) * (dx φ * dy φ))) t := by
   set V := zonalVelocity φ with hV
@@ -207,11 +218,11 @@ lemma hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
 
 /-- The energy of the complete motion is the sum of the energies of the zonal flow and the
 fluctuations. -/
-lemma integral_energy_eq_add (φ : PeriodicPlane) (t : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + fluctuation φ * fluctuation φ) =
+lemma integral_energy_eq_add (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) :
+    integral t (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) =
       integral t (zonalVelocity φ * zonalVelocity φ) +
         integral t (dx (fluctuation φ) * dx (fluctuation φ) +
-          dy (fluctuation φ) * dy (fluctuation φ) + fluctuation φ * fluctuation φ) := by
+          dy (fluctuation φ) * dy (fluctuation φ) + σ • (fluctuation φ * fluctuation φ)) := by
   set N := fluctuation φ with hN
   have h1 : integral t (zonalVelocity φ * dx N) = 0 := by
     have h2 : average (dx N) = 0 := by rw [average_dx, average_fluctuation, map_zero]
@@ -221,8 +232,8 @@ lemma integral_energy_eq_add (φ : PeriodicPlane) (t : ℝ) :
     rw [hN, fluctuation, zonalVelocity, map_sub]
     ring
   have h4 : dy N = dy φ := by rw [hN, fluctuation, map_sub, dy_average, sub_zero]
-  have h5 : dx φ * dx φ + dy φ * dy φ + N * N = zonalVelocity φ * zonalVelocity φ +
-      (dx N * dx N + dy N * dy N + N * N) +
+  have h5 : dx φ * dx φ + dy φ * dy φ + σ • (N * N) = zonalVelocity φ * zonalVelocity φ +
+      (dx N * dx N + dy N * dy N + σ • (N * N)) +
         (zonalVelocity φ * dx N + zonalVelocity φ * dx N) := by
     rw [h3, h4]
     ring
@@ -230,15 +241,15 @@ lemma integral_energy_eq_add (φ : PeriodicPlane) (t : ℝ) :
   ring
 
 /-- The energy of the fluctuations changes by the opposite of the work on the zonal flow. -/
-lemma hasDerivAt_fluctuationEnergy (h : IsModifiedHasegawaMima κ φ) (t : ℝ) :
+lemma hasDerivAt_fluctuationEnergy (h : IsModifiedHasegawaMima σ κ φ) (t : ℝ) :
     HasDerivAt (fun t => integral t (dx (fluctuation φ) * dx (fluctuation φ) +
-        dy (fluctuation φ) * dy (fluctuation φ) + fluctuation φ * fluctuation φ) / 2)
+        dy (fluctuation φ) * dy (fluctuation φ) + σ • (fluctuation φ * fluctuation φ)) / 2)
       (integral t (dx (zonalVelocity φ) * (dx φ * dy φ))) t := by
   have h1 := (h.hasDerivAt_zonalEnergy t).const_sub
-    (integral 0 (dx φ * dx φ + dy φ * dy φ + fluctuation φ * fluctuation φ) / 2)
+    (integral 0 (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2)
   rw [neg_neg] at h1
   refine h1.congr_of_eventuallyEq (.of_forall fun s => ?_)
-  have h2 := integral_energy_eq_add φ s
+  have h2 := integral_energy_eq_add σ φ s
   have h3 := h.energy_eq 0 s
   dsimp only
   linarith

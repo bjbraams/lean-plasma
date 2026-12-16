@@ -70,6 +70,12 @@ structure IsCylindricalCurrent (μ₀ : ℝ) (η : ℝ → ℝ) (jn B E j : ℝ 
   faraday : ∀ t r, 0 < r → deriv (fun t => B t r) t = deriv (E t) r
   /-- The law of Ohm. -/
   ohm : ∀ t r, 0 < r → E t r = η r * (j t r - jn t r)
+  /-- The magnetic field is a differentiable function of the radius. -/
+  differentiableAt_radius : ∀ t r, 0 < r → DifferentiableAt ℝ (B t) r
+  /-- The magnetic field is a differentiable function of the time. -/
+  differentiableAt_time : ∀ t r, 0 < r → DifferentiableAt ℝ (fun t => B t r) t
+  /-- The electric field is a differentiable function of the radius. -/
+  differentiableAt_electricField : ∀ t r, 0 < r → DifferentiableAt ℝ (E t) r
 
 namespace IsCylindricalCurrent
 
@@ -95,12 +101,11 @@ lemma diffusion (h : IsCylindricalCurrent μ₀ η jn B E j) (hμ : μ₀ ≠ 0)
 length `2 π R₀` is then the same at all radii, and it is zero if the current density equals the
 noninductive current density at one radius. -/
 lemma loopVoltage_eq (h : IsCylindricalCurrent μ₀ η jn B E j) {t : ℝ}
-    (hE : ∀ r, 0 < r → DifferentiableAt ℝ (E t) r)
     (hsteady : ∀ r, 0 < r → deriv (fun t => B t r) t = 0) (R₀ : ℝ) {r a : ℝ} (hr : 0 < r)
     (ha : 0 < a) : 2 * Real.pi * R₀ * E t a = 2 * Real.pi * R₀ * (η r * (j t r - jn t r)) := by
   have h1 : E t a = E t r :=
     isOpen_Ioi.is_const_of_deriv_eq_zero (s := Set.Ioi (0 : ℝ)) isPreconnected_Ioi
-      (fun r hr => (hE r hr).differentiableWithinAt)
+      (fun r hr => (h.differentiableAt_electricField t r hr).differentiableWithinAt)
       (fun r hr => (h.faraday t r hr).symm.trans (hsteady r hr)) ha hr
   rw [h1, h.ohm t r hr]
 
@@ -137,6 +142,13 @@ lemma rescale {η a : ℝ} (h : IsCylindricalCurrent μ₀ (fun _ => η) jn B E 
   ohm s x hx := by
     rw [h.ohm _ _ (mul_pos ha hx)]
     field_simp
+  differentiableAt_radius s x hx :=
+    (h.differentiableAt_radius _ _ (mul_pos ha hx)).comp x (by fun_prop)
+  differentiableAt_time s x hx :=
+    (h.differentiableAt_time _ _ (mul_pos ha hx)).comp s
+      (by fun_prop : DifferentiableAt ℝ (fun s => μ₀ * a ^ 2 / η * s) s)
+  differentiableAt_electricField s x hx :=
+    ((h.differentiableAt_electricField _ _ (mul_pos ha hx)).comp x (by fun_prop)).const_mul _
 
 end IsCylindricalCurrent
 
@@ -175,5 +187,19 @@ lemma isCylindricalCurrent_besselJOne {μ₀ : ℝ} (hμ : μ₀ ≠ 0) (η k : 
   ohm t r _ := by
     rw [sub_zero]
     ring
+  differentiableAt_radius t r hr := by
+    rcases eq_or_ne k 0 with rfl | hk
+    · simp
+    have h1 := ((Real.hasDerivAt_mul_besselJOne (k * r)).comp r
+      ((hasDerivAt_id r).const_mul k)).differentiableAt
+    refine ((h1.div (differentiableAt_id.const_mul k) (mul_ne_zero hk hr.ne')).mul_const
+      (Real.exp (-(η * k ^ 2 / μ₀) * t))).congr_of_eventuallyEq ?_
+    filter_upwards [lt_mem_nhds hr] with s hs
+    simp only [Function.comp_apply, id_eq, Pi.div_apply]
+    rw [mul_div_cancel_left₀ _ (mul_ne_zero hk hs.ne')]
+  differentiableAt_time t r _ := by fun_prop
+  differentiableAt_electricField t r _ :=
+    ((((Real.hasDerivAt_besselJZero (k * r)).comp r
+      ((hasDerivAt_id r).const_mul k)).const_mul (η * k / μ₀)).mul_const _).differentiableAt
 
 end Plasma

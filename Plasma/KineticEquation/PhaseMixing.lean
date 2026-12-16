@@ -81,12 +81,15 @@ lemma freeStreaming_freeStreaming (f : AddCircle L × ℝ → ℂ) (t₁ t₂ : 
   congr 2
   abel
 
-/-- Free streaming satisfies the kinetic equation without forces, `∂f/∂t + v ∂f/∂x = 0`. Here `g` is
-the initial distribution function at velocity `v` as a function on the line. -/
-lemma hasDerivAt_freeStreaming {g : ℝ → ℂ} {g' : ℂ} {t x v : ℝ}
-    (hg : HasDerivAt g g' (x - v * t)) :
-    HasDerivAt (fun t => g (x - v * t)) (-(v * g')) t ∧
-      HasDerivAt (fun x => g (x - v * t)) g' x := by
+/-- Free streaming satisfies the kinetic equation without forces, `∂f/∂t + v ∂f/∂x = 0`. If the
+initial distribution function has the derivative `g'` with respect to the position at `x - v t`,
+then `g'` is the derivative with respect to the position at `x` at the time `t`, and `-v g'` is the
+derivative with respect to time. -/
+lemma hasDerivAt_freeStreaming {f : AddCircle L × ℝ → ℂ} {g' : ℂ} {t x v : ℝ}
+    (hg : HasDerivAt (fun y : ℝ => f ((y : AddCircle L), v)) g' (x - v * t)) :
+    HasDerivAt (fun t => freeStreaming f t ((x : AddCircle L), v)) (-(v * g')) t ∧
+      HasDerivAt (fun x : ℝ => freeStreaming f t ((x : AddCircle L), v)) g' x := by
+  simp only [freeStreaming, ← AddCircle.coe_sub]
   constructor
   · have h := hg.scomp t (((hasDerivAt_id t).const_mul v).const_sub x)
     refine h.congr_deriv ?_

@@ -96,11 +96,17 @@ noncomputable def electronVoltSI : ℝ := (DimEnergy.electronVolt.1 SI).val
 lemma electronVoltSI_eq : electronVoltSI = 1.602176634e-19 :=
   congrArg WithDim.val (CarriesDimension.toDimensionful_apply_self SI _)
 
+/-- One electron volt is not negative. -/
+lemma electronVoltSI_nonneg : 0 ≤ electronVoltSI := by
+  rw [electronVoltSI_eq]
+  norm_num
+
 /-- In SI units the energy of one electron volt is `k_B T` at a temperature between 11604 and 11605
 kelvin. -/
-lemma electronVolt_temperature_bounds (h : 0 ≤ electronVoltSI) :
-    11604 < (temperatureOfEnergy (boltzmannConstant SI) electronVoltSI h : ℝ) ∧
-      (temperatureOfEnergy (boltzmannConstant SI) electronVoltSI h : ℝ) < 11605 := by
+lemma electronVolt_temperature_bounds :
+    11604 < (temperatureOfEnergy (boltzmannConstant SI) electronVoltSI electronVoltSI_nonneg : ℝ) ∧
+      (temperatureOfEnergy (boltzmannConstant SI) electronVoltSI electronVoltSI_nonneg : ℝ) <
+        11605 := by
   have hk : ((boltzmannConstant SI).val : ℝ) = 1.380649e-23 := by rw [boltzmannConstant_in_SI]
   rw [temperatureOfEnergy_coe, hk, electronVoltSI_eq]
   constructor <;> norm_num

@@ -32,10 +32,11 @@ rate of an island of the full width `w` is
 
 `dw/dt = C (η / μ₀) (Δ' + β / w)`, `β = 64 μ₀ f I n T (L₁ A₁ + L₂ A₂) / (3 π a B₀)`,
 
-where `a` is the second derivative of the equilibrium flux. In the model with a finite width `w_d`
-below which the pressure is not flattened, a mode with `Δ' < 0` has growing islands if and only if
-`β > 2 |Δ'| w_d`. Without a gradient of the temperature, `β` is at least
-`64 μ₀ f I n T A₁ / (3 π a B₀)` if this is positive.
+where `a > 0` is the second derivative of the equilibrium flux. The current density is counted along
+the mean magnetic field `B₀`, and the field across it is `e ⨯ ∇ψ` with `e` the direction of `B₀`. In
+the model with a finite width `w_d` below which the pressure is not flattened, a mode with `Δ' < 0`
+has growing islands if and only if `β > 2 |Δ'| w_d`. Without a gradient of the temperature, `β` is
+at least `64 μ₀ f I n T A₁ / (3 π a B₀)` if this is positive.
 
 The deficit is uniform in the island, as in `Plasma.integral_deficit_eq`. The response of the
 trapped particles to the island itself, the polarization current and the calculation of `w_d` are

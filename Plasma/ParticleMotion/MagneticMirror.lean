@@ -22,7 +22,8 @@ There is no electric field. The magnetic moment `μ` and the energy `ℰ = m u²
 constant. The field strength has the value `B_max` at both ends of a well and is smaller between
 them.
 
-The pitch angle `θ₀` at a point with field strength `B₀` determines the fate of the particle. At
+The angle `θ₀` between the velocity and the magnetic field at a point with field strength `B₀`
+determines the fate of the particle. The energy of the motion across the field is `ℰ sin² θ₀`, so at
 this point `μ B₀ = ℰ sin² θ₀`. The particle is trapped in the well if `sin² θ₀ > B₀ / B_max`. It
 leaves the well if `sin² θ₀ < B₀ / B_max`. In the case of equality the parallel velocity vanishes
 only at the ends of the well, and the particle does not turn back between them.
@@ -169,22 +170,38 @@ lemma exists_notMem_Icc_of_lt (hm : 0 < m) (hμ : 0 ≤ μ) (hB : ∀ l ∈ Icc 
         exact h t ((show t₀ < s by simp [s]).trans ht)) s self_mem_Ici T hsT hsT
     linarith [hs.2, hT.1]
 
-/-- The trapping criterion. A particle has the pitch angle `θ₀` at a point of the well with the
-field strength `B₀`, so that `μ B₀ = ℰ sin² θ₀`. If `sin² θ₀` differs from `B₀ / B_max`, then the
-particle is trapped if and only if `sin² θ₀` is the larger one. -/
-lemma trapped_iff (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB₀ : 0 < B₀) (hmax : 0 < Bmax)
-    (ha : B a = Bmax) (hb : B b = Bmax) (hB : ∀ l ∈ Icc a b, B l ≤ Bmax) {t₀ : ℝ}
-    (h₀ : o.position t₀ ∈ Ioo a b) (hpitch : μ * B₀ = ℰ * Real.sin θ₀ ^ 2)
+/-- A particle with the speed `√(2 ℰ / m)` whose velocity along the field is `cos θ₀` times this
+speed has the pitch angle `θ₀`. The energy of the motion across the field is then
+`μ B = ℰ sin² θ₀`. -/
+lemma mul_field_eq_of_velocity_eq (hm : 0 < m) (hℰ : 0 ≤ ℰ) {t₀ : ℝ}
+    (hpitch : o.velocity t₀ = √(2 * ℰ / m) * Real.cos θ₀) :
+    μ * B (o.position t₀) = ℰ * Real.sin θ₀ ^ 2 := by
+  have h1 := o.energy_eq t₀
+  rw [hpitch, mul_pow, Real.sq_sqrt (by positivity)] at h1
+  have h2 : m * (2 * ℰ / m * Real.cos θ₀ ^ 2) / 2 = ℰ * Real.cos θ₀ ^ 2 := by
+    field_simp
+  rw [h2] at h1
+  linear_combination h1 - ℰ * Real.sin_sq_add_cos_sq θ₀
+
+/-- The trapping criterion. At the time `t₀` a particle is in the well at a point with the field
+strength `B₀` and has the pitch angle `θ₀`: its velocity along the field is `cos θ₀` times the speed
+`√(2 ℰ / m)`. If `sin² θ₀` differs from `B₀ / B_max`, then the particle is trapped if and only if
+`sin² θ₀` is the larger one. -/
+lemma trapped_iff (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) {t₀ : ℝ} (hB₀ : B (o.position t₀) = B₀)
+    (hB₀' : 0 < B₀) (hmax : 0 < Bmax) (ha : B a = Bmax) (hb : B b = Bmax)
+    (hB : ∀ l ∈ Icc a b, B l ≤ Bmax) (h₀ : o.position t₀ ∈ Ioo a b)
+    (hpitch : o.velocity t₀ = √(2 * ℰ / m) * Real.cos θ₀)
     (hne : Real.sin θ₀ ^ 2 ≠ B₀ / Bmax) :
     (∀ t, o.position t ∈ Ioo a b) ↔ B₀ / Bmax < Real.sin θ₀ ^ 2 := by
-  have key : μ * Bmax * B₀ = ℰ * (Real.sin θ₀ ^ 2 * Bmax) := by linear_combination Bmax * hpitch
+  have hperp := hB₀ ▸ o.mul_field_eq_of_velocity_eq hm hℰ.le hpitch
+  have key : μ * Bmax * B₀ = ℰ * (Real.sin θ₀ ^ 2 * Bmax) := by linear_combination Bmax * hperp
   constructor
   · intro h
     by_contra hlt
     have h1 := lt_of_le_of_ne (not_lt.mp hlt) hne
     rw [lt_div_iff₀ hmax] at h1
     have h2 : μ * Bmax < ℰ := by
-      refine lt_of_mul_lt_mul_right ?_ hB₀.le
+      refine lt_of_mul_lt_mul_right ?_ hB₀'.le
       rw [key]
       exact mul_lt_mul_of_pos_left h1 hℰ
     obtain ⟨t, _, ht⟩ := o.exists_notMem_Icc_of_lt hm hμ hB h2 t₀
@@ -192,7 +209,7 @@ lemma trapped_iff (hm : 0 < m) (hμ : 0 ≤ μ) (hℰ : 0 < ℰ) (hB₀ : 0 < B�
   · intro h
     rw [div_lt_iff₀ hmax] at h
     refine o.mem_Ioo_of_lt hm.le ha hb ?_ h₀
-    refine lt_of_mul_lt_mul_right ?_ hB₀.le
+    refine lt_of_mul_lt_mul_right ?_ hB₀'.le
     rw [key]
     exact mul_lt_mul_of_pos_left h hℰ
 

@@ -101,7 +101,7 @@ lemma IsVlasovSolution.volume_superlevel_eq (hf : s.IsVlasovSolution F f)
       c < ENNReal.ofReal (f t z.1 z.2)} :=
     measurableSet_lt measurable_const hc.measurable.ennreal_ofReal
   rw [← hΦ.measure_preimage hmeas.nullMeasurableSet]
-  simp only [Set.preimage_ofPred_eq, hf.comp_phaseFlow hfd h]
+  simp only [Set.preimage_ofPred_eq, hf.comp_phaseFlow h]
 
 /-- Gardner's bound for a solution `f` of the Vlasov equation with a force that conserves phase
 space volume. The particles are in the region `D` at time zero and at time `t`. The kinetic energy

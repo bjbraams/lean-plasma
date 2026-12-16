@@ -281,7 +281,7 @@ variable {P : ScrewPinch} {k m : ℝ}
 `g = 2 k² r_s² μ₀ p' / N + O(x)`. -/
 lemma newcomb_isBigO {rs φ : ℝ} (hrs : 0 < rs) (hk : k ≠ 0) (hBθ : ContDiffAt ℝ 2 P.Bθ rs)
     (hBz : ContDiffAt ℝ 2 P.Bz rs) (hp : DifferentiableAt ℝ P.p' rs)
-    (hres : P.parallelWaveNumber k m rs = 0) (hφ : HasDerivAt (P.parallelWaveNumber k m) φ rs) :
+    (hres : P.waveVectorDotField k m rs = 0) (hφ : HasDerivAt (P.waveVectorDotField k m) φ rs) :
     ((fun r => P.newcombF k m r - rs ^ 3 * φ ^ 2 / (k ^ 2 * rs ^ 2 + m ^ 2) * (r - rs) ^ 2) =O[𝓝 rs]
         fun r => (r - rs) ^ 3) ∧
       (fun r => P.newcombG k m r -
@@ -290,18 +290,18 @@ lemma newcomb_isBigO {rs φ : ℝ} (hrs : 0 < rs) (hk : k ≠ 0) (hBθ : ContDif
   have hrs' := hrs.ne'
   have hN : k ^ 2 * rs ^ 2 + m ^ 2 ≠ 0 := by positivity
   have hN2 : (k ^ 2 * rs ^ 2 + m ^ 2) ^ 2 ≠ 0 := pow_ne_zero 2 hN
-  have hF2 : ContDiffAt ℝ 2 (P.parallelWaveNumber k m) rs :=
+  have hF2 : ContDiffAt ℝ 2 (P.waveVectorDotField k m) rs :=
     (contDiffAt_const.mul hBz).add ((contDiffAt_const.mul hBθ).div contDiffAt_id hrs')
   have dθ := hBθ.differentiableAt two_ne_zero
   have dz := hBz.differentiableAt two_ne_zero
   have dF := hφ.differentiableAt
   constructor
-  · have h1 : (fun r => P.parallelWaveNumber k m r - φ * (r - rs)) =O[𝓝 rs]
+  · have h1 : (fun r => P.waveVectorDotField k m r - φ * (r - rs)) =O[𝓝 rs]
         fun r => (r - rs) ^ 2 := by
       simpa [hres, hφ.deriv] using isBigO_linear hF2
-    have h2 : P.parallelWaveNumber k m =O[𝓝 rs] fun r => r - rs := by
+    have h2 : P.waveVectorDotField k m =O[𝓝 rs] fun r => r - rs := by
       simpa [hres] using dF.isBigO_sub
-    have h3 : (fun r => P.parallelWaveNumber k m r + φ * (r - rs)) =O[𝓝 rs] fun r => r - rs :=
+    have h3 : (fun r => P.waveVectorDotField k m r + φ * (r - rs)) =O[𝓝 rs] fun r => r - rs :=
       h2.add ((isBigO_refl _ _).const_mul_left φ)
     have h4 : (fun r => r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2) - rs ^ 3 / (k ^ 2 * rs ^ 2 + m ^ 2))
         =O[𝓝 rs] fun r => r - rs := by
@@ -336,13 +336,13 @@ lemma radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 
     (hBθ0 : P.Bθ rs ≠ 0) (hBz0 : P.Bz rs ≠ 0) (hBθ : ContDiffAt ℝ 2 P.Bθ rs)
     (hBz : ContDiffAt ℝ 2 P.Bz rs) (hp : DifferentiableAt ℝ P.p' rs)
     (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hq' : q' ≠ 0)
-    (hres : P.parallelWaveNumber k m rs = 0)
+    (hres : P.waveVectorDotField k m rs = 0)
     (hcrit : 0 ≤ P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀)) :
     ∃ δ > 0, ∀ a b, rs - δ < a → a ≤ b → b < rs + δ → rs ∉ Set.Icc a b → ∀ ξ ξ' : ℝ → ℝ,
       (∀ r ∈ Set.Icc a b, HasDerivAt ξ (ξ' r) r) → ContinuousOn ξ' (Set.Icc a b) →
         ξ a = 0 → ξ b = 0 → 0 ≤ radialEnergy (P.newcombF k m) (P.newcombG k m) ξ ξ' a b := by
   have hμ := P.μ₀_pos
-  have hF := hasDerivAt_parallelWaveNumber hR hrs hBθ0 hBz0
+  have hF := hasDerivAt_waveVectorDotField hR hrs hBθ0 hBz0
     (hBz.differentiableAt two_ne_zero).hasDerivAt hq hres
   have hq0 : P.safetyFactor R₀ rs ≠ 0 :=
     div_ne_zero (mul_ne_zero hrs.ne' hBz0) (mul_ne_zero hR hBθ0)
@@ -377,8 +377,8 @@ lemma radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 
   have c1 := P.continuousOn_Bθ.mono hsub
   have c2 := P.continuousOn_Bz.mono hsub
   have c3 := P.continuousOn_p'.mono hsub
-  have cF : ContinuousOn (P.parallelWaveNumber k m) (Set.Ioo (rs - ε) (rs + ε)) := by
-    unfold parallelWaveNumber
+  have cF : ContinuousOn (P.waveVectorDotField k m) (Set.Ioo (rs - ε) (rs + ε)) := by
+    unfold waveVectorDotField
     fun_prop (disch := assumption)
   refine radialEnergy_nonneg_near (M := M₁ + M₂) hA0 (by positivity) hε ?_ ?_
     (fun r hr => ?_) (fun r hr => ?_)
@@ -401,7 +401,7 @@ lemma exists_localized_iff {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (
     (hBθ0 : P.Bθ rs ≠ 0) (hBz0 : P.Bz rs ≠ 0) (hBθ : ContDiffAt ℝ 2 P.Bθ rs)
     (hBz : ContDiffAt ℝ 2 P.Bz rs) (hp : DifferentiableAt ℝ P.p' rs)
     (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hq' : q' ≠ 0)
-    (hres : P.parallelWaveNumber k m rs = 0) :
+    (hres : P.waveVectorDotField k m rs = 0) :
     (∀ δ > 0, ∃ a b, rs - δ < a ∧ a < b ∧ b < rs + δ ∧ rs ∉ Set.Icc a b ∧ ∃ ξ ξ' : ℝ → ℝ,
       (∀ r ∈ Set.Icc a b, HasDerivAt ξ (ξ' r) r) ∧
       ContinuousOn ξ' (Set.Icc a b) ∧ ξ a = 0 ∧ ξ b = 0 ∧

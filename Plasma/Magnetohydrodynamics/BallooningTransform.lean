@@ -39,8 +39,16 @@ line.
   leading order in `1 / n`.
 
 An equation on the torus with periodic coefficients thus becomes an equation on the line whose
-coefficients grow with `ϑ` because of the shear. A solution of the ballooning equation that
-decreases fast gives a solution of the equation on the torus.
+coefficients grow with `ϑ` because of the shear. With the inertia of the plasma the ballooning
+equation of the `s`-`α` model is
+
+`((1 + Λ²) X')' = (Γ (1 + Λ²) - α (cos ϑ + Λ sin ϑ)) X`, `Λ = s ϑ - α sin ϑ`,
+
+where `Γ` is the square of the growth rate, measured in units of the inverse time in which an Alfvén
+wave moves over the distance `q R` along the field. For an unstable mode, `Γ > 0`, the amplitude
+decreases exponentially, and it gives a solution of the equation on the torus. At marginal
+stability, `Γ = 0`, the functions `X` and `ϑ X` decrease too slowly in general, and the sums for the
+terms of the equation do not converge absolutely. The result then has no direct application.
 
 ## ii. Key results
 
@@ -264,56 +272,90 @@ private lemma IsDecreasingAmplitude.bdd_mul (hX : IsDecreasingAmplitude X) {f : 
   rw [norm_mul, mul_div_assoc]
   exact mul_le_mul (hf ϑ) (hC ϑ) (norm_nonneg _) hM
 
+/-- The sum of two decreasing amplitudes. -/
+private lemma IsDecreasingAmplitude.add (hX : IsDecreasingAmplitude X)
+    (hY : IsDecreasingAmplitude Y) : IsDecreasingAmplitude fun ϑ => X ϑ + Y ϑ := by
+  obtain ⟨C₁, h1⟩ := hX
+  obtain ⟨C₂, h2⟩ := hY
+  refine ⟨C₁ + C₂, fun ϑ => (norm_add_le _ _).trans ?_⟩
+  rw [add_div]
+  exact add_le_add (h1 ϑ) (h2 ϑ)
+
 /-- **The equation on the torus.** Let `X` be a solution of the ballooning equation
-`((1 + Λ²) X')' = - α (cos ϑ + Λ sin ϑ) X` with `Λ = s ϑ - α sin ϑ`, such that `X`, `ϑ X` and
-`(1 + Λ²) X'` decrease at least as fast as `1 / (1 + ϑ²)`. Let `Φ₀`, `Φ₁` and `Ψ` be the transforms
-of `X`, `ϑ X` and `(1 + Λ²) X'`. Then the derivative of `Ψ` along the field is
-`- α ((cos θ - α sin² θ) Φ₀ + s sin θ Φ₁)`. The functions `Φ₁` and `(i / n) ∂Φ₀/∂q` are equal, and
-the coefficients have the period `2 π`. -/
-lemma ballooningTransform_of_solution {s α : ℝ} (hX : IsDecreasingAmplitude X)
+`((1 + Λ²) X')' = (Γ (1 + Λ²) - α (cos ϑ + Λ sin ϑ)) X` with `Λ = s ϑ - α sin ϑ`, such that `X`,
+`ϑ X`, `ϑ² X` and `(1 + Λ²) X'` decrease at least as fast as `1 / (1 + ϑ²)`. This holds for the
+unstable modes, `Γ > 0`, whose amplitude decreases exponentially. Let `Φ₀`, `Φ₁`, `Φ₂` and `Ψ` be
+the transforms of `X`, `ϑ X`, `ϑ² X` and `(1 + Λ²) X'`. Then the derivative of `Φ₀` along the field
+is the transform of `X'`, and the derivative of `Ψ` along the field is
+`Γ ((1 + α² sin² θ) Φ₀ - 2 s α sin θ Φ₁ + s² Φ₂) - α ((cos θ - α sin² θ) Φ₀ + s sin θ Φ₁)`. The
+functions `Φ₁` and `(i / n) ∂Φ₀/∂q` are equal, likewise `Φ₂` and `(i / n) ∂Φ₁/∂q`, and the
+coefficients have the period `2 π`. -/
+lemma ballooningTransform_of_solution {s α Γ : ℝ} (hX : IsDecreasingAmplitude X)
     (hϑ : IsDecreasingAmplitude fun ϑ => ϑ * X ϑ)
+    (hϑ2 : IsDecreasingAmplitude fun ϑ => ϑ ^ 2 * X ϑ)
     (hP : IsDecreasingAmplitude fun ϑ => ((1 + ballooningShear s α ϑ ^ 2 : ℝ) : ℂ) * X' ϑ)
+    (hd : ∀ ϑ, HasDerivAt X (X' ϑ) ϑ)
     (hode : ∀ ϑ, HasDerivAt (fun ϑ => ((1 + ballooningShear s α ϑ ^ 2 : ℝ) : ℂ) * X' ϑ)
-      (-((α * (Real.cos ϑ + ballooningShear s α ϑ * Real.sin ϑ) : ℝ) : ℂ) * X ϑ) ϑ)
+      (((Γ * (1 + ballooningShear s α ϑ ^ 2) -
+        α * (Real.cos ϑ + ballooningShear s α ϑ * Real.sin ϑ) : ℝ) : ℂ) * X ϑ) ϑ)
     (n : ℤ) (q θ ζ : ℝ) :
-    HasDerivAt (fun t => ballooningTransform n
-        (fun ϑ => ((1 + ballooningShear s α ϑ ^ 2 : ℝ) : ℂ) * X' ϑ) q (θ + t) (ζ + q * t))
-      (-α * ((Real.cos θ - α * Real.sin θ ^ 2 : ℝ) * ballooningTransform n X q θ ζ +
-        (s * Real.sin θ : ℝ) * ballooningTransform n (fun ϑ => ϑ * X ϑ) q θ ζ)) 0 := by
-  set f : ℝ → ℂ := fun ϑ => ((-α * (Real.cos ϑ - α * Real.sin ϑ ^ 2) : ℝ) : ℂ) with hf
-  set g : ℝ → ℂ := fun ϑ => ((-α * (s * Real.sin ϑ) : ℝ) : ℂ) with hg
+    HasDerivAt (fun t => ballooningTransform n X q (θ + t) (ζ + q * t))
+        (ballooningTransform n X' q θ ζ) 0 ∧
+      HasDerivAt (fun t => ballooningTransform n
+          (fun ϑ => ((1 + ballooningShear s α ϑ ^ 2 : ℝ) : ℂ) * X' ϑ) q (θ + t) (ζ + q * t))
+        (Γ * ((1 + α ^ 2 * Real.sin θ ^ 2 : ℝ) * ballooningTransform n X q θ ζ -
+            (2 * s * α * Real.sin θ : ℝ) * ballooningTransform n (fun ϑ => ϑ * X ϑ) q θ ζ +
+            s ^ 2 * ballooningTransform n (fun ϑ => ϑ ^ 2 * X ϑ) q θ ζ) -
+          α * ((Real.cos θ - α * Real.sin θ ^ 2 : ℝ) * ballooningTransform n X q θ ζ +
+            (s * Real.sin θ : ℝ) * ballooningTransform n (fun ϑ => ϑ * X ϑ) q θ ζ)) 0 := by
+  have hX' : IsDecreasingAmplitude X' := by
+    obtain ⟨C, hC⟩ := hP
+    refine ⟨C, fun ϑ => le_trans ?_ (hC ϑ)⟩
+    rw [norm_mul, norm_real, Real.norm_of_nonneg (by positivity)]
+    exact le_mul_of_one_le_left (norm_nonneg _) (by linarith [sq_nonneg (ballooningShear s α ϑ)])
+  refine ⟨hasDerivAt_ballooningTransform_line hX hX' hd n q θ ζ, ?_⟩
+  set f : ℝ → ℂ := fun ϑ => ((Γ * (1 + α ^ 2 * Real.sin ϑ ^ 2) -
+    α * (Real.cos ϑ - α * Real.sin ϑ ^ 2) : ℝ) : ℂ) with hf
+  set g : ℝ → ℂ := fun ϑ => ((-(2 * Γ * s * α + α * s) * Real.sin ϑ : ℝ) : ℂ) with hg
+  set h : ℝ → ℂ := fun _ => ((Γ * s ^ 2 : ℝ) : ℂ) with hh
   have hfp : Function.Periodic f (2 * Real.pi) := fun ϑ => by
     simp only [hf, Real.cos_add_two_pi, Real.sin_add_two_pi]
   have hgp : Function.Periodic g (2 * Real.pi) := fun ϑ => by
     simp only [hg, Real.sin_add_two_pi]
-  have hfb (ϑ : ℝ) : ‖f ϑ‖ ≤ |α| * (1 + |α|) := by
-    rw [hf, norm_real, Real.norm_eq_abs, abs_mul, abs_neg]
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg α)
-    refine (abs_sub _ _).trans (add_le_add (Real.abs_cos_le_one ϑ) ?_)
-    rw [abs_mul, abs_of_nonneg (sq_nonneg (Real.sin ϑ))]
-    exact mul_le_of_le_one_right (abs_nonneg α) (Real.sin_sq_le_one ϑ)
-  have hgb (ϑ : ℝ) : ‖g ϑ‖ ≤ |α| * |s| := by
-    rw [hg, norm_real, Real.norm_eq_abs, abs_mul, abs_neg, abs_mul]
-    exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_right (abs_nonneg s)
-      (Real.abs_sin_le_one ϑ)) (abs_nonneg α)
-  have hsum : (fun ϑ => -((α * (Real.cos ϑ + ballooningShear s α ϑ * Real.sin ϑ) : ℝ) : ℂ) *
-      X ϑ) = fun ϑ => f ϑ * X ϑ + g ϑ * (ϑ * X ϑ) := by
+  have hs (ϑ : ℝ) : |Real.sin ϑ ^ 2| ≤ 1 := by
+    rw [abs_of_nonneg (sq_nonneg _)]
+    exact Real.sin_sq_le_one ϑ
+  have hfb (ϑ : ℝ) : ‖f ϑ‖ ≤ |Γ| * (1 + α ^ 2) + |α| * (1 + |α|) := by
+    rw [hf, norm_real, Real.norm_eq_abs]
+    refine (abs_sub _ _).trans (add_le_add ?_ ?_)
+    · rw [abs_mul]
+      refine mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans ?_) (abs_nonneg Γ)
+      rw [abs_one, abs_mul, abs_of_nonneg (sq_nonneg α)]
+      exact add_le_add_right (mul_le_of_le_one_right (sq_nonneg α) (hs ϑ)) 1
+    · rw [abs_mul]
+      refine mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add
+        (Real.abs_cos_le_one ϑ) ?_)) (abs_nonneg α)
+      rw [abs_mul]
+      exact mul_le_of_le_one_right (abs_nonneg α) (hs ϑ)
+  have hgb (ϑ : ℝ) : ‖g ϑ‖ ≤ |-(2 * Γ * s * α + α * s)| := by
+    rw [hg, norm_real, Real.norm_eq_abs, abs_mul]
+    exact mul_le_of_le_one_right (abs_nonneg _) (Real.abs_sin_le_one ϑ)
+  have hsum : (fun ϑ => ((Γ * (1 + ballooningShear s α ϑ ^ 2) -
+      α * (Real.cos ϑ + ballooningShear s α ϑ * Real.sin ϑ) : ℝ) : ℂ) * X ϑ) =
+      fun ϑ => (f ϑ * X ϑ + g ϑ * (ϑ * X ϑ)) + h ϑ * (ϑ ^ 2 * X ϑ) := by
     funext ϑ
-    simp only [hf, hg, ballooningShear]
+    simp only [hf, hg, hh, ballooningShear]
     push_cast
     ring
-  have h1 : IsDecreasingAmplitude fun ϑ =>
-      -((α * (Real.cos ϑ + ballooningShear s α ϑ * Real.sin ϑ) : ℝ) : ℂ) * X ϑ := by
-    rw [hsum]
-    obtain ⟨C₁, h1⟩ := hX.bdd_mul hfb
-    obtain ⟨C₂, h2⟩ := hϑ.bdd_mul hgb
-    refine ⟨C₁ + C₂, fun ϑ => (norm_add_le _ _).trans ?_⟩
-    rw [add_div]
-    exact add_le_add (h1 ϑ) (h2 ϑ)
-  refine (hasDerivAt_ballooningTransform_line hP h1 hode n q θ ζ).congr_deriv ?_
-  rw [hsum, ballooningTransform_add (hX.bdd_mul hfb) (hϑ.bdd_mul hgb), ballooningTransform_mul hfp,
-    ballooningTransform_mul hgp]
-  simp only [hf, hg]
+  have h0 := hX.bdd_mul hfb
+  have h1 := hϑ.bdd_mul hgb
+  have h2 := hϑ2.bdd_mul (f := h) (M := ‖((Γ * s ^ 2 : ℝ) : ℂ)‖) fun _ => le_rfl
+  have h3 := (h0.add h1).add h2
+  refine (hasDerivAt_ballooningTransform_line hP (hsum ▸ h3) hode n q θ ζ).congr_deriv ?_
+  rw [hsum, ballooningTransform_add (h0.add h1) h2, ballooningTransform_add h0 h1,
+    ballooningTransform_mul hfp, ballooningTransform_mul hgp,
+    ballooningTransform_mul (f := h) fun _ => rfl]
+  simp only [hf, hg, hh]
   push_cast
   ring
 

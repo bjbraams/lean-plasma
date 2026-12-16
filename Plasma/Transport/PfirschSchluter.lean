@@ -7,6 +7,7 @@ module
 
 public import Plasma.Equilibrium.GradShafranov
 public import Plasma.MagneticSurface.SurfaceAverage
+import ForMathlib.MixedPartials
 import Plasma.Transport.IntrinsicAmbipolarity
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -39,7 +40,8 @@ diffusion by the factor `1 + 2 q²`.
 
 - `Plasma.IsAxisymmetricField.curl_inner` : The parallel current in an axisymmetric equilibrium.
 - `Plasma.pfirschSchluter_unique` : The current with `⟨J_∥ B⟩ = 0`.
-- `Plasma.radialFlow_eq` : The classical and the Pfirsch–Schlüter diffusion.
+- `Plasma.IsAxisymmetricField.surfaceAverage_radialFlow` : The classical and the Pfirsch–Schlüter
+  diffusion in an axisymmetric equilibrium with the law of Ohm.
 - `Plasma.geometricFactor_circular` : The geometric factor for circular surfaces.
 - `Plasma.tendsto_enhancement` : The enhancement `1 + 2 q²`.
 
@@ -169,7 +171,7 @@ lemma IsAxisymmetricField.radialFlow_pointwise {B : Space → EuclideanSpace ℝ
 the average of `|∇ψ|² / B²`, and of the diffusion that the Pfirsch–Schlüter current causes. The
 functions `b`, `g` and `R` are the squares of the field strength and of `|∇ψ|` and the major radius
 on the surface, and `C` is the constant part of `J_∥ / B`. -/
-lemma radialFlow_eq {J b g R u : ℝ → ℝ → ℝ} {F P' C η : ℝ}
+private lemma radialFlow_eq {J b g R u : ℝ → ℝ → ℝ} {F P' C η : ℝ}
     (hJ0 : angleIntegral J ≠ 0) (hJ : Continuous (Function.uncurry J))
     (hbc : Continuous (Function.uncurry b)) (hgc : Continuous (Function.uncurry g))
     (hb : ∀ θ ζ, b θ ζ ≠ 0) (hb0 : surfaceAverage J b ≠ 0)
@@ -207,6 +209,88 @@ lemma radialFlow_eq {J b g R u : ℝ → ℝ → ℝ} {F P' C η : ℝ}
     surfaceAverage_const hJ0,
     surfaceAverage_const_mul, surfaceAverage_const_mul]
   ring
+
+/-- The square of the strength of an axisymmetric field, `R² B² = |∇ψ|² + F²`. -/
+lemma IsAxisymmetricField.sq_mul_norm_sq {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ}
+    (h : IsAxisymmetricField B ψ F) {R : ℝ} (hR : 0 < R) (φ Z : ℝ) :
+    R ^ 2 * ‖B (cylindricalPoint R φ Z)‖ ^ 2 =
+      deriv (fun r => ψ r Z) R ^ 2 + deriv (ψ R) Z ^ 2 + F R Z ^ 2 := by
+  have h0 := Real.sin_sq_add_cos_sq φ
+  rw [← real_inner_self_eq_norm_sq, h R φ Z hR, inner_eq_three]
+  simp only [radialUnit, azimuthalUnit, axialUnit, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+    Fin.isValue, Matrix.cons_val]
+  have hR' := hR.ne'
+  field_simp
+  linear_combination (deriv (ψ R) Z ^ 2 + F R Z ^ 2) * h0
+
+/-- **The classical and the Pfirsch–Schlüter diffusion.** Let the field of an axisymmetric
+equilibrium have the flux function `ψ` and the toroidal field function `G(ψ)`, and let the functions
+`R`, `φ` and `Z` of two angles describe a surface with `ψ = ψ₀`. The plasma satisfies the law of Ohm
+`E + v ⨯ B = η J` with the scalar resistivity `η` on this surface. The toroidal component of the
+electric field and the average of `E ⬝ B` are zero. Then the average of the flow `v ⬝ ∇ψ` across the
+surface is `-η P' (⟨|∇ψ|² / B²⟩ + G² (⟨1 / B²⟩ - 1 / ⟨B²⟩))`. -/
+lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpace ℝ (Fin 3)}
+    {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {μ₀ P' G' η ψ₀ : ℝ} {R φ Z J : ℝ → ℝ → ℝ}
+    {v E : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
+    (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hμ : μ₀ ≠ 0) (hη : η ≠ 0)
+    (hB : Differentiable ℝ B) (hψ : Differentiable ℝ (Function.uncurry ψ))
+    (hR : ∀ θ ζ, 0 < R θ ζ) (hsurface : ∀ θ ζ, ψ (R θ ζ) (Z θ ζ) = ψ₀) (hG : HasDerivAt G G' ψ₀)
+    (hGS : ∀ θ ζ, gradShafranovOperator ψ (R θ ζ) (Z θ ζ) =
+      -(μ₀ * R θ ζ ^ 2 * P') - G ψ₀ * G')
+    (hohm : ∀ θ ζ, E θ ζ + v θ ζ ⨯ₑ₃ B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)) =
+      η • (1 / μ₀) • (∇ ⨯ B) (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)))
+    (hEφ : ∀ θ ζ, ⟪azimuthalUnit (φ θ ζ), E θ ζ⟫_ℝ = 0)
+    (hEB : surfaceAverage J
+      (fun θ ζ => ⟪E θ ζ, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ) = 0)
+    (hJ0 : angleIntegral J ≠ 0) (hJ : Continuous (Function.uncurry J))
+    (hbc : Continuous (Function.uncurry fun θ ζ =>
+      ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2))
+    (hgc : Continuous (Function.uncurry fun θ ζ => deriv (fun r => ψ r (Z θ ζ)) (R θ ζ) ^ 2 +
+      deriv (ψ (R θ ζ)) (Z θ ζ) ^ 2))
+    (hB0 : ∀ θ ζ, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)) ≠ 0)
+    (hb0 : surfaceAverage J
+      (fun θ ζ => ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2) ≠ 0) :
+    surfaceAverage J (fun θ ζ => ⟪v θ ζ, deriv (fun r => ψ r (Z θ ζ)) (R θ ζ) •
+        radialUnit (φ θ ζ) + deriv (ψ (R θ ζ)) (Z θ ζ) • axialUnit⟫_ℝ) =
+      -(η * P' * (surfaceAverage J (fun θ ζ => (deriv (fun r => ψ r (Z θ ζ)) (R θ ζ) ^ 2 +
+          deriv (ψ (R θ ζ)) (Z θ ζ) ^ 2) /
+            ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2) +
+        G ψ₀ ^ 2 * (surfaceAverage J
+            (fun θ ζ => 1 / ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2) -
+          1 / surfaceAverage J
+            (fun θ ζ => ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2)))) := by
+  have hψR (θ ζ : ℝ) : DifferentiableAt ℝ (fun r => ψ r (Z θ ζ)) (R θ ζ) :=
+    (hasDerivAt_fst_of_uncurry hψ (R θ ζ) (Z θ ζ)).differentiableAt
+  have hψZ (θ ζ : ℝ) : DifferentiableAt ℝ (ψ (R θ ζ)) (Z θ ζ) :=
+    (hasDerivAt_snd_of_uncurry hψ (R θ ζ) (Z θ ζ)).differentiableAt
+  have hG' (θ ζ : ℝ) : HasDerivAt G G' (ψ (R θ ζ) (Z θ ζ)) := by rwa [hsurface]
+  have hGS' (θ ζ : ℝ) : gradShafranovOperator ψ (R θ ζ) (Z θ ζ) =
+      -(μ₀ * R θ ζ ^ 2 * P') - G (ψ (R θ ζ) (Z θ ζ)) * G' := by rw [hsurface, hGS]
+  refine radialFlow_eq (R := R) (C := G' / μ₀) hJ0 hJ hbc hgc
+    (fun θ ζ => pow_ne_zero 2 (norm_ne_zero_iff.mpr (hB0 θ ζ))) hb0
+    (fun θ ζ => by rw [h.sq_mul_norm_sq (hR θ ζ), hsurface]) ?_ fun θ ζ => ?_
+  · have h1 (θ ζ : ℝ) : (G ψ₀ * P' / ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 +
+        G' / μ₀) * ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 =
+          η⁻¹ * ⟪E θ ζ, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ := by
+      have h2 := h.curl_inner (φ := φ θ ζ) (hR θ ζ) (hB _) (hG' θ ζ) (hψR θ ζ) (hψZ θ ζ)
+        (hGS' θ ζ)
+      have h3 := congrArg
+        (fun w => ⟪w, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ) (hohm θ ζ)
+      have h4 : ⟪v θ ζ ⨯ₑ₃ B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)),
+          B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ = 0 := by
+        simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
+        ring
+      simp only [inner_add_left, real_inner_smul_left, h4, h2, hsurface, add_zero] at h3
+      have h5 := norm_ne_zero_iff.mpr (hB0 θ ζ)
+      rw [h3]
+      field_simp
+    simp only [h1]
+    rw [surfaceAverage_const_mul, hEB, mul_zero]
+  · have h1 := congrArg (fun w => ⟪azimuthalUnit (φ θ ζ), w⟫_ℝ) (hohm θ ζ)
+    simp only [inner_add_right, hEφ, zero_add] at h1
+    rw [real_inner_smul_right] at h1
+    rw [h.radialFlow_pointwise hμ (hR θ ζ) (hB _) (hG' θ ζ) (hψR θ ζ) (hGS' θ ζ) h1, hsurface]
+    ring
 
 /-!
 

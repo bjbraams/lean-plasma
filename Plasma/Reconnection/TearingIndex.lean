@@ -32,7 +32,7 @@ the case if `F''(0) = 0`, for example in a symmetric current sheet. In general
 `F'' / F = c / x + O(1)` with `c = F''(0) / F'(0)`. Then `ψ` still has a limit `ψ(0)`, but `ψ'`
 behaves as `c ψ(0) log x`, and the limit of `ψ'` exists only if `c ψ(0) = 0`. The logarithmic terms
 on the two sides of the surface are equal if `ψ` is continuous there. The symmetric difference
-`ψ'(x) - ψ'(-x)` therefore always has a limit, which defines `Δ' ψ(0)` in the general case.
+`ψ'(x) - ψ'(-x)` therefore always has a limit. This limit is taken as `Δ' ψ(0)` in the general case.
 
 ## ii. Key results
 
@@ -40,7 +40,7 @@ on the two sides of the surface are equal if `ψ` is continuous there. The symme
 - `Plasma.exists_tendsto_sub_log` : The logarithmic behaviour for a coefficient with a simple pole.
 - `Plasma.exists_tendsto_deriv_iff` : The condition for the existence of the one-sided derivative.
 - `Plasma.abs_profileRatio_sub_le` : The pole of `F'' / F` at the resonant surface.
-- `Plasma.exists_tendsto_symmetric_difference` : The general definition of the index.
+- `Plasma.exists_tendsto_symmetric_difference` : The limit of `ψ'(x) - ψ'(-x)`.
 
 ## iii. Table of contents
 

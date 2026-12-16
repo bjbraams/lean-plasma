@@ -136,30 +136,38 @@ lemma IsTrajectory.deriv_comp_phaseSpace {x : Time → Space} (h : s.IsTrajector
 variable (s) in
 /-- The function `f` satisfies the kinetic equation with the force `F` and the collision term `C`
 for particles of species `s`. -/
-def IsKineticSolution (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
-    (C f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) : Prop :=
-  ∀ t x v, s.kineticDeriv F f t x v = C t x v
+structure IsKineticSolution (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+    (C f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) : Prop where
+  /-- The kinetic equation. -/
+  equation : ∀ t x v, s.kineticDeriv F f t x v = C t x v
+  /-- The function is differentiable in time, space and velocity. -/
+  differentiable : Differentiable ℝ ↿f
 
 variable (s) in
 /-- The function `f` satisfies the kinetic equation without collisions, known as the Vlasov
 equation, with the force `F`. -/
-def IsVlasovSolution (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
-    (f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) : Prop :=
-  ∀ t x v, s.kineticDeriv F f t x v = 0
+structure IsVlasovSolution (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+    (f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) : Prop where
+  /-- The Vlasov equation. -/
+  equation : ∀ t x v, s.kineticDeriv F f t x v = 0
+  /-- The function is differentiable in time, space and velocity. -/
+  differentiable : Differentiable ℝ ↿f
 
 /-- A solution of the Vlasov equation solves the kinetic equation without collisions. -/
 lemma IsVlasovSolution.isKineticSolution {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M}
-    (hf : s.IsVlasovSolution F f) : s.IsKineticSolution F (fun _ _ _ => 0) f := hf
+    (hf : s.IsVlasovSolution F f) : s.IsKineticSolution F (fun _ _ _ => 0) f :=
+  ⟨hf.equation, hf.differentiable⟩
 
 /-- A solution of the Vlasov equation is constant on every trajectory. -/
 lemma IsVlasovSolution.eq_on_trajectory {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M}
-    (hf : s.IsVlasovSolution F f) (hfd : Differentiable ℝ ↿f) {x : Time → Space}
+    (hf : s.IsVlasovSolution F f) {x : Time → Space}
     (h : s.IsTrajectory F x) (t t' : Time) :
     f t (x t) (∂ₜᵥ x t) = f t' (x t') (∂ₜᵥ x t') := by
+  have hfd := hf.differentiable
   have hd : Differentiable ℝ fun t => f t (x t) (∂ₜᵥ x t) :=
     hfd.comp (differentiable_id.prodMk (h.differentiable_position.prodMk h.differentiable_velocity))
   refine Time.eq_of_deriv_eq_zero hd (fun t => ?_) t t'
-  rw [h.deriv_comp_phaseSpace hfd, hf]
+  rw [h.deriv_comp_phaseSpace hfd, hf.equation]
 
 /-!
 
@@ -184,10 +192,10 @@ lemma kineticDeriv_comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N]
 equation. Several first integrals are combined into one with values in a product space. -/
 theorem IsVlasovSolution.comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N]
     {I : Time → Space → EuclideanSpace ℝ (Fin 3) → M} (hI : s.IsVlasovSolution F I)
-    (hId : Differentiable ℝ ↿I) {G : M → N} (hG : Differentiable ℝ G) :
+    {G : M → N} (hG : Differentiable ℝ G) :
     s.IsVlasovSolution F fun t x v => G (I t x v) := by
-  intro t x v
-  rw [kineticDeriv_comp (hId _) (hG _), hI, map_zero]
+  refine ⟨fun t x v => ?_, hG.comp hI.differentiable⟩
+  rw [kineticDeriv_comp (hI.differentiable _) (hG _), hI.equation, map_zero]
 
 /-!
 
@@ -225,7 +233,7 @@ lemma differentiable_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ) :
 magnetic field that may depend on time and position. -/
 lemma isVlasovSolution_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ) (B : MagneticField) :
     s.IsVlasovSolution (s.lorentzForce (fun _ x => -(∇ φ x)) B) (fun _ => s.energy φ) := by
-  intro t x v
+  refine ⟨fun t x v => ?_, differentiable_energy hφ⟩
   have ht : ∂ₜ (fun t => s.energy φ x v) t = 0 := by simp [energy, Time.deriv_eq]
   have hx (j : Fin 3) : ∂[j] (fun x => s.energy φ x v) x = s.charge * ∂[j] φ x := by
     simp only [energy, Space.deriv_eq]
@@ -246,7 +254,7 @@ lemma isVlasovSolution_comp_energy {φ : Space → ℝ} (hφ : Differentiable �
     {G : ℝ → ℝ} (hG : Differentiable ℝ G) :
     s.IsVlasovSolution (s.lorentzForce (fun _ x => -(∇ φ x)) B)
       fun _ x v => G (s.energy φ x v) :=
-  (isVlasovSolution_energy hφ B).comp (differentiable_energy hφ) hG
+  (isVlasovSolution_energy hφ B).comp hG
 
 /-!
 
@@ -290,9 +298,9 @@ lemma sum_deriv_lorentzForce (E : ElectricField) (B : MagneticField) (t : Time) 
 -/
 
 /-- Without fields a differentiable function of the velocity is a stationary solution. -/
-lemma isVlasovSolution_of_velocity {G : EuclideanSpace ℝ (Fin 3) → M} :
+lemma isVlasovSolution_of_velocity {G : EuclideanSpace ℝ (Fin 3) → M} (hG : Differentiable ℝ G) :
     s.IsVlasovSolution (s.lorentzForce 0 0) fun _ _ v => G v := by
-  intro t x v
+  refine ⟨fun t x v => ?_, hG.comp (differentiable_snd.comp differentiable_snd)⟩
   have hF : s.lorentzForce 0 0 t x v = 0 := by
     simp [lorentzForce]
   simp [kineticDeriv, hF, Time.deriv_eq, Space.deriv_eq]
@@ -305,7 +313,9 @@ lemma exists_stationary_not_function_of_energy :
       s.IsVlasovSolution (s.lorentzForce 0 0) (fun _ _ v => G v) ∧
         ¬ ∃ g : ℝ → ℝ, ∀ v, G v = g (s.kineticEnergy v) := by
   refine ⟨fun v => Real.exp (v 0 - ‖v‖ ^ 2), fun v => Real.exp_pos _,
-    isVlasovSolution_of_velocity, ?_⟩
+    isVlasovSolution_of_velocity ?_, ?_⟩
+  · exact (((EuclideanSpace.proj (𝕜 := ℝ) 0).differentiable).sub
+      (differentiable_id.norm_sq ℝ)).exp
   rintro ⟨g, hg⟩
   have h1 := hg (EuclideanSpace.single 0 1)
   have h2 := hg (-EuclideanSpace.single 0 1)

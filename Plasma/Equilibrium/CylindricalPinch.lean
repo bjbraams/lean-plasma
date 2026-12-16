@@ -130,7 +130,7 @@ lemma pressure_balance {𝓕 : FreeSpace} {J : Space → EuclideanSpace ℝ (Fin
     exact ((hasDerivAt_cylindricalPoint_radius (hp _)).differentiableAt.hasDerivAt
       ).congr_of_eventuallyEq
       hev.symm
-  have h1 := heq.curl_cross_eq (cylindricalPoint R 0 0)
+  have h1 := heq.curl_cross_eq (Set.mem_univ (cylindricalPoint R 0 0))
   rw [h.curl_cross_eq hR (hB _), grad_cylindrical hR.ne' (hp _), hev.deriv_eq] at h1
   simp only [fun φ Z => hP R φ Z hR, _root_.deriv_const, mul_zero, zero_smul, add_zero] at h1
   have h2 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v 0) h1

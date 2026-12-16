@@ -83,9 +83,12 @@ structure IsAdiabaticClosure (γ : ℝ) (u : Time → Space → EuclideanSpace �
 
 /-- The closure with Fourier's law of heat conduction. The heat flux is `-κ ∇ T`, where `T = p / n`
 is the temperature in units of energy. -/
-def IsHeatConducting (κ : ℝ) (n p : Time → Space → ℝ)
-    (h : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop :=
-  ∀ t x, h t x = -κ • (∇ fun x => p t x / n t x) x
+structure IsHeatConducting (κ : ℝ) (n p : Time → Space → ℝ)
+    (h : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- Fourier's law. -/
+  equation : ∀ t x, h t x = -κ • (∇ fun x => p t x / n t x) x
+  /-- The temperature is a differentiable function of position. -/
+  differentiable_temperature : ∀ t, Differentiable ℝ fun x => p t x / n t x
 
 /-- The divergence of a pressure tensor `p I` is the gradient of `p`. -/
 lemma IsScalarPressure.sum_deriv (h : IsScalarPressure P p) (t : Time) (x : Space) (i : Fin 3) :
@@ -250,7 +253,7 @@ lemma IsKineticSolution.heat_equation
       ∫ v, s.mass / 2 * ‖v - meanVelocity (f t x)‖ ^ 2 * C t x v := by
   have he := h.scalarPressure_equation hf hn hP t x
   have hh : (fun x => heatFlux (f t x) s) =
-      fun x => -κ • (∇ fun x => p t x / density (f t x)) x := funext (hκ t)
+      fun x => -κ • (∇ fun x => p t x / density (f t x)) x := funext (hκ.equation t)
   have hneg : (∇ ⬝ fun x => -κ • (∇ fun x => p t x / density (f t x)) x) x =
       -(∇ ⬝ fun x => κ • (∇ fun x => p t x / density (f t x)) x) x := by
     simp only [Space.div, Space.deriv_eq, neg_smul, PiLp.neg_apply, fderiv_fun_neg,

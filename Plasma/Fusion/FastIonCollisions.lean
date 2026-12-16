@@ -14,13 +14,13 @@ public import Plasma.Fusion.FastIonDrag
 ## i. Overview
 
 Fast ions of species `a` collide with field particles of species `b` that have a Maxwellian
-distribution at rest. The Landau operator gives the flux in velocity space. For an isotropic
-distribution function `f` of the fast ions this flux is radial, and its magnitude is
-`A (f + k_B T_b / (m_a v) f')`, where
-`A = (2 κ n_b / (m_a m_b)) H(v / v_b) / v²`
-is the deceleration by drag. Here `H(x)` is the fraction of the field particles that are slower than
-`x` times the thermal speed `v_b`. The second term is diffusion in velocity. Its coefficient is
-related to the drag by the relation of Einstein.
+distribution at rest. The Landau operator is the divergence in velocity space of a vector `S`, so
+that the flux of particles in velocity space is `-S`. For an isotropic distribution function `f` of
+the fast ions `S` is directed along the velocity, with the component `A (f + k_B T_b / (m_a v) f')`,
+where `A = (2 κ n_b / (m_a m_b)) H(v / v_b) / v²` is the deceleration by drag. The flux `-S` of the
+drag is directed to smaller speeds. Here `H(x)` is the fraction of the field particles that are
+slower than `x` times the thermal speed `v_b`. The second term is diffusion in velocity. Its
+coefficient is related to the drag by the relation of Einstein.
 
 The sum over electrons and ions is the deceleration `Plasma.fastIonDrag`. For speeds between the
 thermal speeds of the ions and the electrons it has the form `(v³ + v_c³) / (τ v²)`.
@@ -30,13 +30,13 @@ thermal speeds of the ions and the electrons it has the form `(v³ + v_c³) / (�
 - `Plasma.slowerFraction_eq_mul_chandrasekhar` : The relation with the Chandrasekhar function.
 - `Plasma.gradient_rosenbluthH_eq_slowerFraction` : The gradient of the potential.
 - `Plasma.Species.dragCoefficient` : The coefficient of the drag.
-- `Plasma.Species.integral_landauFlux_isotropic` : The flux by drag and diffusion.
-- `Plasma.Species.sum_integral_landauFlux_isotropic` : The flux for electrons and ions.
+- `Plasma.Species.integral_landauFlux_isotropic` : The vector `S` for drag and diffusion.
+- `Plasma.Species.sum_integral_landauFlux_isotropic` : The vector `S` for electrons and ions.
 
 ## iii. Table of contents
 
 - A. The gradient of the potential
-- B. The flux in velocity
+- B. The collisional vector in velocity space
 
 ## iv. References
 
@@ -78,7 +78,7 @@ lemma gradient_rosenbluthH_eq_slowerFraction {a : ℝ} (ha : 0 < a) (n : ℝ)
 
 /-!
 
-## B. The flux in velocity
+## B. The collisional vector in velocity space
 
 -/
 
@@ -90,9 +90,10 @@ variable (a b : Species) (kB : BoltzmannConstant) {T : Temperature}
 species `b`. -/
 noncomputable def dragCoefficient (κ n : ℝ) : ℝ := 2 * κ * n / (a.mass * b.mass)
 
-/-- The flux in velocity of particles with an isotropic distribution function by collisions with a
-Maxwellian at rest. The gradient of the distribution function at `v` is `f'` times the unit vector
-along `v`. The first term is the drag and the second term is diffusion in velocity. -/
+/-- The vector `S` of particles with an isotropic distribution function for collisions with a
+Maxwellian at rest. The collision operator is the divergence of `S`, and the flux of particles in
+velocity space is `-S`. The gradient of the distribution function at `v` is `f'` times the unit
+vector along `v`. The first term is the drag and the second term is diffusion in velocity. -/
 lemma integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {f' : ℝ} {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
     (hf : gradient f v = (f' / ‖v‖) • v) :
@@ -116,8 +117,9 @@ lemma integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
   field_simp
   ring
 
-/-- The flux in velocity of fast ions by collisions with electrons and with ions, without diffusion,
-is the distribution function times the deceleration `fastIonDrag`. The diffusion in velocity has the
+/-- The vector `S` of fast ions for collisions with electrons and with ions. Without diffusion it is
+the distribution function times the deceleration `fastIonDrag` along the velocity, and the flux of
+particles in velocity space is `-S`. The diffusion in velocity has the
 coefficient `k_B T / (m v)` times the drag of each species. -/
 lemma sum_integral_landauFlux_isotropic (e i : Species) {Te Ti : Temperature}
     (hTe : 0 < (Te : ℝ)) (hTi : 0 < (Ti : ℝ)) (κe κi ne ni : ℝ)

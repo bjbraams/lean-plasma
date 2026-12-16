@@ -323,7 +323,7 @@ lemma im_frequency_mul_waveEnergy {K₁ : ℂ → Matrix (Fin 3) (Fin 3) ℂ} {w
   have habs : absorbedPower 𝓕 ω (K₁ ω) (F 0) =
       ω * 𝓕.ε₀ / 2 * (star (F 0) ⬝ᵥ (K₁ ω).mulVec (F 0)).im := by
     have h := absorbedPower_eq 𝓕 ω (K₁ ω) (F 0)
-    rw [dotProduct_antiHermitianPart_mulVec] at h
+    rw [dotProduct_imaginaryPart_mulVec] at h
     exact_mod_cast h
   rw [add_im] at hcross
   rw [habs, waveEnergyDensity, add_mulVec, smul_mulVec, dotProduct_add, dotProduct_smul]

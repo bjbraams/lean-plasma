@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Physlib.Electromagnetism.Dynamics.Basic
+import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 /-!
 
 # The Harris current sheet
@@ -89,16 +90,14 @@ lemma pressure_add_magneticPressure (x : ℝ) :
 
 -/
 
-/-- The derivative of the hyperbolic tangent is the inverse square of the hyperbolic cosine. -/
+/-- The derivative `1 - tanh² z` of the hyperbolic tangent is the inverse square of the hyperbolic
+cosine. -/
 lemma hasDerivAt_tanh (z : ℝ) : HasDerivAt tanh (1 / cosh z ^ 2) z := by
+  refine (_root_.hasDerivAt_tanh z).congr_deriv ?_
   have hc : cosh z ≠ 0 := (cosh_pos z).ne'
-  have h := (hasDerivAt_sinh z).div (hasDerivAt_cosh z) hc
-  have hf : tanh = sinh / cosh := by
-    funext y
-    exact tanh_eq_sinh_div_cosh y
-  rw [hf]
-  refine h.congr_deriv ?_
-  rw [← sq, ← sq, cosh_sq, add_sub_cancel_left]
+  rw [tanh_eq_sinh_div_cosh]
+  field_simp
+  rw [cosh_sq, add_sub_cancel_left]
 
 /-- Ampère's law: the derivative of the magnetic field is `μ₀` times the current density. -/
 lemma hasDerivAt_magneticField (x : ℝ) :

@@ -25,7 +25,6 @@ The velocity rotates through the angle `-Ω t` about the fixed direction. Positi
 therefore rotate clockwise when the field points towards the observer. This module defines the
 quantities and proves their algebraic properties. The rotation is derived from the equation of
 motion in `Plasma.ParticleMotion.UniformField`.
-This is proved in `Plasma.ParticleMotion.UniformField`.
 
 ## ii. Key results
 

@@ -156,6 +156,10 @@ structure IsReducedMHD (𝓕 : FreeSpace) (ρ η B₀ : ℝ) (χ ψ : Time → S
     poissonBracket (χ t) (perpLaplacian (χ t)) x) =
       B₀ * ∂[2] (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x -
         poissonBracket (ψ t) (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x
+  /-- The stream function has three continuous derivatives in time and space. -/
+  contDiff_stream : ContDiff ℝ 3 ↿χ
+  /-- The flux function has three continuous derivatives in time and space. -/
+  contDiff_flux : ContDiff ℝ 3 ↿ψ
 
 /-!
 
@@ -194,6 +198,14 @@ private lemma time_deriv_comp_wavePhase (k : Fin 3 → ℝ) (ω : ℝ) (t : Time
 /-- The plane wave `a cos (k ⬝ x - ω t)`. -/
 noncomputable def planeWaveField (a : ℝ) (k : Fin 3 → ℝ) (ω : ℝ) (t : Time) (x : Space) : ℝ :=
   a * Real.cos (wavePhase k ω t x)
+
+/-- The plane wave is a smooth function of time and space. -/
+lemma contDiff_planeWaveField {n : WithTop ℕ∞} (a : ℝ) (k : Fin 3 → ℝ) (ω : ℝ) :
+    ContDiff ℝ n ↿(planeWaveField a k ω) := by
+  have h1 (i : Fin 3) : ContDiff ℝ n fun q : Time × Space => k i * q.2 i :=
+    contDiff_const.mul (by fun_prop)
+  have h2 : ContDiff ℝ n fun q : Time × Space => ω * q.1.val := contDiff_const.mul (by fun_prop)
+  exact contDiff_const.mul (((((h1 0).add (h1 1)).add (h1 2)).sub h2).cos)
 
 private lemma hasDerivAt_mul_cos (a θ : ℝ) :
     HasDerivAt (fun θ => a * Real.cos θ) (-(a * Real.sin θ)) θ := by
@@ -281,7 +293,8 @@ lemma isReducedMHD_planeWave_iff {𝓕 : FreeSpace} {ρ B₀ a c ω : ℝ} {k : 
       or_iff_right (div_ne_zero hk hμ)] at h2
     exact ⟨sub_eq_zero.mp h1.symm, sub_eq_zero.mp h2⟩
   · rintro ⟨h1, h2⟩
-    refine ⟨fun t x => sub_eq_zero.mp ?_, fun t x => sub_eq_zero.mp ?_⟩
+    refine ⟨fun t x => sub_eq_zero.mp ?_, fun t x => sub_eq_zero.mp ?_,
+      contDiff_planeWaveField c k ω, contDiff_planeWaveField a k ω⟩
     · rw [hflux, h1, sub_self, zero_mul]
     · rw [hvort, h2, sub_self, mul_zero, neg_zero, zero_mul]
 

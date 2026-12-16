@@ -15,13 +15,16 @@ public import Plasma.ElectromagneticField.Energy
 A plasma at rest is in equilibrium if the magnetic force balances the gradient of the pressure,
 `J ⨯ B = ∇p`. The current density satisfies Ampère's law without displacement current, and the
 magnetic field has no divergence. The pressure is constant along the magnetic field and along the
-current.
+current. The balance of forces holds in the region of the plasma. Currents outside this region, for
+example in coils, contribute to the magnetic field and need no force balance here.
 
 ## ii. Key results
 
-- `Plasma.IsStaticEquilibrium` : The equations of a static equilibrium.
-- `Plasma.IsStaticEquilibrium.inner_magneticField_grad` : The pressure is constant along the field.
-- `Plasma.IsStaticEquilibrium.inner_currentDensity_grad` : The pressure is constant along the
+- `Plasma.IsStaticEquilibriumOn` : The static equilibrium of a plasma in a region.
+- `Plasma.IsStaticEquilibrium` : The static equilibrium of a plasma that fills all of space.
+- `Plasma.IsStaticEquilibriumOn.inner_magneticField_grad` : The pressure is constant along the
+  field.
+- `Plasma.IsStaticEquilibriumOn.inner_currentDensity_grad` : The pressure is constant along the
   current.
 
 ## iii. Table of contents
@@ -45,36 +48,57 @@ open Space InnerProductSpace Electromagnetism Matrix
 
 -/
 
-/-- The magnetic field `B`, the current density `J` and the pressure `p` are a static equilibrium.
--/
-structure IsStaticEquilibrium (𝓕 : FreeSpace) (B J : Space → EuclideanSpace ℝ (Fin 3))
-    (p : Space → ℝ) : Prop where
+/-- The magnetic field `B`, the current density `J` and the pressure `p` are a static equilibrium of
+a plasma in the open region `Ω`. Maxwell's equations hold everywhere. The balance of forces holds in
+`Ω` only, so that currents may flow in coils outside the plasma. -/
+structure IsStaticEquilibriumOn (𝓕 : FreeSpace) (B J : Space → EuclideanSpace ℝ (Fin 3))
+    (p : Space → ℝ) (Ω : Set Space) : Prop where
+  /-- The region of the plasma is open. -/
+  isOpen : IsOpen Ω
+  /-- The magnetic field is differentiable. -/
+  differentiable_magneticField : Differentiable ℝ B
+  /-- The pressure is differentiable in the plasma. -/
+  differentiableAt_pressure : ∀ x ∈ Ω, DifferentiableAt ℝ p x
   /-- The magnetic field has no divergence. -/
   div_eq_zero : ∀ x, (∇ ⬝ B) x = 0
   /-- Ampère's law without displacement current. -/
   ampere : ∀ x, (∇ ⨯ B) x = 𝓕.μ₀ • J x
-  /-- The magnetic force balances the pressure gradient. -/
-  force_balance : ∀ x, J x ⨯ₑ₃ B x = (∇ p) x
+  /-- The magnetic force balances the pressure gradient in the plasma. -/
+  force_balance : ∀ x ∈ Ω, J x ⨯ₑ₃ B x = (∇ p) x
 
-namespace IsStaticEquilibrium
+/-- The static equilibrium of a plasma that fills all of space, without external coils. -/
+abbrev IsStaticEquilibrium (𝓕 : FreeSpace) (B J : Space → EuclideanSpace ℝ (Fin 3))
+    (p : Space → ℝ) : Prop := IsStaticEquilibriumOn 𝓕 B J p Set.univ
 
-variable {𝓕 : FreeSpace} {B J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}
+namespace IsStaticEquilibriumOn
+
+variable {𝓕 : FreeSpace} {B J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {Ω : Set Space}
+
+/-- An equilibrium in a region is an equilibrium in each open part of the region. -/
+lemma mono (h : IsStaticEquilibriumOn 𝓕 B J p Ω) {Ω' : Set Space} (hΩ' : IsOpen Ω')
+    (hsub : Ω' ⊆ Ω) : IsStaticEquilibriumOn 𝓕 B J p Ω' where
+  isOpen := hΩ'
+  differentiable_magneticField := h.differentiable_magneticField
+  differentiableAt_pressure x hx := h.differentiableAt_pressure x (hsub hx)
+  div_eq_zero := h.div_eq_zero
+  ampere := h.ampere
+  force_balance x hx := h.force_balance x (hsub hx)
 
 /-- The pressure gradient is perpendicular to the magnetic field. -/
-lemma inner_magneticField_grad (h : IsStaticEquilibrium 𝓕 B J p) (x : Space) :
+lemma inner_magneticField_grad (h : IsStaticEquilibriumOn 𝓕 B J p Ω) {x : Space} (hx : x ∈ Ω) :
     ⟪B x, (∇ p) x⟫_ℝ = 0 := by
-  rw [← h.force_balance, real_inner_comm, inner_cross_right_self]
+  rw [← h.force_balance x hx, real_inner_comm, inner_cross_right_self]
 
 /-- The pressure gradient is perpendicular to the current density. -/
-lemma inner_currentDensity_grad (h : IsStaticEquilibrium 𝓕 B J p) (x : Space) :
+lemma inner_currentDensity_grad (h : IsStaticEquilibriumOn 𝓕 B J p Ω) {x : Space} (hx : x ∈ Ω) :
     ⟪J x, (∇ p) x⟫_ℝ = 0 := by
-  rw [← h.force_balance, real_inner_comm, inner_cross_left_self]
+  rw [← h.force_balance x hx, real_inner_comm, inner_cross_left_self]
 
 /-- The force balance in terms of the magnetic field, `(∇ ⨯ B) ⨯ B = μ₀ ∇p`. -/
-lemma curl_cross_eq (h : IsStaticEquilibrium 𝓕 B J p) (x : Space) :
+lemma curl_cross_eq (h : IsStaticEquilibriumOn 𝓕 B J p Ω) {x : Space} (hx : x ∈ Ω) :
     (∇ ⨯ B) x ⨯ₑ₃ B x = 𝓕.μ₀ • (∇ p) x := by
-  rw [h.ampere, cross_smul_left, h.force_balance]
+  rw [h.ampere, cross_smul_left, h.force_balance x hx]
 
-end IsStaticEquilibrium
+end IsStaticEquilibriumOn
 
 end Plasma

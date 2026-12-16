@@ -85,6 +85,12 @@ structure IsResistiveMHD (𝓕 : FreeSpace) (γ η : ℝ) (ρ p : Time → Space
   /-- The equation for the pressure with the heat that is produced by the current. -/
   pressure : ∀ t x, convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x =
     (γ - 1) * (η * ⟪J t x, J t x⟫_ℝ)
+  /-- The mass density is differentiable in time and space. -/
+  differentiable_density : Differentiable ℝ ↿ρ
+  /-- The pressure is differentiable in time and space. -/
+  differentiable_pressure : Differentiable ℝ ↿p
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿u
 
 variable {𝓕 : FreeSpace} {γ η : ℝ} {ρ p : Time → Space → ℝ}
   {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
@@ -96,10 +102,12 @@ lemma isResistiveMHD_zero_iff :
   constructor
   · intro h
     exact ⟨h.lowFrequency, h.div_magneticField, h.continuity, h.momentum,
-      fun t x => by rw [h.ohm, zero_smul], fun t x => by rw [h.pressure, zero_mul, mul_zero]⟩
+      fun t x => by rw [h.ohm, zero_smul], fun t x => by rw [h.pressure, zero_mul, mul_zero],
+      h.differentiable_density, h.differentiable_pressure, h.differentiable_velocity⟩
   · intro h
     exact ⟨h.lowFrequency, h.div_magneticField, h.continuity, h.momentum,
-      fun t x => by rw [h.ohm, zero_smul], fun t x => by rw [h.adiabatic, zero_mul, mul_zero]⟩
+      fun t x => by rw [h.ohm, zero_smul], fun t x => by rw [h.adiabatic, zero_mul, mul_zero],
+      h.differentiable_density, h.differentiable_pressure, h.differentiable_velocity⟩
 
 /-!
 

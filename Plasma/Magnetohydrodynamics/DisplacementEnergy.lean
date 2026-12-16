@@ -250,7 +250,7 @@ private lemma inner_grad_triple (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContD
   have hηi (i : Fin 3) : DifferentiableAt ℝ (fun x => η x i) x :=
     (contDiff_euclidean.mp hη i).differentiable one_ne_zero x
   have hzero (i : Fin 3) : (∇ ⨯ fun y => J y ⨯ₑ₃ B y) x i = 0 := by
-    rw [funext h.force_balance]
+    rw [funext fun x => h.force_balance x trivial]
     exact congrArg (fun v : Space → EuclideanSpace ℝ (Fin 3) => v x i) (curl_of_grad_eq_zero p hp)
   have hgrad (j : Fin 3) : ∂[j] (fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ) x =
       ∂[j] (fun x => J x 0) x * (ξ x 1 * η x 2 - ξ x 2 * η x 1) +
@@ -280,7 +280,8 @@ private lemma inner_grad_triple (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContD
   have c2 := hcurl 2
   rw [hzero] at c0 c1 c2
   simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two] at hgrad
-  simp only [inner_eq_three, ← h.force_balance, cross_apply_zero, cross_apply_one, cross_apply_two,
+  simp only [inner_eq_three, ← h.force_balance x trivial, cross_apply_zero, cross_apply_one,
+      cross_apply_two,
     grad_apply, hgrad, hQ, hR]
   simp only [Space.div, Fin.sum_univ_three] at hdivJ hdivB c0 c1 c2 ⊢
   linear_combination (ξ x 1 * η x 2 - ξ x 2 * η x 1) * c0 +
@@ -455,7 +456,7 @@ lemma fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB :
       funext x
       rw [cross_add_left, cross_smul_left, cross_self_eq_zero, smul_zero, add_zero]
     rw [displacementField, h1, displacementField]
-  have hBp (x : Space) := h.inner_magneticField_grad x
+  have hBp (x : Space) := h.inner_magneticField_grad (Set.mem_univ x)
   have hG : ⟪ξ x + l x • B x, ∇ p x⟫_ℝ = ⟪ξ x, ∇ p x⟫_ℝ := by
     rw [inner_add_left, real_inner_smul_left, hBp, mul_zero, add_zero]
   have hdiv1 : (∇ ⬝ fun x => ξ x + l x • B x) x = (∇ ⬝ ξ) x + ⟪∇ l x, B x⟫_ℝ := by
@@ -473,7 +474,7 @@ lemma fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB :
     rw [h2, real_inner_comm]
     rfl
   have hJQ : ⟪B x, J x ⨯ₑ₃ displacementField B ξ x⟫_ℝ = -⟪displacementField B ξ x, ∇ p x⟫_ℝ := by
-    rw [← h.force_balance]
+    rw [← h.force_balance x trivial]
     simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
     ring
   have hgradl : ∇ (fun x => l x * ⟪ξ x, ∇ p x⟫_ℝ) x =
@@ -527,7 +528,8 @@ lemma inner_displacementField (h : IsStaticEquilibrium 𝓕 B J p) (hB : Differe
     simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul] at h3
     simpa only [Fin.sum_univ_three, Space.deriv_eq] using h3
   have hf (i : Fin 3) := curl_cross_self_apply (hB x) i
-  simp only [deriv_inner_self_div_two (hB x), h.curl_cross_eq, PiLp.smul_apply, smul_eq_mul] at hf
+  simp only [deriv_inner_self_div_two (hB x), h.curl_cross_eq (Set.mem_univ x), PiLp.smul_apply,
+      smul_eq_mul] at hf
   have hQ (i : Fin 3) : displacementField B ξ x i = _ := curl_cross_apply hξ hB x i
   have hdivB := h.div_eq_zero x
   have hn : ‖B x‖ ^ 2 = B x 0 * B x 0 + B x 1 * B x 1 + B x 2 * B x 2 := by
@@ -579,7 +581,7 @@ lemma fluidEnergyDensity_eq (h : IsStaticEquilibrium 𝓕 B J p) (hB : Different
     rw [h3, cross_smul_right, cross_self_eq_zero, smul_zero, add_zero]
   have h4 : ‖B x‖ ^ 2 * ⟪ξ x, J x ⨯ₑ₃ Q⟫_ℝ =
       ⟪J x, B x⟫_ℝ * ⟪ξ x, B x ⨯ₑ₃ Q⟫_ℝ + ⟪B x, Q⟫_ℝ * ⟪ξ x, ∇ p x⟫_ℝ := by
-    rw [← hBB, ← h.force_balance]
+    rw [← hBB, ← h.force_balance x trivial]
     simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two] at hs ⊢
     linear_combination (B x 0 * (J x 1 * Q 2 - J x 2 * Q 1) + B x 1 * (J x 2 * Q 0 - J x 0 * Q 2) +
       B x 2 * (J x 0 * Q 1 - J x 1 * Q 0)) * hs

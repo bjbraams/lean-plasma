@@ -72,6 +72,10 @@ structure IsMaxwellEvolution (𝓕 : FreeSpace) (E : ElectricField) (B : Magneti
     (J : CurrentDensity) : Prop where
   faraday : ∀ t x, ∂ₜ (fun t => B t x) t = -(∇ ⨯ E t) x
   ampere : ∀ t x, (∇ ⨯ B t) x = 𝓕.μ₀ • J t x + 𝓕.μ₀ • 𝓕.ε₀ • ∂ₜ (fun t => E t x) t
+  /-- The electric field is differentiable in time and space. -/
+  differentiable_electricField : Differentiable ℝ ↿E
+  /-- The magnetic field is differentiable in time and space. -/
+  differentiable_magneticField : Differentiable ℝ ↿B
 
 /-- The fields of an electromagnetic potential that satisfies Maxwell's equations evolve by
 Faraday's law and Ampère's law. -/
@@ -82,6 +86,14 @@ lemma isMaxwellEvolution_of_isExtrema {𝓕 : FreeSpace} {V : ElectromagneticPot
       (J₄.currentDensity 𝓕.c) where
   faraday t x := by rw [ThreeDimension.faradayLaw V t x hV, neg_neg]
   ampere t x := ThreeDimension.ampereLaw V J₄ t x h hV hJ
+  differentiable_electricField :=
+    (electricField_contDiff (n := 1) (hV.of_le (by norm_cast))).differentiable
+      one_ne_zero
+  differentiable_magneticField :=
+    differentiable_euclidean.mpr fun i => by
+      have h2 : ContDiff ℝ 2 V := hV.of_le (by norm_cast)
+      simp only [magneticField_eq_magneticFieldMatrix V (h2.differentiable two_ne_zero)]
+      exact (magneticFieldMatrix_differentiable V h2 (i + 1, i + 2)).neg
 
 /-!
 

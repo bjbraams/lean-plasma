@@ -27,8 +27,9 @@ that the shear of the flow enhances the decay.
 
 If the perturbation also has the linear growth rate `γ`, its amplitude grows only for a limited
 time. The growth has ended when `σ² t² ≥ γ / (D l²)`. Turbulence is therefore expected to be
-suppressed if the rate of shear is larger than the growth rate. That comparison is a closure. It
-does not follow from the linear equation, which has transient growth for all `γ > D l²`.
+suppressed if the rate of shear is larger than the growth rate. That comparison is a closure, which
+is not formalized here. It does not follow from the linear equation, which has transient growth for
+all `γ > D l²`.
 
 ## ii. Key results
 
@@ -36,13 +37,11 @@ does not follow from the linear equation, which has transient growth for all `γ
 - `Plasma.shearedWave_equation` : It solves the equation.
 - `Plasma.shearedDecay_zero` : The amplitude for `k₀ = 0`.
 - `Plasma.deriv_shearedGrowth_neg_iff` : The time at which the growth ends.
-- `Plasma.suppressedGrowthRate` : The growth rate in the closure.
 
 ## iii. Table of contents
 
 - A. The plane wave
 - B. The end of growth
-- C. The closure for the suppression of turbulence
 
 ## iv. References
 
@@ -178,20 +177,5 @@ lemma deriv_shearedGrowth_neg (hD : 0 < D) (hl : l ≠ 0) {t : ℝ}
   rw [deriv_shearedGrowth_neg_iff]
   rw [div_le_iff₀ hpos] at ht
   linarith
-
-/-!
-
-## C. The closure for the suppression of turbulence
-
--/
-
-/-- The growth rate `γ - |σ|` in the closure in which the shearing rate is subtracted from the
-linear growth rate. The closure assumes that the eddies decorrelate at the rate `|σ|`. -/
-def suppressedGrowthRate (γ σ : ℝ) : ℝ := γ - |σ|
-
-/-- In the closure the turbulence is suppressed if and only if the shearing rate is at least the
-linear growth rate. -/
-lemma suppressedGrowthRate_nonpos_iff (γ σ : ℝ) : suppressedGrowthRate γ σ ≤ 0 ↔ γ ≤ |σ| :=
-  sub_nonpos
 
 end Plasma

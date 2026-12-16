@@ -5,6 +5,7 @@ Authors: Bastiaan Braams
 -/
 module
 
+public import Physlib.Mathematics.Calculus.Divergence
 public import Plasma.ParticleMotion.GuidingCenterLiouville
 import ForMathlib.MixedPartials
 import ForMathlib.ParametricIntegral
@@ -54,7 +55,7 @@ difference between solutions of the averaged and the truncated equations.
 - `Plasma.norm_gyrophaseAverage_smul_le` : The size of the omitted fluxes.
 - `Plasma.Species.driftKineticOperator_eq_advective` : The advective form.
 - `Plasma.Species.IsDriftKineticSolution` : The drift-kinetic equation with sources and collisions.
-- `Plasma.Species.velocityDivergence_fokkerPlanck` : The collision operator in the variables `u` and
+- `Plasma.Species.divergence_fokkerPlanck` : The collision operator in the variables `u` and
   `μ`.
 
 ## iii. Table of contents
@@ -560,10 +561,12 @@ end Species
 
 -/
 
-/-- The divergence of a vector field in velocity space. -/
-noncomputable def velocityDivergence
-    (Γ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  ∑ i, fderiv ℝ Γ v (EuclideanSpace.single i 1) i
+/-- The divergence of a vector field in velocity space as a sum of partial derivatives. -/
+lemma divergence_eq_sum_single (Γ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    divergence ℝ Γ v = ∑ i, fderiv ℝ Γ v (EuclideanSpace.single i 1) i := by
+  rw [divergence_eq_sum_fderiv' (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis]
+  simp
 
 namespace Species
 
@@ -642,9 +645,9 @@ private lemma hasFDerivAt_comp_velocityMoment (hb : ‖b‖ = 1) {g : ℝ → �
 /-- The divergence in velocity space of a flux with the parallel component `p(u, μ)` and the
 perpendicular component `c(u, μ)` times the perpendicular velocity. In the variables `u` and `μ` it
 is `∂p/∂u + ∂(2 μ c)/∂μ`. -/
-lemma velocityDivergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : ℝ → ℝ → ℝ}
+lemma divergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : ℝ → ℝ → ℝ}
     (hp : Differentiable ℝ ↿p) (hc : Differentiable ℝ ↿c) (v : EuclideanSpace ℝ (Fin 3)) :
-    velocityDivergence (fun v => p ⟪v, b⟫_ℝ (s.velocityMoment b B v) • b +
+    divergence ℝ (fun v => p ⟪v, b⟫_ℝ (s.velocityMoment b B v) • b +
       c ⟪v, b⟫_ℝ (s.velocityMoment b B v) • (v - ⟪v, b⟫_ℝ • b)) v =
         _root_.deriv (fun u => p u (s.velocityMoment b B v)) ⟪v, b⟫_ℝ +
           _root_.deriv (fun μ => 2 * μ * c ⟪v, b⟫_ℝ μ) (s.velocityMoment b B v) := by
@@ -667,7 +670,7 @@ lemma velocityDivergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : ℝ
   have hM : s.velocityMoment b B v * 2 = s.mass / B * ‖v - ⟪v, b⟫_ℝ • b‖ ^ 2 := by
     rw [velocityMoment]
     field_simp
-  rw [velocityDivergence, hΓ.fderiv, hder]
+  rw [divergence_eq_sum_single, hΓ.fderiv, hder]
   set w := v - ⟪v, b⟫_ℝ • b with hwdef
   have hwb : ⟪w, b⟫_ℝ = 0 := by
     rw [hwdef, inner_sub_left, real_inner_smul_left, hbb]
@@ -689,9 +692,9 @@ lemma velocityDivergence_gyrotropic (hb : ‖b‖ = 1) (hB : B ≠ 0) {p c : ℝ
 /-- Friction and diffusion in velocity space for a distribution that depends on the parallel
 velocity and the magnetic moment. The operator `∇ᵥ ⬝ (ν v f + κ ∇ᵥ f)` is transformed to the
 variables `u` and `μ`. -/
-lemma velocityDivergence_fokkerPlanck (hb : ‖b‖ = 1) (hB : B ≠ 0) (ν κ : ℝ) {g : ℝ → ℝ → ℝ}
+lemma divergence_fokkerPlanck (hb : ‖b‖ = 1) (hB : B ≠ 0) (ν κ : ℝ) {g : ℝ → ℝ → ℝ}
     (hg : ContDiff ℝ 2 ↿g) (v : EuclideanSpace ℝ (Fin 3)) :
-    velocityDivergence (fun v => (ν * g ⟪v, b⟫_ℝ (s.velocityMoment b B v)) • v +
+    divergence ℝ (fun v => (ν * g ⟪v, b⟫_ℝ (s.velocityMoment b B v)) • v +
       κ • gradient (fun v => g ⟪v, b⟫_ℝ (s.velocityMoment b B v)) v) v =
         s.driftKineticCollisions B ν κ g ⟪v, b⟫_ℝ (s.velocityMoment b B v) := by
   have hgd := hg.differentiable two_ne_zero
@@ -708,7 +711,7 @@ lemma velocityDivergence_fokkerPlanck (hb : ‖b‖ = 1) (hB : B ≠ 0) (ν κ :
     rw [inner_gradient_left, (hasFDerivAt_comp_velocityMoment hb hgd v).fderiv]
     simp only [_root_.add_apply, _root_.smul_apply, innerSL_apply_apply, smul_eq_mul,
       inner_add_left, real_inner_smul_left]
-  have h := velocityDivergence_gyrotropic (s := s) hb hB
+  have h := divergence_gyrotropic (s := s) hb hB
     (p := fun u μ => ν * u * g u μ + κ * _root_.deriv (fun u => g u μ) u)
     (c := fun u μ => ν * g u μ + κ * (s.mass / B) * _root_.deriv (g u) μ)
     (((differentiable_fst.const_mul ν).mul hgd).add (hu.const_mul κ))

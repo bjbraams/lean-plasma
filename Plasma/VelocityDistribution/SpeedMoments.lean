@@ -140,7 +140,8 @@ lemma integral_norm_pow_add_two_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
 
 -/
 
-/-- The mean speed in a Maxwellian, relative to the mean velocity, is `2 v_T / √π`. -/
+/-- The integral of the speed relative to the mean velocity over a Maxwellian of density `n` is
+`2 n v_T / √π`. The mean speed is therefore `2 v_T / √π`. -/
 lemma integral_norm_mul_maxwellian (hT : 0 < (T : ℝ)) :
     ∫ v, ‖v - u‖ * s.maxwellian kB T n u v = n * (2 * s.thermalSpeed kB T / √π) := by
   have h := s.integral_norm_pow_mul_maxwellian kB (n := n) (u := u) hT 1

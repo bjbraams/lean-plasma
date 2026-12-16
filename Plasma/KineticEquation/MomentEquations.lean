@@ -278,7 +278,7 @@ lemma IsKineticSolution.integrable_mul_collision
   have hC (v : EuclideanSpace ℝ (Fin 3)) : g v * C t x v =
       g v * ∂ₜ (fun t => f t x v) t + ∑ j, g v * v j * ∂[j] (fun x => f t x v) x +
         s.mass⁻¹ * (g v * fderiv ℝ (f t x) v (s.lorentzForce E B t x v)) := by
-    rw [← h t x v, kineticDeriv]
+    rw [← h.equation t x v, kineticDeriv]
     simp only [smul_eq_mul, Fin.sum_univ_three]
     ring
   simp only [hC]
@@ -298,7 +298,7 @@ lemma IsKineticSolution.moment_equation (h : s.IsKineticSolution (s.lorentzForce
   have hC (v : EuclideanSpace ℝ (Fin 3)) : g v * C t x v =
       g v * ∂ₜ (fun t => f t x v) t + ∑ j, g v * v j * ∂[j] (fun x => f t x v) x +
         s.mass⁻¹ * (g v * fderiv ℝ (f t x) v (s.lorentzForce E B t x v)) := by
-    rw [← h t x v, kineticDeriv]
+    rw [← h.equation t x v, kineticDeriv]
     simp only [smul_eq_mul, Fin.sum_univ_three]
     ring
   have hI1 := hf.integrable_mul_deriv_time hg t x

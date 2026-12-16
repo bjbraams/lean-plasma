@@ -299,23 +299,23 @@ noncomputable def minimizingSurface (P : ScrewPinch) (k m : ℝ) (u u' : ℝ →
 /-- The azimuthal component of the displacement with the least energy for the radial component
 `u`. -/
 noncomputable def minimizingAzimuthal (P : ScrewPinch) (k m : ℝ) (u u' : ℝ → ℝ) (r : ℝ) : ℝ :=
-  (k * P.minimizingSurface k m u u' r - P.Bθ r * (u' r + u r / r)) / P.parallelWaveNumber k m r
+  (k * P.minimizingSurface k m u u' r - P.Bθ r * (u' r + u r / r)) / P.waveVectorDotField k m r
 
 /-- The axial component of the displacement with the least energy for the radial component `u`. -/
 noncomputable def minimizingAxial (P : ScrewPinch) (k m : ℝ) (u u' : ℝ → ℝ) (r : ℝ) : ℝ :=
-  -(P.Bz r * (u' r + u r / r) + m * P.minimizingSurface k m u u' r / r) / P.parallelWaveNumber k m r
+  -(P.Bz r * (u' r + u r / r) + m * P.minimizingSurface k m u u' r / r) / P.waveVectorDotField k m r
 
 /-- At a radius that is not resonant there are components `v` and `w` for which the square in the
 energy and the divergence of the displacement both vanish. -/
 lemma minimizing_components (u u' : ℝ → ℝ) {r : ℝ} (hr : 0 < r) (hmk : m ≠ 0 ∨ k ≠ 0)
-    (hF : P.parallelWaveNumber k m r ≠ 0) :
+    (hF : P.waveVectorDotField k m r ≠ 0) :
     P.surfaceEnergy k m u u' (P.minimizingAzimuthal k m u u') (P.minimizingAxial k m u u') r = 0 ∧
       u' r + u r / r + m * P.minimizingAzimuthal k m u u' r / r +
         k * P.minimizingAxial k m u u' r = 0 := by
   have hN := (wave_pos hr hmk).ne'
   have hr' := hr.ne'
-  have hFd : P.parallelWaveNumber k m r * r = k * P.Bz r * r + m * P.Bθ r := by
-    rw [parallelWaveNumber]
+  have hFd : P.waveVectorDotField k m r * r = k * P.Bz r * r + m * P.Bθ r := by
+    rw [waveVectorDotField]
     field_simp
   have h1 : P.minimizingAzimuthal k m u u' r * P.Bz r - P.minimizingAxial k m u u' r * P.Bθ r =
       P.minimizingSurface k m u u' r := by
@@ -399,7 +399,7 @@ private lemma exists_energyDensity (h : IsHelicalDisplacement ξ m k u v w) (hP 
       (b' := bθ' R) (c' := bz' R) (q := 𝓕.μ₀ * P.p' R) (x := u R) (x' := u' R) (v := v R) (w := w R)
       hR' hN rfl hbal
     rw [ScrewPinch.newcombF, ScrewPinch.newcombG, ScrewPinch.newcombH, ScrewPinch.newcombHDeriv,
-      ScrewPinch.surfaceEnergy, ScrewPinch.parallelWaveNumber, hP]
+      ScrewPinch.surfaceEnergy, ScrewPinch.waveVectorDotField, hP]
     have h2 : ∀ {s t : ℝ}, s = t → 𝓕.μ₀⁻¹ * s = 𝓕.μ₀⁻¹ * t := fun h => by rw [h]
     have h3 := h2 h1
     have h4 : 𝓕.μ₀⁻¹ * (𝓕.μ₀ * γ * (R * Pr R * D ^ 2)) = γ * (R * Pr R * D ^ 2) := by
@@ -521,8 +521,8 @@ lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P
   have cu : ContinuousOn u (Set.Icc a b) := fun r hr => (hu r hr).continuousAt.continuousWithinAt
   have cPr : ContinuousOn Pr (Set.Icc a b) := fun r hr =>
     (hPr r hr).continuousAt.continuousWithinAt
-  have cF : ContinuousOn (P.parallelWaveNumber k M) (Set.Icc a b) := by
-    unfold ScrewPinch.parallelWaveNumber
+  have cF : ContinuousOn (P.waveVectorDotField k M) (Set.Icc a b) := by
+    unfold ScrewPinch.waveVectorDotField
     fun_prop (disch := assumption)
   have i1 : IntervalIntegrable (fun r => P.newcombF k M r * u' r ^ 2 + P.newcombG k M r * u r ^ 2)
       volume a b := by
@@ -617,7 +617,7 @@ lemma shellEnergy_eq_radialEnergy
     (hz : ∀ r ∈ Set.Icc a b, HasDerivAt P.Bz (bz' r) r)
     (hθ' : ContinuousOn bθ' (Set.Icc a b)) (hz' : ContinuousOn bz' (Set.Icc a b))
     (hu : ∀ r ∈ Set.Icc a b, HasDerivAt u (u' r) r) (hu' : ContinuousOn u' (Set.Icc a b))
-    (hF : ∀ r ∈ Set.Icc a b, P.parallelWaveNumber k M r ≠ 0) (hua : u a = 0) (hub : u b = 0) :
+    (hF : ∀ r ∈ Set.Icc a b, P.waveVectorDotField k M r ≠ 0) (hua : u a = 0) (hub : u b = 0) :
     shellEnergy 𝓕 γ B J p ξ a b L =
       Real.pi * L / (2 * 𝓕.μ₀) * radialEnergy (P.newcombF k M) (P.newcombG k M) u u' a b := by
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun r hr => ha.trans_le hr.1
@@ -627,8 +627,8 @@ lemma shellEnergy_eq_radialEnergy
   have cθ := P.continuousOn_Bθ.mono hsub
   have cz := P.continuousOn_Bz.mono hsub
   have cu : ContinuousOn u (Set.Icc a b) := fun r hr => (hu r hr).continuousAt.continuousWithinAt
-  have cF : ContinuousOn (P.parallelWaveNumber k M) (Set.Icc a b) := by
-    unfold ScrewPinch.parallelWaveNumber
+  have cF : ContinuousOn (P.waveVectorDotField k M) (Set.Icc a b) := by
+    unfold ScrewPinch.waveVectorDotField
     fun_prop (disch := assumption)
   have cη : ContinuousOn (P.minimizingSurface k M u u') (Set.Icc a b) := by
     unfold ScrewPinch.minimizingSurface

@@ -22,7 +22,11 @@ the separatrix the growth rate of the full width `w` is
 `dw/dt = C (η / μ₀) (Δ' + β / w)`, `β = -64 μ₀ j / (3 π a)`,
 
 where `C` is the constant of Rutherford's law and `a` the second derivative of the equilibrium flux.
-The term `β / w` is destabilizing if `j` and `a` have opposite signs.
+The current density is counted along the unit vector `e` for a magnetic field `e ⨯ ∇ψ` across `e`,
+as in `Plasma.rutherford_growth`. The term `β / w` is destabilizing if `j` and `a` have opposite
+signs. In a tokamak with a safety factor that increases outward, `a` and the plasma current have
+opposite signs. The term is then destabilizing if the bootstrap current has the direction of the
+plasma current.
 
 In a narrow island the transport along the field lines does not flatten the pressure completely.
 The usual model replaces `1 / w` by `w / (w² + w_d²)` with a width `w_d` that is supplied here. For

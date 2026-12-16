@@ -116,7 +116,8 @@ lemma IsStaticEquilibrium.hasDerivAt_force (h : IsStaticEquilibrium 𝓕 B J p)
     have h3 (v w z : EuclideanSpace ℝ (Fin 3)) : v ⨯ₑ₃ (w + z) = v ⨯ₑ₃ w + v ⨯ₑ₃ z := by
       simp [map_add]
     rw [hcurl, hgrad, cross_add_left, h3, h3, cross_smul_left, cross_smul_left, cross_smul_left,
-      cross_smul_left, cross_smul_right, cross_smul_right, h.force_balance, linearizedForce]
+      cross_smul_left, cross_smul_right, cross_smul_right, h.force_balance x trivial,
+        linearizedForce]
     simp only [smul_add, smul_smul, inv_mul_cancel₀ 𝓕.μ₀_ne_zero, one_smul]
     rw [← mul_assoc, inv_mul_cancel₀ 𝓕.μ₀_ne_zero, one_mul]
     module

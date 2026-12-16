@@ -245,7 +245,8 @@ structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → Species)
 lemma isKineticMaxwellSolution_zero_iff {𝓕 : FreeSpace} {s : ι → Species}
     {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField} :
     IsKineticMaxwellSolution 𝓕 s (fun _ _ _ _ => 0) f E B ↔ IsVlasovMaxwellSolution 𝓕 s f E B :=
-  ⟨fun h => ⟨h.kinetic, h.evolution, h.gauss, h.div_magneticField⟩,
-    fun h => ⟨h.vlasov, h.evolution, h.gauss, h.div_magneticField⟩⟩
+  ⟨fun h => ⟨fun i => ⟨(h.kinetic i).equation, (h.kinetic i).differentiable⟩, h.evolution,
+      h.gauss, h.div_magneticField⟩,
+    fun h => ⟨fun i => (h.vlasov i).isKineticSolution, h.evolution, h.gauss, h.div_magneticField⟩⟩
 
 end Plasma

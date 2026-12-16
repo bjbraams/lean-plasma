@@ -206,16 +206,16 @@ lemma IsPhaseFlow.measurePreserving_lorentzForce {E : ElectricField} {B : Magnet
 variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
 
 /-- A solution of the Vlasov equation is transported by the flow. -/
-lemma IsVlasovSolution.comp_phaseFlow (hf : s.IsVlasovSolution F f) (hfd : Differentiable ℝ ↿f)
+lemma IsVlasovSolution.comp_phaseFlow (hf : s.IsVlasovSolution F f)
     (h : s.IsPhaseFlow F Φ) (t : Time) (z : Space × EuclideanSpace ℝ (Fin 3)) :
     f t (Φ t z).1 (Φ t z).2 = f 0 z.1 z.2 := by
-  have h1 := hf.eq_on_trajectory hfd (h.trajectory z) t 0
+  have h1 := hf.eq_on_trajectory (h.trajectory z) t 0
   rwa [h.velocity, h.velocity, h.initial] at h1
 
 /-- The integral over phase space of a function of the distribution function is conserved for
 solutions of the Vlasov equation on the whole space. If the integral does not exist at one time, it
 does not exist at any time. -/
-lemma IsVlasovSolution.integral_comp_eq (hf : s.IsVlasovSolution F f) (hfd : Differentiable ℝ ↿f)
+lemma IsVlasovSolution.integral_comp_eq (hf : s.IsVlasovSolution F f)
     (h : s.IsPhaseFlow F Φ) (t : Time)
     (hΦ : MeasurePreserving (Φ t) (volume.prod volume) (volume.prod volume)) (G : ℝ → ℝ) :
     ∫ z : Space × EuclideanSpace ℝ (Fin 3), G (f t z.1 z.2) ∂(volume.prod volume) =
@@ -223,7 +223,7 @@ lemma IsVlasovSolution.integral_comp_eq (hf : s.IsVlasovSolution F f) (hfd : Dif
   have hc : Continuous (Φ t) :=
     h.contDiff.continuous.comp (continuous_const.prodMk continuous_id)
   rw [← hΦ.integral_comp (hc.measurableEmbedding (h.bijective t).injective)]
-  simp only [hf.comp_phaseFlow hfd h]
+  simp only [hf.comp_phaseFlow h]
 
 end Species
 

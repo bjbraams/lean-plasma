@@ -23,7 +23,8 @@ an explicit argument, as elsewhere in Physlib.
 ## ii. Key results
 
 - `Plasma.Species.thermalSpeed` : The thermal speed `√(2 k_B T / m)`.
-- `Plasma.Species.thermalSpeedRMS` : The root mean square speed in one direction, `√(k_B T / m)`.
+- `Plasma.Species.rmsVelocityComponent` : The root mean square `√(k_B T / m)` of one component of
+  the velocity.
 - `Plasma.Species.thermalGyroradius` : The gyroradius at the thermal speed.
 
 ## iii. Table of contents
@@ -37,7 +38,8 @@ an explicit argument, as elsewhere in Physlib.
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
   characteristic parameters of a plasma. [ref: gurnett_bhattacharjee_2017]
 * A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 29. The thermal
-  velocity there is the speed `√(k_B T / m)`, called `thermalSpeedRMS` here. [ref: beresnyak_2023]
+  velocity there is the speed `√(k_B T / m)`, called `rmsVelocityComponent` here.
+  [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -81,13 +83,14 @@ lemma half_mass_mul_thermalSpeed_sq :
 
 -/
 
-/-- The root mean square speed in one direction, `√(k_B T / m)`, of a species at temperature `T`. -/
-noncomputable def thermalSpeedRMS : ℝ := √(kB * T / s.mass)
+/-- The root mean square `√(k_B T / m)` of one component of the velocity in a Maxwellian
+distribution of a species at temperature `T`. -/
+noncomputable def rmsVelocityComponent : ℝ := √(kB * T / s.mass)
 
 /-- The two conventions for the thermal speed differ by a factor `√2`. -/
 lemma thermalSpeed_eq_sqrt_two_mul :
-    s.thermalSpeed kB T = √2 * s.thermalSpeedRMS kB T := by
-  rw [thermalSpeed, thermalSpeedRMS, ← Real.sqrt_mul zero_le_two]
+    s.thermalSpeed kB T = √2 * s.rmsVelocityComponent kB T := by
+  rw [thermalSpeed, rmsVelocityComponent, ← Real.sqrt_mul zero_le_two]
   congr 1
   ring
 

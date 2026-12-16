@@ -5,6 +5,7 @@ Authors: Bastiaan Braams
 -/
 module
 
+public import Physlib.SpaceAndTime.Space.Origin
 public import Plasma.KineticEquation.VlasovMaxwell
 /-!
 
@@ -48,9 +49,10 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory Velocity
 
 -/
 
-/-- The position `x` as a vector. -/
-noncomputable def positionVector (x : Space) : EuclideanSpace ℝ (Fin 3) :=
-  WithLp.toLp 2 fun i => x i
+/-- The components of the position vector `Space.chartEuclidean 3 x`, which points from the origin
+to `x`, are the coordinates of `x`. -/
+private lemma chartEuclidean_coord (x : Space) (i : Fin 3) : chartEuclidean 3 x i = x i := by
+  simp
 
 /-- The column `T i j`, for fixed `j`, of a tensor as a vector. It is the force per unit area on a
 surface with normal in direction `j` if `T` is a stress tensor. -/
@@ -66,8 +68,8 @@ lemma angularMomentum_balance {G : Time → Space → EuclideanSpace ℝ (Fin 3)
     (hG : ∀ i, DifferentiableAt ℝ (fun t => G t x i) t)
     (hT : ∀ i j, DifferentiableAt ℝ (fun x => T t x i j) x) (hs : (T t x).transpose = T t x)
     (h : ∀ i, ∂ₜ (fun t => G t x i) t = ∑ j, ∂[j] (fun x => T t x i j) x) (i : Fin 3) :
-    ∂ₜ (fun t => (positionVector x ⨯ₑ₃ G t x) i) t =
-      ∑ j, ∂[j] (fun x => (positionVector x ⨯ₑ₃ stressColumn (T t x) j) i) x := by
+    ∂ₜ (fun t => (chartEuclidean 3 x ⨯ₑ₃ G t x) i) t =
+      ∑ j, ∂[j] (fun x => (chartEuclidean 3 x ⨯ₑ₃ stressColumn (T t x) j) i) x := by
   have hsym (i j : Fin 3) : T t x i j = T t x j i := congrFun (congrFun hs.symm i) j
   have htime (k l : Fin 3) : ∂ₜ (fun t => x k * G t x l - x l * G t x k) t =
       x k * ∂ₜ (fun t => G t x l) t - x l * ∂ₜ (fun t => G t x k) t := by
@@ -93,7 +95,7 @@ lemma angularMomentum_balance {G : Time → Space → EuclideanSpace ℝ (Fin 3)
     ring
   fin_cases i <;>
   simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cross_apply_zero, cross_apply_one,
-    cross_apply_two, positionVector, stressColumn]
+    cross_apply_two, chartEuclidean_coord, stressColumn]
   · exact hmain 1 2
   · exact hmain 2 0
   · exact hmain 0 1
@@ -135,9 +137,9 @@ particles and the field changes only by the torque of the total stress on surfac
 lemma IsVlasovMaxwellSolution.angularMomentum_conservation
     (h : IsVlasovMaxwellSolution 𝓕 s f E B) (hf : ∀ i, HasBoundedVelocities (f i) R)
     (hE : Differentiable ℝ ↿E) (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) (i : Fin 3) :
-    ∂ₜ (fun t => (positionVector x ⨯ₑ₃ totalMomentumDensity 𝓕 s f E B t x) i) t =
+    ∂ₜ (fun t => (chartEuclidean 3 x ⨯ₑ₃ totalMomentumDensity 𝓕 s f E B t x) i) t =
       ∑ j, ∂[j] (fun x =>
-        (positionVector x ⨯ₑ₃ stressColumn (totalStress 𝓕 s f E B t x) j) i) x := by
+        (chartEuclidean 3 x ⨯ₑ₃ stressColumn (totalStress 𝓕 s f E B t x) j) i) x := by
   have hEt : Differentiable ℝ fun t => E t x :=
     hE.comp (differentiable_id.prodMk (differentiable_const x))
   have hBt : Differentiable ℝ fun t => B t x :=
