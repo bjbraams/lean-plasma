@@ -30,6 +30,7 @@ and the speed are constant. In a magnetic field and a static electric potential 
 ## ii. Key results
 
 - `Plasma.Species.IsRelativisticTrajectory` : Solutions of the relativistic equation of motion.
+- `Plasma.Species.IsRelativisticTrajectoryOn` : Solutions at the times in a given set.
 - `Plasma.Species.IsRelativisticTrajectory.norm_velocity_lt` : The speed is less than the speed of
   light.
 - `Plasma.Species.IsRelativisticTrajectory.deriv_kineticEnergy` : The kinetic energy changes at the
@@ -48,8 +49,9 @@ and the speed are constant. In a magnetic field and a static electric potential 
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, on the motion of a charged
-  particle in external fields. [ref: jackson_1999]
+* J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, sections 12.1 and 12.2,
+  equation (12.1) on page 579 for the equation of motion and equation (12.37) on page 585 for the
+  constant energy in a magnetic field. Gaussian units are used there. [ref: jackson_1999]
 -/
 
 @[expose] public section
@@ -80,6 +82,30 @@ structure IsRelativisticTrajectory (s : Species) (c : SpeedOfLight)
   velocity_eq : ∀ t, ∂ₜᵥ x t = s.relativisticVelocity c (p t)
   /-- The rate of change of the momentum is the force. -/
   newton_second_law : ∀ t, ∂ₜ p t = F t (x t) (∂ₜᵥ x t)
+
+/-- The position `x` and the momentum `p` are a relativistic trajectory of a particle of species `s`
+under the force `F t x v` at the times in the set `I`. This is needed for motion that cannot be
+continued to all times. -/
+structure IsRelativisticTrajectoryOn (s : Species) (c : SpeedOfLight)
+    (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (I : Set Time)
+    (x : Time → Space) (p : Time → EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- The position is a differentiable function of time. -/
+  differentiableAt_position : ∀ t ∈ I, DifferentiableAt ℝ x t
+  /-- The momentum is a differentiable function of time. -/
+  differentiableAt_momentum : ∀ t ∈ I, DifferentiableAt ℝ p t
+  /-- The rate of change of the position is the velocity `p / (γ m)`. -/
+  velocity_eq : ∀ t ∈ I, ∂ₜᵥ x t = s.relativisticVelocity c (p t)
+  /-- The rate of change of the momentum is the force. -/
+  newton_second_law : ∀ t ∈ I, ∂ₜ p t = F t (x t) (∂ₜᵥ x t)
+
+/-- A relativistic trajectory is a relativistic trajectory at all times. -/
+lemma isRelativisticTrajectoryOn_univ {s : Species} {c : SpeedOfLight}
+    {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    {x : Time → Space} {p : Time → EuclideanSpace ℝ (Fin 3)} :
+    s.IsRelativisticTrajectoryOn c F Set.univ x p ↔ s.IsRelativisticTrajectory c F x p :=
+  ⟨fun h => ⟨fun t => h.1 t trivial, fun t => h.2 t trivial, fun t => h.3 t trivial,
+    fun t => h.4 t trivial⟩, fun h => ⟨fun t _ => h.1 t, fun t _ => h.2 t, fun t _ => h.3 t,
+    fun t _ => h.4 t⟩⟩
 
 /-- The total energy `(γ - 1) m c² + q φ(x)`, without the rest energy, of a particle of species `s`
 with the position `x` and the momentum `p` in the static electric potential `φ`. -/

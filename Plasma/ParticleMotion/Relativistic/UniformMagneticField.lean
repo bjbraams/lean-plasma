@@ -46,8 +46,9 @@ momentum perpendicular to the field.
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, on the motion in a uniform
-  static magnetic field. [ref: jackson_1999]
+* J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, section 12.2, equations
+  (12.38) and (12.39) on page 585 for the gyrofrequency, and page 586 for the gyroradius. Gaussian
+  units are used there. [ref: jackson_1999]
 -/
 
 @[expose] public section

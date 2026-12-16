@@ -208,7 +208,8 @@ where $m$ is the rest mass and $\Omega=qB/m$ keeps its meaning from §1.
 
 **Radiation in a magnetic field.** The model is one classical particle in vacuum. The
 Liénard formula for the radiated power and the Landau–Lifshitz force are taken as
-definitions, with sources, and are not derived. Reabsorption and the curvature of the
+definitions, with sources, and are not derived. In a uniform field the force below follows from the
+general form of that force. Reabsorption and the curvature of the
 field lines are left out, although both can matter in a plasma. Put
 $K=q^4/(6\pi\epsilon_0m^2c^3)$.
 
@@ -224,7 +225,8 @@ $K=q^4/(6\pi\epsilon_0m^2c^3)$.
 - **RADN.3** [I2] For motion under the magnetic force and $\mathbf f$ prove that $v_\parallel$ is
   constant. For $v_\parallel=0$, $v_\perp\ne0$ and $B>0$ prove
   $\dot\gamma=-(\gamma^2-1)/\tau_{\rm r}$ with $\tau_{\rm r}=m/(KB^2)$, and
-  $\gamma=\coth(t/\tau_{\rm r}+C)$. Deduce that $(\gamma-1)e^{2t/\tau_{\rm r}}$ tends to
+  $\gamma=\coth(t/\tau_{\rm r}+C)$ with $C>0$. This solution is infinite at $t=-C\tau_{\rm r}$, so
+  state the results for $t\ge0$ and prove that the motion exists. Deduce that $(\gamma-1)e^{2t/\tau_{\rm r}}$ tends to
   $2e^{-2C}$, so that the energy finally decays at the nonrelativistic rate
   $2/\tau_{\rm r}$. *Needs* RADN.2, RELKIN.2.
 - **RADN.4** [P] Derive the Liénard formula from the retarded fields of a moving point charge

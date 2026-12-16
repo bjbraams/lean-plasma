@@ -50,8 +50,8 @@ mechanics.
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, on relativistic momentum and
-  energy. [ref: jackson_1999]
+* J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, section 11.5, equations
+  (11.46) on page 536, (11.49) on page 537, and (11.53) and (11.55) on page 538. [ref: jackson_1999]
 -/
 
 @[expose] public section
@@ -274,13 +274,13 @@ lemma differentiable_lorentzFactor (hp : Differentiable ℝ p) :
   exact h.sqrt fun t => by positivity
 
 /-- The Lorentz factor changes at the rate `⟪dp/dt, v⟫ / (m c²)`, where `v` is the velocity. -/
-lemma deriv_lorentzFactor (hp : Differentiable ℝ p) (t : Time) :
+lemma deriv_lorentzFactor {t : Time} (hp : DifferentiableAt ℝ p t) :
     ∂ₜ (fun t => s.lorentzFactor c (p t)) t =
       ⟪∂ₜ p t, s.relativisticVelocity c (p t)⟫_ℝ / (s.mass * c ^ 2) := by
   have hm := s.mass_pos
   have hc := c.pos
   have hg := s.lorentzFactor_pos c (p t)
-  have hd := ((((hp t).hasFDerivAt.norm_sq).mul_const (((s.mass * c) ^ 2)⁻¹)).const_add 1).sqrt
+  have hd := (((hp.hasFDerivAt.norm_sq).mul_const (((s.mass * c) ^ 2)⁻¹)).const_add 1).sqrt
     (by positivity)
   simp only [← div_eq_mul_inv] at hd
   rw [Time.deriv_eq]
@@ -305,7 +305,7 @@ lemma deriv_relativisticKineticEnergy (hp : Differentiable ℝ p) (t : Time) :
   have hne : s.mass * (c : ℝ) ^ 2 ≠ 0 := (mul_pos s.mass_pos (pow_pos c.pos 2)).ne'
   simp only [relativisticKineticEnergy]
   rw [Time.deriv_mul_const _ _ ((hg t).sub_const 1), Time.deriv_eq, fderiv_sub_const,
-    ← Time.deriv_eq, deriv_lorentzFactor hp, div_mul_cancel₀ _ hne]
+    ← Time.deriv_eq, deriv_lorentzFactor (hp t), div_mul_cancel₀ _ hne]
 
 end Species
 
