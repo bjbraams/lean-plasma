@@ -18,6 +18,8 @@ import Plasma.VectorCalculus.AxisymmetricMap
 
 # Pitch-angle scattering in the Lorentz model
 
+Electron collisions with infinitely heavy ions change only the direction of velocity.
+
 ## i. Overview
 
 Collisions of electrons with ions of infinite mass change the direction of the velocity but not the
@@ -292,6 +294,113 @@ lemma lorentzOperator_driven {ν φ : ℝ → ℝ} (hν : ∀ r, 0 < r → ν r 
 
 -/
 
+/-- If the derivatives of a function along the rotations about the three axes vanish at the velocity
+`x`, then its derivative vanishes in the directions perpendicular to `x`. -/
+private lemma fderiv_eq_zero_of_inner_eq_zero {h : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {x u : EuclideanSpace ℝ (Fin 3)} (h0 : ∀ i, rotationDeriv i h x = 0) (hx : x ≠ 0)
+    (hu : ⟪x, u⟫_ℝ = 0) : fderiv ℝ h x u = 0 := by
+  set c := (‖x‖ ^ 2)⁻¹ • (x ⨯ₑ₃ u) with hc
+  have hx2 : ‖x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hx)
+  have h1 : u = c 0 • rotationField 0 x + c 1 • rotationField 1 x + c 2 • rotationField 2 x := by
+    have h2 : c ⨯ₑ₃ x = u := by
+      rw [hc, Space.cross_smul_left, Space.cross_cross_eq, real_inner_self_eq_norm_sq,
+        real_inner_comm, hu, zero_smul, sub_zero, smul_smul, inv_mul_cancel₀ hx2, one_smul]
+    rw [← h2]
+    simp only [rotationField_apply]
+    apply Space.ext_three <;>
+      simp only [PiLp.add_apply, PiLp.smul_apply, Space.cross_apply_zero, Space.cross_apply_one,
+        Space.cross_apply_two] <;> simp <;> ring
+  have h3 (i : Fin 3) : fderiv ℝ h x (rotationField i x) = 0 := h0 i
+  rw [h1, map_add, map_add, map_smul, map_smul, map_smul, h3, h3, h3]
+  simp
+
+/-- A differentiable function without derivatives along the rotations about the three axes is
+constant on the great circle through `v` and a perpendicular vector `u` of the same length. -/
+private lemma eq_on_greatCircle {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hd : Differentiable ℝ h)
+    (h0 : ∀ i v, rotationDeriv i h v = 0) {v u : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
+    (hu : ‖u‖ = ‖v‖) (huv : ⟪v, u⟫_ℝ = 0) (θ : ℝ) :
+    h (Real.cos θ • v + Real.sin θ • u) = h v := by
+  have hγ (θ : ℝ) : HasDerivAt (fun θ : ℝ => Real.cos θ • v + Real.sin θ • u)
+      (-Real.sin θ • v + Real.cos θ • u) θ :=
+    ((Real.hasDerivAt_cos θ).smul_const v).add ((Real.hasDerivAt_sin θ).smul_const u)
+  have hne (θ : ℝ) : Real.cos θ • v + Real.sin θ • u ≠ 0 := by
+    intro h1
+    have h2 := congrArg (fun x => ‖x‖ ^ 2) h1
+    simp only [norm_add_sq_real, norm_smul, real_inner_smul_left, real_inner_smul_right, huv, hu,
+      mul_pow, Real.norm_eq_abs, sq_abs, norm_zero] at h2
+    have h3 : ‖v‖ ^ 2 = 0 := by linear_combination h2 - ‖v‖ ^ 2 * Real.sin_sq_add_cos_sq θ
+    exact norm_ne_zero_iff.mpr hv (pow_eq_zero_iff two_ne_zero |>.mp h3)
+  have hd' (θ : ℝ) : HasDerivAt (fun θ : ℝ => h (Real.cos θ • v + Real.sin θ • u)) 0 θ := by
+    have h1 := (hd (Real.cos θ • v + Real.sin θ • u)).hasFDerivAt.comp_hasDerivAt θ (hγ θ)
+    refine h1.congr_deriv (fderiv_eq_zero_of_inner_eq_zero (fun i => h0 i _) (hne θ) ?_)
+    simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
+      real_inner_self_eq_norm_sq, real_inner_comm v u, huv, hu]
+    ring
+  have h1 := is_const_of_deriv_eq_zero (fun θ => (hd' θ).differentiableAt)
+    (fun θ => (hd' θ).deriv) θ 0
+  simpa using h1
+
+/-- For every nonzero vector in three-dimensional space there is a nonzero perpendicular vector. -/
+private lemma exists_ne_zero_inner_eq_zero {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0) :
+    ∃ b : EuclideanSpace ℝ (Fin 3), b ≠ 0 ∧ ⟪v, b⟫_ℝ = 0 := by
+  by_contra! hcon
+  have e0 : (!₂[v 1, -v 0, 0] : EuclideanSpace ℝ (Fin 3)) = 0 := by
+    by_contra hne
+    exact hcon _ hne (by rw [Space.inner_eq_three]; simp; ring)
+  have e1 : (!₂[0, v 2, -v 1] : EuclideanSpace ℝ (Fin 3)) = 0 := by
+    by_contra hne
+    exact hcon _ hne (by rw [Space.inner_eq_three]; simp; ring)
+  have a0 := congrFun (congrArg WithLp.ofLp e0) 1
+  have a1 := congrFun (congrArg WithLp.ofLp e0) 0
+  have a2 := congrFun (congrArg WithLp.ofLp e1) 1
+  simp at a0 a1 a2
+  exact hv (Space.ext_three a0 a1 a2)
+
+/-- If `y` is perpendicular to `v`, it is a multiple of a vector `u` that is perpendicular to `v`
+and has the same length as `v`. -/
+private lemma exists_eq_smul_of_inner_eq_zero {v y : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
+    (hvy : ⟪v, y⟫_ℝ = 0) :
+    ∃ (u : EuclideanSpace ℝ (Fin 3)) (s : ℝ), ‖u‖ = ‖v‖ ∧ ⟪v, u⟫_ℝ = 0 ∧ y = s • u := by
+  have hscale {b : EuclideanSpace ℝ (Fin 3)} (hb : b ≠ 0) (hvb : ⟪v, b⟫_ℝ = 0) :
+      ‖(‖v‖ / ‖b‖) • b‖ = ‖v‖ ∧ ⟪v, (‖v‖ / ‖b‖) • b⟫_ℝ = 0 := by
+    refine ⟨?_, by rw [real_inner_smul_right, hvb, mul_zero]⟩
+    rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hb)]
+  by_cases hy0 : y = 0
+  · obtain ⟨b, hb, hvb⟩ := exists_ne_zero_inner_eq_zero hv
+    exact ⟨_, 0, (hscale hb hvb).1, (hscale hb hvb).2, by simp [hy0]⟩
+  · refine ⟨_, ‖y‖ / ‖v‖, (hscale hy0 hvy).1, (hscale hy0 hvy).2, ?_⟩
+    rw [smul_smul, div_mul_div_cancel₀ (norm_ne_zero_iff.mpr hv),
+      div_self (norm_ne_zero_iff.mpr hy0), one_smul]
+
+/-- Two vectors of equal length lie on a great circle. -/
+private lemma exists_greatCircle {v w : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0) (hvw : ‖v‖ = ‖w‖) :
+    ∃ (u : EuclideanSpace ℝ (Fin 3)) (θ : ℝ), ‖u‖ = ‖v‖ ∧ ⟪v, u⟫_ℝ = 0 ∧
+      w = Real.cos θ • v + Real.sin θ • u := by
+  have hv2 : ‖v‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hv)
+  -- The component of `w` perpendicular to `v`.
+  set c := ⟪v, w⟫_ℝ / ‖v‖ ^ 2 with hc
+  have hvy : ⟪v, w - c • v⟫_ℝ = 0 := by
+    rw [inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hc,
+      div_mul_cancel₀ _ hv2, sub_self]
+  obtain ⟨u, s, hu, huv, hs⟩ := exists_eq_smul_of_inner_eq_zero hv hvy
+  have hw : w = c • v + s • u := by rw [← hs, add_sub_cancel]
+  have hcs : c ^ 2 + s ^ 2 = 1 := by
+    have h1 : ‖w‖ ^ 2 = (c ^ 2 + s ^ 2) * ‖v‖ ^ 2 := by
+      conv_lhs => rw [hw]
+      rw [norm_add_sq_real, norm_smul, norm_smul, real_inner_smul_left, real_inner_smul_right, huv,
+        hu, mul_pow, mul_pow, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
+      ring
+    rw [← hvw] at h1
+    exact mul_right_cancel₀ hv2 (by rw [← h1, one_mul])
+  -- The angle is the argument of `c + i s`.
+  have hθ1 : ‖(⟨c, s⟩ : ℂ)‖ = 1 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← Complex.normSq_eq_norm_sq, Complex.normSq_mk]
+    linarith
+  have hne : (⟨c, s⟩ : ℂ) ≠ 0 := norm_ne_zero_iff.mp (by rw [hθ1]; exact one_ne_zero)
+  refine ⟨u, Complex.arg ⟨c, s⟩, hu, huv, ?_⟩
+  rw [Complex.cos_arg hne, Complex.sin_arg, hθ1, div_one, div_one]
+  exact hw
+
 /-- A differentiable function without derivatives along the rotations about the three axes has the
 same value at velocities of equal length. -/
 lemma eq_of_rotationDeriv_eq_zero {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hd : Differentiable ℝ h)
@@ -300,100 +409,8 @@ lemma eq_of_rotationDeriv_eq_zero {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hd :
   rcases eq_or_ne v 0 with rfl | hv
   · rw [norm_zero, eq_comm, norm_eq_zero] at hvw
     rw [hvw]
-  -- The derivative vanishes in the directions perpendicular to the velocity.
-  have hperp {x u : EuclideanSpace ℝ (Fin 3)} (hx : x ≠ 0) (hu : ⟪x, u⟫_ℝ = 0) :
-      fderiv ℝ h x u = 0 := by
-    set c := (‖x‖ ^ 2)⁻¹ • (x ⨯ₑ₃ u) with hc
-    have hx2 : ‖x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hx)
-    have h1 : u = c 0 • rotationField 0 x + c 1 • rotationField 1 x + c 2 • rotationField 2 x := by
-      have h2 : c ⨯ₑ₃ x = u := by
-        rw [hc, Space.cross_smul_left, Space.cross_cross_eq, real_inner_self_eq_norm_sq,
-          real_inner_comm, hu, zero_smul, sub_zero, smul_smul, inv_mul_cancel₀ hx2, one_smul]
-      rw [← h2]
-      simp only [rotationField_apply]
-      apply Space.ext_three <;>
-        simp only [PiLp.add_apply, PiLp.smul_apply, Space.cross_apply_zero, Space.cross_apply_one,
-          Space.cross_apply_two] <;> simp <;> ring
-    have h3 (i : Fin 3) : fderiv ℝ h x (rotationField i x) = 0 := h0 i x
-    rw [h1, map_add, map_add, map_smul, map_smul, map_smul, h3, h3, h3]
-    simp
-  have hn0 : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
-  -- The great circle through `v` in the direction of a perpendicular unit vector.
-  have hcircle (u : EuclideanSpace ℝ (Fin 3)) (hu : ‖u‖ = ‖v‖) (huv : ⟪v, u⟫_ℝ = 0) (θ : ℝ) :
-      h (Real.cos θ • v + Real.sin θ • u) = h v := by
-    have hγ (θ : ℝ) : HasDerivAt (fun θ : ℝ => Real.cos θ • v + Real.sin θ • u)
-        (-Real.sin θ • v + Real.cos θ • u) θ :=
-      ((Real.hasDerivAt_cos θ).smul_const v).add ((Real.hasDerivAt_sin θ).smul_const u)
-    have hsc (θ : ℝ) := Real.sin_sq_add_cos_sq θ
-    have hne (θ : ℝ) : Real.cos θ • v + Real.sin θ • u ≠ 0 := by
-      intro h1
-      have h2 := congrArg (fun x => ‖x‖ ^ 2) h1
-      simp only [norm_add_sq_real, norm_smul, real_inner_smul_left, real_inner_smul_right, huv, hu,
-        mul_pow, Real.norm_eq_abs, sq_abs, norm_zero] at h2
-      have h3 : ‖v‖ ^ 2 = 0 := by linear_combination h2 - ‖v‖ ^ 2 * hsc θ
-      exact hn0 (pow_eq_zero_iff two_ne_zero |>.mp h3)
-    have hd' (θ : ℝ) : HasDerivAt (fun θ : ℝ => h (Real.cos θ • v + Real.sin θ • u)) 0 θ := by
-      have h1 := (hd (Real.cos θ • v + Real.sin θ • u)).hasFDerivAt.comp_hasDerivAt θ (hγ θ)
-      refine h1.congr_deriv (hperp (hne θ) ?_)
-      simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,
-        real_inner_self_eq_norm_sq, real_inner_comm v u, huv, hu]
-      ring
-    have h1 := is_const_of_deriv_eq_zero (fun θ => (hd' θ).differentiableAt)
-      (fun θ => (hd' θ).deriv) θ 0
-    simpa using h1
-  -- The component of `w` perpendicular to `v`.
-  set c := ⟪v, w⟫_ℝ / ‖v‖ ^ 2 with hc
-  set y := w - c • v with hy
-  have hvy : ⟪v, y⟫_ℝ = 0 := by
-    rw [hy, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq, hc,
-      div_mul_cancel₀ _ (pow_ne_zero 2 hn0), sub_self]
-  have hw : w = c • v + y := by rw [hy, add_sub_cancel]
-  have hnorm : c ^ 2 * ‖v‖ ^ 2 + ‖y‖ ^ 2 = ‖v‖ ^ 2 := by
-    have h1 : ‖w‖ ^ 2 = c ^ 2 * ‖v‖ ^ 2 + ‖y‖ ^ 2 := by
-      conv_lhs => rw [hw]
-      rw [norm_add_sq_real, norm_smul, real_inner_smul_left, hvy, mul_pow, Real.norm_eq_abs, sq_abs]
-      ring
-    rw [← h1, hvw]
-  obtain ⟨u, hu, huv, s, hs⟩ : ∃ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = ‖v‖ ∧ ⟪v, u⟫_ℝ = 0 ∧
-      ∃ s : ℝ, y = s • u := by
-    by_cases hy0 : y = 0
-    · obtain ⟨b, hb, hbv⟩ : ∃ b : EuclideanSpace ℝ (Fin 3), b ≠ 0 ∧ ⟪v, b⟫_ℝ = 0 := by
-        by_contra! hcon
-        have h0' := hcon (!₂[v 1, -v 0, 0])
-        have h1' := hcon (!₂[0, v 2, -v 1])
-        have e0 : (!₂[v 1, -v 0, 0] : EuclideanSpace ℝ (Fin 3)) = 0 := by
-          by_contra hne
-          exact h0' hne (by rw [Space.inner_eq_three]; simp; ring)
-        have e1 : (!₂[0, v 2, -v 1] : EuclideanSpace ℝ (Fin 3)) = 0 := by
-          by_contra hne
-          exact h1' hne (by rw [Space.inner_eq_three]; simp; ring)
-        have a0 := congrFun (congrArg WithLp.ofLp e0) 1
-        have a1 := congrFun (congrArg WithLp.ofLp e0) 0
-        have a2 := congrFun (congrArg WithLp.ofLp e1) 1
-        simp at a0 a1 a2
-        exact hv (Space.ext_three a0 a1 a2)
-      have hb0 : ‖b‖ ≠ 0 := norm_ne_zero_iff.mpr hb
-      refine ⟨(‖v‖ / ‖b‖) • b, ?_, by rw [real_inner_smul_right, hbv, mul_zero], 0, by simp [hy0]⟩
-      rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hb0]
-    · have hy1 : ‖y‖ ≠ 0 := norm_ne_zero_iff.mpr hy0
-      refine ⟨(‖v‖ / ‖y‖) • y, ?_, by rw [real_inner_smul_right, hvy, mul_zero], ‖y‖ / ‖v‖, ?_⟩
-      · rw [norm_smul, Real.norm_of_nonneg (by positivity), div_mul_cancel₀ _ hy1]
-      · rw [smul_smul, div_mul_div_cancel₀ hn0, div_self hy1, one_smul]
-  have hcs : c ^ 2 + s ^ 2 = 1 := by
-    rw [hs, norm_smul, hu, mul_pow, Real.norm_eq_abs, sq_abs] at hnorm
-    have hv2 := pow_ne_zero 2 hn0
-    refine mul_right_cancel₀ hv2 ?_
-    linarith
-  have hθ1 : ‖(⟨c, s⟩ : ℂ)‖ = 1 := by
-    rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← Complex.normSq_eq_norm_sq, Complex.normSq_mk]
-    linarith
-  have hθc : Real.cos (Complex.arg ⟨c, s⟩) = c := by
-    have hne : (⟨c, s⟩ : ℂ) ≠ 0 := norm_ne_zero_iff.mp (by rw [hθ1]; exact one_ne_zero)
-    rw [Complex.cos_arg hne, hθ1, div_one]
-  have hθs : Real.sin (Complex.arg ⟨c, s⟩) = s := by rw [Complex.sin_arg, hθ1, div_one]
-  have h1 := hcircle u hu huv (Complex.arg ⟨c, s⟩)
-  rw [hθc, hθs, ← hs, ← hw] at h1
-  exact h1.symm
+  obtain ⟨u, θ, hu, huv, rfl⟩ := exists_greatCircle hv hvw
+  exact (eq_on_greatCircle hd h0 hv hu huv θ).symm
 
 /-!
 
@@ -467,14 +484,82 @@ lemma rotationDeriv_radial (i : Fin 3) {h : EuclideanSpace ℝ (Fin 3) → ℝ} 
   rw [h4] at h2
   exact h2.unique (hasDerivAt_const _ _)
 
+/-- The product rule for the derivative along a rotation. -/
+private lemma rotationDeriv_mul (i : Fin 3) {f g : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {v : EuclideanSpace ℝ (Fin 3)} (hf : DifferentiableAt ℝ f v) (hg : DifferentiableAt ℝ g v) :
+    rotationDeriv i (fun v => f v * g v) v =
+      f v * rotationDeriv i g v + g v * rotationDeriv i f v := by
+  have h1 : fderiv ℝ (fun v => f v * g v) v = _ := (hf.hasFDerivAt.mul hg.hasFDerivAt).fderiv
+  rw [rotationDeriv, h1]
+  rfl
+
+/-- For every velocity `v` there is a smooth nonnegative function of the speed with compact support
+that is positive at `v`. -/
+private lemma exists_radial_cutoff (v : EuclideanSpace ℝ (Fin 3)) :
+    ∃ χ : EuclideanSpace ℝ (Fin 3) → ℝ, ContDiff ℝ 2 χ ∧ HasCompactSupport χ ∧ (∀ w, 0 ≤ χ w) ∧
+      χ v ≠ 0 ∧ ∀ i w, rotationDeriv i χ w = 0 := by
+  have hχc : ContDiff ℝ 2 fun w : EuclideanSpace ℝ (Fin 3) =>
+      Real.smoothTransition (‖v‖ ^ 2 + 1 - ‖w‖ ^ 2) :=
+    Real.smoothTransition.contDiff.comp (contDiff_const.sub (contDiff_id.norm_sq ℝ))
+  refine ⟨_, hχc, ?_, fun w => Real.smoothTransition.nonneg _,
+    by simp [Real.smoothTransition.one], fun i => rotationDeriv_radial i
+      (hχc.differentiable two_ne_zero)
+        (φ := fun r => Real.smoothTransition (‖v‖ ^ 2 + 1 - r ^ 2)) fun _ => rfl⟩
+  refine HasCompactSupport.of_support_subset_isCompact
+    (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) (‖v‖ + 1)) fun w hw => ?_
+  rw [mem_closedBall_zero_iff]
+  by_contra! hlt
+  refine hw (Real.smoothTransition.zero_of_nonpos ?_)
+  nlinarith [norm_nonneg v, norm_nonneg w]
+
+/-- If the Laplacian of a function on the spheres of constant speed vanishes, then so do its
+derivatives along the rotations. The proof multiplies the Laplacian with the function and with a
+cutoff in the speed and integrates by parts. -/
+private lemma rotationDeriv_eq_zero_of_sum_eq_zero {h : EuclideanSpace ℝ (Fin 3) → ℝ}
+    (hh : ContDiff ℝ 2 h) (hsum : ∀ v, ∑ i, rotationDeriv i (rotationDeriv i h) v = 0)
+    (i : Fin 3) (v : EuclideanSpace ℝ (Fin 3)) : rotationDeriv i h v = 0 := by
+  by_contra hne
+  have hR1 (j : Fin 3) : ContDiff ℝ 1 (rotationDeriv j h) :=
+    (hh.fderiv_right (m := 1) (by norm_num)).clm_apply (rotationField j).contDiff
+  have hR2 (j : Fin 3) : Continuous (rotationDeriv j (rotationDeriv j h)) :=
+    ((hR1 j).continuous_fderiv one_ne_zero).clm_apply (rotationField j).continuous
+  obtain ⟨χ, hχc, hχs, hχ0, hχv, hχR⟩ := exists_radial_cutoff v
+  have hprod (j : Fin 3) (w : EuclideanSpace ℝ (Fin 3)) :
+      rotationDeriv j (fun w => χ w * (h w * rotationDeriv j h w)) w =
+        χ w * rotationDeriv j h w ^ 2 + χ w * h w * rotationDeriv j (rotationDeriv j h) w := by
+    have hd := hh.differentiable two_ne_zero w
+    have hd' := (hR1 j).differentiable one_ne_zero w
+    rw [rotationDeriv_mul j (hχc.differentiable two_ne_zero w) (hd.fun_mul hd'),
+      rotationDeriv_mul j hd hd', hχR]
+    ring
+  have hi (j : Fin 3) :
+      Integrable (rotationDeriv j fun w => χ w * (h w * rotationDeriv j h w)) := by
+    rw [funext (hprod j)]
+    exact (((hχc.continuous.mul ((hR1 j).continuous.pow 2)).integrable_of_hasCompactSupport
+      hχs.mul_right)).add (((hχc.continuous.mul hh.continuous).mul
+        (hR2 j)).integrable_of_hasCompactSupport (hχs.mul_right.mul_right))
+  have htot : ∫ w, χ w * ∑ j, rotationDeriv j h w ^ 2 = 0 := by
+    have h1 := integral_finsetSum Finset.univ fun j _ => hi j
+    rw [Finset.sum_eq_zero fun j _ => integral_rotationDeriv j
+      ((hχc.of_le one_le_two).mul ((hh.of_le one_le_two).mul (hR1 j))) hχs.mul_right] at h1
+    rw [← h1]
+    congr 1
+    funext w
+    simp only [hprod, Finset.sum_add_distrib, ← Finset.mul_sum, hsum, mul_zero, add_zero]
+  have hcont : Continuous fun w => χ w * ∑ j, rotationDeriv j h w ^ 2 :=
+    hχc.continuous.mul (continuous_finsetSum _ fun j _ => (hR1 j).continuous.pow 2)
+  refine (hcont.integral_pos_of_hasCompactSupport_nonneg_ne_zero (μ := volume) hχs.mul_right
+    (fun w => mul_nonneg (hχ0 w) (Finset.sum_nonneg fun j _ => sq_nonneg _))
+    (x := v) (mul_ne_zero hχv ?_)).ne' htot
+  refine (Finset.sum_pos' (fun j _ => sq_nonneg _) ⟨i, Finset.mem_univ i, ?_⟩).ne'
+  positivity
+
 /-- If the deflection frequency is positive, then the functions in the kernel of the Lorentz
 operator that are twice continuously differentiable are those of the speed alone. -/
 lemma lorentzOperator_eq_zero_iff {ν : ℝ → ℝ} (hν : ∀ r, 0 < r → 0 < ν r)
     {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : ContDiff ℝ 2 h) :
     (∀ v, lorentzOperator ν h v = 0) ↔ ∃ φ : ℝ → ℝ, ∀ v, h v = φ ‖v‖ := by
   have hd := hh.differentiable two_ne_zero
-  have hR1 (i : Fin 3) : ContDiff ℝ 1 (rotationDeriv i h) :=
-    (hh.fderiv_right (m := 1) (by norm_num)).clm_apply (rotationField i).contDiff
   constructor
   · intro h0
     have hsum (v : EuclideanSpace ℝ (Fin 3)) : ∑ i, rotationDeriv i (rotationDeriv i h) v = 0 := by
@@ -483,66 +568,8 @@ lemma lorentzOperator_eq_zero_iff {ν : ℝ → ℝ} (hν : ∀ r, 0 < r → 0 <
         rw [rotationDeriv, ← rotationField_apply, map_zero, map_zero]
       · exact (mul_eq_zero.mp (h0 v)).resolve_left
           (mul_pos one_half_pos (hν _ (norm_pos_iff.mpr hv))).ne'
-    have hzero (i : Fin 3) (v : EuclideanSpace ℝ (Fin 3)) : rotationDeriv i h v = 0 := by
-      by_contra hne
-      -- A smooth function of the speed with compact support that is positive at `v`.
-      set χ : EuclideanSpace ℝ (Fin 3) → ℝ :=
-        fun w => Real.smoothTransition (‖v‖ ^ 2 + 1 - ‖w‖ ^ 2) with hχ
-      have hχc : ContDiff ℝ 2 χ :=
-        Real.smoothTransition.contDiff.comp (contDiff_const.sub (contDiff_id.norm_sq ℝ))
-      have hχs : HasCompactSupport χ := by
-        refine HasCompactSupport.of_support_subset_isCompact
-          (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin 3)) (‖v‖ + 1)) fun w hw => ?_
-        rw [mem_closedBall_zero_iff]
-        by_contra! hlt
-        refine hw (Real.smoothTransition.zero_of_nonpos ?_)
-        nlinarith [norm_nonneg v, norm_nonneg w]
-      have hχ0 (w : EuclideanSpace ℝ (Fin 3)) : 0 ≤ χ w := Real.smoothTransition.nonneg _
-      have hχd := hχc.differentiable two_ne_zero
-      have hprod (j : Fin 3) (w : EuclideanSpace ℝ (Fin 3)) :
-          rotationDeriv j (fun w => χ w * (h w * rotationDeriv j h w)) w =
-            χ w * rotationDeriv j h w ^ 2 + χ w * h w * rotationDeriv j (rotationDeriv j h) w := by
-        have h1 := (hχd w).hasFDerivAt.mul
-          ((hd w).hasFDerivAt.mul ((hR1 j).differentiable one_ne_zero w).hasFDerivAt)
-        have h2 : fderiv ℝ (fun w => χ w * (h w * rotationDeriv j h w)) w = _ := h1.fderiv
-        have h3 : fderiv ℝ χ w (EuclideanSpace.single j 1 ⨯ₑ₃ w) = 0 :=
-          rotationDeriv_radial j hχd (φ := fun r => Real.smoothTransition (‖v‖ ^ 2 + 1 - r ^ 2))
-            (fun _ => rfl) w
-        have h4 : fderiv ℝ h w (EuclideanSpace.single j 1 ⨯ₑ₃ w) = rotationDeriv j h w := rfl
-        have h5 : fderiv ℝ (rotationDeriv j h) w (EuclideanSpace.single j 1 ⨯ₑ₃ w) =
-          rotationDeriv j (rotationDeriv j h) w := rfl
-        rw [rotationDeriv, h2]
-        simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, h3, h4, h5]
-        ring
-      have hint (j : Fin 3) := integral_rotationDeriv j
-        (F := fun w => χ w * (h w * rotationDeriv j h w))
-        ((hχc.of_le one_le_two).mul ((hh.of_le one_le_two).mul (hR1 j))) hχs.mul_right
-      have hR2 (j : Fin 3) : Continuous (rotationDeriv j (rotationDeriv j h)) :=
-        ((hR1 j).continuous_fderiv one_ne_zero).clm_apply (rotationField j).continuous
-      have hi (j : Fin 3) :
-          Integrable (rotationDeriv j fun w => χ w * (h w * rotationDeriv j h w)) := by
-        rw [funext (hprod j)]
-        exact (((hχc.continuous.mul ((hR1 j).continuous.pow 2)).integrable_of_hasCompactSupport
-          hχs.mul_right)).add (((hχc.continuous.mul hh.continuous).mul
-            (hR2 j)).integrable_of_hasCompactSupport (hχs.mul_right.mul_right))
-      have htot : ∫ w, χ w * ∑ j, rotationDeriv j h w ^ 2 = 0 := by
-        have h1 := integral_finsetSum Finset.univ fun j _ => hi j
-        rw [Finset.sum_eq_zero fun j _ => hint j] at h1
-        rw [← h1]
-        congr 1
-        funext w
-        simp only [hprod, Finset.sum_add_distrib, ← Finset.mul_sum, hsum, mul_zero, add_zero]
-      have hcont : Continuous fun w => χ w * ∑ j, rotationDeriv j h w ^ 2 :=
-        hχc.continuous.mul (continuous_finsetSum _ fun j _ => (hR1 j).continuous.pow 2)
-      refine (hcont.integral_pos_of_hasCompactSupport_nonneg_ne_zero (μ := volume) hχs.mul_right
-        (fun w => mul_nonneg (hχ0 w) (Finset.sum_nonneg fun j _ => sq_nonneg _))
-        (x := v) ?_).ne' htot
-      refine mul_ne_zero ?_ ?_
-      · simp [hχ, Real.smoothTransition.one]
-      · refine (Finset.sum_pos' (fun j _ => sq_nonneg _) ⟨i, Finset.mem_univ i, ?_⟩).ne'
-        positivity
     refine ⟨fun r => h (r • EuclideanSpace.single 0 1), fun v => ?_⟩
-    refine eq_of_rotationDeriv_eq_zero hd hzero ?_
+    refine eq_of_rotationDeriv_eq_zero hd (rotationDeriv_eq_zero_of_sum_eq_zero hh hsum) ?_
     rw [norm_smul, norm_norm]
     simp
   · rintro ⟨φ, hφ⟩ v

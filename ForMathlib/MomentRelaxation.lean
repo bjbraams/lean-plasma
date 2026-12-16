@@ -16,6 +16,8 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 # Fast linear relaxation to a slowly varying response
 
+The distance of a solution with a small parameter from the static response.
+
 ## i. Overview
 
 Let `W` be symmetric and nonnegative, let `A` satisfy `⟪y, A y⟫ ≥ λ ⟪y, W y⟫` with `λ > 0`, and let
@@ -52,6 +54,61 @@ open scoped InnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A M W : E →ₗ[ℝ] E}
 
+/-- A function with `F' ≤ c (d - F)` approaches the interval below `d ≥ 0` at the exponential
+rate `c`. -/
+private lemma le_mul_exp_add_of_hasDerivAt_le {F F' : ℝ → ℝ} {c d : ℝ} (hd : 0 ≤ d)
+    (hF : ∀ t, 0 ≤ t → HasDerivAt F (F' t) t) (hF' : ∀ t, 0 ≤ t → F' t ≤ -c * F t + c * d)
+    {t : ℝ} (ht : 0 ≤ t) : F t ≤ F 0 * Real.exp (-(c * t)) + d := by
+  have hG (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (fun t => (F t - d) * Real.exp (c * t))
+      (F' t * Real.exp (c * t) + (F t - d) * (Real.exp (c * t) * c)) t := by
+    have h1 : HasDerivAt (fun t => Real.exp (c * t)) (Real.exp (c * t) * c) t := by
+      simpa using ((hasDerivAt_id t).const_mul c).exp
+    exact ((hF t ht).sub_const d).mul h1
+  have hanti : AntitoneOn (fun t => (F t - d) * Real.exp (c * t)) (Set.Ici 0) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun t ht => (hG t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (hG t (le_of_lt ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      have ht' : 0 ≤ t := le_of_lt ht
+      rw [(hG t ht').deriv]
+      have h1 := hF' t ht'
+      have h2 := Real.exp_pos (c * t)
+      nlinarith
+  have h := hanti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
+  simp only [mul_zero, Real.exp_zero, mul_one] at h
+  have h1 : F t - d ≤ (F 0 - d) * Real.exp (-(c * t)) := by
+    have h2 := mul_le_mul_of_nonneg_right h (Real.exp_pos (-(c * t))).le
+    rwa [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
+  have h3 : 0 ≤ d * Real.exp (-(c * t)) := by positivity
+  linarith
+
+/-- The rate of change of the quadratic form of `W` for the difference `y` between the solution and
+the static response. Here `v` is the derivative of the solution, which satisfies the equation
+`ε W v = -(A + M) y` with a skew operator `M`, and `v'` is the derivative of the response. -/
+private lemma two_mul_inner_sub_le {ε l K : ℝ} (hε : 0 < ε) (hl : 0 < l)
+    (hWs : W.IsSymmetric) (hW : ∀ y, 0 ≤ ⟪y, W y⟫_ℝ) {y v v' : E}
+    (hA : l * ⟪y, W y⟫_ℝ ≤ ⟪y, A y⟫_ℝ) (hv : ε * ⟪y, W v⟫_ℝ = -⟪y, A y⟫_ℝ)
+    (hK : ⟪v', W v'⟫_ℝ ≤ K ^ 2) :
+    2 * ⟪y, W (v - v')⟫_ℝ ≤ -(l / ε) * ⟪y, W y⟫_ℝ + l / ε * (ε * K / l) ^ 2 := by
+  set c := l / ε with hc
+  have hc0 : 0 < c := div_pos hl hε
+  have h3 := hW (c • y + v')
+  have h4 : ⟪v', W y⟫_ℝ = ⟪y, W v'⟫_ℝ := by rw [← hWs, real_inner_comm]
+  simp only [map_add, map_smul, inner_add_left, inner_add_right, real_inner_smul_left,
+    real_inner_smul_right, h4] at h3
+  have h6 : ⟪y, W v⟫_ℝ ≤ -c * ⟪y, W y⟫_ℝ := by
+    have h1 : ⟪y, W v⟫_ℝ = -⟪y, A y⟫_ℝ / ε := by rw [← hv, mul_div_cancel_left₀ _ hε.ne']
+    have h2 : -(l / ε) * ⟪y, W y⟫_ℝ * ε = -(l * ⟪y, W y⟫_ℝ) := by field_simp
+    rw [h1, hc, div_le_iff₀ hε, h2]
+    linarith
+  have h7 : c * (c * (ε * K / l) ^ 2) = K ^ 2 := by
+    rw [hc]
+    field_simp
+  rw [map_sub, inner_sub_right]
+  refine le_of_mul_le_mul_left ?_ hc0
+  nlinarith [mul_le_mul_of_nonneg_left h6 hc0.le]
+
 /-- For the difference between a solution of `ε W a' = b - (A + M) a` and the static response, the
 quadratic form of `W` decays at the rate `l / ε`, up to a remainder of second order in `ε`. -/
 lemma inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 < ε) (hl : 0 < l)
@@ -65,71 +122,20 @@ lemma inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 < 
     ⟪a t - x t, W (a t - x t)⟫_ℝ ≤
       ⟪a 0 - x 0, W (a 0 - x 0)⟫_ℝ * Real.exp (-(l / ε * t)) + (ε * K / l) ^ 2 := by
   set y : ℝ → E := fun t => a t - x t with hy
-  set F : ℝ → ℝ := fun t => ⟪y t, W (y t)⟫_ℝ with hF
-  set c := l / ε with hc
-  have hc0 : 0 < c := div_pos hl hε
-  set d := (ε * K / l) ^ 2 with hd
   have hyd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt y (a' t - x' t) t := (ha t ht).fun_sub (hx t ht)
-  have hFd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt F (2 * ⟪y t, W (a' t - x' t)⟫_ℝ) t := by
+  have hFd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (fun t => ⟪y t, W (y t)⟫_ℝ)
+      (2 * ⟪y t, W (a' t - x' t)⟫_ℝ) t := by
     have h1 : HasDerivAt (fun t => W (y t)) (W (a' t - x' t)) t :=
       (LinearMap.toContinuousLinearMap W).hasFDerivAt.comp_hasDerivAt t (hyd t ht)
     refine ((hyd t ht).inner ℝ h1).congr_deriv ?_
     have h2 : ⟪a' t - x' t, W (y t)⟫_ℝ = ⟪y t, W (a' t - x' t)⟫_ℝ := by
       rw [← hWs, real_inner_comm]
     rw [h2, two_mul]
-  have hbound (t : ℝ) (ht : 0 ≤ t) : 2 * ⟪y t, W (a' t - x' t)⟫_ℝ ≤ -c * F t + c * d := by
-    have h1 : ε * ⟪y t, W (a' t)⟫_ℝ = -⟪y t, A (y t)⟫_ℝ := by
-      rw [← real_inner_smul_right, hode t ht, ← hstat t ht, ← map_sub, ← neg_sub, map_neg,
-        inner_neg_right, LinearMap.add_apply, inner_add_right, inner_self_eq_zero_of_skew hM,
-        add_zero]
-    have h2 := hA (y t)
-    have h3 := hW (c • y t + x' t)
-    have h4 : ⟪x' t, W (y t)⟫_ℝ = ⟪y t, W (x' t)⟫_ℝ := by rw [← hWs, real_inner_comm]
-    simp only [map_add, map_smul, inner_add_left, inner_add_right, real_inner_smul_left,
-      real_inner_smul_right, h4] at h3
-    have h5 := hK t ht
-    have h6 : ⟪y t, W (a' t)⟫_ℝ ≤ -c * F t := by
-      have : ⟪y t, W (a' t)⟫_ℝ = -⟪y t, A (y t)⟫_ℝ / ε := by
-        rw [← h1, mul_div_cancel_left₀ _ hε.ne']
-      rw [this, hc, div_le_iff₀ hε]
-      have : -(l / ε) * F t * ε = -(l * F t) := by field_simp
-      rw [this]
-      linarith
-    have h7 : c * (c * d) = K ^ 2 := by
-      rw [hc, hd]
-      field_simp
-    rw [map_sub, inner_sub_right]
-    have h8 : c * (2 * (⟪y t, W (a' t)⟫_ℝ - ⟪y t, W (x' t)⟫_ℝ)) ≤ c * (-c * F t + c * d) := by
-      have := mul_le_mul_of_nonneg_left h6 hc0.le
-      have h9 : F t = ⟪y t, W (y t)⟫_ℝ := rfl
-      rw [← h9] at h3
-      nlinarith
-    exact le_of_mul_le_mul_left h8 hc0
-  have hG (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (fun t => (F t - d) * Real.exp (c * t))
-      (2 * ⟪y t, W (a' t - x' t)⟫_ℝ * Real.exp (c * t) +
-        (F t - d) * (Real.exp (c * t) * c)) t := by
-    have h1 : HasDerivAt (fun t => Real.exp (c * t)) (Real.exp (c * t) * c) t := by
-      simpa using ((hasDerivAt_id t).const_mul c).exp
-    exact ((hFd t ht).sub_const d).mul h1
-  have hanti : AntitoneOn (fun t => (F t - d) * Real.exp (c * t)) (Set.Ici 0) := by
-    refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
-      (fun t ht => (hG t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) fun t ht => ?_
-    · rw [interior_Ici] at ht
-      exact (hG t (le_of_lt ht)).differentiableAt.differentiableWithinAt
-    · rw [interior_Ici] at ht
-      have ht' : 0 ≤ t := le_of_lt ht
-      rw [(hG t ht').deriv]
-      have h1 := hbound t ht'
-      have h2 := Real.exp_pos (c * t)
-      nlinarith
-  have h := hanti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
-  simp only [mul_zero, Real.exp_zero, mul_one] at h
-  have h1 : F t - d ≤ (F 0 - d) * Real.exp (-(c * t)) := by
-    have h2 := mul_le_mul_of_nonneg_right h (Real.exp_pos (-(c * t))).le
-    rwa [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
-  have h3 : 0 ≤ d * Real.exp (-(c * t)) := by positivity
-  change F t ≤ F 0 * Real.exp (-(c * t)) + d
-  linarith
+  refine le_mul_exp_add_of_hasDerivAt_le (sq_nonneg _) hFd (fun t ht =>
+    two_mul_inner_sub_le hε hl hWs hW (hA (y t)) ?_ (hK t ht)) ht
+  rw [← real_inner_smul_right, hode t ht, ← hstat t ht, ← map_sub, ← neg_sub, map_neg,
+    inner_neg_right, LinearMap.add_apply, inner_add_right, inner_self_eq_zero_of_skew hM,
+    add_zero]
 
 /-- In finite dimension a positive definite form bounds a positive multiple of any other form. -/
 lemma exists_pos_mul_inner_le [FiniteDimensional ℝ E] (hA : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫_ℝ)

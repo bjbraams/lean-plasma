@@ -13,6 +13,8 @@ public import Physlib.SpaceAndTime.Time.Derivatives
 
 # The convective derivative and the adiabatic law
 
+Rates of change in the moving fluid, continuity and the adiabatic law.
+
 ## i. Overview
 
 The rate of change of a quantity seen by an observer who moves with a fluid of velocity `u` is the

@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.Gamma
 
 # Debye shielding
 
+The potential of a charge in a plasma decays over the Debye length.
+
 ## i. Overview
 
 A charge in a plasma attracts particles of opposite charge and repels the others, and its potential
@@ -51,6 +53,8 @@ Coulomb energy of neighbouring particles is small compared with the temperature.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on Debye
   shielding. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 28, for the Debye length
+  in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

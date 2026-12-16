@@ -11,6 +11,8 @@ import Mathlib.Tactic.LinearCombination
 
 # Reconnection in a Sweet–Parker layer
 
+The rate of steady reconnection in a long thin current layer.
+
 ## i. Overview
 
 Two regions with opposite magnetic fields are in contact in a thin layer of half-length `L` and

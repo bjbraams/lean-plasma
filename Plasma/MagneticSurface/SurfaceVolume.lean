@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 # The volume between magnetic surfaces
 
+The volume enclosed by a toroidal surface and its derivative.
+
 ## i. Overview
 
 A family of nested toroidal surfaces is described by the position `X(Φ, θ, ζ)` with the Jacobian
@@ -68,6 +70,14 @@ private lemma measurePreserving_coord :
     MeasurePreserving (fun x : Space => fun i : Fin 3 => x i) volume volume :=
   (PiLp.volume_preserving_ofLp (Fin 3)).comp Space.basis.measurePreserving_repr
 
+/-- The image of a set under `f` is the preimage under injective coordinates `c` of the image under
+`f` in coordinates. -/
+private lemma preimage_image_coord {α β γ δ : Type*} (e : α ≃ β) (f : β → γ) {c : γ → δ}
+    (hc : Function.Injective c) (s : Set β) :
+    c ⁻¹' ((fun y => c (f (e y))) '' (e ⁻¹' s)) = f '' s := by
+  rw [← Set.image_image (fun z => c (f z)) e, e.image_preimage, ← Set.image_image c f,
+    Set.preimage_image_eq _ hc]
+
 /-- The volume of the image of a set of labels is the integral of the absolute value of the
 Jacobian. -/
 lemma volume_image_eq {X : ℝ × ℝ × ℝ → Space} (hX : Differentiable ℝ X) {s : Set (ℝ × ℝ × ℝ)}
@@ -108,16 +118,8 @@ lemma volume_image_eq {X : ℝ × ℝ × ℝ → Space} (hX : Differentiable ℝ
     labelEquiv.injective (hinj hy hy' (hcinj h))
   have hXs : MeasurableSet (X '' s) :=
     hs.image_of_continuousOn_injOn hX.continuous.continuousOn hinj
-  have himage : c ⁻¹' (Y '' (labelEquiv ⁻¹' s)) = X '' s := by
-    have h1 : Y '' (labelEquiv ⁻¹' s) = c '' (X '' s) := by
-      rw [hY, Set.image_image]
-      ext v
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨labelEquiv y, hy, rfl⟩
-      · rintro ⟨z, hz, rfl⟩
-        exact ⟨labelEquiv.symm z, by simpa using hz, by simp⟩
-    rw [h1, Set.preimage_image_eq _ hcinj]
+  have himage : c ⁻¹' (Y '' (labelEquiv ⁻¹' s)) = X '' s :=
+    preimage_image_coord labelEquiv.toEquiv X hcinj s
   have hYs : MeasurableSet (Y '' (labelEquiv ⁻¹' s)) :=
     hsm.image_of_continuousOn_injOn
       (fun y _ => (hDY y).continuousAt.continuousWithinAt) hYinj

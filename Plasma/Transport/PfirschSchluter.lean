@@ -15,6 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 # The Pfirsch–Schlüter current and diffusion
 
+The current along the field in a torus and the diffusion that it causes.
+
 ## i. Overview
 
 In an axisymmetric equilibrium with the flux function `ψ`, the pressure `P(ψ)` and the toroidal

@@ -196,6 +196,43 @@ lemma IsGuidingCenterMotion.volumeDensity_smul_velocity {X : Time → Space} {u 
 
 -/
 
+/-- The modified magnetic field is a differentiable function of the position. -/
+private lemma differentiable_modifiedMagneticField (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 ↿b)
+    (t : Time) (u : ℝ) : Differentiable ℝ fun x => s.modifiedMagneticField A b t x u := by
+  have hP := contDiff_modifiedVectorPotential (s := s) hA hb u
+  refine differentiable_euclidean.mpr fun i => ?_
+  have hc (j k : Fin 3) : Differentiable ℝ
+      (∂[j] fun x => s.modifiedVectorPotential A b u t x k) := by
+    have h1 : ContDiff ℝ 1 fun x =>
+        fderiv ℝ (fun x => s.modifiedVectorPotential A b u t x k) x (basis j) :=
+      ((contDiff_euclidean.mp (slice hP t) k).fderiv_right (by norm_num)).clm_apply
+        contDiff_const
+    exact h1.differentiable one_ne_zero
+  simp only [modifiedMagneticField_eq_curl hA hb]
+  fin_cases i
+  · exact (hc 1 2).sub (hc 2 1)
+  · exact (hc 2 0).sub (hc 0 2)
+  · exact (hc 0 1).sub (hc 1 0)
+
+/-- The derivative of the flux in the direction of the parallel velocity. The modified fields are
+linear functions of the parallel velocity. -/
+private lemma deriv_guidingCenterVelocityFlux (hq : s.charge ≠ 0) (t : Time) (x : Space)
+    (u μ : ℝ) : _root_.deriv (fun u => s.guidingCenterVelocityFlux φ A b B μ t x u) u =
+      ⟪s.modifiedElectricField φ A b B t x u μ, (∇ ⨯ b t) x⟫_ℝ -
+        ⟪∂ₜ (fun t => b t x) t, s.modifiedMagneticField A b t x u⟫_ℝ := by
+  have hm := s.mass_ne_zero
+  have hl : HasDerivAt (fun u : ℝ => s.mass * u / s.charge) (s.mass / s.charge) u := by
+    simpa using ((hasDerivAt_id u).const_mul s.mass).div_const s.charge
+  have hE : HasDerivAt (fun u => s.modifiedElectricField φ A b B t x u μ)
+      (-((s.mass / s.charge) • ∂ₜ (fun t => b t x) t)) u :=
+    (hl.smul_const _).const_sub _
+  have hB' : HasDerivAt (fun u => s.modifiedMagneticField A b t x u)
+      ((s.mass / s.charge) • (∇ ⨯ b t) x) u := (hl.smul_const _).const_add _
+  refine ((hE.inner ℝ hB').const_mul (s.charge / s.mass)).deriv.trans ?_
+  rw [inner_neg_left, real_inner_smul_left, real_inner_smul_right]
+  field_simp
+  ring
+
 /-- Liouville's theorem for guiding centers. The motion conserves the volume `B*∥ dX du` in the
 space of positions and parallel velocities. -/
 theorem guidingCenter_liouville (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
@@ -203,27 +240,13 @@ theorem guidingCenter_liouville (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿�
     ∂ₜ (fun t => s.guidingCenterVolumeDensity A b t x u) t +
         (∇ ⬝ fun x => s.guidingCenterSpaceFlux φ A b B μ t x u) x +
       _root_.deriv (fun u => s.guidingCenterVelocityFlux φ A b B μ t x u) u = 0 := by
-  have hm := s.mass_ne_zero
   have hP := contDiff_modifiedVectorPotential (s := s) hA hb u
   have hΦ : ContDiff ℝ 2 ↿(s.modifiedScalarPotential φ B μ) := hφ.add (contDiff_const.mul hB)
   have hbx := (slice hb t).differentiable two_ne_zero
   have hBt : Differentiable ℝ fun t => s.modifiedMagneticField A b t x u := by
     simp only [modifiedMagneticField_eq_curl hA hb]
     exact curl_differentiable_time _ hP x
-  have hBx : Differentiable ℝ fun x => s.modifiedMagneticField A b t x u := by
-    refine differentiable_euclidean.mpr fun i => ?_
-    have hc (j k : Fin 3) : Differentiable ℝ
-        (∂[j] fun x => s.modifiedVectorPotential A b u t x k) := by
-      have h1 : ContDiff ℝ 1 fun x =>
-          fderiv ℝ (fun x => s.modifiedVectorPotential A b u t x k) x (basis j) :=
-        ((contDiff_euclidean.mp (slice hP t) k).fderiv_right (by norm_num)).clm_apply
-          contDiff_const
-      exact h1.differentiable one_ne_zero
-    simp only [modifiedMagneticField_eq_curl hA hb]
-    fin_cases i
-    · exact (hc 1 2).sub (hc 2 1)
-    · exact (hc 2 0).sub (hc 0 2)
-    · exact (hc 0 1).sub (hc 1 0)
+  have hBx := differentiable_modifiedMagneticField (s := s) hA hb t u
   have hEx : Differentiable ℝ fun x => s.modifiedElectricField φ A b B t x u μ := by
     simp only [modifiedElectricField_eq hφ hA hb hB]
     exact (differentiable_grad (slice hΦ t)).neg.sub (time_deriv_differentiable_space hP t)
@@ -244,22 +267,7 @@ theorem guidingCenter_liouville (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿�
     rw [h3, div_add _ _ (hBx.const_smul u) (differentiable_fun_cross hEx hbx), Pi.add_apply,
       div_smul _ _ hBx, Pi.smul_apply, div_modifiedMagneticField hA hb, smul_zero, zero_add]
     exact div_cross _ _ hEx hbx x
-  -- The derivative of the flux in the direction of the parallel velocity.
-  have hl : HasDerivAt (fun u : ℝ => s.mass * u / s.charge) (s.mass / s.charge) u := by
-    simpa using ((hasDerivAt_id u).const_mul s.mass).div_const s.charge
-  have hE : HasDerivAt (fun u => s.modifiedElectricField φ A b B t x u μ)
-      (-((s.mass / s.charge) • ∂ₜ (fun t => b t x) t)) u :=
-    (hl.smul_const _).const_sub _
-  have hB' : HasDerivAt (fun u => s.modifiedMagneticField A b t x u)
-      ((s.mass / s.charge) • (∇ ⨯ b t) x) u := (hl.smul_const _).const_add _
-  have h4 : _root_.deriv (fun u => s.guidingCenterVelocityFlux φ A b B μ t x u) u =
-      ⟪s.modifiedElectricField φ A b B t x u μ, (∇ ⨯ b t) x⟫_ℝ -
-        ⟪∂ₜ (fun t => b t x) t, s.modifiedMagneticField A b t x u⟫_ℝ := by
-    refine ((hE.inner ℝ hB').const_mul (s.charge / s.mass)).deriv.trans ?_
-    rw [inner_neg_left, real_inner_smul_left, real_inner_smul_right]
-    field_simp
-    ring
-  rw [h1, h2, h4]
+  rw [h1, h2, deriv_guidingCenterVelocityFlux hq]
   ring
 
 end Species

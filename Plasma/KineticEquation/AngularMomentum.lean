@@ -11,6 +11,8 @@ public import Plasma.KineticEquation.VlasovMaxwell
 
 # The balance of angular momentum
 
+A symmetric stress tensor conserves the angular momentum of particles and field.
+
 ## i. Overview
 
 A momentum density `G` that changes by the divergence of a stress tensor `T`, that is
@@ -132,6 +134,14 @@ lemma totalStress_transpose (t : Time) (x : Space) :
   rw [totalStress, Matrix.transpose_sub, maxwellStress_transpose, Matrix.transpose_sum]
   simp only [h]
 
+/-- The Maxwell stress tensor of differentiable fields is differentiable. -/
+private lemma differentiableAt_maxwellStress {t : Time} (hE : Differentiable ℝ (E t))
+    (hB : Differentiable ℝ (B t)) (x : Space) (i j : Fin 3) :
+    DifferentiableAt ℝ (fun x => maxwellStress 𝓕 E B t x i j) x := by
+  simp only [maxwellStress, tensionTensor, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply,
+    smul_eq_mul, inner_eq_three]
+  split_ifs <;> fun_prop
+
 /-- The conservation of angular momentum in the Vlasov–Maxwell system. The angular momentum of the
 particles and the field changes only by the torque of the total stress on surfaces. -/
 lemma IsVlasovMaxwellSolution.angularMomentum_conservation
@@ -155,10 +165,8 @@ lemma IsVlasovMaxwellSolution.angularMomentum_conservation
     simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cross_apply_zero, cross_apply_one,
       cross_apply_two] <;>
     fun_prop
-  have hS (i j : Fin 3) : DifferentiableAt ℝ (fun x => maxwellStress 𝓕 E B t x i j) x := by
-    simp only [maxwellStress, tensionTensor, Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply,
-      smul_eq_mul, inner_eq_three]
-    split_ifs <;> fun_prop
+  have hS (i j : Fin 3) : DifferentiableAt ℝ (fun x => maxwellStress 𝓕 E B t x i j) x :=
+    differentiableAt_maxwellStress hEx hBx x i j
   have hM (a : ι) (i j : Fin 3) :
       DifferentiableAt ℝ (fun x => momentumFlux (f a t x) (s a) i j) x :=
     ((hf a).differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _ x

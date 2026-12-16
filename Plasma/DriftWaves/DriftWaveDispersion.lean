@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # The dispersion relation of drift waves
 
+The frequency of drift waves in a plasma with a density gradient.
+
 ## i. Overview
 
 A plasma in a uniform magnetic field `B` along `z` has a density `n` that decreases in the `x`
@@ -96,6 +98,74 @@ structure IsDriftWave (n L T m e B : ℝ) (φ n₁ u v : ℝ → ℝ → ℝ →
 
 -/
 
+/-- The derivatives of the phase `k x + l y - ω t` with respect to `t`, `x` and `y`. -/
+private lemma hasDerivAt_phase (k l ω t x y : ℝ) :
+    HasDerivAt (fun t => k * x + l * y - ω * t) (-ω) t ∧
+      HasDerivAt (fun x => k * x + l * y - ω * t) k x ∧
+        HasDerivAt (fun y => k * x + l * y - ω * t) l y := by
+  refine ⟨?_, ?_, ?_⟩
+  · simpa using ((hasDerivAt_id t).const_mul ω).const_sub (k * x + l * y)
+  · simpa using (((hasDerivAt_id x).const_mul k).add_const (l * y)).sub_const (ω * t)
+  · simpa using (((hasDerivAt_id y).const_mul l).const_add (k * x)).sub_const (ω * t)
+
+/-- The gradient of a plane wave. -/
+private lemma deriv_planeWave {a k l ω : ℝ} {φ : ℝ → ℝ → ℝ → ℝ}
+    (hφ : φ = fun t x y => a * Real.cos (k * x + l * y - ω * t)) (t x y : ℝ) :
+    deriv (fun x => φ t x y) x = -(a * k) * Real.sin (k * x + l * y - ω * t) ∧
+      deriv (fun y => φ t x y) y = -(a * l) * Real.sin (k * x + l * y - ω * t) := by
+  obtain ⟨-, hx, hy⟩ := hasDerivAt_phase k l ω t x y
+  constructor
+  · rw [hφ, (hx.cos.const_mul a).deriv]
+    ring
+  · rw [hφ, (hy.cos.const_mul a).deriv]
+    ring
+
+/-- The sum of the electric drift and the polarization drift in a plane wave of the potential. -/
+private lemma driftVelocity_planeWave {a k l ω : ℝ} {φ : ℝ → ℝ → ℝ → ℝ}
+    (hφ : φ = fun t x y => a * Real.cos (k * x + l * y - ω * t)) (m e B t x y : ℝ) :
+    -deriv (fun y => φ t x y) y / B -
+        m / (e * B ^ 2) * deriv (fun t => deriv (fun x => φ t x y) x) t =
+      a * l / B * Real.sin (k * x + l * y - ω * t) -
+        m / (e * B ^ 2) * (a * k * ω) * Real.cos (k * x + l * y - ω * t) ∧
+    deriv (fun x => φ t x y) x / B -
+        m / (e * B ^ 2) * deriv (fun t => deriv (fun y => φ t x y) y) t =
+      -(a * k) / B * Real.sin (k * x + l * y - ω * t) -
+        m / (e * B ^ 2) * (a * l * ω) * Real.cos (k * x + l * y - ω * t) := by
+  have hst (c : ℝ) : deriv (fun t => c * Real.sin (k * x + l * y - ω * t)) t =
+      -(c * ω) * Real.cos (k * x + l * y - ω * t) := by
+    rw [((hasDerivAt_phase k l ω t x y).1.sin.const_mul c).deriv]
+    ring
+  simp only [(deriv_planeWave hφ _ _ _).1, (deriv_planeWave hφ _ _ _).2, hst]
+  constructor <;> ring
+
+/-- The left-hand side of the continuity equation of the ions for a plane wave of the potential,
+with the electrons in equilibrium and the velocity of the two drifts. -/
+private lemma continuity_planeWave {n L T m e B a k l ω : ℝ} (hL : L ≠ 0) (hT : 0 < T)
+    (he : e ≠ 0) (hB : B ≠ 0) {φ : ℝ → ℝ → ℝ → ℝ}
+    (hφ : φ = fun t x y => a * Real.cos (k * x + l * y - ω * t)) (t x y : ℝ) :
+    deriv (fun t => n * (e * φ t x y / T)) t +
+    -deriv (fun y => φ t x y) y / B * (-(n / L)) +
+      n * (deriv (fun x => -deriv (fun y => φ t x y) y / B -
+          m / (e * B ^ 2) * deriv (fun t => deriv (fun x => φ t x y) x) t) x +
+        deriv (fun y => deriv (fun x => φ t x y) x / B -
+          m / (e * B ^ 2) * deriv (fun t => deriv (fun y => φ t x y) y) t) y) =
+    a * n * (e / T) * (ω * (1 + (k ^ 2 + l ^ 2) * (m * T / (e * B) ^ 2)) - l * T / (e * B * L)) *
+      Real.sin (k * x + l * y - ω * t) := by
+  obtain ⟨ht, hx, hy⟩ := hasDerivAt_phase k l ω t x y
+  have h1 (t : ℝ) : n * (e * φ t x y / T) =
+      n * (e / T) * (a * Real.cos (k * x + l * y - ω * t)) := by
+    rw [hφ]
+    ring
+  have h2 := ((hx.sin.const_mul (a * l / B)).fun_sub
+    (hx.cos.const_mul (m / (e * B ^ 2) * (a * k * ω)))).deriv
+  have h3 := ((hy.sin.const_mul (-(a * k) / B)).fun_sub
+    (hy.cos.const_mul (m / (e * B ^ 2) * (a * l * ω)))).deriv
+  simp only [h1, (driftVelocity_planeWave hφ m e B _ _ _).1,
+    (driftVelocity_planeWave hφ m e B _ _ _).2]
+  rw [((ht.cos.const_mul a).const_mul _).deriv, h2, h3, (deriv_planeWave hφ t x y).2]
+  field_simp
+  ring
+
 /-- A plane wave `a cos (k x + l y - ω t)` of the potential belongs to a drift wave if and only if
 its frequency is `ω_* / (1 + (k² + l²) ρ²)`, where `ω_*` is the diamagnetic frequency. -/
 lemma isDriftWave_iff {n L T m e B a k l ω : ℝ} (hn : n ≠ 0) (hL : L ≠ 0) (hT : 0 < T)
@@ -104,58 +174,7 @@ lemma isDriftWave_iff {n L T m e B a k l ω : ℝ} (hn : n ≠ 0) (hL : L ≠ 0)
       ω = diamagneticFrequency l T e B L /
         (1 + (k ^ 2 + l ^ 2) * soundGyroradius T m e B ^ 2) := by
   set φ : ℝ → ℝ → ℝ → ℝ := fun t x y => a * Real.cos (k * x + l * y - ω * t) with hφ
-  have ht (t x y : ℝ) : HasDerivAt (fun t => k * x + l * y - ω * t) (-ω) t := by
-    simpa using ((hasDerivAt_id t).const_mul ω).const_sub (k * x + l * y)
-  have hx (t x y : ℝ) : HasDerivAt (fun x => k * x + l * y - ω * t) k x := by
-    simpa using (((hasDerivAt_id x).const_mul k).add_const (l * y)).sub_const (ω * t)
-  have hy (t x y : ℝ) : HasDerivAt (fun y => k * x + l * y - ω * t) l y := by
-    simpa using (((hasDerivAt_id y).const_mul l).const_add (k * x)).sub_const (ω * t)
-  have hφx (t x y : ℝ) : deriv (fun x => φ t x y) x =
-      -(a * k) * Real.sin (k * x + l * y - ω * t) := by
-    rw [((hx t x y).cos.const_mul a).deriv]
-    ring
-  have hφy (t x y : ℝ) : deriv (fun y => φ t x y) y =
-      -(a * l) * Real.sin (k * x + l * y - ω * t) := by
-    rw [((hy t x y).cos.const_mul a).deriv]
-    ring
-  have hφt (c t x y : ℝ) : deriv (fun t => c * φ t x y) t =
-      c * (a * ω * Real.sin (k * x + l * y - ω * t)) := by
-    rw [(((ht t x y).cos.const_mul a).const_mul c).deriv]
-    ring
-  have hst (c t x y : ℝ) : deriv (fun t => c * Real.sin (k * x + l * y - ω * t)) t =
-      -(c * ω) * Real.cos (k * x + l * y - ω * t) := by
-    rw [((ht t x y).sin.const_mul c).deriv]
-    ring
-  -- The left-hand side of the continuity equation for the velocity of the two drifts.
-  have hcont (t x y : ℝ) : deriv (fun t => n * (e * φ t x y / T)) t +
-      -deriv (fun y => φ t x y) y / B * (-(n / L)) +
-        n * (deriv (fun x => -deriv (fun y => φ t x y) y / B -
-            m / (e * B ^ 2) * deriv (fun t => deriv (fun x => φ t x y) x) t) x +
-          deriv (fun y => deriv (fun x => φ t x y) x / B -
-            m / (e * B ^ 2) * deriv (fun t => deriv (fun y => φ t x y) y) t) y) =
-      a * n * (e / T) * (ω * (1 + (k ^ 2 + l ^ 2) * (m * T / (e * B) ^ 2)) - l * T / (e * B * L)) *
-        Real.sin (k * x + l * y - ω * t) := by
-    have h1 (t : ℝ) : n * (e * φ t x y / T) = n * (e / T) * φ t x y := by ring
-    have h2 := (((hx t x y).sin.const_mul (a * l / B)).fun_sub
-      ((hx t x y).cos.const_mul (m / (e * B ^ 2) * (a * k * ω)))).deriv
-    have h3 := (((hy t x y).sin.const_mul (-(a * k) / B)).fun_sub
-      ((hy t x y).cos.const_mul (m / (e * B ^ 2) * (a * l * ω)))).deriv
-    have h4 (x : ℝ) : -deriv (fun y => φ t x y) y / B -
-        m / (e * B ^ 2) * deriv (fun t => deriv (fun x => φ t x y) x) t =
-        a * l / B * Real.sin (k * x + l * y - ω * t) -
-          m / (e * B ^ 2) * (a * k * ω) * Real.cos (k * x + l * y - ω * t) := by
-      simp only [hφx, hφy, hst]
-      ring
-    have h5 (y : ℝ) : deriv (fun x => φ t x y) x / B -
-        m / (e * B ^ 2) * deriv (fun t => deriv (fun y => φ t x y) y) t =
-        -(a * k) / B * Real.sin (k * x + l * y - ω * t) -
-          m / (e * B ^ 2) * (a * l * ω) * Real.cos (k * x + l * y - ω * t) := by
-      simp only [hφx, hφy, hst]
-      ring
-    simp only [h1, h4, h5]
-    rw [hφt, h2, h3, hφy]
-    field_simp
-    ring
+  have hcont := continuity_planeWave (n := n) (m := m) hL hT he hB hφ
   have hden : 0 < 1 + (k ^ 2 + l ^ 2) * (m * T / (e * B) ^ 2) := by positivity
   rw [soundGyroradius_sq hT hm, diamagneticFrequency, eq_div_iff hden.ne']
   constructor

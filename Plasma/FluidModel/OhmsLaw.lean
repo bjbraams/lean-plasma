@@ -11,6 +11,8 @@ public import Plasma.VectorCalculus.CrossProduct
 
 # The generalized Ohm's law
 
+The electric field in a plasma of electrons and ions from the electron momentum equation.
+
 ## i. Overview
 
 In a plasma of electrons and singly charged ions with equal densities `n`, the two mean velocities

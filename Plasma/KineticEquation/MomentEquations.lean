@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 # Fluid equations from the kinetic equation
 
+The balance equations for the density, the momentum and the energy of a species.
+
 ## i. Overview
 
 The kinetic equation multiplied by a function `g` of the velocity and integrated over velocity gives

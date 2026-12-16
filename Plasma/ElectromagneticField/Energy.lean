@@ -13,6 +13,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # The energy of the electromagnetic field
 
+The energy density and the energy flux of the field, and the work on the charges.
+
 ## i. Overview
 
 The electromagnetic field has the energy density `ε₀ |E|² / 2 + |B|² / (2 μ₀)` and the energy flux
@@ -50,7 +52,8 @@ electric field if charge is conserved.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 19, for Maxwell's
+  equations, the electromagnetic energy and Poynting's theorem in SI units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

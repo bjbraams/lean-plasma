@@ -11,6 +11,8 @@ public import Plasma.Species.PlasmaFrequency
 
 # Longitudinal waves in cold streaming plasmas
 
+The dispersion relation and the instability of cold beams.
+
 ## i. Overview
 
 Several cold species stream with velocities `U i` along a common direction. A small longitudinal
@@ -38,7 +40,8 @@ exactly when `0 < a < W`. This is the two-stream instability.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 48 and 49, for the
+  instability of two electron streams in a table of beam instabilities. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

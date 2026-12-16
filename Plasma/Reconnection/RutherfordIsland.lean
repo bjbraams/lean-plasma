@@ -22,6 +22,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Rutherford's growth of a magnetic island
 
+A resistive magnetic island grows linearly in time.
+
 ## i. Overview
 
 Near a resonant surface `x = 0` the helical flux of a magnetic island is
@@ -232,6 +234,87 @@ private lemma abs_surfaceIntegralCos_le_rpow (h : 2 ≤ Ω) :
 
 -/
 
+/-- The derivative of the flux `a x² / 2 - b cos α` with respect to the angle. -/
+private lemma deriv_islandFunction_angle (a b x α : ℝ) :
+    deriv (fun α => islandFunction a b x α) α = b * Real.sin α := by
+    refine HasDerivAt.deriv ?_
+    refine (((Real.hasDerivAt_cos α).const_mul b).const_sub (a * x ^ 2 / 2)).congr_deriv ?_
+    ring
+
+/-- The derivative of the flux `a x² / 2 - b cos α` with respect to `x`. -/
+private lemma deriv_islandFunction_fst (a b x α : ℝ) :
+    deriv (fun x => islandFunction a b x α) x = a * x := by
+    refine HasDerivAt.deriv ?_
+    refine ((((hasDerivAt_pow 2 x).const_mul a).div_const 2).sub_const
+      (b * Real.cos α)).congr_deriv ?_
+    push_cast
+    ring
+
+/-- The derivative of a function of two variables along the curve `(x α, α)`. -/
+private lemma hasDerivAt_along_graph {φ : ℝ → ℝ → ℝ} (hφ : Differentiable ℝ (Function.uncurry φ))
+    {x : ℝ → ℝ} {x' α : ℝ} (hx : HasDerivAt x x' α) :
+    HasDerivAt (fun α => φ (x α) α) (deriv (fun y => φ y α) (x α) * x' + deriv (φ (x α)) α) α := by
+  have e1 := (hφ (x α, α)).hasFDerivAt
+  have e2 : HasDerivAt (fun α => (x α, α)) (x', (1 : ℝ)) α := hx.prodMk (hasDerivAt_id' α)
+  have e3 := HasFDerivAt.comp_hasDerivAt (f := fun α => (x α, α)) α e1 e2
+  have e6 := (hasDerivAt_fst_of_uncurry hφ (x α) α).deriv
+  have e7 := (hasDerivAt_snd_of_uncurry hφ (x α) α).deriv
+  refine e3.congr_deriv ?_
+  rw [e6, e7, show ((x', (1 : ℝ)) : ℝ × ℝ) = x' • ((1 : ℝ), (0 : ℝ)) +
+    (1 : ℝ) • ((0 : ℝ), (1 : ℝ)) by simp, map_add, map_smul, map_smul]
+  simp only [smul_eq_mul]
+  ring
+
+/-- A flux surface inside the separatrix meets the axis `x = 0` only at the angles
+`± arccos (-Ω)`. -/
+private lemma mem_arccos_of_add_cos_eq_zero {α : ℝ} (hα : α ∈ Ioo (-Real.pi) Real.pi)
+    (h0 : Ω + Real.cos α = 0) : α ∈ ({Real.arccos (-Ω), -Real.arccos (-Ω)} : Set ℝ) := by
+  have h2 : Real.arccos (-Ω) = |α| := by
+    rw [show -Ω = Real.cos α by linarith, ← Real.cos_abs, Real.arccos_cos (abs_nonneg α)
+      (abs_le.mpr ⟨hα.1.le, hα.2.le⟩)]
+  rw [h2, mem_insert_iff, mem_singleton_iff]
+  rcases abs_choice α with h3 | h3 <;> rw [h3] <;> simp
+
+/-- Ohm's law gives the derivative with respect to the angle of the difference of the stream
+function on the two sides `x = ± c √(Ω + cos α)` of a flux surface, with `c = √(2 b / a)`. -/
+private lemma hasDerivAt_streamFunction_difference {a b b' η α : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hφ : Differentiable ℝ (Function.uncurry φ))
+    (hohm : ∀ x, -(b' * Real.cos α) +
+      (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a b x α) α -
+        deriv (φ x) α * deriv (fun x => islandFunction a b x α) x) =
+          η * J (islandFunction a b x α / b))
+    (h0 : 0 < Ω + Real.cos α) :
+    HasDerivAt (fun α => φ (√(2 * b / a) * √(Ω + Real.cos α)) α -
+        φ (-(√(2 * b / a) * √(Ω + Real.cos α))) α)
+      (-(2 / (a * √(2 * b / a))) * (b' * (Real.cos α * (√(Ω + Real.cos α))⁻¹) +
+        η * J Ω * (√(Ω + Real.cos α))⁻¹)) α := by
+  set c := √(2 * b / a) with hc
+  have hc0 : 0 < c := Real.sqrt_pos.mpr (by positivity)
+  have hc2 : c ^ 2 = 2 * b / a := Real.sq_sqrt (by positivity)
+  have hX : HasDerivAt (fun α => c * √(Ω + Real.cos α))
+      (c * (-Real.sin α / (2 * √(Ω + Real.cos α)))) α :=
+    (((Real.hasDerivAt_cos α).const_add Ω).sqrt h0.ne').const_mul c
+  have k1 := hasDerivAt_along_graph hφ hX
+  have k2 := hasDerivAt_along_graph hφ hX.fun_neg
+  set r := √(Ω + Real.cos α) with hr
+  have hr0 : 0 < r := Real.sqrt_pos.mpr h0
+  have hr2 : r ^ 2 = Ω + Real.cos α := Real.sq_sqrt h0.le
+  have hflux {x : ℝ} (hx : x ^ 2 = c ^ 2 * r ^ 2) : islandFunction a b x α / b = Ω := by
+    rw [islandFunction, hx, hc2, hr2]
+    field_simp
+    ring
+  have o1 := hohm (c * r)
+  have o2 := hohm (-(c * r))
+  rw [deriv_islandFunction_angle, deriv_islandFunction_fst, hflux (by ring)] at o1 o2
+  refine (k1.sub k2).congr_deriv ?_
+  generalize deriv (fun y => φ y α) (c * r) = u₁ at *
+  generalize deriv (fun y => φ y α) (-(c * r)) = u₂ at *
+  generalize deriv (φ (c * r)) α = v₁ at *
+  generalize deriv (φ (-(c * r))) α = v₂ at *
+  have hb2 : 2 * b = c ^ 2 * a := by rw [hc2]; field_simp
+  field_simp
+  linear_combination (-2) * o1 - 2 * o2 + (u₁ + u₂) * Real.sin α * hb2
+
 /-- The flux-surface average of Ohm's law. The flux is `ψ = a x² / 2 - b cos α`, the perturbed flux
 `-b cos α` changes at the rate `-b' cos α`, and `φ` is the stream function of the flow. The current
 density depends only on the normalized flux `Ω`. The average removes the stream function. -/
@@ -258,15 +341,7 @@ lemma averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ →
       HasDerivAt D (-(2 / (a * c)) * (b' * (Real.cos α * (√(Ω + Real.cos α))⁻¹) +
         η * J Ω * (√(Ω + Real.cos α))⁻¹)) α := by
     intro α hα
-    have hne : Ω + Real.cos α ≠ 0 := by
-      intro h0
-      have h2 : Real.arccos (-Ω) = |α| := by
-        rw [show -Ω = Real.cos α by linarith, ← Real.cos_abs, Real.arccos_cos (abs_nonneg α)
-          (abs_le.mpr ⟨hα.1.1.le, hα.1.2.le⟩)]
-      refine hα.2 ?_
-      rw [h2, mem_insert_iff, mem_singleton_iff]
-      rcases abs_choice α with h3 | h3 <;> rw [h3] <;> simp
-    rcases hne.lt_or_gt with h0 | h0
+    rcases lt_trichotomy (Ω + Real.cos α) 0 with h0 | h0 | h0
     · -- There is no point of the flux surface near this angle.
       have hev : D =ᶠ[𝓝 α] fun _ => 0 := by
         have h2 : ∀ᶠ β in 𝓝 α, Ω + Real.cos β < 0 :=
@@ -276,55 +351,8 @@ lemma averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ →
         simp [hD, hX, Real.sqrt_eq_zero_of_nonpos hβ.le]
       refine ((hasDerivAt_const α (0 : ℝ)).congr_of_eventuallyEq hev).congr_deriv ?_
       simp [Real.sqrt_eq_zero_of_nonpos h0.le]
-    · set r := √(Ω + Real.cos α) with hr
-      have hr0 : 0 < r := Real.sqrt_pos.mpr h0
-      have hr2 : r ^ 2 = Ω + Real.cos α := Real.sq_sqrt h0.le
-      have hX' : HasDerivAt X (c * (-Real.sin α / (2 * r))) α :=
-        (((Real.hasDerivAt_cos α).const_add Ω).sqrt h0.ne').const_mul c
-      have key (x x' : ℝ → ℝ) (hx : HasDerivAt x (x' α) α) :
-          HasDerivAt (fun α => φ (x α) α) (deriv (fun y => φ y α) (x α) * x' α +
-            deriv (φ (x α)) α) α := by
-        have e1 := (hφ (x α, α)).hasFDerivAt
-        have e2 : HasDerivAt (fun α => (x α, α)) (x' α, (1 : ℝ)) α := hx.prodMk (hasDerivAt_id' α)
-        have e3 := HasFDerivAt.comp_hasDerivAt (f := fun α => (x α, α)) α e1 e2
-        have e6 := (hasDerivAt_fst_of_uncurry hφ (x α) α).deriv
-        have e7 := (hasDerivAt_snd_of_uncurry hφ (x α) α).deriv
-        refine e3.congr_deriv ?_
-        rw [e6, e7, show ((x' α, (1 : ℝ)) : ℝ × ℝ) = x' α • ((1 : ℝ), (0 : ℝ)) +
-          (1 : ℝ) • ((0 : ℝ), (1 : ℝ)) by simp, map_add, map_smul, map_smul]
-        simp only [smul_eq_mul]
-        ring
-      have k1 := key X (fun α => c * (-Real.sin α / (2 * √(Ω + Real.cos α)))) hX'
-      have k2 := key (fun α => -X α) (fun α => -(c * (-Real.sin α / (2 * √(Ω + Real.cos α)))))
-        hX'.fun_neg
-      have hψα (x : ℝ) : deriv (fun α => islandFunction a b x α) α = b * Real.sin α := by
-        refine HasDerivAt.deriv ?_
-        refine (((Real.hasDerivAt_cos α).const_mul b).const_sub (a * x ^ 2 / 2)).congr_deriv ?_
-        ring
-      have hψx (x : ℝ) : deriv (fun x => islandFunction a b x α) x = a * x := by
-        refine HasDerivAt.deriv ?_
-        refine ((((hasDerivAt_pow 2 x).const_mul a).div_const 2).sub_const
-          (b * Real.cos α)).congr_deriv ?_
-        push_cast
-        ring
-      have hflux {x : ℝ} (hx : x ^ 2 = c ^ 2 * r ^ 2) : islandFunction a b x α / b = Ω := by
-        rw [islandFunction, hx, hc2, hr2]
-        field_simp
-        ring
-      have o1 := hohm (X α) α
-      have o2 := hohm (-X α) α
-      rw [hψα, hψx, hflux (by rw [hX]; ring)] at o1 o2
-      refine (k1.sub k2).congr_deriv ?_
-      have hXα : X α = c * r := rfl
-      simp only [← hr]
-      rw [hXα] at o1 o2 ⊢
-      generalize deriv (fun y => φ y α) (c * r) = u₁ at *
-      generalize deriv (fun y => φ y α) (-(c * r)) = u₂ at *
-      generalize deriv (φ (c * r)) α = v₁ at *
-      generalize deriv (φ (-(c * r))) α = v₂ at *
-      have hb2 : 2 * b = c ^ 2 * a := by rw [hc2]; field_simp
-      field_simp
-      linear_combination (-2) * o1 - 2 * o2 + (u₁ + u₂) * Real.sin α * hb2
+    · exact absurd (mem_arccos_of_add_cos_eq_zero hα.1 h0) hα.2
+    · exact hasDerivAt_streamFunction_difference ha hb hφ (fun x => hohm x α) h0
   have hi := ((integrableOn_surfaceIntegralCos h h1).const_mul b').add
     ((integrableOn_surfaceIntegral h h1).const_mul (η * J Ω))
   have hint : IntervalIntegrable (fun α => -(2 / (a * c)) *
@@ -555,6 +583,21 @@ lemma integral_current_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 -/
 
+/-- On a line of constant `α` the normalized flux takes a given value at isolated points only. -/
+private lemma ae_islandFunction_div_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (α y : ℝ) :
+    ∀ᵐ x, islandFunction a b x α / b ≠ y := by
+  have hfin : {x | islandFunction a b x α / b = y}.Countable := by
+    refine ((countable_singleton (-√(2 * b * (y + Real.cos α) / a))).insert
+      (√(2 * b * (y + Real.cos α) / a))).mono fun x hx => ?_
+    have h1 : x ^ 2 = 2 * b * (y + Real.cos α) / a := by
+      have h2 : islandFunction a b x α / b = y := hx
+      rw [islandFunction, div_eq_iff hb.ne'] at h2
+      rw [eq_div_iff ha.ne']
+      linarith
+    rw [mem_insert_iff, mem_singleton_iff, ← h1, Real.sqrt_sq_eq_abs]
+    rcases abs_choice x with h3 | h3 <;> rw [h3] <;> simp
+  exact ae_iff.mpr (by simpa using hfin.measure_zero volume)
+
 /-- **Rutherford's law.** Let the helical flux be `ψ = a x² / 2 - b(t) cos α` with `b(t) > 0`, let
 Ohm's law hold with a current density `J` that is a function of the normalized flux, with the sign
 of `μ₀ J = ∇²ψ`, and let the current in the island give the jump `Δ'` of the logarithmic derivative
@@ -585,18 +628,7 @@ theorem rutherford_growth {a b' η μ₀ Δ' t : ℝ} {b : ℝ → ℝ} {φ : �
     rw [← integral_const_mul]
     refine integral_congr_ae ?_
     -- The center of the island and the separatrix are met only at isolated points.
-    have hroots (y : ℝ) : ∀ᵐ x, islandFunction a (b t) x α / b t ≠ y := by
-      have hfin : {x | islandFunction a (b t) x α / b t = y}.Countable := by
-        refine ((countable_singleton (-√(2 * b t * (y + Real.cos α) / a))).insert
-          (√(2 * b t * (y + Real.cos α) / a))).mono fun x hx => ?_
-        have h1 : x ^ 2 = 2 * b t * (y + Real.cos α) / a := by
-          have h2 : islandFunction a (b t) x α / b t = y := hx
-          rw [islandFunction, div_eq_iff hb.ne'] at h2
-          rw [eq_div_iff ha.ne']
-          linarith
-        rw [mem_insert_iff, mem_singleton_iff, ← h1, Real.sqrt_sq_eq_abs]
-        rcases abs_choice x with h3 | h3 <;> rw [h3] <;> simp
-      exact (ae_iff.mpr (by simpa using hfin.measure_zero volume))
+    have hroots := ae_islandFunction_div_ne ha hb α
     filter_upwards [hroots 1, hroots (-1)] with x h1 h2
     refine hJ (lt_of_le_of_ne ?_ h2.symm) h1
     rw [le_div_iff₀ hb, islandFunction]

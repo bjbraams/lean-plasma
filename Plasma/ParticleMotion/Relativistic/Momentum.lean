@@ -54,6 +54,8 @@ mechanics.
 
 * J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, section 11.5, equations
   (11.46) on page 536, (11.49) on page 537, and (11.53) and (11.55) on page 538. [ref: jackson_1999]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 46, for the relativistic
+  energy `m c² γ`. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

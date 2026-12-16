@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Averages over circles on the periodic plane
 
+The circle mean is symmetric and commutes with the derivatives.
+
 ## i. Overview
 
 The average of a smooth periodic function of `(t, x, y)` over the circle with radius `r` about

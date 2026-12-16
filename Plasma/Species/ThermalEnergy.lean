@@ -34,7 +34,8 @@ the size of one electron volt in kelvin.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 15, for the temperature
+  associated with one electron volt. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

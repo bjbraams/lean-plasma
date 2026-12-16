@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # The Grad–Shafranov equation
 
+The equation for the poloidal flux of an axisymmetric equilibrium.
+
 ## i. Overview
 
 An axisymmetric magnetic field is determined by the poloidal flux `ψ(R, Z)` and the function

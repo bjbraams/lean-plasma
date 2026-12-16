@@ -10,6 +10,8 @@ public import ForMathlib.SkewResponse
 
 # Reciprocity of transport coefficients in a magnetic field
 
+The Onsager symmetry of transport coefficients on reversal of the magnetic field.
+
 ## i. Overview
 
 Transport coefficients follow from the solution of a linear equation `(A + M) x = b`. The map `A`

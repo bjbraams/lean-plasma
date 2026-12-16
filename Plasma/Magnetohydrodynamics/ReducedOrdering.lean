@@ -11,6 +11,8 @@ public import Plasma.VectorCalculus.BoxEvolution
 
 # Reduced magnetohydrodynamics as a limit of resistive magnetohydrodynamics
 
+The size of the terms that the reduced equations neglect.
+
 ## i. Overview
 
 In reduced magnetohydrodynamics the magnetic field is `B = B₀ e_z + ∇ψ ⨯ e_z` and the velocity is
@@ -293,116 +295,148 @@ private lemma reducedForce_perp (hχ : ContDiff ℝ 2 ↿χ) (t : Time) (x : Spa
     first | rw [hneg, hc, d_neg, d_neg] | rw [hc]
     ring
 
+/-- The first partial derivatives of a function of the class `C²` are differentiable. -/
+private lemma differentiable_d {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (i : Fin 3) :
+    Differentiable ℝ (∂[i] f) :=
+  (contDiff_d (n := 1) hf i).differentiable one_ne_zero
+
+/-- The second partial derivatives of a function of the class `C³` are differentiable. -/
+private lemma differentiable_d_d {f : Space → ℝ} (hf : ContDiff ℝ 3 f) (i j : Fin 3) :
+    Differentiable ℝ (∂[j] (∂[i] f)) :=
+  differentiable_d (contDiff_d (n := 2) hf i) j
+
+/-- The perpendicular Laplacian of a function of the class `C³` is differentiable. -/
+private lemma differentiable_perpLaplacian {f : Space → ℝ} (hf : ContDiff ℝ 3 f) :
+    Differentiable ℝ (perpLaplacian f) :=
+  (differentiable_d_d hf 0 0).add (differentiable_d_d hf 1 1)
+
+/-- The partial derivative of the perpendicular Laplacian in terms of third derivatives. -/
+private lemma d_perpLaplacian {f : Space → ℝ} (hf : ContDiff ℝ 3 f) (i : Fin 3) (x : Space) :
+    ∂[i] (perpLaplacian f) x = ∂[i] (∂[0] (∂[0] f)) x + ∂[i] (∂[1] (∂[1] f)) x :=
+  d_add (differentiable_d_d hf 0 0) (differentiable_d_d hf 1 1) i x
+
+/-- The partial derivative of the axial current density `-Δ⊥ f / μ₀`. -/
+private lemma d_neg_perpLaplacian_div {f : Space → ℝ} (hf : ContDiff ℝ 3 f) (μ₀ : ℝ) (i : Fin 3)
+    (x : Space) :
+    ∂[i] (fun x => -(perpLaplacian f x / μ₀)) x = -(μ₀⁻¹ * ∂[i] (perpLaplacian f) x) := by
+  have h1 : (fun x => -(perpLaplacian f x / μ₀)) = fun x => -(μ₀⁻¹ * perpLaplacian f x) := by
+    funext x
+    ring
+  rw [h1, d_neg, d_const_mul _ (differentiable_perpLaplacian hf)]
+
+/-- The time derivative commutes with the perpendicular Laplacian. -/
+private lemma time_deriv_perpLaplacian (hχ : ContDiff ℝ 3 ↿χ) (t : Time) (x : Space) :
+    ∂ₜ (fun t => perpLaplacian (χ t) x) t =
+      perpLaplacian (fun x => ∂ₜ (fun t => χ t x) t) x := by
+  have s1 (i : Fin 3) : ContDiff ℝ 2 ↿(fun t x => ∂[i] (χ t) x) :=
+    contDiff_uncurry_space_deriv (n := 2) hχ i
+  have s2 (i : Fin 3) : ContDiff ℝ 1 ↿(fun t x => ∂[i] (fun x => ∂[i] (χ t) x) x) :=
+    contDiff_uncurry_space_deriv (n := 1) (s1 i) i
+  have hdt (i : Fin 3) : DifferentiableAt ℝ (fun t => ∂[i] (fun x => ∂[i] (χ t) x) x) t :=
+    ((s2 i).comp (contDiff_id.prodMk contDiff_const)).differentiable one_ne_zero t
+  have hcomm (i : Fin 3) : ∂ₜ (fun t => ∂[i] (fun x => ∂[i] (χ t) x) x) t =
+      ∂[i] (∂[i] fun x => ∂ₜ (fun t => χ t x) t) x := by
+    rw [time_deriv_comm_space_deriv (f := fun t x => ∂[i] (χ t) x) (s1 i)]
+    congr 1
+    funext y
+    exact time_deriv_comm_space_deriv (hχ.of_le (by norm_num)) t y
+  have hadd : ∂ₜ (fun t => perpLaplacian (χ t) x) t =
+      ∂ₜ (fun t => ∂[0] (fun x => ∂[0] (χ t) x) x) t +
+        ∂ₜ (fun t => ∂[1] (fun x => ∂[1] (χ t) x) x) t := by
+    simp only [Time.deriv_eq, perpLaplacian]
+    rw [fderiv_fun_add (hdt 0) (hdt 1)]
+    rfl
+  rw [hadd, hcomm, hcomm]
+  rfl
+
+/-- The derivative with respect to `x` of the component of the inertial force minus the magnetic
+force in the direction `y`. -/
+private lemma d_zero_reducedForce_one (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) (t : Time)
+    (x : Space) : ∂[0] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 1) x =
+    ρ * (∂[0] (∂[0] fun x => ∂ₜ (fun t => χ t x) t) x +
+      ((∂[0] (χ t) x * ∂[0] (∂[1] (∂[0] (χ t))) x + ∂[1] (∂[0] (χ t)) x * ∂[0] (∂[0] (χ t)) x) -
+      (∂[1] (χ t) x * ∂[0] (∂[0] (∂[0] (χ t))) x +
+        ∂[0] (∂[0] (χ t)) x * ∂[0] (∂[1] (χ t)) x))) -
+    𝓕.μ₀⁻¹ * (-(B₀ * ∂[0] (∂[2] (∂[0] (ψ t))) x) -
+      (∂[1] (ψ t) x * ∂[0] (perpLaplacian (ψ t)) x +
+        perpLaplacian (ψ t) x * ∂[0] (∂[1] (ψ t)) x)) := by
+  have hχt : ContDiff ℝ 3 (χ t) := contDiff_at_time hχ t
+  have hψt : ContDiff ℝ 3 (ψ t) := contDiff_at_time hψ t
+  have dχ1 := differentiable_d (hχt.of_le (by norm_num))
+  have dψ1 := differentiable_d (hψt.of_le (by norm_num))
+  have dχ2 := differentiable_d_d hχt
+  have dψ2 := differentiable_d_d hψt
+  have dL := differentiable_perpLaplacian hψt
+  have dΦ := differentiable_d (contDiff_at_time (contDiff_uncurry_time_deriv (n := 2) hχ) t)
+  rw [funext fun x => (reducedForce_perp (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ψ := ψ)
+    (hχ.of_le (by norm_num)) t x).2]
+  have m1 := (dχ1 0).fun_mul (dχ2 0 1)
+  have m2 := (dχ1 1).fun_mul (dχ2 0 0)
+  have m3 := (dψ1 1).fun_mul dL
+  have m4 := ((dψ2 0 2).const_mul B₀).fun_neg
+  have m5 := (dΦ 0).fun_add (m1.fun_sub m2)
+  rw [d_sub (m5.const_mul ρ) ((m4.fun_sub m3).const_mul _), d_const_mul _ m5,
+    d_const_mul _ (m4.fun_sub m3), d_add (dΦ 0) (m1.fun_sub m2), d_sub m1 m2, d_sub m4 m3, d_neg,
+    d_const_mul _ (dψ2 0 2), d_mul (dχ1 0) (dχ2 0 1), d_mul (dχ1 1) (dχ2 0 0), d_mul (dψ1 1) dL]
+
+/-- The derivative with respect to `y` of the component of the inertial force minus the magnetic
+force in the direction `x`. -/
+private lemma d_one_reducedForce_zero (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) (t : Time)
+    (x : Space) : ∂[1] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 0) x =
+    ρ * (-∂[1] (∂[1] fun x => ∂ₜ (fun t => χ t x) t) x +
+      ((∂[1] (χ t) x * ∂[1] (∂[0] (∂[1] (χ t))) x + ∂[0] (∂[1] (χ t)) x * ∂[1] (∂[1] (χ t)) x) -
+      (∂[0] (χ t) x * ∂[1] (∂[1] (∂[1] (χ t))) x +
+        ∂[1] (∂[1] (χ t)) x * ∂[1] (∂[0] (χ t)) x))) -
+    𝓕.μ₀⁻¹ * (B₀ * ∂[1] (∂[2] (∂[1] (ψ t))) x -
+      (∂[0] (ψ t) x * ∂[1] (perpLaplacian (ψ t)) x +
+        perpLaplacian (ψ t) x * ∂[1] (∂[0] (ψ t)) x)) := by
+  have hχt : ContDiff ℝ 3 (χ t) := contDiff_at_time hχ t
+  have hψt : ContDiff ℝ 3 (ψ t) := contDiff_at_time hψ t
+  have dχ1 := differentiable_d (hχt.of_le (by norm_num))
+  have dψ1 := differentiable_d (hψt.of_le (by norm_num))
+  have dχ2 := differentiable_d_d hχt
+  have dψ2 := differentiable_d_d hψt
+  have dL := differentiable_perpLaplacian hψt
+  have dΦ := differentiable_d (contDiff_at_time (contDiff_uncurry_time_deriv (n := 2) hχ) t)
+  rw [funext fun x => (reducedForce_perp (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ψ := ψ)
+    (hχ.of_le (by norm_num)) t x).1]
+  have m1 := (dχ1 1).fun_mul (dχ2 1 0)
+  have m2 := (dχ1 0).fun_mul (dχ2 1 1)
+  have m3 := (dψ1 0).fun_mul dL
+  have m4 := (dψ2 1 2).const_mul B₀
+  have m5 := (dΦ 1).fun_neg.fun_add (m1.fun_sub m2)
+  rw [d_sub (m5.const_mul ρ) ((m4.fun_sub m3).const_mul _), d_const_mul _ m5,
+    d_const_mul _ (m4.fun_sub m3), d_add (dΦ 1).fun_neg (m1.fun_sub m2), d_sub m1 m2, d_sub m4 m3,
+    d_neg, d_const_mul _ (dψ2 1 2), d_mul (dχ1 1) (dχ2 1 0), d_mul (dχ1 0) (dχ2 1 1),
+    d_mul (dψ1 0) dL]
+
 /-- The axial component of the curl of the inertial force minus the magnetic force is the difference
 of the two sides of the equation of the model for the vorticity. The gradient of the pressure does
 not contribute to the curl of the equation of motion. -/
-lemma curl_reducedForce_two (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) (x : Space) :
+lemma curl_reducedForce_two (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) (t : Time) (x : Space) :
     (∇ ⨯ reducedForce 𝓕 ρ B₀ χ ψ t) x 2 =
       ρ * (∂ₜ (fun t => perpLaplacian (χ t) x) t +
         poissonBracket (χ t) (perpLaplacian (χ t)) x) -
         (B₀ * ∂[2] (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x -
           poissonBracket (ψ t) (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x) := by
-  have hχ2 : ContDiff ℝ 2 ↿χ := hχ.of_le (by norm_num)
-  have hχt : ContDiff ℝ 4 (χ t) := contDiff_at_time hχ t
-  have hψt : ContDiff ℝ 4 (ψ t) := contDiff_at_time hψ t
-  have c1 {f : Space → ℝ} (hf : ContDiff ℝ 4 f) (i : Fin 3) : ContDiff ℝ 3 (∂[i] f) :=
-    contDiff_d (n := 3) hf i
-  have c2 {f : Space → ℝ} (hf : ContDiff ℝ 4 f) (i j : Fin 3) : ContDiff ℝ 2 (∂[j] (∂[i] f)) :=
-    contDiff_d (n := 2) (c1 hf i) j
-  have dχ1 (i : Fin 3) : Differentiable ℝ (∂[i] (χ t)) := (c1 hχt i).differentiable (by norm_num)
-  have dψ1 (i : Fin 3) : Differentiable ℝ (∂[i] (ψ t)) := (c1 hψt i).differentiable (by norm_num)
-  have dχ2 (i j : Fin 3) : Differentiable ℝ (∂[j] (∂[i] (χ t))) :=
-    (c2 hχt i j).differentiable two_ne_zero
-  have dψ2 (i j : Fin 3) : Differentiable ℝ (∂[j] (∂[i] (ψ t))) :=
-    (c2 hψt i j).differentiable two_ne_zero
-  -- The time derivative.
-  have hΦ : ContDiff ℝ 3 fun x => ∂ₜ (fun t => χ t x) t :=
-    contDiff_at_time (contDiff_uncurry_time_deriv (n := 3) hχ) t
-  have dΦ (i : Fin 3) : Differentiable ℝ (∂[i] fun x => ∂ₜ (fun t => χ t x) t) :=
-    (contDiff_d (n := 2) hΦ i).differentiable two_ne_zero
-  have hLt : ∂ₜ (fun t => perpLaplacian (χ t) x) t =
-      perpLaplacian (fun x => ∂ₜ (fun t => χ t x) t) x := by
-    have s1 (i : Fin 3) : ContDiff ℝ 3 ↿(fun t x => ∂[i] (χ t) x) :=
-      contDiff_uncurry_space_deriv (n := 3) hχ i
-    have s2 (i : Fin 3) : ContDiff ℝ 2 ↿(fun t x => ∂[i] (fun x => ∂[i] (χ t) x) x) :=
-      contDiff_uncurry_space_deriv (n := 2) (s1 i) i
-    have hdt (i : Fin 3) : DifferentiableAt ℝ (fun t => ∂[i] (fun x => ∂[i] (χ t) x) x) t :=
-      ((s2 i).comp (contDiff_id.prodMk contDiff_const)).differentiable two_ne_zero t
-    have hcomm (i : Fin 3) : ∂ₜ (fun t => ∂[i] (fun x => ∂[i] (χ t) x) x) t =
-        ∂[i] (∂[i] fun x => ∂ₜ (fun t => χ t x) t) x := by
-      rw [time_deriv_comm_space_deriv (f := fun t x => ∂[i] (χ t) x)
-        ((s1 i).of_le (by norm_num))]
-      congr 1
-      funext y
-      exact time_deriv_comm_space_deriv hχ2 t y
-    have hadd : ∂ₜ (fun t => perpLaplacian (χ t) x) t =
-        ∂ₜ (fun t => ∂[0] (fun x => ∂[0] (χ t) x) x) t +
-          ∂ₜ (fun t => ∂[1] (fun x => ∂[1] (χ t) x) x) t := by
-      simp only [Time.deriv_eq, perpLaplacian]
-      rw [fderiv_fun_add (hdt 0) (hdt 1)]
-      rfl
-    rw [hadd, hcomm, hcomm]
-    rfl
-  have hL {f : Space → ℝ} (hf : ContDiff ℝ 4 f) (i : Fin 3) (x : Space) :
-      ∂[i] (perpLaplacian f) x = ∂[i] (∂[0] (∂[0] f)) x + ∂[i] (∂[1] (∂[1] f)) x :=
-    d_add ((c2 hf 0 0).differentiable two_ne_zero) ((c2 hf 1 1).differentiable two_ne_zero) i x
-  have dL : Differentiable ℝ (perpLaplacian (ψ t)) := (dψ2 0 0).add (dψ2 1 1)
-  have hdiv (i : Fin 3) : ∂[i] (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x =
-      -(𝓕.μ₀⁻¹ * ∂[i] (perpLaplacian (ψ t)) x) := by
-    have h1 : (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) =
-        fun x => -(𝓕.μ₀⁻¹ * perpLaplacian (ψ t) x) := by
-      funext x
-      ring
-    rw [h1, d_neg, d_const_mul _ dL]
-  -- The two derivatives that form the axial component of the curl.
-  have e1 : ∂[0] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 1) x =
-      ρ * (∂[0] (∂[0] fun x => ∂ₜ (fun t => χ t x) t) x +
-        ((∂[0] (χ t) x * ∂[0] (∂[1] (∂[0] (χ t))) x + ∂[1] (∂[0] (χ t)) x * ∂[0] (∂[0] (χ t)) x) -
-        (∂[1] (χ t) x * ∂[0] (∂[0] (∂[0] (χ t))) x +
-          ∂[0] (∂[0] (χ t)) x * ∂[0] (∂[1] (χ t)) x))) -
-      𝓕.μ₀⁻¹ * (-(B₀ * ∂[0] (∂[2] (∂[0] (ψ t))) x) -
-        (∂[1] (ψ t) x * ∂[0] (perpLaplacian (ψ t)) x +
-          perpLaplacian (ψ t) x * ∂[0] (∂[1] (ψ t)) x)) := by
-    rw [funext fun x => (reducedForce_perp (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ψ := ψ) hχ2 t x).2]
-    have m1 := (dχ1 0).fun_mul (dχ2 0 1)
-    have m2 := (dχ1 1).fun_mul (dχ2 0 0)
-    have m3 := (dψ1 1).fun_mul dL
-    have m4 := ((dψ2 0 2).const_mul B₀).fun_neg
-    have m5 := (dΦ 0).fun_add (m1.fun_sub m2)
-    rw [d_sub (m5.const_mul ρ) ((m4.fun_sub m3).const_mul _), d_const_mul _ m5,
-      d_const_mul _ (m4.fun_sub m3), d_add (dΦ 0) (m1.fun_sub m2), d_sub m1 m2, d_sub m4 m3, d_neg,
-      d_const_mul _ (dψ2 0 2), d_mul (dχ1 0) (dχ2 0 1), d_mul (dχ1 1) (dχ2 0 0), d_mul (dψ1 1) dL]
-  have e2 : ∂[1] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 0) x =
-      ρ * (-∂[1] (∂[1] fun x => ∂ₜ (fun t => χ t x) t) x +
-        ((∂[1] (χ t) x * ∂[1] (∂[0] (∂[1] (χ t))) x + ∂[0] (∂[1] (χ t)) x * ∂[1] (∂[1] (χ t)) x) -
-        (∂[0] (χ t) x * ∂[1] (∂[1] (∂[1] (χ t))) x +
-          ∂[1] (∂[1] (χ t)) x * ∂[1] (∂[0] (χ t)) x))) -
-      𝓕.μ₀⁻¹ * (B₀ * ∂[1] (∂[2] (∂[1] (ψ t))) x -
-        (∂[0] (ψ t) x * ∂[1] (perpLaplacian (ψ t)) x +
-          perpLaplacian (ψ t) x * ∂[1] (∂[0] (ψ t)) x)) := by
-    rw [funext fun x => (reducedForce_perp (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ψ := ψ) hχ2 t x).1]
-    have m1 := (dχ1 1).fun_mul (dχ2 1 0)
-    have m2 := (dχ1 0).fun_mul (dχ2 1 1)
-    have m3 := (dψ1 0).fun_mul dL
-    have m4 := (dψ2 1 2).const_mul B₀
-    have m5 := (dΦ 1).fun_neg.fun_add (m1.fun_sub m2)
-    rw [d_sub (m5.const_mul ρ) ((m4.fun_sub m3).const_mul _), d_const_mul _ m5,
-      d_const_mul _ (m4.fun_sub m3), d_add (dΦ 1).fun_neg (m1.fun_sub m2), d_sub m1 m2, d_sub m4 m3,
-      d_neg, d_const_mul _ (dψ2 1 2), d_mul (dχ1 1) (dχ2 1 0), d_mul (dχ1 0) (dχ2 1 1),
-      d_mul (dψ1 0) dL]
+  have hχt := contDiff_at_time hχ t
+  have hψt := contDiff_at_time hψ t
+  have cχ (i : Fin 3) : ContDiff ℝ 2 (∂[i] (χ t)) := contDiff_d (n := 2) hχt i
+  have cψ (i : Fin 3) : ContDiff ℝ 2 (∂[i] (ψ t)) := contDiff_d (n := 2) hψt i
   change ∂[0] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 1) x -
     ∂[1] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 0) x = _
-  have le3 {f : Space → ℝ} (hf : ContDiff ℝ 4 f) (i : Fin 3) : ContDiff ℝ 2 (∂[i] f) :=
-    (c1 hf i).of_le (by norm_num)
-  rw [e1, e2, hLt, poissonBracket, poissonBracket, hdiv, hdiv, hdiv, hL hχt, hL hχt,
-    hL hψt 2, show perpLaplacian (fun x => ∂ₜ (fun t => χ t x) t) x =
+  rw [d_zero_reducedForce_one hχ hψ, d_one_reducedForce_zero hχ hψ,
+    time_deriv_perpLaplacian hχ, poissonBracket, poissonBracket, d_neg_perpLaplacian_div hψt,
+    d_neg_perpLaplacian_div hψt, d_neg_perpLaplacian_div hψt, d_perpLaplacian hχt,
+    d_perpLaplacian hχt, d_perpLaplacian hψt 2,
+    show perpLaplacian (fun x => ∂ₜ (fun t => χ t x) t) x =
       ∂[0] (∂[0] fun x => ∂ₜ (fun t => χ t x) t) x + ∂[1] (∂[1] fun x => ∂ₜ (fun t => χ t x) t) x
       from rfl, d_comm (hχt.of_le (by norm_num)) 0 1 x,
     d_comm (hψt.of_le (by norm_num)) 0 1 x,
-    show ∂[0] (∂[1] (∂[0] (χ t))) x = ∂[1] (∂[0] (∂[0] (χ t))) x from d_comm (le3 hχt 0) 0 1 x,
-    show ∂[1] (∂[0] (∂[1] (χ t))) x = ∂[0] (∂[1] (∂[1] (χ t))) x from d_comm (le3 hχt 1) 1 0 x,
-    show ∂[0] (∂[2] (∂[0] (ψ t))) x = ∂[2] (∂[0] (∂[0] (ψ t))) x from d_comm (le3 hψt 0) 0 2 x,
-    show ∂[1] (∂[2] (∂[1] (ψ t))) x = ∂[2] (∂[1] (∂[1] (ψ t))) x from d_comm (le3 hψt 1) 1 2 x]
+    show ∂[0] (∂[1] (∂[0] (χ t))) x = ∂[1] (∂[0] (∂[0] (χ t))) x from d_comm (cχ 0) 0 1 x,
+    show ∂[1] (∂[0] (∂[1] (χ t))) x = ∂[0] (∂[1] (∂[1] (χ t))) x from d_comm (cχ 1) 1 0 x,
+    show ∂[0] (∂[2] (∂[0] (ψ t))) x = ∂[2] (∂[0] (∂[0] (ψ t))) x from d_comm (cψ 0) 0 2 x,
+    show ∂[1] (∂[2] (∂[1] (ψ t))) x = ∂[2] (∂[1] (∂[1] (ψ t))) x from d_comm (cψ 1) 1 2 x]
   ring
 
 /-- The inertial force has no axial component, and the axial magnetic force is
@@ -432,7 +466,8 @@ the model. -/
 lemma isReducedMHD_iff_resistive (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) :
     IsReducedMHD 𝓕 ρ η B₀ χ ψ ↔ ∀ t x, reducedOhmResidual 𝓕 η B₀ χ ψ t x 2 = 0 ∧
       (∇ ⨯ reducedForce 𝓕 ρ B₀ χ ψ t) x 2 = 0 := by
-  simp only [reducedOhmResidual_two, curl_reducedForce_two hχ hψ]
+  simp only [reducedOhmResidual_two,
+    curl_reducedForce_two (hχ.of_le (by norm_num)) (hψ.of_le (by norm_num))]
   constructor
   · intro h t x
     exact ⟨by rw [h.flux, sub_self], by rw [h.vorticity, sub_self]⟩
@@ -591,6 +626,52 @@ lemma reducedForce_scaled_two (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Space
           (2 * 𝓕.μ₀)) by funext x; ring, (d_scaled (ε ^ 2) hq x).2.2]
   ring
 
+/-- The difference of the two sides of the equation of the model for the vorticity is of the order
+`ε²` for the scaled perturbations. -/
+private lemma reducedVorticity_scaled (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 ↿ψ) (t : Time)
+    (x : Space) :
+    ρ * (∂ₜ (fun t => perpLaplacian (scaledPerturbation ε χ t) x) t +
+      poissonBracket (scaledPerturbation ε χ t) (perpLaplacian (scaledPerturbation ε χ t)) x) -
+      (B₀ * ∂[2] (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) x -
+        poissonBracket (scaledPerturbation ε ψ t)
+          (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) x) =
+    ε ^ 2 * (ρ * (∂ₜ (fun t => perpLaplacian (χ t) (axialScaling ε x)) (ε • t) +
+      poissonBracket (χ (ε • t)) (perpLaplacian (χ (ε • t))) (axialScaling ε x)) -
+      (B₀ * ∂[2] (fun x => -(perpLaplacian (ψ (ε • t)) x / 𝓕.μ₀)) (axialScaling ε x) -
+        poissonBracket (ψ (ε • t)) (fun x => -(perpLaplacian (ψ (ε • t)) x / 𝓕.μ₀))
+          (axialScaling ε x))) := by
+  have hχ2 : ContDiff ℝ 2 ↿χ := hχ.of_le (by norm_num)
+  have hψ2 : ContDiff ℝ 2 ↿ψ := hψ.of_le (by norm_num)
+  have e (f : Time → Space → ℝ) (t : Time) :
+      scaledPerturbation ε f t = fun x => ε * f (ε • t) (axialScaling ε x) := rfl
+  have hχt := contDiff_at_time hχ (ε • t)
+  have hψt := contDiff_at_time hψ (ε • t)
+  have c1 := hχt.differentiable (by norm_num)
+  have p1 := hψt.differentiable (by norm_num)
+  have c2 := (perpLaplacian_contDiff hχt).differentiable one_ne_zero
+  have p2 : Differentiable ℝ fun x => -(perpLaplacian (ψ (ε • t)) x / 𝓕.μ₀) := by
+    have h0 := (perpLaplacian_contDiff hψt).differentiable one_ne_zero
+    fun_prop
+  have ht : Differentiable ℝ fun t => perpLaplacian (χ t) (axialScaling ε x) := by
+    have s (i : Fin 3) : Differentiable ℝ fun t =>
+        ∂[i] (fun x => ∂[i] (χ t) x) (axialScaling ε x) :=
+      ((contDiff_uncurry_space_deriv (n := 1) (contDiff_uncurry_space_deriv (n := 2) hχ i) i).comp
+        (contDiff_id.prodMk contDiff_const)).differentiable one_ne_zero
+    exact (s 0).add (s 1)
+  have hLχ (t : Time) : perpLaplacian (scaledPerturbation ε χ t) =
+      fun x => ε * perpLaplacian (χ (ε • t)) (axialScaling ε x) :=
+    perpLaplacian_scaled ε (contDiff_at_time hχ2 _)
+  have hJ : (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) =
+      fun x => ε * -(perpLaplacian (ψ (ε • t)) (axialScaling ε x) / 𝓕.μ₀) := by
+    rw [e, perpLaplacian_scaled ε (contDiff_at_time hψ2 _)]
+    funext x
+    ring
+  rw [hJ, funext fun t => congrFun (hLχ t) x, hLχ, dt_scaled ε ht t, e, e, poissonBracket,
+    poissonBracket, (d_scaled ε c1 x).1, (d_scaled ε c1 x).2.1, (d_scaled ε p1 x).1,
+    (d_scaled ε p1 x).2.1, (d_scaled ε c2 x).1, (d_scaled ε c2 x).2.1, (d_scaled ε p2 x).1,
+    (d_scaled ε p2 x).2.1, (d_scaled ε p2 x).2.2, poissonBracket, poissonBracket]
+  ring
+
 /-- The model is invariant under the scaling. The perturbations `χ` and `ψ` satisfy its equations
 with the resistivity `η` if and only if `ε χ(ε t, x, y, ε z)` and `ε ψ(ε t, x, y, ε z)` satisfy them
 with the resistivity `ε η`. -/
@@ -599,48 +680,7 @@ lemma isReducedMHD_scaled_iff (hε : ε ≠ 0) (hχ : ContDiff ℝ 3 ↿χ) (hψ
       IsReducedMHD 𝓕 ρ η B₀ χ ψ := by
   have hχ2 : ContDiff ℝ 2 ↿χ := hχ.of_le (by norm_num)
   have hψ2 : ContDiff ℝ 2 ↿ψ := hψ.of_le (by norm_num)
-  have e (f : Time → Space → ℝ) (t : Time) :
-      scaledPerturbation ε f t = fun x => ε * f (ε • t) (axialScaling ε x) := rfl
-  -- The two sides of the equation for the vorticity.
-  have hv (t : Time) (x : Space) :
-      ρ * (∂ₜ (fun t => perpLaplacian (scaledPerturbation ε χ t) x) t +
-        poissonBracket (scaledPerturbation ε χ t) (perpLaplacian (scaledPerturbation ε χ t)) x) -
-        (B₀ * ∂[2] (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) x -
-          poissonBracket (scaledPerturbation ε ψ t)
-            (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) x) =
-      ε ^ 2 * (ρ * (∂ₜ (fun t => perpLaplacian (χ t) (axialScaling ε x)) (ε • t) +
-        poissonBracket (χ (ε • t)) (perpLaplacian (χ (ε • t))) (axialScaling ε x)) -
-        (B₀ * ∂[2] (fun x => -(perpLaplacian (ψ (ε • t)) x / 𝓕.μ₀)) (axialScaling ε x) -
-          poissonBracket (ψ (ε • t)) (fun x => -(perpLaplacian (ψ (ε • t)) x / 𝓕.μ₀))
-            (axialScaling ε x))) := by
-    have hχt := contDiff_at_time hχ (ε • t)
-    have hψt := contDiff_at_time hψ (ε • t)
-    have c1 := hχt.differentiable (by norm_num)
-    have p1 := hψt.differentiable (by norm_num)
-    have c2 := (perpLaplacian_contDiff hχt).differentiable one_ne_zero
-    have p2 : Differentiable ℝ fun x => -(perpLaplacian (ψ (ε • t)) x / 𝓕.μ₀) := by
-      have h0 := (perpLaplacian_contDiff hψt).differentiable one_ne_zero
-      fun_prop
-    have ht : Differentiable ℝ fun t => perpLaplacian (χ t) (axialScaling ε x) := by
-      have s (i : Fin 3) : Differentiable ℝ fun t =>
-          ∂[i] (fun x => ∂[i] (χ t) x) (axialScaling ε x) :=
-        ((contDiff_uncurry_space_deriv (n := 1) (contDiff_uncurry_space_deriv (n := 2) hχ i) i).comp
-          (contDiff_id.prodMk contDiff_const)).differentiable one_ne_zero
-      exact (s 0).add (s 1)
-    have hLχ (t : Time) : perpLaplacian (scaledPerturbation ε χ t) =
-        fun x => ε * perpLaplacian (χ (ε • t)) (axialScaling ε x) :=
-      perpLaplacian_scaled ε (contDiff_at_time hχ2 _)
-    have hJ : (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) =
-        fun x => ε * -(perpLaplacian (ψ (ε • t)) (axialScaling ε x) / 𝓕.μ₀) := by
-      rw [e, perpLaplacian_scaled ε (contDiff_at_time hψ2 _)]
-      funext x
-      ring
-    have q (i : Fin 3) := d_scaled (ε := ε) ε p2 x
-    rw [hJ, funext fun t => congrFun (hLχ t) x, hLχ, dt_scaled ε ht t, e, e, poissonBracket,
-      poissonBracket, (d_scaled ε c1 x).1, (d_scaled ε c1 x).2.1, (d_scaled ε p1 x).1,
-      (d_scaled ε p1 x).2.1, (d_scaled ε c2 x).1, (d_scaled ε c2 x).2.1, (d_scaled ε p2 x).1,
-      (d_scaled ε p2 x).2.1, (d_scaled ε p2 x).2.2, poissonBracket, poissonBracket]
-    ring
+  have hv := reducedVorticity_scaled (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ε := ε) hχ hψ
   have hε2 : ε ^ 2 ≠ 0 := pow_ne_zero 2 hε
   constructor
   · intro h

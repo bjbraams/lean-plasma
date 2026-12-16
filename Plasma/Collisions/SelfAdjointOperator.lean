@@ -15,6 +15,8 @@ import Plasma.VelocityDistribution.RelativeEntropy
 
 # The self-adjoint operator of the linearized Landau collisions
 
+The linearized collisions as a self-adjoint operator on a Hilbert space.
+
 ## i. Overview
 
 The linearized Landau operator for several species with Maxwellians `M_a` of a common temperature
@@ -163,6 +165,21 @@ private lemma exists_integral_fst_mul_le (hM : ∀ v, 0 < M v) (hMc : Continuous
         exact integral_nonneg fun v => (hM' v).le
     _ = _ := by ring
 
+/-- The components of the gradient of a function of the first velocity are directional derivatives
+in the space of pairs of velocities. -/
+private lemma fderiv_comp_fst_single {h : EuclideanSpace ℝ (Fin 3) → ℝ}
+    {p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)} (hh : DifferentiableAt ℝ h p.1)
+    (i : Fin 3) :
+    fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) => h p.1) p
+      (EuclideanSpace.single i 1, 0) = gradient h p.1 i := by
+  have h1 : ⟪gradient h p.1, EuclideanSpace.single i 1⟫_ℝ =
+      fderiv ℝ h p.1 (EuclideanSpace.single i 1) := by
+    rw [gradient, InnerProductSpace.toDual_symm_apply]
+  refine (congrArg (fun L => L (EuclideanSpace.single i 1, 0))
+    (hh.hasFDerivAt.comp p hasFDerivAt_fst).fderiv).trans (h1.symm.trans ?_)
+  rw [EuclideanSpace.inner_single_right]
+  simp
+
 /-- The integral of the gradient of a function of the first velocity with a vector field of compact
 support is bounded by the norm of the function. This follows by an integration by parts. -/
 private lemma exists_integral_gradient_fst_le (hM : ∀ v, 0 < M v) (hMc : Continuous M)
@@ -189,15 +206,8 @@ private lemma exists_integral_gradient_fst_le (hM : ∀ v, 0 < M v) (hMc : Conti
     hh1.comp contDiff_fst
   have h1 (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
       fderiv ℝ (fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) => h p.1) p (e i, 0) =
-        gradient h p.1 i := by
-    have h2 : HasGradientAt h (gradient h p.1) p.1 :=
-      (hh1.differentiable one_ne_zero p.1).hasGradientAt
-    have h3 := h2.hasFDerivAt.comp p hasFDerivAt_fst
-    change fderiv ℝ (h ∘ Prod.fst) p (e i, 0) = _
-    rw [h3.fderiv]
-    change ⟪gradient h p.1, e i⟫_ℝ = _
-    rw [EuclideanSpace.inner_single_right]
-    simp
+        gradient h p.1 i :=
+    fderiv_comp_fst_single (hh1.differentiable one_ne_zero p.1) i
   have h4 (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
       ⟪gradient h p.1, Ψ p⟫_ℝ = ∑ i, fderiv ℝ
         (fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) => h p.1) p (e i, 0) *

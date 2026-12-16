@@ -127,6 +127,12 @@ private lemma hasDerivAt_position_fst (z r : ℝ) :
   (w.contDiff_position.differentiable two_ne_zero _).hasFDerivAt.comp_hasDerivAt z
     ((hasDerivAt_id z).prodMk (hasDerivAt_const z _))
 
+/-- The derivatives of the position scaled with `√m`. -/
+private lemma fderiv_sqrt_mul_position (m : ℝ) (p a : ℝ × ℝ) :
+    fderiv ℝ (fun p => √m * w.position p) p a = √m * fderiv ℝ w.position p a := by
+  rw [fderiv_const_mul (w.contDiff_position.differentiable two_ne_zero _)]
+  rfl
+
 /-- The position is a strictly increasing function of the coordinate. -/
 lemma strictMonoOn_position (r : ℝ) :
     StrictMonoOn (fun z => w.position (z, r)) (Ioo (-Z) Z) := by
@@ -206,42 +212,52 @@ noncomputable def coordinate (r x : ℝ) : ℝ :=
 lemma coordinate_position {z r : ℝ} (hz : |z| < Z) : w.coordinate r (w.position (z, r)) = z :=
   (w.strictMonoOn_position r).injOn.leftInvOn_invFunOn (abs_lt.mp hz)
 
+/-- A linear form on the plane in terms of its values on the unit vectors. -/
+private lemma linearForm_pair (L : ℝ × ℝ →L[ℝ] ℝ) (a b : ℝ) :
+    L (a, b) = a * L (1, 0) + b * L (0, 1) := by
+  have h1 : ((a, b) : ℝ × ℝ) = a • (1, 0) + b • (0, 1) := by ext <;> simp
+  rw [h1, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+/-- A linear form on three-dimensional space in terms of its values on the unit vectors. -/
+private lemma linearForm_triple (L : ℝ × ℝ × ℝ →L[ℝ] ℝ) (a b c : ℝ) :
+    L (a, b, c) = a * L (1, 0, 0) + b * L (0, 1, 0) + c * L (0, 0, 1) := by
+  have h1 : ((a, b, c) : ℝ × ℝ × ℝ) = a • (1, 0, 0) + b • (0, 1, 0) + c • (0, 0, 1) := by
+    ext <;> simp
+  rw [h1, map_add, map_add, map_smul, map_smul, map_smul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+
+/-- If a linear form `L` on the plane does not vanish on the first unit vector, then the map that
+takes `(z, r)` to `(L (z, r), r)` is invertible. -/
+private lemma exists_equiv_prod_snd {L : ℝ × ℝ →L[ℝ] ℝ} (hL : L (1, 0) ≠ 0) :
+    ∃ f : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ),
+      (f : ℝ × ℝ →L[ℝ] ℝ × ℝ) = L.prod (ContinuousLinearMap.snd ℝ ℝ ℝ) := by
+  refine ⟨ContinuousLinearEquiv.equivOfInverse (L.prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
+    (((L (1, 0))⁻¹ • (ContinuousLinearMap.fst ℝ ℝ ℝ -
+      L (0, 1) • ContinuousLinearMap.snd ℝ ℝ ℝ)).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
+    (fun p => ?_) (fun p => ?_), rfl⟩
+  · have h := linearForm_pair L p.1 p.2
+    ext
+    · simp [h]
+      field_simp
+      ring
+    · simp
+  · have h := linearForm_pair L ((L (1, 0))⁻¹ * (p.1 - L (0, 1) * p.2)) p.2
+    ext
+    · simp [h]
+      field_simp
+      ring
+    · simp
+
 /-- Near a time at which a path lies in the well its coordinate is a differentiable function of
 time. -/
 private lemma exists_coordinate {x : ℝ → ℝ} {ε t₀ v₀ z₀ : ℝ} (hx : HasDerivAt x v₀ t₀)
     (hz₀ : |z₀| < Z) (hx₀ : x t₀ = w.position (z₀, ε * t₀)) :
     ∃ ζ' : ℝ, HasDerivAt (fun t => w.coordinate (ε * t) (x t)) ζ' t₀ ∧
       ∀ᶠ t in 𝓝 t₀, x t = w.position (w.coordinate (ε * t) (x t), ε * t) := by
-  set a := fderiv ℝ w.position (z₀, ε * t₀) (1, 0) with ha
-  set b := fderiv ℝ w.position (z₀, ε * t₀) (0, 1) with hb
-  have ha0 : a ≠ 0 := (w.deriv_position_pos z₀ _ hz₀).ne'
-  let f' : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ) := ContinuousLinearEquiv.equivOfInverse
-    ((fderiv ℝ w.position (z₀, ε * t₀)).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
-    ((a⁻¹ • (ContinuousLinearMap.fst ℝ ℝ ℝ - b • ContinuousLinearMap.snd ℝ ℝ ℝ)).prod
-      (ContinuousLinearMap.snd ℝ ℝ ℝ)) (fun p => by
-        have h := map_add (fderiv ℝ w.position (z₀, ε * t₀)) (p.1 • (1, 0)) (p.2 • (0, 1))
-        rw [map_smul, map_smul, ← ha, ← hb] at h
-        have h' : p.1 • ((1 : ℝ), (0 : ℝ)) + p.2 • ((0 : ℝ), (1 : ℝ)) = p := by ext <;> simp
-        rw [h'] at h
-        ext
-        · simp [h]
-          field_simp
-          ring
-        · simp) (fun p => by
-        have h := map_add (fderiv ℝ w.position (z₀, ε * t₀)) ((a⁻¹ * (p.1 - b * p.2)) • (1, 0))
-          (p.2 • (0, 1))
-        rw [map_smul, map_smul, ← ha, ← hb] at h
-        have h' : (a⁻¹ * (p.1 - b * p.2)) • ((1 : ℝ), (0 : ℝ)) + p.2 • ((0 : ℝ), (1 : ℝ)) =
-            (a⁻¹ * (p.1 - b * p.2), p.2) := by ext <;> simp
-        rw [h'] at h
-        ext
-        · simp [h]
-          field_simp
-          ring
-        · simp)
+  obtain ⟨f', hf'⟩ := exists_equiv_prod_snd (w.deriv_position_pos z₀ (ε * t₀) hz₀).ne'
   have hΦ : HasStrictFDerivAt (fun p : ℝ × ℝ => (w.position p, p.2)) (f' : ℝ × ℝ →L[ℝ] ℝ × ℝ)
-      (z₀, ε * t₀) :=
-    (w.contDiff_position.hasStrictFDerivAt two_ne_zero).prodMk hasStrictFDerivAt_snd
+      (z₀, ε * t₀) := by
+    rw [hf']
+    exact (w.contDiff_position.hasStrictFDerivAt two_ne_zero).prodMk hasStrictFDerivAt_snd
   have hpath : HasDerivAt (fun t => (x t, ε * t)) (v₀, ε) t₀ := by
     refine hx.prodMk ?_
     simpa using (hasDerivAt_id t₀).const_mul ε
@@ -275,6 +291,17 @@ private lemma exists_coordinate {x : ℝ → ℝ} {ε t₀ v₀ z₀ : ℝ} (hx 
   rw [h3]
   exact h2
 
+/-- The equation of motion for the scaled momentum `√m v` in terms of the coordinate `z` of the
+well. The rate of change of the scaled momentum times the derivative of the scaled position `√m x`
+with respect to `z` is `-z`. -/
+private lemma scaledForce_mul_fderiv_position {m z r : ℝ} (hm : 0 < m) (hz : |z| < Z) :
+    √m * (-deriv (fun y => U y r) (w.position (z, r)) / m) *
+      (√m * fderiv ℝ w.position (z, r) (1, 0)) = -z := by
+  calc _ = -(√m * √m / m * (deriv (fun y => U y r) (w.position (z, r)) *
+        fderiv ℝ w.position (z, r) (1, 0))) := by ring
+    _ = -z := by
+        rw [w.deriv_potential hz, Real.mul_self_sqrt hm.le, div_self hm.ne', one_mul]
+
 /-- The rate of change of the corrected action is of second order in `ε`. The function `g` is the
 correction. -/
 private lemma hasDerivAt_correctedAction {m ε t₀ z₀ : ℝ} {x v : ℝ → ℝ} (hm : 0 < m)
@@ -290,16 +317,12 @@ private lemma hasDerivAt_correctedAction {m ε t₀ z₀ : ℝ} {x v : ℝ → �
           fderiv ℝ g (z₀, √m * v t₀, ε * t₀) (1, 0, 0)))) t₀ := by
   obtain ⟨ζ', hζ, hpos⟩ := w.exists_coordinate (h.hasDerivAt_position t₀) hz₀ hx₀
   have hζ0 : w.coordinate (ε * t₀) (x t₀) = z₀ := by rw [hx₀, w.coordinate_position hz₀]
-  have hsm : 0 < √m := Real.sqrt_pos.mpr hm
-  have hsm2 : √m * √m = m := Real.mul_self_sqrt hm.le
   have hX2 : ContDiff ℝ 2 X := hX ▸ contDiff_const.mul w.contDiff_position
-  have hXd (w' : ℝ × ℝ) : fderiv ℝ X (z₀, ε * t₀) w' =
-      √m * fderiv ℝ w.position (z₀, ε * t₀) w' := by
-    rw [hX, fderiv_const_mul (w.contDiff_position.differentiable two_ne_zero _)]
-    rfl
+  have hXd (a : ℝ × ℝ) : fderiv ℝ X (z₀, ε * t₀) a = √m * fderiv ℝ w.position (z₀, ε * t₀) a := by
+    rw [hX, w.fderiv_sqrt_mul_position]
   have hXz : 0 < fderiv ℝ X (z₀, ε * t₀) (1, 0) := by
     rw [hXd]
-    exact mul_pos hsm (w.deriv_position_pos z₀ _ hz₀)
+    exact mul_pos (Real.sqrt_pos.mpr hm) (w.deriv_position_pos z₀ _ hz₀)
   set q : ℝ → ℝ × ℝ × ℝ := fun t => (w.coordinate (ε * t) (x t), √m * v t, ε * t) with hq
   set P' := √m * (-deriv (fun y => U y (ε * t₀)) (x t₀) / m) with hP'
   have hεt : HasDerivAt (fun t => ε * t) ε t₀ := by simpa using (hasDerivAt_id t₀).const_mul ε
@@ -307,29 +330,17 @@ private lemma hasDerivAt_correctedAction {m ε t₀ z₀ : ℝ} {x v : ℝ → �
     hζ.prodMk (((h.hasDerivAt_velocity t₀).const_mul _).prodMk hεt)
   have hq0 : q t₀ = (z₀, √m * v t₀, ε * t₀) := by simp only [hq, hζ0]
   -- The equations for the coordinate and the scaled momentum.
-  have hlin2 (L : ℝ × ℝ →L[ℝ] ℝ) (a b : ℝ) : L (a, b) = a * L (1, 0) + b * L (0, 1) := by
-    have h1 : ((a, b) : ℝ × ℝ) = a • (1, 0) + b • (0, 1) := by ext <;> simp
-    rw [h1, map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-  have hlin3 (L : ℝ × ℝ × ℝ →L[ℝ] ℝ) (a b c : ℝ) :
-      L (a, b, c) = a * L (1, 0, 0) + b * L (0, 1, 0) + c * L (0, 0, 1) := by
-    have h1 : ((a, b, c) : ℝ × ℝ × ℝ) = a • (1, 0, 0) + b • (0, 1, 0) + c • (0, 0, 1) := by
-      ext <;> simp
-    rw [h1, map_add, map_add, map_smul, map_smul, map_smul, smul_eq_mul, smul_eq_mul, smul_eq_mul]
   have hz' : √m * v t₀ = ζ' * fderiv ℝ X (z₀, ε * t₀) (1, 0) +
       ε * fderiv ℝ X (z₀, ε * t₀) (0, 1) := by
     have h1 : HasDerivAt (fun t => w.position (w.coordinate (ε * t) (x t), ε * t))
         (fderiv ℝ w.position (z₀, ε * t₀) (ζ', ε)) t₀ :=
       (w.contDiff_position.differentiable two_ne_zero _).hasFDerivAt.comp_hasDerivAt_of_eq t₀
         (hζ.prodMk hεt) (by rw [hζ0])
-    rw [(h.hasDerivAt_position t₀).unique (h1.congr_of_eventuallyEq hpos), hXd, hXd, hlin2]
+    rw [(h.hasDerivAt_position t₀).unique (h1.congr_of_eventuallyEq hpos), hXd, hXd,
+      linearForm_pair]
     ring
   have hp' : P' * fderiv ℝ X (z₀, ε * t₀) (1, 0) = -z₀ := by
-    have h1 := w.deriv_potential (r := ε * t₀) hz₀
-    rw [← hx₀] at h1
-    rw [hXd, hP']
-    calc _ = -(√m * √m / m * (deriv (fun y => U y (ε * t₀)) (x t₀) *
-          fderiv ℝ w.position (z₀, ε * t₀) (1, 0))) := by ring
-      _ = -z₀ := by rw [h1, hsm2, div_self hm.ne', one_mul]
+    rw [hXd, hP', hx₀, w.scaledForce_mul_fderiv_position hm hz₀]
   have hJ1 : ContDiff ℝ 1 (circleAction X) :=
     contDiff_circleAction (n := 1) (hX2.of_le (by norm_num))
   have hd := ((hJ1.differentiable one_ne_zero (q t₀)).hasFDerivAt.comp_hasDerivAt t₀ hqd).fun_sub
@@ -338,8 +349,8 @@ private lemma hasDerivAt_correctedAction {m ε t₀ z₀ : ℝ} {x v : ℝ → �
   have hrot := fderiv_circleAction_rotation (hX2.of_le (by norm_num)) (z₀, √m * v t₀, ε * t₀)
   have hgq := hgX (z₀, √m * v t₀, ε * t₀)
   simp only at hrot hgq
-  rw [hq0, hlin3 _ ζ' P' ε, hlin3 _ ζ' P' ε]
-  rw [hlin3] at hrot hgq
+  rw [hq0, linearForm_triple _ ζ' P' ε, linearForm_triple _ ζ' P' ε]
+  rw [linearForm_triple] at hrot hgq
   have h1 := hXz.ne'
   have h2 : ζ' = (√m * v t₀ - ε * fderiv ℝ X (z₀, ε * t₀) (0, 1)) /
       fderiv ℝ X (z₀, ε * t₀) (1, 0) := by
@@ -363,6 +374,51 @@ private lemma abs_le_of_confined {m R z v : ℝ} (hm : 0 < m) (hR : 0 ≤ R)
   exact ⟨abs_le_of_sq_le_sq (by nlinarith [mul_nonneg hm.le (sq_nonneg v)]) hR,
     abs_le_of_sq_le_sq (by rw [h1]; nlinarith [sq_nonneg z]) hR⟩
 
+/-- The coordinate and the scaled momentum of a confined particle. -/
+private lemma coordinate_of_confined {m R r x v : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z)
+    (h : w.Confined m R r x v) :
+    |w.coordinate r x| ≤ R ∧ |√m * v| ≤ R ∧ x = w.position (w.coordinate r x, r) := by
+  obtain ⟨z, rfl, hzR⟩ := h
+  obtain ⟨h1, h2⟩ := abs_le_of_confined hm hR hzR
+  rw [w.coordinate_position (h1.trans_lt hRZ)]
+  exact ⟨h1, h2, rfl⟩
+
+/-- The bounce action of a confined particle as the area enclosed by a circle in the coordinate of
+the well and the scaled momentum. -/
+private lemma action_eq_circleAction_coordinate {m R r x v : ℝ} (hm : 0 < m) (hR : 0 ≤ R)
+    (hRZ : R < Z) (h : w.Confined m R r x v) :
+    w.action m R r (m * v ^ 2 / 2 + U x r) =
+      circleAction (fun p => √m * w.position p) (w.coordinate r x, √m * v, r) := by
+  obtain ⟨z, rfl, hzR⟩ := h
+  rw [w.action_eq_circleAction hm hR hRZ hzR,
+    w.coordinate_position ((abs_le_of_confined hm hR hzR).1.trans_lt hRZ)]
+
+/-- An approximate invariant `A` with a bounded correction `ε G`. If `A - ε G` changes at a rate of
+at most `C₂ ε²` and `G` is at most `C₁`, then over a time of at most `Λ / ε` the change of `A` is of
+first order in `ε`. -/
+private lemma abs_sub_le_of_corrected {A G D : ℝ → ℝ} {ε T Λ C₁ C₂ : ℝ} (hε : 0 ≤ ε) (hT : 0 ≤ T)
+    (hεT : ε * T ≤ Λ) (hC₂ : 0 ≤ C₂)
+    (hder : ∀ t ∈ Icc 0 T, HasDerivAt (fun t => A t - ε * G t) (-(ε ^ 2 * D t)) t)
+    (hG : ∀ t ∈ Icc 0 T, |G t| ≤ C₁) (hD : ∀ t ∈ Icc 0 T, |D t| ≤ C₂) :
+    |A T - A 0| ≤ (2 * C₁ + C₂ * Λ) * ε := by
+  have h0 := left_mem_Icc.mpr hT
+  have h1 := right_mem_Icc.mpr hT
+  have hmean := (convex_Icc 0 T).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (C := ε ^ 2 * C₂) (fun t ht => (hder t ht).hasDerivWithinAt) (fun t ht => by
+      rw [norm_neg, norm_mul, Real.norm_of_nonneg (sq_nonneg ε)]
+      exact mul_le_mul_of_nonneg_left (hD t ht) (sq_nonneg ε)) h0 h1
+  rw [Real.norm_eq_abs, sub_zero, Real.norm_of_nonneg hT] at hmean
+  have h2 : |G T - G 0| ≤ C₁ + C₁ := (abs_sub _ _).trans (add_le_add (hG T h1) (hG 0 h0))
+  calc |A T - A 0| = |A T - ε * G T - (A 0 - ε * G 0) + ε * (G T - G 0)| := by ring_nf
+    _ ≤ |A T - ε * G T - (A 0 - ε * G 0)| + ε * |G T - G 0| := by
+        refine (abs_add_le _ _).trans ?_
+        rw [abs_mul, abs_of_nonneg hε]
+    _ ≤ ε ^ 2 * C₂ * T + ε * (C₁ + C₁) :=
+        add_le_add hmean (mul_le_mul_of_nonneg_left h2 hε)
+    _ = ε * C₂ * (ε * T) + 2 * C₁ * ε := by ring
+    _ ≤ ε * C₂ * Λ + 2 * C₁ * ε := by gcongr
+    _ = (2 * C₁ + C₂ * Λ) * ε := by ring
+
 /-- Invariance of the bounce action as long as the particle remains in the interior of the well. The
 constant `C` depends on the well, on the bound `R` for the energy and on the range `Λ` of the
 parameter. It does not depend on the rate of change `ε` or on the orbit. If the energy above the
@@ -376,7 +432,7 @@ lemma exists_abs_action_sub_le {m R : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R 
   have hX2 : ContDiff ℝ 2 X := hX ▸ contDiff_const.mul w.contDiff_position
   obtain ⟨g, hg, hgX⟩ := exists_circleAction_corrector hX2
   have hXpos (z r : ℝ) (hz : |z| < Z) : 0 < fderiv ℝ X (z, r) (1, 0) := by
-    rw [hX, fderiv_const_mul (w.contDiff_position.differentiable two_ne_zero _)]
+    rw [hX, w.fderiv_sqrt_mul_position]
     exact mul_pos (Real.sqrt_pos.mpr hm) (w.deriv_position_pos z r hz)
   have hK : IsCompact (Icc (-R) R ×ˢ (Icc (-R) R ×ˢ Icc (0 : ℝ) Λ)) :=
     isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
@@ -393,56 +449,23 @@ lemma exists_abs_action_sub_le {m R : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R 
     ((hDg _).continuousOn.sub (((hDX _).continuousOn.div (hDX _).continuousOn hne).mul
       (hDg _).continuousOn))
   refine ⟨2 * |C₁| + |C₂| * |Λ|, by positivity, fun ε T x v hε hT hεT h hconf => ?_⟩
-  set q : ℝ → ℝ × ℝ × ℝ := fun t => (w.coordinate (ε * t) (x t), √m * v t, ε * t) with hq
+  set q : ℝ → ℝ × ℝ × ℝ := fun t => (w.coordinate (ε * t) (x t), √m * v t, ε * t)
   have hmem (t : ℝ) (ht : t ∈ Icc 0 T) : q t ∈ Icc (-R) R ×ˢ (Icc (-R) R ×ˢ Icc (0 : ℝ) Λ) := by
-    obtain ⟨z, hz, hzR⟩ := hconf t ht
-    obtain ⟨h1, h2⟩ := abs_le_of_confined hm hR hzR
-    refine ⟨?_, abs_le.mp h2, mul_nonneg hε ht.1,
+    obtain ⟨h1, h2, -⟩ := w.coordinate_of_confined hm hR hRZ (hconf t ht)
+    exact ⟨abs_le.mp h1, abs_le.mp h2, mul_nonneg hε ht.1,
       (mul_le_mul_of_nonneg_left ht.2 hε).trans hεT⟩
-    simp only [hq]
-    rw [hz, w.coordinate_position (h1.trans_lt hRZ)]
-    exact abs_le.mp h1
   have hact (t : ℝ) (ht : t ∈ Icc 0 T) :
       w.action m R (ε * t) (slowWellEnergy m U ε x v t) = circleAction X (q t) := by
-    obtain ⟨z, hz, hzR⟩ := hconf t ht
-    have h1 := (abs_le_of_confined hm hR hzR).1.trans_lt hRZ
-    simp only [hq]
-    rw [slowWellEnergy, hz, w.action_eq_circleAction hm hR hRZ hzR, hX, w.coordinate_position h1]
-  have hcoord (t : ℝ) (ht : t ∈ Icc 0 T) : |w.coordinate (ε * t) (x t)| < Z ∧
-      x t = w.position (w.coordinate (ε * t) (x t), ε * t) := by
-    obtain ⟨z, hz, hzR⟩ := hconf t ht
-    have h1 := (abs_le_of_confined hm hR hzR).1.trans_lt hRZ
-    have h3 : w.coordinate (ε * t) (x t) = z := by rw [hz, w.coordinate_position h1]
-    rw [h3]
-    exact ⟨h1, hz⟩
-  have hder (t : ℝ) (ht : t ∈ Icc 0 T) :=
-    w.hasDerivAt_correctedAction hm h (hcoord t ht).1 (hcoord t ht).2 hX hg hgX
-  have hmean := (convex_Icc 0 T).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (C := ε ^ 2 * |C₂|) (fun t ht => (hder t ht).hasDerivWithinAt) (fun t ht => by
-      rw [norm_neg, norm_mul, Real.norm_of_nonneg (sq_nonneg ε)]
-      exact mul_le_mul_of_nonneg_left ((hC₂ _ (hmem t ht)).trans (le_abs_self _)) (sq_nonneg ε))
-    (left_mem_Icc.mpr hT) (right_mem_Icc.mpr hT)
+    rw [slowWellEnergy, w.action_eq_circleAction_coordinate hm hR hRZ (hconf t ht), hX]
   have h0 := hact 0 (left_mem_Icc.mpr hT)
-  have hTa := hact T (right_mem_Icc.mpr hT)
   rw [mul_zero] at h0
-  rw [h0, hTa]
-  have hg0 := (hC₁ _ (hmem 0 (left_mem_Icc.mpr hT))).trans (le_abs_self _)
-  have hgT := (hC₁ _ (hmem T (right_mem_Icc.mpr hT))).trans (le_abs_self _)
-  rw [Real.norm_eq_abs, sub_zero, Real.norm_of_nonneg hT] at hmean
-  have hsplit : circleAction X (q T) - circleAction X (q 0) =
-      (circleAction X (q T) - ε * g (q T) - (circleAction X (q 0) - ε * g (q 0))) +
-        ε * (g (q T) - g (q 0)) := by ring
-  rw [hsplit]
-  refine (abs_add_le _ _).trans ?_
-  rw [abs_mul, abs_of_nonneg hε]
-  have h1 : |g (q T) - g (q 0)| ≤ |C₁| + |C₁| := (abs_sub _ _).trans (add_le_add hgT hg0)
-  calc _ ≤ ε ^ 2 * |C₂| * T + ε * (|C₁| + |C₁|) :=
-        add_le_add hmean (mul_le_mul_of_nonneg_left h1 hε)
-    _ = ε * |C₂| * (ε * T) + 2 * |C₁| * ε := by ring
-    _ ≤ ε * |C₂| * |Λ| + 2 * |C₁| * ε := by
-        gcongr
-        exact hεT.trans (le_abs_self _)
-    _ = _ := by ring
+  rw [h0, hact T (right_mem_Icc.mpr hT)]
+  refine abs_sub_le_of_corrected (A := fun t => circleAction X (q t)) (G := fun t => g (q t))
+    hε hT (hεT.trans (le_abs_self Λ)) (abs_nonneg C₂) (fun t ht => ?_)
+    (fun t ht => (hC₁ _ (hmem t ht)).trans (le_abs_self _))
+    (fun t ht => (hC₂ _ (hmem t ht)).trans (le_abs_self _))
+  obtain ⟨h1, -, h3⟩ := w.coordinate_of_confined hm hR hRZ (hconf t ht)
+  exact w.hasDerivAt_correctedAction hm h (h1.trans_lt hRZ) h3 hX hg hgX
 
 /-- The action of a particle with the greatest energy for which confinement is considered. -/
 private lemma action_edge {m R r : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z) :
@@ -451,6 +474,50 @@ private lemma action_edge {m R r : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ : R < Z
   have h := w.action_eq_circleAction (r := r) (z := R) (v := 0) hm hR hRZ (by simp)
   rw [w.potential_eq R r (by rwa [abs_of_nonneg hR])] at h
   simpa using h
+/-- The action of a particle in terms of its greatest coordinate `R`, the turning point. -/
+private lemma action_eq_circleAction_turningPoint {m R r z v : ℝ} (hm : 0 < m) (hR : 0 ≤ R)
+    (hRZ : R < Z) (h : z ^ 2 + m * v ^ 2 = R ^ 2) :
+    w.action m R r (m * v ^ 2 / 2 + U (w.position (z, r)) r) =
+      circleAction (fun p => √m * w.position p) (R, 0, r) := by
+  have hz : |z| ≤ R := (abs_le_of_confined hm hR h.le).1
+  rw [← w.action_edge hm hR hRZ, w.potential_eq z r (hz.trans_lt hRZ), ← h]
+  ring_nf
+
+/-- The set of times in a bounded interval at which a particle on a continuous path is confined is
+closed. -/
+private lemma isClosed_confined_inter {m R ε a b : ℝ} (hm : 0 < m) (hR : 0 ≤ R) {x v : ℝ → ℝ}
+    (hx : Continuous x) (hv : Continuous v) :
+    IsClosed ({τ | w.Confined m R (ε * τ) (x τ) (v τ)} ∩ Icc a b) := by
+  have hcl : IsClosed {p : ℝ × ℝ | x p.1 = w.position (p.2, ε * p.1) ∧
+      p.2 ^ 2 + m * v p.1 ^ 2 ≤ R ^ 2} := by
+    have h1 : Continuous fun p : ℝ × ℝ => w.position (p.2, ε * p.1) :=
+      w.contDiff_position.continuous.comp (by fun_prop)
+    have h2 : Continuous fun p : ℝ × ℝ => p.2 ^ 2 + m * v p.1 ^ 2 := by fun_prop
+    exact (isClosed_eq (hx.comp continuous_fst) h1).inter (isClosed_le h2 continuous_const)
+  have hcpt := ((isCompact_Icc (a := a) (b := b)).prod
+    (isCompact_Icc (a := -R) (b := R))).inter_right hcl
+  convert! (hcpt.image continuous_fst).isClosed using 1
+  ext τ
+  constructor
+  · rintro ⟨⟨z, hz, hzR⟩, hτ⟩
+    exact ⟨(τ, z), ⟨⟨hτ, abs_le.mp (abs_le_of_confined hm hR hzR).1⟩, hz, hzR⟩, rfl⟩
+  · rintro ⟨⟨τ', z⟩, ⟨⟨hτ, -⟩, hz, hzR⟩, rfl⟩
+    exact ⟨⟨z, hz, hzR⟩, hτ⟩
+
+/-- A particle with an energy of less than `R² / 2` above the bottom of the well at the time `τ`
+remains confined for some time. -/
+private lemma eventually_confined {m R ε τ z : ℝ} {x v : ℝ → ℝ} (h : IsSlowWellMotion m U ε x v)
+    (hzZ : |z| < Z) (hz : x τ = w.position (z, ε * τ)) (hlt : z ^ 2 + m * v τ ^ 2 < R ^ 2) :
+    ∀ᶠ t in 𝓝 τ, w.Confined m R (ε * t) (x t) (v t) := by
+  obtain ⟨ζ', hζ, hpos⟩ := w.exists_coordinate (h.hasDerivAt_position τ) hzZ hz
+  have hcont : ContinuousAt (fun t => w.coordinate (ε * t) (x t) ^ 2 + m * v t ^ 2) τ :=
+    (hζ.continuousAt.pow 2).add
+      (continuousAt_const.mul ((h.hasDerivAt_velocity τ).continuousAt.pow 2))
+  have hev := hcont.eventually_lt_const (u := R ^ 2) (by
+    simpa only [hz, w.coordinate_position hzZ] using hlt)
+  filter_upwards [hpos, hev] with t h1 h2
+  exact ⟨_, h1, h2.le⟩
+
 
 /-- The adiabatic invariance of the bounce action. A particle starts in the well with an action of
 at most `J`, and `J` is less than the action at the energy `R² / 2` above the bottom of the well for
@@ -473,7 +540,7 @@ lemma exists_action_invariance {m R Λ J : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ
   obtain ⟨r₀, hr₀, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hΛ)
     (f := fun r => circleAction (fun p => √m * w.position p) (R, 0, r))
     (((contDiff_circleAction (n := 1) hXc).continuous.comp (by fun_prop)).continuousOn)
-  set d := circleAction (fun p => √m * w.position p) (R, 0, r₀) - J with hd
+  set d := circleAction (fun p => √m * w.position p) (R, 0, r₀) - J
   have hd0 : 0 < d := by
     have h := hJ r₀ hr₀
     rw [w.action_edge hm hR hRZ] at h
@@ -486,26 +553,11 @@ lemma exists_action_invariance {m R Λ J : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ
     (h.hasDerivAt_position t).continuousAt
   have hvc : Continuous v := continuous_iff_continuousAt.mpr fun t =>
     (h.hasDerivAt_velocity t).continuousAt
-  have hpc : Continuous w.position := w.contDiff_position.continuous
   -- Confinement on the whole interval.
   have hall : Icc 0 t ⊆ {τ | w.Confined m R (ε * τ) (x τ) (v τ)} := by
     refine IsClosed.Icc_subset_of_forall_mem_nhdsGT_of_Icc_subset ?_
       (by simpa using h0) fun τ hτ hsub => ?_
-    · have hcl : IsClosed {p : ℝ × ℝ | x p.1 = w.position (p.2, ε * p.1) ∧
-          p.2 ^ 2 + m * v p.1 ^ 2 ≤ R ^ 2} := by
-        have h1 : Continuous fun p : ℝ × ℝ => w.position (p.2, ε * p.1) :=
-          hpc.comp (by fun_prop)
-        have h2 : Continuous fun p : ℝ × ℝ => p.2 ^ 2 + m * v p.1 ^ 2 := by fun_prop
-        exact (isClosed_eq (hxc.comp continuous_fst) h1).inter (isClosed_le h2 continuous_const)
-      have hcpt := ((isCompact_Icc (a := (0 : ℝ)) (b := t)).prod
-        (isCompact_Icc (a := -R) (b := R))).inter_right hcl
-      convert! (hcpt.image continuous_fst).isClosed using 1
-      ext τ
-      constructor
-      · rintro ⟨⟨z, hz, hzR⟩, hτ⟩
-        exact ⟨(τ, z), ⟨⟨hτ, abs_le.mp (abs_le_of_confined hm hR hzR).1⟩, hz, hzR⟩, rfl⟩
-      · rintro ⟨⟨τ', z⟩, ⟨⟨hτ, -⟩, hz, hzR⟩, rfl⟩
-        exact ⟨⟨z, hz, hzR⟩, hτ⟩
+    · exact w.isClosed_confined_inter hm hR hxc hvc
     · have hτΛ : ε * τ ≤ Λ := (mul_le_mul_of_nonneg_left hτ.2.le hε).trans htΛ
       have hact := hmain ε τ x v hε hτ.1 hτΛ h hsub
       obtain ⟨z, hz, hzR⟩ := hsub (right_mem_Icc.mpr hτ.1)
@@ -514,29 +566,13 @@ lemma exists_action_invariance {m R Λ J : ℝ} (hm : 0 < m) (hR : 0 ≤ R) (hRZ
         refine lt_of_le_of_ne hzR fun heq => ?_
         have h1 : w.action m R (ε * τ) (slowWellEnergy m U ε x v τ) =
             circleAction (fun p => √m * w.position p) (R, 0, ε * τ) := by
-          have h3 : z ^ 2 + (√m * v τ) ^ 2 = R ^ 2 + 0 ^ 2 := by
-            rw [mul_pow, Real.sq_sqrt hm.le, heq]
-            ring
-          rw [slowWellEnergy, hz, w.action_eq_circleAction hm hR hRZ hzR,
-            circleAction_eq_setIntegral hXc _ hR (by simp only [h3]; simp),
-            circleAction_eq_setIntegral hXc _ hR (by simp)]
-          simp only [h3]
+          rw [slowWellEnergy, hz, w.action_eq_circleAction_turningPoint hm hR hRZ heq]
         have h2 : circleAction (fun p => √m * w.position p) (R, 0, r₀) ≤
             circleAction (fun p => √m * w.position p) (R, 0, ε * τ) :=
           hmin ⟨mul_nonneg hε hτ.1, hτΛ⟩
         rw [h1] at hact
         linarith [(abs_le.mp hact).2]
-      obtain ⟨ζ', hζ, hpos⟩ := w.exists_coordinate (h.hasDerivAt_position τ) hzZ hz
-      have hζ0 : w.coordinate (ε * τ) (x τ) = z := by rw [hz, w.coordinate_position hzZ]
-      have hcont : ContinuousAt (fun t => w.coordinate (ε * t) (x t) ^ 2 + m * v t ^ 2) τ :=
-        (hζ.continuousAt.pow 2).add (by fun_prop)
-      have hev := hcont.eventually_lt_const (u := R ^ 2) (by
-        change w.coordinate (ε * τ) (x τ) ^ 2 + m * v τ ^ 2 < R ^ 2
-        rw [hζ0]
-        exact hlt)
-      refine mem_nhdsWithin_of_mem_nhds ?_
-      filter_upwards [hpos, hev] with t h1 h2
-      exact ⟨_, h1, h2.le⟩
+      exact mem_nhdsWithin_of_mem_nhds (w.eventually_confined h hzZ hz hlt)
   exact ⟨hall (right_mem_Icc.mpr ht), hmain ε t x v hε ht htΛ h hall⟩
 
 end WellCoordinate

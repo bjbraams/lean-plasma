@@ -11,6 +11,8 @@ public import Plasma.KineticEquation.MomentEquations
 
 # The Vlasov–Maxwell system
 
+The kinetic equations of collisionless species together with Maxwell's equations.
+
 ## i. Overview
 
 In a hot plasma the particles move in the electric and magnetic fields that they produce together.
@@ -44,6 +46,8 @@ fluid equations.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the Vlasov
   equation. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 19, for Maxwell's
+  equations and the Lorentz force in SI units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

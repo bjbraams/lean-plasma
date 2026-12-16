@@ -19,6 +19,8 @@ import Plasma.VelocityDistribution.SpeedMoments
 
 # Matrix elements of the collision operator for Sonine polynomials
 
+The collision integrals for an expansion of the electron distribution in polynomials.
+
 ## i. Overview
 
 In the calculation of the conductivity and the heat conduction of electrons the perturbation of the
@@ -365,6 +367,91 @@ private lemma collisionDifference_sonineTrial (hT : 0 < (T : ℝ))
   field_simp
   ring
 
+/-- The integrand of the matrix element in terms of the mean velocity `V` and the relative velocity
+`g`. The product of the two Maxwellians is a Gaussian in `V` times a Gaussian in `g`. -/
+private lemma maxwellian_mul_inner_collisionDifference (hT : 0 < (T : ℝ))
+    (a b V g : EuclideanSpace ℝ (Fin 3)) :
+    s.maxwellian kB T n 0 (V + (1 / 2 : ℝ) • g) * s.maxwellian kB T n 0 (V - (1 / 2 : ℝ) • g) *
+      ⟪collisionDifference s s (sonineTrial s kB T 1 a) (sonineTrial s kB T 1 a)
+          (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g),
+        landauTensor ((V + (1 / 2 : ℝ) • g) - (V - (1 / 2 : ℝ) • g))
+          (collisionDifference s s (sonineTrial s kB T 1 b) (sonineTrial s kB T 1 b)
+            (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g))⟫_ℝ =
+    (n / (√Real.pi * s.thermalSpeed kB T) ^ 3) ^ 2 *
+      (1 / (s.mass * s.thermalSpeed kB T ^ 2)) ^ 2 *
+        Real.exp (-(‖g‖ ^ 2 / (√2 * s.thermalSpeed kB T) ^ 2)) *
+      (⟪heatVector a (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g),
+        landauTensor g (heatVector b (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g))⟫_ℝ *
+          Real.exp (-(‖V‖ ^ 2 / (s.thermalSpeed kB T / √2) ^ 2))) := by
+  set w := s.thermalSpeed kB T with hw
+  have hw0 : 0 < w := s.thermalSpeed_pos kB T hT
+  set c := n / (√Real.pi * w) ^ 3 with hc
+  have h1 : (V + (1 / 2 : ℝ) • g) - (V - (1 / 2 : ℝ) • g) = g := by module
+  have h2 : Real.exp (-(‖V + (1 / 2 : ℝ) • g‖ ^ 2 / w ^ 2)) *
+      Real.exp (-(‖V - (1 / 2 : ℝ) • g‖ ^ 2 / w ^ 2)) =
+      Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2)) * Real.exp (-(‖V‖ ^ 2 / (w / √2) ^ 2)) := by
+    rw [← Real.exp_add, ← Real.exp_add, norm_add_sq_real, norm_sub_sq_real, norm_smul, mul_pow,
+      div_pow, mul_pow, Real.sq_sqrt zero_le_two]
+    congr 1
+    norm_num
+    field_simp
+    ring
+  rw [h1, collisionDifference_sonineTrial s kB hT, collisionDifference_sonineTrial s kB hT,
+    map_smul, real_inner_smul_left, real_inner_smul_right]
+  simp only [Species.maxwellian, sub_zero, ← hw, ← hc]
+  linear_combination c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 *
+    ⟪heatVector a (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g),
+      landauTensor g (heatVector b (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g))⟫_ℝ * h2
+
+/-- The integral over the velocities of both particles in the matrix element for the trial functions
+that carry a heat flux. -/
+private lemma integral_inner_collisionDifference (hT : 0 < (T : ℝ))
+    (a b : EuclideanSpace ℝ (Fin 3)) :
+    ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
+      s.maxwellian kB T n 0 p.1 * s.maxwellian kB T n 0 p.2 *
+        ⟪collisionDifference s s (sonineTrial s kB T 1 a) (sonineTrial s kB T 1 a) p.1 p.2,
+          landauTensor (p.1 - p.2) (collisionDifference s s (sonineTrial s kB T 1 b)
+            (sonineTrial s kB T 1 b) p.1 p.2)⟫_ℝ =
+      8 * √2 * n ^ 2 / (3 * √Real.pi * s.mass ^ 2 * s.thermalSpeed kB T) * ⟪a, b⟫_ℝ := by
+  have hint := integrable_collision_integrand s s kB n n 0 hT
+    (isTrialFunction_sonineTrial s kB (T := T) 1 a) (isTrialFunction_sonineTrial s kB (T := T) 1 a)
+    (isTrialFunction_sonineTrial s kB (T := T) 1 b) (isTrialFunction_sonineTrial s kB (T := T) 1 b)
+  rw [integral_mean_relative hint]
+  simp only [maxwellian_mul_inner_collisionDifference s kB hT]
+  set w := s.thermalSpeed kB T with hw
+  have hw0 : 0 < w := s.thermalSpeed_pos kB T hT
+  have hm := s.mass_pos
+  have hwV : 0 < w / √2 := by positivity
+  have hwg : 0 < √2 * w := by positivity
+  set c := n / (√Real.pi * w) ^ 3 with hc
+  simp only [integral_const_mul, integral_meanVelocity hwV]
+  have h3 (g : EuclideanSpace ℝ (Fin 3)) :
+      c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 * Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2)) *
+        (4 * (2 * Real.pi * (w / √2) ^ 5 * Real.Gamma (5 / 2) / 3) *
+          (⟪a, b⟫_ℝ * ‖g‖ + ⟪a, g⟫_ℝ * ⟪b, g⟫_ℝ * ‖g‖⁻¹)) =
+      c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 *
+        (4 * (2 * Real.pi * (w / √2) ^ 5 * Real.Gamma (5 / 2) / 3)) *
+          ((⟪a, b⟫_ℝ * ‖g‖ + ⟪a, g⟫_ℝ * ⟪b, g⟫_ℝ * ‖g‖⁻¹) *
+            Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2))) := by ring
+  simp only [h3]
+  rw [integral_const_mul, integral_relativeVelocity hwg]
+  have hG : Real.Gamma (5 / 2) = 3 / 4 * √Real.pi := by
+    rw [show (5 / 2 : ℝ) = 3 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num),
+      show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num),
+      Real.Gamma_one_half_eq]
+    ring
+  have hpi : Real.pi = √Real.pi ^ 2 := (Real.sq_sqrt Real.pi_pos.le).symm
+  have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  have h20 : 0 < √(2 : ℝ) := by positivity
+  have h22 : √(2 : ℝ) ^ 2 = 2 := Real.sq_sqrt zero_le_two
+  rw [hG, hc]
+  generalize √Real.pi = q at hpi hp0 ⊢
+  rw [hpi]
+  generalize √(2 : ℝ) = r at h20 h22 ⊢
+  field_simp
+  norm_num
+  exact Or.inl (Or.inl h22.symm)
+
 /-- The matrix element of the linearized Landau operator for collisions between particles of the
 same species with the trial functions that carry a heat flux. -/
 lemma collisionForm_sonineElement_one (hT : 0 < (T : ℝ)) (κ : ℝ)
@@ -372,76 +459,6 @@ lemma collisionForm_sonineElement_one (hT : 0 < (T : ℝ)) (κ : ℝ)
     collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
       (sonineElement s kB T 1 a) (sonineElement s kB T 1 b) =
         -(4 * √2 * κ * n ^ 2 / (3 * √Real.pi * s.mass ^ 2 * s.thermalSpeed kB T)) * ⟪a, b⟫_ℝ := by
-  set w := s.thermalSpeed kB T with hw
-  have hw0 : 0 < w := s.thermalSpeed_pos kB T hT
-  have hm := s.mass_pos
-  have hwV : 0 < w / √2 := by positivity
-  have hwg : 0 < √2 * w := by positivity
-  set c := n / (√Real.pi * w) ^ 3 with hc
-  have hint := integrable_collision_integrand s s kB n n 0 hT
-    (isTrialFunction_sonineTrial s kB (T := T) 1 a) (isTrialFunction_sonineTrial s kB (T := T) 1 a)
-    (isTrialFunction_sonineTrial s kB (T := T) 1 b) (isTrialFunction_sonineTrial s kB (T := T) 1 b)
-  have hpoint (V g : EuclideanSpace ℝ (Fin 3)) :
-      s.maxwellian kB T n 0 (V + (1 / 2 : ℝ) • g) * s.maxwellian kB T n 0 (V - (1 / 2 : ℝ) • g) *
-        ⟪collisionDifference s s (sonineTrial s kB T 1 a) (sonineTrial s kB T 1 a)
-            (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g),
-          landauTensor ((V + (1 / 2 : ℝ) • g) - (V - (1 / 2 : ℝ) • g))
-            (collisionDifference s s (sonineTrial s kB T 1 b) (sonineTrial s kB T 1 b)
-              (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g))⟫_ℝ =
-      c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 * Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2)) *
-        (⟪heatVector a (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g),
-          landauTensor g (heatVector b (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g))⟫_ℝ *
-            Real.exp (-(‖V‖ ^ 2 / (w / √2) ^ 2))) := by
-    have h1 : (V + (1 / 2 : ℝ) • g) - (V - (1 / 2 : ℝ) • g) = g := by module
-    have h2 : Real.exp (-(‖V + (1 / 2 : ℝ) • g‖ ^ 2 / w ^ 2)) *
-        Real.exp (-(‖V - (1 / 2 : ℝ) • g‖ ^ 2 / w ^ 2)) =
-        Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2)) * Real.exp (-(‖V‖ ^ 2 / (w / √2) ^ 2)) := by
-      rw [← Real.exp_add, ← Real.exp_add, norm_add_sq_real, norm_sub_sq_real, norm_smul, mul_pow,
-        div_pow, mul_pow, Real.sq_sqrt zero_le_two]
-      congr 1
-      norm_num
-      field_simp
-      ring
-    rw [h1, collisionDifference_sonineTrial s kB hT, collisionDifference_sonineTrial s kB hT,
-      map_smul, real_inner_smul_left, real_inner_smul_right]
-    simp only [Species.maxwellian, sub_zero, ← hw, ← hc]
-    linear_combination c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 *
-      ⟪heatVector a (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g),
-        landauTensor g (heatVector b (V + (1 / 2 : ℝ) • g) (V - (1 / 2 : ℝ) • g))⟫_ℝ * h2
-  have hcalc : ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
-      s.maxwellian kB T n 0 p.1 * s.maxwellian kB T n 0 p.2 *
-        ⟪collisionDifference s s (sonineTrial s kB T 1 a) (sonineTrial s kB T 1 a) p.1 p.2,
-          landauTensor (p.1 - p.2) (collisionDifference s s (sonineTrial s kB T 1 b)
-            (sonineTrial s kB T 1 b) p.1 p.2)⟫_ℝ =
-      8 * √2 * n ^ 2 / (3 * √Real.pi * s.mass ^ 2 * w) * ⟪a, b⟫_ℝ := by
-    rw [integral_mean_relative hint]
-    simp only [hpoint, integral_const_mul, integral_meanVelocity hwV]
-    have h3 (g : EuclideanSpace ℝ (Fin 3)) :
-        c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 * Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2)) *
-          (4 * (2 * Real.pi * (w / √2) ^ 5 * Real.Gamma (5 / 2) / 3) *
-            (⟪a, b⟫_ℝ * ‖g‖ + ⟪a, g⟫_ℝ * ⟪b, g⟫_ℝ * ‖g‖⁻¹)) =
-        c ^ 2 * (1 / (s.mass * w ^ 2)) ^ 2 *
-          (4 * (2 * Real.pi * (w / √2) ^ 5 * Real.Gamma (5 / 2) / 3)) *
-            ((⟪a, b⟫_ℝ * ‖g‖ + ⟪a, g⟫_ℝ * ⟪b, g⟫_ℝ * ‖g‖⁻¹) *
-              Real.exp (-(‖g‖ ^ 2 / (√2 * w) ^ 2))) := by ring
-    simp only [h3]
-    rw [integral_const_mul, integral_relativeVelocity hwg]
-    have hG : Real.Gamma (5 / 2) = 3 / 4 * √Real.pi := by
-      rw [show (5 / 2 : ℝ) = 3 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num),
-        show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num, Real.Gamma_add_one (by norm_num),
-        Real.Gamma_one_half_eq]
-      ring
-    have hpi : Real.pi = √Real.pi ^ 2 := (Real.sq_sqrt Real.pi_pos.le).symm
-    have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
-    have h20 : 0 < √(2 : ℝ) := by positivity
-    have h22 : √(2 : ℝ) ^ 2 = 2 := Real.sq_sqrt zero_le_two
-    rw [hG, hc]
-    generalize √Real.pi = q at hpi hp0 ⊢
-    rw [hpi]
-    generalize √(2 : ℝ) = r at h20 h22 ⊢
-    field_simp
-    norm_num
-    exact Or.inl (Or.inl h22.symm)
   have hsum : collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
       (sonineElement s kB T 1 a) (sonineElement s kB T 1 b) = -(1 / 2) * (κ *
         ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
@@ -452,7 +469,7 @@ lemma collisionForm_sonineElement_one (hT : 0 < (T : ℝ)) (κ : ℝ)
     rw [collisionForm_apply, linearizedCollisionForm]
     simp only [Finset.univ_unique, Finset.sum_singleton]
     rfl
-  rw [hsum, hcalc]
+  rw [hsum, integral_inner_collisionDifference s kB hT]
   ring
 
 /-- Collisions between particles of the same species have no effect on the first trial function,
@@ -721,18 +738,16 @@ private lemma integral_even_moments (hT : 0 < (T : ℝ)) (n : ℝ) :
   · rw [h4]; ring
   · rw [h6]; ring
 
-/-- The pairing of the first two trial functions with the Maxwellian weight. The functions with
-different polynomials are orthogonal. -/
-lemma integral_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : ℝ)
-    (a b : EuclideanSpace ℝ (Fin 3)) :
-    (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 b v * sonineTrial s kB T 0 a v) =
-      n * s.thermalSpeed kB T ^ 2 / 2 * ⟪a, b⟫_ℝ) ∧
-    (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 b v * sonineTrial s kB T 1 a v) = 0) ∧
-    (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 1 b v * sonineTrial s kB T 0 a v) = 0) ∧
-    ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 1 b v * sonineTrial s kB T 1 a v) =
-      5 / 2 * (n * s.thermalSpeed kB T ^ 2 / 2) * ⟪a, b⟫_ℝ := by
+/-- The integral of a polynomial `α + β |v|² + γ |v|⁴` times `⟪a, v⟫ ⟪b, v⟫` over a Maxwellian at
+rest. -/
+private lemma integral_maxwellian_mul_poly_inner (hT : 0 < (T : ℝ)) (n : ℝ)
+    (a b : EuclideanSpace ℝ (Fin 3)) (α β γ : ℝ) :
+    ∫ v, s.maxwellian kB T n 0 v *
+      ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * (⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ)) =
+        ⟪a, b⟫_ℝ / 3 * (α * (3 / 2 * n * s.thermalSpeed kB T ^ 2) +
+          β * (15 / 4 * n * s.thermalSpeed kB T ^ 4) +
+            γ * (105 / 8 * n * s.thermalSpeed kB T ^ 6)) := by
   obtain ⟨e2, e4, e6⟩ := integral_even_moments s kB hT n
-  have hw := (s.thermalSpeed_pos kB T hT).ne'
   set w := s.thermalSpeed kB T with hwdef
   set M : ℝ → ℝ := fun r => n / (√Real.pi * w) ^ 3 * Real.exp (-(r ^ 2 / w ^ 2)) with hM
   have hMv (v : EuclideanSpace ℝ (Fin 3)) : s.maxwellian kB T n 0 v = M ‖v‖ := by
@@ -747,30 +762,41 @@ lemma integral_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : ℝ)
     refine (integrable_maxwellian_mul s kB n 0 hT (by fun_prop) hg).congr
       (Eventually.of_forall fun v => ?_)
     simp only [hMv, mul_comm]
-  have hQ (α β γ : ℝ) : ∫ v : EuclideanSpace ℝ (Fin 3), M ‖v‖ *
-      ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * (⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ)) =
-        ⟪a, b⟫_ℝ / 3 * (α * (3 / 2 * n * w ^ 2) + β * (15 / 4 * n * w ^ 4) +
-          γ * (105 / 8 * n * w ^ 6)) := by
-    have h1 (v : EuclideanSpace ℝ (Fin 3)) : ‖v‖ ^ 2 * ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * M ‖v‖) =
-        α * (‖v‖ ^ (2 * 1) * M ‖v‖) + β * (‖v‖ ^ (2 * 2) * M ‖v‖) +
-          γ * (‖v‖ ^ (2 * 3) * M ‖v‖) := by ring
-    have h2 : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
-        α * (‖v‖ ^ (2 * 1) * M ‖v‖) + β * (‖v‖ ^ (2 * 2) * M ‖v‖) :=
-      ((hi 1).const_mul α).add ((hi 2).const_mul β)
-    have h3 : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
-        ‖v‖ ^ 2 * ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * M ‖v‖) := by
-      simp only [h1]
-      exact h2.add ((hi 3).const_mul γ)
-    have h4 := integral_inner_mul_inner_mul_radial a b
-      (g := fun r => (α + β * r ^ 2 + γ * r ^ 4) * M r) h3 (by fun_prop)
-    have h5 (v : EuclideanSpace ℝ (Fin 3)) : M ‖v‖ * ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) *
-        (⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ)) = ⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ *
-          ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * M ‖v‖) := by ring
-    simp only [h5, h4, h1]
-    rw [integral_add h2 ((hi 3).const_mul γ), integral_add ((hi 1).const_mul α)
-      ((hi 2).const_mul β), integral_const_mul, integral_const_mul, integral_const_mul]
-    norm_num only [e2, e4, e6]
-  simp only [sonineTrial_zero, sonineTrial_one, hMv, ← hwdef]
+  simp only [hMv]
+  have h1 (v : EuclideanSpace ℝ (Fin 3)) : ‖v‖ ^ 2 * ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * M ‖v‖) =
+      α * (‖v‖ ^ (2 * 1) * M ‖v‖) + β * (‖v‖ ^ (2 * 2) * M ‖v‖) +
+        γ * (‖v‖ ^ (2 * 3) * M ‖v‖) := by ring
+  have h2 : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
+      α * (‖v‖ ^ (2 * 1) * M ‖v‖) + β * (‖v‖ ^ (2 * 2) * M ‖v‖) :=
+    ((hi 1).const_mul α).add ((hi 2).const_mul β)
+  have h3 : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
+      ‖v‖ ^ 2 * ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * M ‖v‖) := by
+    simp only [h1]
+    exact h2.add ((hi 3).const_mul γ)
+  have h4 := integral_inner_mul_inner_mul_radial a b
+    (g := fun r => (α + β * r ^ 2 + γ * r ^ 4) * M r) h3 (by fun_prop)
+  have h5 (v : EuclideanSpace ℝ (Fin 3)) : M ‖v‖ * ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) *
+      (⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ)) = ⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ *
+        ((α + β * ‖v‖ ^ 2 + γ * ‖v‖ ^ 4) * M ‖v‖) := by ring
+  simp only [h5, h4, h1]
+  rw [integral_add h2 ((hi 3).const_mul γ), integral_add ((hi 1).const_mul α)
+    ((hi 2).const_mul β), integral_const_mul, integral_const_mul, integral_const_mul]
+  norm_num only [e2, e4, e6]
+
+/-- The pairing of the first two trial functions with the Maxwellian weight. The functions with
+different polynomials are orthogonal. -/
+lemma integral_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : ℝ)
+    (a b : EuclideanSpace ℝ (Fin 3)) :
+    (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 b v * sonineTrial s kB T 0 a v) =
+      n * s.thermalSpeed kB T ^ 2 / 2 * ⟪a, b⟫_ℝ) ∧
+    (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 b v * sonineTrial s kB T 1 a v) = 0) ∧
+    (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 1 b v * sonineTrial s kB T 0 a v) = 0) ∧
+    ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T 1 b v * sonineTrial s kB T 1 a v) =
+      5 / 2 * (n * s.thermalSpeed kB T ^ 2 / 2) * ⟪a, b⟫_ℝ := by
+  have hw := (s.thermalSpeed_pos kB T hT).ne'
+  set w := s.thermalSpeed kB T with hwdef
+  have hQ := integral_maxwellian_mul_poly_inner s kB hT n a b
+  simp only [sonineTrial_zero, sonineTrial_one, ← hwdef]
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine (integral_congr_ae (Eventually.of_forall fun v => ?_)).trans
       ((hQ 1 0 0).trans ?_)

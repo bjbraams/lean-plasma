@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # The plasma dispersion function
 
+The entire function of Fried and Conte and its differential equation.
+
 ## i. Overview
 
 The plasma dispersion function of Fried and Conte is the entire function
@@ -38,6 +40,7 @@ function, `Z z = π^(-1/2) ∫ exp (-t²) / (t - z) dt`.
 ## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
+* [A. Beresnyak, *NRL Plasma Formulary*][beresnyak2023], page 30
 -/
 
 public section

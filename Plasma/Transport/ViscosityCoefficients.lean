@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 # The viscosity coefficients of a magnetized plasma
 
+The magnetic field reduces the linear viscous stress to a few coefficients.
+
 ## i. Overview
 
 The viscous stress in a magnetized plasma is a linear function of the rate of strain. Both are
@@ -53,6 +55,8 @@ signs differ between authors.
 * S. I. Braginskii, Transport processes in a plasma. [ref: braginskii_1965]
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 37, for the stress
+  tensor with five viscosity coefficients. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -211,12 +215,14 @@ private lemma eq_mul_of_comm_I (f : ℂ →ₗ[ℝ] ℂ) (hf : ∀ z, f (I * z) 
   simp only [real_smul]
   ring
 
-/-- A linear map of the three parts that commutes with the rotations acts on each part
-separately. -/
-private lemma exists_coefficients (T : ℝ × ℂ × ℂ →ₗ[ℝ] ℝ × ℂ × ℂ)
+/-- A linear map of the three parts that commutes with the rotations does not mix the parts. The
+rotations by the angles `π` and `π / 2` are sufficient for this. -/
+private lemma offDiagonal_eq_zero (T : ℝ × ℂ × ℂ →ₗ[ℝ] ℝ × ℂ × ℂ)
     (hT : ∀ (θ : ℝ) (x : ℝ × ℂ × ℂ), T (x.1, exp (θ * I) * x.2.1, exp (2 * θ * I) * x.2.2) =
       ((T x).1, exp (θ * I) * (T x).2.1, exp (2 * θ * I) * (T x).2.2)) :
-    ∃ (c₀ : ℝ) (c₁ c₂ : ℂ), ∀ x, T x = (c₀ * x.1, c₁ * x.2.1, c₂ * x.2.2) := by
+    (∀ z, (T (0, z, 0)).1 = 0 ∧ (T (0, z, 0)).2.2 = 0) ∧
+      (∀ w, (T (0, 0, w)).1 = 0 ∧ (T (0, 0, w)).2.1 = 0) ∧
+        ∀ a, (T (a, 0, 0)).2.1 = 0 ∧ (T (a, 0, 0)).2.2 = 0 := by
   have e1 : exp ((Real.pi : ℝ) * I) = -1 := exp_pi_mul_I
   have e2 : exp (2 * (Real.pi : ℝ) * I) = 1 := exp_two_pi_mul_I
   have e3 : exp ((Real.pi / 2 : ℝ) * I) = I := by
@@ -224,10 +230,6 @@ private lemma exists_coefficients (T : ℝ × ℂ × ℂ →ₗ[ℝ] ℝ × ℂ 
     exact exp_pi_div_two_mul_I
   have e4 : exp (2 * (Real.pi / 2 : ℝ) * I) = -1 := by
     rw [← exp_pi_mul_I]
-    push_cast
-    ring_nf
-  have e5 : exp (2 * (Real.pi / 4 : ℝ) * I) = I := by
-    refine Eq.trans ?_ e3
     push_cast
     ring_nf
   have hself {z : ℂ} (h : z = -z) : z = 0 := self_eq_neg.mp h
@@ -266,6 +268,22 @@ private lemma exists_coefficients (T : ℝ × ℂ × ℂ →ₗ[ℝ] ℝ × ℂ 
     have h2 := congrArg (fun x => x.2.2) h'
     simp only [neg_mul, one_mul] at h1 h2
     exact ⟨hself h1, hself h2⟩
+  exact ⟨hz, hw, ha⟩
+
+/-- A linear map of the three parts that commutes with the rotations acts on each part
+separately. -/
+private lemma exists_coefficients (T : ℝ × ℂ × ℂ →ₗ[ℝ] ℝ × ℂ × ℂ)
+    (hT : ∀ (θ : ℝ) (x : ℝ × ℂ × ℂ), T (x.1, exp (θ * I) * x.2.1, exp (2 * θ * I) * x.2.2) =
+      ((T x).1, exp (θ * I) * (T x).2.1, exp (2 * θ * I) * (T x).2.2)) :
+    ∃ (c₀ : ℝ) (c₁ c₂ : ℂ), ∀ x, T x = (c₀ * x.1, c₁ * x.2.1, c₂ * x.2.2) := by
+  have e3 : exp ((Real.pi / 2 : ℝ) * I) = I := by
+    push_cast
+    exact exp_pi_div_two_mul_I
+  have e5 : exp (2 * (Real.pi / 4 : ℝ) * I) = I := by
+    refine Eq.trans ?_ e3
+    push_cast
+    ring_nf
+  obtain ⟨hz, hw, ha⟩ := offDiagonal_eq_zero T hT
   set f : ℂ →ₗ[ℝ] ℂ := (LinearMap.fst ℝ ℂ ℂ ∘ₗ LinearMap.snd ℝ ℝ (ℂ × ℂ)) ∘ₗ T ∘ₗ
     (LinearMap.inr ℝ ℝ (ℂ × ℂ) ∘ₗ LinearMap.inl ℝ ℂ ℂ) with hf
   set g : ℂ →ₗ[ℝ] ℂ := (LinearMap.snd ℝ ℂ ℂ ∘ₗ LinearMap.snd ℝ ℝ (ℂ × ℂ)) ∘ₗ T ∘ₗ

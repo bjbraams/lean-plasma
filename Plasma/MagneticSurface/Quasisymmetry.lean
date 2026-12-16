@@ -15,6 +15,8 @@ import Mathlib.RingTheory.Coprime.Basic
 
 # Quasisymmetric field strength
 
+A field strength that depends on one combination of the angles gives a conserved momentum.
+
 ## i. Overview
 
 The orbits of guiding centers in Boozer coordinates depend on the angles only through the strength

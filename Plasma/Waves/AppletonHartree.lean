@@ -10,6 +10,8 @@ public import Plasma.Waves.ColdPlasma
 
 # The Appleton–Hartree formula
 
+The refractive index of a cold magnetized plasma at high frequency.
+
 ## i. Overview
 
 For waves of high frequency the ions do not move and only the electrons respond. The refractive
@@ -36,6 +38,8 @@ gyroresonance `Y² = 1`.
 * D. R. Hartree, The propagation of electromagnetic waves in a refracting medium in a magnetic
   field. [ref: hartree_1931]
 * E. V. Appleton, Wireless studies of the ionosphere. [ref: appleton_1932]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 52, for the refractive
+  index of electron waves along the magnetic field. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

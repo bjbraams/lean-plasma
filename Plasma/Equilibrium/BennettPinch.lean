@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The Bennett pinch
 
+A plasma column with uniform temperatures that its own magnetic field confines.
+
 ## i. Overview
 
 A cylindrical plasma column with an axial current is held together by its own azimuthal magnetic
@@ -49,6 +51,8 @@ here about the stability of the column.
 
 * W. H. Bennett, Magnetically self-focussing streams. [ref: bennett_1934]
 * J. P. Freidberg, Ideal MHD. [ref: freidberg_2014]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 46, for the Bennett
+  pinch condition in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

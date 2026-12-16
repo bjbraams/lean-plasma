@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 # Current drive by fast ions
 
+The current and the efficiency of an injected beam of fast ions.
+
 ## i. Overview
 
 A beam of fast ions that slows down in the plasma carries a parallel current and transfers its

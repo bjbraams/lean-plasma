@@ -35,7 +35,8 @@ fields that are tangential at the faces.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 5, equation (28), for
+  the divergence theorem. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

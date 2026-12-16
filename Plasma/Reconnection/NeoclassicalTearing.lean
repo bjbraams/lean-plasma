@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The threshold of the neoclassical tearing mode
 
+The island width above which the missing bootstrap current drives growth.
+
 ## i. Overview
 
 The pressure is nearly constant inside a magnetic island. The bootstrap current, which is

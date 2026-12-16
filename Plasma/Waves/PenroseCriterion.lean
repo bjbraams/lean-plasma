@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # The Penrose criterion
 
+A condition on the velocity distribution that is equivalent to growing waves.
+
 ## i. Overview
 
 Let `F` be the weighted sum `∑ q² f₀ / (ε₀ m)` of the distribution functions of a uniform
@@ -201,102 +203,111 @@ lemma integrable_fourier (hF : IsSmoothProfile F) :
     rw [norm_mul, norm_real, Real.norm_eq_abs]
     nlinarith [norm_nonneg (𝓕 G s)]
 
-/-- At a zero `w` of `F'` the integral of `F'(v) / (v - w)` converges and is equal to the integral
-in the Penrose criterion. -/
-lemma integral_deriv_div_eq_penroseIntegral (hF : IsSmoothProfile F) {w : ℝ} (hw : deriv F w = 0) :
-    Integrable (fun v => deriv F v / (v - w)) ∧
-      ∫ v, deriv F v / (v - w) = penroseIntegral F w := by
-  have hgi := hF.integrable_deriv
-  have hgc : Continuous (deriv F) := hF.contDiff_deriv.continuous
-  have hgd : Differentiable ℝ (deriv F) := hF.contDiff_deriv.differentiable (by norm_num)
-  have hFc : Continuous F := hF.contDiff.continuous
-  have hae : ∀ᵐ v : ℝ, v ≠ w := by simp [ae_iff]
-  -- Near `w` the derivative is bounded by a multiple of the distance.
-  obtain ⟨M, hM⟩ : ∃ M, ∀ v ∈ Metric.closedBall w 1, ‖deriv F v‖ ≤ M * ‖v - w‖ := by
-    have hc : ContinuousOn (dslope (deriv F) w) (Metric.closedBall w 1) :=
-      ((continuousOn_dslope (s := univ) univ_mem).mpr
-        ⟨hgc.continuousOn, hgd w⟩).mono (subset_univ _)
-    obtain ⟨M, hM⟩ := (isCompact_closedBall w 1).exists_bound_of_continuousOn hc
-    refine ⟨M, fun v hv => ?_⟩
-    have h1 := sub_smul_dslope (deriv F) w v
-    rw [hw, sub_zero] at h1
-    rw [← h1, norm_smul, mul_comm]
-    exact mul_le_mul_of_nonneg_right (hM v hv) (norm_nonneg _)
-  have hM0 : 0 ≤ M := by
-    have h := (norm_nonneg _).trans (hM (w + 1) (by simp))
-    simpa using h
-  -- The difference of two values of `F` is bounded.
-  set B := ∫ v, ‖deriv F v‖ with hB
-  have hB0 : 0 ≤ B := integral_nonneg fun _ => norm_nonneg _
-  have hFB (v : ℝ) : |F v - F w| ≤ B := by
-    rw [← intervalIntegral.integral_deriv_eq_sub (fun x _ => hF.differentiable x)
-      hgi.intervalIntegrable, ← Real.norm_eq_abs]
-    exact intervalIntegral.norm_integral_le_integral_norm_uIoc.trans
-      (setIntegral_le_integral hgi.norm (Eventually.of_forall fun _ => norm_nonneg _))
-  have hFM {v : ℝ} (hv : |v - w| ≤ 1) : |F v - F w| ≤ M * |v - w| ^ 2 := by
-    have hsub : Metric.closedBall w |v - w| ⊆ Metric.closedBall w 1 :=
-      Metric.closedBall_subset_closedBall hv
-    have h := (convex_closedBall w |v - w|).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := F) (f' := deriv F) (C := M * |v - w|)
-      (fun x _ => (hF.differentiable x).hasDerivAt.hasDerivWithinAt)
-      (fun x hx => (hM x (hsub hx)).trans (by
-        rw [Metric.mem_closedBall, Real.dist_eq] at hx
-        rw [Real.norm_eq_abs]
-        gcongr))
-      (Metric.mem_closedBall_self (abs_nonneg _))
-      (show v ∈ Metric.closedBall w |v - w| by rw [Metric.mem_closedBall, Real.dist_eq])
-    rw [Real.norm_eq_abs, Real.norm_eq_abs] at h
-    calc _ ≤ _ := h
-      _ = _ := by ring
-  have hi1 : Integrable (fun v => deriv F v / (v - w)) := by
-    have hbd : Integrable fun v => 2 * M * (1 + (v - w) ^ 2)⁻¹ + ‖deriv F v‖ :=
-      ((integrable_inv_one_add_sq.comp_sub_right w).const_mul _).add hgi.norm
-    refine hbd.mono' (hgc.measurable.div (by fun_prop)).aestronglyMeasurable ?_
-    filter_upwards [hae] with v hv
-    have hv' : 0 < |v - w| := abs_pos.mpr (sub_ne_zero.mpr hv)
-    rw [norm_div, Real.norm_eq_abs (v - w)]
-    rcases le_total |v - w| 1 with h | h
-    · have h1 : ‖deriv F v‖ / |v - w| ≤ M := by
-        rw [div_le_iff₀ hv']
-        exact hM v (by rwa [Metric.mem_closedBall, Real.dist_eq])
-      have h2 : M ≤ 2 * M * (1 + (v - w) ^ 2)⁻¹ := by
-        rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), ← sq_abs]
-        nlinarith [abs_nonneg (v - w), pow_le_one₀ (abs_nonneg (v - w)) h (n := 2)]
-      linarith [norm_nonneg (deriv F v)]
-    · have h1 : ‖deriv F v‖ / |v - w| ≤ ‖deriv F v‖ := div_le_self (norm_nonneg _) h
-      have h2 : 0 ≤ 2 * M * (1 + (v - w) ^ 2)⁻¹ := by positivity
-      linarith
-  have hi2 : Integrable (fun v => (F v - F w) / (v - w) ^ 2) := by
-    refine ((integrable_inv_one_add_sq.comp_sub_right w).const_mul (2 * (M + B))).mono'
-      (((hFc.sub continuous_const).measurable).div (by fun_prop)).aestronglyMeasurable ?_
-    filter_upwards [hae] with v hv
-    have hv' : 0 < |v - w| := abs_pos.mpr (sub_ne_zero.mpr hv)
-    rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (sq_nonneg (v - w)), ← sq_abs (v - w),
-      ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity)]
-    rcases le_total |v - w| 1 with h | h
-    · have h1 := pow_le_one₀ (abs_nonneg (v - w)) h (n := 2)
-      calc |F v - F w| * (1 + |v - w| ^ 2) ≤ M * |v - w| ^ 2 * 2 := by
-            gcongr
-            · exact hFM h
-            · linarith
-        _ ≤ 2 * (M + B) * |v - w| ^ 2 := by nlinarith [mul_nonneg hB0 (sq_nonneg |v - w|)]
-    · have h1 : 1 ≤ |v - w| ^ 2 := one_le_pow₀ h
-      calc |F v - F w| * (1 + |v - w| ^ 2) ≤ B * (2 * |v - w| ^ 2) := by
-            gcongr
-            · exact hFB v
-            · linarith
-        _ ≤ 2 * (M + B) * |v - w| ^ 2 := by nlinarith [mul_nonneg hM0 (sq_nonneg |v - w|)]
-  refine ⟨hi1, ?_⟩
-  -- The integral of the derivative of `(F v - F w) / (v - w)` is zero.
+/-- A differentiable function with a zero `w` is bounded near `w` by a
+multiple of the distance from `w`. -/
+private lemma exists_abs_le_mul_abs_sub {g : ℝ → ℝ} (hg : Differentiable ℝ g) {w : ℝ}
+    (hw : g w = 0) : ∃ M, 0 ≤ M ∧ ∀ v, |v - w| ≤ 1 → |g v| ≤ M * |v - w| := by
+  have hc : ContinuousOn (dslope g w) (Metric.closedBall w 1) :=
+    ((continuousOn_dslope (s := univ) univ_mem).mpr
+      ⟨hg.continuous.continuousOn, hg w⟩).mono (subset_univ _)
+  obtain ⟨M, hM⟩ := (isCompact_closedBall w 1).exists_bound_of_continuousOn hc
+  refine ⟨M, (norm_nonneg _).trans (hM w (Metric.mem_closedBall_self one_pos.le)), fun v hv => ?_⟩
+  have h1 := sub_smul_dslope g w v
+  rw [hw, sub_zero] at h1
+  rw [← h1, smul_eq_mul, abs_mul, mul_comm]
+  exact mul_le_mul_of_nonneg_right (hM v (by rwa [Metric.mem_closedBall, Real.dist_eq]))
+    (abs_nonneg _)
+
+/-- If the derivative of `F` is at most `M |v - w|` near `w`, then `F v - F w` is at most
+`M |v - w|²` there. -/
+private lemma abs_sub_le_mul_sq (hF : Differentiable ℝ F) {w M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ v, |v - w| ≤ 1 → |deriv F v| ≤ M * |v - w|) {v : ℝ} (hv : |v - w| ≤ 1) :
+    |F v - F w| ≤ M * |v - w| ^ 2 := by
+  have h := (convex_closedBall w |v - w|).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := F) (f' := deriv F) (C := M * |v - w|)
+    (fun x _ => (hF x).hasDerivAt.hasDerivWithinAt)
+    (fun x hx => by
+      rw [Metric.mem_closedBall, Real.dist_eq] at hx
+      exact (hM x (hx.trans hv)).trans (by gcongr))
+    (Metric.mem_closedBall_self (abs_nonneg _))
+    (show v ∈ Metric.closedBall w |v - w| by rw [Metric.mem_closedBall, Real.dist_eq])
+  rw [Real.norm_eq_abs, Real.norm_eq_abs] at h
+  calc _ ≤ _ := h
+    _ = _ := by ring
+
+/-- The difference of two values of a smooth profile is at most the integral of `|F'|`. -/
+private lemma abs_sub_le_integral (hF : IsSmoothProfile F) (v w : ℝ) :
+    |F v - F w| ≤ ∫ v, ‖deriv F v‖ := by
+  rw [← intervalIntegral.integral_deriv_eq_sub (fun x _ => hF.differentiable x)
+    hF.integrable_deriv.intervalIntegrable, ← Real.norm_eq_abs]
+  exact intervalIntegral.norm_integral_le_integral_norm_uIoc.trans
+    (setIntegral_le_integral hF.integrable_deriv.norm (Eventually.of_forall fun _ => norm_nonneg _))
+
+/-- If `g` is integrable and at most `M |v - w|` near `w`, then `g v / (v - w)` is integrable. -/
+private lemma integrable_div_sub {g : ℝ → ℝ} (hg : Integrable g) {w M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ v, |v - w| ≤ 1 → |g v| ≤ M * |v - w|) : Integrable fun v => g v / (v - w) := by
+  have hbd : Integrable fun v => 2 * M * (1 + (v - w) ^ 2)⁻¹ + ‖g v‖ :=
+    ((integrable_inv_one_add_sq.comp_sub_right w).const_mul _).add hg.norm
+  refine hbd.mono' (hg.aestronglyMeasurable.div₀ (by fun_prop)) ?_
+  filter_upwards [(by simp [ae_iff] : ∀ᵐ v : ℝ, v ≠ w)] with v hv
+  have hv' : 0 < |v - w| := abs_pos.mpr (sub_ne_zero.mpr hv)
+  rw [norm_div, Real.norm_eq_abs (v - w)]
+  rcases le_total |v - w| 1 with h | h
+  · have h1 : ‖g v‖ / |v - w| ≤ M := by
+      rw [div_le_iff₀ hv']
+      exact hM v h
+    have h2 : M ≤ 2 * M * (1 + (v - w) ^ 2)⁻¹ := by
+      rw [← div_eq_mul_inv, le_div_iff₀ (by positivity), ← sq_abs]
+      nlinarith [abs_nonneg (v - w), pow_le_one₀ (abs_nonneg (v - w)) h (n := 2)]
+    linarith [norm_nonneg (g v)]
+  · have h1 : ‖g v‖ / |v - w| ≤ ‖g v‖ := div_le_self (norm_nonneg _) h
+    have h2 : 0 ≤ 2 * M * (1 + (v - w) ^ 2)⁻¹ := by positivity
+    linarith
+
+/-- If `f` is bounded by `B` and at most `M |v - w|²` near `w`, then `f v / (v - w)²` is
+integrable. -/
+private lemma integrable_div_sub_sq {f : ℝ → ℝ} (hf : Measurable f) {w M B : ℝ} (hM0 : 0 ≤ M)
+    (hB : ∀ v, |f v| ≤ B) (hM : ∀ v, |v - w| ≤ 1 → |f v| ≤ M * |v - w| ^ 2) :
+    Integrable fun v => f v / (v - w) ^ 2 := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB w)
+  refine ((integrable_inv_one_add_sq.comp_sub_right w).const_mul (2 * (M + B))).mono'
+    (hf.div (by fun_prop)).aestronglyMeasurable ?_
+  filter_upwards [(by simp [ae_iff] : ∀ᵐ v : ℝ, v ≠ w)] with v hv
+  have hv' : 0 < |v - w| := abs_pos.mpr (sub_ne_zero.mpr hv)
+  rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (sq_nonneg (v - w)), ← sq_abs (v - w),
+    ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity)]
+  rcases le_total |v - w| 1 with h | h
+  · have h1 := pow_le_one₀ (abs_nonneg (v - w)) h (n := 2)
+    calc |f v| * (1 + |v - w| ^ 2) ≤ M * |v - w| ^ 2 * 2 := by
+          gcongr
+          · exact hM v h
+          · linarith
+      _ ≤ 2 * (M + B) * |v - w| ^ 2 := by nlinarith [mul_nonneg hB0 (sq_nonneg |v - w|)]
+  · have h1 : 1 ≤ |v - w| ^ 2 := one_le_pow₀ h
+    calc |f v| * (1 + |v - w| ^ 2) ≤ B * (2 * |v - w| ^ 2) := by
+          gcongr
+          · exact hB v
+          · linarith
+      _ ≤ 2 * (M + B) * |v - w| ^ 2 := by nlinarith [mul_nonneg hM0 (sq_nonneg |v - w|)]
+
+/-- The derivative of the difference quotient `(F v - F w) / (v - w)` with respect to `v`. -/
+private lemma hasDerivAt_differenceQuotient (hF : Differentiable ℝ F) {v w : ℝ} (hv : v ≠ w) :
+    HasDerivAt (fun v => (F v - F w) / (v - w))
+      (deriv F v / (v - w) - (F v - F w) / (v - w) ^ 2) v := by
+  have h1 := sub_ne_zero.mpr hv
+  refine (((hF v).hasDerivAt.sub_const (F w)).fun_div
+    ((hasDerivAt_id v).sub_const w) h1).congr_deriv ?_
+  simp only [id]
+  field_simp
+
+/-- Let `F v - F w` be bounded and at most `M |v - w|²` near `w`. Then the derivative of the
+difference quotient `(F v - F w) / (v - w)` has the integral zero if it is integrable. -/
+private lemma integral_deriv_differenceQuotient_eq_zero (hF : Differentiable ℝ F) {w M B : ℝ}
+    (hB : ∀ v, |F v - F w| ≤ B) (hM : ∀ v, |v - w| ≤ 1 → |F v - F w| ≤ M * |v - w| ^ 2)
+    (hi : Integrable fun v => deriv F v / (v - w) - (F v - F w) / (v - w) ^ 2) :
+    ∫ v, (deriv F v / (v - w) - (F v - F w) / (v - w) ^ 2) = 0 := by
   set H : ℝ → ℝ := fun v => (F v - F w) / (v - w) with hH
   have hHw : H w = 0 := by simp [hH]
-  have hHd {v : ℝ} (hv : v ≠ w) :
-      HasDerivAt H (deriv F v / (v - w) - (F v - F w) / (v - w) ^ 2) v := by
-    have h1 := sub_ne_zero.mpr hv
-    refine (((hF.differentiable v).hasDerivAt.sub_const (F w)).fun_div
-      ((hasDerivAt_id v).sub_const w) h1).congr_deriv ?_
-    simp only [id]
-    field_simp
   have hHc : ContinuousAt H w := by
     rw [ContinuousAt, hHw]
     refine squeeze_zero_norm' (a := fun v => M * |v - w|) ?_ ?_
@@ -306,7 +317,7 @@ lemma integral_deriv_div_eq_penroseIntegral (hF : IsSmoothProfile F) {w : ℝ} (
       · simp [hH]
       · have hv' : 0 < |v - w| := abs_pos.mpr (sub_ne_zero.mpr hvw)
         rw [hH, Real.norm_eq_abs, abs_div, div_le_iff₀ hv']
-        calc _ ≤ _ := hFM hv
+        calc _ ≤ _ := hM v hv
           _ = _ := by ring
     · have h1 : Continuous fun v => M * |v - w| := by fun_prop
       simpa using h1.tendsto w
@@ -314,17 +325,32 @@ lemma integral_deriv_div_eq_penroseIntegral (hF : IsSmoothProfile F) {w : ℝ} (
     refine squeeze_zero_norm (a := fun v => B / |v - w|) (fun v => ?_)
       (tendsto_const_nhds.div_atTop hl)
     rw [hH, Real.norm_eq_abs, abs_div]
-    exact div_le_div_of_nonneg_right (hFB v) (abs_nonneg _)
-  have hi := hi1.sub hi2
+    exact div_le_div_of_nonneg_right (hB v) (abs_nonneg _)
   have h1 := integral_Ioi_of_hasDerivAt_of_tendsto hHc.continuousWithinAt
-    (fun v hv => hHd (ne_of_gt hv)) hi.integrableOn
+    (fun v hv => hasDerivAt_differenceQuotient hF (ne_of_gt hv)) hi.integrableOn
     (hHlim (tendsto_abs_atTop_atTop.comp (tendsto_atTop_add_const_right _ (-w) tendsto_id)))
   have h2 := integral_Iic_of_hasDerivAt_of_tendsto hHc.continuousWithinAt
-    (fun v hv => hHd (ne_of_lt hv)) hi.integrableOn
+    (fun v hv => hasDerivAt_differenceQuotient hF (ne_of_lt hv)) hi.integrableOn
     (hHlim (tendsto_abs_atBot_atTop.comp (tendsto_atBot_add_const_right _ (-w) tendsto_id)))
   have h3 := intervalIntegral.integral_Iic_add_Ioi (b := w) hi.integrableOn hi.integrableOn
-  simp only [Pi.sub_apply] at h3
   rw [h1, h2, hHw, sub_zero, add_zero] at h3
+  exact h3.symm
+
+/-- At a zero `w` of `F'` the integral of `F'(v) / (v - w)` converges and is equal to the integral
+in the Penrose criterion. -/
+lemma integral_deriv_div_eq_penroseIntegral (hF : IsSmoothProfile F) {w : ℝ} (hw : deriv F w = 0) :
+    Integrable (fun v => deriv F v / (v - w)) ∧
+      ∫ v, deriv F v / (v - w) = penroseIntegral F w := by
+  obtain ⟨M, hM0, hM⟩ := exists_abs_le_mul_abs_sub
+    (hF.contDiff_deriv.differentiable (by norm_num)) hw
+  have hFB (v : ℝ) := hF.abs_sub_le_integral v w
+  have hFM (v : ℝ) (hv : |v - w| ≤ 1) := abs_sub_le_mul_sq hF.differentiable hM0 hM hv
+  have hi1 := integrable_div_sub hF.integrable_deriv hM0 hM
+  have hi2 : Integrable fun v => (F v - F w) / (v - w) ^ 2 := integrable_div_sub_sq
+    (hF.contDiff.continuous.sub continuous_const).measurable hM0 hFB hFM
+  refine ⟨hi1, ?_⟩
+  -- The integral of the derivative of `(F v - F w) / (v - w)` is zero.
+  have h3 := integral_deriv_differenceQuotient_eq_zero hF.differentiable hFB hFM (hi1.sub hi2)
   have h4 := integral_sub hi1 hi2
   rw [penroseIntegral]
   linarith

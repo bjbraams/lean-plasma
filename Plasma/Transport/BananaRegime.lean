@@ -11,6 +11,8 @@ import Mathlib.Tactic.FieldSimp
 
 # Estimates for the banana regime
 
+The width of trapped orbits and the size of the diffusion they cause.
+
 ## i. Overview
 
 In a torus with the inverse aspect ratio `ε`, safety factor `q` and major radius `R₀`, particles of

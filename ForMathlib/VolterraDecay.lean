@@ -15,6 +15,8 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 # Volterra equations of convolution type
 
+Exponential decay of the solution for a small kernel.
+
 ## i. Overview
 
 Let `y t = S t + ∫_0^t K (t - s) y s ds` for `t ≥ 0`, where `S` is bounded by `A exp (-γ t)`. If the
@@ -50,6 +52,21 @@ open MeasureTheory Set
 
 -/
 
+/-- The integral of `φ (t - s)` over `0 ≤ s ≤ t` is at most the integral of a nonnegative function
+`φ` over the positive half-line. -/
+private lemma intervalIntegral_comp_sub_left_le {φ : ℝ → ℝ} (h0 : ∀ τ, 0 ≤ φ τ)
+    (hφ : IntegrableOn φ (Ioi 0)) {t : ℝ} (ht : 0 ≤ t) :
+    IntervalIntegrable (fun s => φ (t - s)) volume 0 t ∧
+      ∫ s in (0 : ℝ)..t, φ (t - s) ≤ ∫ τ in Ioi 0, φ τ := by
+  constructor
+  · have hφi : IntervalIntegrable φ volume 0 t :=
+      (intervalIntegrable_iff_integrableOn_Ioc_of_le ht).mpr (hφ.mono_set Ioc_subset_Ioi_self)
+    simpa using (hφi.comp_sub_left t).symm
+  · rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero,
+      intervalIntegral.integral_of_le ht]
+    exact setIntegral_mono_set hφ (Filter.Eventually.of_forall h0)
+      (Filter.Eventually.of_forall Ioc_subset_Ioi_self)
+
 /-- A continuous solution of a Volterra equation of convolution type decays at the exponential rate
 `γ` if the inhomogeneous term does and the norm of the kernel with the weight `exp (γ τ)` is less
 than one. -/
@@ -67,16 +84,7 @@ lemma norm_le_of_volterra {y S K : ℝ → ℂ} {A γ θ : ℝ} (hy : Continuous
   have hM0 : 0 ≤ M := by positivity
   have hle : ∀ s ∈ Icc 0 t, ‖y s‖ * Real.exp (γ * s) ≤ M := fun s hs => hmax hs
   set φ : ℝ → ℝ := fun τ => ‖K τ‖ * Real.exp (γ * τ) with hφ
-  have hφi : IntervalIntegrable φ volume 0 t₀ :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le ht₀.1).mpr (hK.mono_set Ioc_subset_Ioi_self)
-  have hφt : ∫ s in (0 : ℝ)..t₀, φ (t₀ - s) ≤ θ := by
-    rw [intervalIntegral.integral_comp_sub_left, sub_self, sub_zero,
-      intervalIntegral.integral_of_le ht₀.1]
-    exact (setIntegral_mono_set hK (Filter.Eventually.of_forall fun τ => by positivity)
-      (Filter.Eventually.of_forall Ioc_subset_Ioi_self)).trans hθ
-  have hφi' : IntervalIntegrable (fun s => φ (t₀ - s)) volume 0 t₀ := by
-    have h1 := (hφi.comp_sub_left t₀).symm
-    simpa using h1
+  obtain ⟨hφi', hφt⟩ := intervalIntegral_comp_sub_left_le (φ := φ) (fun τ => by positivity) hK ht₀.1
   have hint : ‖∫ s in (0 : ℝ)..t₀, K (t₀ - s) * y s‖ ≤ M * θ * Real.exp (-(γ * t₀)) := by
     have h1 : ‖∫ s in (0 : ℝ)..t₀, K (t₀ - s) * y s‖ ≤
         ∫ s in (0 : ℝ)..t₀, M * Real.exp (-(γ * t₀)) * φ (t₀ - s) := by
@@ -96,7 +104,7 @@ lemma norm_le_of_volterra {y S K : ℝ → ℂ} {A γ θ : ℝ} (hy : Continuous
     refine h1.trans ?_
     rw [intervalIntegral.integral_const_mul]
     calc M * Real.exp (-(γ * t₀)) * ∫ s in (0 : ℝ)..t₀, φ (t₀ - s)
-        ≤ M * Real.exp (-(γ * t₀)) * θ := by gcongr
+        ≤ M * Real.exp (-(γ * t₀)) * θ := by gcongr; exact hφt.trans hθ
       _ = _ := by ring
   have hMle : M ≤ A + M * θ := by
     have h1 : ‖y t₀‖ ≤ (A + M * θ) * Real.exp (-(γ * t₀)) := by
@@ -173,14 +181,82 @@ lemma eqOn_of_volterra {y z S K : ℝ → ℂ} {B : ℝ} (hy : ContinuousOn y (I
       ring) ht
   simpa [sub_eq_zero] using key
 
+/-- A bounded function `u` is integrated against a kernel with a bound `B` and the exponential
+weight `exp (-Λ t)`. For `2 B ≤ Λ` the result is at most half the bound of `u`. -/
+private lemma norm_integral_weight_mul_le {K u : ℝ → ℂ} {B M Λ t : ℝ} (hΛ : 0 < Λ)
+    (hBΛ : 2 * B ≤ Λ) (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B) (hu : ∀ s, ‖u s‖ ≤ M) (ht : 0 ≤ t) :
+    ‖∫ s in (0 : ℝ)..t, Real.exp (-Λ * max (t - s) 0) * K (max (t - s) 0) * u s‖ ≤ M / 2 := by
+  have hB : 0 ≤ B := (norm_nonneg _).trans (hK 0 le_rfl)
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hu 0)
+  have h4 : IntegrableOn (fun τ : ℝ => B * M * Real.exp (-Λ * τ)) (Ioi 0) :=
+    (integrableOn_exp_mul_Ioi (by linarith) 0).const_mul _
+  obtain ⟨h5, h6⟩ := intervalIntegral_comp_sub_left_le (fun τ => by positivity) h4 ht
+  have h1 : ‖∫ s in (0 : ℝ)..t, Real.exp (-Λ * max (t - s) 0) * K (max (t - s) 0) * u s‖ ≤
+      ∫ s in (0 : ℝ)..t, B * M * Real.exp (-Λ * (t - s)) := by
+    refine intervalIntegral.norm_integral_le_of_norm_le ht
+      (Filter.Eventually.of_forall fun s hs => ?_) h5
+    have h2 : 0 ≤ t - s := sub_nonneg.mpr hs.2
+    rw [max_eq_left h2, norm_mul, norm_mul, Complex.norm_real,
+      Real.norm_of_nonneg (Real.exp_pos _).le]
+    calc Real.exp (-Λ * (t - s)) * ‖K (t - s)‖ * ‖u s‖ ≤ Real.exp (-Λ * (t - s)) * B * M := by
+          gcongr
+          · exact hK _ h2
+          · exact hu s
+      _ = _ := by ring
+  refine (h1.trans h6).trans ?_
+  rw [integral_const_mul, integral_exp_mul_Ioi (by linarith), mul_zero, Real.exp_zero, neg_div,
+    div_neg, neg_neg, mul_one_div, div_le_iff₀ hΛ]
+  linarith [mul_le_mul_of_nonneg_left hBΛ hM]
+
 open scoped BoundedContinuousFunction in
+/-- A Volterra equation with a bounded continuous inhomogeneous term and a continuous kernel has a
+bounded continuous solution if the integral operator reduces the bound of each function by a factor
+of two. The solution is the fixed point of a contraction. -/
+private lemma exists_volterra_solution_of_contraction {S K : ℝ → ℂ} {A : ℝ} (hSc : Continuous S)
+    (hKc : Continuous K) (hS : ∀ t, ‖S t‖ ≤ A)
+    (hK : ∀ t, 0 ≤ t → ∀ (u : ℝ → ℂ) (M : ℝ), (∀ s, ‖u s‖ ≤ M) →
+      ‖∫ s in (0 : ℝ)..t, K (t - s) * u s‖ ≤ M / 2) :
+    ∃ u : ℝ → ℂ, Continuous u ∧
+      ∀ t, 0 ≤ t → u t = S t + ∫ s in (0 : ℝ)..t, K (t - s) * u s := by
+  have hcont (u : ℝ →ᵇ ℂ) :
+      Continuous fun t : ℝ => S t + ∫ s in (0 : ℝ)..max t 0, K (max t 0 - s) * u s := by
+    refine hSc.add ?_
+    have h1 : Continuous (Function.uncurry fun (t s : ℝ) => K (max t 0 - s) * u s) := by
+      have h2 : Continuous fun p : ℝ × ℝ => K (max p.1 0 - p.2) := hKc.comp (by fun_prop)
+      exact h2.mul (u.continuous.comp continuous_snd)
+    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous h1 (by fun_prop)
+  let Φ (u : ℝ →ᵇ ℂ) : ℝ →ᵇ ℂ := BoundedContinuousFunction.ofNormedAddCommGroup
+    (fun t : ℝ => S t + ∫ s in (0 : ℝ)..max t 0, K (max t 0 - s) * u s) (hcont u) (A + ‖u‖ / 2)
+    fun t => (norm_add_le _ _).trans
+      (add_le_add (hS t) (hK _ (le_max_right _ _) u _ u.norm_coe_le_norm))
+  have hΦ (u : ℝ →ᵇ ℂ) (t : ℝ) :
+      Φ u t = S t + ∫ s in (0 : ℝ)..max t 0, K (max t 0 - s) * u s := rfl
+  have hlip : ContractingWith (1 / 2) Φ := by
+    refine ⟨by rw [← NNReal.coe_lt_coe]; norm_num, LipschitzWith.of_dist_le_mul fun u w => ?_⟩
+    rw [BoundedContinuousFunction.dist_le (by positivity)]
+    intro t
+    have hi (v : ℝ →ᵇ ℂ) : IntervalIntegrable (fun s => K (max t 0 - s) * v s) volume 0
+        (max t 0) :=
+      Continuous.intervalIntegrable ((hKc.comp (by fun_prop)).mul v.continuous) _ _
+    rw [dist_eq_norm, hΦ, hΦ, add_sub_add_left_eq_sub,
+      ← intervalIntegral.integral_sub (hi u) (hi w)]
+    simp only [← mul_sub]
+    refine (hK _ (le_max_right _ _) (fun s => u s - w s) (dist u w) fun s => ?_).trans_eq ?_
+    · rw [← dist_eq_norm]
+      exact BoundedContinuousFunction.dist_coe_le_dist s
+    · push_cast
+      ring
+  obtain ⟨u, hu⟩ : ∃ u, Φ u = u := ⟨_, hlip.fixedPoint_isFixedPt⟩
+  refine ⟨u, u.continuous, fun t ht => ?_⟩
+  have h1 := hΦ u t
+  rwa [hu, max_eq_left ht] at h1
+
 /-- A Volterra equation of convolution type has a continuous solution if the inhomogeneous term and
 the kernel are continuous and bounded on the half-line. -/
 lemma exists_volterra_solution_of_bounded {S K : ℝ → ℂ} {A B : ℝ} (hSc : ContinuousOn S (Ici 0))
     (hKc : ContinuousOn K (Ici 0)) (hS : ∀ t, 0 ≤ t → ‖S t‖ ≤ A) (hK : ∀ t, 0 ≤ t → ‖K t‖ ≤ B) :
     ∃ y : ℝ → ℂ, Continuous y ∧
       ∀ t, 0 ≤ t → y t = S t + ∫ s in (0 : ℝ)..t, K (t - s) * y s := by
-  have hA : 0 ≤ A := (norm_nonneg _).trans (hS 0 le_rfl)
   have hB : 0 ≤ B := (norm_nonneg _).trans (hK 0 le_rfl)
   set Λ : ℝ := 2 * B + 1 with hΛ
   have hΛ0 : 0 < Λ := by linarith
@@ -198,78 +274,15 @@ lemma exists_volterra_solution_of_bounded {S K : ℝ → ℂ} {A B : ℝ} (hSc :
       positivity
     calc _ ≤ 1 * A := by gcongr; exact hS _ (le_max_right _ _)
       _ = A := one_mul A
-  -- The norm of the kernel.
-  have hKint {t M : ℝ} (ht : 0 ≤ t) {u : ℝ → ℂ} (hu : ∀ s, ‖u s‖ ≤ M) :
-      ‖∫ s in (0 : ℝ)..t, K₁ (t - s) * u s‖ ≤ M / 2 := by
-    have hM : 0 ≤ M := (norm_nonneg _).trans (hu 0)
-    have h1 : ‖∫ s in (0 : ℝ)..t, K₁ (t - s) * u s‖ ≤
-        ∫ s in (0 : ℝ)..t, (fun τ => B * M * Real.exp (-Λ * τ)) (t - s) := by
-      refine intervalIntegral.norm_integral_le_of_norm_le ht
-        (Filter.Eventually.of_forall fun s hs => ?_)
-        (Continuous.intervalIntegrable (by fun_prop) _ _)
-      have h2 : 0 ≤ t - s := sub_nonneg.mpr hs.2
-      simp only [hK₁, max_eq_left h2]
-      rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
-      calc Real.exp (-Λ * (t - s)) * ‖K (t - s)‖ * ‖u s‖ ≤ Real.exp (-Λ * (t - s)) * B * M := by
-            gcongr
-            · exact hK _ h2
-            · exact hu s
-        _ = _ := by ring
-    refine h1.trans ?_
-    rw [intervalIntegral.integral_comp_sub_left (fun τ => B * M * Real.exp (-Λ * τ)), sub_self,
-      sub_zero, intervalIntegral.integral_const_mul]
-    have h3 : ∫ τ in (0 : ℝ)..t, Real.exp (-Λ * τ) ≤ 1 / Λ := by
-      rw [intervalIntegral.integral_of_le ht]
-      have h4 : IntegrableOn (fun τ : ℝ => Real.exp (-Λ * τ)) (Ioi 0) :=
-        integrableOn_exp_mul_Ioi (by linarith) 0
-      refine (setIntegral_mono_set h4 (Filter.Eventually.of_forall fun τ => (Real.exp_pos _).le)
-        (Filter.Eventually.of_forall Ioc_subset_Ioi_self)).trans_eq ?_
-      rw [integral_exp_mul_Ioi (by linarith), mul_zero, Real.exp_zero, neg_div, div_neg, neg_neg]
-    have h5 : B * (1 / Λ) ≤ 1 / 2 := by
-      rw [mul_one_div, div_le_iff₀ hΛ0]
-      linarith
-    calc B * M * ∫ τ in (0 : ℝ)..t, Real.exp (-Λ * τ) ≤ B * M * (1 / Λ) := by gcongr
-      _ = M * (B * (1 / Λ)) := by ring
-      _ ≤ M * (1 / 2) := by gcongr
-      _ = M / 2 := by ring
-  have hcont (u : ℝ →ᵇ ℂ) :
-      Continuous fun t : ℝ => S₁ t + ∫ s in (0 : ℝ)..max t 0, K₁ (max t 0 - s) * u s := by
-    refine hS₁c.add ?_
-    have h1 : Continuous (Function.uncurry fun (t s : ℝ) => K₁ (max t 0 - s) * u s) := by
-      have h2 : Continuous fun p : ℝ × ℝ => K₁ (max p.1 0 - p.2) := hK₁c.comp (by fun_prop)
-      exact h2.mul (u.continuous.comp continuous_snd)
-    exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous h1 (by fun_prop)
-  let Φ (u : ℝ →ᵇ ℂ) : ℝ →ᵇ ℂ := BoundedContinuousFunction.ofNormedAddCommGroup
-    (fun t : ℝ => S₁ t + ∫ s in (0 : ℝ)..max t 0, K₁ (max t 0 - s) * u s) (hcont u) (A + ‖u‖ / 2)
-    fun t => (norm_add_le _ _).trans
-      (add_le_add (hS₁b t) (hKint (le_max_right _ _) u.norm_coe_le_norm))
-  have hΦ (u : ℝ →ᵇ ℂ) (t : ℝ) :
-      Φ u t = S₁ t + ∫ s in (0 : ℝ)..max t 0, K₁ (max t 0 - s) * u s := rfl
-  have hlip : ContractingWith (1 / 2) Φ := by
-    refine ⟨by rw [← NNReal.coe_lt_coe]; norm_num, LipschitzWith.of_dist_le_mul fun u w => ?_⟩
-    rw [BoundedContinuousFunction.dist_le (by positivity)]
-    intro t
-    have hi (v : ℝ →ᵇ ℂ) : IntervalIntegrable (fun s => K₁ (max t 0 - s) * v s) volume 0
-        (max t 0) :=
-      Continuous.intervalIntegrable ((hK₁c.comp (by fun_prop)).mul v.continuous) _ _
-    rw [dist_eq_norm, hΦ, hΦ, add_sub_add_left_eq_sub,
-      ← intervalIntegral.integral_sub (hi u) (hi w)]
-    simp only [← mul_sub]
-    refine (hKint (M := dist u w) (le_max_right _ _) (u := fun s => u s - w s) fun s => ?_).trans_eq
-      ?_
-    · rw [← dist_eq_norm]
-      exact BoundedContinuousFunction.dist_coe_le_dist s
-    · push_cast
-      ring
-  obtain ⟨u, hu⟩ : ∃ u, Φ u = u := ⟨_, hlip.fixedPoint_isFixedPt⟩
+  obtain ⟨u, huc, hu⟩ := exists_volterra_solution_of_contraction hS₁c hK₁c hS₁b
+    fun t ht u M hM => norm_integral_weight_mul_le hΛ0 (by linarith) hK hM ht
+  -- The weight is removed from the solution.
   refine ⟨fun t => Real.exp (Λ * t) * u t, by fun_prop, fun t ht => ?_⟩
-  have h1 := hΦ u t
-  rw [hu, max_eq_left ht] at h1
   have h2 (x : ℝ) : ((Real.exp (Λ * x) : ℝ) : ℂ) * ((Real.exp (-Λ * x) : ℝ) : ℂ) = 1 := by
     rw [← Complex.ofReal_mul, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero,
       Complex.ofReal_one]
   simp only
-  rw [h1, mul_add, ← intervalIntegral.integral_const_mul]
+  rw [hu t ht, mul_add, ← intervalIntegral.integral_const_mul]
   congr 1
   · simp only [hS₁, max_eq_left ht]
     rw [← mul_assoc, h2, one_mul]

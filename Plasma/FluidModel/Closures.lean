@@ -11,6 +11,8 @@ public import Plasma.FluidModel.PressureEquation
 
 # Closures of the fluid equations
 
+Hypotheses on the pressure tensor and the heat flux that close the moment equations.
+
 ## i. Overview
 
 The equations for the density, the mean velocity and the pressure of a species contain moments that

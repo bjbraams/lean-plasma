@@ -14,6 +14,8 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 
 # The Bohm criterion for a planar sheath
 
+Cold ions enter a sheath at least at the speed of sound.
+
 ## i. Overview
 
 A thin sheath of positive charge separates a plasma from a wall. Ions are singly charged and cold,
@@ -48,7 +50,8 @@ the function to be positive at every positive potential drop.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 29, for the ion sound
+  velocity in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The external kink mode
 
+The stability of a plasma column that is surrounded by a vacuum and a wall.
+
 ## i. Overview
 
 A cylindrical plasma column of radius `a` with the axial field `B₀` and the axial period `2 π R₀` is
@@ -92,6 +94,24 @@ lemma hasDerivAt_vacuumFlux (b c : ℝ) {r : ℝ} (hr : r ≠ 0) :
   field_simp
   ring
 
+/-- The derivative by which the energy density of a helical flux `φ` differs from that of the vacuum
+field with the flux `c (b² / r - r)`, up to a square. -/
+private lemma hasDerivAt_vacuumBoundaryTerm (b c : ℝ) {φ : ℝ → ℝ} {φ' r : ℝ} (hr : r ≠ 0)
+    (hφ : HasDerivAt φ φ' r) : HasDerivAt
+      (fun r => -(c * (b ^ 2 / r + r)) * (2 * φ r - c * (b ^ 2 / r - r)))
+      ((-(2 * c * (b ^ 2 / r ^ 2 + 1) * r)) * φ' + (2 * c * (b ^ 2 / r - r) / r) * φ r -
+        c ^ 2 * (b ^ 2 / r ^ 2 + 1) ^ 2 * r - (c * (b ^ 2 / r - r)) ^ 2 / r) r := by
+  have h1 : HasDerivAt (fun r => b ^ 2 / r) (-(b ^ 2 / r ^ 2)) r := by
+    have h := (hasDerivAt_inv hr).const_mul (b ^ 2)
+    simp only [← div_eq_mul_inv] at h
+    refine h.congr_deriv ?_
+    field_simp
+  refine ((((h1.fun_add (hasDerivAt_id r)).const_mul c).fun_neg).fun_mul
+    ((hφ.const_mul 2).fun_sub ((h1.fun_sub (hasDerivAt_id r)).const_mul c))).congr_deriv ?_
+  simp only [id_eq]
+  field_simp
+  ring
+
 /-- The energy of every helical flux that vanishes on the wall is at least `λ φ(a)²`. -/
 lemma vacuumEnergy_ge (ha : 0 < a) (hab : a < b) {φ φ' : ℝ → ℝ}
     (hφ : ∀ r ∈ Set.Icc a b, HasDerivAt φ (φ' r) r) (hφ' : ContinuousOn φ' (Set.Icc a b))
@@ -109,18 +129,7 @@ lemma vacuumEnergy_ge (ha : 0 < a) (hab : a < b) {φ φ' : ℝ → ℝ}
       (fun r => -(c * (b ^ 2 / r + r)) * (2 * φ r - c * (b ^ 2 / r - r))) (g' r) r := by
     intro r hr
     rw [hu] at hr
-    have hr' := (hr0 hr).ne'
-    have h1 : HasDerivAt (fun r => b ^ 2 / r) (-(b ^ 2 / r ^ 2)) r := by
-      have h := (hasDerivAt_inv hr').const_mul (b ^ 2)
-      simp only [← div_eq_mul_inv] at h
-      refine h.congr_deriv ?_
-      field_simp
-    refine ((((h1.fun_add (hasDerivAt_id r)).const_mul c).fun_neg).fun_mul
-      (((hφ r hr).const_mul 2).fun_sub
-        ((h1.fun_sub (hasDerivAt_id r)).const_mul c))).congr_deriv ?_
-    simp only [hg', id_eq]
-    field_simp
-    ring
+    exact hasDerivAt_vacuumBoundaryTerm b c (hr0 hr).ne' (hφ r hr)
   have hg'c : ContinuousOn g' (Set.uIcc a b) := by
     rw [hu]
     have h0 : ∀ r ∈ Set.Icc a b, r ≠ 0 := fun r hr => (hr0 hr).ne'

@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The ballooning equation of the `s`–`α` model
 
+Short-wavelength pressure-driven modes along a field line of a tokamak.
+
 ## i. Overview
 
 In the `s`–`α` model of a tokamak with circular flux surfaces at large aspect ratio a ballooning

@@ -19,6 +19,8 @@ import TauCeti.Analysis.Complex.Conformal.Rouche
 
 # The number of roots in the upper half-plane
 
+The number of solutions of `f u = κ` from the real boundary values of `f`.
+
 ## i. Overview
 
 Let `f` be continuous on the closed upper half-plane, holomorphic on the open half-plane and zero in
@@ -41,6 +43,7 @@ is no root for large `κ`.
 - `halfPlaneRootCount_add_card` : The formula for the number of roots.
 - `halfPlaneRootCount_eq_zero_iff` : The number is zero if and only if there is no root.
 
+- `eventually_halfPlaneRootCount_eq_add_card` : The local variation of the number of roots.
 ## iii. Table of contents
 
 - A. Values near the boundary
@@ -250,6 +253,118 @@ private lemma norm_halfProj_sub_le (u w : ℂ) : ‖halfProj u - halfProj w‖ �
   nlinarith [sq_le_sq' (neg_le_of_abs_le (h1.trans (le_refl _))) (le_of_abs_le h1),
     sq_abs (u.im - w.im)]
 
+/-- If the increment of `f` between two points differs from `c (u - w)` by at most `ε |u - w|` with
+`ε < |c|`, then `f` takes different values at the two points. -/
+private lemma eq_of_norm_sub_sub_le {c u w : ℂ} {ε : ℝ} (hε : ε < ‖c‖)
+    (h : ‖f u - f w - c * (u - w)‖ ≤ ε * ‖u - w‖) (hf : f u = f w) : u = w := by
+  rw [hf, sub_self, zero_sub, norm_neg, norm_mul] at h
+  by_contra hne
+  have h1 : 0 < ‖u - w‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
+  nlinarith
+
+/-- A root `u` of `f u = κ` in the open upper half-plane near a real number `x` with the real value
+`f x = κ₀` and the approximate derivative `c` exists only if `κ - κ₀` and `Im c` have opposite
+signs. -/
+private lemma mul_im_pos_of_root {x κ κ₀ : ℝ} {c u : ℂ} (hx : f x = κ₀) (hci : c.im ≠ 0)
+    (hui : 0 < u.im) (hfu : f u = κ)
+    (h : ‖f u - f x - c * (u - x)‖ ≤ |c.im| / 4 * ‖u - x‖) : 0 < (κ₀ - κ) * c.im := by
+  have hne : κ - κ₀ ≠ 0 := by
+    intro h3
+    have h4 : u = x := by
+      refine eq_of_norm_sub_sub_le ?_ h (by rw [hfu, hx, sub_eq_zero.mp h3])
+      linarith [abs_im_le_norm c, abs_pos.mpr hci]
+    simp [h4] at hui
+  have h2 : (κ : ℂ) - κ₀ = ((κ - κ₀ : ℝ) : ℂ) := by push_cast; ring
+  rw [hfu, hx, h2] at h
+  have h5 := (im_sign hci hne h).mp (by simpa using hui)
+  linarith
+
+/-- If `f` is analytic at `u` and its increments from `u` differ from `c (w - u)` by at most
+`ε |w - u|` with `ε < |c|`, then `u` is a simple zero of `f - f u`. -/
+private lemma analyticOrderNatAt_eq_one {c u κ : ℂ} {ε : ℝ} (han : AnalyticAt ℂ f u) (hε0 : 0 ≤ ε)
+    (hε : ε < ‖c‖) (hfu : f u = κ)
+    (h : ∀ᶠ w in 𝓝 u, ‖f w - f u - c * (w - u)‖ ≤ ε * ‖w - u‖) :
+    analyticOrderNatAt (fun w => f w - κ) u = 1 := by
+  have hder : deriv f u ≠ 0 := by
+    intro hzero
+    have h1 : HasDerivAt (fun w => f w - c * w) (0 - c) u := by
+      have h2 := (hasDerivAt_id u).const_mul c
+      rw [mul_one] at h2
+      rw [← hzero]
+      exact han.differentiableAt.hasDerivAt.fun_sub h2
+    have h3 : ‖0 - c‖ ≤ ε := by
+      refine h1.le_of_lip' hε0 ?_
+      filter_upwards [h] with w hw
+      have h5 : f w - c * w - (f u - c * u) = f w - f u - c * (w - u) := by ring
+      rwa [h5]
+    rw [zero_sub, norm_neg] at h3
+    linarith
+  have h6 := han.analyticOrderAt_sub_eq_one_of_deriv_ne_zero hder
+  rw [hfu] at h6
+  rw [analyticOrderNatAt, h6]
+  rfl
+
+/-- Extend `f` from the closed upper half-plane to the plane by `f (p u) + c (u - p u)` with the
+projection `p` on the half-plane. A bound of `f w - f z - c (w - z)` by `ε |w - z|` in the
+half-plane carries over to the extension. -/
+private lemma norm_extension_sub_sub_le {c u w : ℂ} {ε : ℝ} (hε : 0 ≤ ε)
+    (h : ‖f (halfProj u) - f (halfProj w) - c * (halfProj u - halfProj w)‖ ≤
+      ε * ‖halfProj u - halfProj w‖) :
+    ‖f (halfProj u) + c * (u - halfProj u) - (f (halfProj w) + c * (w - halfProj w)) -
+      c * (u - w)‖ ≤ ε * ‖u - w‖ := by
+  have h2 : f (halfProj u) + c * (u - halfProj u) - (f (halfProj w) + c * (w - halfProj w)) -
+      c * (u - w) = f (halfProj u) - f (halfProj w) - c * (halfProj u - halfProj w) := by ring
+  rw [h2]
+  exact h.trans (by gcongr; exact norm_halfProj_sub_le u w)
+
+/-- Let `f x = κ₀` at the real number `x`, and let `f` have the approximate derivative `c` in the
+half-disc with center `x` and radius `δ`. If `κ - κ₀` is small and has the sign opposite to that of
+`Im c`, then `f u = κ` has a root in the open half-disc. The root is the zero of a function on a
+full disc that differs little from a linear function. -/
+private lemma exists_root_near_boundary {x κ κ₀ δ r : ℝ} {c : ℂ} (hx : f x = κ₀)
+    (hball : ∀ w ∈ ball (x : ℂ) δ, ∀ z ∈ ball (x : ℂ) δ,
+      0 ≤ w.im → 0 ≤ z.im → ‖f w - f z - c * (w - z)‖ ≤ |c.im| / 4 * ‖w - z‖)
+    (hr0 : 0 < r) (hr : r < δ) (hκ : |κ - κ₀| < ‖c‖ * r / 4) (hpos : 0 < (κ₀ - κ) * c.im) :
+    ∃ z ∈ ball (x : ℂ) r, 0 < z.im ∧ f z = κ := by
+  obtain ⟨hκne, hci⟩ := mul_ne_zero_iff.mp hpos.ne'
+  have hc0 : c ≠ 0 := fun h => hci (by simp [h])
+  have hcn : 0 < ‖c‖ := norm_pos_iff.mpr hc0
+  have hic : |c.im| ≤ ‖c‖ := abs_im_le_norm c
+  set h : ℂ → ℂ := fun u => f (halfProj u) + c * (u - halfProj u) - κ with hh
+  have hpx : halfProj x = x := halfProj_of_nonneg (by simp)
+  have hhx : h x = ((κ₀ - κ : ℝ) : ℂ) := by
+    simp only [hh, hpx, hx, sub_self, mul_zero, add_zero]
+    push_cast
+    ring
+  have hmem {u : ℂ} (hu : u ∈ closedBall (x : ℂ) (r / 2)) : halfProj u ∈ ball (x : ℂ) δ := by
+    rw [mem_closedBall, dist_eq_norm] at hu
+    rw [mem_ball, dist_eq_norm, ← hpx]
+    exact (norm_halfProj_sub_le u x).trans_lt (by linarith)
+  have hlip : ∀ u ∈ closedBall (x : ℂ) (r / 2), ∀ w ∈ closedBall (x : ℂ) (r / 2),
+      ‖h u - h w - c * (u - w)‖ ≤ |c.im| / 4 * ‖u - w‖ := fun u hu w hw => by
+    simp only [hh, sub_sub_sub_cancel_right]
+    exact norm_extension_sub_sub_le (by positivity)
+      (hball _ (hmem hu) _ (hmem hw) (le_max_right _ _) (le_max_right _ _))
+  have hq : |c.im| / 4 / ‖c‖ ≤ 1 / 4 := by
+    rw [div_le_iff₀ hcn]
+    linarith
+  obtain ⟨z, hz, hz0, -, -, -⟩ := exists_unique_zero_of_norm_sub_sub_le (h := h) (x := (x : ℂ))
+    (a := c) (r := r / 2) (q := |c.im| / 4 / ‖c‖) (by positivity) hc0 (by positivity)
+    (by linarith) (fun u hu w hw => by
+      rw [div_mul_cancel₀ _ hcn.ne']
+      exact hlip u hu w hw) (by
+      rw [hhx, norm_real, Real.norm_eq_abs, abs_sub_comm]
+      calc |κ - κ₀| ≤ 3 / 4 * ‖c‖ * (r / 2) := by nlinarith [mul_pos hcn hr0]
+        _ ≤ _ := by gcongr; linarith)
+  have hzi : 0 < z.im := by
+    have h1 := hlip z hz x (mem_closedBall_self (by positivity))
+    rw [hz0, hhx, zero_sub, ← ofReal_neg, neg_sub] at h1
+    have h2 := (im_sign hci (sub_ne_zero.mpr (sub_ne_zero.mp hκne).symm) h1).mpr (by linarith)
+    simpa using h2
+  refine ⟨z, closedBall_subset_ball (by linarith) hz, hzi, ?_⟩
+  simp only [hh, halfProj_of_nonneg hzi.le, sub_self, mul_zero, add_zero] at hz0
+  exact sub_eq_zero.mp hz0
+
 /-- Near a real number `x` at which `f` has the real value `κ₀` and the derivative `c` with a
 nonzero imaginary part, the equation `f u = κ` has one simple root in the open half-plane if `κ -
 κ₀` and `Im c` have opposite signs, and no root otherwise. -/
@@ -260,120 +375,87 @@ private lemma eventually_boundary (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {
     ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ κ in 𝓝 κ₀,
       (∑ᶠ u ∈ ball (x : ℂ) r ∩ {u | 0 < u.im}, analyticOrderNatAt (fun w => f w - (κ : ℝ)) u =
         if 0 < (κ₀ - κ) * c.im then 1 else 0) := by
-  have hc0 : c ≠ 0 := fun h => hci (by simp [h])
-  have hcn : 0 < ‖c‖ := norm_pos_iff.mpr hc0
   have hia : 0 < |c.im| := abs_pos.mpr hci
-  have hic : |c.im| ≤ ‖c‖ := abs_im_le_norm c
+  have hic : |c.im| / 4 < ‖c‖ := by linarith [abs_im_le_norm c]
   obtain ⟨δ, hδ, hball⟩ := hs (|c.im| / 4) (by positivity)
-  filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
-  have hr0 : 0 < r := hr.1
-  have hη : 0 < ‖c‖ * r / 4 := by positivity
+  filter_upwards [Ioo_mem_nhdsGT hδ] with r ⟨hr0, hr⟩
+  have hη : 0 < ‖c‖ * r / 4 := by nlinarith
   filter_upwards [ball_mem_nhds κ₀ hη] with κ hκ
   rw [mem_ball, Real.dist_eq] at hκ
-  have hxb : (x : ℂ) ∈ ball (x : ℂ) δ := mem_ball_self hδ
-  have hxi : 0 ≤ (x : ℂ).im := by simp
-  have hsub : ball (x : ℂ) r ⊆ ball (x : ℂ) δ := ball_subset_ball hr.2.le
-  -- Roots have the correct side, are unique and simple.
-  have hside {u : ℂ} (hu : u ∈ ball (x : ℂ) r) (hui : 0 < u.im) (hfu : f u = κ) :
-      0 < (κ₀ - κ) * c.im := by
-    have h1 := hball u (hsub hu) x hxb hui.le hxi
-    rw [hfu, hx] at h1
-    have h2 : (κ : ℂ) - κ₀ = ((κ - κ₀ : ℝ) : ℂ) := by push_cast; ring
-    rw [h2] at h1
-    have hne : κ - κ₀ ≠ 0 := by
-      intro h3
-      rw [h3, ofReal_zero, zero_sub, norm_neg, norm_mul] at h1
-      have h4 : 0 < ‖u - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr fun h => by simp [h] at hui)
-      nlinarith
-    have h5 := (im_sign hci hne h1).mp (by simpa using hui)
-    linarith
-  have huniq {u w : ℂ} (hu : u ∈ ball (x : ℂ) r) (hw : w ∈ ball (x : ℂ) r) (hui : 0 < u.im)
-      (hwi : 0 < w.im) (hfu : f u = κ) (hfw : f w = κ) : u = w := by
-    have h1 := hball u (hsub hu) w (hsub hw) hui.le hwi.le
-    rw [hfu, hfw, sub_self, zero_sub, norm_neg, norm_mul] at h1
-    by_contra hne
-    have h4 : 0 < ‖u - w‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
-    nlinarith
-  have hsimple {u : ℂ} (hu : u ∈ ball (x : ℂ) r) (hui : 0 < u.im) (hfu : f u = κ) :
-      analyticOrderNatAt (fun w => f w - (κ : ℝ)) u = 1 := by
-    have han : AnalyticAt ℂ f u := hd.analyticOnNhd isOpen_im_pos u hui
-    have hder : deriv f u ≠ 0 := by
-      intro hzero
-      have h1 : HasDerivAt (fun w => f w - c * w) (0 - c) u := by
-        have h2 := (hasDerivAt_id u).const_mul c
-        rw [mul_one] at h2
-        rw [← hzero]
-        exact han.differentiableAt.hasDerivAt.fun_sub h2
-      have h3 : ‖0 - c‖ ≤ |c.im| / 4 := by
-        refine h1.le_of_lip' (by positivity) ?_
-        filter_upwards [isOpen_ball.mem_nhds (hsub hu), isOpen_im_pos.mem_nhds hui] with w hw hwi
-        have h4 := hball w hw u (hsub hu) (le_of_lt hwi) hui.le
-        have h5 : f w - c * w - (f u - c * u) = f w - f u - c * (w - u) := by ring
-        rwa [h5]
-      rw [zero_sub, norm_neg] at h3
-      linarith
-    have h6 := han.analyticOrderAt_sub_eq_one_of_deriv_ne_zero hder
-    rw [hfu] at h6
-    rw [analyticOrderNatAt, h6]
-    rfl
+  have hsub : ball (x : ℂ) r ⊆ ball (x : ℂ) δ := ball_subset_ball hr.le
   split_ifs with hpos
-  · -- The root is the fixed point of a contraction on a disc.
-    have hκne : κ - κ₀ ≠ 0 := fun h => by
-      have : κ₀ - κ = 0 := by linarith
-      rw [this, zero_mul] at hpos
-      exact lt_irrefl _ hpos
-    set h : ℂ → ℂ := fun u => f (halfProj u) + c * (u - halfProj u) - κ with hh
-    have hpx : halfProj x = x := halfProj_of_nonneg hxi
-    have hhx : h x = ((κ₀ - κ : ℝ) : ℂ) := by
-      simp only [hh, hpx, hx, sub_self, mul_zero, add_zero]
-      push_cast
-      ring
-    have hmem {u : ℂ} (hu : u ∈ closedBall (x : ℂ) (r / 2)) : halfProj u ∈ ball (x : ℂ) δ := by
-      rw [mem_closedBall, dist_eq_norm] at hu
-      rw [mem_ball, dist_eq_norm, ← hpx]
-      exact (norm_halfProj_sub_le u x).trans_lt (by linarith [hr.2])
-    have him (u : ℂ) : 0 ≤ (halfProj u).im := le_max_right _ _
-    have hlip : ∀ u ∈ closedBall (x : ℂ) (r / 2), ∀ w ∈ closedBall (x : ℂ) (r / 2),
-        ‖h u - h w - c * (u - w)‖ ≤ |c.im| / 4 * ‖u - w‖ := fun u hu w hw => by
-      have h1 := hball _ (hmem hu) _ (hmem hw) (him u) (him w)
-      have h2 : h u - h w - c * (u - w) =
-          f (halfProj u) - f (halfProj w) - c * (halfProj u - halfProj w) := by
-        simp only [hh]
-        ring
-      rw [h2]
-      exact h1.trans (by gcongr; exact norm_halfProj_sub_le u w)
-    have hq : |c.im| / 4 / ‖c‖ ≤ 1 / 4 := by
-      rw [div_le_iff₀ hcn]
-      linarith
-    obtain ⟨z, hz, hz0, -, -, -⟩ := exists_unique_zero_of_norm_sub_sub_le (h := h) (x := (x : ℂ))
-      (a := c) (r := r / 2) (q := |c.im| / 4 / ‖c‖) (by positivity) hc0 (by positivity)
-      (by linarith) (fun u hu w hw => by
-        rw [div_mul_cancel₀ _ hcn.ne']
-        exact hlip u hu w hw) (by
-        rw [hhx, norm_real, Real.norm_eq_abs, abs_sub_comm]
-        calc |κ - κ₀| ≤ 3 / 4 * ‖c‖ * (r / 2) := by nlinarith [mul_pos hcn hr0]
-          _ ≤ _ := by gcongr; linarith)
-    have hzi : 0 < z.im := by
-      have h1 := hlip z hz x (mem_closedBall_self (by positivity))
-      rw [hz0, hhx, zero_sub, ← ofReal_neg, neg_sub] at h1
-      have h2 := (im_sign hci hκne h1).mpr (by linarith)
-      simpa using h2
-    have hzb : z ∈ ball (x : ℂ) r := closedBall_subset_ball (by linarith) hz
-    have hfz : f z = κ := by
-      simp only [hh, halfProj_of_nonneg hzi.le, sub_self, mul_zero, add_zero] at hz0
-      exact sub_eq_zero.mp hz0
+  · obtain ⟨z, hzb, hzi, hfz⟩ := exists_root_near_boundary hx hball hr0 hr hκ hpos
     rw [finsum_mem_eq_single (show z ∈ ball (x : ℂ) r ∩ {u | 0 < u.im} from ⟨hzb, hzi⟩)
       fun u hu huz => ?_]
-    · exact hsimple hzb hzi hfz
-    · exact order_eq_zero fun hfu => huz (huniq hu.1 hzb hu.2 hzi hfu hfz)
-  · exact finsum_mem_eq_zero_of_forall_eq_zero fun u hu =>
-      order_eq_zero fun hfu => hpos (hside hu.1 hu.2 hfu)
+    · refine analyticOrderNatAt_eq_one (hd.analyticOnNhd isOpen_im_pos z hzi) (by positivity) hic
+        hfz ?_
+      filter_upwards [isOpen_ball.mem_nhds (hsub hzb), isOpen_im_pos.mem_nhds hzi] with w hw hwi
+      exact hball w hw z (hsub hzb) (le_of_lt hwi) hzi.le
+    · exact order_eq_zero fun hfu => huz (eq_of_norm_sub_sub_le hic
+        (hball u (hsub hu.1) z (hsub hzb) (le_of_lt hu.2) hzi.le) (hfu.trans hfz.symm))
+  · exact finsum_mem_eq_zero_of_forall_eq_zero fun u hu => order_eq_zero fun hfu =>
+      hpos (mul_im_pos_of_root hx hci hu.2 hfu
+        (hball u (hsub hu.1) x (mem_ball_self hδ) (le_of_lt hu.2) (by simp)))
 
 /-!
 
 ## E. The number of roots near a given value
 
 -/
+
+/-- Distinct points of a finite set have disjoint discs of radius `r` around them, with a positive
+distance between the discs, if `r` is small enough. -/
+private lemma eventually_two_mul_lt_dist (A : Finset ℂ) :
+    ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ p ∈ A, ∀ q ∈ A, p ≠ q → 2 * r < dist p q := by
+  rw [Filter.eventually_all_finset]
+  intro p _
+  rw [Filter.eventually_all_finset]
+  intro q _
+  by_cases hpq : p = q
+  · exact Eventually.of_forall fun r h => absurd hpq h
+  · have h1 : 0 < dist p q / 2 := half_pos (dist_pos.mpr hpq)
+    filter_upwards [Ioo_mem_nhdsGT h1] with r hr _
+    linarith [hr.2]
+
+/-- Let `f` be continuous on the closed upper half-plane and zero in the limit at infinity. If an
+open set contains all solutions `u` of `f u = κ₀` in the closed half-plane, with `κ₀ ≠ 0`, then it
+contains all solutions of `f u = κ` for `κ` near `κ₀`. -/
+private lemma eventually_forall_root_mem (hc : ContinuousOn f {u | 0 ≤ u.im})
+    (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ₀ : ℝ} (hκ₀ : κ₀ ≠ 0) {V : Set ℂ}
+    (hV : IsOpen V) (hA : ∀ u : ℂ, 0 ≤ u.im → f u = κ₀ → u ∈ V) :
+    ∀ᶠ κ : ℝ in 𝓝 κ₀, ∀ u : ℂ, 0 ≤ u.im → f u = κ → u ∈ V := by
+  obtain ⟨R, hR⟩ := exists_forall_norm_lt_of_tendsto h0 (half_pos (abs_pos.mpr hκ₀))
+  set C : Set ℂ := (closedBall (0 : ℂ) R ∩ {u | 0 ≤ u.im}) ∩ Vᶜ
+  have hCc : IsCompact C := (isCompact_closedBall_inter_im_nonneg R).inter_right hV.isClosed_compl
+  have himg : IsClosed (f '' C) :=
+    (hCc.image_of_continuousOn (hc.mono fun u hu => hu.1.2)).isClosed
+  have hnot : (κ₀ : ℂ) ∉ f '' C := by
+    rintro ⟨u, hu, hfu⟩
+    exact hu.2 (hA u hu.1.2 hfu)
+  have h1 : ∀ᶠ κ : ℝ in 𝓝 κ₀, (κ : ℂ) ∉ f '' C :=
+    continuous_ofReal.continuousAt.eventually (himg.isOpen_compl.mem_nhds hnot)
+  filter_upwards [h1, ball_mem_nhds κ₀ (half_pos (abs_pos.mpr hκ₀))] with κ hκ hκ' u hu hfu
+  by_contra hcon
+  refine hκ ⟨u, ⟨⟨?_, hu⟩, hcon⟩, hfu⟩
+  rw [mem_closedBall_zero_iff]
+  by_contra h2
+  have h3 := hR u hu (not_le.mp h2)
+  rw [hfu, norm_real, Real.norm_eq_abs] at h3
+  rw [mem_ball, Real.dist_eq] at hκ'
+  have h4 := abs_sub_abs_le_abs_sub κ₀ κ
+  rw [abs_sub_comm] at h4
+  linarith
+
+/-- The number of roots in a part of the upper half-plane is the sum of the multiplicities over the
+set of the roots in that part. -/
+private lemma finsum_mem_inter_im_pos (S : Set ℂ) (κ : ℂ) :
+    ∑ᶠ u ∈ S ∩ {u | 0 < u.im}, analyticOrderNatAt (fun w => f w - κ) u =
+      ∑ᶠ u ∈ S ∩ {u : ℂ | 0 < u.im ∧ f u = κ}, analyticOrderNatAt (fun w => f w - κ) u := by
+  refine finsum_mem_inter_support_eq' _ _ _ fun u hu => ?_
+  have hfu : f u = κ := by
+    by_contra h
+    exact hu (order_eq_zero h)
+  simp [hfu]
 
 /-- The roots for `κ` near `κ₀` are near the roots for `κ₀`. -/
 private lemma eventually_count_eq_sum (hc : ContinuousOn f {u | 0 ≤ u.im})
@@ -383,45 +465,11 @@ private lemma eventually_count_eq_sum (hc : ContinuousOn f {u | 0 ≤ u.im})
     (hN : ∀ p ∈ A, ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ κ in 𝓝 κ₀,
       ∑ᶠ u ∈ ball p r ∩ {u | 0 < u.im}, analyticOrderNatAt (fun w => f w - (κ : ℝ)) u = N p κ) :
     ∀ᶠ κ in 𝓝 κ₀, halfPlaneRootCount f (κ : ℝ) = ∑ p ∈ A, N p κ := by
-  have hsep : ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ p ∈ A, ∀ q ∈ A, p ≠ q → 2 * r < dist p q := by
-    rw [Filter.eventually_all_finset]
-    intro p _
-    rw [Filter.eventually_all_finset]
-    intro q _
-    by_cases hpq : p = q
-    · exact Eventually.of_forall fun r h => absurd hpq h
-    · have h1 : 0 < dist p q / 2 := half_pos (dist_pos.mpr hpq)
-      filter_upwards [Ioo_mem_nhdsGT h1] with r hr _
-      linarith [hr.2]
-  obtain ⟨r, ⟨hr, hrsep⟩, hr0⟩ := (((Filter.eventually_all_finset A).mpr hN).and hsep |>.and
-    self_mem_nhdsWithin).exists
-  have hr0' : 0 < r := hr0
-  -- All roots are in the discs.
-  have hcover : ∀ᶠ κ : ℝ in 𝓝 κ₀, ∀ u : ℂ, 0 < u.im → f u = κ → ∃ p ∈ A, u ∈ ball p r := by
-    obtain ⟨R, hR⟩ := exists_forall_norm_lt_of_tendsto h0 (half_pos (abs_pos.mpr hκ₀.ne'))
-    set C : Set ℂ := (closedBall (0 : ℂ) R ∩ {u | 0 ≤ u.im}) ∩ (⋃ p ∈ A, ball p r)ᶜ with hC
-    have hCc : IsCompact C := (isCompact_closedBall_inter_im_nonneg R).inter_right
-      (isOpen_biUnion fun _ _ => isOpen_ball).isClosed_compl
-    have himg : IsClosed (f '' C) :=
-      (hCc.image_of_continuousOn (hc.mono fun u hu => hu.1.2)).isClosed
-    have hnot : (κ₀ : ℂ) ∉ f '' C := by
-      rintro ⟨u, hu, hfu⟩
-      exact hu.2 (mem_biUnion (hA u hu.1.2 hfu) (mem_ball_self hr0'))
-    have h1 : ∀ᶠ κ : ℝ in 𝓝 κ₀, (κ : ℂ) ∉ f '' C :=
-      continuous_ofReal.continuousAt.eventually (himg.isOpen_compl.mem_nhds hnot)
-    filter_upwards [h1, ball_mem_nhds κ₀ (half_pos (abs_pos.mpr hκ₀.ne'))] with κ hκ hκ' u hu hfu
-    by_contra hcon
-    push Not at hcon
-    refine hκ ⟨u, ⟨⟨?_, hu.le⟩, ?_⟩, hfu⟩
-    · rw [mem_closedBall_zero_iff]
-      by_contra h2
-      have h3 := hR u hu.le (not_le.mp h2)
-      rw [hfu, norm_real, Real.norm_eq_abs] at h3
-      rw [mem_ball, Real.dist_eq] at hκ'
-      have h4 := abs_sub_abs_le_abs_sub κ₀ κ
-      rw [abs_sub_comm] at h4
-      linarith
-    · simpa using hcon
+  obtain ⟨r, ⟨hr, hrsep⟩, hr0⟩ := (((Filter.eventually_all_finset A).mpr hN).and
+    (eventually_two_mul_lt_dist A) |>.and self_mem_nhdsWithin).exists
+  have hcover := eventually_forall_root_mem hc h0 hκ₀.ne' (V := ⋃ p ∈ A, ball p r)
+    (isOpen_biUnion fun _ _ => isOpen_ball)
+    fun u hu hfu => mem_biUnion (hA u hu hfu) (mem_ball_self hr0)
   filter_upwards [hcover, (Filter.eventually_all_finset A).mpr hr,
     Ioi_mem_nhds hκ₀] with κ hκ hκN hκ0
   have hκfin := hfin κ hκ0
@@ -440,30 +488,160 @@ private lemma eventually_count_eq_sum (hc : ContinuousOn f {u | 0 ≤ u.im})
     · rintro ⟨p, -, -, hu⟩
       exact hu
     · rintro ⟨hu, hfu⟩
-      obtain ⟨p, hp, hup⟩ := hκ u hu hfu
+      obtain ⟨p, hp, hup⟩ := mem_iUnion₂.mp (hκ u hu.le hfu)
       exact ⟨p, hp, hup, hu, hfu⟩
-  have hreduce (S : Set ℂ) :
-      ∑ᶠ u ∈ S ∩ {u | 0 < u.im}, analyticOrderNatAt (fun w => f w - (κ : ℝ)) u =
-        ∑ᶠ u ∈ S ∩ {u : ℂ | 0 < u.im ∧ f u = κ},
-          analyticOrderNatAt (fun w => f w - (κ : ℝ)) u := by
-    refine finsum_mem_inter_support_eq' _ _ _ fun u hu => ?_
-    have hfu : f u = κ := by
-      by_contra h
-      exact hu (order_eq_zero h)
-    simp [hfu]
-  have h1 := hreduce univ
+  have h1 := finsum_mem_inter_im_pos (f := f) univ κ
   rw [univ_inter, univ_inter] at h1
   rw [halfPlaneRootCount, h1, ← hunion,
     finsum_mem_biUnion hdisj A.finite_toSet fun p _ => hκfin.subset inter_subset_right,
     finsum_mem_coe_finset]
   refine Finset.sum_congr rfl fun p hp => ?_
-  rw [← hκN p hp, hreduce]
+  rw [← hκN p hp, finsum_mem_inter_im_pos]
 
 /-!
 
 ## F. The formula for the number of roots
 
 -/
+
+/-- The equation `f u = κ` with `κ ≠ 0` has finitely many roots in the open upper half-plane if `f`
+has a nonzero derivative, from within the half-plane, at every real number `x` with `f x = κ`. The
+function `f` is continuous on the closed half-plane, holomorphic on the open half-plane and zero in
+the limit at infinity. -/
+private lemma finite_setOf_im_pos_eq_of_deriv (hc : ContinuousOn f {u | 0 ≤ u.im})
+    (hd : DifferentiableOn ℂ f {u | 0 < u.im})
+    (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) {κ : ℂ} (hκ : κ ≠ 0)
+    (hs : ∀ x : ℝ, f x = κ → ∃ c : ℂ, c ≠ 0 ∧ ∀ ε > 0, ∃ δ > 0, ∀ u ∈ ball (x : ℂ) δ, 0 ≤ u.im →
+      ‖f u - f x - c * (u - x)‖ ≤ ε * ‖u - x‖) :
+    {u : ℂ | 0 < u.im ∧ f u = κ}.Finite := by
+  refine finite_setOf_im_pos_eq hc hd h0 hκ fun x hx => ?_
+  obtain ⟨c, hc0, h⟩ := hs x hx
+  have hcp : 0 < ‖c‖ := norm_pos_iff.mpr hc0
+  obtain ⟨δ, hδ, hball⟩ := h (‖c‖ / 2) (by positivity)
+  refine ⟨δ, hδ, fun u hu hui hfu => ?_⟩
+  have h1 := eq_of_norm_sub_sub_le (by linarith) (hball u hu hui.le) (hfu.trans hx.symm)
+  simp [h1] at hui
+
+/-- The local variation of the number of roots. Let `f` be as in `halfPlaneRootCount_add_card`. For
+`κ` near `κ₀ > 0` the number of roots for `κ` is the number for `κ₀` plus the number of the real
+numbers `x` with `f x = κ₀` at which `κ - κ₀` and the imaginary part of the derivative have opposite
+signs. -/
+lemma eventually_halfPlaneRootCount_eq_add_card (hc : ContinuousOn f {u | 0 ≤ u.im})
+    (hd : DifferentiableOn ℂ f {u | 0 < u.im})
+    (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) (c : ℝ → ℂ) {κ₀ : ℝ} (hκ₀ : 0 < κ₀)
+    (W₀ : Finset ℝ) (hW₀ : ∀ x : ℝ, x ∈ W₀ ↔ f x = κ₀) (hci : ∀ x ∈ W₀, (c x).im ≠ 0)
+    (hs : ∀ x ∈ W₀, ∀ ε > 0, ∃ δ : ℝ, 0 < δ ∧ ∀ w ∈ ball (x : ℂ) δ, ∀ z ∈ ball (x : ℂ) δ,
+      0 ≤ w.im → 0 ≤ z.im → ‖f w - f z - c x * (w - z)‖ ≤ ε * ‖w - z‖)
+    (hfin : ∀ κ : ℝ, 0 < κ → {u : ℂ | 0 < u.im ∧ f u = κ}.Finite) :
+    ∀ᶠ κ : ℝ in 𝓝 κ₀, halfPlaneRootCount f κ =
+      halfPlaneRootCount f κ₀ + (W₀.filter fun x => 0 < (κ₀ - κ) * (c x).im).card := by
+  set Z : Finset ℂ := (hfin κ₀ hκ₀).toFinset with hZ
+  have hmemZ {p : ℂ} : p ∈ Z ↔ 0 < p.im ∧ f p = κ₀ := by simp [hZ]
+  set B : Finset ℂ := W₀.map ⟨((↑) : ℝ → ℂ), ofReal_injective⟩ with hB
+  have hZB : Disjoint Z B := by
+    refine Finset.disjoint_left.mpr fun u hu hu' => ?_
+    obtain ⟨x, -, rfl⟩ := Finset.mem_map.mp hu'
+    simpa using (hmemZ.mp hu).1
+  -- The number of roots for `κ` near the point `p` of the closed half-plane.
+  set N : ℂ → ℝ → ℕ := fun p κ => if 0 < p.im then
+    analyticOrderNatAt (fun w => f w - κ₀) p else
+      if 0 < (κ₀ - κ) * (c p.re).im then 1 else 0 with hN
+  have hroots (u : ℂ) (hu : 0 ≤ u.im) (hfu : f u = κ₀) : u ∈ Z ∪ B := by
+    rcases eq_or_lt_of_le hu with hui | hui
+    · have hur : ((u.re : ℝ) : ℂ) = u := Complex.ext (by simp) (by simp [← hui])
+      exact Finset.mem_union_right _
+        (Finset.mem_map.mpr ⟨u.re, (hW₀ _).mpr (by rw [hur]; exact hfu), hur⟩)
+    · exact Finset.mem_union_left _ (hmemZ.mpr ⟨hui, hfu⟩)
+  have hcount := eventually_count_eq_sum hc h0 hκ₀ hfin (Z ∪ B) hroots N fun p hp => by
+    rcases Finset.mem_union.mp hp with hp | hp
+    · simp only [hN, (hmemZ.mp hp).1, ite_true]
+      exact eventually_interior hd (hmemZ.mp hp).1 (hfin κ₀ hκ₀)
+    · obtain ⟨x, hx, rfl⟩ := Finset.mem_map.mp hp
+      simpa [hN] using eventually_boundary hd ((hW₀ x).mp hx) (hci x hx) (hs x hx)
+  have hZcount : halfPlaneRootCount f κ₀ =
+      ∑ p ∈ Z, analyticOrderNatAt (fun w => f w - κ₀) p := by
+    have h1 := finsum_mem_inter_im_pos (f := f) univ κ₀
+    rw [univ_inter, univ_inter] at h1
+    rw [halfPlaneRootCount, h1, ← finsum_mem_coe_finset, hZ, Set.Finite.coe_toFinset]
+  filter_upwards [hcount] with κ h1
+  rw [h1, hZcount, Finset.sum_union hZB]
+  congr 1
+  · exact Finset.sum_congr rfl fun p hp => by simp only [hN, (hmemZ.mp hp).1, ite_true]
+  · rw [hB, Finset.sum_map, Finset.card_filter]
+    simp [hN]
+
+/-- The contribution `1[κ ≤ p, s < 0] - 1[κ < p, s > 0]` of a crossing at the height `p` in the
+direction `s` to the difference of the two sides of the formula for the number of roots. -/
+private noncomputable def crossingTerm (p s κ : ℝ) : ℤ :=
+  (if κ ≤ p ∧ s < 0 then 1 else 0) - (if κ < p ∧ 0 < s then 1 else 0)
+
+/-- The contribution of a crossing is zero above its height. -/
+private lemma crossingTerm_eq_zero {p s κ : ℝ} (h : p < κ) : crossingTerm p s κ = 0 := by
+  simp [crossingTerm, h.not_gt, h.not_ge]
+
+/-- If `κ` passes through the height `p` of a crossing with the direction `s ≠ 0`, then the jump of
+the contribution of the crossing is compensated by the root that enters or leaves there. -/
+private lemma eventually_crossingTerm {p s : ℝ} (hs : s ≠ 0) (κ₀ : ℝ) :
+    ∀ᶠ κ in 𝓝 κ₀, p ≠ κ →
+      (if p = κ₀ ∧ 0 < (κ₀ - κ) * s then 1 else 0) + crossingTerm p s κ = crossingTerm p s κ₀ := by
+  rcases lt_trichotomy p κ₀ with h | h | h
+  · filter_upwards [eventually_gt_nhds h] with κ h8 _
+    simp [crossingTerm_eq_zero h, crossingTerm_eq_zero h8, h.ne]
+  · subst h
+    refine Eventually.of_forall fun κ h7 => ?_
+    rcases lt_or_gt_of_ne h7 with h8 | h8 <;> rcases lt_or_gt_of_ne hs with h9 | h9
+    · have h10 : 0 < (p - κ) * s := mul_pos_of_neg_of_neg (by linarith) h9
+      simp [crossingTerm, h9, h10, h8.not_gt, h8.not_ge, h9.not_gt]
+    · have h10 : ¬ 0 < (p - κ) * s :=
+        not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) h9.le)
+      simp [crossingTerm, h10, h8.not_gt, h8.not_ge, h9.not_gt]
+    · have h10 : ¬ 0 < (p - κ) * s :=
+        not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos (by linarith) h9.le)
+      simp [crossingTerm, h9, h10, h8, h8.le, h9.not_gt]
+    · have h10 : 0 < (p - κ) * s := mul_pos (by linarith) h9
+      simp [crossingTerm, h9, h10, h8, h8.le, h9.not_gt]
+  · filter_upwards [eventually_lt_nhds h] with κ h8 _
+    simp [crossingTerm, h.ne', h, h.le, h8, h8.le]
+
+/-- Continuation along the positive half-line. Let a function `D` on the half-line be locally
+constant apart from its values at finitely many points, in the sense that `D κ = D κ₀` for `κ` near
+`κ₀` outside the exceptional set. If `D κ = a` for large `κ`, then `D κ = a` for all `κ > 0`. -/
+private lemma eq_of_eventually_atTop_of_locally_eq {α : Type*} {D : ℝ → α} {a : α} (E : Finset ℝ)
+    (hlocal : ∀ κ₀ : ℝ, 0 < κ₀ → ∀ᶠ κ in 𝓝 κ₀, κ ∉ E → D κ = D κ₀)
+    (hlarge : ∀ᶠ κ in atTop, D κ = a) {κ : ℝ} (hκ : 0 < κ) : D κ = a := by
+  set U : Set ℝ := {κ₀ | ∀ᶠ κ in 𝓝 κ₀, κ ∉ E → D κ = a}
+  have hUo : IsOpen U := isOpen_iff_mem_nhds.mpr fun κ₀ hκ₀ => eventually_eventually_nhds.mpr hκ₀
+  have hdense (κ₀ : ℝ) : ∃ᶠ κ in 𝓝 κ₀, κ ∉ E :=
+    mem_closure_iff_frequently.mp (E.finite_toSet.countable.dense_compl (𝕜 := ℝ) κ₀)
+  have hne : (Ioi (0 : ℝ) ∩ U).Nonempty := by
+    obtain ⟨K, hK⟩ := eventually_atTop.mp hlarge
+    refine ⟨max K 0 + 1, lt_of_le_of_lt (le_max_right K 0) (lt_add_one _), ?_⟩
+    filter_upwards [Ioi_mem_nhds (lt_add_one (max K 0))] with κ hκ _
+    exact hK κ ((le_max_left _ _).trans (le_of_lt hκ))
+  have hzero {κ₀ : ℝ} (hκ₀ : κ₀ ∈ closure U ∩ Ioi 0) : D κ₀ = a := by
+    obtain ⟨κ₁, hκ₁, hκ₁'⟩ := ((mem_closure_iff_frequently.mp hκ₀.1).and_eventually
+      (eventually_eventually_nhds.mpr (hlocal κ₀ hκ₀.2))).exists
+    obtain ⟨κ₂, hκ₂, h1, h2⟩ := ((hdense κ₁).and_eventually (hκ₁.and hκ₁')).exists
+    exact (h2 hκ₂).symm.trans (h1 hκ₂)
+  have hcl : closure U ∩ Ioi 0 ⊆ U := fun κ₀ hκ₀ => by
+    have h1 := hlocal κ₀ hκ₀.2
+    rw [hzero hκ₀] at h1
+    exact h1
+  have hall := isPreconnected_Ioi.subset_of_closure_inter_subset hUo hne hcl
+  exact hzero ⟨subset_closure (hall hκ), hκ⟩
+
+/-- A function that is continuous on the closed upper half-plane and zero in the limit at infinity
+is bounded on the closed half-plane. -/
+private lemma exists_norm_le_of_tendsto (hc : ContinuousOn f {u | 0 ≤ u.im})
+    (h0 : Tendsto f (cobounded ℂ ⊓ 𝓟 {u | 0 ≤ u.im}) (𝓝 0)) :
+    ∃ M : ℝ, ∀ u : ℂ, 0 ≤ u.im → ‖f u‖ ≤ M := by
+  obtain ⟨R, hR⟩ := exists_forall_norm_lt_of_tendsto h0 one_pos
+  obtain ⟨M, hM⟩ := (isCompact_closedBall_inter_im_nonneg R).exists_bound_of_continuousOn
+    (hc.mono inter_subset_right)
+  refine ⟨max M 1, fun u hu => ?_⟩
+  by_cases h : ‖u‖ ≤ R
+  · exact (hM u ⟨by simpa using h, hu⟩).trans (le_max_left _ _)
+  · exact (hR u hu (not_le.mp h)).le.trans (le_max_right _ _)
 
 /-- The number of roots in the upper half-plane. Let `f` be continuous on the closed upper
 half-plane, holomorphic on the open half-plane and zero in the limit at infinity. Let `W` be a
@@ -482,161 +660,47 @@ lemma halfPlaneRootCount_add_card (hc : ContinuousOn f {u | 0 ≤ u.im})
     {u : ℂ | 0 < u.im ∧ f u = κ}.Finite ∧
       halfPlaneRootCount f κ + (W.filter fun x => κ ≤ P x ∧ (c x).im < 0).card =
         (W.filter fun x => κ < P x ∧ 0 < (c x).im).card := by
-  classical
-  have hfin (κ : ℝ) (hκ : 0 < κ) : {u : ℂ | 0 < u.im ∧ f u = κ}.Finite := by
-    refine finite_setOf_im_pos_eq hc hd h0 (ofReal_ne_zero.mpr hκ.ne') fun x hx => ?_
-    have hxW := hW x κ hκ hx
-    have hcx := hci x hxW
-    have hcn : |(c x).im| ≤ ‖c x‖ := abs_im_le_norm _
-    have hcp : 0 < |(c x).im| := abs_pos.mpr hcx
-    obtain ⟨δ, hδ, hball⟩ := hs x hxW (|(c x).im| / 4) (by positivity)
-    refine ⟨δ, hδ, fun u hu hui hfu => ?_⟩
-    have h1 := hball u hu x (mem_ball_self hδ) hui.le (by simp)
-    rw [hfu, hx, sub_self, zero_sub, norm_neg, norm_mul] at h1
-    have h4 : 0 < ‖u - x‖ := norm_pos_iff.mpr (sub_ne_zero.mpr fun h => by simp [h] at hui)
-    nlinarith
+  have hfin (κ : ℝ) (hκ : 0 < κ) : {u : ℂ | 0 < u.im ∧ f u = κ}.Finite :=
+    finite_setOf_im_pos_eq_of_deriv hc hd h0 (ofReal_ne_zero.mpr hκ.ne') fun x hx => by
+      have hxW := hW x κ hκ hx
+      refine ⟨c x, fun h => hci x hxW (by simp [h]), fun ε hε => ?_⟩
+      obtain ⟨δ, hδ, hball⟩ := hs x hxW ε hε
+      exact ⟨δ, hδ, fun u hu hui => hball u hu x (mem_ball_self hδ) hui (by simp)⟩
   refine ⟨hfin κ hκ, ?_⟩
-  -- The difference of the two sides as a sum over `W`.
-  set D : ℝ → ℤ := fun κ => (halfPlaneRootCount f κ : ℤ) +
-    ∑ x ∈ W, ((if κ ≤ P x ∧ (c x).im < 0 then 1 else 0) -
-      (if κ < P x ∧ 0 < (c x).im then 1 else 0)) with hD
-  have hgoal (hD0 : D κ = 0) : halfPlaneRootCount f κ +
-      (W.filter fun x => κ ≤ P x ∧ (c x).im < 0).card =
-        (W.filter fun x => κ < P x ∧ 0 < (c x).im).card := by
-    simp only [hD, Finset.sum_sub_distrib, Finset.sum_boole] at hD0
-    have : ((halfPlaneRootCount f κ + (W.filter fun x => κ ≤ P x ∧ (c x).im < 0).card : ℕ) : ℤ) =
-        ((W.filter fun x => κ < P x ∧ 0 < (c x).im).card : ℕ) := by
+  -- The difference of the two sides is locally constant and zero for large `κ`.
+  have hD0 : (halfPlaneRootCount f κ : ℤ) + ∑ x ∈ W, crossingTerm (P x) (c x).im κ = 0 := by
+    refine eq_of_eventually_atTop_of_locally_eq (W.image P) (D := fun κ : ℝ =>
+      (halfPlaneRootCount f κ : ℤ) + ∑ x ∈ W, crossingTerm (P x) (c x).im κ)
+      (fun κ₀ hκ₀ => ?_) ?_ hκ
+    · have hW₀ (x : ℝ) : x ∈ W.filter (fun x => P x = κ₀) ↔ f x = κ₀ := by
+        rw [Finset.mem_filter]
+        refine ⟨fun h => by rw [hP x h.1, h.2], fun h => ⟨hW x κ₀ hκ₀ h, ?_⟩⟩
+        exact_mod_cast (hP x (hW x κ₀ hκ₀ h)).symm.trans h
+      filter_upwards [eventually_halfPlaneRootCount_eq_add_card hc hd h0 c hκ₀ _ hW₀
+        (fun x hx => hci x (Finset.mem_filter.mp hx).1)
+        (fun x hx => hs x (Finset.mem_filter.mp hx).1) hfin,
+        (Filter.eventually_all_finset W).mpr fun x hx =>
+          eventually_crossingTerm (p := P x) (hci x hx) κ₀] with κ h1 h2 h3
+      rw [h1, Finset.filter_filter, Finset.card_filter]
       push_cast
-      linarith
-    exact_mod_cast this
-  -- The difference is locally constant.
-  have hlocal (κ₀ : ℝ) (hκ₀ : 0 < κ₀) :
-      ∀ᶠ κ in 𝓝 κ₀, (∀ x ∈ W, P x ≠ κ) → D κ = D κ₀ := by
-    set Z : Finset ℂ := (hfin κ₀ hκ₀).toFinset with hZ
-    set W₀ : Finset ℝ := W.filter fun x => P x = κ₀ with hW₀
-    set B : Finset ℂ := W₀.map ⟨((↑) : ℝ → ℂ), ofReal_injective⟩ with hB
-    set N : ℂ → ℝ → ℕ := fun p κ => if 0 < p.im then
-      analyticOrderNatAt (fun w => f w - κ₀) p else
-        if 0 < (κ₀ - κ) * (c p.re).im then 1 else 0 with hN
-    have hZB : Disjoint Z B := by
-      refine Finset.disjoint_left.mpr fun u hu hu' => ?_
-      have h1 : 0 < u.im ∧ f u = κ₀ := by simpa [hZ] using hu
-      obtain ⟨x, -, hx⟩ := Finset.mem_map.mp hu'
-      have h2 : (x : ℂ) = u := hx
-      rw [← h2] at h1
-      simpa using h1.1
-    have hcount := eventually_count_eq_sum hc h0 hκ₀ hfin (Z ∪ B) (fun u hu hfu => by
-        rcases eq_or_lt_of_le hu with hui | hui
-        · have hur : ((u.re : ℝ) : ℂ) = u := Complex.ext (by simp) (by simp [← hui])
-          have h1 : u.re ∈ W := hW u.re κ₀ hκ₀ (by rw [hur]; exact hfu)
-          have h2 : P u.re = κ₀ := by
-            have h3 := hP u.re h1
-            rw [hur, hfu] at h3
-            exact_mod_cast h3.symm
-          refine Finset.mem_union_right _ (Finset.mem_map.mpr ⟨u.re, ?_, hur⟩)
-          exact Finset.mem_filter.mpr ⟨h1, h2⟩
-        · exact Finset.mem_union_left _ (by simpa [hZ] using ⟨hui, hfu⟩)) N (fun p hp => by
-        rcases Finset.mem_union.mp hp with hp | hp
-        · have h1 : 0 < p.im ∧ f p = κ₀ := by simpa [hZ] using hp
-          simp only [hN, h1.1, ite_true]
-          exact eventually_interior hd h1.1 (hfin κ₀ hκ₀)
-        · obtain ⟨x, hx, hxp⟩ := Finset.mem_map.mp hp
-          have hxp' : (x : ℂ) = p := hxp
-          obtain ⟨hxW, hxκ⟩ := Finset.mem_filter.mp hx
-          have h1 := eventually_boundary hd (c := c x) (κ₀ := κ₀) (by rw [hP x hxW, hxκ])
-            (hci x hxW) (hs x hxW)
-          simpa only [hN, ← hxp', ofReal_im, lt_irrefl, ite_false, ofReal_re] using h1)
-    have hZcount : halfPlaneRootCount f κ₀ =
-        ∑ p ∈ Z, analyticOrderNatAt (fun w => f w - κ₀) p := by
-      rw [halfPlaneRootCount, ← finsum_mem_coe_finset]
-      refine finsum_mem_inter_support_eq' _ _ _ fun u hu => ?_
-      have hfu : f u = κ₀ := by
-        by_contra h
-        exact hu (order_eq_zero h)
-      simp [hZ, hfu]
-    have hside : ∀ᶠ κ in 𝓝 κ₀, ∀ x ∈ W, (κ₀ < P x → κ < P x) ∧ (P x < κ₀ → P x < κ) := by
-      rw [Filter.eventually_all_finset]
-      intro x _
-      refine (Filter.eventually_imp_distrib_left.mpr fun h => eventually_lt_nhds h).and
-        (Filter.eventually_imp_distrib_left.mpr fun h => eventually_gt_nhds h)
-    filter_upwards [hcount, hside] with κ h1 h2 h3
-    have h4 : ∑ p ∈ Z ∪ B, N p κ = (∑ p ∈ Z, analyticOrderNatAt (fun w => f w - κ₀) p) +
-        ∑ x ∈ W, if P x = κ₀ then (if 0 < (κ₀ - κ) * (c x).im then 1 else 0) else 0 := by
-      rw [Finset.sum_union hZB]
+      rw [add_assoc, ← Finset.sum_add_distrib]
       congr 1
-      · refine Finset.sum_congr rfl fun p hp => ?_
-        have h5 : 0 < p.im ∧ f p = κ₀ := by simpa [hZ] using hp
-        simp only [hN, h5.1, ite_true]
-      · rw [hB, Finset.sum_map, hW₀, Finset.sum_filter]
-        simp [hN]
-    simp only [hD]
-    rw [h1, h4, hZcount]
-    push_cast
-    rw [add_assoc, ← Finset.sum_add_distrib]
-    congr 1
-    refine Finset.sum_congr rfl fun x hx => ?_
-    obtain ⟨h5, h6⟩ := h2 x hx
-    have h7 := h3 x hx
-    rcases lt_trichotomy (P x) κ₀ with h | h | h
-    · have h8 := h6 h
-      simp [h.ne, h.not_gt, h8.not_gt, h.not_ge, h8.not_ge]
-    · rcases lt_or_gt_of_ne h7 with h8 | h8 <;> rcases lt_or_gt_of_ne (hci x hx) with h9 | h9
-      · have h10 : 0 < (κ₀ - κ) * (c x).im := mul_pos_of_neg_of_neg (by linarith) h9
-        simp [h, h9, h10, (h ▸ h8).not_gt, (h ▸ h8).not_ge, h9.not_gt]
-      · have h10 : ¬ 0 < (κ₀ - κ) * (c x).im :=
-          not_lt.mpr (mul_nonpos_of_nonpos_of_nonneg (by linarith) h9.le)
-        simp [h, h10, (h ▸ h8).not_gt, (h ▸ h8).not_ge, h9.not_gt]
-      · have h10 : ¬ 0 < (κ₀ - κ) * (c x).im :=
-          not_lt.mpr (mul_nonpos_of_nonneg_of_nonpos (by linarith) h9.le)
-        simp [h, h9, h10, (h ▸ h8 : κ < κ₀), (h ▸ h8 : κ < κ₀).le, h9.not_gt]
-      · have h10 : 0 < (κ₀ - κ) * (c x).im := mul_pos (by linarith) h9
-        simp [h, h9, h10, (h ▸ h8 : κ < κ₀), (h ▸ h8 : κ < κ₀).le, h9.not_gt]
-    · simp [h.ne', h, h.le, h5 h, (h5 h).le]
-  -- The set on which the difference is zero is open, closed and not empty.
-  set U : Set ℝ := {κ₀ | ∀ᶠ κ in 𝓝 κ₀, (∀ x ∈ W, P x ≠ κ) → D κ = 0} with hU
-  have hUo : IsOpen U := isOpen_iff_mem_nhds.mpr fun κ₀ hκ₀ => eventually_eventually_nhds.mpr hκ₀
-  have hdense (κ₀ : ℝ) : ∃ᶠ κ in 𝓝 κ₀, ∀ x ∈ W, P x ≠ κ := by
-    have h1 : Dense ((W.image P : Finset ℝ) : Set ℝ)ᶜ :=
-      (W.image P).finite_toSet.countable.dense_compl (𝕜 := ℝ)
-    refine (mem_closure_iff_frequently.mp (h1 κ₀)).mono fun κ hκ x hx h => hκ ?_
-    rw [← h]
-    exact Finset.mem_coe.mpr (Finset.mem_image_of_mem P hx)
-  have hne : (Ioi (0 : ℝ) ∩ U).Nonempty := by
-    obtain ⟨R, hR⟩ := exists_forall_norm_lt_of_tendsto h0 one_pos
-    obtain ⟨M, hM⟩ := (isCompact_closedBall_inter_im_nonneg R).exists_bound_of_continuousOn
-      (hc.mono inter_subset_right)
-    have hbound (u : ℂ) (hu : 0 ≤ u.im) : ‖f u‖ ≤ max M 1 := by
-      by_cases h : ‖u‖ ≤ R
-      · exact (hM u ⟨by simpa using h, hu⟩).trans (le_max_left _ _)
-      · exact (hR u hu (not_le.mp h)).le.trans (le_max_right _ _)
-    have hM1 : 0 < max M 1 := lt_of_lt_of_le one_pos (le_max_right _ _)
-    refine ⟨max M 1 + 1, by simpa using by linarith, ?_⟩
-    filter_upwards [Ioi_mem_nhds (lt_add_one (max M 1))] with κ hκ _
-    have hκ' : max M 1 < κ := hκ
-    have hval (u : ℂ) (hu : 0 ≤ u.im) : f u ≠ κ := fun h => by
-      have h1 := hbound u hu
-      rw [h, norm_real, Real.norm_eq_abs] at h1
-      linarith [le_abs_self κ]
-    have h1 : halfPlaneRootCount f κ = 0 := finsum_mem_eq_zero_of_forall_eq_zero fun u hu =>
-      order_eq_zero (hval u (le_of_lt hu))
-    simp only [hD, h1, Nat.cast_zero, zero_add]
-    refine Finset.sum_eq_zero fun x hx => ?_
-    have h2 := hbound x (by simp)
-    rw [hP x hx, norm_real, Real.norm_eq_abs] at h2
-    have h3 : ¬ κ < P x := not_lt.mpr (by linarith [le_abs_self (P x)])
-    have h4 : ¬ κ ≤ P x := not_le.mpr (by linarith [le_abs_self (P x)])
-    simp [h3, h4]
-  have hzero {κ₀ : ℝ} (hκ₀ : κ₀ ∈ closure U ∩ Ioi 0) : D κ₀ = 0 := by
-    obtain ⟨κ₁, hκ₁, hκ₁'⟩ := ((mem_closure_iff_frequently.mp hκ₀.1).and_eventually
-      (eventually_eventually_nhds.mpr (hlocal κ₀ hκ₀.2))).exists
-    obtain ⟨κ₂, hκ₂, h1, h2⟩ := ((hdense κ₁).and_eventually (hκ₁.and hκ₁')).exists
-    exact (h2 hκ₂).symm.trans (h1 hκ₂)
-  have hcl : closure U ∩ Ioi 0 ⊆ U := fun κ₀ hκ₀ => by
-    have h1 := hlocal κ₀ hκ₀.2
-    rw [hzero hκ₀] at h1
-    exact h1
-  have hall := isPreconnected_Ioi.subset_of_closure_inter_subset hUo hne hcl
-  exact hgoal (hzero ⟨subset_closure (hall hκ), hκ⟩)
+      exact Finset.sum_congr rfl fun x hx => h2 x hx fun h => h3 (Finset.mem_image.mpr ⟨x, hx, h⟩)
+    · obtain ⟨M, hM⟩ := exists_norm_le_of_tendsto hc h0
+      filter_upwards [eventually_gt_atTop M] with κ hκ
+      have h1 : halfPlaneRootCount f κ = 0 := finsum_mem_eq_zero_of_forall_eq_zero fun u hu =>
+        order_eq_zero fun h => by
+          have h1 := hM u (le_of_lt hu)
+          rw [h, norm_real, Real.norm_eq_abs] at h1
+          linarith [le_abs_self κ]
+      rw [h1, Nat.cast_zero, zero_add]
+      refine Finset.sum_eq_zero fun x hx => crossingTerm_eq_zero ?_
+      have h2 := hM x (by simp)
+      rw [hP x hx, norm_real, Real.norm_eq_abs] at h2
+      linarith [le_abs_self (P x)]
+  simp only [crossingTerm, Finset.sum_sub_distrib, Finset.sum_boole] at hD0
+  zify
+  linarith
 
 /-- The number of roots in the open upper half-plane is zero if and only if there is no root. The
 set of the roots is assumed to be finite. -/

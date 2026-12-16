@@ -13,6 +13,8 @@ public import Plasma.Fusion.FuelMixture
 
 # The power balance of a plasma with several species
 
+The balance of heating, exchange and losses for the energy of all species.
+
 ## i. Overview
 
 The thermal energy density of a plasma is the sum of `3 n T / 2` over the electrons and the ions,

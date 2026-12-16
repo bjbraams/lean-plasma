@@ -16,6 +16,8 @@ import Mathlib.Tactic.Ring
 
 # The transfer of energy between modes
 
+Energy goes to larger and to smaller scales together, as in a flow in two dimensions.
+
 ## i. Overview
 
 The Hasegawa–Mima equation conserves the energy and the enstrophy. Each is a sum over the Fourier

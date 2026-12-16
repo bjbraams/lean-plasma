@@ -15,6 +15,8 @@ import Plasma.VelocityDistribution.SpeedMoments
 
 # The electrical conductivity in the Lorentz model
 
+The current in a weak electric field when electrons collide only with ions.
+
 ## i. Overview
 
 In the Lorentz model the electrons collide with ions of infinite mass, and the deflection frequency
@@ -71,6 +73,41 @@ open InnerProductSpace MeasureTheory
 
 -/
 
+/-- The integral of a product of two coordinates and a function of the speed does not change under a
+linear isometry. -/
+private lemma integral_comp_isometry_coord {g : ℝ → ℝ}
+    (U : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
+    ∫ v : EuclideanSpace ℝ (Fin 3), (U v) i * (U v) j * g ‖v‖ =
+      ∫ v : EuclideanSpace ℝ (Fin 3), v i * v j * g ‖v‖ := by
+  have h := U.measurePreserving.integral_comp U.toHomeomorph.measurableEmbedding
+    fun v : EuclideanSpace ℝ (Fin 3) => v i * v j * g ‖v‖
+  simpa using h
+
+/-- The integral of the product of two different coordinates and a function of the speed is zero,
+since it changes its sign under a reflection. -/
+private lemma integral_coord_mul_coord_radial {g : ℝ → ℝ} {i j : Fin 3} (hij : i ≠ j) :
+    ∫ v : EuclideanSpace ℝ (Fin 3), v i * v j * g ‖v‖ = 0 := by
+  have h := integral_comp_isometry_coord (g := g) (LinearIsometryEquiv.piLpCongrRight 2 fun k =>
+    if k = i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ) i j
+  have h2 (v : EuclideanSpace ℝ (Fin 3)) : (LinearIsometryEquiv.piLpCongrRight 2 fun k =>
+      if k = i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ) v i *
+        (LinearIsometryEquiv.piLpCongrRight 2 fun k =>
+      if k = i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ) v j * g ‖v‖ =
+        -(v i * v j * g ‖v‖) := by
+    simp [hij.symm]
+  simp only [h2, integral_neg] at h
+  linarith
+
+/-- The integral of the square of a coordinate and a function of the speed is the same for all
+coordinates. -/
+private lemma integral_coord_sq_mul_radial {g : ℝ → ℝ} (i j : Fin 3) :
+    ∫ v : EuclideanSpace ℝ (Fin 3), v i * v i * g ‖v‖ =
+      ∫ v : EuclideanSpace ℝ (Fin 3), v j * v j * g ‖v‖ := by
+  have h := integral_comp_isometry_coord (g := g)
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.swap i j)) i i
+  rw [← h]
+  simp [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
+
 /-- The integral of a product of two components of the velocity and a function of the speed is one
 third of the integral with the squared speed. The components refer to the vectors `a` and `b`. -/
 lemma integral_inner_mul_inner_mul_radial (a b : EuclideanSpace ℝ (Fin 3)) {g : ℝ → ℝ}
@@ -86,29 +123,6 @@ lemma integral_inner_mul_inner_mul_radial (a b : EuclideanSpace ℝ (Fin 3)) {g 
     gcongr
     · exact PiLp.norm_apply_le v i
     · exact PiLp.norm_apply_le v j
-  have hiso (U : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
-      ∫ v : EuclideanSpace ℝ (Fin 3), (U v) i * (U v) j * g ‖v‖ =
-        ∫ v : EuclideanSpace ℝ (Fin 3), v i * v j * g ‖v‖ := by
-    have h := U.measurePreserving.integral_comp U.toHomeomorph.measurableEmbedding
-      fun v : EuclideanSpace ℝ (Fin 3) => v i * v j * g ‖v‖
-    simpa using h
-  have hoff {i j : Fin 3} (hij : i ≠ j) :
-      ∫ v : EuclideanSpace ℝ (Fin 3), v i * v j * g ‖v‖ = 0 := by
-    have h := hiso (LinearIsometryEquiv.piLpCongrRight 2 fun k =>
-      if k = i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ) i j
-    have h2 (v : EuclideanSpace ℝ (Fin 3)) : (LinearIsometryEquiv.piLpCongrRight 2 fun k =>
-        if k = i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ) v i *
-          (LinearIsometryEquiv.piLpCongrRight 2 fun k =>
-        if k = i then LinearIsometryEquiv.neg ℝ else LinearIsometryEquiv.refl ℝ ℝ) v j * g ‖v‖ =
-          -(v i * v j * g ‖v‖) := by
-      simp [hij.symm]
-    simp only [h2, integral_neg] at h
-    linarith
-  have hdiag (i j : Fin 3) : ∫ v : EuclideanSpace ℝ (Fin 3), v i * v i * g ‖v‖ =
-      ∫ v : EuclideanSpace ℝ (Fin 3), v j * v j * g ‖v‖ := by
-    have h := hiso (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.swap i j)) i i
-    rw [← h]
-    simp [LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
   set I := ∫ v : EuclideanSpace ℝ (Fin 3), v 0 * v 0 * g ‖v‖ with hI
   have hsum : ∫ v : EuclideanSpace ℝ (Fin 3), ‖v‖ ^ 2 * g ‖v‖ = 3 * I := by
     have h (v : EuclideanSpace ℝ (Fin 3)) : ‖v‖ ^ 2 * g ‖v‖ = ∑ i, v i * v i * g ‖v‖ := by
@@ -116,7 +130,8 @@ lemma integral_inner_mul_inner_mul_radial (a b : EuclideanSpace ℝ (Fin 3)) {g 
       simp only [Real.norm_eq_abs, sq_abs]
       simp only [sq]
     simp only [h]
-    rw [integral_finsetSum _ fun i _ => hi i i, Finset.sum_congr rfl fun i _ => hdiag i 0]
+    rw [integral_finsetSum _ fun i _ => hi i i,
+      Finset.sum_congr rfl fun i _ => integral_coord_sq_mul_radial i 0]
     simp [hI]
   have hexp (v : EuclideanSpace ℝ (Fin 3)) : ⟪a, v⟫_ℝ * ⟪b, v⟫_ℝ * g ‖v‖ =
       ∑ i, ∑ j, a i * b j * (v i * v j * g ‖v‖) := by
@@ -129,9 +144,9 @@ lemma integral_inner_mul_inner_mul_radial (a b : EuclideanSpace ℝ (Fin 3)) {g 
   have hrow (i : Fin 3) : ∫ v : EuclideanSpace ℝ (Fin 3), ∑ j, a i * b j * (v i * v j * g ‖v‖) =
       a i * b i * I := by
     rw [integral_finsetSum _ fun j _ => (hi i j).const_mul _, Finset.sum_eq_single i]
-    · rw [integral_const_mul, hdiag i 0]
+    · rw [integral_const_mul, integral_coord_sq_mul_radial i 0]
     · intro j _ hj
-      rw [integral_const_mul, hoff hj.symm, mul_zero]
+      rw [integral_const_mul, integral_coord_mul_coord_radial hj.symm, mul_zero]
     · simp
   rw [integral_congr_ae (Filter.Eventually.of_forall hexp),
     integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => (hi i j).const_mul _,

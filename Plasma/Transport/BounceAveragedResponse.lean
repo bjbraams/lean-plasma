@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The bounce-averaged kinetic equation with pitch-angle scattering
 
+The distribution function at low collision frequency on one magnetic surface.
+
 ## i. Overview
 
 In the banana regime the particles complete their orbits on a magnetic surface many times between
@@ -384,135 +386,155 @@ lemma average_pitchAngleOperator (ν K : ℝ) {l : ℝ} (hl : l ∈ Ioo 0 (1 / B
     one_smul]
   ring
 
+/-- The response tends to zero at the boundary of the trapped region. -/
+lemma tendsto_passingResponse (k : ℝ) :
+    Tendsto (passingResponse σ B Bmax k) (𝓝[<] (1 / Bmax)) (𝓝 0) := by
+  have hB : 0 < Bmax := h.max_pos (σ := σ)
+  have hc : 0 < 1 / Bmax := by positivity
+  have h1 := (h.continuousOn_passingResponse (σ := σ) k (1 / Bmax) hc.le).tendsto
+  rw [passingResponse_of_le le_rfl] at h1
+  refine h1.mono_left ?_
+  rw [← nhdsWithin_Ioo_eq_nhdsLT hc]
+  exact nhdsWithin_mono _ fun l hl => hl.1.le
+
+omit h [IsProbabilityMeasure σ] [MeasurableSpace α] in
+/-- A function with derivative zero on an open interval that has a limit along a filter which
+contains the interval is equal to this limit on the interval. -/
+private lemma eq_of_hasDerivAt_zero_of_tendsto {f : ℝ → ℝ} {a b c l : ℝ} {F : Filter ℝ} [F.NeBot]
+    (hf : ∀ l ∈ Ioo a b, HasDerivAt f 0 l) (hF : Ioo a b ∈ F) (hlim : Tendsto f F (𝓝 c))
+    (hl : l ∈ Ioo a b) : f l = c := by
+  refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) hlim
+  filter_upwards [hF] with s hs
+  exact isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
+    (fun l hl => (hf l hl).differentiableAt.differentiableWithinAt)
+    (fun l hl => (hf l hl).deriv) hl hs
+
+/-- The averaged kinetic equation is a total derivative in the variable `λ`. -/
+private lemma hasDerivAt_averagedFlux (hν : ν ≠ 0) (hs : IsBounceAveragedSolution σ B Bmax ν K S g)
+    {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) :
+    HasDerivAt (fun l => l * (∫ x, √(1 - l * B x) ∂σ) * deriv g l - (K - S / ν) / 2 * l) 0 l := by
+  obtain ⟨h1, h2⟩ := h.average_pitchAngleOperator (σ := σ) ν K hl
+    (Filter.Eventually.mono (isOpen_Ioo.mem_nhds hl) hs.differentiableAt)
+    (hs.differentiableAt_deriv l hl)
+  have h3 := hs.average l hl
+  rw [h2] at h3
+  refine (h1.fun_sub ((hasDerivAt_id l).const_mul ((K - S / ν) / 2))).congr_deriv ?_
+  field_simp
+  field_simp at h3
+  linarith
+
+/-- The derivative of a solution of the averaged kinetic equation. The constant of integration is
+zero, since the solution is regular at `λ = 0`. -/
+private lemma deriv_eq_of_isBounceAveragedSolution (hν : ν ≠ 0)
+    (hs : IsBounceAveragedSolution σ B Bmax ν K S g) {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) :
+    deriv g l = (K - S / ν) / 2 * (∫ x, √(1 - l * B x) ∂σ)⁻¹ := by
+  set M : ℝ → ℝ := fun l => ∫ x, √(1 - l * B x) ∂σ
+  set k : ℝ := K - S / ν
+  have hlim : Tendsto (fun s => s * M s * deriv g s - k / 2 * s) (𝓝[>] 0) (𝓝 0) := by
+    have h2 : Tendsto (fun s => s * deriv g s * M s) (𝓝[>] 0) (𝓝 0) := by
+      have h3 := hs.regular.norm
+      rw [norm_zero] at h3
+      refine squeeze_zero_norm' (eventually_mem_nhdsWithin.mono fun s hs' => ?_) h3
+      rw [norm_mul]
+      refine mul_le_of_le_one_right (norm_nonneg _) ?_
+      rw [Real.norm_of_nonneg (integral_nonneg fun x => Real.sqrt_nonneg _)]
+      exact h.average_le_one (le_of_lt hs')
+    have h3 : Tendsto (fun s : ℝ => k / 2 * s) (𝓝[>] 0) (𝓝 0) := by
+      have hc' : Continuous fun s : ℝ => k / 2 * s := by fun_prop
+      simpa using (hc'.tendsto 0).mono_left nhdsWithin_le_nhds
+    have h4 := h2.sub h3
+    rw [sub_zero] at h4
+    refine h4.congr fun s => ?_
+    ring
+  have h1 : l * M l * deriv g l - k / 2 * l = 0 :=
+    eq_of_hasDerivAt_zero_of_tendsto (f := fun s => s * M s * deriv g s - k / 2 * s)
+      (fun l hl => h.hasDerivAt_averagedFlux hν hs hl) (Ioo_mem_nhdsGT (hl.1.trans hl.2)) hlim hl
+  have h2 : M l ≠ 0 := (h.average_pos hl).ne'
+  have h3 : l * (M l * deriv g l - k / 2) = 0 := by linarith
+  have h4 := (mul_eq_zero.mp h3).resolve_left hl.1.ne'
+  have h5 : deriv g l = k / 2 * (M l)⁻¹ := by
+    field_simp
+    linarith
+  exact h5
+
+/-- The function `λ / ⟨√(1 - λ B)⟩` tends to zero for particles that move along the magnetic
+field. -/
+private lemma tendsto_mul_inv_average :
+    Tendsto (fun l => l * (∫ x, √(1 - l * B x) ∂σ)⁻¹) (𝓝[>] 0) (𝓝 0) := by
+  set M : ℝ → ℝ := fun l => ∫ x, √(1 - l * B x) ∂σ
+  have hB : 0 < Bmax := h.max_pos (σ := σ)
+  have hc : 0 < 1 / Bmax := by positivity
+  have hl0 : (1 / Bmax) / 2 ∈ Ioo 0 (1 / Bmax) := ⟨by positivity, by linarith⟩
+  have hm0 := h.average_pos (σ := σ) hl0
+  have h1 : Tendsto (fun l : ℝ => l * (M (1 / Bmax / 2))⁻¹) (𝓝[>] 0) (𝓝 0) := by
+    have hc' : Continuous fun l : ℝ => l * (M (1 / Bmax / 2))⁻¹ := by fun_prop
+    simpa using (hc'.tendsto 0).mono_left nhdsWithin_le_nhds
+  refine squeeze_zero_norm' ?_ h1
+  filter_upwards [Ioo_mem_nhdsGT hl0.1] with l hl
+  have h2 : M (1 / Bmax / 2) ≤ M l := by
+    refine integral_mono (h.integrable_sqrt hl0.1.le) (h.integrable_sqrt hl.1.le) fun x => ?_
+    refine Real.sqrt_le_sqrt ?_
+    linarith [mul_le_mul_of_nonneg_right hl.2.le (h.field_pos x).le]
+  rw [norm_mul, Real.norm_of_nonneg hl.1.le, norm_inv, Real.norm_of_nonneg (hm0.trans_le h2).le]
+  exact mul_le_mul_of_nonneg_left (inv_anti₀ hm0 h2) hl.1.le
+
+/-- The response of the passing particles satisfies the averaged kinetic equation. -/
+private lemma isBounceAveragedSolution_of_eq (hν : ν ≠ 0)
+    (hs : ∀ l ∈ Ioo 0 (1 / Bmax), g l = passingResponse σ B Bmax (K - S / ν) l) :
+    IsBounceAveragedSolution σ B Bmax ν K S g := by
+  have hB : 0 < Bmax := h.max_pos (σ := σ)
+  have hc : 0 < 1 / Bmax := by positivity
+  set M : ℝ → ℝ := fun l => ∫ x, √(1 - l * B x) ∂σ
+  set k : ℝ := K - S / ν with hk
+  have hmem {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : ∀ᶠ s in 𝓝 l, s ∈ Ioo 0 (1 / Bmax) :=
+    isOpen_Ioo.mem_nhds hl
+  have hgd {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : HasDerivAt g (k / 2 * (M l)⁻¹) l :=
+    (h.hasDerivAt_passingResponse (σ := σ) k hl).congr_of_eventuallyEq ((hmem hl).mono hs)
+  have hM0 {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : M l ≠ 0 := (h.average_pos hl).ne'
+  have hgde {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : deriv g =ᶠ[𝓝 l] fun l => k / 2 * (M l)⁻¹ :=
+    (hmem hl).mono fun s hs' => (hgd hs').deriv
+  have hdd {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : DifferentiableAt ℝ (deriv g) l :=
+    (((h.hasDerivAt_average (σ := σ) hl).differentiableAt.inv (hM0 hl)).const_mul
+      (k / 2)).congr_of_eventuallyEq (hgde hl)
+  refine ⟨fun l hl => (hgd hl).differentiableAt, fun l hl => hdd hl, fun l hl => ?_, ?_, ?_⟩
+  · obtain ⟨h1, h2⟩ := h.average_pitchAngleOperator (σ := σ) ν K hl
+      ((hmem hl).mono fun s hs' => (hgd hs').differentiableAt) (hdd hl)
+    rw [h2]
+    have h3 : (fun l => l * M l * deriv g l) =ᶠ[𝓝 l] fun l => k / 2 * l := by
+      filter_upwards [hmem hl] with s hs'
+      rw [(hgd hs').deriv]
+      have := hM0 hs'
+      field_simp
+    have h4 := h1.unique (((hasDerivAt_id l).const_mul (k / 2)).congr_of_eventuallyEq h3)
+    rw [h4, hk]
+    field_simp
+    ring
+  · have h1 := (h.tendsto_mul_inv_average (σ := σ)).const_mul (k / 2)
+    rw [mul_zero] at h1
+    refine h1.congr' ?_
+    filter_upwards [Ioo_mem_nhdsGT hc] with l hl
+    rw [(hgd hl).deriv]
+    ring
+  · refine (h.tendsto_passingResponse (σ := σ) k).congr' ?_
+    filter_upwards [Ioo_mem_nhdsLT hc] with s hs'
+    exact (hs s hs').symm
+
 /-- The averaged kinetic equation has exactly one solution for the passing particles. -/
 lemma isBounceAveragedSolution_iff (hν : ν ≠ 0) :
     IsBounceAveragedSolution σ B Bmax ν K S g ↔
       ∀ l ∈ Ioo 0 (1 / Bmax), g l = passingResponse σ B Bmax (K - S / ν) l := by
-  have hB : 0 < Bmax := h.max_pos (σ := σ)
-  have hc : 0 < 1 / Bmax := by positivity
-  set M : ℝ → ℝ := fun l => ∫ x, √(1 - l * B x) ∂σ with hM
-  set k : ℝ := K - S / ν with hk
-  have hmem {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : ∀ᶠ s in 𝓝 l, s ∈ Ioo 0 (1 / Bmax) :=
-    isOpen_Ioo.mem_nhds hl
-  have hP (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) := h.hasDerivAt_passingResponse (σ := σ) k hl
-  -- The response tends to zero at the boundary of the trapped region.
-  have hP0 : Tendsto (passingResponse σ B Bmax k) (𝓝[<] (1 / Bmax)) (𝓝 0) := by
-    have h1 := (h.continuousOn_passingResponse (σ := σ) k (1 / Bmax) hc.le).tendsto
-    rw [passingResponse_of_le le_rfl] at h1
-    refine h1.mono_left ?_
-    rw [← nhdsWithin_Ioo_eq_nhdsLT hc]
-    exact nhdsWithin_mono _ fun l hl => hl.1.le
-  constructor
-  · intro hs
-    have hev {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : ∀ᶠ l in 𝓝 l, DifferentiableAt ℝ g l :=
-      (hmem hl).mono fun s hs' => hs.differentiableAt s hs'
-    -- The equation is a total derivative.
-    have hd (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) :
-        HasDerivAt (fun l => l * M l * deriv g l - k / 2 * l) 0 l := by
-      obtain ⟨h1, h2⟩ := h.average_pitchAngleOperator (σ := σ) ν K hl (hev hl)
-        (hs.differentiableAt_deriv l hl)
-      have h3 := hs.average l hl
-      rw [h2] at h3
-      refine (h1.fun_sub ((hasDerivAt_id l).const_mul (k / 2))).congr_deriv ?_
-      rw [hk]
-      field_simp
-      field_simp at h3
-      linarith
-    have hconst {a b : ℝ} (ha : a ∈ Ioo 0 (1 / Bmax)) (hb : b ∈ Ioo 0 (1 / Bmax)) :
-        a * M a * deriv g a - k / 2 * a = b * M b * deriv g b - k / 2 * b :=
-      isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-        (fun l hl => (hd l hl).differentiableAt.differentiableWithinAt)
-        (fun l hl => (hd l hl).deriv) ha hb
-    -- The constant is zero, since the solution is regular at `λ = 0`.
-    have hzero (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) : l * M l * deriv g l - k / 2 * l = 0 := by
-      have h1 : Tendsto (fun s => s * M s * deriv g s - k / 2 * s) (𝓝[>] 0) (𝓝 0) := by
-        have h2 : Tendsto (fun s => s * deriv g s * M s) (𝓝[>] 0) (𝓝 0) := by
-          have h3 := hs.regular.norm
-          rw [norm_zero] at h3
-          refine squeeze_zero_norm' (eventually_mem_nhdsWithin.mono fun s hs' => ?_) h3
-          rw [norm_mul]
-          refine mul_le_of_le_one_right (norm_nonneg _) ?_
-          rw [Real.norm_of_nonneg (integral_nonneg fun x => Real.sqrt_nonneg _)]
-          exact h.average_le_one (le_of_lt hs')
-        have h3 : Tendsto (fun s : ℝ => k / 2 * s) (𝓝[>] 0) (𝓝 0) := by
-          have hc' : Continuous fun s : ℝ => k / 2 * s := by fun_prop
-          simpa using (hc'.tendsto 0).mono_left nhdsWithin_le_nhds
-        have h4 := h2.sub h3
-        rw [sub_zero] at h4
-        refine h4.congr fun s => ?_
-        ring
-      have h2 : Tendsto (fun s => s * M s * deriv g s - k / 2 * s) (𝓝[>] 0)
-          (𝓝 (l * M l * deriv g l - k / 2 * l)) := by
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [Ioo_mem_nhdsGT hc] with s hs'
-        exact hconst hl hs'
-      exact tendsto_nhds_unique h2 h1
-    have hgd (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) : deriv g l = k / 2 * (M l)⁻¹ := by
-      have h1 := hzero l hl
-      have h2 : M l ≠ 0 := (h.average_pos hl).ne'
-      have h3 : l * (M l * deriv g l - k / 2) = 0 := by linarith
-      have h4 := (mul_eq_zero.mp h3).resolve_left hl.1.ne'
-      field_simp
-      linarith
-    -- The difference from the explicit solution is constant and vanishes at the boundary.
-    have hdiff (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) :
-        HasDerivAt (fun l => g l - passingResponse σ B Bmax k l) 0 l := by
-      refine ((hs.differentiableAt l hl).hasDerivAt.fun_sub (hP l hl)).congr_deriv ?_
-      rw [hgd l hl, sub_self]
-    intro l hl
-    have h1 := hs.boundary.sub hP0
-    rw [sub_zero] at h1
-    have h2 : Tendsto (fun s => g s - passingResponse σ B Bmax k s) (𝓝[<] (1 / Bmax))
-        (𝓝 (g l - passingResponse σ B Bmax k l)) := by
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [Ioo_mem_nhdsLT hc] with s hs'
-      exact isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-        (fun l hl => (hdiff l hl).differentiableAt.differentiableWithinAt)
-        (fun l hl => (hdiff l hl).deriv) hl hs'
-    exact sub_eq_zero.mp (tendsto_nhds_unique h2 h1)
-  · intro hs
-    have hge {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : g =ᶠ[𝓝 l] passingResponse σ B Bmax k :=
-      (hmem hl).mono fun s hs' => hs s hs'
-    have hgd {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : HasDerivAt g (k / 2 * (M l)⁻¹) l :=
-      (hP l hl).congr_of_eventuallyEq (hge hl)
-    have hMd {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) := h.hasDerivAt_average (σ := σ) hl
-    have hM0 {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : M l ≠ 0 := (h.average_pos hl).ne'
-    have hgde {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : deriv g =ᶠ[𝓝 l] fun l => k / 2 * (M l)⁻¹ :=
-      (hmem hl).mono fun s hs' => (hgd hs').deriv
-    have hdd {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : DifferentiableAt ℝ (deriv g) l :=
-      (((hMd hl).differentiableAt.inv (hM0 hl)).const_mul (k / 2)).congr_of_eventuallyEq (hgde hl)
-    refine ⟨fun l hl => (hgd hl).differentiableAt, fun l hl => hdd hl, fun l hl => ?_, ?_, ?_⟩
-    · obtain ⟨h1, h2⟩ := h.average_pitchAngleOperator (σ := σ) ν K hl
-        ((hmem hl).mono fun s hs' => (hgd hs').differentiableAt) (hdd hl)
-      rw [h2]
-      have h3 : (fun l => l * M l * deriv g l) =ᶠ[𝓝 l] fun l => k / 2 * l := by
-        filter_upwards [hmem hl] with s hs'
-        rw [(hgd hs').deriv]
-        have := hM0 hs'
-        field_simp
-      have h4 := h1.unique (((hasDerivAt_id l).const_mul (k / 2)).congr_of_eventuallyEq h3)
-      rw [h4, hk]
-      field_simp
-      ring
-    · have hl0 : (1 / Bmax) / 2 ∈ Ioo 0 (1 / Bmax) := ⟨by positivity, by linarith⟩
-      have hm0 := h.average_pos (σ := σ) hl0
-      have h1 : Tendsto (fun l : ℝ => l * (|k / 2| * (M (1 / Bmax / 2))⁻¹)) (𝓝[>] 0) (𝓝 0) := by
-        have hc' : Continuous fun l : ℝ => l * (|k / 2| * (M (1 / Bmax / 2))⁻¹) := by fun_prop
-        simpa using (hc'.tendsto 0).mono_left nhdsWithin_le_nhds
-      refine squeeze_zero_norm' ?_ h1
-      filter_upwards [Ioo_mem_nhdsGT hl0.1] with l hl
-      have hl' : l ∈ Ioo 0 (1 / Bmax) := ⟨hl.1, hl.2.trans hl0.2⟩
-      have h2 : M (1 / Bmax / 2) ≤ M l := by
-        refine integral_mono (h.integrable_sqrt hl0.1.le) (h.integrable_sqrt hl.1.le) fun x => ?_
-        refine Real.sqrt_le_sqrt ?_
-        linarith [mul_le_mul_of_nonneg_right hl.2.le (h.field_pos x).le]
-      rw [(hgd hl').deriv, norm_mul, norm_mul, Real.norm_of_nonneg hl.1.le, Real.norm_eq_abs,
-        norm_inv, Real.norm_of_nonneg (h.average_pos hl').le]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (inv_anti₀ hm0 h2)
-        (abs_nonneg _)) hl.1.le
-    · refine hP0.congr' ?_
-      filter_upwards [Ioo_mem_nhdsLT hc] with s hs'
-      exact (hs s hs').symm
+  refine ⟨fun hs l hl => ?_, h.isBounceAveragedSolution_of_eq hν⟩
+  -- The difference from the explicit solution is constant and vanishes at the boundary.
+  have hdiff (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) :
+      HasDerivAt (fun l => g l - passingResponse σ B Bmax (K - S / ν) l) 0 l := by
+    refine ((hs.differentiableAt l hl).hasDerivAt.fun_sub
+      (h.hasDerivAt_passingResponse (σ := σ) _ hl)).congr_deriv ?_
+    rw [h.deriv_eq_of_isBounceAveragedSolution hν hs hl, sub_self]
+  have h1 := hs.boundary.sub (h.tendsto_passingResponse (σ := σ) (K - S / ν))
+  rw [sub_zero] at h1
+  exact sub_eq_zero.mp (eq_of_hasDerivAt_zero_of_tendsto
+    (f := fun l => g l - passingResponse σ B Bmax (K - S / ν) l) hdiff
+    (Ioo_mem_nhdsLT (hl.1.trans hl.2)) h1 hl)
 
 /-!
 
@@ -569,13 +591,69 @@ namespace IsSurfaceFieldStrength
 variable (h : IsSurfaceFieldStrength B Bmin Bmax)
 include h
 
+/-- The response has the same integral over all values `λ ≤ 1 / b` as over the passing particles. -/
+private lemma integral_passingResponse_one_div (k : ℝ) {b : ℝ} (hb : 0 < b) (hbm : b ≤ Bmax) :
+    ∫ l in (0 : ℝ)..1 / b, passingResponse σ B Bmax k l =
+      ∫ l in (0 : ℝ)..1 / Bmax, passingResponse σ B Bmax k l := by
+  have hB : 0 < Bmax := hb.trans_le hbm
+  have hle : 1 / Bmax ≤ 1 / b := one_div_le_one_div_of_le hb hbm
+  have hc : 0 < 1 / Bmax := by positivity
+  have i3 {a c : ℝ} (ha : 0 ≤ a) (hac : a ≤ c) :
+      IntervalIntegrable (passingResponse σ B Bmax k) volume a c :=
+    ContinuousOn.intervalIntegrable (by
+      rw [uIcc_of_le hac]
+      exact (h.continuousOn_passingResponse k).mono fun l hl => ha.trans hl.1)
+  rw [← intervalIntegral.integral_add_adjacent_intervals (i3 le_rfl hc.le) (i3 hc.le hle)]
+  have h1 : ∫ l in (1 / Bmax)..1 / b, passingResponse σ B Bmax k l = 0 := by
+    rw [← intervalIntegral.integral_zero (a := 1 / Bmax) (b := 1 / b) (μ := volume)]
+    refine intervalIntegral.integral_congr fun l hl => ?_
+    rw [uIcc_of_le hle] at hl
+    exact passingResponse_of_le hl.1
+  rw [h1, add_zero]
+
+omit h [IsProbabilityMeasure σ] [MeasurableSpace α] in
+/-- The change of the variable from the cosine `ξ` of the pitch angle to `λ = (1 - ξ²) / b` in an
+integral over `0 ≤ ξ ≤ 1`. -/
+private lemma integral_comp_one_sub_sq_div {P : ℝ → ℝ} (hP : ContinuousOn P (Ici 0)) {b : ℝ}
+    (hb : 0 < b) :
+    ∫ ξ in (0 : ℝ)..1, ξ * P ((1 - ξ ^ 2) / b) = b / 2 * ∫ l in (0 : ℝ)..1 / b, P l := by
+  have h1 := intervalIntegral.integral_comp_mul_deriv'' (a := 0) (b := 1)
+    (f := fun ξ : ℝ => (1 - ξ ^ 2) / b) (f' := fun ξ => -(2 * ξ) / b) (g := P)
+    (by fun_prop) (fun ξ _ => by
+      have h2 := ((hasDerivAt_pow 2 ξ).const_sub 1).div_const b
+      simpa using h2.hasDerivWithinAt) (by fun_prop) (hP.mono (by
+      rintro _ ⟨ξ, hξ, rfl⟩
+      rw [uIcc_of_le zero_le_one] at hξ
+      exact div_nonneg (by nlinarith [hξ.1, hξ.2]) hb.le))
+  simp only [Function.comp_apply, one_pow, sub_self, zero_div, ne_eq, OfNat.ofNat_ne_zero,
+    not_false_eq_true, zero_pow, sub_zero] at h1
+  rw [intervalIntegral.integral_symm 0 (1 / b)] at h1
+  rw [← neg_eq_iff_eq_neg.mpr h1, mul_neg, ← neg_mul, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun ξ _ => ?_
+  field_simp
+
+omit h [IsProbabilityMeasure σ] [MeasurableSpace α] in
+/-- The integral of an even continuous function over `[-1, 1]` is twice the integral over
+`[0, 1]`. -/
+private lemma integral_neg_one_one_of_even {f : ℝ → ℝ} (hf : ContinuousOn f (Icc (-1) 1))
+    (hfe : ∀ ξ, f (-ξ) = f ξ) : ∫ ξ in (-1 : ℝ)..1, f ξ = 2 * ∫ ξ in (0 : ℝ)..1, f ξ := by
+  have i1 : IntervalIntegrable f volume (-1) 0 := ContinuousOn.intervalIntegrable (by
+    rw [uIcc_of_le (by norm_num)]
+    exact hf.mono (Icc_subset_Icc_right zero_le_one))
+  have i2 : IntervalIntegrable f volume 0 1 := ContinuousOn.intervalIntegrable (by
+    rw [uIcc_of_le zero_le_one]
+    exact hf.mono (Icc_subset_Icc_left (by norm_num)))
+  have h1 := intervalIntegral.integral_comp_neg (a := 0) (b := 1) f
+  simp only [hfe, neg_zero] at h1
+  rw [← intervalIntegral.integral_add_adjacent_intervals i1 i2, ← h1]
+  ring
+
 /-- The moment `∫ ξ f₁ dξ` in terms of an integral over the passing particles. -/
 lemma pitchMoment_eq (K k : ℝ) {b : ℝ} (hb : 0 < b) (hbm : b ≤ Bmax) :
     pitchMoment σ B Bmax K k b = 2 / 3 * (K / b) -
       b * (k / 2) * ∫ l in (0 : ℝ)..1 / Bmax, l / ∫ x, √(1 - l * B x) ∂σ := by
-  have hB : 0 < Bmax := hb.trans_le hbm
   set P := passingResponse σ B Bmax k with hP
-  have hPc := h.continuousOn_passingResponse (σ := σ) k
+  have hPc : ContinuousOn P (Ici 0) := h.continuousOn_passingResponse k
   -- The integrand is even.
   let f (ξ : ℝ) : ℝ := K / b * ξ ^ 2 + |ξ| * P ((1 - ξ ^ 2) / b)
   have hf (ξ : ℝ) : ξ * bananaDistribution σ B Bmax K k b ξ = f ξ := by
@@ -583,69 +661,28 @@ lemma pitchMoment_eq (K k : ℝ) {b : ℝ} (hb : 0 < b) (hbm : b ≤ Bmax) :
     simp only [bananaDistribution, f, ← hP]
     rw [mul_add, ← mul_assoc ξ (SignType.sign ξ : ℝ), h1]
     ring
-  have hfe (ξ : ℝ) : f (-ξ) = f ξ := by simp only [f, abs_neg, neg_sq]
-  have hmaps : MapsTo (fun ξ : ℝ => (1 - ξ ^ 2) / b) (Icc (-1) 1) (Ici 0) := fun ξ hξ => by
-    have h1 : ξ ^ 2 ≤ 1 := by nlinarith [hξ.1, hξ.2]
-    exact div_nonneg (by linarith) hb.le
   have hPc' : ContinuousOn (fun ξ : ℝ => P ((1 - ξ ^ 2) / b)) (Icc (-1) 1) :=
-    hPc.comp (by fun_prop) hmaps
+    hPc.comp (by fun_prop) fun ξ hξ => div_nonneg (by nlinarith [hξ.1, hξ.2]) hb.le
   have hfc : ContinuousOn f (Icc (-1) 1) :=
     (by fun_prop : Continuous fun ξ : ℝ => K / b * ξ ^ 2).continuousOn.add
       (continuous_abs.continuousOn.mul hPc')
-  have i1 : IntervalIntegrable f volume (-1) 0 := ContinuousOn.intervalIntegrable (by
-    rw [uIcc_of_le (by norm_num)]
-    exact hfc.mono (Icc_subset_Icc_right zero_le_one))
-  have i2 : IntervalIntegrable f volume 0 1 := ContinuousOn.intervalIntegrable (by
-    rw [uIcc_of_le zero_le_one]
-    exact hfc.mono (Icc_subset_Icc_left (by norm_num)))
-  have hhalf : ∫ ξ in (-1 : ℝ)..0, f ξ = ∫ ξ in (0 : ℝ)..1, f ξ := by
-    have h1 := intervalIntegral.integral_comp_neg (a := 0) (b := 1) f
-    simp only [hfe, neg_zero] at h1
-    exact h1.symm
-  -- The change of the variable from `ξ` to `λ`.
-  have hsubst : ∫ ξ in (0 : ℝ)..1, P ((1 - ξ ^ 2) / b) * (-(2 * ξ) / b) =
-      ∫ l in (1 / b)..0, P l := by
-    have h1 := intervalIntegral.integral_comp_mul_deriv'' (a := 0) (b := 1)
-      (f := fun ξ : ℝ => (1 - ξ ^ 2) / b) (f' := fun ξ => -(2 * ξ) / b) (g := P)
-      (by fun_prop) (fun ξ _ => by
-        have h2 := ((hasDerivAt_pow 2 ξ).const_sub 1).div_const b
-        simpa using h2.hasDerivWithinAt) (by fun_prop) (hPc.mono (by
-        rintro _ ⟨ξ, hξ, rfl⟩
-        rw [uIcc_of_le zero_le_one] at hξ
-        exact hmaps ⟨by linarith [hξ.1], hξ.2⟩))
-    simpa using h1
-  have htail : ∫ l in (0 : ℝ)..1 / b, P l = ∫ l in (0 : ℝ)..1 / Bmax, P l := by
-    have hle : 1 / Bmax ≤ 1 / b := one_div_le_one_div_of_le hb hbm
-    have hc : 0 < 1 / Bmax := by positivity
-    have i3 {a c : ℝ} (ha : 0 ≤ a) (hac : a ≤ c) : IntervalIntegrable P volume a c :=
-      ContinuousOn.intervalIntegrable (by
-        rw [uIcc_of_le hac]
-        exact hPc.mono fun l hl => ha.trans hl.1)
-    rw [← intervalIntegral.integral_add_adjacent_intervals (i3 le_rfl hc.le) (i3 hc.le hle)]
-    have h1 : ∫ l in (1 / Bmax)..1 / b, P l = 0 := by
-      rw [← intervalIntegral.integral_zero (a := 1 / Bmax) (b := 1 / b) (μ := volume)]
-      refine intervalIntegral.integral_congr fun l hl => ?_
-      rw [uIcc_of_le hle] at hl
-      exact passingResponse_of_le hl.1
-    rw [h1, add_zero]
   have hpos : ∫ ξ in (0 : ℝ)..1, f ξ = K / b * (1 / 3) + b / 2 * ∫ l in (0 : ℝ)..1 / Bmax, P l := by
-    have h1 : ∫ ξ in (0 : ℝ)..1, f ξ = ∫ ξ in (0 : ℝ)..1,
-        (K / b * ξ ^ 2 + -(b / 2) * (P ((1 - ξ ^ 2) / b) * (-(2 * ξ) / b))) := by
+    have h1 : ∫ ξ in (0 : ℝ)..1, f ξ =
+        ∫ ξ in (0 : ℝ)..1, (K / b * ξ ^ 2 + ξ * P ((1 - ξ ^ 2) / b)) := by
       refine intervalIntegral.integral_congr fun ξ hξ => ?_
       rw [uIcc_of_le zero_le_one] at hξ
       simp only [f]
       rw [abs_of_nonneg hξ.1]
-      field_simp
     have hsub1 : Icc (0 : ℝ) 1 ⊆ Icc (-1) 1 := Icc_subset_Icc_left (by norm_num)
     rw [h1, intervalIntegral.integral_add ((by fun_prop : Continuous fun ξ : ℝ =>
         K / b * ξ ^ 2).intervalIntegrable _ _) (ContinuousOn.intervalIntegrable (by
           rw [uIcc_of_le zero_le_one]
-          exact continuousOn_const.mul ((hPc'.mono hsub1).mul (by fun_prop)))),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hsubst,
-      intervalIntegral.integral_symm 0 (1 / b), htail, integral_pow]
+          exact continuousOn_id.mul (hPc'.mono hsub1))),
+      intervalIntegral.integral_const_mul, integral_comp_one_sub_sq_div hPc hb,
+      h.integral_passingResponse_one_div k hb hbm, ← hP, integral_pow]
     norm_num
   rw [pitchMoment, intervalIntegral.integral_congr fun ξ _ => hf ξ,
-    ← intervalIntegral.integral_add_adjacent_intervals i1 i2, hhalf, hpos,
+    integral_neg_one_one_of_even hfc fun ξ => by simp only [f, abs_neg, neg_sq], hpos,
     h.integral_passingResponse]
   ring
 

@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 # The slowing down of fast ions
 
+The speed and the heating of the plasma as a fast ion slows down.
+
 ## i. Overview
 
 A fast ion from a fusion reaction or an injected beam is slowed down by the electrons and the

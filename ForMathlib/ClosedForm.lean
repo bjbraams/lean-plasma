@@ -11,6 +11,8 @@ public import TauCeti.Analysis.InnerProductSpace.LinearPMap.AdjointComp
 
 # The closure of a form and its operator
 
+The form of a closed linear map `S` determines the self-adjoint operator `S† S`.
+
 ## i. Overview
 
 Let `S` be a closed linear map from a dense subspace of a real Hilbert space `E` to a real Hilbert

@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # The space-charge-limited current of a planar diode
 
+The largest current density that a voltage drives across a vacuum gap.
+
 ## i. Overview
 
 Particles of charge `q` and mass `m` leave an emitter at `x = 0` with negligible speed and are
@@ -40,6 +42,8 @@ density is infinite at the emitter, so that the conditions there are one-sided l
 * C. D. Child, Discharge from hot CaO. [ref: child_1911]
 * I. Langmuir, The effect of space charge and residual gases on thermionic currents in high
   vacuum. [ref: langmuir_1913]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 46, for Child's law with
+  a numerical coefficient. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

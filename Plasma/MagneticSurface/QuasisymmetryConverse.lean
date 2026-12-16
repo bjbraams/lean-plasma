@@ -20,6 +20,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 # Sufficient conditions for quasisymmetry
 
+The two-term and the triple-product conditions imply quasisymmetry.
+
 ## i. Overview
 
 A quasisymmetric field satisfies the two-term condition and the triple-product condition. This
@@ -121,7 +123,8 @@ lemma exists_isQuasisymmetric_of_parallel {B : ℝ → ℝ → ℝ} {u v : ℝ}
         mul_div_cancel₀ _ hv] at h1
       exact_mod_cast h1
 
-/-- The partial derivatives of a differentiable function of two angles. -/
+/-- The derivative of a differentiable function of two angles along the line with the direction
+`(u, v)` is `u ∂B/∂θ + v ∂B/∂ζ`. -/
 private lemma hasDerivAt_line_two {B : ℝ → ℝ → ℝ} (hB : Differentiable ℝ (Function.uncurry B))
     (θ ζ u v s : ℝ) : HasDerivAt (fun s => B (θ + u * s) (ζ + v * s))
       (u * deriv (fun θ => B θ (ζ + v * s)) (θ + u * s) + v * deriv (B (θ + u * s)) (ζ + v * s))
@@ -207,6 +210,115 @@ lemma triple_product_iff_inner {Bp Bθ Bζ Dp Dθ Dζ a b c : ℝ}
 
 -/
 
+/-- A continuous function of two variables that does not vanish on a compact segment `s = s₁` does
+not vanish on a strip around this segment. -/
+private lemma eventually_forall_ne_zero {f : ℝ → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
+    {K : Set ℝ} (hK : IsCompact K) {s₁ : ℝ} (hne : ∀ a ∈ K, f a s₁ ≠ 0) :
+    ∀ᶠ s in 𝓝 s₁, ∀ a ∈ K, f a s ≠ 0 :=
+  hK.eventually_forall_of_forall_eventually (x₀ := s₁) (P := fun s a => f a s ≠ 0) fun a ha =>
+    (hf.comp continuous_swap : Continuous fun q : ℝ × ℝ => f q.2 q.1).continuousAt.eventually_ne
+      (hne a ha)
+
+/-- If `f g' = g f'` on an open interval where `g` does not vanish, then the quotient `f / g` is
+constant on the interval. -/
+private lemma div_eq_div_of_wronskian_eq_zero {f g f' g' : ℝ → ℝ} {p q x y : ℝ}
+    (hf : ∀ s, HasDerivAt f (f' s) s) (hg : ∀ s, HasDerivAt g (g' s) s)
+    (hW : ∀ s, f s * g' s = g s * f' s) (hne : ∀ s ∈ Ioo p q, g s ≠ 0) (hx : x ∈ Ioo p q)
+    (hy : y ∈ Ioo p q) : f x / g x = f y / g y := by
+  have hquot (s : ℝ) (hs : s ∈ Ioo p q) : HasDerivAt (fun s => f s / g s) 0 s := by
+    refine ((hf s).div (hg s) (hne s hs)).congr_deriv ?_
+    rw [div_eq_zero_iff]
+    left
+    linear_combination -hW s
+  exact isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
+    (fun s hs => (hquot s hs).differentiableAt.differentiableWithinAt)
+    (fun s hs => (hquot s hs).deriv) hx hy
+
+/-- If `f g' = g f'`, the functions `f`, `g` and `f'` vanish at `s₁`, and `g` has a simple zero
+there, then `f` vanishes to the right of `s₁` up to the next zero of `g`. -/
+private lemma eq_zero_of_wronskian_eq_zero {f g f' g' : ℝ → ℝ} {s₁ q s : ℝ}
+    (hf : ∀ s, HasDerivAt f (f' s) s) (hg : ∀ s, HasDerivAt g (g' s) s)
+    (hW : ∀ s, f s * g' s = g s * f' s) (hne : ∀ s ∈ Ioo s₁ q, g s ≠ 0) (hf₁ : f s₁ = 0)
+    (hg₁ : g s₁ = 0) (hf'₁ : f' s₁ = 0) (hg'₁ : g' s₁ ≠ 0) (hs : s ∈ Ioo s₁ q) : f s = 0 := by
+  have hlim : Tendsto (fun x => f x / g x) (𝓝[>] s₁) (𝓝 0) := by
+    have h1 := (hasDerivAt_iff_tendsto_slope.mp (hf s₁)).mono_left
+      (nhdsWithin_mono s₁ (s := Ioi s₁) (t := {s₁}ᶜ) fun x hx => ne_of_gt hx)
+    have h2 := (hasDerivAt_iff_tendsto_slope.mp (hg s₁)).mono_left
+      (nhdsWithin_mono s₁ (s := Ioi s₁) (t := {s₁}ᶜ) fun x hx => ne_of_gt hx)
+    have h3 := h1.div h2 hg'₁
+    rw [hf'₁, zero_div] at h3
+    refine h3.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with x hx
+    have hx' : x - s₁ ≠ 0 := sub_ne_zero.mpr (ne_of_gt hx)
+    rw [Pi.div_apply, slope_def_field, slope_def_field, hf₁, hg₁, sub_zero, sub_zero,
+      div_div_div_cancel_right₀ hx']
+  have h4 : f s / g s = 0 := by
+    refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) hlim
+    filter_upwards [Ioo_mem_nhdsGT (hs.1.trans hs.2)] with x hx
+    exact div_eq_div_of_wronskian_eq_zero hf hg hW hne hs hx
+  exact (div_eq_zero_iff.mp h4).resolve_right (hne s hs)
+
+/-- If `g g' = 0` on a closed interval then `g ^ 2` is constant on the interval. -/
+private lemma sq_eq_sq_of_mul_deriv_eq_zero {g g' : ℝ → ℝ} {p q a b : ℝ} (hpq : p < q)
+    (hg : ∀ a, HasDerivAt g (g' a) a) (h : ∀ a ∈ Icc p q, g a * g' a = 0) (ha : a ∈ Icc p q)
+    (hb : b ∈ Icc p q) : g a ^ 2 = g b ^ 2 := by
+  have h1 (a : ℝ) (ha : a ∈ Icc p q) : HasDerivAt (fun a => g a ^ 2) 0 a := by
+    refine ((hg a).fun_pow 2).congr_deriv ?_
+    rw [Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one, mul_assoc, h a ha, mul_zero]
+  exact (convex_Icc _ _).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ) (f := fun a => g a ^ 2)
+    (fun a ha => (h1 a ha).differentiableAt.differentiableWithinAt)
+    (fun a ha => by
+      have h3 := (h1 a ha).hasFDerivAt.hasFDerivWithinAt (s := Icc p q)
+      rw [h3.fderivWithin (uniqueDiffOn_Icc hpq a ha)]
+      simp) ha hb
+
+/-- The functions `u` and `v` are the derivatives of a function `w (α, s)` with respect to `α` and
+`s`, and `u ∂v/∂s = v ∂v/∂α`. If both vanish on a segment `s = s₁`, and the zeros of `v` in `s` are
+simple, then `u` vanishes on a strip to the right of the segment. -/
+private lemma eventually_shift_eq_zero_of_extremum {u v vα vs : ℝ → ℝ → ℝ} {p q s₁ : ℝ}
+    (hpq : p < q) (hu : ∀ α s, HasDerivAt (u α) (vα α s) s)
+    (hv : ∀ α s, HasDerivAt (v α) (vs α s) s)
+    (hvα : ∀ α s, HasDerivAt (fun α => v α s) (vα α s) α)
+    (hvsc : Continuous (Function.uncurry vs)) (hJ : ∀ α s, u α s * vs α s = v α s * vα α s)
+    (hM : ∀ α s, v α s = 0 → vs α s ≠ 0) (hu₁ : ∀ a ∈ Icc p q, u a s₁ = 0)
+    (hv₁ : ∀ a ∈ Icc p q, v a s₁ = 0) : ∀ᶠ s in 𝓝[>] s₁, ∀ a ∈ Icc p q, u a s = 0 := by
+  have hvα0 : ∀ a ∈ Icc p q, vα a s₁ = 0 := fun a ha => by
+    have h1 : HasDerivWithinAt (fun a => v a s₁) 0 (Icc p q) a :=
+      (hasDerivWithinAt_const a _ (0 : ℝ)).congr (fun b hb => hv₁ b hb) (hv₁ a ha)
+    exact (uniqueDiffOn_Icc hpq a ha).eq_deriv _ (hvα a s₁).hasDerivWithinAt h1
+  obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff.mp
+    (eventually_forall_ne_zero hvsc isCompact_Icc fun a ha => hM a s₁ (hv₁ a ha))
+  -- by Rolle's theorem `v` has no further zero near the segment
+  have hne : ∀ a ∈ Icc p q, ∀ s ∈ Ioo s₁ (s₁ + ρ), v a s ≠ 0 := by
+    intro a ha s hs hcon
+    obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_zero hs.1
+      (fun x _ => (hv a x).continuousAt.continuousWithinAt)
+      ((hv₁ a ha).trans hcon.symm) fun x _ => hv a x
+    refine hball ?_ a ha hc'
+    rw [Real.dist_eq, abs_lt]
+    constructor <;> linarith [hc.1, hc.2, hs.2]
+  filter_upwards [Ioo_mem_nhdsGT (by linarith : s₁ < s₁ + ρ)] with s hs a ha
+  exact eq_zero_of_wronskian_eq_zero (hu a) (hv a) (hJ a) (hne a ha) (hu₁ a ha) (hv₁ a ha)
+    (hvα0 a ha) (hM a s₁ (hv₁ a ha)) hs
+
+/-- If `u ∂v/∂s = v ∂u/∂s`, and on a segment `s = s₁` the function `u` vanishes and `v` does not,
+then `u` vanishes on a strip to the right of the segment. -/
+private lemma eventually_shift_eq_zero_of_ne_zero {u v vα vs : ℝ → ℝ → ℝ} {K : Set ℝ} {s₁ : ℝ}
+    (hK : IsCompact K) (hu : ∀ α s, HasDerivAt (u α) (vα α s) s)
+    (hv : ∀ α s, HasDerivAt (v α) (vs α s) s) (hvc : Continuous (Function.uncurry v))
+    (hJ : ∀ α s, u α s * vs α s = v α s * vα α s) (hu₁ : ∀ a ∈ K, u a s₁ = 0)
+    (hv₁ : ∀ a ∈ K, v a s₁ ≠ 0) : ∀ᶠ s in 𝓝[>] s₁, ∀ a ∈ K, u a s = 0 := by
+  obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff.mp (eventually_forall_ne_zero hvc hK hv₁)
+  have hne : ∀ a ∈ K, ∀ s ∈ Ioo (s₁ - ρ) (s₁ + ρ), v a s ≠ 0 := fun a ha s hs =>
+    hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hs.1, hs.2]) a ha
+  filter_upwards [Ioo_mem_nhdsGT (by linarith : s₁ < s₁ + ρ)] with s hs a ha
+  have hs' : s ∈ Ioo (s₁ - ρ) (s₁ + ρ) := ⟨by linarith [hs.1], hs.2⟩
+  have h1 : u a s / v a s = u a s₁ / v a s₁ :=
+    div_eq_div_of_wronskian_eq_zero (hu a) (hv a) (hJ a) (hne a ha) hs'
+      ⟨by linarith, by linarith⟩
+  rw [hu₁ a ha, zero_div] at h1
+  exact (div_eq_zero_iff.mp h1).resolve_right (hne a ha s hs')
+
 /-- The functions `u` and `v` are the derivatives of a function `w (α, s)` with respect to `α` and
 `s`, and `u ∂v/∂s = v ∂v/∂α`. The zeros of `v` in `s` are simple. If `u` is zero for `s = 0` then it
 is zero for all `s ≥ 0`. -/
@@ -219,109 +331,34 @@ private lemma shift_eq_zero_of_nonneg {u v vα vs : ℝ → ℝ → ℝ}
     u α s = 0 := by
   set K := Icc (α - 1) (α + 1) with hK
   have hα : α - 1 < α + 1 := by linarith
-  have hKc : IsCompact K := isCompact_Icc
-  -- an open condition on a segment holds in a strip
-  have htube (s₁ : ℝ) (f : ℝ → ℝ → ℝ) (hf : Continuous (Function.uncurry f))
-      (hne : ∀ a ∈ K, f a s₁ ≠ 0) : ∀ᶠ s in 𝓝 s₁, ∀ a ∈ K, f a s ≠ 0 := by
-    have h1 := hKc.eventually_forall_of_forall_eventually (x₀ := s₁)
-      (P := fun s a => f a s ≠ 0) fun a ha => by
-        have h2 : Continuous fun q : ℝ × ℝ => f q.2 q.1 := hf.comp continuous_swap
-        exact h2.continuousAt.eventually_ne (hne a ha)
-    exact h1
+  have hαK : α ∈ K := ⟨by linarith, by linarith⟩
   set T : Set ℝ := {s | ∀ a ∈ K, u a s = 0} with hT
   have hTc : IsClosed T := by
     have : T = ⋂ a ∈ K, {s | u a s = 0} := by ext; simp [hT]
     rw [this]
     exact isClosed_biInter fun a _ => isClosed_eq
       (huc.comp (by fun_prop : Continuous fun s : ℝ => (a, s))) continuous_const
-  -- the quotient of `u` and `v` does not depend on `s` where `v` is not zero
-  have hquot (a s : ℝ) (hne : v a s ≠ 0) : HasDerivAt (fun s => u a s / v a s) 0 s := by
-    refine ((hu a s).div (hv a s) hne).congr_deriv ?_
-    rw [div_eq_zero_iff]
-    left
-    linear_combination -hJ a s
   have hstep : ∀ s₁ ∈ T, T ∈ 𝓝[>] s₁ := by
     intro s₁ hs₁
     -- the square of `v` is constant on the segment
-    have hsq : ∀ a ∈ K, ∀ b ∈ K, v a s₁ ^ 2 = v b s₁ ^ 2 := by
-      have h1 (a : ℝ) (ha : a ∈ K) : HasDerivAt (fun a => v a s₁ ^ 2) 0 a := by
-        refine ((hvα a s₁).fun_pow 2).congr_deriv ?_
-        have h2 := hJ a s₁
-        rw [hs₁ a ha, zero_mul] at h2
-        rw [Nat.cast_ofNat, show (2 : ℕ) - 1 = 1 from rfl, pow_one, mul_assoc, ← h2, mul_zero]
-      intro a ha b hb
-      exact (convex_Icc _ _).is_const_of_fderivWithin_eq_zero (𝕜 := ℝ)
-        (f := fun a => v a s₁ ^ 2)
-        (fun a ha => (h1 a ha).differentiableAt.differentiableWithinAt)
-        (fun a ha => by
-          have h3 := (h1 a ha).hasFDerivAt.hasFDerivWithinAt (s := K)
-          rw [h3.fderivWithin (uniqueDiffOn_Icc hα a ha)]
-          simp) ha hb
-    have hαK : α ∈ K := ⟨by linarith, by linarith⟩
+    have hsq : ∀ a ∈ K, v a s₁ ^ 2 = v α s₁ ^ 2 := fun a ha =>
+      sq_eq_sq_of_mul_deriv_eq_zero hα (fun a => hvα a s₁)
+        (fun a ha => by rw [← hJ, hs₁ a ha, zero_mul]) ha hαK
     rcases eq_or_ne (v α s₁) 0 with hz | hz
-    · -- an extremum on each field line
-      have hz' : ∀ a ∈ K, v a s₁ = 0 := fun a ha => by
-        have h1 := hsq a ha α hαK
-        rw [hz] at h1
-        simpa using h1
-      have hvα0 : ∀ a ∈ K, vα a s₁ = 0 := fun a ha => by
-        have h1 : HasDerivWithinAt (fun a => v a s₁) 0 K a :=
-          (hasDerivWithinAt_const a K (0 : ℝ)).congr (fun b hb => hz' b hb) (hz' a ha)
-        exact (uniqueDiffOn_Icc hα a ha).eq_deriv _ (hvα a s₁).hasDerivWithinAt h1
-      obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff.mp
-        (htube s₁ vs hvsc fun a ha => hM a s₁ (hz' a ha))
-      have hne : ∀ a ∈ K, ∀ s ∈ Ioo s₁ (s₁ + ρ), v a s ≠ 0 := by
-        intro a ha s hs hcon
-        obtain ⟨c, hc, hc'⟩ := exists_hasDerivAt_eq_zero hs.1
-          (fun x _ => (hv a x).continuousAt.continuousWithinAt)
-          ((hz' a ha).trans hcon.symm) fun x _ => hv a x
-        refine hball ?_ a ha hc'
-        rw [Real.dist_eq, abs_lt]
-        constructor <;> linarith [hc.1, hc.2, hs.2]
-      filter_upwards [Ioo_mem_nhdsGT (by linarith : s₁ < s₁ + ρ)] with s hs a ha
-      have hconst : ∀ x ∈ Ioo s₁ (s₁ + ρ), u a x / v a x = u a s / v a s := fun x hx =>
-        isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-          (fun y hy => (hquot a y (hne a ha y hy)).differentiableAt.differentiableWithinAt)
-          (fun y hy => (hquot a y (hne a ha y hy)).deriv) hx hs
-      have hlim : Tendsto (fun x => u a x / v a x) (𝓝[>] s₁) (𝓝 0) := by
-        have h1 := (hasDerivAt_iff_tendsto_slope.mp (hu a s₁)).mono_left
-          (nhdsWithin_mono s₁ (s := Ioi s₁) (t := {s₁}ᶜ) fun x hx => ne_of_gt hx)
-        have h2 := (hasDerivAt_iff_tendsto_slope.mp (hv a s₁)).mono_left
-          (nhdsWithin_mono s₁ (s := Ioi s₁) (t := {s₁}ᶜ) fun x hx => ne_of_gt hx)
-        have h3 := h1.div h2 (hM a s₁ (hz' a ha))
-        rw [hvα0 a ha, zero_div] at h3
-        refine h3.congr' ?_
-        filter_upwards [self_mem_nhdsWithin] with x hx
-        have hx' : x - s₁ ≠ 0 := sub_ne_zero.mpr (ne_of_gt hx)
-        rw [Pi.div_apply, slope_def_field, slope_def_field, hs₁ a ha, hz' a ha, sub_zero, sub_zero,
-          div_div_div_cancel_right₀ hx']
-      have h4 : u a s / v a s = 0 := by
-        refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) hlim
-        filter_upwards [Ioo_mem_nhdsGT (by linarith : s₁ < s₁ + ρ)] with x hx
-        exact (hconst x hx).symm
-      exact (div_eq_zero_iff.mp h4).resolve_right (hne a ha s hs)
-    · have hz' : ∀ a ∈ K, v a s₁ ≠ 0 := fun a ha h => by
-        have h1 := hsq a ha α hαK
-        rw [h] at h1
-        exact hz (by simpa using h1.symm)
-      obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff.mp (htube s₁ v hvc hz')
-      have hne : ∀ a ∈ K, ∀ s ∈ Ioo (s₁ - ρ) (s₁ + ρ), v a s ≠ 0 := fun a ha s hs =>
-        hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hs.1, hs.2]) a ha
-      filter_upwards [Ioo_mem_nhdsGT (by linarith : s₁ < s₁ + ρ)] with s hs a ha
-      have hs' : s ∈ Ioo (s₁ - ρ) (s₁ + ρ) := ⟨by linarith [hs.1], hs.2⟩
-      have h1 : u a s / v a s = u a s₁ / v a s₁ :=
-        isOpen_Ioo.is_const_of_deriv_eq_zero isPreconnected_Ioo
-          (fun y hy => (hquot a y (hne a ha y hy)).differentiableAt.differentiableWithinAt)
-          (fun y hy => (hquot a y (hne a ha y hy)).deriv) hs'
-          ⟨by linarith, by linarith⟩
-      rw [hs₁ a ha, zero_div] at h1
-      exact (div_eq_zero_iff.mp h1).resolve_right (hne a ha s hs')
+    · refine eventually_shift_eq_zero_of_extremum hα hu hv hvα hvsc hJ hM hs₁ fun a ha => ?_
+      simpa [hz] using hsq a ha
+    · refine eventually_shift_eq_zero_of_ne_zero isCompact_Icc hu hv hvc hJ hs₁ fun a ha h => ?_
+      have h1 := hsq a ha
+      rw [h] at h1
+      exact hz (by simpa using h1.symm)
   have hsub : Icc 0 s ⊆ T :=
     (hTc.inter isClosed_Icc).Icc_subset_of_forall_mem_nhdsWithin (fun a _ => h0 a)
       fun x hx => hstep x hx.1
-  exact hsub ⟨hs, le_rfl⟩ α ⟨by linarith, by linarith⟩
+  exact hsub ⟨hs, le_rfl⟩ α hαK
 
-/-- The statement for both signs of `s`. -/
+/-- The functions `u` and `v` are the derivatives of a function `w (α, s)` with respect to `α` and
+`s`, and `u ∂v/∂s = v ∂v/∂α`. The zeros of `v` in `s` are simple. If `u` is zero for `s = 0` then it
+is zero for all real `s`. -/
 private lemma shift_eq_zero {u v vα vs : ℝ → ℝ → ℝ}
     (hu : ∀ α s, HasDerivAt (u α) (vα α s) s) (hv : ∀ α s, HasDerivAt (v α) (vs α s) s)
     (hvα : ∀ α s, HasDerivAt (fun α => v α s) (vα α s) α)
@@ -389,6 +426,204 @@ private lemma const_of_periods {β P : ℝ → ℝ} (hP : Continuous P)
     rw [add_neg_cancel] at h1
     exact h1.symm
 
+/-- A combination of the partial derivatives of a differentiable function of two angles is the
+derivative in the direction `(x, y)`. -/
+private lemma combination_deriv_eq_fderiv {f : ℝ → ℝ → ℝ}
+    (hf : Differentiable ℝ (Function.uncurry f)) (x y θ ζ : ℝ) :
+    x * deriv (fun θ => f θ ζ) θ + y * deriv (f θ) ζ =
+      fderiv ℝ (Function.uncurry f) (θ, ζ) (x, y) := by
+  rw [(hasDerivAt_fst_of_uncurry hf θ ζ).deriv, (hasDerivAt_snd_of_uncurry hf θ ζ).deriv,
+    show ((x, y) : ℝ × ℝ) = x • ((1 : ℝ), (0 : ℝ)) + y • ((0 : ℝ), (1 : ℝ)) by simp, map_add,
+    map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+
+/-- The derivative along the field line is the derivative in the direction `(ι, 1)`. -/
+private lemma uncurry_fieldLineDerivative {f : ℝ → ℝ → ℝ}
+    (hf : Differentiable ℝ (Function.uncurry f)) (ι : ℝ) :
+    Function.uncurry (fieldLineDerivative ι f) =
+      fun p => fderiv ℝ (Function.uncurry f) p (ι, 1) := by
+  funext ⟨θ, ζ⟩
+  rw [← combination_deriv_eq_fderiv hf, Function.uncurry_apply_pair, fieldLineDerivative, one_mul]
+
+/-- A directional derivative of a function of class `C²` of two variables is of class `C¹`. -/
+private lemma contDiff_fderiv_apply {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 2 f) (v : ℝ × ℝ) :
+    ContDiff ℝ 1 fun p => fderiv ℝ f p v :=
+  (hf.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
+
+/-- The derivative along the field line of a function of class `C²` is of class `C¹`. -/
+private lemma contDiff_fieldLineDerivative {f : ℝ → ℝ → ℝ}
+    (hf : ContDiff ℝ 2 (Function.uncurry f)) (ι : ℝ) :
+    ContDiff ℝ 1 (Function.uncurry (fieldLineDerivative ι f)) := by
+  rw [uncurry_fieldLineDerivative (hf.differentiable two_ne_zero)]
+  exact contDiff_fderiv_apply hf _
+
+/-- A combination with continuous coefficients of the partial derivatives of a function of class
+`C¹` is continuous along a continuous family of points. -/
+private lemma continuous_combination_deriv {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Function.uncurry f))
+    {x y θ ζ : ℝ × ℝ → ℝ} (hx : Continuous x) (hy : Continuous y) (hθ : Continuous θ)
+    (hζ : Continuous ζ) : Continuous fun q =>
+      x q * deriv (fun t => f t (ζ q)) (θ q) + y q * deriv (f (θ q)) (ζ q) := by
+  simp only [combination_deriv_eq_fderiv (hf.differentiable one_ne_zero)]
+  exact ((hf.continuous_fderiv one_ne_zero).comp (hθ.prodMk hζ)).clm_apply (hx.prodMk hy)
+
+/-- The derivative of a function on a surface with respect to the distance `s` from a curve
+`ζ = c(α)` along the field line with the label `α`. -/
+private lemma hasDerivAt_shift {ι : ℝ} {c : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+    (hf : Differentiable ℝ (Function.uncurry f)) (α s : ℝ) :
+    HasDerivAt (fun s => f (α + ι * (c α + s)) (c α + s))
+      (fieldLineDerivative ι f (α + ι * (c α + s)) (c α + s)) s := by
+  have h1 := hasDerivAt_line_two hf (α + ι * c α) (c α) ι 1 s
+  simp only [one_mul] at h1
+  refine (h1.congr_deriv ?_).congr_of_eventuallyEq (.of_forall fun s => ?_)
+  · simp only [fieldLineDerivative, mul_add, add_assoc]
+  · simp only [mul_add, add_assoc]
+
+/-- The derivative of a function on a surface with respect to the label `α` of the field line, at a
+fixed distance `s` from a curve `ζ = c(α)`. -/
+private lemma hasDerivAt_label {ι : ℝ} {c : ℝ → ℝ} {f : ℝ → ℝ → ℝ} (hc : Differentiable ℝ c)
+    (hf : Differentiable ℝ (Function.uncurry f)) (α s : ℝ) :
+    HasDerivAt (fun α => f (α + ι * (c α + s)) (c α + s))
+      ((1 + ι * deriv c α) * deriv (fun θ => f θ (c α + s)) (α + ι * (c α + s)) +
+        deriv c α * deriv (f (α + ι * (c α + s))) (c α + s)) α := by
+  have hcd := (hc α).hasDerivAt.add_const s
+  have h1 : HasDerivAt (fun α => (α + ι * (c α + s), c α + s)) (1 + ι * deriv c α, deriv c α) α :=
+    ((hasDerivAt_id' α).fun_add (hcd.const_mul ι)).prodMk hcd
+  rw [combination_deriv_eq_fderiv hf]
+  exact HasFDerivAt.comp_hasDerivAt (f := fun α => (α + ι * (c α + s), c α + s)) α
+    (hf _).hasFDerivAt h1
+
+/-- The second directional derivatives of a function of class `C²` are symmetric. -/
+private lemma fderiv_fderiv_apply_comm {f : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 2 f) (p x y : ℝ × ℝ) :
+    fderiv ℝ (fun p => fderiv ℝ f p x) p y = fderiv ℝ (fun p => fderiv ℝ f p y) p x := by
+  have h1 : DifferentiableAt ℝ (fderiv ℝ f) p :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero p
+  have h2 := (hf.contDiffAt (x := p)).isSymmSndFDerivAt (by simp)
+  rw [fderiv_clm_apply h1 (differentiableAt_const x),
+    fderiv_clm_apply h1 (differentiableAt_const y)]
+  simpa using h2 y x
+
+/-- The derivative of `B` in a fixed direction `(x, y)`, differentiated along the field line
+through `(a + ι c, c)`, is the derivative of `(∂_ζ + ι ∂_θ) B` in the direction `(x, y)`. -/
+private lemma hasDerivAt_combination_deriv {B : ℝ → ℝ → ℝ} (hB : ContDiff ℝ 2 (Function.uncurry B))
+    (ι x y a c s : ℝ) :
+    HasDerivAt (fun s => x * deriv (fun θ => B θ (c + s)) (a + ι * (c + s)) +
+        y * deriv (B (a + ι * (c + s))) (c + s))
+      (x * deriv (fun θ => fieldLineDerivative ι B θ (c + s)) (a + ι * (c + s)) +
+        y * deriv (fieldLineDerivative ι B (a + ι * (c + s))) (c + s)) s := by
+  have hBd := hB.differentiable two_ne_zero
+  simp only [combination_deriv_eq_fderiv hBd, combination_deriv_eq_fderiv
+    ((contDiff_fieldLineDerivative hB ι).differentiable one_ne_zero)]
+  rw [uncurry_fieldLineDerivative hBd, fderiv_fderiv_apply_comm hB]
+  have h4 : HasDerivAt (fun s => (a + ι * (c + s), c + s)) (ι, (1 : ℝ)) s := by
+    refine HasDerivAt.prodMk ?_ ((hasDerivAt_id' s).const_add _)
+    exact ((((hasDerivAt_id' s).const_add c).const_mul ι).const_add a).congr_deriv (mul_one ι)
+  exact HasFDerivAt.comp_hasDerivAt (f := fun s => (a + ι * (c + s), c + s)) s
+    (((contDiff_fderiv_apply hB (x, y)).differentiable one_ne_zero _).hasFDerivAt) h4
+
+/-- Under the triple-product condition a field strength `B` that is constant on the curve
+`ζ = c(α)` depends only on the distance `s` from this curve along the field line. -/
+private lemma eq_shift_of_triple_product {B : ℝ → ℝ → ℝ} {ι b₀ : ℝ} {c : ℝ → ℝ}
+    (hB : ContDiff ℝ 2 (Function.uncurry B))
+    (htriple : ∀ θ ζ, deriv (fun θ => B θ ζ) θ * deriv (fieldLineDerivative ι B θ) ζ =
+      deriv (B θ) ζ * deriv (fun θ => fieldLineDerivative ι B θ ζ) θ)
+    (hextr : ∀ θ ζ, fieldLineDerivative ι B θ ζ = 0 →
+      fieldLineDerivative ι (fieldLineDerivative ι B) θ ζ ≠ 0)
+    (hc : ContDiff ℝ 1 c) (hcontour : ∀ α, B (α + ι * c α) (c α) = b₀) (α s : ℝ) :
+    B (α + ι * (c α + s)) (c α + s) = B (0 + ι * (c 0 + s)) (c 0 + s) := by
+  have hcd := hc.differentiable one_ne_zero
+  have hc'c : Continuous (deriv c) := hc.continuous_deriv le_rfl
+  have hcc := hc.continuous
+  have hBd := hB.differentiable two_ne_zero
+  have hD1 := contDiff_fieldLineDerivative hB ι
+  have hDd := hD1.differentiable one_ne_zero
+  have hdα (α s : ℝ) := hasDerivAt_label (ι := ι) hcd hBd α s
+  have hzero (α s : ℝ) : (1 + ι * deriv c α) * deriv (fun θ => B θ (c α + s)) (α + ι * (c α + s)) +
+      deriv c α * deriv (B (α + ι * (c α + s))) (c α + s) = 0 := by
+    refine shift_eq_zero
+      (fun α s => hasDerivAt_combination_deriv hB ι (1 + ι * deriv c α) (deriv c α) α (c α) s)
+      (hasDerivAt_shift hDd) (hasDerivAt_label hcd hDd) ?_ ?_ ?_ (fun α s => ?_)
+      (fun α s => hextr _ _) (fun α => ?_) α s
+    · exact continuous_combination_deriv (hB.of_le (by norm_num)) (by fun_prop) (by fun_prop)
+        (by fun_prop) (by fun_prop)
+    · exact hD1.continuous.comp (by fun_prop :
+        Continuous fun q : ℝ × ℝ => (q.1 + ι * (c q.1 + q.2), c q.1 + q.2))
+    · exact (continuous_combination_deriv hD1 (x := fun _ => ι) (y := fun _ => 1)
+        (θ := fun q => q.1 + ι * (c q.1 + q.2)) (ζ := fun q => c q.1 + q.2) (by fun_prop)
+        (by fun_prop) (by fun_prop) (by fun_prop)).congr fun q => by
+          simp [fieldLineDerivative, Function.uncurry_def]
+    · have h1 := htriple (α + ι * (c α + s)) (c α + s)
+      have h2 (θ ζ : ℝ) : fieldLineDerivative ι B θ ζ = ι * deriv (fun θ => B θ ζ) θ +
+        deriv (B θ) ζ := rfl
+      rw [fieldLineDerivative, h2 (α + ι * (c α + s)) (c α + s)]
+      linear_combination h1
+    · refine (hdα α 0).unique ?_
+      simp only [add_zero, hcontour]
+      exact hasDerivAt_const _ _
+  have h1 (α : ℝ) := (hdα α s).congr_deriv (hzero α s)
+  exact is_const_of_deriv_eq_zero (fun α => (h1 α).differentiableAt) (fun α => (h1 α).deriv) α 0
+
+/-- If a function `β` that is not constant has the periods `k + c(α) - c(α + a)` for all `α`, then
+`c(α + a) - c(α)` does not depend on `α`. -/
+private lemma add_const_of_periods {β c : ℝ → ℝ} {a k : ℝ} (hβ : ¬ ∀ x, β x = β 0)
+    (hc : Continuous c) (h : ∀ α x, β (x + (k + c α - c (α + a))) = β x) (α : ℝ) :
+    c (α + a) = c α + (c (0 + a) - c 0) := by
+  have h1 : k + c α - c (α + a) = k + c 0 - c (0 + a) := by
+    by_contra hne
+    exact hβ fun x => const_of_periods (P := fun α => k + c α - c (α + a)) (by fun_prop) h hne x
+  linarith
+
+/-- A function of class `C¹` that changes by constants under the translations by `2 π` and by
+`-2 π ι`, with `ι` irrational, is affine. -/
+private lemma eq_affine_of_add_const {c : ℝ → ℝ} {ι k₁ k₂ : ℝ} (hι : Irrational ι)
+    (hc : ContDiff ℝ 1 c) (h₁ : ∀ α, c (α + 2 * Real.pi) = c α + k₁)
+    (h₂ : ∀ α, c (α + -(ι * (2 * Real.pi))) = c α + k₂) (x : ℝ) :
+    c x = c 0 + deriv c 0 * x := by
+  have hper (a k : ℝ) (h : ∀ α, c (α + a) = c α + k) (α : ℝ) :
+      deriv c (α + a) = deriv c α := by
+    rw [← deriv_comp_add_const, funext h, deriv_add_const]
+  have hconst (x : ℝ) : deriv c x = deriv c 0 := by
+    have h1 := eq_const_of_transport_eq_zero hι (h := fun θ ζ => deriv c (θ - ι * ζ))
+      ((hc.continuous_deriv le_rfl).comp (by fun_prop : Continuous fun p : ℝ × ℝ => p.1 - ι * p.2))
+      (fun θ ζ => by rw [add_sub_right_comm, hper _ _ h₁])
+      (fun θ ζ => by rw [← hper _ _ h₂ (θ - ι * ζ)]; congr 1; ring)
+      (fun θ ζ => by
+        simp only [show ∀ t : ℝ, θ + ι * t - ι * (ζ + t) = θ - ι * ζ from fun t => by ring]
+        exact hasDerivAt_const _ _) x 0
+    simpa using h1
+  have h1 (x : ℝ) : HasDerivAt (fun x => c x - deriv c 0 * x) 0 x := by
+    refine ((hc.differentiable one_ne_zero x).hasDerivAt.fun_sub
+      ((hasDerivAt_id' x).const_mul _)).congr_deriv ?_
+    rw [hconst, mul_one, sub_self]
+  have h2 := is_const_of_deriv_eq_zero (fun x => (h1 x).differentiableAt)
+    (fun x => (h1 x).deriv) x 0
+  simp only [mul_zero, sub_zero] at h2
+  linarith
+
+/-- If a field strength with the periods `2 π` is a function `β`, not constant, of the distance
+from the curve `ζ = c(α)` along the field line, and the rotational transform `ι` is irrational, then
+the curve is a straight line. -/
+private lemma eq_affine_of_eq_shift {B : ℝ → ℝ → ℝ} {β c : ℝ → ℝ} {ι : ℝ} (hι : Irrational ι)
+    (hθ : ∀ θ ζ, B (θ + 2 * Real.pi) ζ = B θ ζ) (hζ : ∀ θ ζ, B θ (ζ + 2 * Real.pi) = B θ ζ)
+    (hc : ContDiff ℝ 1 c) (hβ : ¬ ∀ x, β x = β 0) (hB : ∀ θ ζ, B θ ζ = β (ζ - c (θ - ι * ζ)))
+    (x : ℝ) : c x = c 0 + deriv c 0 * x := by
+  have hp1 (α x : ℝ) : β (x + (0 + c α - c (α + 2 * Real.pi))) = β x := by
+    have h1 := hθ (α + ι * (x + c α)) (x + c α)
+    rw [hB, hB] at h1
+    rw [show α + ι * (x + c α) + 2 * Real.pi - ι * (x + c α) = α + 2 * Real.pi by ring,
+      show α + ι * (x + c α) - ι * (x + c α) = α by ring, add_sub_cancel_right] at h1
+    rw [← h1]
+    congr 1
+    ring
+  have hp2 (α x : ℝ) : β (x + (2 * Real.pi + c α - c (α + -(ι * (2 * Real.pi))))) = β x := by
+    have h1 := hζ (α + ι * (x + c α)) (x + c α)
+    rw [hB, hB] at h1
+    rw [show α + ι * (x + c α) - ι * (x + c α + 2 * Real.pi) = α + -(ι * (2 * Real.pi)) by ring,
+      show α + ι * (x + c α) - ι * (x + c α) = α by ring, add_sub_cancel_right] at h1
+    rw [← h1]
+    congr 1
+    ring
+  exact eq_affine_of_add_const hι hc (add_const_of_periods hβ hc.continuous hp1)
+    (add_const_of_periods hβ hc.continuous hp2) x
+
 /-- **The converse of the triple-product condition.** On a surface with an irrational rotational
 transform `ι` the field strength `B` satisfies the triple-product condition, its extrema on each
 field line are not degenerate, and `B` has the value `b₀` on a curve that meets the field line with
@@ -402,192 +637,27 @@ lemma exists_isQuasisymmetric_of_triple_product {B : ℝ → ℝ → ℝ} {ι b�
       fieldLineDerivative ι (fieldLineDerivative ι B) θ ζ ≠ 0)
     (hc : ContDiff ℝ 1 c) (hcontour : ∀ α, B (α + ι * c α) (c α) = b₀) :
     ∃ M N : ℤ, IsCoprime M N ∧ IsQuasisymmetric M N B := by
-  set D := fieldLineDerivative ι B with hD
-  have hpart {f : ℝ → ℝ → ℝ} (hf : Differentiable ℝ (Function.uncurry f)) (θ ζ : ℝ) :
-      deriv (fun θ => f θ ζ) θ = fderiv ℝ (Function.uncurry f) (θ, ζ) (1, 0) ∧
-        deriv (f θ) ζ = fderiv ℝ (Function.uncurry f) (θ, ζ) (0, 1) :=
-    ⟨(hasDerivAt_fst_of_uncurry hf θ ζ).deriv, (hasDerivAt_snd_of_uncurry hf θ ζ).deriv⟩
-  have hBd : Differentiable ℝ (Function.uncurry B) := hB.differentiable two_ne_zero
-  have hBf (v : ℝ × ℝ) : ContDiff ℝ 1 fun p => fderiv ℝ (Function.uncurry B) p v :=
-    (hB.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-  have hDe : Function.uncurry D = fun p => fderiv ℝ (Function.uncurry B) p (ι, 1) := by
-    funext ⟨θ, ζ⟩
-    change ι * deriv (fun θ => B θ ζ) θ + deriv (B θ) ζ = _
-    rw [(hpart hBd θ ζ).1, (hpart hBd θ ζ).2,
-      show ((ι, 1) : ℝ × ℝ) = ι • ((1 : ℝ), (0 : ℝ)) + ((0 : ℝ), (1 : ℝ)) by simp, map_add,
-      map_smul, smul_eq_mul]
-  have hD1 : ContDiff ℝ 1 (Function.uncurry D) := by rw [hDe]; exact hBf _
-  have hDd : Differentiable ℝ (Function.uncurry D) := hD1.differentiable one_ne_zero
-  -- continuity of the partial derivatives
-  have hcθ {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-      Continuous fun p : ℝ × ℝ => deriv (fun θ => f θ p.2) p.1 := by
-    simp only [(hpart (hf.differentiable one_ne_zero) _ _).1]
-    exact (hf.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hcζ {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Function.uncurry f)) :
-      Continuous fun p : ℝ × ℝ => deriv (f p.1) p.2 := by
-    simp only [(hpart (hf.differentiable one_ne_zero) _ _).2]
-    exact (hf.continuous_fderiv one_ne_zero).clm_apply continuous_const
-  have hB1 : ContDiff ℝ 1 (Function.uncurry B) := hB.of_le (by norm_num)
-  -- coordinates with the label of the field line and the distance from the curve
-  set Θ : ℝ → ℝ → ℝ := fun α s => α + ι * (c α + s) with hΘ
-  set Z : ℝ → ℝ → ℝ := fun α s => c α + s with hZ
-  have hcc := hc.continuous
-  have hc'c : Continuous (deriv c) := hc.continuous_deriv le_rfl
-  have hcd (α : ℝ) : HasDerivAt c (deriv c α) α :=
-    (hc.differentiable one_ne_zero α).hasDerivAt
-  have hΨ : Continuous fun q : ℝ × ℝ => (Θ q.1 q.2, Z q.1 q.2) := by
-    simp only [hΘ, hZ]
-    fun_prop
-  -- the derivatives in the new coordinates
-  have hds {f : ℝ → ℝ → ℝ} (hf : Differentiable ℝ (Function.uncurry f)) (α s : ℝ) :
-      HasDerivAt (fun s => f (Θ α s) (Z α s)) (fieldLineDerivative ι f (Θ α s) (Z α s)) s := by
-    have h1 := hasDerivAt_line_two hf (α + ι * c α) (c α) ι 1 s
-    simp only [one_mul] at h1
-    refine (h1.congr_deriv ?_).congr_of_eventuallyEq (.of_forall fun s => ?_)
-    · simp only [fieldLineDerivative, hΘ, hZ, mul_add, add_assoc]
-    · simp only [hΘ, hZ, mul_add, add_assoc]
-  have hdα {f : ℝ → ℝ → ℝ} (hf : Differentiable ℝ (Function.uncurry f)) (α s : ℝ) :
-      HasDerivAt (fun α => f (Θ α s) (Z α s))
-        ((1 + ι * deriv c α) * deriv (fun θ => f θ (Z α s)) (Θ α s) +
-          deriv c α * deriv (f (Θ α s)) (Z α s)) α := by
-    have h1 : HasDerivAt (fun α => (Θ α s, Z α s)) (1 + ι * deriv c α, deriv c α) α :=
-      ((hasDerivAt_id' α).fun_add (((hcd α).add_const s).const_mul ι)).prodMk
-        ((hcd α).add_const s)
-    refine (HasFDerivAt.comp_hasDerivAt (f := fun α => (Θ α s, Z α s)) α
-      (hf _).hasFDerivAt h1).congr_deriv ?_
-    rw [(hpart hf _ _).1, (hpart hf _ _).2, show ((1 + ι * deriv c α, deriv c α) : ℝ × ℝ) =
-      (1 + ι * deriv c α) • ((1 : ℝ), (0 : ℝ)) + deriv c α • ((0 : ℝ), (1 : ℝ)) by simp, map_add,
-      map_smul, map_smul, smul_eq_mul, smul_eq_mul]
-  set u : ℝ → ℝ → ℝ := fun α s => (1 + ι * deriv c α) * deriv (fun θ => B θ (Z α s)) (Θ α s) +
-    deriv c α * deriv (B (Θ α s)) (Z α s) with hu
-  set vα : ℝ → ℝ → ℝ := fun α s => (1 + ι * deriv c α) * deriv (fun θ => D θ (Z α s)) (Θ α s) +
-    deriv c α * deriv (D (Θ α s)) (Z α s) with hvα
-  -- the mixed derivatives are equal
-  have hsymm (p x y : ℝ × ℝ) : fderiv ℝ (fun p => fderiv ℝ (Function.uncurry B) p x) p y =
-      fderiv ℝ (fun p => fderiv ℝ (Function.uncurry B) p y) p x := by
-    have h1 : DifferentiableAt ℝ (fderiv ℝ (Function.uncurry B)) p :=
-      (hB.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero p
-    have h2 := (hB.contDiffAt (x := p)).isSymmSndFDerivAt (by simp)
-    rw [fderiv_clm_apply h1 (differentiableAt_const x),
-      fderiv_clm_apply h1 (differentiableAt_const y)]
-    simpa using h2 y x
-  have hus (α s : ℝ) : HasDerivAt (u α) (vα α s) s := by
-    set e : ℝ × ℝ := (1 + ι * deriv c α, deriv c α) with he
-    have h1 (f : ℝ → ℝ → ℝ) (hf : Differentiable ℝ (Function.uncurry f)) (s : ℝ) :
-        (1 + ι * deriv c α) * deriv (fun θ => f θ (Z α s)) (Θ α s) +
-          deriv c α * deriv (f (Θ α s)) (Z α s) =
-            fderiv ℝ (Function.uncurry f) (Θ α s, Z α s) e := by
-      rw [(hpart hf _ _).1, (hpart hf _ _).2, he,
-        show ((1 + ι * deriv c α, deriv c α) : ℝ × ℝ) = (1 + ι * deriv c α) • ((1 : ℝ), (0 : ℝ)) +
-          deriv c α • ((0 : ℝ), (1 : ℝ)) by simp, map_add, map_smul, map_smul, smul_eq_mul,
-        smul_eq_mul]
-    have h2 : u α = fun s => fderiv ℝ (Function.uncurry B) (Θ α s, Z α s) e :=
-      funext fun s => h1 B hBd s
-    have h3 : vα α s = fderiv ℝ (fun p => fderiv ℝ (Function.uncurry B) p e) (Θ α s, Z α s)
-        (ι, 1) := by
-      rw [hsymm, ← hDe]
-      exact h1 D hDd s
-    rw [h2, h3]
-    have h4 : HasDerivAt (fun s => (Θ α s, Z α s)) (ι, (1 : ℝ)) s := by
-      refine HasDerivAt.prodMk ?_ ((hasDerivAt_id' s).const_add _)
-      exact ((((hasDerivAt_id' s).const_add (c α)).const_mul ι).const_add α).congr_deriv
-        (mul_one ι)
-    exact HasFDerivAt.comp_hasDerivAt (f := fun s => (Θ α s, Z α s)) s
-      (((hBf e).differentiable one_ne_zero _).hasFDerivAt) h4
-  have hzero : ∀ α s, u α s = 0 := by
-    refine shift_eq_zero (u := u) (v := fun α s => D (Θ α s) (Z α s)) (vα := vα)
-      (vs := fun α s => fieldLineDerivative ι D (Θ α s) (Z α s)) hus (hds hDd) (hdα hDd)
-      ?_ (hD1.continuous.comp hΨ) ?_ (fun α s => ?_) (fun α s => hextr _ _) fun α => ?_
-    · have h1 := (hcθ hB1).comp hΨ
-      have h2 := (hcζ hB1).comp hΨ
-      have h3 : Continuous fun q : ℝ × ℝ => deriv c q.1 := hc'c.comp continuous_fst
-      exact ((continuous_const.add (continuous_const.mul h3)).mul h1).add (h3.mul h2)
-    · exact (continuous_const.mul ((hcθ hD1).comp hΨ)).add ((hcζ hD1).comp hΨ)
-    · have h1 := htriple (Θ α s) (Z α s)
-      have h2 : D (Θ α s) (Z α s) = ι * deriv (fun θ => B θ (Z α s)) (Θ α s) +
-        deriv (B (Θ α s)) (Z α s) := rfl
-      rw [h2]
-      simp only [hu, hvα, fieldLineDerivative]
-      linear_combination h1
-    · have h1 : HasDerivAt (fun α => B (Θ α 0) (Z α 0)) 0 α := by
-        have h2 : (fun α => B (Θ α 0) (Z α 0)) = fun _ => b₀ := by
-          funext α
-          simp only [hΘ, hZ, add_zero]
-          exact hcontour α
-        rw [h2]
-        exact hasDerivAt_const _ _
-      exact (hdα hBd α 0).unique h1
+  have hBd := hB.differentiable two_ne_zero
+  have hDd := (contDiff_fieldLineDerivative hB ι).differentiable one_ne_zero
   -- the field strength as a function of the distance from the curve
-  set β : ℝ → ℝ := fun s => B (Θ 0 s) (Z 0 s) with hβ
+  set β : ℝ → ℝ := fun s => B (0 + ι * (c 0 + s)) (c 0 + s) with hβ
   have hBβ (θ ζ : ℝ) : B θ ζ = β (ζ - c (θ - ι * ζ)) := by
-    have h1 (α s : ℝ) : HasDerivAt (fun α => B (Θ α s) (Z α s)) 0 α :=
-      (hdα hBd α s).congr_deriv (hzero α s)
-    have h2 (α s : ℝ) : B (Θ α s) (Z α s) = β s :=
-      is_const_of_deriv_eq_zero (fun α => (h1 α s).differentiableAt) (fun α => (h1 α s).deriv) α 0
-    rw [← h2 (θ - ι * ζ)]
-    simp only [hΘ, hZ]
+    simp only [hβ]
+    rw [← eq_shift_of_triple_product hB htriple hextr hc hcontour (θ - ι * ζ)]
     congr 1 <;> ring
   have hβne : ¬ ∀ x, β x = β 0 := by
     intro h
-    have h1 (s : ℝ) : D (Θ 0 s) (Z 0 s) = 0 := by
-      refine (hds hBd 0 s).unique ?_
-      rw [show (fun s => B (Θ 0 s) (Z 0 s)) = fun _ => β 0 from funext h]
+    have h1 (s : ℝ) : fieldLineDerivative ι B (0 + ι * (c 0 + s)) (c 0 + s) = 0 := by
+      refine (hasDerivAt_shift hBd 0 s).unique ?_
+      rw [show (fun s => B (0 + ι * (c 0 + s)) (c 0 + s)) = fun _ => β 0 from funext h]
       exact hasDerivAt_const _ _
     refine hextr _ _ (h1 0) ?_
-    refine (hds hDd 0 0).unique ?_
+    refine (hasDerivAt_shift hDd 0 0).unique ?_
     rw [funext h1]
     exact hasDerivAt_const _ _
   -- the curve is a straight line because of the periods in the two angles
-  have hp1 (α x : ℝ) : β (x + (c α - c (α + 2 * Real.pi))) = β x := by
-    have h1 := hθ (α + ι * (x + c α)) (x + c α)
-    rw [hBβ, hBβ] at h1
-    rw [show α + ι * (x + c α) + 2 * Real.pi - ι * (x + c α) = α + 2 * Real.pi by ring,
-      show α + ι * (x + c α) - ι * (x + c α) = α by ring, add_sub_cancel_right] at h1
-    rw [← h1]
-    congr 1
-    ring
-  have hp2 (α x : ℝ) : β (x + (2 * Real.pi + c α - c (α - ι * (2 * Real.pi)))) = β x := by
-    have h1 := hζ (α + ι * (x + c α)) (x + c α)
-    rw [hBβ, hBβ] at h1
-    rw [show α + ι * (x + c α) - ι * (x + c α + 2 * Real.pi) = α - ι * (2 * Real.pi) by ring,
-      show α + ι * (x + c α) - ι * (x + c α) = α by ring, add_sub_cancel_right] at h1
-    rw [← h1]
-    congr 1
-    ring
-  have hP1 (α : ℝ) : c α - c (α + 2 * Real.pi) = c 0 - c (0 + 2 * Real.pi) := by
-    by_contra hne
-    exact hβne fun x => const_of_periods (P := fun α => c α - c (α + 2 * Real.pi))
-      (by fun_prop) hp1 hne x
-  have hP2 (α : ℝ) : 2 * Real.pi + c α - c (α - ι * (2 * Real.pi)) =
-      2 * Real.pi + c 0 - c (0 - ι * (2 * Real.pi)) := by
-    by_contra hne
-    exact hβne fun x => const_of_periods
-      (P := fun α => 2 * Real.pi + c α - c (α - ι * (2 * Real.pi))) (by fun_prop) hp2 hne x
-  have hper (a : ℝ) (k : ℝ) (h : ∀ α, c (α + a) = c α + k) (α : ℝ) :
-      deriv c (α + a) = deriv c α := by
-    rw [← deriv_comp_add_const, funext h, deriv_add_const]
-  have hd1 := hper (2 * Real.pi) (-(c 0 - c (0 + 2 * Real.pi))) fun α => by linarith [hP1 α]
-  have hd2 := hper (-(ι * (2 * Real.pi))) (-(c 0 - c (0 - ι * (2 * Real.pi)))) fun α => by
-    rw [← sub_eq_add_neg]
-    linarith [hP2 α]
-  have hconst (x : ℝ) : deriv c x = deriv c 0 := by
-    have h1 := eq_const_of_transport_eq_zero hι (h := fun θ ζ => deriv c (θ - ι * ζ))
-      (hc'c.comp (by fun_prop : Continuous fun p : ℝ × ℝ => p.1 - ι * p.2))
-      (fun θ ζ => by rw [add_sub_right_comm, hd1])
-      (fun θ ζ => by rw [← hd2 (θ - ι * ζ)]; congr 1; ring)
-      (fun θ ζ => by
-        simp only [show ∀ t : ℝ, θ + ι * t - ι * (ζ + t) = θ - ι * ζ from fun t => by ring]
-        exact hasDerivAt_const _ _) x 0
-    simpa using h1
+  have hlin := eq_affine_of_eq_shift hι hθ hζ hc hβne hBβ
   set κ := deriv c 0 with hκ
-  have hlin (x : ℝ) : c x = c 0 + κ * x := by
-    have h1 (x : ℝ) : HasDerivAt (fun x => c x - κ * x) 0 x := by
-      refine ((hcd x).fun_sub ((hasDerivAt_id' x).const_mul κ)).congr_deriv ?_
-      rw [hconst, mul_one, sub_self]
-    have h2 := is_const_of_deriv_eq_zero (fun x => (h1 x).differentiableAt)
-      (fun x => (h1 x).deriv) x 0
-    simp only [mul_zero, sub_zero] at h2
-    linarith
   obtain ⟨M, N, h1, h2, -⟩ := exists_isQuasisymmetric_of_parallel (u := 1 + κ * ι) (v := κ)
     hB.continuous hθ hζ (by
       rcases eq_or_ne κ 0 with h | h

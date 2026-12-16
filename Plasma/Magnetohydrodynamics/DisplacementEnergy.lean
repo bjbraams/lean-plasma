@@ -13,6 +13,8 @@ public import Plasma.VectorCalculus.FieldLineCurvature
 
 # The potential energy of a displacement
 
+The energy of a small displacement as a quadratic form in its derivatives.
+
 ## i. Overview
 
 Let `F` be the force operator of ideal magnetohydrodynamics at a static equilibrium. The change of
@@ -232,6 +234,33 @@ lemma continuous_forceOperator (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDi
       continuous_const
   exact ((h1.const_smul 𝓕.μ₀⁻¹).add h2).sub h3
 
+/-- The product rule for the triple product `J ⬝ (ξ ⨯ η)` of three differentiable vector fields. -/
+private lemma space_deriv_inner_cross {J ξ η : Space → EuclideanSpace ℝ (Fin 3)} {x : Space}
+    (hJ : DifferentiableAt ℝ J x) (hξ : DifferentiableAt ℝ ξ x) (hη : DifferentiableAt ℝ η x)
+    (j : Fin 3) :
+    ∂[j] (fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ) x =
+    ∂[j] (fun x => J x 0) x * (ξ x 1 * η x 2 - ξ x 2 * η x 1) +
+    ∂[j] (fun x => J x 1) x * (ξ x 2 * η x 0 - ξ x 0 * η x 2) +
+    ∂[j] (fun x => J x 2) x * (ξ x 0 * η x 1 - ξ x 1 * η x 0) +
+    J x 0 * (∂[j] (fun x => ξ x 1) x * η x 2 + ξ x 1 * ∂[j] (fun x => η x 2) x -
+      ∂[j] (fun x => ξ x 2) x * η x 1 - ξ x 2 * ∂[j] (fun x => η x 1) x) +
+    J x 1 * (∂[j] (fun x => ξ x 2) x * η x 0 + ξ x 2 * ∂[j] (fun x => η x 0) x -
+      ∂[j] (fun x => ξ x 0) x * η x 2 - ξ x 0 * ∂[j] (fun x => η x 2) x) +
+    J x 2 * (∂[j] (fun x => ξ x 0) x * η x 1 + ξ x 0 * ∂[j] (fun x => η x 1) x -
+      ∂[j] (fun x => ξ x 1) x * η x 0 - ξ x 1 * ∂[j] (fun x => η x 0) x) := by
+  have hJi := differentiableAt_euclidean.mp hJ
+  have hξi := differentiableAt_euclidean.mp hξ
+  have hηi := differentiableAt_euclidean.mp hη
+  have hc (a b c : Fin 3) := (hJi a).hasFDerivAt.mul
+    (((hξi b).hasFDerivAt.mul (hηi c).hasFDerivAt).fun_sub
+      ((hξi c).hasFDerivAt.mul (hηi b).hasFDerivAt))
+  have h4 := ((hc 0 1 2).fun_add (hc 1 2 0)).fun_add (hc 2 0 1)
+  simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two, Space.deriv_eq]
+  refine (congrArg (fun L => L (basis j)) h4.fderiv).trans ?_
+  simp only [_root_.add_apply, _root_.sub_apply, _root_.smul_apply, smul_eq_mul,
+    Pi.mul_apply]
+  ring
+
 /-- The triple product `J ⬝ (ξ ⨯ η)` has the derivative along the field that makes the force
 operator symmetric up to a divergence. -/
 private lemma inner_grad_triple (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B)
@@ -243,34 +272,12 @@ private lemma inner_grad_triple (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContD
     one_ne_zero) (hB.differentiable two_ne_zero) x i
   have hdivJ := h.div_currentDensity hB x
   have hdivB := h.div_eq_zero x
-  have hJi (i : Fin 3) : DifferentiableAt ℝ (fun x => J x i) x :=
-    (contDiff_euclidean.mp (contDiff_currentDensity h hB) i).differentiable one_ne_zero x
-  have hξi (i : Fin 3) : DifferentiableAt ℝ (fun x => ξ x i) x :=
-    (contDiff_euclidean.mp hξ i).differentiable one_ne_zero x
-  have hηi (i : Fin 3) : DifferentiableAt ℝ (fun x => η x i) x :=
-    (contDiff_euclidean.mp hη i).differentiable one_ne_zero x
   have hzero (i : Fin 3) : (∇ ⨯ fun y => J y ⨯ₑ₃ B y) x i = 0 := by
     rw [funext fun x => h.force_balance x trivial]
     exact congrArg (fun v : Space → EuclideanSpace ℝ (Fin 3) => v x i) (curl_of_grad_eq_zero p hp)
-  have hgrad (j : Fin 3) : ∂[j] (fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ) x =
-      ∂[j] (fun x => J x 0) x * (ξ x 1 * η x 2 - ξ x 2 * η x 1) +
-      ∂[j] (fun x => J x 1) x * (ξ x 2 * η x 0 - ξ x 0 * η x 2) +
-      ∂[j] (fun x => J x 2) x * (ξ x 0 * η x 1 - ξ x 1 * η x 0) +
-      J x 0 * (∂[j] (fun x => ξ x 1) x * η x 2 + ξ x 1 * ∂[j] (fun x => η x 2) x -
-        ∂[j] (fun x => ξ x 2) x * η x 1 - ξ x 2 * ∂[j] (fun x => η x 1) x) +
-      J x 1 * (∂[j] (fun x => ξ x 2) x * η x 0 + ξ x 2 * ∂[j] (fun x => η x 0) x -
-        ∂[j] (fun x => ξ x 0) x * η x 2 - ξ x 0 * ∂[j] (fun x => η x 2) x) +
-      J x 2 * (∂[j] (fun x => ξ x 0) x * η x 1 + ξ x 0 * ∂[j] (fun x => η x 1) x -
-        ∂[j] (fun x => ξ x 1) x * η x 0 - ξ x 1 * ∂[j] (fun x => η x 0) x) := by
-    have hc (a b c : Fin 3) := (hJi a).hasFDerivAt.mul
-      (((hξi b).hasFDerivAt.mul (hηi c).hasFDerivAt).fun_sub
-        ((hξi c).hasFDerivAt.mul (hηi b).hasFDerivAt))
-    have h4 := ((hc 0 1 2).fun_add (hc 1 2 0)).fun_add (hc 2 0 1)
-    simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two, Space.deriv_eq]
-    refine (congrArg (fun L => L (basis j)) h4.fderiv).trans ?_
-    simp only [_root_.add_apply, _root_.sub_apply, _root_.smul_apply, smul_eq_mul,
-      Pi.mul_apply]
-    ring
+  have hgrad := space_deriv_inner_cross
+    ((contDiff_currentDensity h hB).differentiable one_ne_zero x)
+    (hξ.differentiable one_ne_zero x) (hη.differentiable one_ne_zero x)
   have hQ (i : Fin 3) : displacementField B ξ x i = _ := curl_cross_apply
     (hξ.differentiable one_ne_zero) (hB.differentiable two_ne_zero) x i
   have hR (i : Fin 3) : displacementField B η x i = _ := curl_cross_apply

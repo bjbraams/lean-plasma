@@ -11,6 +11,8 @@ public import Plasma.Species.PlasmaFrequency
 
 # Plane waves in a cold magnetized plasma
 
+The dispersion relation of plane waves with the permittivity elements `S`, `D` and `P`.
+
 ## i. Overview
 
 Waves in a plasma whose thermal motion is negligible are described by the relative permittivity

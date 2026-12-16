@@ -177,6 +177,93 @@ lemma abs_momentCorrection_le {f v : EuclideanSpace ℝ (Fin 3)}
 
 -/
 
+/-- The derivative of the inverse of the norm along a differentiable curve. -/
+private lemma hasDerivAt_inv_norm {f : ℝ → EuclideanSpace ℝ (Fin 3)}
+    {f' : EuclideanSpace ℝ (Fin 3)} {t : ℝ} (hf : HasDerivAt f f' t) (hf0 : f t ≠ 0) :
+    HasDerivAt (fun t => ‖f t‖⁻¹) (-(‖f t‖⁻¹ ^ 3 * ⟪f t, f'⟫_ℝ)) t := by
+  have hz : 0 < ‖f t‖ := norm_pos_iff.mpr hf0
+  have h1 : HasDerivAt (fun t => ‖f t‖) (⟪f t, f'⟫_ℝ / ‖f t‖) t := by
+    have h2 := (hf.norm_sq).sqrt (by positivity)
+    simp only [Real.sqrt_sq (norm_nonneg _)] at h2
+    refine h2.congr_deriv ?_
+    field_simp
+  refine (h1.fun_inv hz.ne').congr_deriv ?_
+  field_simp
+
+/-- The rate of change of the corrected moment per unit mass, multiplied by `ω`. The field is `f`,
+its spatial derivative is `a`, the rate of change of `a` along the path is `α` and the velocity is
+`v`. These are the terms that remain in the product rule after the cancellation of the order zero in
+`1 / ω`. -/
+private noncomputable def correctedMomentRate (f v : EuclideanSpace ℝ (Fin 3))
+    (a α : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  -((3 / 4 * (2 * ⟪v, f⟫_ℝ * ⟪v, a v⟫_ℝ) * ‖f‖⁻¹ ^ 7 -
+      3 / 4 * ⟪v, f⟫_ℝ ^ 2 * (7 * ‖f‖⁻¹ ^ 9 * ⟪f, a v⟫_ℝ)) * ⟪v ⨯ₑ₃ f, a f⟫_ℝ +
+    3 / 4 * ⟪v, f⟫_ℝ ^ 2 * ‖f‖⁻¹ ^ 7 *
+      (⟪v ⨯ₑ₃ a v, a f⟫_ℝ + ⟪v ⨯ₑ₃ f, a (a v)⟫_ℝ + ⟪v ⨯ₑ₃ f, α f⟫_ℝ) +
+    (-(‖v‖ ^ 2 / 2 * (5 * ‖f‖⁻¹ ^ 7 * ⟪f, a v⟫_ℝ)) -
+      (3 / 4 * (2 * ⟪v, f⟫_ℝ * ⟪v, a v⟫_ℝ) * ‖f‖⁻¹ ^ 7 -
+      3 / 4 * ⟪v, f⟫_ℝ ^ 2 * (7 * ‖f‖⁻¹ ^ 9 * ⟪f, a v⟫_ℝ))) * ⟪f, a (v ⨯ₑ₃ f)⟫_ℝ +
+    (‖v‖ ^ 2 / 2 * ‖f‖⁻¹ ^ 5 - 3 / 4 * ⟪v, f⟫_ℝ ^ 2 * ‖f‖⁻¹ ^ 7) *
+      (⟪a v, a (v ⨯ₑ₃ f)⟫_ℝ + ⟪f, a (v ⨯ₑ₃ a v)⟫_ℝ + ⟪f, α (v ⨯ₑ₃ f)⟫_ℝ) +
+    (1 / 4 * ⟪v, a v⟫_ℝ * ‖f‖⁻¹ ^ 5 -
+      1 / 4 * ⟪v, f⟫_ℝ * (5 * ‖f‖⁻¹ ^ 7 * ⟪f, a v⟫_ℝ)) *
+      (⟪v, a (v ⨯ₑ₃ f)⟫_ℝ + ⟪v ⨯ₑ₃ f, a v⟫_ℝ) +
+    1 / 4 * ⟪v, f⟫_ℝ * ‖f‖⁻¹ ^ 5 * (⟪v, a (v ⨯ₑ₃ a v)⟫_ℝ + ⟪v ⨯ₑ₃ a v, a v⟫_ℝ +
+      (⟪v, α (v ⨯ₑ₃ f)⟫_ℝ + ⟪v ⨯ₑ₃ f, α v⟫_ℝ)))
+
+/-- The bound for the rate of change of the corrected moment in terms of bounds for the speed and
+for the first two derivatives of the field. -/
+private lemma abs_correctedMomentRate_le {f v : EuclideanSpace ℝ (Fin 3)} {V A H : ℝ}
+    {a α : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)} (hf0 : f ≠ 0)
+    (hV : ‖v‖ ≤ V) (hA : ‖a‖ ≤ A) (hH : ‖α‖ ≤ H) :
+    |correctedMomentRate f v a α| ≤
+      47 / 2 * (V ^ 4 * A ^ 2 * ‖f‖⁻¹ ^ 4) + 5 / 2 * (V ^ 3 * H * ‖f‖⁻¹ ^ 3) := by
+  have hz : 0 < ‖f‖ := norm_pos_iff.mpr hf0
+  rw [correctedMomentRate]
+  set c := v ⨯ₑ₃ f
+  set e := v ⨯ₑ₃ a v
+  have hVn : 0 ≤ V := (norm_nonneg _).trans hV
+  have hAn : 0 ≤ A := (norm_nonneg _).trans hA
+  have hHn : 0 ≤ H := (norm_nonneg _).trans hH
+  have hcn : ‖c‖ ≤ V * ‖f‖ := (norm_cross_le _ _).trans (by gcongr)
+  have hav : ‖a (v)‖ ≤ A * V := ((a).le_opNorm _).trans (by gcongr)
+  have hen : ‖e‖ ≤ V * (A * V) := (norm_cross_le _ _).trans (by gcongr)
+  have hsn : |⟪v, f⟫_ℝ| ≤ V * ‖f‖ := (abs_real_inner_le_norm _ _).trans (by gcongr)
+  have hs2 : |⟪v, f⟫_ℝ ^ 2| ≤ (V * ‖f‖) ^ 2 := by
+    rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hsn 2
+  have hn (c : ℝ) (hc : 0 ≤ c) : |c| ≤ c := (abs_of_nonneg hc).le
+  have hzn (n : ℕ) : |‖f‖⁻¹ ^ n| ≤ ‖f‖⁻¹ ^ n := hn _ (by positivity)
+  have hN2 : |‖v‖ ^ 2 / 2| ≤ V ^ 2 / 2 := (hn _ (by positivity)).trans (by gcongr)
+  have hσ : |⟪v, a (v)⟫_ℝ| ≤ V * (A * V) := abs_inner_map_le hV hV hA
+  have hζ : |⟪f, a (v)⟫_ℝ| ≤ ‖f‖ * (A * V) := abs_inner_map_le le_rfl hV hA
+  have h34 := hn (3 / 4) (by norm_num)
+  have h14 := hn (1 / 4) (by norm_num)
+  have hX := abs_sub_le_add (abs_mul_le_mul (abs_mul_le_mul h34
+      (abs_mul_le_mul (abs_mul_le_mul (hn 2 (by norm_num)) hsn) hσ)) (hzn 7))
+    (abs_mul_le_mul (abs_mul_le_mul h34 hs2)
+      (abs_mul_le_mul (abs_mul_le_mul (hn 7 (by norm_num)) (hzn 9)) hζ))
+  have hY := abs_mul_le_mul (abs_mul_le_mul h34 hs2) (hzn 7)
+  have hW := abs_mul_le_mul (abs_mul_le_mul (hn 5 (by norm_num)) (hzn 7)) hζ
+  rw [abs_neg]
+  refine (abs_add_le_add (abs_add_le_add (abs_add_le_add (abs_add_le_add (abs_add_le_add
+    (abs_mul_le_mul hX (abs_inner_map_le hcn le_rfl hA))
+    (abs_mul_le_mul hY (abs_add_le_add (abs_add_le_add (abs_inner_map_le hen le_rfl hA)
+      (abs_inner_map_le hcn hav hA)) (abs_inner_map_le hcn le_rfl hH))))
+    (abs_mul_le_mul (abs_sub_le_add ((abs_neg _).trans_le (abs_mul_le_mul hN2 hW)) hX)
+      (abs_inner_map_le le_rfl hcn hA)))
+    (abs_mul_le_mul (abs_sub_le_add (abs_mul_le_mul hN2 (hzn 5)) hY)
+      (abs_add_le_add (abs_add_le_add (abs_inner_map_le hav hcn hA)
+        (abs_inner_map_le le_rfl hen hA)) (abs_inner_map_le le_rfl hcn hH))))
+    (abs_mul_le_mul (abs_sub_le_add (abs_mul_le_mul (abs_mul_le_mul h14 hσ) (hzn 5))
+      (abs_mul_le_mul (abs_mul_le_mul h14 hsn) hW))
+      (abs_add_le_add (abs_inner_map_le hV hcn hA) (abs_inner_map_le hcn hV hA))))
+    (abs_mul_le_mul (abs_mul_le_mul (abs_mul_le_mul h14 hsn) (hzn 5))
+      (abs_add_le_add (abs_add_le_add (abs_inner_map_le hV hen hA)
+        (abs_inner_map_le hen hV hA)) (abs_add_le_add (abs_inner_map_le hV hcn hH)
+          (abs_inner_map_le hcn hV hH))))).trans (le_of_eq ?_)
+  field_simp
+  ring
+
 /-- The rate of change of the corrected moment per unit mass. The field on the path is `f` and its
 spatial derivative on the path is `a`. The terms of order zero in `1 / ω` cancel because the trace
 of `a` vanishes. -/
@@ -191,14 +278,7 @@ private lemma exists_hasDerivAt_correctedMoment
         ω⁻¹ * momentCorrection (f t) (a t) (v t)) (ω⁻¹ * r) t ∧
       |r| ≤ 47 / 2 * (V ^ 4 * A ^ 2 * ‖f t‖⁻¹ ^ 4) + 5 / 2 * (V ^ 3 * H * ‖f t‖⁻¹ ^ 3) := by
   have hz : 0 < ‖f t‖ := norm_pos_iff.mpr hf0
-  have hβ : HasDerivAt (fun t => ‖f t‖⁻¹) (-(‖f t‖⁻¹ ^ 3 * ⟪f t, a t (v t)⟫_ℝ)) t := by
-    have h1 : HasDerivAt (fun t => ‖f t‖) (⟪f t, a t (v t)⟫_ℝ / ‖f t‖) t := by
-      have h2 := (hf.norm_sq).sqrt (by positivity)
-      simp only [Real.sqrt_sq (norm_nonneg _)] at h2
-      refine h2.congr_deriv ?_
-      field_simp
-    refine (h1.fun_inv hz.ne').congr_deriv ?_
-    field_simp
+  have hβ := hasDerivAt_inv_norm hf hf0
   have hN : HasDerivAt (fun t => ‖v t‖ ^ 2) 0 t := by
     refine hv.norm_sq.congr_deriv ?_
     rw [real_inner_smul_right, real_inner_comm, inner_cross_left_self]
@@ -221,72 +301,19 @@ private lemma exists_hasDerivAt_correctedMoment
       (hβ.fun_pow 7)).fun_mul hP).fun_add ((((hN.div_const 2).fun_mul (hβ.fun_pow 5)).fun_sub
       (((hs.fun_pow 2).const_mul (3 / 4)).fun_mul (hβ.fun_pow 7))).fun_mul hQ)).fun_add
       (((hs.const_mul (1 / 4)).fun_mul (hβ.fun_pow 5)).fun_mul hR)).fun_neg.const_mul ω⁻¹)
-  refine ⟨_, hJ.congr_deriv (g' := ω⁻¹ * -(
-    (3 / 4 * (2 * ⟪v t, f t⟫_ℝ * ⟪v t, a t (v t)⟫_ℝ) * ‖f t‖⁻¹ ^ 7 -
-      3 / 4 * ⟪v t, f t⟫_ℝ ^ 2 * (7 * ‖f t‖⁻¹ ^ 9 * ⟪f t, a t (v t)⟫_ℝ)) * ⟪c, a t (f t)⟫_ℝ +
-    3 / 4 * ⟪v t, f t⟫_ℝ ^ 2 * ‖f t‖⁻¹ ^ 7 *
-      (⟪e, a t (f t)⟫_ℝ + ⟪c, a t (a t (v t))⟫_ℝ + ⟪c, α (f t)⟫_ℝ) +
-    (-(‖v t‖ ^ 2 / 2 * (5 * ‖f t‖⁻¹ ^ 7 * ⟪f t, a t (v t)⟫_ℝ)) -
-      (3 / 4 * (2 * ⟪v t, f t⟫_ℝ * ⟪v t, a t (v t)⟫_ℝ) * ‖f t‖⁻¹ ^ 7 -
-      3 / 4 * ⟪v t, f t⟫_ℝ ^ 2 * (7 * ‖f t‖⁻¹ ^ 9 * ⟪f t, a t (v t)⟫_ℝ))) * ⟪f t, a t c⟫_ℝ +
-    (‖v t‖ ^ 2 / 2 * ‖f t‖⁻¹ ^ 5 - 3 / 4 * ⟪v t, f t⟫_ℝ ^ 2 * ‖f t‖⁻¹ ^ 7) *
-      (⟪a t (v t), a t c⟫_ℝ + ⟪f t, a t e⟫_ℝ + ⟪f t, α c⟫_ℝ) +
-    (1 / 4 * ⟪v t, a t (v t)⟫_ℝ * ‖f t‖⁻¹ ^ 5 -
-      1 / 4 * ⟪v t, f t⟫_ℝ * (5 * ‖f t‖⁻¹ ^ 7 * ⟪f t, a t (v t)⟫_ℝ)) *
-      (⟪v t, a t c⟫_ℝ + ⟪c, a t (v t)⟫_ℝ) +
-    1 / 4 * ⟪v t, f t⟫_ℝ * ‖f t‖⁻¹ ^ 5 *
-      (⟪v t, a t e⟫_ℝ + ⟪e, a t (v t)⟫_ℝ + (⟪v t, α c⟫_ℝ + ⟪c, α (v t)⟫_ℝ)))) ?_, ?_⟩
-  · have htrace := trace_identity (f t) (v t) (a t)
-    rw [htr, mul_zero, ← hcdef] at htrace
-    have hcac : ⟪c, a t c⟫_ℝ = -(‖v t‖ ^ 2 * ⟪f t, a t (f t)⟫_ℝ) +
-        ⟪v t, f t⟫_ℝ * (⟪f t, a t (v t)⟫_ℝ + ⟪v t, a t (f t)⟫_ℝ) -
-          ‖f t‖ ^ 2 * ⟪v t, a t (v t)⟫_ℝ := by linarith
-    simp only [← hcdef, map_add, map_sub, map_smul, inner_add_left, inner_add_right,
-      inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right, hcac]
-    push_cast
-    field_simp
-    ring
-  · have hVn : 0 ≤ V := (norm_nonneg _).trans hV
-    have hAn : 0 ≤ A := (norm_nonneg _).trans hA
-    have hHn : 0 ≤ H := (norm_nonneg _).trans hH
-    have hcn : ‖c‖ ≤ V * ‖f t‖ := (norm_cross_le _ _).trans (by gcongr)
-    have hav : ‖a t (v t)‖ ≤ A * V := ((a t).le_opNorm _).trans (by gcongr)
-    have hen : ‖e‖ ≤ V * (A * V) := (norm_cross_le _ _).trans (by gcongr)
-    have hsn : |⟪v t, f t⟫_ℝ| ≤ V * ‖f t‖ := (abs_real_inner_le_norm _ _).trans (by gcongr)
-    have hs2 : |⟪v t, f t⟫_ℝ ^ 2| ≤ (V * ‖f t‖) ^ 2 := by
-      rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) hsn 2
-    have hn (c : ℝ) (hc : 0 ≤ c) : |c| ≤ c := (abs_of_nonneg hc).le
-    have hzn (n : ℕ) : |‖f t‖⁻¹ ^ n| ≤ ‖f t‖⁻¹ ^ n := hn _ (by positivity)
-    have hN2 : |‖v t‖ ^ 2 / 2| ≤ V ^ 2 / 2 := (hn _ (by positivity)).trans (by gcongr)
-    have hσ : |⟪v t, a t (v t)⟫_ℝ| ≤ V * (A * V) := abs_inner_map_le hV hV hA
-    have hζ : |⟪f t, a t (v t)⟫_ℝ| ≤ ‖f t‖ * (A * V) := abs_inner_map_le le_rfl hV hA
-    have h34 := hn (3 / 4) (by norm_num)
-    have h14 := hn (1 / 4) (by norm_num)
-    have hX := abs_sub_le_add (abs_mul_le_mul (abs_mul_le_mul h34
-        (abs_mul_le_mul (abs_mul_le_mul (hn 2 (by norm_num)) hsn) hσ)) (hzn 7))
-      (abs_mul_le_mul (abs_mul_le_mul h34 hs2)
-        (abs_mul_le_mul (abs_mul_le_mul (hn 7 (by norm_num)) (hzn 9)) hζ))
-    have hY := abs_mul_le_mul (abs_mul_le_mul h34 hs2) (hzn 7)
-    have hW := abs_mul_le_mul (abs_mul_le_mul (hn 5 (by norm_num)) (hzn 7)) hζ
-    rw [abs_neg]
-    refine (abs_add_le_add (abs_add_le_add (abs_add_le_add (abs_add_le_add (abs_add_le_add
-      (abs_mul_le_mul hX (abs_inner_map_le hcn le_rfl hA))
-      (abs_mul_le_mul hY (abs_add_le_add (abs_add_le_add (abs_inner_map_le hen le_rfl hA)
-        (abs_inner_map_le hcn hav hA)) (abs_inner_map_le hcn le_rfl hH))))
-      (abs_mul_le_mul (abs_sub_le_add ((abs_neg _).trans_le (abs_mul_le_mul hN2 hW)) hX)
-        (abs_inner_map_le le_rfl hcn hA)))
-      (abs_mul_le_mul (abs_sub_le_add (abs_mul_le_mul hN2 (hzn 5)) hY)
-        (abs_add_le_add (abs_add_le_add (abs_inner_map_le hav hcn hA)
-          (abs_inner_map_le le_rfl hen hA)) (abs_inner_map_le le_rfl hcn hH))))
-      (abs_mul_le_mul (abs_sub_le_add (abs_mul_le_mul (abs_mul_le_mul h14 hσ) (hzn 5))
-        (abs_mul_le_mul (abs_mul_le_mul h14 hsn) hW))
-        (abs_add_le_add (abs_inner_map_le hV hcn hA) (abs_inner_map_le hcn hV hA))))
-      (abs_mul_le_mul (abs_mul_le_mul (abs_mul_le_mul h14 hsn) (hzn 5))
-        (abs_add_le_add (abs_add_le_add (abs_inner_map_le hV hen hA)
-          (abs_inner_map_le hen hV hA)) (abs_add_le_add (abs_inner_map_le hV hcn hH)
-            (abs_inner_map_le hcn hV hH))))).trans (le_of_eq ?_)
-    field_simp
-    ring
+  refine ⟨correctedMomentRate (f t) (v t) (a t) α, hJ.congr_deriv ?_,
+    abs_correctedMomentRate_le hf0 hV hA hH⟩
+  have htrace := trace_identity (f t) (v t) (a t)
+  rw [htr, mul_zero, ← hcdef] at htrace
+  have hcac : ⟪c, a t c⟫_ℝ = -(‖v t‖ ^ 2 * ⟪f t, a t (f t)⟫_ℝ) +
+      ⟪v t, f t⟫_ℝ * (⟪f t, a t (v t)⟫_ℝ + ⟪v t, a t (f t)⟫_ℝ) -
+        ‖f t‖ ^ 2 * ⟪v t, a t (v t)⟫_ℝ := by linarith
+  simp only [correctedMomentRate, ← hcdef, ← hedef, map_add, map_sub, map_smul, inner_add_left,
+    inner_add_right, inner_sub_left, inner_sub_right, real_inner_smul_left,
+    real_inner_smul_right, hcac]
+  push_cast
+  field_simp
+  ring
 
 /-!
 
@@ -320,6 +347,36 @@ lemma sum_fieldDerivative {B : Space → EuclideanSpace ℝ (Fin 3)} (hB : Diffe
     h2.fderiv
   rw [Space.deriv_eq, h3]
   exact congrArg (fun y => fderiv ℝ B x y i) h1
+
+/-- The derivative of a vector field along a curve `y` with velocity `w` changes at a rate `α` that
+is at most the norm of the second derivative of the field times the speed. -/
+private lemma exists_hasDerivAt_fieldDerivative {B : Space → EuclideanSpace ℝ (Fin 3)}
+    (hB : ContDiff ℝ 2 B) {y : ℝ → Space} {w : EuclideanSpace ℝ (Fin 3)} {t : ℝ}
+    (hy : HasDerivAt y ((Space.basis (d := 3)).repr.symm w) t) :
+    ∃ α, HasDerivAt (fun τ => fieldDerivative B (y τ)) α t ∧
+      ‖α‖ ≤ ‖fderiv ℝ (fderiv ℝ B) (y t)‖ * ‖w‖ := by
+  have hB' : Differentiable ℝ (fderiv ℝ B) :=
+    (hB.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
+  set ι := (Space.basis (d := 3)).repr.symm.toContinuousLinearEquiv.toContinuousLinearMap
+  have hιn (w : EuclideanSpace ℝ (Fin 3)) : ‖ι w‖ = ‖w‖ :=
+    (Space.basis (d := 3)).repr.symm.norm_map w
+  have hy' : HasDerivAt y (ι w) t := hy
+  have h3 := (hB' (y t)).hasFDerivAt.comp_hasDerivAt t hy'
+  refine ⟨(fderiv ℝ (fderiv ℝ B) (y t) (ι w)).comp ι,
+    (h3.clm_comp (hasDerivAt_const t ι)).congr_deriv (by simp), ?_⟩
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
+  rw [ContinuousLinearMap.comp_apply]
+  refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
+  rw [hιn, ← hιn w]
+  gcongr
+  exact ContinuousLinearMap.le_opNorm _ _
+
+/-- The derivative of the position along a differentiable path is the velocity. -/
+private lemma hasDerivAt_position {x : Time → Space} (hx : Differentiable ℝ x) (t : ℝ) :
+    HasDerivAt (fun τ : ℝ => x ⟨τ⟩) ((Space.basis (d := 3)).repr.symm (∂ₜᵥ x ⟨t⟩)) t := by
+  set ι := (Space.basis (d := 3)).repr.symm.toContinuousLinearEquiv.toContinuousLinearMap
+  refine (ι.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_positionCurve hx t)).congr_of_eventuallyEq ?_
+  exact Filter.Eventually.of_forall fun τ => (basis_repr_symm_positionCurve x τ).symm
 
 namespace Species
 
@@ -356,6 +413,18 @@ lemma magneticMoment_eq_perpEnergyRatio {B : Space → EuclideanSpace ℝ (Fin 3
 
 variable {s} {x : Time → Space} {B : Space → EuclideanSpace ℝ (Fin 3)}
 
+/-- The bound for the rate of change of the corrected moment per unit mass, for a field strength
+`z ≥ B₀` and derivatives of the field that are at most `B₀ / L` and `B₀ / L²`. -/
+private lemma momentRate_bound_le {B₀ L V z : ℝ} (hB₀ : 0 < B₀) (hL : 0 < L) (hV : 0 ≤ V)
+    (hz : B₀ ≤ z) :
+    47 / 2 * (V ^ 4 * (B₀ / L) ^ 2 * z⁻¹ ^ 4) + 5 / 2 * (V ^ 3 * (B₀ / L ^ 2 * V) * z⁻¹ ^ 3) ≤
+      26 * (V ^ 4 / (B₀ ^ 2 * L ^ 2)) := by
+  have hz0 : 0 < z := hB₀.trans_le hz
+  have hzB : z⁻¹ ≤ B₀⁻¹ := inv_anti₀ hB₀ hz
+  calc _ ≤ 47 / 2 * (V ^ 4 * (B₀ / L) ^ 2 * B₀⁻¹ ^ 4) +
+        5 / 2 * (V ^ 3 * (B₀ / L ^ 2 * V) * B₀⁻¹ ^ 3) := by gcongr
+    _ = _ := by field_simp; ring
+
 /-- The corrected magnetic moment along a solution of the Lorentz equation in a static magnetic
 field. The strength of the field on the path is at least `B₀`, and its first and second derivatives
 are at most `B₀ / L` and `B₀ / L²`. In the time `t₂ - t₁` the corrected moment changes by at most
@@ -376,22 +445,10 @@ lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
   have hω : s.charge / s.mass ≠ 0 := div_ne_zero hq hm.ne'
   have hVn : 0 ≤ V := hV ▸ norm_nonneg _
   have hBd : Differentiable ℝ B := hB.differentiable (by norm_num)
-  have hB' : Differentiable ℝ (fderiv ℝ B) :=
-    (hB.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
-  set ι := (Space.basis (d := 3)).repr.symm.toContinuousLinearEquiv.toContinuousLinearMap with hι
-  have hιn (w : EuclideanSpace ℝ (Fin 3)) : ‖ι w‖ = ‖w‖ :=
-    (Space.basis (d := 3)).repr.symm.norm_map w
-  have hpos (t : ℝ) : HasDerivAt (fun τ : ℝ => x ⟨τ⟩) (ι (∂ₜᵥ x ⟨t⟩)) t := by
-    refine (ι.hasFDerivAt.comp_hasDerivAt t
-      (hasDerivAt_positionCurve h.differentiable_position t)).congr_of_eventuallyEq ?_
-    exact Filter.Eventually.of_forall fun τ => (basis_repr_symm_positionCurve x τ).symm
+  have hpos := hasDerivAt_position h.differentiable_position
   have hfield (t : ℝ) : HasDerivAt (fun τ : ℝ => B (x ⟨τ⟩))
       (fieldDerivative B (x ⟨t⟩) (∂ₜᵥ x ⟨t⟩)) t :=
     (hBd _).hasFDerivAt.comp_hasDerivAt t (hpos t)
-  have hderiv (t : ℝ) : HasDerivAt (fun τ : ℝ => fieldDerivative B (x ⟨τ⟩))
-      ((fderiv ℝ (fderiv ℝ B) (x ⟨t⟩) (ι (∂ₜᵥ x ⟨t⟩))).comp ι) t := by
-    have h3 := (hB' (x ⟨t⟩)).hasFDerivAt.comp_hasDerivAt t (hpos t)
-    exact (h3.clm_comp (hasDerivAt_const t ι)).congr_deriv (by simp)
   have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = V := (h.norm_velocity_eq_of_magnetic t t₁).trans hV
   have key (t : ℝ) (htI : t ∈ Set.Icc t₁.val t₂.val) : ∃ r,
       HasDerivAt (fun τ : ℝ => s.correctedMagneticMoment B (x ⟨τ⟩) (∂ₜᵥ x ⟨τ⟩)) r t ∧
@@ -400,20 +457,16 @@ lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
     have hbpos : 0 < ‖B (x ⟨t⟩)‖ := hB₀.trans_le hb
     have hA : ‖fieldDerivative B (x ⟨t⟩)‖ ≤ B₀ / L :=
       (norm_fieldDerivative_le _ _).trans (h1 ⟨t⟩ htI)
-    have hH : ‖(fderiv ℝ (fderiv ℝ B) (x ⟨t⟩) (ι (∂ₜᵥ x ⟨t⟩))).comp ι‖ ≤ B₀ / L ^ 2 * V := by
-      refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun w => ?_
-      rw [ContinuousLinearMap.comp_apply]
-      refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-      rw [hιn]
-      gcongr
-      refine (ContinuousLinearMap.le_opNorm _ _).trans ?_
-      rw [hιn, hspeed]
+    obtain ⟨α, hα, hαn⟩ := exists_hasDerivAt_fieldDerivative hB (hpos t)
+    have hH : ‖α‖ ≤ B₀ / L ^ 2 * V := by
+      refine hαn.trans ?_
+      rw [hspeed]
       gcongr
       exact h2 ⟨t⟩ htI
     obtain ⟨r, hr, hrb⟩ := exists_hasDerivAt_correctedMoment (f := fun τ : ℝ => B (x ⟨τ⟩))
       (v := fun τ : ℝ => ∂ₜᵥ x ⟨τ⟩) (a := fun τ : ℝ => fieldDerivative B (x ⟨τ⟩))
       (ω := s.charge / s.mass) hω (norm_pos_iff.mp hbpos) (hfield t)
-      (h.hasDerivAt_velocityCurve t) (hderiv t) ((sum_fieldDerivative hBd _).trans (hdiv _))
+      (h.hasDerivAt_velocityCurve t) hα ((sum_fieldDerivative hBd _).trans (hdiv _))
       (hspeed _).le hA hH
     refine ⟨s.mass * ((s.charge / s.mass)⁻¹ * r), ?_, ?_⟩
     · refine (hr.const_mul s.mass).congr_of_eventuallyEq ?_
@@ -422,12 +475,7 @@ lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
       filter_upwards [hne] with τ hτ
       rw [correctedMagneticMoment, magneticMoment_eq_perpEnergyRatio s hτ]
       field_simp
-    · have hzB : ‖B (x ⟨t⟩)‖⁻¹ ≤ B₀⁻¹ := inv_anti₀ hB₀ hb
-      have hr' : |r| ≤ 26 * (V ^ 4 / (B₀ ^ 2 * L ^ 2)) := by
-        refine hrb.trans ?_
-        calc _ ≤ 47 / 2 * (V ^ 4 * (B₀ / L) ^ 2 * B₀⁻¹ ^ 4) +
-              5 / 2 * (V ^ 3 * (B₀ / L ^ 2 * V) * B₀⁻¹ ^ 3) := by gcongr
-          _ = _ := by field_simp; ring
+    · have hr' := hrb.trans (momentRate_bound_le hB₀ hL hVn hb)
       rw [abs_mul, abs_mul, abs_of_pos hm, abs_inv, abs_div, abs_of_pos hm, gyroradius,
         gyrofrequency, abs_div, abs_mul, abs_of_pos hm, abs_of_pos hB₀]
       have hq' : 0 < |s.charge| := abs_pos.mpr hq

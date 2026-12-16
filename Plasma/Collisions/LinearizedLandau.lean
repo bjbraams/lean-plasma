@@ -14,6 +14,8 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 # The linearized Landau collision operator
 
+The linear response of Coulomb collisions to small perturbations of Maxwellians.
+
 ## i. Overview
 
 Let all species have Maxwellian distribution functions `M_a` at a common temperature and mean

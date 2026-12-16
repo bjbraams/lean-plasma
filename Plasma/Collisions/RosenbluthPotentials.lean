@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Rosenbluth potentials
 
+The drag and diffusion of a test particle follow from two potentials of the background.
+
 ## i. Overview
 
 The collisions of a test particle with particles of distribution function `f` are described by the
@@ -52,6 +54,9 @@ derivatives faster than any power of the speed.
   force. [ref: rosenbluth_macdonald_judd_1957]
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 35, for the two
+  potentials. The potential `H` there has the additional factor `1 + m_a / m_b`.
+  [ref: beresnyak_2023]
 -/
 
 @[expose] public section

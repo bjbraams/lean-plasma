@@ -15,6 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 # The balance of energy and particles across magnetic surfaces
 
+One-dimensional transport equations for averages over magnetic surfaces.
+
 ## i. Overview
 
 On nested magnetic surfaces with label `r` and enclosed volume `V(r)` the average `u` of a density

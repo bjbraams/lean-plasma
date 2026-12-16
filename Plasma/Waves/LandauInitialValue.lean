@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # The initial-value problem of a plasma wave
 
+The electric field of a perturbation satisfies a Volterra equation.
+
 ## i. Overview
 
 A perturbation `f(t, v) exp (i k x)` of a uniform collisionless plasma with the distribution
@@ -360,21 +362,12 @@ lemma integrable_maxwellianDensity (hT : 0 < (T : ℝ)) (n : ℝ) :
     rw [h1]
     ring
 
-/-- The kernel of the integral equation for the field in a Maxwellian plasma. -/
-lemma Species.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ)) (hn : 0 ≤ n) (hk : k ≠ 0) (τ : ℝ) :
-    fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ =
-      ((-(s.plasmaFrequency 𝓕 n ^ 2 * τ * Real.exp (-(k * s.thermalSpeed kB T * τ / 2) ^ 2)) : ℝ) :
-        ℂ) := by
-  have ha := s.thermalSpeed_pos kB T hT
+/-- Integration by parts in the Fourier integral of the derivative of a Maxwellian distribution. -/
+private lemma integral_exp_mul_deriv_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : ℝ) :
+    ∫ v : ℝ, exp (-(I * k * v * τ)) * ((deriv (s.maxwellianDensity kB T n) v : ℝ) : ℂ) =
+      I * k * τ * ∫ v : ℝ, exp (-(I * k * v * τ)) * (s.maxwellianDensity kB T n v : ℂ) := by
   obtain ⟨hi0, hi1⟩ := integrable_maxwellianDensity (kB := kB) (s := s) hT n
-  set a := s.thermalSpeed kB T with ha'
-  set f₀ := s.maxwellianDensity kB T n with hf₀
-  have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
-  have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hπ.ne'
-  have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
-  have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
-  have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
+  set f₀ := s.maxwellianDensity kB T n
   have hphase : Continuous fun v : ℝ => exp (-(I * k * v * τ)) := by fun_prop
   have hnorm (v : ℝ) : ‖exp (-(I * k * v * τ))‖ ≤ 1 := by
     have h : -(I * k * v * τ : ℂ) = ((-(k * v * τ) : ℝ) : ℂ) * I := by push_cast; ring
@@ -385,54 +378,70 @@ lemma Species.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ)) (hn : 0 ≤ n) 
   have hj1 : Integrable fun v : ℝ => exp (-(I * k * v * τ)) * ((deriv f₀ v : ℝ) : ℂ) :=
     Integrable.bdd_mul (c := 1) hi1.ofReal hphase.aestronglyMeasurable
       (Eventually.of_forall hnorm)
-  -- Integration by parts.
-  have hparts : ∫ v : ℝ, exp (-(I * k * v * τ)) * ((deriv f₀ v : ℝ) : ℂ) =
-      I * k * τ * ∫ v : ℝ, exp (-(I * k * v * τ)) * (f₀ v : ℂ) := by
-    have hd (v : ℝ) : HasDerivAt (fun v : ℝ => exp (-(I * k * v * τ)) * (f₀ v : ℂ))
-        (exp (-(I * k * v * τ)) * ((deriv f₀ v : ℝ) : ℂ) -
-          I * k * τ * (exp (-(I * k * v * τ)) * (f₀ v : ℂ))) v := by
-      have h1 : HasDerivAt (fun v : ℝ => -(I * k * v * τ : ℂ)) (-(I * k * τ)) v := by
-        simpa using (((hasDerivAt_id v).ofReal_comp.const_mul (I * k : ℂ)).mul_const
-          (τ : ℂ)).fun_neg
-      have h2 := (Species.hasDerivAt_maxwellianDensity kB s T n v).differentiableAt.hasDerivAt
-      refine (h1.cexp.fun_mul h2.ofReal_comp).congr_deriv ?_
-      ring
-    have h := integral_eq_zero_of_hasDerivAt_of_integrable hd (hj1.sub (hj0.const_mul _)) hj0
-    rw [integral_sub hj1 (hj0.const_mul _), integral_const_mul] at h
-    exact sub_eq_zero.mp h
-  have hgauss : ∫ v : ℝ, exp (-(I * k * v * τ)) * (f₀ v : ℂ) =
-      ((n * Real.exp (-(k * a * τ / 2) ^ 2) : ℝ) : ℂ) := by
-    have hb : 0 < (((a ^ 2)⁻¹ : ℝ) : ℂ).re := by
-      rw [ofReal_re]
-      positivity
-    have h := fourierIntegral_gaussian hb ((-(k * τ) : ℝ) : ℂ)
-    have h1 (v : ℝ) : exp (-(I * k * v * τ)) * (f₀ v : ℂ) = (n / (√Real.pi * a) : ℂ) *
-        (exp (I * ((-(k * τ) : ℝ) : ℂ) * v) * exp (-(((a ^ 2)⁻¹ : ℝ) : ℂ) * v ^ 2)) := by
-      rw [hf₀, Species.maxwellianDensity, ← ha']
-      push_cast
-      have e1 : -(I * k * v * τ : ℂ) = I * -(k * τ) * v := by ring
-      have e2 : -((v : ℂ) / a) ^ 2 = -((a : ℂ) ^ 2)⁻¹ * (v : ℂ) ^ 2 := by field_simp
-      rw [e1, e2]
-      ring
-    simp only [h1]
-    rw [integral_const_mul, h]
-    have h2 : ((Real.pi : ℂ) / (((a ^ 2)⁻¹ : ℝ) : ℂ)) ^ (1 / 2 : ℂ) = ((√Real.pi * a : ℝ) : ℂ) := by
-      have h3 : (Real.pi : ℂ) / (((a ^ 2)⁻¹ : ℝ) : ℂ) = ((Real.pi * a ^ 2 : ℝ) : ℂ) := by
-        push_cast
-        field_simp
-      have h4 : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; rfl
-      rw [h3, h4, ← ofReal_cpow (by positivity), ← Real.sqrt_eq_rpow,
-        Real.sqrt_mul Real.pi_pos.le, Real.sqrt_sq ha.le]
-    have h5 : -(((-(k * τ) : ℝ) : ℂ)) ^ 2 / (4 * (((a ^ 2)⁻¹ : ℝ) : ℂ)) =
-        ((-(k * a * τ / 2) ^ 2 : ℝ) : ℂ) := by
+  have hd (v : ℝ) : HasDerivAt (fun v : ℝ => exp (-(I * k * v * τ)) * (f₀ v : ℂ))
+      (exp (-(I * k * v * τ)) * ((deriv f₀ v : ℝ) : ℂ) -
+        I * k * τ * (exp (-(I * k * v * τ)) * (f₀ v : ℂ))) v := by
+    have h1 : HasDerivAt (fun v : ℝ => -(I * k * v * τ : ℂ)) (-(I * k * τ)) v := by
+      simpa using (((hasDerivAt_id v).ofReal_comp.const_mul (I * k : ℂ)).mul_const
+        (τ : ℂ)).fun_neg
+    have h2 := (Species.hasDerivAt_maxwellianDensity kB s T n v).differentiableAt.hasDerivAt
+    refine (h1.cexp.fun_mul h2.ofReal_comp).congr_deriv ?_
+    ring
+  have h := integral_eq_zero_of_hasDerivAt_of_integrable hd (hj1.sub (hj0.const_mul _)) hj0
+  rw [integral_sub hj1 (hj0.const_mul _), integral_const_mul] at h
+  exact sub_eq_zero.mp h
+
+/-- The Fourier integral of a Maxwellian distribution. -/
+private lemma integral_exp_mul_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : ℝ) :
+    ∫ v : ℝ, exp (-(I * k * v * τ)) * (s.maxwellianDensity kB T n v : ℂ) =
+      ((n * Real.exp (-(k * s.thermalSpeed kB T * τ / 2) ^ 2) : ℝ) : ℂ) := by
+  have ha := s.thermalSpeed_pos kB T hT
+  set a := s.thermalSpeed kB T with ha'
+  have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hπ.ne'
+  have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+  have hb : 0 < (((a ^ 2)⁻¹ : ℝ) : ℂ).re := by
+    rw [ofReal_re]
+    positivity
+  have h := fourierIntegral_gaussian hb ((-(k * τ) : ℝ) : ℂ)
+  have h1 (v : ℝ) : exp (-(I * k * v * τ)) * (s.maxwellianDensity kB T n v : ℂ) =
+      (n / (√Real.pi * a) : ℂ) * (exp (I * ((-(k * τ) : ℝ) : ℂ) * v) *
+        exp (-(((a ^ 2)⁻¹ : ℝ) : ℂ) * v ^ 2)) := by
+    rw [Species.maxwellianDensity, ← ha']
+    push_cast
+    have e1 : -(I * k * v * τ : ℂ) = I * -(k * τ) * v := by ring
+    have e2 : -((v : ℂ) / a) ^ 2 = -((a : ℂ) ^ 2)⁻¹ * (v : ℂ) ^ 2 := by field_simp
+    rw [e1, e2]
+    ring
+  simp only [h1]
+  rw [integral_const_mul, h]
+  have h2 : ((Real.pi : ℂ) / (((a ^ 2)⁻¹ : ℝ) : ℂ)) ^ (1 / 2 : ℂ) = ((√Real.pi * a : ℝ) : ℂ) := by
+    have h3 : (Real.pi : ℂ) / (((a ^ 2)⁻¹ : ℝ) : ℂ) = ((Real.pi * a ^ 2 : ℝ) : ℂ) := by
       push_cast
       field_simp
-      ring
-    rw [h2, h5]
+    have h4 : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; rfl
+    rw [h3, h4, ← ofReal_cpow (by positivity), ← Real.sqrt_eq_rpow,
+      Real.sqrt_mul Real.pi_pos.le, Real.sqrt_sq ha.le]
+  have h5 : -(((-(k * τ) : ℝ) : ℂ)) ^ 2 / (4 * (((a ^ 2)⁻¹ : ℝ) : ℂ)) =
+      ((-(k * a * τ / 2) ^ 2 : ℝ) : ℂ) := by
     push_cast
     field_simp
+    ring
+  rw [h2, h5]
+  push_cast
+  field_simp
+
+/-- The kernel of the integral equation for the field in a Maxwellian plasma. -/
+lemma Species.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ)) (hn : 0 ≤ n) (hk : k ≠ 0) (τ : ℝ) :
+    fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ =
+      ((-(s.plasmaFrequency 𝓕 n ^ 2 * τ * Real.exp (-(k * s.thermalSpeed kB T * τ / 2) ^ 2)) : ℝ) :
+        ℂ) := by
+  have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
+  have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
+  have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
   have hp := s.plasmaFrequency_sq 𝓕 hn
-  rw [fieldKernel, hparts, hgauss, hp]
+  rw [fieldKernel, integral_exp_mul_deriv_maxwellianDensity hT,
+    integral_exp_mul_maxwellianDensity hT, hp]
   push_cast
   have hI := I_ne_zero
   field_simp

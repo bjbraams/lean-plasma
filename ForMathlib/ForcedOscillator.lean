@@ -23,6 +23,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # The bounded solution of `y'' = x² y - x`
 
+Existence, uniqueness and an integral formula for the bounded solution.
+
 ## i. Overview
 
 The equation `y'' = x² y - x` has exactly one bounded solution on the real line. It is the odd
@@ -248,6 +250,29 @@ lemma abs_forcedOscillator_le (x : ℝ) : |forcedOscillator x| ≤ π / 2 := by
           field_simp
       _ ≤ π / 2 := div_le_self hπ hx.le
 
+/-- A function on the real line with a monotone derivative lies above its tangents. -/
+private lemma add_mul_sub_le_of_monotone_deriv {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
+    (hm : Monotone f') (a x : ℝ) : f a + f' a * (x - a) ≤ f x := by
+  have hc (s : Set ℝ) : ContinuousOn f s := fun y _ => (hf y).continuousAt.continuousWithinAt
+  rcases lt_trichotomy a x with h | rfl | h
+  · obtain ⟨c, hc, h1⟩ := exists_hasDerivAt_eq_slope f f' h (hc _) fun y _ => hf y
+    rw [eq_div_iff (by linarith)] at h1
+    nlinarith [hm hc.1.le]
+  · simp
+  · obtain ⟨c, hc, h1⟩ := exists_hasDerivAt_eq_slope f f' h (hc _) fun y _ => hf y
+    rw [eq_div_iff (by linarith)] at h1
+    nlinarith [hm hc.2.le]
+
+/-- If a function on the real line has a monotone derivative and is bounded from above, then the
+derivative is zero. -/
+private lemma eq_zero_of_monotone_deriv_of_le {f f' : ℝ → ℝ} {M : ℝ}
+    (hf : ∀ x, HasDerivAt f (f' x) x) (hm : Monotone f') (hM : ∀ x, f x ≤ M) (a : ℝ) :
+    f' a = 0 := by
+  by_contra hne
+  have h1 := add_mul_sub_le_of_monotone_deriv hf hm a (a + (M - f a + 1) / f' a)
+  rw [add_sub_cancel_left, mul_div_cancel₀ _ hne] at h1
+  linarith [hM (a + (M - f a + 1) / f' a)]
+
 /-- A bounded solution of `y'' = x² y` on the real line is zero. -/
 lemma eq_zero_of_bounded_of_oscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : ∀ x, HasDerivAt y (y' x) x)
     (h₂ : ∀ x, HasDerivAt y' (x ^ 2 * y x) x) (hC : ∀ x, |y x| ≤ C) (x : ℝ) : y x = 0 := by
@@ -256,49 +281,14 @@ lemma eq_zero_of_bounded_of_oscillator {y y' : ℝ → ℝ} {C : ℝ} (h₁ : �
     ((h₁ x).fun_mul (h₂ x)).congr_deriv (by ring)
   have hmono : Monotone fun x => y x * y' x :=
     monotone_of_hasDerivAt_nonneg hd fun x => by positivity
-  have hsq (x : ℝ) : HasDerivAt (fun x => y x ^ 2) (2 * (y x * y' x)) x :=
-    ((h₁ x).fun_pow 2).congr_deriv (by push_cast; ring)
-  have hsqC (x : ℝ) : y x ^ 2 ≤ C ^ 2 := by
-    rw [← sq_abs]
-    exact pow_le_pow_left₀ (abs_nonneg _) (hC x) 2
-  -- It vanishes, since `y²` would otherwise grow linearly.
-  have hzero (a : ℝ) : y a * y' a = 0 := by
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hneg | hpos
-    · set c := -(2 * (y a * y' a)) with hc
-      have hc0 : 0 < c := by linarith
-      have key : AntitoneOn (fun x => y x ^ 2 + c * x) (Iic a) := by
-        refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Iic a)
-          (fun x _ => ((hsq x).continuousAt.add (by fun_prop)).continuousWithinAt)
-          (fun x _ => ((hsq x).fun_add ((hasDerivAt_id' x).const_mul c)).hasDerivWithinAt)
-          fun x hx => ?_
-        rw [interior_Iic] at hx
-        have : y x * y' x ≤ y a * y' a := hmono hx.le
-        linarith
-      have h3 := key (mem_Iic.mpr (by linarith [div_pos (by positivity : 0 < C ^ 2 + 1) hc0] :
-        a - (C ^ 2 + 1) / c ≤ a)) self_mem_Iic
-          (by linarith [div_pos (by positivity : 0 < C ^ 2 + 1) hc0])
-      simp only at h3
-      have h4 : c * (a - (C ^ 2 + 1) / c) = c * a - (C ^ 2 + 1) := by field_simp
-      have h5 := hsqC (a - (C ^ 2 + 1) / c)
-      linarith [sq_nonneg (y a)]
-    · set c := 2 * (y a * y' a) with hc
-      have hc0 : 0 < c := by linarith
-      have key : MonotoneOn (fun x => y x ^ 2 - c * x) (Ici a) := by
-        refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
-          (fun x _ => ((hsq x).continuousAt.sub (by fun_prop)).continuousWithinAt)
-          (fun x _ => ((hsq x).fun_sub ((hasDerivAt_id' x).const_mul c)).hasDerivWithinAt)
-          fun x hx => ?_
-        rw [interior_Ici] at hx
-        have : y a * y' a ≤ y x * y' x := hmono hx.le
-        linarith
-      have h3 := key self_mem_Ici (mem_Ici.mpr (by
-        linarith [div_pos (by positivity : 0 < C ^ 2 + 1) hc0] : a ≤ a + (C ^ 2 + 1) / c))
-          (by linarith [div_pos (by positivity : 0 < C ^ 2 + 1) hc0])
-      simp only at h3
-      have h4 : c * (a + (C ^ 2 + 1) / c) = c * a + (C ^ 2 + 1) := by field_simp
-      have h5 := hsqC (a + (C ^ 2 + 1) / c)
-      linarith [sq_nonneg (y a)]
+  -- It is half the derivative of the bounded function `y²`, which is convex, so it vanishes.
+  have hzero (a : ℝ) : y a * y' a = 0 :=
+    eq_zero_of_monotone_deriv_of_le (f := fun x => y x ^ 2 / 2) (M := C ^ 2 / 2)
+      (fun x => (((h₁ x).fun_pow 2).div_const 2).congr_deriv (by push_cast; ring)) hmono
+      (fun x => by
+        have h := pow_le_pow_left₀ (abs_nonneg _) (hC x) 2
+        rw [sq_abs] at h
+        linarith) a
   have hz (x : ℝ) : y' x = 0 := by
     have h3 := hd x
     rw [funext hzero] at h3
@@ -403,6 +393,73 @@ private lemma one_sub_eq (x : ℝ) : 1 - x * forcedOscillator x = exp (-(x ^ 2 /
     (Continuous.intervalIntegrable (by fun_prop) _ _), h1, h2]
   ring
 
+/-- The cosine is not larger than its square root on `[0, π / 2]`. -/
+private lemma cos_le_sqrt_cos {θ : ℝ} (hθ : θ ∈ Icc 0 (π / 2)) : cos θ ≤ √(cos θ) := by
+  have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
+  exact le_sqrt_of_sq_le (by nlinarith [cos_le_one θ])
+
+/-- The sine and the cosine are positive on `(0, π / 2)`. -/
+private lemma sin_pos_and_cos_pos {θ : ℝ} (hθ : θ ∈ Ioo 0 (π / 2)) : 0 < sin θ ∧ 0 < cos θ :=
+  ⟨sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, pi_pos]),
+    cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2⟩⟩
+
+/-- The function `2 (1 - cos θ ^ (3 / 2)) / √(sin θ)`. Its derivative is the weight
+`(√(cos θ) - cos θ) / sin θ ^ (3 / 2)` plus `2 √(sin θ cos θ)`. -/
+private noncomputable def weightPrimitive (θ : ℝ) : ℝ :=
+  2 * ((1 - cos θ * √(cos θ)) / √(sin θ))
+
+/-- The function `weightPrimitive` vanishes at zero like `sin θ ^ (3 / 2)`. -/
+private lemma abs_weightPrimitive_le {θ : ℝ} (hθ : θ ∈ Icc 0 (π / 2)) :
+    |weightPrimitive θ| ≤ 2 * (sin θ * √(sin θ)) := by
+  have hs : 0 ≤ sin θ := sin_nonneg_of_nonneg_of_le_pi hθ.1 (by linarith [hθ.2, pi_pos])
+  have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
+  have h2 : cos θ ^ 2 ≤ cos θ * √(cos θ) := by nlinarith [cos_le_sqrt_cos hθ]
+  have h4 : cos θ * √(cos θ) ≤ 1 :=
+    (mul_le_of_le_one_left (sqrt_nonneg _) (cos_le_one θ)).trans (sqrt_le_one.mpr (cos_le_one θ))
+  rw [weightPrimitive,
+    abs_of_nonneg (mul_nonneg two_pos.le (div_nonneg (by linarith) (sqrt_nonneg _)))]
+  rcases eq_or_lt_of_le hs with h5 | h5
+  · simp [← h5]
+  · refine mul_le_mul_of_nonneg_left ?_ two_pos.le
+    rw [div_le_iff₀ (sqrt_pos.mpr h5), mul_assoc, mul_self_sqrt h5.le]
+    nlinarith [sin_sq_add_cos_sq θ]
+
+/-- The function `weightPrimitive` is continuous on `[0, π / 2]`. -/
+private lemma continuousOn_weightPrimitive : ContinuousOn weightPrimitive (Icc 0 (π / 2)) := by
+  intro θ hθ
+  rcases eq_or_lt_of_le hθ.1 with h0 | h0
+  · subst h0
+    have hlim : Tendsto (fun θ => 2 * (sin θ * √(sin θ))) (𝓝[Icc 0 (π / 2)] 0) (𝓝 0) := by
+      have : Continuous fun θ => 2 * (sin θ * √(sin θ)) := by fun_prop
+      simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
+    rw [ContinuousWithinAt, show weightPrimitive 0 = 0 by simp [weightPrimitive]]
+    exact squeeze_zero_norm'
+      (eventually_nhdsWithin_of_forall fun θ hθ => abs_weightPrimitive_le hθ) hlim
+  · have h1 : √(sin θ) ≠ 0 := (sqrt_pos.mpr (sin_pos_of_pos_of_lt_pi h0
+      (by linarith [hθ.2, pi_pos]))).ne'
+    refine ContinuousAt.continuousWithinAt ?_
+    unfold weightPrimitive
+    fun_prop (disch := assumption)
+
+/-- The derivative of `weightPrimitive` on `(0, π / 2)`. -/
+private lemma hasDerivAt_weightPrimitive {θ : ℝ} (hθ : θ ∈ Ioo 0 (π / 2)) :
+    HasDerivAt weightPrimitive
+      ((√(cos θ) - cos θ) * (1 / (sin θ * √(sin θ))) + 2 * √(sin θ * cos θ)) θ := by
+  obtain ⟨hs, hc⟩ := sin_pos_and_cos_pos hθ
+  have hc' : √(cos θ) ≠ 0 := (sqrt_pos.mpr hc).ne'
+  have hs' : √(sin θ) ≠ 0 := (sqrt_pos.mpr hs).ne'
+  have hc2 : √(cos θ) ^ 2 = cos θ := sq_sqrt hc.le
+  have hs2 : √(sin θ) ^ 2 = sin θ := sq_sqrt hs.le
+  refine (((((hasDerivAt_cos θ).fun_mul ((hasDerivAt_cos θ).sqrt hc.ne')).const_sub 1).fun_div
+    ((hasDerivAt_sin θ).sqrt hs.ne') hs').const_mul 2).congr_deriv ?_
+  have htrig := sin_sq_add_cos_sq θ
+  rw [sqrt_mul hs.le]
+  generalize √(cos θ) = x at *
+  generalize √(sin θ) = y at *
+  rw [← hc2, ← hs2] at htrig ⊢
+  field_simp
+  linear_combination htrig
+
 /-- The weight in the representation of `1 - x y` has an integrable singularity of its second
 moment. -/
 private lemma weight_integral :
@@ -410,69 +467,17 @@ private lemma weight_integral :
       ∫ θ in (0 : ℝ)..π / 2, (√(cos θ) - cos θ) * (1 / (sin θ * √(sin θ))) =
         2 - 2 * ∫ θ in (0 : ℝ)..π / 2, √(sin θ * cos θ) := by
   have hπ : (0 : ℝ) ≤ π / 2 := by positivity
-  have hs0 {θ : ℝ} (hθ : θ ∈ Icc 0 (π / 2)) : 0 ≤ sin θ :=
-    sin_nonneg_of_nonneg_of_le_pi hθ.1 (by linarith [hθ.2, pi_pos])
-  have hc0 {θ : ℝ} (hθ : θ ∈ Icc 0 (π / 2)) : 0 ≤ cos θ :=
-    cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
-  set F : ℝ → ℝ := fun θ => 2 * ((1 - cos θ * √(cos θ)) / √(sin θ)) with hF
   set G : ℝ → ℝ := fun θ => (√(cos θ) - cos θ) * (1 / (sin θ * √(sin θ))) + 2 * √(sin θ * cos θ)
     with hG
-  have hsqrt_ge {c : ℝ} (h0 : 0 ≤ c) (h1 : c ≤ 1) : c ≤ √c := le_sqrt_of_sq_le (by nlinarith)
-  have hcont : ContinuousOn F (Icc 0 (π / 2)) := by
-    intro θ hθ
-    rcases eq_or_lt_of_le hθ.1 with h0 | h0
-    · subst h0
-      have hF0 : F 0 = 0 := by simp [hF]
-      have hbound : ∀ θ ∈ Icc (0 : ℝ) (π / 2), |F θ| ≤ 2 * (sin θ * √(sin θ)) := by
-        intro θ hθ
-        have hc := hc0 hθ
-        have h1 := hsqrt_ge hc (cos_le_one θ)
-        have h2 : cos θ ^ 2 ≤ cos θ * √(cos θ) := by nlinarith
-        have h3 : √(cos θ) ≤ 1 := sqrt_le_one.mpr (cos_le_one θ)
-        have h4 : cos θ * √(cos θ) ≤ 1 :=
-          (mul_le_of_le_one_left (sqrt_nonneg _) (cos_le_one θ)).trans h3
-        rw [hF]
-        simp only
-        rw [abs_of_nonneg (mul_nonneg two_pos.le (div_nonneg (by linarith) (sqrt_nonneg _)))]
-        rcases eq_or_lt_of_le (hs0 hθ) with h5 | h5
-        · simp [← h5]
-        · refine mul_le_mul_of_nonneg_left ?_ two_pos.le
-          rw [div_le_iff₀ (sqrt_pos.mpr h5), mul_assoc, mul_self_sqrt h5.le]
-          nlinarith [sin_sq_add_cos_sq θ]
-      have hlim : Tendsto (fun θ => 2 * (sin θ * √(sin θ))) (𝓝[Icc 0 (π / 2)] 0) (𝓝 0) := by
-        have : Continuous fun θ => 2 * (sin θ * √(sin θ)) := by fun_prop
-        simpa using (this.tendsto 0).mono_left nhdsWithin_le_nhds
-      rw [ContinuousWithinAt, hF0]
-      exact squeeze_zero_norm' (eventually_nhdsWithin_of_forall hbound) hlim
-    · have h1 : √(sin θ) ≠ 0 := (sqrt_pos.mpr (sin_pos_of_pos_of_lt_pi h0
-        (by linarith [hθ.2, pi_pos]))).ne'
-      refine ContinuousAt.continuousWithinAt ?_
-      fun_prop (disch := assumption)
-  have hder : ∀ θ ∈ Ioo 0 (π / 2), HasDerivAt F (G θ) θ := by
-    intro θ hθ
-    have hc : 0 < cos θ := cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
-    have hs : 0 < sin θ := sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, pi_pos])
-    have hc' : √(cos θ) ≠ 0 := (sqrt_pos.mpr hc).ne'
-    have hs' : √(sin θ) ≠ 0 := (sqrt_pos.mpr hs).ne'
-    have hc2 : √(cos θ) ^ 2 = cos θ := sq_sqrt hc.le
-    have hs2 : √(sin θ) ^ 2 = sin θ := sq_sqrt hs.le
-    refine (((((hasDerivAt_cos θ).fun_mul ((hasDerivAt_cos θ).sqrt hc.ne')).const_sub 1).fun_div
-      ((hasDerivAt_sin θ).sqrt hs.ne') hs').const_mul 2).congr_deriv ?_
-    have htrig := sin_sq_add_cos_sq θ
-    simp only [hG]
-    rw [sqrt_mul hs.le]
-    generalize √(cos θ) = x at *
-    generalize √(sin θ) = y at *
-    rw [← hc2, ← hs2] at htrig ⊢
-    field_simp
-    linear_combination htrig
+  have hder : ∀ θ ∈ Ioo 0 (π / 2), HasDerivAt weightPrimitive (G θ) θ :=
+    fun θ hθ => hasDerivAt_weightPrimitive hθ
   have hG0 : ∀ θ ∈ Ioo 0 (π / 2), 0 ≤ G θ := fun θ hθ => by
-    have hθ' := Ioo_subset_Icc_self hθ
-    have h1 := hs0 hθ'
-    have h2 := sub_nonneg.mpr (hsqrt_ge (hc0 hθ') (cos_le_one θ))
+    have h1 := (sin_pos_and_cos_pos hθ).1
+    have h2 := sub_nonneg.mpr (cos_le_sqrt_cos (Ioo_subset_Icc_self hθ))
     simp only [hG]
     positivity
-  have hGi : IntegrableOn G (Ioc 0 (π / 2)) := integrableOn_deriv_of_nonneg hcont hder hG0
+  have hGi : IntegrableOn G (Ioc 0 (π / 2)) :=
+    integrableOn_deriv_of_nonneg continuousOn_weightPrimitive hder hG0
   have hsc : Continuous fun θ => 2 * √(sin θ * cos θ) := by fun_prop
   have hsc' : IntegrableOn (fun θ => 2 * √(sin θ * cos θ)) (Ioc 0 (π / 2)) :=
     (hsc.intervalIntegrable 0 (π / 2)).1
@@ -481,13 +486,22 @@ private lemma weight_integral :
     refine (hGi.sub hsc').congr (Eventually.of_forall fun θ => ?_)
     simp [hG]
   refine ⟨hi, ?_⟩
-  have h1 := integral_eq_sub_of_hasDerivAt_of_le hπ hcont hder
+  have h1 := integral_eq_sub_of_hasDerivAt_of_le hπ continuousOn_weightPrimitive hder
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le hπ).mpr hGi)
   rw [hG, intervalIntegral.integral_add ((intervalIntegrable_iff_integrableOn_Ioc_of_le hπ).mpr hi)
     (hsc.intervalIntegrable _ _), intervalIntegral.integral_const_mul] at h1
-  simp [hF] at h1
+  simp [weightPrimitive] at h1
   simp only [one_div, mul_inv_rev] at h1 ⊢
   linarith
+
+/-- The Gaussian function `exp (-x² / 2)` is integrable, and its integral is `√(2 π)`. -/
+private lemma integral_exp_neg_sq_div_two :
+    Integrable (fun x : ℝ => exp (-(x ^ 2 / 2))) ∧ ∫ x : ℝ, exp (-(x ^ 2 / 2)) = √(2 * π) := by
+  have e (x : ℝ) : exp (-(x ^ 2 / 2)) = exp (-(1 / 2) * x ^ 2) := by ring_nf
+  simp only [e]
+  refine ⟨integrable_exp_neg_mul_sq (by norm_num), ?_⟩
+  rw [integral_gaussian]
+  ring_nf
 
 /-- The function `1 - x y` is integrable for the bounded solution `y`, and its integral is
 `√(2 π) ∫ θ in 0..π/2, √(sin θ cos θ)`. -/
@@ -504,10 +518,8 @@ lemma integral_one_sub_mul_forcedOscillator :
   have hmem : ∀ᵐ θ ∂(volume.restrict (Ioc 0 (π / 2))), θ ∈ Ioo 0 (π / 2) := by
     rw [← restrict_Ioo_eq_restrict_Ioc]
     exact ae_restrict_mem measurableSet_Ioo
-  have hw {θ : ℝ} (hθ : θ ∈ Ioo 0 (π / 2)) : 0 < sin θ ∧ 0 ≤ √(cos θ) - cos θ := by
-    have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2.le⟩
-    exact ⟨sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, pi_pos]),
-      sub_nonneg.mpr (le_sqrt_of_sq_le (by nlinarith [cos_le_one θ]))⟩
+  have hw {θ : ℝ} (hθ : θ ∈ Ioo 0 (π / 2)) : 0 < sin θ ∧ 0 ≤ √(cos θ) - cos θ :=
+    ⟨(sin_pos_and_cos_pos hθ).1, sub_nonneg.mpr (cos_le_sqrt_cos (Ioo_subset_Icc_self hθ))⟩
   obtain ⟨hi, hval⟩ := weight_integral
   have hslice {θ : ℝ} (hθ : θ ∈ Ioo 0 (π / 2)) : ∫ x, f x θ =
       √(2 * π) / 2 * ((√(cos θ) - cos θ) * (1 / (sin θ * √(sin θ)))) := by
@@ -529,23 +541,10 @@ lemma integral_one_sub_mul_forcedOscillator :
   have e1 (x : ℝ) : 1 - x * forcedOscillator x =
       exp (-(x ^ 2 / 2)) - ∫ θ in Ioc 0 (π / 2), f x θ := by
     rw [one_sub_eq, integral_of_le hπ]
-  have i1 : Integrable fun x : ℝ => exp (-(x ^ 2 / 2)) := by
-    refine (integrable_exp_neg_mul_sq (b := 1 / 2) (by norm_num)).congr
-      (Eventually.of_forall fun x => ?_)
-    simp only
-    congr 1
-    ring
+  obtain ⟨i1, h1⟩ := integral_exp_neg_sq_div_two
   have i2 : Integrable fun x => ∫ θ in Ioc 0 (π / 2), f x θ := hint.integral_prod_left
   simp only [e1]
   refine ⟨i1.sub i2, ?_⟩
-  have h1 : ∫ x : ℝ, exp (-(x ^ 2 / 2)) = √(2 * π) := by
-    have h := integral_gaussian (1 / 2)
-    rw [show π / (1 / 2) = 2 * π by ring] at h
-    rw [← h]
-    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-    simp only
-    congr 1
-    ring
   have h2 : ∫ x, ∫ θ in Ioc 0 (π / 2), f x θ =
       √(2 * π) / 2 * (2 - 2 * ∫ θ in (0 : ℝ)..π / 2, √(sin θ * cos θ)) := by
     rw [integral_integral_swap hint, ← hval, integral_of_le hπ,
@@ -593,31 +592,32 @@ private lemma beta_three_quarters :
   rw [h4]
   field_simp
 
+/-- The integrand of the beta integral with parameters `3 / 4` after the substitution
+`u = sin² θ`. -/
+private lemma betaIntegrand_sin_sq {θ : ℝ} (hθ : θ ∈ Icc 0 (π / 2)) :
+    (sin θ ^ 2) ^ (-(1 / 4) : ℝ) * (1 - sin θ ^ 2) ^ (-(1 / 4) : ℝ) * (2 * sin θ * cos θ) =
+      2 * √(sin θ * cos θ) := by
+  have hs : 0 ≤ sin θ := sin_nonneg_of_nonneg_of_le_pi hθ.1 (by linarith [hθ.2, pi_pos])
+  have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
+  rcases eq_or_lt_of_le (mul_nonneg hs hc) with h0 | h0
+  · rw [mul_assoc 2, ← h0]
+    simp
+  have h1 : 1 - sin θ ^ 2 = cos θ ^ 2 := by linarith [sin_sq_add_cos_sq θ]
+  have h2 : (sin θ * cos θ) ^ (-(1 / 2) : ℝ) * (sin θ * cos θ) = √(sin θ * cos θ) := by
+    rw [sqrt_eq_rpow, ← rpow_add_one h0.ne']
+    norm_num
+  rw [h1, ← mul_rpow (sq_nonneg _) (sq_nonneg _), ← mul_pow, ← rpow_natCast, ← rpow_mul h0.le]
+  norm_num at h2 ⊢
+  linarith
+
 /-- The integral of `1 - x y` is `√2 Γ(3 / 4)²`, approximately `2.12`. -/
 lemma forcedOscillatorConst_eq : forcedOscillatorConst = √2 * Gamma (3 / 4) ^ 2 := by
   have hπ : (0 : ℝ) ≤ π / 2 := by positivity
   obtain ⟨hi, hval⟩ := beta_three_quarters
-  have him : ∀ θ ∈ Ioo 0 (π / 2), 0 < sin θ ∧ 0 < cos θ := fun θ hθ =>
-    ⟨sin_pos_of_pos_of_lt_pi hθ.1 (by linarith [hθ.2, pi_pos]),
-      cos_pos_of_mem_Ioo ⟨by linarith [hθ.1, pi_pos], hθ.2⟩⟩
-  set g : ℝ → ℝ := fun u => u ^ (-(1 / 4) : ℝ) * (1 - u) ^ (-(1 / 4) : ℝ) with hg
+  set g : ℝ → ℝ := fun u => u ^ (-(1 / 4) : ℝ) * (1 - u) ^ (-(1 / 4) : ℝ)
   have key : ∀ θ ∈ Icc 0 (π / 2),
-      (g ∘ fun θ => sin θ ^ 2) θ * (2 * sin θ * cos θ) = 2 * √(sin θ * cos θ) := by
-    intro θ hθ
-    have hs : 0 ≤ sin θ := sin_nonneg_of_nonneg_of_le_pi hθ.1 (by linarith [hθ.2, pi_pos])
-    have hc : 0 ≤ cos θ := cos_nonneg_of_mem_Icc ⟨by linarith [hθ.1, pi_pos], hθ.2⟩
-    rcases eq_or_lt_of_le (mul_nonneg hs hc) with h0 | h0
-    · rw [mul_assoc, ← h0]
-      simp
-    have h1 : 1 - sin θ ^ 2 = cos θ ^ 2 := by linarith [sin_sq_add_cos_sq θ]
-    have h2 : (sin θ * cos θ) ^ (-(1 / 2) : ℝ) * (sin θ * cos θ) = √(sin θ * cos θ) := by
-      rw [sqrt_eq_rpow, ← rpow_add_one h0.ne']
-      norm_num
-    simp only [Function.comp_apply, hg]
-    rw [h1, ← mul_rpow (sq_nonneg _) (sq_nonneg _), ← mul_pow, ← rpow_natCast,
-      ← rpow_mul h0.le]
-    norm_num at h2 ⊢
-    linarith
+      (g ∘ fun θ => sin θ ^ 2) θ * (2 * sin θ * cos θ) = 2 * √(sin θ * cos θ) :=
+    fun θ hθ => betaIntegrand_sin_sq hθ
   have hsub := integral_comp_mul_deriv''' (a := 0) (b := π / 2) (f := fun θ => sin θ ^ 2)
     (f' := fun θ => 2 * sin θ * cos θ) (g := g) (by fun_prop)
     (fun θ _ => (((hasDerivAt_sin θ).fun_pow 2).congr_deriv (by
@@ -626,7 +626,7 @@ lemma forcedOscillatorConst_eq : forcedOscillatorConst = √2 * Gamma (3 / 4) ^ 
     (by
       rw [min_eq_left hπ, max_eq_right hπ]
       rintro _ ⟨θ, hθ, rfl⟩
-      obtain ⟨h1, h2⟩ := him θ hθ
+      obtain ⟨h1, h2⟩ := sin_pos_and_cos_pos hθ
       have h3 : sin θ ^ 2 ≠ 0 := by positivity
       have h4 : 1 - sin θ ^ 2 ≠ 0 := by
         rw [show 1 - sin θ ^ 2 = cos θ ^ 2 by linarith [sin_sq_add_cos_sq θ]]

@@ -15,6 +15,8 @@ import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 
 # Phase mixing in several dimensions
 
+The decay of density perturbations of free particles in a periodic box.
+
 ## i. Overview
 
 Particles without forces move with constant velocity in a periodic box with the edge length `L`. The

@@ -44,7 +44,8 @@ induction equation, and the product rules for a scalar field times a vector fiel
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 4, equations (2), (4)
+  and (7) to (10), for the vector identities. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

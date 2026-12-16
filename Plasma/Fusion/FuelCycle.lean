@@ -15,6 +15,8 @@ import Mathlib.Algebra.BigOperators.Fin
 
 # Burning, fuelling and exhaust
 
+The balance of particles for the fuel and the helium ash.
+
 ## i. Overview
 
 The densities of the species in a burning plasma change by injection, by the fusion reactions and

@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 # The hoop force on a toroidal current ring
 
+The vertical field that keeps a toroidal current ring from expanding.
+
 ## i. Overview
 
 A plasma ring with the major radius `R`, the minor radius `a ≪ R` and the toroidal current `I`
@@ -52,6 +54,8 @@ expression for the self-inductance is given. It is the leading term for a thin r
 
 * V. D. Shafranov, Plasma equilibrium in a magnetic field. [ref: shafranov_1966]
 * J. P. Freidberg, Ideal MHD. [ref: freidberg_2014]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 20, for the inductance
+  of a circular loop in SI units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

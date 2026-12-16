@@ -10,6 +10,8 @@ public import Plasma.ElectromagneticField.Energy
 
 # The induction equation
 
+The evolution of the magnetic field in a conducting fluid.
+
 ## i. Overview
 
 For motions that are slow compared with light the displacement current is neglected, and Ampère's

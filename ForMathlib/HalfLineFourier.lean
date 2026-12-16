@@ -17,6 +17,8 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 
 # The Fourier integral on the half-line at complex frequencies
 
+Exponential decay of a function and the strip of analyticity of its transform.
+
 ## i. Overview
 
 For a function `f` on the half-line let `G ω = ∫_0^∞ exp (i ω t) f t dt`. If `f t` is bounded by
@@ -225,6 +227,60 @@ lemma integral_line_eq_of_strip {g : ℂ → ℂ} {a b C : ℝ} (hab : a ≤ b)
     squeeze_zero_norm' ((eventually_ge_atTop 0).mono hrect) h2
   exact sub_eq_zero.mp (tendsto_nhds_unique h1 h3)
 
+/-- The phase factor at the complex frequency `x + i η` is the product of a phase factor and a real
+exponential function. -/
+private lemma exp_phase_add_mul_I (x η t : ℝ) :
+    exp (I * (x + η * I) * t) = exp (I * x * t) * exp (-(η * t : ℝ)) := by
+  rw [← exp_add]
+  congr 1
+  push_cast
+  linear_combination (η * t : ℂ) * I_sq
+
+/-- The function `exp (-η t) f t` on the half-line, extended by zero to negative times. -/
+private noncomputable def weightedExtension (f : ℝ → ℂ) (η : ℝ) : ℝ → ℂ :=
+  (Ici 0).indicator fun t => exp (-(η * t : ℝ)) * f t
+
+/-- The extension by zero is continuous if the function vanishes at time zero. -/
+private lemma continuous_weightedExtension (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0) (η : ℝ) :
+    Continuous (weightedExtension f η) := by
+  have h1 : weightedExtension f η =
+      fun t => if 0 ≤ t then exp (-(η * t : ℝ)) * f (max t 0) else 0 := by
+    funext t
+    by_cases h : 0 ≤ t <;> simp [weightedExtension, h]
+  rw [h1]
+  have h2 : Continuous fun t : ℝ => exp (-(η * t : ℝ)) * f (max t 0) :=
+    Continuous.mul (by fun_prop) (hf.comp_continuous (by fun_prop) fun t => le_max_right t 0)
+  refine Continuous.if_le h2 continuous_const continuous_const continuous_id fun t ht => ?_
+  simp [← ht, hf0]
+
+/-- The extension by zero is integrable if the weight decays faster than the function grows. -/
+private lemma integrable_weightedExtension (hf : ContinuousOn f (Ici 0)) {Λ η : ℝ} (hη : Λ < η)
+    (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (Λ * t)) : Integrable (weightedExtension f η) := by
+  rw [weightedExtension, integrable_indicator_iff measurableSet_Ici,
+    integrableOn_Ici_iff_integrableOn_Ioi]
+  have h1 := integrableOn_halfLineFourier (c := -Λ) (ω := (η * I : ℂ)) hf
+    (fun t ht => by simpa using hb t ht) (by simpa using hη)
+  refine h1.congr (Eventually.of_forall fun t => ?_)
+  have h2 := exp_phase_add_mul_I 0 η t
+  simp only [ofReal_zero, zero_add, mul_zero, zero_mul, exp_zero, one_mul] at h2
+  simp only [h2]
+
+/-- The Fourier transform of the extension by zero is the Fourier integral on the half-line at a
+complex frequency with the imaginary part `η`. -/
+private lemma fourier_weightedExtension (f : ℝ → ℂ) (η s : ℝ) :
+    𝓕 (weightedExtension f η) s = halfLineFourier f ((-(2 * π) * s : ℝ) + η * I) := by
+  rw [Real.fourier_real_eq_integral_exp_smul, halfLineFourier, ← integral_Ici_eq_integral_Ioi,
+    ← integral_indicator measurableSet_Ici]
+  refine integral_congr_ae (Eventually.of_forall fun t => ?_)
+  by_cases h : 0 ≤ t
+  · simp only [weightedExtension, indicator_of_mem (mem_Ici.mpr h), exp_phase_add_mul_I,
+      smul_eq_mul]
+    rw [← mul_assoc]
+    congr 3
+    push_cast
+    ring
+  · simp [weightedExtension, h]
+
 /-- The inversion formula for the Fourier integral on the half-line. -/
 private lemma inversion (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0) {Λ η : ℝ} (hη : Λ < η)
     (hb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (Λ * t))
@@ -232,63 +288,25 @@ private lemma inversion (hf : ContinuousOn f (Ici 0)) (hf0 : f 0 = 0) {Λ η : �
     f t = (2 * π : ℂ)⁻¹ *
       ∫ x : ℝ, halfLineFourier f (x + η * I) * exp (-(I * (x + η * I) * t)) := by
   have hπ := Real.pi_pos
-  set ρ : ℝ → ℂ := fun t => exp (-(η * t : ℝ)) * f (max t 0) with hρ
-  set ρ₀ : ℝ → ℂ := (Ici 0).indicator fun t => exp (-(η * t : ℝ)) * f t with hρ₀
-  have hρ₀c : Continuous ρ₀ := by
-    have h1 : ρ₀ = fun t => if 0 ≤ t then ρ t else 0 := by
-      funext t
-      by_cases h : 0 ≤ t
-      · simp [hρ₀, hρ, h]
-      · simp [hρ₀, h]
-    rw [h1]
-    have h2 : Continuous ρ := by
-      refine Continuous.mul (by fun_prop) ?_
-      exact hf.comp_continuous (by fun_prop) fun t => le_max_right t 0
-    refine Continuous.if_le h2 continuous_const continuous_const continuous_id fun t ht => ?_
-    have ht' : t = 0 := ht.symm
-    simp [hρ, ht', hf0]
-  have hcb : ∀ t, 0 ≤ t → ‖f t‖ ≤ A * Real.exp (-(-Λ * t)) := fun t ht => by simpa using hb t ht
-  have hphase (x t : ℝ) : exp (I * (x + η * I) * t) = exp (I * x * t) * exp (-(η * t : ℝ)) := by
-    rw [← exp_add]
-    congr 1
-    push_cast
-    linear_combination (η * t : ℂ) * I_sq
-  have hρ₀i : Integrable ρ₀ := by
-    rw [hρ₀, integrable_indicator_iff measurableSet_Ici, integrableOn_Ici_iff_integrableOn_Ioi]
-    have h1 := integrableOn_halfLineFourier (ω := (η * I : ℂ)) hf hcb (by simpa using hη)
-    refine h1.congr (Eventually.of_forall fun t => ?_)
-    have h2 := hphase 0 t
-    simp only [ofReal_zero, zero_add, mul_zero, zero_mul, exp_zero, one_mul] at h2
-    simp only [h2]
-  have hF (s : ℝ) : 𝓕 ρ₀ s = halfLineFourier f ((-(2 * π) * s : ℝ) + η * I) := by
-    rw [Real.fourier_real_eq_integral_exp_smul, halfLineFourier, ← integral_Ici_eq_integral_Ioi,
-      ← integral_indicator measurableSet_Ici]
-    refine integral_congr_ae (Eventually.of_forall fun t => ?_)
-    by_cases h : 0 ≤ t
-    · simp only [hρ₀, indicator_of_mem (mem_Ici.mpr h), hphase, smul_eq_mul]
-      rw [← mul_assoc]
-      congr 3
-      push_cast
-      ring
-    · simp [hρ₀, h]
-  have hFi : Integrable (𝓕 ρ₀) := by
-    have h1 := hi.comp_mul_left' (R := -(2 * π)) (neg_ne_zero.mpr (by positivity))
-    refine h1.congr (Eventually.of_forall fun s => ?_)
-    exact (hF s).symm
-  have h1 := congrFun (hρ₀c.fourierInv_fourier_eq hρ₀i hFi) t
+  have hFi : Integrable (𝓕 (weightedExtension f η)) :=
+    (hi.comp_mul_left' (R := -(2 * π)) (neg_ne_zero.mpr (by positivity))).congr
+      (Eventually.of_forall fun s => (fourier_weightedExtension f η s).symm)
+  have h1 := congrFun ((continuous_weightedExtension hf hf0 η).fourierInv_fourier_eq
+    (integrable_weightedExtension hf hη hb) hFi) t
   rw [Real.fourierInv_eq'] at h1
-  have h2 : ∫ s : ℝ, exp (↑(2 * π * (inner ℝ s t)) * I) • 𝓕 ρ₀ s =
+  have h2 : ∫ s : ℝ, exp (↑(2 * π * (inner ℝ s t)) * I) • 𝓕 (weightedExtension f η) s =
       ∫ s : ℝ, (fun x : ℝ => halfLineFourier f (x + η * I) * exp (-(I * x * t)))
         (-(2 * π) * s) := by
     refine integral_congr_ae (Eventually.of_forall fun s => ?_)
-    simp only [hF, smul_eq_mul, RCLike.inner_apply, conj_trivial]
+    simp only [fourier_weightedExtension, smul_eq_mul, RCLike.inner_apply, conj_trivial]
     rw [mul_comm]
     congr 2
     push_cast
     ring
   rw [h2, Measure.integral_comp_mul_left
     (fun x : ℝ => halfLineFourier f (x + η * I) * exp (-(I * x * t)))] at h1
-  have h3 : ρ₀ t = exp (-(η * t : ℝ)) * f t := by simp [hρ₀, ht]
+  have h3 : weightedExtension f η t = exp (-(η * t : ℝ)) * f t := by
+    simp [weightedExtension, ht]
   rw [h3, abs_inv, abs_neg, abs_of_pos (by positivity), real_smul] at h1
   have h4 : f t = exp ((η * t : ℝ)) * (exp (-(η * t : ℝ)) * f t) := by
     rw [← mul_assoc, ← exp_add, add_neg_cancel, exp_zero, one_mul]

@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The Suydam criterion
 
+A necessary condition on the pressure gradient for the stability of a screw pinch.
+
 ## i. Overview
 
 In a cylindrical screw pinch with the fields `B_θ(r)` and `B_z(r)` and the pressure `p(r)` a
@@ -148,6 +150,75 @@ private lemma integral_localizedTrial {ω x₀ : ℝ} (rs : ℝ) (hω : 0 < ω) 
   simp only [h1, h2, sin_pi, sin_zero]
   ring
 
+/-- The derivative of the trial function is continuous to the right of `r_s`. -/
+private lemma continuousOn_localizedTrialDeriv (ω : ℝ) {x₀ rs : ℝ} (hx₀ : 0 < x₀) :
+    ContinuousOn (localizedTrialDeriv ω x₀ rs) (Set.Ioi rs) := by
+  have h1 : ∀ r ∈ Set.Ioi rs, (r - rs) / x₀ ≠ 0 := fun r hr =>
+    (div_pos (sub_pos.mpr hr) hx₀).ne'
+  have h2 : ∀ r ∈ Set.Ioi rs, (r - rs) * √(r - rs) ≠ 0 := fun r hr =>
+    mul_ne_zero (sub_pos.mpr hr).ne' (sqrt_pos.mpr (sub_pos.mpr hr)).ne'
+  unfold localizedTrialDeriv
+  fun_prop (disch := assumption)
+
+/-- The trial function is positive between its first two zeros. -/
+private lemma localizedTrial_pos {ω x₀ rs r : ℝ} (hω : 0 < ω) (hx₀ : 0 < x₀)
+    (hr : r ∈ Set.Ioo (rs + x₀) (rs + x₀ * exp (π / ω))) : 0 < localizedTrial ω x₀ rs r := by
+  have hx : x₀ < r - rs := by linarith [hr.1]
+  have hlog : 0 < log ((r - rs) / x₀) := log_pos ((one_lt_div hx₀).mpr hx)
+  have hlog2 : log ((r - rs) / x₀) < π / ω := by
+    rw [log_lt_iff_lt_exp (div_pos (hx₀.trans hx) hx₀), div_lt_iff₀ hx₀]
+    linarith [hr.2]
+  have hs : 0 < sin (ω * log ((r - rs) / x₀)) := by
+    refine sin_pos_of_pos_of_lt_pi (by positivity) ?_
+    rw [lt_div_iff₀ hω] at hlog2
+    linarith
+  have h3 : 0 < √(r - rs) := sqrt_pos.mpr (hx₀.trans hx)
+  rw [localizedTrial]
+  positivity
+
+/-- Let `f ≤ A (r - r_s)²` and `g ≤ -C` between the first two zeros of the trial function with the
+frequency `ω`. The energy of the trial function is negative if `A (1 / 4 + ω²) < C`. -/
+private lemma radialEnergy_localizedTrial_neg {f g : ℝ → ℝ} {A C ω x₀ rs : ℝ} (hω : 0 < ω)
+    (hx₀ : 0 < x₀) (hAC : A * (1 / 4 + ω ^ 2) < C)
+    (hf : ContinuousOn f (Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω))))
+    (hg : ContinuousOn g (Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω))))
+    (hfA : ∀ r ∈ Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω)), f r ≤ A * (r - rs) ^ 2)
+    (hgC : ∀ r ∈ Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω)), g r ≤ -C) :
+    radialEnergy f g (localizedTrial ω x₀ rs) (localizedTrialDeriv ω x₀ rs)
+      (rs + x₀) (rs + x₀ * exp (π / ω)) < 0 := by
+  have hlt : rs + x₀ < rs + x₀ * exp (π / ω) := by
+    linarith [lt_mul_of_one_lt_right hx₀ (one_lt_exp_iff.mpr (by positivity : 0 < π / ω))]
+  have hsub : Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω)) ⊆ Set.Ioi rs := fun r hr =>
+    (lt_add_of_pos_right rs hx₀).trans_le hr.1
+  have hξ'c := (continuousOn_localizedTrialDeriv ω hx₀).mono hsub
+  have hξc : ContinuousOn (localizedTrial ω x₀ rs)
+      (Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω))) := fun r hr =>
+    (hasDerivAt_localizedTrial ω hx₀ (hsub hr)).continuousAt.continuousWithinAt
+  have hc1 : ContinuousOn (fun r => (r - rs) ^ 2 * localizedTrialDeriv ω x₀ rs r ^ 2 -
+      (1 / 4 + ω ^ 2) * localizedTrial ω x₀ rs r ^ 2)
+      (Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω))) := by fun_prop
+  have hc2 : ContinuousOn (fun r => localizedTrial ω x₀ rs r ^ 2)
+      (Set.Icc (rs + x₀) (rs + x₀ * exp (π / ω))) := hξc.pow 2
+  have hc3 := (hf.mul (hξ'c.pow 2)).add (hg.mul hc2)
+  rw [← Set.uIcc_of_le hlt.le] at hc1 hc2 hc3
+  have hbound : radialEnergy f g (localizedTrial ω x₀ rs) (localizedTrialDeriv ω x₀ rs)
+      (rs + x₀) (rs + x₀ * exp (π / ω)) ≤ ∫ r in (rs + x₀)..(rs + x₀ * exp (π / ω)),
+        (A * ((r - rs) ^ 2 * localizedTrialDeriv ω x₀ rs r ^ 2 -
+          (1 / 4 + ω ^ 2) * localizedTrial ω x₀ rs r ^ 2) -
+            (C - A * (1 / 4 + ω ^ 2)) * localizedTrial ω x₀ rs r ^ 2) := by
+    refine integral_mono_on hlt.le hc3.intervalIntegrable
+      ((hc1.intervalIntegrable.const_mul A).sub (hc2.intervalIntegrable.const_mul _))
+      fun r hr => ?_
+    have h1 := mul_le_mul_of_nonneg_right (hfA r hr) (sq_nonneg (localizedTrialDeriv ω x₀ rs r))
+    have h2 := mul_le_mul_of_nonneg_right (hgC r hr) (sq_nonneg (localizedTrial ω x₀ rs r))
+    linarith
+  refine hbound.trans_lt ?_
+  rw [integral_sub (hc1.intervalIntegrable.const_mul A) (hc2.intervalIntegrable.const_mul _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    integral_localizedTrial rs hω hx₀, mul_zero, zero_sub, neg_lt_zero]
+  exact mul_pos (by linarith) (intervalIntegral_pos_of_pos_on hc2.intervalIntegrable
+    (fun r hr => pow_pos (localizedTrial_pos hω hx₀ hr) 2) hlt)
+
 /-- Let `f ≤ A (r - r_s)²` and `g ≤ -C` to the right of `r_s` with `4 C > A > 0`. Then arbitrarily
 close to `r_s` there is an interval and a trial function that vanishes at its ends and has negative
 energy. -/
@@ -179,67 +250,16 @@ lemma exists_localized_trial {f g : ℝ → ℝ} {A C rs δ : ℝ} (hA : 0 < A) 
   have hlt : x₀ < x₀ * e := lt_mul_of_one_lt_right hx₀ he
   have hsub : Set.Icc (rs + x₀) (rs + x₀ * e) ⊆ Set.Ioo rs (rs + δ) := fun r hr =>
     ⟨by linarith [hr.1], by linarith [hr.2]⟩
-  have hder : ∀ r ∈ Set.Icc (rs + x₀) (rs + x₀ * e),
-      HasDerivAt (localizedTrial ω x₀ rs) (localizedTrialDeriv ω x₀ rs r) r := fun r hr =>
-    hasDerivAt_localizedTrial ω hx₀ (hsub hr).1
-  have hξc : ContinuousOn (localizedTrial ω x₀ rs) (Set.Icc (rs + x₀) (rs + x₀ * e)) := fun r hr =>
-    (hder r hr).continuousAt.continuousWithinAt
-  have hξ'c : ContinuousOn (localizedTrialDeriv ω x₀ rs) (Set.Icc (rs + x₀) (rs + x₀ * e)) := by
-    have h1 : ∀ r ∈ Set.Icc (rs + x₀) (rs + x₀ * e), (r - rs) / x₀ ≠ 0 := fun r hr =>
-      (div_pos (sub_pos.mpr (hsub hr).1) hx₀).ne'
-    have h3 : ∀ r ∈ Set.Icc (rs + x₀) (rs + x₀ * e), (r - rs) * √(r - rs) ≠ 0 := fun r hr =>
-      mul_ne_zero (sub_pos.mpr (hsub hr).1).ne' (sqrt_pos.mpr (sub_pos.mpr (hsub hr).1)).ne'
-    unfold localizedTrialDeriv
-    fun_prop (disch := assumption)
   refine ⟨rs + x₀, rs + x₀ * e, by linarith, by linarith, by linarith, localizedTrial ω x₀ rs,
-    localizedTrialDeriv ω x₀ rs, hder, hξ'c, ?_, ?_, ?_⟩
+    localizedTrialDeriv ω x₀ rs, fun r hr => hasDerivAt_localizedTrial ω hx₀ (hsub hr).1,
+    (continuousOn_localizedTrialDeriv ω hx₀).mono fun r hr => (hsub hr).1, ?_, ?_, ?_⟩
   · simp [localizedTrial, hx₀.ne']
   · have h1 : ω * log ((rs + x₀ * e - rs) / x₀) = π := by
       rw [add_sub_cancel_left, mul_div_cancel_left₀ _ hx₀.ne', log_exp]
       field_simp
     rw [localizedTrial, h1, sin_pi, zero_div]
-  · have hle : rs + x₀ ≤ rs + x₀ * e := by linarith
-    have hu := Set.uIcc_of_le hle
-    have hc1 : ContinuousOn (fun r => (r - rs) ^ 2 * localizedTrialDeriv ω x₀ rs r ^ 2 -
-        (1 / 4 + ω ^ 2) * localizedTrial ω x₀ rs r ^ 2) (Set.Icc (rs + x₀) (rs + x₀ * e)) := by
-      fun_prop
-    have hc2 : ContinuousOn (fun r => localizedTrial ω x₀ rs r ^ 2)
-        (Set.Icc (rs + x₀) (rs + x₀ * e)) := by fun_prop
-    have hc3 : ContinuousOn (fun r => f r * localizedTrialDeriv ω x₀ rs r ^ 2 +
-        g r * localizedTrial ω x₀ rs r ^ 2) (Set.Icc (rs + x₀) (rs + x₀ * e)) :=
-      ((hf.mono hsub).mul (hξ'c.pow 2)).add ((hg.mono hsub).mul hc2)
-    rw [← hu] at hc1 hc2 hc3
-    have hbound : radialEnergy f g (localizedTrial ω x₀ rs) (localizedTrialDeriv ω x₀ rs)
-        (rs + x₀) (rs + x₀ * e) ≤ ∫ r in (rs + x₀)..(rs + x₀ * e),
-          (A * ((r - rs) ^ 2 * localizedTrialDeriv ω x₀ rs r ^ 2 -
-            (1 / 4 + ω ^ 2) * localizedTrial ω x₀ rs r ^ 2) -
-              (C - A * (1 / 4 + ω ^ 2)) * localizedTrial ω x₀ rs r ^ 2) := by
-      refine integral_mono_on hle hc3.intervalIntegrable
-        ((hc1.intervalIntegrable.const_mul A).sub (hc2.intervalIntegrable.const_mul _))
-        fun r hr => ?_
-      have h1 := mul_le_mul_of_nonneg_right (hfA r (hsub hr))
-        (sq_nonneg (localizedTrialDeriv ω x₀ rs r))
-      have h2 := mul_le_mul_of_nonneg_right (hgC r (hsub hr)) (sq_nonneg (localizedTrial ω x₀ rs r))
-      linarith
-    refine hbound.trans_lt ?_
-    rw [integral_sub (hc1.intervalIntegrable.const_mul A) (hc2.intervalIntegrable.const_mul _),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-      integral_localizedTrial rs hω hx₀, mul_zero, zero_sub, neg_lt_zero]
-    refine mul_pos (by linarith) (intervalIntegral_pos_of_pos_on hc2.intervalIntegrable ?_
-      (by linarith))
-    intro r hr
-    have hx : x₀ < r - rs := by linarith [hr.1]
-    have hlog : 0 < log ((r - rs) / x₀) := log_pos ((one_lt_div hx₀).mpr hx)
-    have hlog2 : log ((r - rs) / x₀) < π / ω := by
-      rw [log_lt_iff_lt_exp (div_pos (hx₀.trans hx) hx₀), div_lt_iff₀ hx₀]
-      linarith [hr.2]
-    have hs : 0 < sin (ω * log ((r - rs) / x₀)) := by
-      refine sin_pos_of_pos_of_lt_pi (by positivity) ?_
-      rw [lt_div_iff₀ hω] at hlog2
-      linarith
-    have h3 : 0 < √(r - rs) := sqrt_pos.mpr (hx₀.trans hx)
-    rw [localizedTrial]
-    positivity
+  · exact radialEnergy_localizedTrial_neg hω hx₀ hω2 (hf.mono hsub) (hg.mono hsub)
+      (fun r hr => hfA r (hsub hr)) fun r hr => hgC r (hsub hr)
 
 /-!
 
@@ -316,11 +336,69 @@ lemma hasDerivAt_waveVectorDotField {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hr
   field_simp
   ring
 
+/-- The function `F = k B_z + m B_θ / r` is continuous away from the axis. -/
+lemma continuousOn_waveVectorDotField :
+    ContinuousOn (P.waveVectorDotField k m) (Set.Ioi 0) := by
+  have hne : ∀ r ∈ Set.Ioi (0 : ℝ), r ≠ 0 := fun r hr => ne_of_gt hr
+  have c1 := P.continuousOn_Bθ
+  have c2 := P.continuousOn_Bz
+  unfold waveVectorDotField
+  fun_prop (disch := assumption)
+
+/-- Newcomb's coefficient `f` is continuous away from the axis. -/
+lemma continuousOn_newcombF (hk : k ≠ 0) : ContinuousOn (P.newcombF k m) (Set.Ioi 0) := by
+  have hne : ∀ r ∈ Set.Ioi (0 : ℝ), k ^ 2 * r ^ 2 + m ^ 2 ≠ 0 := fun r hr => by
+    have : 0 < r := hr
+    positivity
+  have c1 := P.continuousOn_waveVectorDotField (k := k) (m := m)
+  unfold newcombF
+  fun_prop (disch := assumption)
+
+/-- Newcomb's coefficient `g` is continuous away from the axis. -/
+lemma continuousOn_newcombG (hk : k ≠ 0) : ContinuousOn (P.newcombG k m) (Set.Ioi 0) := by
+  have hne : ∀ r ∈ Set.Ioi (0 : ℝ), k ^ 2 * r ^ 2 + m ^ 2 ≠ 0 := fun r hr => by
+    have : 0 < r := hr
+    positivity
+  have hne2 : ∀ r ∈ Set.Ioi (0 : ℝ), (k ^ 2 * r ^ 2 + m ^ 2) ^ 2 ≠ 0 := fun r hr =>
+    pow_ne_zero 2 (hne r hr)
+  have hne3 : ∀ r ∈ Set.Ioi (0 : ℝ), r ≠ 0 := fun r hr => ne_of_gt hr
+  have c1 := P.continuousOn_waveVectorDotField (k := k) (m := m)
+  have c2 := P.continuousOn_Bθ
+  have c3 := P.continuousOn_Bz
+  have c4 := P.continuousOn_p'
+  unfold newcombG
+  fun_prop (disch := assumption)
+
 /-!
 
 ## C. The criterion
 
 -/
+
+/-- At a resonant radius only the pressure gradient contributes to Newcomb's coefficient `g`. -/
+lemma newcombG_of_resonant {rs : ℝ} (hres : P.waveVectorDotField k m rs = 0) :
+    P.newcombG k m rs =
+      2 * k ^ 2 * rs ^ 2 * P.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2) := by
+  rw [newcombG, hres]
+  ring
+
+/-- Near a resonant radius Newcomb's coefficient `f` is proportional to the square of the distance.
+The factor contains the square of the derivative `φ` of `F`. -/
+lemma tendsto_newcombF_div_sq {rs φ : ℝ} (hrs : 0 < rs) (hk : k ≠ 0)
+    (hF : HasDerivAt (P.waveVectorDotField k m) φ rs) (hres : P.waveVectorDotField k m rs = 0) :
+    Tendsto (fun r => P.newcombF k m r / (r - rs) ^ 2) (𝓝[≠] rs)
+      (𝓝 (rs ^ 3 * φ ^ 2 / (k ^ 2 * rs ^ 2 + m ^ 2))) := by
+  have h1 : Tendsto (fun r => r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2)) (𝓝[≠] rs)
+      (𝓝 (rs ^ 3 / (k ^ 2 * rs ^ 2 + m ^ 2))) := by
+    have hne : k ^ 2 * rs ^ 2 + m ^ 2 ≠ 0 := by positivity
+    have : ContinuousAt (fun r => r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2)) rs := by
+      fun_prop (disch := assumption)
+    exact this.tendsto.mono_left nhdsWithin_le_nhds
+  have h2 := h1.mul ((hasDerivAt_iff_tendsto_slope.mp hF).pow 2)
+  rw [← mul_div_right_comm] at h2
+  refine h2.congr fun r => ?_
+  rw [slope_def_field, hres, newcombF, sub_zero, div_pow]
+  ring
 
 /-- Suydam's criterion. If `p' + r B_z² (q' / q)² / (8 μ₀) < 0` at a resonant radius then in every
 neighbourhood of this radius there is a trial function with negative energy. -/
@@ -352,39 +430,12 @@ theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k �
     linarith
   set ε := (4 * C - A) / 8 with hε
   have hε0 : 0 < ε := by linarith
-  have hrs' : Set.Ioi (0 : ℝ) ∈ 𝓝 rs := Ioi_mem_nhds hrs
-  have cθ : ContinuousAt P.Bθ rs := P.continuousOn_Bθ.continuousAt hrs'
-  have cz : ContinuousAt P.Bz rs := P.continuousOn_Bz.continuousAt hrs'
-  have cp : ContinuousAt P.p' rs := P.continuousOn_p'.continuousAt hrs'
-  have cF : ContinuousAt (P.waveVectorDotField k m) rs := hF.continuousAt
   -- The limits of the coefficients at the resonant radius.
   have hG : Tendsto (P.newcombG k m) (𝓝 rs) (𝓝 (-C)) := by
-    have hval : P.newcombG k m rs = -C := by
-      rw [newcombG, hres, hC, neg_neg]
-      ring
-    rw [← hval]
-    have hne : k ^ 2 * rs ^ 2 + m ^ 2 ≠ 0 := hN0.ne'
-    have hne2 : (k ^ 2 * rs ^ 2 + m ^ 2) ^ 2 ≠ 0 := pow_ne_zero 2 hne
-    have hne3 : rs ≠ 0 := hrs.ne'
-    have : ContinuousAt (P.newcombG k m) rs := by
-      unfold newcombG
-      fun_prop (disch := assumption)
-    exact this
-  have hf : Tendsto (fun r => P.newcombF k m r / (r - rs) ^ 2) (𝓝[≠] rs) (𝓝 A) := by
-    have h1 := hasDerivAt_iff_tendsto_slope.mp hF
-    have h2 : Tendsto (fun r => r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2)) (𝓝[≠] rs) (𝓝 (rs ^ 3 / N)) := by
-      have hne : k ^ 2 * rs ^ 2 + m ^ 2 ≠ 0 := hN0.ne'
-      have : ContinuousAt (fun r => r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2)) rs := by
-        fun_prop (disch := assumption)
-      exact this.tendsto.mono_left nhdsWithin_le_nhds
-    have h3 := h2.mul (h1.pow 2)
-    have h4 : rs ^ 3 / N * φ ^ 2 = A := by
-      rw [hA]
-      ring
-    rw [h4] at h3
-    refine h3.congr fun r => ?_
-    rw [slope_def_field, hres, newcombF, sub_zero, div_pow]
-    ring
+    have h1 := (continuousOn_newcombG (P := P) (m := m) hk).continuousAt (Ioi_mem_nhds hrs)
+    rwa [ContinuousAt, newcombG_of_resonant hres, ← neg_neg (_ / _), ← hC] at h1
+  have hf : Tendsto (fun r => P.newcombF k m r / (r - rs) ^ 2) (𝓝[≠] rs) (𝓝 A) :=
+    tendsto_newcombF_div_sq hrs hk hF hres
   have e1 : ∀ᶠ r in 𝓝[≠] rs, P.newcombF k m r / (r - rs) ^ 2 < A + ε :=
     hf.eventually_lt_const (by linarith)
   have e2 : ∀ᶠ r in 𝓝[≠] rs, P.newcombG k m r < -C + ε :=
@@ -397,26 +448,9 @@ theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k �
       linarith [hr.2, min_le_right δ η]
     · exact hr.1.ne'
   have hsub : Set.Ioo rs (rs + min δ η) ⊆ Set.Ioi 0 := fun r hr => hrs.trans hr.1
-  have hne : ∀ r ∈ Set.Ioo rs (rs + min δ η), k ^ 2 * r ^ 2 + m ^ 2 ≠ 0 := fun r hr => by
-    have : 0 < r := hsub hr
-    positivity
-  have hne2 : ∀ r ∈ Set.Ioo rs (rs + min δ η), (k ^ 2 * r ^ 2 + m ^ 2) ^ 2 ≠ 0 := fun r hr =>
-    pow_ne_zero 2 (hne r hr)
-  have hne3 : ∀ r ∈ Set.Ioo rs (rs + min δ η), r ≠ 0 := fun r hr => (hsub hr : 0 < r).ne'
-  have c1 := P.continuousOn_Bθ.mono hsub
-  have c2 := P.continuousOn_Bz.mono hsub
-  have c3 := P.continuousOn_p'.mono hsub
-  have cF' : ContinuousOn (P.waveVectorDotField k m) (Set.Ioo rs (rs + min δ η)) := by
-    unfold waveVectorDotField
-    fun_prop (disch := assumption)
-  have cf : ContinuousOn (P.newcombF k m) (Set.Ioo rs (rs + min δ η)) := by
-    unfold newcombF
-    fun_prop (disch := assumption)
-  have cg : ContinuousOn (P.newcombG k m) (Set.Ioo rs (rs + min δ η)) := by
-    unfold newcombG
-    fun_prop (disch := assumption)
   obtain ⟨a, b, h1, h2, h3, h4⟩ := exists_localized_trial (A := A + ε) (C := C - ε)
-    (by linarith) (by linarith) (lt_min hδ hη) cf cg
+    (by linarith) (by linarith) (lt_min hδ hη)
+    ((continuousOn_newcombF hk).mono hsub) ((continuousOn_newcombG hk).mono hsub)
     (fun r hr => by
       have h := (hmem hr).1
       rw [div_lt_iff₀ (pow_pos (sub_pos.mpr hr.1) 2)] at h

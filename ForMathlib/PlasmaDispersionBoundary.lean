@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 # The plasma dispersion function on the real axis and in the lower half-plane
 
+Boundary values and analytic continuation of the Cauchy integral of a Gaussian.
+
 ## i. Overview
 
 In the upper half-plane the plasma dispersion function `Z z` is the integral
@@ -165,69 +167,76 @@ private lemma re_plasmaDispersion_add (x : ℝ) {y : ℝ} (hy : 0 < y) :
   field_simp
   ring
 
+/-- The real part of the plasma dispersion function on the real axis, as the limit from the upper
+half-plane. -/
+private lemma re_plasmaDispersion_ofReal (x : ℝ) :
+    √π * (plasmaDispersion x).re = ∫ s in Ioi 0, oddGaussian x s := by
+  have hg := integrableOn_oddGaussian x
+  have h1 : Tendsto (fun y : ℝ => √π * (plasmaDispersion (x + y * I)).re) (𝓝[>] 0)
+      (𝓝 (√π * (plasmaDispersion x).re)) := by
+    have hc : Continuous fun y : ℝ => √π * (plasmaDispersion (x + y * I)).re := by
+      have := differentiable_plasmaDispersion.continuous
+      fun_prop
+    simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+  have h2 : Tendsto (fun y : ℝ => ∫ s in Ioi 0, s ^ 2 / (s ^ 2 + y ^ 2) * oddGaussian x s)
+      (𝓝[>] 0) (𝓝 (∫ s in Ioi 0, oddGaussian x s)) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun s => ‖oddGaussian x s‖)
+      (Eventually.of_forall fun y => ?_) (Eventually.of_forall fun y => ?_) hg.norm ?_
+    · exact (by fun_prop : Measurable fun s : ℝ => s ^ 2 / (s ^ 2 + y ^ 2)).aestronglyMeasurable
+        |>.mul hg.aestronglyMeasurable
+    · filter_upwards with s
+      rw [norm_mul, Real.norm_of_nonneg (by positivity)]
+      exact mul_le_of_le_one_left (norm_nonneg _)
+        (div_le_one_of_le₀ (le_add_of_nonneg_right (sq_nonneg y)) (by positivity))
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+      have hs' : (0 : ℝ) < s := hs
+      have hc : ContinuousAt (fun y : ℝ => s ^ 2 / (s ^ 2 + y ^ 2) * oddGaussian x s) 0 :=
+        (ContinuousAt.div (by fun_prop) (by fun_prop) (by positivity)).mul continuousAt_const
+      have h := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+      rwa [zero_pow two_ne_zero, add_zero, div_self (by positivity), one_mul] at h
+  refine tendsto_nhds_unique (h1.congr' ?_) h2
+  filter_upwards [self_mem_nhdsWithin] with y hy
+  exact re_plasmaDispersion_add x hy
+
+/-- The integral of `exp (-t²) / (t - x)` without the interval of length `2 ε` around `x`, after the
+combination of the values at `x + s` and `x - s`. -/
+private lemma integral_gaussian_div_sub_truncated (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∫ t in {t | ε < |t - x|}, Real.exp (-t ^ 2) / (t - x) =
+      ∫ s in Ioi 0, (Ioi ε).indicator (oddGaussian x) s := by
+  have hS : MeasurableSet {s : ℝ | ε < |s|} := measurableSet_lt measurable_const (by fun_prop)
+  have hS' : MeasurableSet {t : ℝ | ε < |t - x|} :=
+    measurableSet_lt measurable_const (by fun_prop)
+  have hi : Integrable ({s : ℝ | ε < |s|}.indicator fun s => Real.exp (-(x + s) ^ 2) / s) := by
+    refine ((integrable_shift x).const_mul ε⁻¹).mono'
+      (((by fun_prop : Measurable fun s : ℝ => Real.exp (-(x + s) ^ 2) / s).indicator
+        hS).aestronglyMeasurable) (Eventually.of_forall fun s => ?_)
+    by_cases hs : s ∈ {s : ℝ | ε < |s|}
+    · rw [indicator_of_mem hs, norm_div, Real.norm_of_nonneg (Real.exp_pos _).le, div_eq_inv_mul]
+      exact mul_le_mul_of_nonneg_right (inv_anti₀ hε (le_of_lt hs)) (Real.exp_pos _).le
+    · rw [indicator_of_notMem hs, norm_zero]
+      positivity
+  rw [← integral_indicator hS', ← integral_add_left_eq_self _ x]
+  have hfun : (fun s => {t | ε < |t - x|}.indicator (fun t => Real.exp (-t ^ 2) / (t - x))
+      (x + s)) = {s : ℝ | ε < |s|}.indicator fun s => Real.exp (-(x + s) ^ 2) / s := by
+    funext s
+    simp [indicator]
+  rw [hfun, integral_eq_integral_Ioi hi]
+  refine setIntegral_congr_fun measurableSet_Ioi fun s hs => ?_
+  have hs' : (0 : ℝ) < s := hs
+  by_cases h : ε < s
+  · simp [indicator, abs_of_pos hs', h, oddGaussian, sub_div, div_neg, ← sub_eq_add_neg]
+  · simp [indicator, abs_of_pos hs', h]
+
 /-- The principal value of the integral of `exp (-t²) / (t - x)` is the real part of the plasma
 dispersion function at `x`, multiplied by `√π`. -/
 lemma tendsto_principalValue_gaussian (x : ℝ) :
     Tendsto (fun ε => ∫ t in {t | ε < |t - x|}, Real.exp (-t ^ 2) / (t - x)) (𝓝[>] 0)
       (𝓝 (√π * (plasmaDispersion x).re)) := by
   have hg := integrableOn_oddGaussian x
-  -- The limit of the real part from the upper half-plane.
-  have hlim : √π * (plasmaDispersion x).re = ∫ s in Ioi 0, oddGaussian x s := by
-    have h1 : Tendsto (fun y : ℝ => √π * (plasmaDispersion (x + y * I)).re) (𝓝[>] 0)
-        (𝓝 (√π * (plasmaDispersion x).re)) := by
-      have hc : Continuous fun y : ℝ => √π * (plasmaDispersion (x + y * I)).re := by
-        have := differentiable_plasmaDispersion.continuous
-        fun_prop
-      simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-    have h2 : Tendsto (fun y : ℝ => ∫ s in Ioi 0, s ^ 2 / (s ^ 2 + y ^ 2) * oddGaussian x s)
-        (𝓝[>] 0) (𝓝 (∫ s in Ioi 0, oddGaussian x s)) := by
-      refine tendsto_integral_filter_of_dominated_convergence (fun s => ‖oddGaussian x s‖)
-        (Eventually.of_forall fun y => ?_) (Eventually.of_forall fun y => ?_) hg.norm ?_
-      · exact (by fun_prop : Measurable fun s : ℝ => s ^ 2 / (s ^ 2 + y ^ 2)).aestronglyMeasurable
-          |>.mul hg.aestronglyMeasurable
-      · filter_upwards with s
-        rw [norm_mul, Real.norm_of_nonneg (by positivity)]
-        exact mul_le_of_le_one_left (norm_nonneg _)
-          (div_le_one_of_le₀ (le_add_of_nonneg_right (sq_nonneg y)) (by positivity))
-      · filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-        have hs' : (0 : ℝ) < s := hs
-        have hc : ContinuousAt (fun y : ℝ => s ^ 2 / (s ^ 2 + y ^ 2) * oddGaussian x s) 0 :=
-          (ContinuousAt.div (by fun_prop) (by fun_prop) (by positivity)).mul continuousAt_const
-        have h := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-        rwa [zero_pow two_ne_zero, add_zero, div_self (by positivity), one_mul] at h
-    refine tendsto_nhds_unique (h1.congr' ?_) h2
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    exact re_plasmaDispersion_add x hy
-  -- The truncated integrals.
-  have htrunc {ε : ℝ} (hε : 0 < ε) : ∫ t in {t | ε < |t - x|}, Real.exp (-t ^ 2) / (t - x) =
-      ∫ s in Ioi 0, (Ioi ε).indicator (oddGaussian x) s := by
-    have hS : MeasurableSet {s : ℝ | ε < |s|} := measurableSet_lt measurable_const (by fun_prop)
-    have hS' : MeasurableSet {t : ℝ | ε < |t - x|} :=
-      measurableSet_lt measurable_const (by fun_prop)
-    have hi : Integrable ({s : ℝ | ε < |s|}.indicator fun s => Real.exp (-(x + s) ^ 2) / s) := by
-      refine ((integrable_shift x).const_mul ε⁻¹).mono'
-        (((by fun_prop : Measurable fun s : ℝ => Real.exp (-(x + s) ^ 2) / s).indicator
-          hS).aestronglyMeasurable) (Eventually.of_forall fun s => ?_)
-      by_cases hs : s ∈ {s : ℝ | ε < |s|}
-      · rw [indicator_of_mem hs, norm_div, Real.norm_of_nonneg (Real.exp_pos _).le, div_eq_inv_mul]
-        exact mul_le_mul_of_nonneg_right (inv_anti₀ hε (le_of_lt hs)) (Real.exp_pos _).le
-      · rw [indicator_of_notMem hs, norm_zero]
-        positivity
-    rw [← integral_indicator hS', ← integral_add_left_eq_self _ x]
-    have hfun : (fun s => {t | ε < |t - x|}.indicator (fun t => Real.exp (-t ^ 2) / (t - x))
-        (x + s)) = {s : ℝ | ε < |s|}.indicator fun s => Real.exp (-(x + s) ^ 2) / s := by
-      funext s
-      simp [indicator]
-    rw [hfun, integral_eq_integral_Ioi hi]
-    refine setIntegral_congr_fun measurableSet_Ioi fun s hs => ?_
-    have hs' : (0 : ℝ) < s := hs
-    by_cases h : ε < s
-    · simp [indicator, abs_of_pos hs', h, oddGaussian, sub_div, div_neg, ← sub_eq_add_neg]
-    · simp [indicator, abs_of_pos hs', h]
-  rw [hlim]
+  rw [re_plasmaDispersion_ofReal]
   refine Tendsto.congr' (f₁ := fun ε => ∫ s in Ioi 0, (Ioi ε).indicator (oddGaussian x) s) ?_ ?_
   · filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact (htrunc hε).symm
+    exact (integral_gaussian_div_sub_truncated x hε).symm
   · refine tendsto_integral_filter_of_dominated_convergence (fun s => ‖oddGaussian x s‖)
       (Eventually.of_forall fun ε => hg.aestronglyMeasurable.indicator measurableSet_Ioi)
       (Eventually.of_forall fun ε => Eventually.of_forall fun s =>

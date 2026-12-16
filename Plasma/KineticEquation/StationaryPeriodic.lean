@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.DerivativeTest
 
 # Stationary distributions that decrease with energy
 
+Distributions that decrease with the energy do not sustain a periodic potential.
+
 ## i. Overview
 
 In a stationary electrostatic plasma each distribution function may be a function `G` of the

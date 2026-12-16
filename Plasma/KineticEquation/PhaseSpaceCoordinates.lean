@@ -19,6 +19,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 # Kinetic equations in moving coordinates on phase space
 
+The form of the kinetic equation in coordinates that depend on time.
+
 ## i. Overview
 
 Kinetic theory uses coordinates on phase space that depend on time, for example the position, the
@@ -146,7 +148,45 @@ private lemma hasDerivAt_fderiv_coordinates (hψ : ContDiff ℝ 2 ↿ψ) (t : �
   rw [h1]
   exact (h2.clm_comp (hasDerivAt_const t _)).congr_deriv (by simp)
 
+/-- The derivative with respect to time of a function on phase space along a path. -/
+private lemma hasDerivAt_along_path {y : ℝ → V} {y' : V} (hF : DifferentiableAt ℝ ↿F (t, y t))
+    (hy : HasDerivAt y y' t) :
+    HasDerivAt (fun t => F t (y t)) (deriv (fun t' => F t' (y t)) t + fderiv ℝ (F t) (y t) y')
+      t := by
+  have hFx : HasFDerivAt (F t) ((fderiv ℝ ↿F (t, y t)).comp (.inr ℝ ℝ V)) (y t) :=
+    HasFDerivAt.comp (f := fun z => (t, z)) _ hF.hasFDerivAt
+      ((hasFDerivAt_const t _).prodMk (hasFDerivAt_id _))
+  have hFt : HasDerivAt (fun t' => F t' (y t)) (fderiv ℝ ↿F (t, y t) (1, 0)) t :=
+    HasFDerivAt.comp_hasDerivAt (f := fun t' : ℝ => (t', y t)) t hF.hasFDerivAt
+      ((hasDerivAt_id t).prodMk (hasDerivAt_const t _))
+  have h := HasFDerivAt.comp_hasDerivAt (f := fun t' : ℝ => (t', y t')) t hF.hasFDerivAt
+    ((hasDerivAt_id t).prodMk hy)
+  refine h.congr_deriv ?_
+  rw [hFt.deriv, hFx.fderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply,
+    ← map_add]
+  simp
+
 variable [FiniteDimensional ℝ V]
+
+/-- The trace of a linear map does not change under the conjugation with an invertible map. -/
+private lemma trace_inverse_comp_comp {M : V →L[ℝ] V} (hinv : M.IsInvertible) (A : V →L[ℝ] V) :
+    LinearMap.trace ℝ V (M.inverse.comp (A.comp M) : V →ₗ[ℝ] V) =
+      LinearMap.trace ℝ V (A : V →ₗ[ℝ] V) := by
+  refine (LinearMap.trace_comp_comm' (A.comp M : V →ₗ[ℝ] V) (M.inverse : V →ₗ[ℝ] V)).trans
+    (congrArg _ ?_)
+  ext w
+  exact congrArg A (congrArg (fun L => L w) hinv.self_comp_inverse)
+
+/-- The trace of the map `w ↦ l (M w) M⁻¹ c` is `l c`. -/
+private lemma trace_inverse_comp_smulRight {M : V →L[ℝ] V} (hinv : M.IsInvertible) (l : V →L[ℝ] ℝ)
+    (c : V) :
+    LinearMap.trace ℝ V (M.inverse.comp ((l.comp M).smulRight c) : V →ₗ[ℝ] V) = l c := by
+  have h1 : (M.inverse.comp ((l.comp M).smulRight c) : V →ₗ[ℝ] V) =
+      ((l.comp M : V →L[ℝ] ℝ) : V →ₗ[ℝ] ℝ).smulRight (M.inverse c) := by
+    ext w
+    simp
+  rw [h1, LinearMap.trace_smulRight]
+  exact congrArg l (congrArg (fun L => L c) hinv.self_comp_inverse)
 
 /-- The transformation of a conservation law. The expression `∂f/∂t + div (f w)` for the density
 and the velocity with respect to the coordinates is the Jacobian times the expression
@@ -165,21 +205,10 @@ lemma coordinateDensity_conservation (hψ : ContDiff ℝ 2 ↿ψ)
   have hctime : HasDerivAt (fun t => ψ t z) (c z) t := by
     have h := slice_time hψ t z
     rwa [← h.deriv] at h
-  -- The derivatives of the density on phase space.
-  have hFx : HasFDerivAt (F t) ((fderiv ℝ ↿F (t, ψ t z)).comp (.inr ℝ ℝ V)) (ψ t z) :=
-    HasFDerivAt.comp (f := fun z => (t, z)) _ hF.hasFDerivAt
-      ((hasFDerivAt_const t _).prodMk (hasFDerivAt_id _))
-  have hFt : HasDerivAt (fun t' => F t' (ψ t z)) (fderiv ℝ ↿F (t, ψ t z) (1, 0)) t :=
-    HasFDerivAt.comp_hasDerivAt (f := fun t' : ℝ => (t', ψ t z)) t hF.hasFDerivAt
-      ((hasDerivAt_id t).prodMk (hasDerivAt_const t _))
+  have hFx : DifferentiableAt ℝ (F t) (ψ t z) :=
+    hF.comp (f := fun z => (t, z)) _ (by fun_prop)
   have hFpath : HasDerivAt (fun t => F t (ψ t z)) (deriv (fun t' => F t' (ψ t z)) t +
-      fderiv ℝ (F t) (ψ t z) (c z)) t := by
-    have h := HasFDerivAt.comp_hasDerivAt (f := fun t' : ℝ => (t', ψ t' z)) t hF.hasFDerivAt
-      ((hasDerivAt_id t).prodMk hctime)
-    refine h.congr_deriv ?_
-    rw [hFt.deriv, hFx.fderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply,
-      ← map_add]
-    simp
+      fderiv ℝ (F t) (ψ t z) (c z)) t := hasDerivAt_along_path hF hctime
   -- The rate of change of the density with respect to the coordinates.
   have hJ := hasDerivAt_det_clm (hasDerivAt_fderiv_coordinates hψ t z) hinv
   have htime : deriv (fun t => coordinateDensity ψ F t z) t =
@@ -190,38 +219,20 @@ lemma coordinateDensity_conservation (hψ : ContDiff ℝ 2 ↿ψ)
   have hY : HasFDerivAt (fun z => F t (ψ t z) • (W t (ψ t z) - c z))
       ((fderiv ℝ (fun z => F t z • W t z) (ψ t z)).comp M -
         (F t (ψ t z) • D + ((fderiv ℝ (F t) (ψ t z)).comp M).smulRight (c z))) z := by
-    have h1 := (hFx.differentiableAt.fun_smul hW).hasFDerivAt.comp z hψd
-    have h2 := (hFx.differentiableAt.hasFDerivAt.comp z hψd).smul hc
+    have h1 := (hFx.fun_smul hW).hasFDerivAt.comp z hψd
+    have h2 := (hFx.hasFDerivAt.comp z hψd).smul hc
     refine (h1.sub h2).congr_of_eventuallyEq (.of_forall fun z => ?_)
     simp [smul_sub]
   have hflux : (fun z => coordinateDensity ψ F t z • coordinateVelocity ψ W t z) = fun z =>
       (fderiv ℝ (ψ t) z).det • (fderiv ℝ (ψ t) z).inverse (F t (ψ t z) • (W t (ψ t z) - c z)) := by
     funext z
     rw [coordinateDensity, coordinateVelocity, phaseSpaceJacobian, mul_smul, map_smul]
-  have hMinv : M.inverse.comp M = ContinuousLinearMap.id ℝ V := hinv.inverse_comp_self
-  have htr1 : LinearMap.trace ℝ V (M.inverse.comp ((fderiv ℝ (fun z => F t z • W t z)
-      (ψ t z)).comp M) : V →ₗ[ℝ] V) =
-      LinearMap.trace ℝ V (fderiv ℝ (fun z => F t z • W t z) (ψ t z) : V →ₗ[ℝ] V) := by
-    refine (LinearMap.trace_comp_comm' ((fderiv ℝ (fun z => F t z • W t z) (ψ t z)).comp M :
-      V →ₗ[ℝ] V) (M.inverse : V →ₗ[ℝ] V)).trans (congrArg _ ?_)
-    ext w
-    exact congrArg (fderiv ℝ (fun z => F t z • W t z) (ψ t z))
-      (congrArg (fun L => L w) hinv.self_comp_inverse)
-  have htr2 : LinearMap.trace ℝ V (M.inverse.comp (((fderiv ℝ (F t) (ψ t z)).comp M).smulRight
-      (c z)) : V →ₗ[ℝ] V) = fderiv ℝ (F t) (ψ t z) (c z) := by
-    have h1 : (M.inverse.comp (((fderiv ℝ (F t) (ψ t z)).comp M).smulRight (c z)) : V →ₗ[ℝ] V) =
-        (((fderiv ℝ (F t) (ψ t z)).comp M : V →L[ℝ] ℝ) : V →ₗ[ℝ] ℝ).smulRight
-          (M.inverse (c z)) := by
-      ext w
-      simp
-    rw [h1, LinearMap.trace_smulRight]
-    exact congrArg (fderiv ℝ (F t) (ψ t z)) (congrArg (fun L => L (c z)) hinv.self_comp_inverse)
   have hdivergence := trace_fderiv_piola hψt hinv hY.differentiableAt
   rw [hY.fderiv, ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_add,
     ContinuousLinearMap.comp_smul, ContinuousLinearMap.toLinearMap_sub,
     ContinuousLinearMap.toLinearMap_add,
-    ContinuousLinearMap.toLinearMap_smul, map_sub, map_add, map_smul, htr1, htr2, smul_eq_mul]
-    at hdivergence
+    ContinuousLinearMap.toLinearMap_smul, map_sub, map_add, map_smul, trace_inverse_comp_comp hinv,
+    trace_inverse_comp_smulRight hinv, smul_eq_mul] at hdivergence
   rw [conservationOperator, htime, hflux, hdivergence, conservationOperator, phaseSpaceJacobian,
     ← hMdef]
   ring

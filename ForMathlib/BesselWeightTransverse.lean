@@ -11,6 +11,8 @@ import TauCeti.Analysis.SpecialFunctions.BesselI
 
 # The Fourier series of `(cos θ + b (1 - cos θ)²) exp (-b (1 - cos θ))`
 
+Fourier coefficients of a trigonometric factor times `exp (-b (1 - cos θ))`.
+
 ## i. Overview
 
 The function `exp (-b (1 - cos θ))` has the Fourier coefficients `besselWeight b n`. Multiplication

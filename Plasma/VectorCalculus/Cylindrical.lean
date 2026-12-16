@@ -45,7 +45,8 @@ azimuthal components on the axis.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 6 and 7, for the
+  gradient, the divergence and the curl in cylindrical coordinates. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # The entry of warm ions into a sheath
 
+The condition at the sheath edge for ions with a temperature or a velocity distribution.
+
 ## i. Overview
 
 The Bohm criterion for cold ions has extensions to ions with a temperature and to ions with a

@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 # The reactivity of a Maxwellian mixture
 
+The mean of cross section times relative speed over Maxwellian distributions.
+
 ## i. Overview
 
 Two species of nuclei react with a cross section `σ` that depends on the kinetic energy
@@ -46,6 +48,8 @@ here. The reactivity is then an integral over the energy,
 * H.-S. Bosch and G. M. Hale, Improved formulas for fusion cross-sections and thermal
   reactivities. [ref: bosch_hale_1992]
 * J. P. Freidberg, Plasma Physics and Fusion Energy. [ref: freidberg_2007]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 44 and 45, for the
+  fusion reactions and the rates averaged over Maxwellian distributions. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

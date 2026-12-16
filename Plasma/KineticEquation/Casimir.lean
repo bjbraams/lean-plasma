@@ -13,6 +13,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # Conserved integrals of functions of the distribution function
 
+Every function of the distribution function is conserved without collisions.
+
 ## i. Overview
 
 Without collisions every function `G(f)` of a distribution function `f` is itself a solution of the

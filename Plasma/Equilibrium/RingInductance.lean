@@ -18,6 +18,8 @@ import Plasma.VectorCalculus.CrossProduct
 
 # The self-inductance of a thin ring
 
+The inductance of a circular current loop for a small wire radius.
+
 ## i. Overview
 
 The mutual inductance of two closed thin wires is given by the formula of Neumann,
@@ -64,6 +66,8 @@ straight column.
 
 * J. D. Jackson, Classical Electrodynamics. [ref: jackson_1999]
 * V. D. Shafranov, Plasma equilibrium in a magnetic field. [ref: shafranov_1966]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 20, for the inductance
+  of a circular loop in SI units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -104,6 +108,31 @@ lemma dist_cylindricalPoint (R₁ φ Z₁ R₂ φ' Z₂ : ℝ) :
   linear_combination (-(2 * (R₁ * R₂))) * h1 + R₁ ^ 2 * sin_sq_add_cos_sq φ +
     R₂ ^ 2 * sin_sq_add_cos_sq φ'
 
+/-- The integral of `g (φ' - φ)` over a full period of `φ'` is twice the integral of `g` over half a
+period, for a continuous and even function `g` with the period `2 π`. -/
+private lemma integral_comp_sub_of_periodic_of_even {g : ℝ → ℝ} (hc : Continuous g)
+    (hper : Function.Periodic g (2 * π)) (heven : ∀ θ, g (-θ) = g θ) (φ : ℝ) :
+    ∫ φ' in (0 : ℝ)..2 * π, g (φ' - φ) = 2 * ∫ θ in (0 : ℝ)..π, g θ := by
+  have e1 : ∫ φ' in (0 : ℝ)..2 * π, g (φ' - φ) = ∫ θ in (0 : ℝ)..2 * π, g θ := by
+    rw [intervalIntegral.integral_comp_sub_right g φ]
+    have h := hper.intervalIntegral_add_eq (0 - φ) 0
+    rw [zero_add] at h
+    rw [← h]
+    congr 1
+    ring
+  have e3 : ∫ θ in (0 : ℝ)..π, g (2 * π - θ) = ∫ θ in π..2 * π, g θ := by
+    rw [intervalIntegral.integral_comp_sub_left g (2 * π), sub_zero]
+    congr 1
+    ring
+  have e4 (θ : ℝ) : g (2 * π - θ) = g θ := by
+    rw [← heven θ, ← hper (-θ)]
+    congr 1
+    ring
+  rw [e1, ← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 π)
+    (hc.intervalIntegrable π (2 * π)), ← e3]
+  simp only [e4]
+  rw [two_mul]
+
 /-- The mutual inductance of two coaxial circles with the smallest distance `d`. -/
 lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h₁ : 0 < R₁) (h₂ : 0 < R₂)
     (hd0 : d ≠ 0) (hd : d ^ 2 = (R₁ - R₂) ^ 2 + (Z₁ - Z₂) ^ 2) :
@@ -113,6 +142,9 @@ lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h�
   have hs := sqrt_pos.mpr hR
   have hs2 : √(R₁ * R₂) ^ 2 = R₁ * R₂ := sq_sqrt hR.le
   set g : ℝ → ℝ := fun θ => cos θ / √((d / √(R₁ * R₂)) ^ 2 + 4 * sin (θ / 2) ^ 2) with hg
+  have hc : Continuous g := by
+    have hε : 0 < (d / √(R₁ * R₂)) ^ 2 := by positivity
+    exact continuous_cos.div (by fun_prop) fun θ => by positivity
   have hsq (θ : ℝ) : sin ((θ + 2 * π) / 2) ^ 2 = sin (θ / 2) ^ 2 := by
     rw [add_div, mul_div_cancel_left₀ _ two_ne_zero, sin_add_pi, neg_sq]
   have hper : Function.Periodic g (2 * π) := fun θ => by simp only [hg, cos_add_two_pi, hsq]
@@ -134,32 +166,8 @@ lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h�
     rw [sq, mul_assoc, mul_div_mul_left _ _ hs.ne', mul_div_assoc]
   have h4 (φ : ℝ) : ∫ φ' in (0 : ℝ)..2 * π, √(R₁ * R₂) * g (φ' - φ) =
       √(R₁ * R₂) * (2 * ringIntegral (d / √(R₁ * R₂))) := by
-    have e1 : ∫ φ' in (0 : ℝ)..2 * π, g (φ' - φ) = ∫ θ in (0 : ℝ)..2 * π, g θ := by
-      rw [intervalIntegral.integral_comp_sub_right g φ]
-      have h := hper.intervalIntegral_add_eq (0 - φ) 0
-      rw [zero_add] at h
-      rw [← h]
-      congr 1
-      ring
-    have e2 : ∫ θ in (0 : ℝ)..2 * π, g θ = 2 * ringIntegral (d / √(R₁ * R₂)) := by
-      have hε : 0 < (d / √(R₁ * R₂)) ^ 2 := by positivity
-      have hc : Continuous g := by
-        refine continuous_cos.div (by fun_prop) fun θ => ?_
-        positivity
-      have e3 : ∫ θ in (0 : ℝ)..π, g (2 * π - θ) = ∫ θ in π..2 * π, g θ := by
-        rw [intervalIntegral.integral_comp_sub_left g (2 * π), sub_zero]
-        congr 1
-        ring
-      have e4 (θ : ℝ) : g (2 * π - θ) = g θ := by
-        rw [← heven θ, ← hper (-θ)]
-        congr 1
-        ring
-      rw [← intervalIntegral.integral_add_adjacent_intervals (hc.intervalIntegrable 0 π)
-        (hc.intervalIntegrable π (2 * π)), ← e3]
-      simp only [e4]
-      rw [two_mul]
-      rfl
-    rw [intervalIntegral.integral_const_mul, e1, e2]
+    rw [intervalIntegral.integral_const_mul, integral_comp_sub_of_periodic_of_even hc hper heven]
+    rfl
   simp only [circleMutualInductance, h3, h4, intervalIntegral.integral_const, smul_eq_mul]
   field_simp
   ring
@@ -215,110 +223,121 @@ private lemma integral_ring_remainder :
   simp only [cos_pi_div_two, cos_pi_div_four, zero_div, cos_zero, log_one, h1]
   ring
 
+/-- The half-angle formula `sin (θ / 2) = 2 sin (θ / 4) cos (θ / 4)`. -/
+private lemma sin_half_eq (θ : ℝ) : sin (θ / 2) = 2 * sin (θ / 4) * cos (θ / 4) := by
+  rw [← sin_two_mul]
+  congr 1
+  ring
+
+/-- The difference of `cos (θ / 2)` and `cos θ` is of second order in `θ`. -/
+private lemma cos_half_sub_cos (θ : ℝ) :
+    cos (θ / 2) - cos θ = 2 * sin (θ / 2) ^ 2 - 2 * sin (θ / 4) ^ 2 := by
+  have h1 := cos_two_mul (θ / 2)
+  have h2 := cos_two_mul (θ / 4)
+  rw [mul_div_cancel₀ _ two_ne_zero] at h1
+  rw [show 2 * (θ / 4) = θ / 2 by ring] at h2
+  linarith [sin_sq_add_cos_sq (θ / 2), sin_sq_add_cos_sq (θ / 4)]
+
+/-- On the interval from `0` to `π` the difference of `cos (θ / 2)` and `cos θ` is at most
+`2 sin (θ / 2)` in absolute value. -/
+private lemma abs_cos_half_sub_cos_le {θ : ℝ} (hθ : θ ∈ Set.Ioc 0 π) :
+    |cos (θ / 2) - cos θ| ≤ 2 * sin (θ / 2) := by
+  have hs4 : 0 < sin (θ / 4) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
+    (by linarith [hθ.2, pi_pos])
+  have hc4 : 0 < cos (θ / 4) := cos_pos_of_mem_Ioo
+    ⟨by linarith [hθ.1, pi_pos], by linarith [hθ.2, pi_pos]⟩
+  have e1 := sin_le_one (θ / 2)
+  have e3 : sin (θ / 4) ^ 2 ≤ sin (θ / 2) := by
+    have e4 : cos (π / 4) ≤ cos (θ / 4) := cos_le_cos_of_nonneg_of_le_pi
+      (by linarith [hθ.1]) (by linarith [pi_pos]) (by linarith [hθ.2])
+    rw [cos_pi_div_four] at e4
+    have e5 : 1 ≤ √2 := one_le_sqrt.mpr (by norm_num)
+    rw [sin_half_eq]
+    nlinarith [sin_le_one (θ / 4)]
+  rw [cos_half_sub_cos, abs_le]
+  constructor <;> nlinarith [sq_nonneg (sin (θ / 4))]
+
+/-- The part of the integral with the numerator `cos (θ / 2) - cos θ` has a finite limit for a small
+distance of the circles. -/
+private lemma tendsto_integral_ring_remainder :
+    Tendsto (fun ε => ∫ θ in (0 : ℝ)..π,
+      (cos (θ / 2) - cos θ) / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2)) (𝓝[>] 0) (𝓝 (2 - log 2)) := by
+  rw [← integral_ring_remainder]
+  refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => 1)
+    ?_ ?_ intervalIntegrable_const ?_
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    have hε' : 0 < ε := hε
+    exact (Continuous.div (by fun_prop) (by fun_prop)
+      fun θ => by positivity).aestronglyMeasurable
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    refine Eventually.of_forall fun θ hθ => ?_
+    rw [Set.uIoc_of_le pi_pos.le] at hθ
+    have hs : 0 < sin (θ / 2) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
+      (by linarith [hθ.2, pi_pos])
+    have h1 : 2 * sin (θ / 2) ≤ √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) :=
+      le_sqrt_of_sq_le (by nlinarith [sq_nonneg ε])
+    rw [norm_eq_abs, abs_div, abs_of_nonneg (sqrt_nonneg _), div_le_one (by linarith)]
+    exact (abs_cos_half_sub_cos_le hθ).trans h1
+  · refine Eventually.of_forall fun θ hθ => ?_
+    rw [Set.uIoc_of_le pi_pos.le] at hθ
+    have hs : 0 < sin (θ / 2) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
+      (by linarith [hθ.2, pi_pos])
+    have hs4 : 0 < sin (θ / 4) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
+      (by linarith [hθ.2, pi_pos])
+    have hc4 : 0 < cos (θ / 4) := cos_pos_of_mem_Ioo
+      ⟨by linarith [hθ.1, pi_pos], by linarith [hθ.2, pi_pos]⟩
+    have hcont : ContinuousAt
+        (fun ε => (cos (θ / 2) - cos θ) / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2)) 0 :=
+      ContinuousAt.div (by fun_prop) (by fun_prop) (by positivity)
+    have h1 : (cos (θ / 2) - cos θ) / √((0 : ℝ) ^ 2 + 4 * sin (θ / 2) ^ 2) =
+        sin (θ / 2) - sin (θ / 4) / cos (θ / 4) / 2 := by
+      rw [show (0 : ℝ) ^ 2 + 4 * sin (θ / 2) ^ 2 = (2 * sin (θ / 2)) ^ 2 by ring,
+        sqrt_sq (by positivity), cos_half_sub_cos, sub_div]
+      congr 1
+      · field_simp
+      · rw [sin_half_eq]
+        field_simp
+    rw [← h1]
+    exact hcont.tendsto.mono_left nhdsWithin_le_nhds
+
+/-- The function `arsinh (2 / ε)` is `log (4 / ε)` up to terms that vanish with `ε`. -/
+private lemma tendsto_arsinh_sub_log :
+    Tendsto (fun ε => arsinh (2 / ε) - log (4 / ε)) (𝓝[>] 0) (𝓝 0) := by
+  have h1 : ContinuousAt (fun ε : ℝ => log ((2 + √(ε ^ 2 + 4)) / 4)) 0 :=
+    ContinuousAt.log (by fun_prop) (by positivity)
+  have h2 : log ((2 + √((0 : ℝ) ^ 2 + 4)) / 4) = 0 := by
+    rw [show (0 : ℝ) ^ 2 + 4 = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
+    norm_num
+  have h3 := h1.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  simp only [h2] at h3
+  refine h3.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  have hε' : 0 < ε := hε
+  have h4 : √(1 + (2 / ε) ^ 2) = √(ε ^ 2 + 4) / ε := by
+    rw [show 1 + (2 / ε) ^ 2 = (ε ^ 2 + 4) / ε ^ 2 by field_simp; ring,
+      sqrt_div (by positivity), sqrt_sq hε'.le]
+  rw [arsinh, h4, ← log_div (by positivity) (by positivity)]
+  congr 1
+  field_simp
+
 /-- For a small distance of the circles the integral has the expansion
 `G(ε) = log (8 / ε) - 2 + o(1)`. -/
 lemma tendsto_ringIntegral_sub_log :
     Tendsto (fun ε => ringIntegral ε - (log (8 / ε) - 2)) (𝓝[>] 0) (𝓝 0) := by
-  -- The numerator is `cos (θ / 2)` minus a term of second order in `θ`.
-  set r : ℝ → ℝ := fun θ => cos (θ / 2) - cos θ with hr
-  have hrs (θ : ℝ) : r θ = 2 * sin (θ / 2) ^ 2 - 2 * sin (θ / 4) ^ 2 := by
-    have h1 := cos_two_mul (θ / 2)
-    have h2 := cos_two_mul (θ / 4)
-    rw [mul_div_cancel₀ _ two_ne_zero] at h1
-    rw [show 2 * (θ / 4) = θ / 2 by ring] at h2
-    simp only [hr]
-    linarith [sin_sq_add_cos_sq (θ / 2), sin_sq_add_cos_sq (θ / 4)]
-  have hdouble (θ : ℝ) : sin (θ / 2) = 2 * sin (θ / 4) * cos (θ / 4) := by
-    rw [← sin_two_mul]
-    congr 1
-    ring
-  have hlim : Tendsto (fun ε => ∫ θ in (0 : ℝ)..π, r θ / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2))
-      (𝓝[>] 0) (𝓝 (2 - log 2)) := by
-    rw [← integral_ring_remainder]
-    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => 1)
-      ?_ ?_ intervalIntegrable_const ?_
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      have hε' : 0 < ε := hε
-      exact (Continuous.div (by fun_prop) (by fun_prop)
-        fun θ => by positivity).aestronglyMeasurable
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      refine Eventually.of_forall fun θ hθ => ?_
-      rw [Set.uIoc_of_le pi_pos.le] at hθ
-      have hs : 0 < sin (θ / 2) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
-        (by linarith [hθ.2, pi_pos])
-      have hs4 : 0 < sin (θ / 4) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
-        (by linarith [hθ.2, pi_pos])
-      have hc4 : 0 < cos (θ / 4) := cos_pos_of_mem_Ioo
-        ⟨by linarith [hθ.1, pi_pos], by linarith [hθ.2, pi_pos]⟩
-      have h1 : 2 * sin (θ / 2) ≤ √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) :=
-        le_sqrt_of_sq_le (by nlinarith [sq_nonneg ε])
-      have h2 : |r θ| ≤ 2 * sin (θ / 2) := by
-        have e1 := sin_le_one (θ / 2)
-        have e3 : sin (θ / 4) ^ 2 ≤ sin (θ / 2) := by
-          have e4 : cos (π / 4) ≤ cos (θ / 4) := cos_le_cos_of_nonneg_of_le_pi
-            (by linarith [hθ.1]) (by linarith [pi_pos]) (by linarith [hθ.2])
-          rw [cos_pi_div_four] at e4
-          have e5 : 1 ≤ √2 := one_le_sqrt.mpr (by norm_num)
-          rw [hdouble]
-          nlinarith [sin_le_one (θ / 4)]
-        rw [hrs, abs_le]
-        constructor <;> nlinarith [sq_nonneg (sin (θ / 4))]
-      rw [norm_eq_abs, abs_div, abs_of_nonneg (sqrt_nonneg _), div_le_one (by linarith)]
-      exact h2.trans h1
-    · refine Eventually.of_forall fun θ hθ => ?_
-      rw [Set.uIoc_of_le pi_pos.le] at hθ
-      have hs : 0 < sin (θ / 2) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
-        (by linarith [hθ.2, pi_pos])
-      have hs4 : 0 < sin (θ / 4) := sin_pos_of_pos_of_lt_pi (by linarith [hθ.1])
-        (by linarith [hθ.2, pi_pos])
-      have hc4 : 0 < cos (θ / 4) := cos_pos_of_mem_Ioo
-        ⟨by linarith [hθ.1, pi_pos], by linarith [hθ.2, pi_pos]⟩
-      have hcont : ContinuousAt (fun ε => r θ / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2)) 0 :=
-        ContinuousAt.div (by fun_prop) (by fun_prop) (by positivity)
-      have h1 : r θ / √((0 : ℝ) ^ 2 + 4 * sin (θ / 2) ^ 2) =
-          sin (θ / 2) - sin (θ / 4) / cos (θ / 4) / 2 := by
-        rw [show (0 : ℝ) ^ 2 + 4 * sin (θ / 2) ^ 2 = (2 * sin (θ / 2)) ^ 2 by ring,
-          sqrt_sq (by positivity), hrs, sub_div]
-        congr 1
-        · field_simp
-        · rw [hdouble]
-          field_simp
-      rw [← h1]
-      exact hcont.tendsto.mono_left nhdsWithin_le_nhds
-  -- The elementary part.
-  have hlog : Tendsto (fun ε => arsinh (2 / ε) - log (4 / ε)) (𝓝[>] 0) (𝓝 0) := by
-    have h1 : ContinuousAt (fun ε : ℝ => log ((2 + √(ε ^ 2 + 4)) / 4)) 0 :=
-      ContinuousAt.log (by fun_prop) (by positivity)
-    have h2 : log ((2 + √((0 : ℝ) ^ 2 + 4)) / 4) = 0 := by
-      rw [show (0 : ℝ) ^ 2 + 4 = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
-      norm_num
-    have h3 := h1.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-    simp only [h2] at h3
-    refine h3.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    have hε' : 0 < ε := hε
-    have h4 : √(1 + (2 / ε) ^ 2) = √(ε ^ 2 + 4) / ε := by
-      rw [show 1 + (2 / ε) ^ 2 = (ε ^ 2 + 4) / ε ^ 2 by field_simp; ring,
-        sqrt_div (by positivity), sqrt_sq hε'.le]
-    rw [arsinh, h4, ← log_div (by positivity) (by positivity)]
-    congr 1
-    field_simp
-  have h := hlog.sub hlim
-  have hsum := h.add_const (2 - log 2)
+  have hsum := (tendsto_arsinh_sub_log.sub tendsto_integral_ring_remainder).add_const (2 - log 2)
   rw [zero_sub, neg_add_cancel] at hsum
   refine hsum.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   have hε' : 0 < ε := hε
   have hc1 : Continuous fun θ => cos (θ / 2) / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) :=
     Continuous.div (by fun_prop) (by fun_prop) fun θ => by positivity
-  have hc2 : Continuous fun θ => r θ / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) :=
+  have hc2 : Continuous fun θ => (cos (θ / 2) - cos θ) / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) :=
     Continuous.div (by fun_prop) (by fun_prop) fun θ => by positivity
   have h5 : ringIntegral ε = arsinh (2 / ε) -
-      ∫ θ in (0 : ℝ)..π, r θ / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) := by
+      ∫ θ in (0 : ℝ)..π, (cos (θ / 2) - cos θ) / √(ε ^ 2 + 4 * sin (θ / 2) ^ 2) := by
     rw [← integral_cos_half_div hε', ← intervalIntegral.integral_sub
       (hc1.intervalIntegrable _ _) (hc2.intervalIntegrable _ _), ringIntegral]
     refine intervalIntegral.integral_congr fun θ _ => ?_
-    simp only [hr]
     ring
   have h6 : log (8 / ε) = log (4 / ε) + log 2 := by
     rw [← log_mul (by positivity) two_ne_zero]
@@ -335,6 +354,44 @@ lemma tendsto_ringIntegral_sub_log :
 
 variable {μ₀ R : ℝ}
 
+/-- The radius `R + a k` is positive for small `a`. -/
+private lemma eventually_add_mul_pos (hR : 0 < R) (k : ℝ) :
+    ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < R + a * k :=
+  nhdsWithin_le_nhds ((by fun_prop : ContinuousAt (fun a => R + a * k) 0).eventually
+    (lt_mem_nhds (by simpa using hR)))
+
+/-- The geometric mean `l` of the radii `R` and `R + a k` differs from `R` by a term of the order
+`a`, so that `(l / R - 1) (log (8 l / a) - 2)` tends to zero with `a`. -/
+private lemma tendsto_geomMean_sub_one_mul_log (hR : 0 < R) (k : ℝ) :
+    Tendsto (fun a => (√(R * (R + a * k)) / R - 1) * (log (8 * √(R * (R + a * k)) / a) - 2))
+      (𝓝[>] 0) (𝓝 0) := by
+  set l : ℝ → ℝ := fun a => √(R * (R + a * k)) with hl
+  have hl0 : l 0 = R := by simp only [hl, zero_mul, add_zero, sqrt_mul_self hR.le]
+  have hlc : ContinuousAt l 0 := by fun_prop
+  -- The statement in terms of the mean `l`.
+  change Tendsto (fun a => (l a / R - 1) * (log (8 * l a / a) - 2)) _ _
+  have e1 : ContinuousAt (fun a => k / (l a + R) *
+      (a * log (8 * l a) - a * log a - 2 * a)) 0 := by
+    refine ContinuousAt.mul (ContinuousAt.div (by fun_prop) (by fun_prop) ?_)
+      ((ContinuousAt.sub (continuousAt_id.mul (ContinuousAt.log (by fun_prop) ?_))
+        continuous_mul_log.continuousAt).sub (by fun_prop))
+    · rw [hl0]
+      positivity
+    · rw [hl0]
+      positivity
+  have e2 := e1.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
+  simp only [zero_mul, mul_zero, sub_zero] at e2
+  refine e2.congr' ?_
+  filter_upwards [self_mem_nhdsWithin, eventually_add_mul_pos hR k] with a ha h
+  have ha' : 0 < a := ha
+  have hla : 0 < l a := sqrt_pos.mpr (mul_pos hR h)
+  have e3 : l a ^ 2 = R * (R + a * k) := sq_sqrt (mul_pos hR h).le
+  have e4 : l a / R - 1 = a * k / (l a + R) := by
+    field_simp
+    linear_combination e3
+  rw [e4, log_div (by positivity) ha'.ne']
+  field_simp
+
 /-- The external inductance. The flux of a wire at the centre of the ring through the circle on the
 surface at the angle `α` is `μ₀ R (log (8 R / a) - 2)` per unit current, up to terms that vanish
 with `a / R` in comparison with `μ₀ R`. -/
@@ -348,9 +405,7 @@ lemma tendsto_externalInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α : ℝ) :
   have hlt : Tendsto l (𝓝[>] 0) (𝓝 R) := by
     have h := hlc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
     rwa [hl0] at h
-  have hpos : ∀ᶠ a in 𝓝[>] (0 : ℝ), 0 < R + a * cos α :=
-    nhdsWithin_le_nhds ((by fun_prop : ContinuousAt (fun a => R + a * cos α) 0).eventually
-      (lt_mem_nhds (by simpa using hR)))
+  have hpos := eventually_add_mul_pos hR (cos α)
   have ht : Tendsto (fun a => a / l a) (𝓝[>] 0) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · have h := (tendsto_id.mono_left nhdsWithin_le_nhds : Tendsto id (𝓝[>] (0 : ℝ)) (𝓝 0)).div
@@ -361,28 +416,7 @@ lemma tendsto_externalInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α : ℝ) :
   have h1 := (hlt.div_const R).mul (tendsto_ringIntegral_sub_log.comp ht)
   rw [mul_zero] at h1
   -- The correction of the logarithm: `(l / R - 1) log (8 l / a) + log (l / R)` tends to zero.
-  have h2 : Tendsto (fun a => (l a / R - 1) * (log (8 * l a / a) - 2)) (𝓝[>] 0) (𝓝 0) := by
-    have e1 : ContinuousAt (fun a => cos α / (l a + R) *
-        (a * log (8 * l a) - a * log a - 2 * a)) 0 := by
-      refine ContinuousAt.mul (ContinuousAt.div (by fun_prop) (by fun_prop) ?_)
-        ((ContinuousAt.sub (continuousAt_id.mul (ContinuousAt.log (by fun_prop) ?_))
-          continuous_mul_log.continuousAt).sub (by fun_prop))
-      · rw [hl0]
-        positivity
-      · rw [hl0]
-        positivity
-    have e2 := e1.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi (0 : ℝ)))
-    simp only [zero_mul, mul_zero, sub_zero] at e2
-    refine e2.congr' ?_
-    filter_upwards [self_mem_nhdsWithin, hpos] with a ha h
-    have ha' : 0 < a := ha
-    have hla : 0 < l a := sqrt_pos.mpr (mul_pos hR h)
-    have e3 : l a ^ 2 = R * (R + a * cos α) := sq_sqrt (mul_pos hR h).le
-    have e4 : l a / R - 1 = a * cos α / (l a + R) := by
-      field_simp
-      linear_combination e3
-    rw [e4, log_div (by positivity) ha'.ne']
-    field_simp
+  have h2 := tendsto_geomMean_sub_one_mul_log hR (cos α)
   have h3 : Tendsto (fun a => log (l a / R)) (𝓝[>] 0) (𝓝 0) := by
     have h := (hlt.div_const R).log (by rw [div_self hR.ne']; exact one_ne_zero)
     rwa [div_self hR.ne', log_one] at h

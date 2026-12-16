@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 # The plateau regime of neoclassical transport
 
+Diffusion by resonant particles, independent of the collision frequency.
+
 ## i. Overview
 
 In a tokamak with circular surfaces the gradient and curvature drifts have the radial component
@@ -254,6 +256,25 @@ private lemma integral_perp {v : ℝ} (hv : 0 < v) (u : ℝ) :
   norm_num [Nat.factorial]
   ring
 
+/-- The polynomial in the parallel velocity times the Gaussian is bounded by `2 v⁶`. -/
+private lemma poly_mul_gaussian_le {v : ℝ} (hv : 0 < v) (u : ℝ) :
+    (v ^ 6 / 2 + u ^ 2 * v ^ 4 + u ^ 4 * v ^ 2) * Real.exp (-(u ^ 2 / v ^ 2)) ≤ 2 * v ^ 6 := by
+  set y := u ^ 2 / v ^ 2 with hy
+  have hy0 : 0 ≤ y := by positivity
+  have h1 : v ^ 6 / 2 + u ^ 2 * v ^ 4 + u ^ 4 * v ^ 2 = v ^ 6 * (1 / 2 + y + y ^ 2) := by
+    rw [hy]
+    field_simp
+  have h2 := Real.quadratic_le_exp_of_nonneg hy0
+  have h3 : Real.exp y * Real.exp (-y) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have h4 : (1 / 2 + y + y ^ 2) * Real.exp (-y) ≤ 2 := by
+    calc (1 / 2 + y + y ^ 2) * Real.exp (-y) ≤ 2 * Real.exp y * Real.exp (-y) := by
+          refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+          linarith
+      _ = 2 := by rw [mul_assoc, h3, mul_one]
+  rw [h1, mul_assoc, mul_comm (2 : ℝ)]
+  exact mul_le_mul_of_nonneg_left h4 (by positivity)
+
 /-- **The plateau regime.** For small collision rate the diffusion coefficient has the limit
 `(√π / 4) q v ρ² / R` with the gyroradius `ρ = v / Ω`. The limit does not depend on the collision
 rate. -/
@@ -283,24 +304,8 @@ lemma tendsto_plateauDiffusivity {v Ω R q : ℝ} (hv : 0 < v) (hΩ : Ω ≠ 0) 
   have hHc : Continuous H := by rw [hH]; fun_prop
   have hA0 : 0 ≤ A := by positivity
   have hbound (u : ℝ) : |H u| ≤ A * (2 * v ^ 6) := by
-    set y := u ^ 2 / v ^ 2 with hy
-    have hy0 : 0 ≤ y := by positivity
-    have h1 : v ^ 6 / 2 + u ^ 2 * v ^ 4 + u ^ 4 * v ^ 2 = v ^ 6 * (1 / 2 + y + y ^ 2) := by
-      rw [hy]
-      field_simp
-    have h2 := Real.quadratic_le_exp_of_nonneg hy0
-    have h3 : Real.exp y * Real.exp (-y) = 1 := by
-      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-    have h4 : (1 / 2 + y + y ^ 2) * Real.exp (-y) ≤ 2 := by
-      calc (1 / 2 + y + y ^ 2) * Real.exp (-y) ≤ 2 * Real.exp y * Real.exp (-y) := by
-            refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-            linarith
-        _ = 2 := by rw [mul_assoc, h3, mul_one]
     rw [abs_of_nonneg (by simp only [hH]; positivity)]
-    simp only [hH]
-    refine mul_le_mul_of_nonneg_left ?_ hA0
-    rw [← hy, h1, mul_assoc, mul_comm (2 : ℝ)]
-    exact mul_le_mul_of_nonneg_left h4 (by positivity)
+    exact mul_le_mul_of_nonneg_left (poly_mul_gaussian_le hv u) hA0
   have h := tendsto_integral_resonance hHc hbound (mul_pos hq hR)
   have hval : Real.pi * (q * R) * H 0 = √Real.pi / 4 * (q * v * (v / Ω) ^ 2 / R) := by
     have h1 : Real.pi = √Real.pi * √Real.pi := (Real.mul_self_sqrt hπ.le).symm

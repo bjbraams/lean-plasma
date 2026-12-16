@@ -21,6 +21,8 @@ import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus with a Diophantine condition
 
+Smooth data have a smooth solution if the slope is far from rational numbers.
+
 ## i. Overview
 
 Let `g` be a function of two angles with mean value zero. The Fourier coefficients of a solution `f`
@@ -181,6 +183,96 @@ private lemma hasDerivAt_mFourier_line (ι θ ζ : ℝ) (n : Fin 2 → ℤ) (t :
   simp only [e]
   exact h2.congr_deriv (mul_comm _ _)
 
+/-- A Fourier series along the lines `θ - ι ζ = const` can be differentiated term by term if the
+coefficients `d` and the coefficients `a` of the derivative are summable. -/
+private lemma hasDerivAt_tsum_mFourier_line {a d : (Fin 2 → ℤ) → ℂ} {ι : ℝ}
+    (hda : ∀ n, ((n 1 + n 0 * ι : ℝ) * I) * d n = a n) (ha : Summable fun n => ‖a n‖)
+    (hd : Summable fun n => ‖d n‖) (θ ζ : ℝ) :
+    HasDerivAt (fun t : ℝ => ∑' n, d n • mFourier n
+        (fun i => ((![(θ + ι * t) / (2 * π), (ζ + t) / (2 * π)] i : ℝ) : UnitAddCircle)))
+      (∑' n, a n • mFourier n (fun i => ((![θ / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle)))
+      0 := by
+  refine (hasDerivAt_tsum (y₀ := (0 : ℝ)) ha (fun n t =>
+    (hasDerivAt_mFourier_line ι θ ζ n t).const_smul (d n)) (fun n t => ?_) ?_ 0).congr_deriv ?_
+  · rw [smul_eq_mul, ← mul_assoc, mul_comm (d n), hda, norm_mul, norm_mFourier_apply, mul_one]
+  · refine Summable.of_norm (hd.congr fun n => ?_)
+    rw [Pi.smul_apply, norm_smul, norm_mFourier_apply, mul_one]
+  · simp only [mul_zero, add_zero]
+    refine tsum_congr fun n => ?_
+    rw [smul_eq_mul, ← mul_assoc, mul_comm (d n), hda, smul_eq_mul]
+
+/-- The Fourier series of a function of two angles converges to the function if the coefficients are
+summable. -/
+private lemma tsum_mFourierCoeff_eq {g : ℝ → ℝ → ℝ} {G : UnitAddTorus (Fin 2) → ℂ}
+    (hG : Continuous G)
+    (h : ∀ x : Fin 2 → ℝ, G (fun i => (x i : UnitAddCircle)) = g (2 * π * x 0) (2 * π * x 1))
+    (hs : Summable fun n => ‖mFourierCoeff G n‖) (θ ζ : ℝ) :
+    ∑' n, mFourierCoeff G n •
+      mFourier n (fun i => ((![θ / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle)) = g θ ζ := by
+  have h3 := hasSum_mFourier_series_apply_of_summable (f := ⟨G, hG⟩) hs.of_norm
+    (fun i => ((![θ / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle))
+  have h4 := h ![θ / (2 * π), ζ / (2 * π)]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
+    mul_div_cancel₀ _ Real.two_pi_pos.ne'] at h4
+  rw [ContinuousMap.coe_mk, h4] at h3
+  exact h3.tsum_eq
+
+/-- The Diophantine condition for the divisors in terms of the wavenumber `n`, which is a pair of
+integers. -/
+private lemma divisor_bound {ι c : ℝ} {τ : ℕ}
+    (hι : ∀ m n : ℤ, (m, n) ≠ (0, 0) → c / (1 + |(m : ℝ)| + |(n : ℝ)|) ^ τ ≤ |n + m * ι|)
+    {n : Fin 2 → ℤ} (hn : n ≠ 0) :
+    c / (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ ≤ |(n 1 + n 0 * ι : ℝ)| := by
+  refine hι (n 0) (n 1) fun h => hn ?_
+  rw [Prod.mk.injEq] at h
+  funext i
+  fin_cases i
+  · exact h.1
+  · exact h.2
+
+/-- The division of a coefficient `a` by a divisor `n + ι m` that satisfies a Diophantine condition
+with the exponent `τ` costs `τ` powers of the wavenumber. -/
+private lemma norm_div_divisor_le {ι c : ℝ} {τ : ℕ} (hc : 0 < c) {n : Fin 2 → ℤ}
+    (h1 : c / (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ ≤ |(n 1 + n 0 * ι : ℝ)|) (a : ℂ) :
+    ‖a / ((n 1 + n 0 * ι : ℝ) * I)‖ ≤ 2 ^ τ / c * ((1 + ‖n‖) ^ τ * ‖a‖) := by
+  have h2 : (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ ≤ 2 ^ τ * (1 + ‖n‖) ^ τ := by
+    rw [← mul_pow]
+    refine pow_le_pow_left₀ (by positivity) ?_ τ
+    have h3 := norm_le_pi_norm n 0
+    have h4 := norm_le_pi_norm n 1
+    rw [Int.norm_eq_abs] at h3 h4
+    linarith
+  have h3 : 0 < (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ := by positivity
+  have h4 : 0 < |(n 1 + n 0 * ι : ℝ)| := lt_of_lt_of_le (by positivity) h1
+  rw [div_le_iff₀ h3] at h1
+  rw [norm_div, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, div_le_iff₀ h4]
+  have h5 : 1 ≤ 2 ^ τ / c * (1 + ‖n‖) ^ τ * |(n 1 + n 0 * ι : ℝ)| := by
+    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hc, one_mul]
+    refine h1.trans ?_
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_right h2 h4.le
+  calc ‖a‖ = 1 * ‖a‖ := (one_mul _).symm
+    _ ≤ 2 ^ τ / c * (1 + ‖n‖) ^ τ * |(n 1 + n 0 * ι : ℝ)| * ‖a‖ := by gcongr
+    _ = _ := by ring
+
+/-- The points of the unit torus for the angles `θ + 2 π` and `θ` are the same. -/
+private lemma coe_angle_add_fst (θ ζ : ℝ) :
+    (fun i => ((![(θ + 2 * π) / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle)) =
+      fun i => ((![θ / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle) := by
+  funext i
+  fin_cases i
+  · simp [add_div, Real.two_pi_pos.ne']
+  · rfl
+
+/-- The points of the unit torus for the angles `ζ + 2 π` and `ζ` are the same. -/
+private lemma coe_angle_add_snd (θ ζ : ℝ) :
+    (fun i => ((![θ / (2 * π), (ζ + 2 * π) / (2 * π)] i : ℝ) : UnitAddCircle)) =
+      fun i => ((![θ / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle) := by
+  funext i
+  fin_cases i
+  · rfl
+  · simp [add_div, Real.two_pi_pos.ne']
+
 /-- Let the divisors `n + ι m` satisfy a Diophantine condition with the exponent `τ`, and let `g` be
 a function of two angles of class `C^(τ + 3)` with mean value zero. Then `(∂_ζ + ι ∂_θ) f = g` has a
 solution, which is of class `C^N` whenever `g` is of class `C^(N + τ + 3)`. -/
@@ -196,72 +288,32 @@ lemma exists_transport_of_smallDivisor {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
   obtain ⟨G, hG, hGg⟩ := exists_torusFunction hg.continuous hθ hζ
   set d : (Fin 2 → ℤ) → ℂ := fun n => mFourierCoeff G n / ((n 1 + n 0 * ι : ℝ) * I) with hd
   have hcoeff0 : mFourierCoeff G 0 = 0 := by rw [mFourierCoeff_zero_eq hG hGg, hmean]; simp
-  have hdiv (n : Fin 2 → ℤ) (hn : n ≠ 0) : c / (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ ≤
-      |(n 1 + n 0 * ι : ℝ)| := by
-    refine hι (n 0) (n 1) fun h => hn ?_
-    rw [Prod.mk.injEq] at h
-    funext i
-    fin_cases i
-    · exact h.1
-    · exact h.2
   have hdn (n : Fin 2 → ℤ) : ((n 1 + n 0 * ι : ℝ) * I) * d n = mFourierCoeff G n := by
     rcases eq_or_ne n 0 with rfl | hn
     · simp [hd, hcoeff0]
     · refine mul_div_cancel₀ _ (mul_ne_zero (ofReal_ne_zero.mpr fun h => ?_) I_ne_zero)
-      have h1 := hdiv n hn
+      have h1 := divisor_bound hι hn
       rw [h, abs_zero] at h1
       exact absurd h1 (not_le.mpr (by positivity))
-  -- The division costs `τ` powers.
-  have hdbound (n : Fin 2 → ℤ) : ‖d n‖ ≤ 2 ^ τ / c * ((1 + ‖n‖) ^ τ * ‖mFourierCoeff G n‖) := by
-    rcases eq_or_ne n 0 with rfl | hn
-    · simp [hd, hcoeff0]
-    · have h1 := hdiv n hn
-      have h2 : (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ ≤ 2 ^ τ * (1 + ‖n‖) ^ τ := by
-        rw [← mul_pow]
-        refine pow_le_pow_left₀ (by positivity) ?_ τ
-        have h3 := norm_le_pi_norm n 0
-        have h4 := norm_le_pi_norm n 1
-        rw [Int.norm_eq_abs] at h3 h4
-        linarith
-      have h3 : 0 < (1 + |(n 0 : ℝ)| + |(n 1 : ℝ)|) ^ τ := by positivity
-      have h4 : 0 < |(n 1 + n 0 * ι : ℝ)| := lt_of_lt_of_le (by positivity) h1
-      rw [div_le_iff₀ h3] at h1
-      rw [hd, norm_div, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs, div_le_iff₀ h4]
-      have h5 : 1 ≤ 2 ^ τ / c * (1 + ‖n‖) ^ τ * |(n 1 + n 0 * ι : ℝ)| := by
-        rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hc, one_mul]
-        refine h1.trans ?_
-        rw [mul_comm]
-        exact mul_le_mul_of_nonneg_right h2 h4.le
-      calc ‖mFourierCoeff G n‖ = 1 * ‖mFourierCoeff G n‖ := (one_mul _).symm
-        _ ≤ 2 ^ τ / c * (1 + ‖n‖) ^ τ * |(n 1 + n 0 * ι : ℝ)| * ‖mFourierCoeff G n‖ := by gcongr
-        _ = _ := by ring
   have hdK (N : ℕ) (hN : ContDiff ℝ (N + τ + 3 : ℕ) (Function.uncurry g)) :
       ∃ C, ∀ n, (1 + ‖n‖) ^ (N + 3) * ‖d n‖ ≤ C := by
-    obtain ⟨C, -, hC⟩ := exists_coeff_bound (N := N + τ + 3)
+    obtain ⟨C, hC0, hC⟩ := exists_coeff_bound (N := N + τ + 3)
       (contDiff_torusFunction (N := (N + τ + 3 : ℕ)) hN hGg)
     refine ⟨2 ^ τ / c * C, fun n => ?_⟩
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp only [hd, hcoeff0, zero_div, norm_zero, mul_zero]
+      positivity
     calc (1 + ‖n‖) ^ (N + 3) * ‖d n‖
         ≤ (1 + ‖n‖) ^ (N + 3) * (2 ^ τ / c * ((1 + ‖n‖) ^ τ * ‖mFourierCoeff G n‖)) := by
           gcongr
-          exact hdbound n
+          exact norm_div_divisor_le hc (divisor_bound hι hn) _
       _ = 2 ^ τ / c * ((1 + ‖n‖) ^ (N + τ + 3) * ‖mFourierCoeff G n‖) := by ring
       _ ≤ 2 ^ τ / c * C := by gcongr; exact hC n
-  set F : (Fin 2 → ℝ) → ℂ := fun x => ∑' n, d n • mFourier n (fun i => (x i : UnitAddCircle))
-    with hF
-  have hper (x y : Fin 2 → ℝ) (h : (fun i => (x i : UnitAddCircle)) =
-      fun i => (y i : UnitAddCircle)) :
-      F x = F y := by simp only [hF, h]
-  have hπ := Real.two_pi_pos.ne'
-  refine ⟨fun θ ζ => (F ![θ / (2 * π), ζ / (2 * π)]).re, fun θ ζ => ?_, fun θ ζ => ?_,
-    fun N hN => ?_, fun θ ζ => ?_⟩
-  · refine congrArg re (hper _ _ (funext fun i => ?_))
-    fin_cases i
-    · simp [add_div, hπ]
-    · rfl
-  · refine congrArg re (hper _ _ (funext fun i => ?_))
-    fin_cases i
-    · rfl
-    · simp [add_div, hπ]
+  refine ⟨fun θ ζ => (∑' n, d n • mFourier n
+    (fun i => ((![θ / (2 * π), ζ / (2 * π)] i : ℝ) : UnitAddCircle))).re, fun θ ζ => ?_,
+    fun θ ζ => ?_, fun N hN => ?_, fun θ ζ => ?_⟩
+  · simp only [coe_angle_add_fst]
+  · simp only [coe_angle_add_snd]
   · obtain ⟨C, hC⟩ := hdK N hN
     have hin : ContDiff ℝ N fun p : ℝ × ℝ => (![p.1 / (2 * π), p.2 / (2 * π)] : Fin 2 → ℝ) := by
       refine contDiff_pi.mpr fun i => ?_
@@ -276,26 +328,9 @@ lemma exists_transport_of_smallDivisor {ι c : ℝ} {τ : ℕ} (hc : 0 < c)
       simpa using summable_of_bound (K := 1) (Nat.zero_le τ) hC' zero_le_one
     have hsd : Summable fun n => ‖d n‖ := by
       simpa using summable_of_bound (K := 1) (Nat.zero_le 0) hC zero_le_one
-    have h1 := hasDerivAt_tsum (y₀ := (0 : ℝ)) hsG
-      (fun n t => (hasDerivAt_mFourier_line ι θ ζ n t).const_smul (d n)) (fun n t => ?_) ?_ 0
-    · have h2 : (∑' n, d n • (((n 1 + n 0 * ι : ℝ) * I) * mFourier n (fun i =>
-          ((![(θ + ι * 0) / (2 * π), (ζ + 0) / (2 * π)] i : ℝ) : UnitAddCircle)))) = g θ ζ := by
-        have h3 := hasSum_mFourier_series_apply_of_summable (f := ⟨G, hG⟩) hsG.of_norm
-          (fun i => ((![(θ + ι * 0) / (2 * π), (ζ + 0) / (2 * π)] i : ℝ) : UnitAddCircle))
-        have h4 := hGg ![(θ + ι * 0) / (2 * π), (ζ + 0) / (2 * π)]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, add_zero,
-          mul_div_cancel₀ _ hπ] at h4
-        rw [ContinuousMap.coe_mk] at h3
-        simp only [mul_zero, add_zero] at h3 ⊢
-        rw [h4] at h3
-        rw [← h3.tsum_eq]
-        refine tsum_congr fun n => ?_
-        rw [smul_eq_mul, ← mul_assoc, mul_comm (d n), hdn, smul_eq_mul]
-      rw [h2] at h1
-      exact reCLM.hasFDerivAt.comp_hasDerivAt 0 h1
-    · rw [smul_eq_mul, ← mul_assoc, mul_comm (d n), hdn, norm_mul, norm_mFourier_apply, mul_one]
-    · refine Summable.of_norm (hsd.congr fun n => ?_)
-      rw [Pi.smul_apply, norm_smul, norm_mFourier_apply, mul_one]
+    have h1 := hasDerivAt_tsum_mFourier_line hdn hsG hsd θ ζ
+    rw [tsum_mFourierCoeff_eq hG hGg hsG] at h1
+    exact reCLM.hasFDerivAt.comp_hasDerivAt 0 h1
 
 /-- Let the divisors `n + ι m` satisfy a Diophantine condition and let `g` be a smooth function of
 two angles. Then `(∂_ζ + ι ∂_θ) f = g` has a smooth solution if and only if the mean value of `g` is

@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # Particle and heat fluxes through a magnetic surface
 
+The fluxes of particles and heat as moments of the distribution function.
+
 ## i. Overview
 
 Let `f(v)` be the distribution function of the guiding centers of one species at a point of a

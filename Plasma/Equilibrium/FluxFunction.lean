@@ -13,6 +13,8 @@ import ForMathlib.MixedPartials
 
 # Pressure and toroidal field function of an axisymmetric equilibrium
 
+In axisymmetric equilibrium the pressure and `R B_φ` depend only on the poloidal flux.
+
 ## i. Overview
 
 Let `B = (∇ψ ⨯ e_φ + F e_φ) / R` be an axisymmetric magnetic field in static equilibrium with an

@@ -13,6 +13,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 # Families of maps with parallel increments
 
+Maps with mutually parallel increments have a common dilation factor.
+
 ## i. Overview
 
 Consider a family of maps `g i : V → V` on a vector space of dimension at least two, indexed by the

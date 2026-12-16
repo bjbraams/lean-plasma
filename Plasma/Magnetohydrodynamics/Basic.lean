@@ -14,6 +14,8 @@ public import Plasma.VectorCalculus.FieldLineCurvature
 
 # Ideal magnetohydrodynamics
 
+The equations of a perfectly conducting fluid and their conservation laws.
+
 ## i. Overview
 
 Ideal magnetohydrodynamics describes a plasma as a perfectly conducting fluid with the mass density

@@ -10,6 +10,8 @@ public import ForMathlib.PeriodicPlane
 
 # The Hasegawa–Wakatani equations
 
+A model of resistive drift waves and its balance of energy.
+
 ## i. Overview
 
 In a collisional plasma the electrons respond to a drift wave with a delay because of the parallel

@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 # The convergence of the ion fluid to the Hasegawa–Mima equation
 
+An estimate of the error of the Hasegawa–Mima model of a cold ion fluid.
+
 ## i. Overview
 
 Cold ions in a uniform magnetic field with electrons in equilibrium along the field satisfy, in the
@@ -201,6 +203,67 @@ private lemma exists_bound (a b : PeriodicPlane) (T : ℝ) : ∃ M, 0 ≤ M ∧ 
   rw [abs_mul, abs_of_pos hε.1]
   exact (mul_le_of_le_one_left (abs_nonneg _) hε.2).trans (h2.trans (le_abs_self B))
 
+/-- The coefficients in the equations for the difference, which are derivatives of the potential and
+of the sum of the two drifts, have a bound that does not depend on `ε`. -/
+private lemma exists_bound_coefficients (σ κ : ℝ) (Φ : PeriodicPlane) (T : ℝ) :
+    ∃ M, 0 ≤ M ∧ ∀ ε ∈ Ioc (0 : ℝ) 1,
+      ∀ q ∈ Icc 0 T ×ˢ Icc 0 (2 * Real.pi) ×ˢ Icc 0 (2 * Real.pi),
+        |(σ • dx Φ - algebraMap ℝ PeriodicPlane κ) q| ≤ M ∧ |(σ • dy Φ) q| ≤ M ∧
+        |dx (electricDriftX Φ + ε • polarizationDriftX Φ) q| ≤ M ∧
+        |dy (electricDriftX Φ + ε • polarizationDriftX Φ) q| ≤ M ∧
+        |dx (electricDriftY Φ + ε • polarizationDriftY Φ) q| ≤ M ∧
+        |dy (electricDriftY Φ + ε • polarizationDriftY Φ) q| ≤ M := by
+  obtain ⟨M₁, p₁, b₁⟩ := exists_bound (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) 0 T
+  obtain ⟨M₂, p₂, b₂⟩ := exists_bound (σ • dy Φ) 0 T
+  obtain ⟨M₃, p₃, b₃⟩ := exists_bound (dx (electricDriftX Φ)) (dx (polarizationDriftX Φ)) T
+  obtain ⟨M₄, p₄, b₄⟩ := exists_bound (dy (electricDriftX Φ)) (dy (polarizationDriftX Φ)) T
+  obtain ⟨M₅, p₅, b₅⟩ := exists_bound (dx (electricDriftY Φ)) (dx (polarizationDriftY Φ)) T
+  obtain ⟨M₆, p₆, b₆⟩ := exists_bound (dy (electricDriftY Φ)) (dy (polarizationDriftY Φ)) T
+  refine ⟨M₁ + M₂ + M₃ + M₄ + M₅ + M₆, by positivity, fun ε hε q hq => ?_⟩
+  have c₁ := b₁ ε hε q hq
+  have c₂ := b₂ ε hε q hq
+  rw [smul_zero, add_zero] at c₁ c₂
+  simp only [map_add, Derivation.map_smul]
+  exact ⟨c₁.trans (by linarith), c₂.trans (by linarith), (b₃ ε hε q hq).trans (by linarith),
+    (b₄ ε hε q hq).trans (by linarith), (b₅ ε hε q hq).trans (by linarith),
+    (b₆ ε hε q hq).trans (by linarith)⟩
+
+/-- The errors of the two drifts in the equations for the ions, divided by `ε²`, have a bound that
+does not depend on `ε`. -/
+private lemma exists_bound_driftError (σ κ : ℝ) (Φ : PeriodicPlane) (T : ℝ) :
+    ∃ M, 0 ≤ M ∧ ∀ ε ∈ Ioc (0 : ℝ) 1,
+      ∀ q ∈ Icc 0 T ×ˢ Icc 0 (2 * Real.pi) ×ˢ Icc 0 (2 * Real.pi),
+        ∀ i, |driftError σ κ ε Φ i q| ≤ M := by
+  set pX := polarizationDriftX Φ with hpX
+  set pY := polarizationDriftY Φ with hpY
+  set eX := electricDriftX Φ with heX
+  set eY := electricDriftY Φ with heY
+  obtain ⟨M₀, p₀, b₀⟩ := exists_bound
+    (pX * (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) + pY * (σ • dy Φ)) 0 T
+  obtain ⟨M₁, p₁, b₁⟩ := exists_bound (convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX)
+    (pX * dx pX + pY * dy pX) T
+  obtain ⟨M₂, p₂, b₂⟩ := exists_bound (convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY)
+    (pX * dx pY + pY * dy pY) T
+  refine ⟨M₀ + M₁ + M₂, by positivity, fun ε hε q hq => ?_⟩
+  have c₀ := b₀ ε hε q hq
+  have c₁ := b₁ ε hε q hq
+  have c₂ := b₂ ε hε q hq
+  rw [smul_zero, add_zero] at c₀
+  have r₁ : driftError σ κ ε Φ 1 = convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX +
+      ε • (pX * dx pX + pY * dy pX) := by
+    simp only [driftError, ← heX, ← hpX, ← heY, ← hpY, Matrix.cons_val_one, Matrix.cons_val_zero,
+      convectiveDerivative, Algebra.smul_def]
+    ring
+  have r₂ : driftError σ κ ε Φ 2 = convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY +
+      ε • (pX * dx pY + pY * dy pY) := by
+    simp only [driftError, ← heX, ← hpX, ← heY, ← hpY, Matrix.cons_val,
+      convectiveDerivative, Algebra.smul_def]
+    ring
+  rw [← r₁] at c₁
+  rw [← r₂] at c₂
+  rw [Fin.forall_fin_succ, Fin.forall_fin_two]
+  exact ⟨c₀.trans (by linarith), c₁.trans (by linarith), c₂.trans (by linarith)⟩
+
 /-- The integral is monotone for functions that are ordered on one period. -/
 private lemma integral_le_of_le {f g : PeriodicPlane} {t : ℝ}
     (h : ∀ x ∈ Icc 0 (2 * Real.pi), ∀ y ∈ Icc 0 (2 * Real.pi), f (t, x, y) ≤ g (t, x, y)) :
@@ -305,29 +368,14 @@ lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
         ∀ t ∈ Icc 0 T, comparisonEnergy σ ε φ u v Φ t ≤
           Real.exp (C * t) * (comparisonEnergy σ ε φ u v Φ 0 + C * ε ^ 2 * t) := by
-  set pX := polarizationDriftX Φ with hpX
-  set pY := polarizationDriftY Φ with hpY
-  set eX := electricDriftX Φ with heX
-  set eY := electricDriftY Φ with heY
   -- The bounds for the coefficients and for the errors.
-  obtain ⟨M₁, p₁, b₁⟩ := exists_bound (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) 0 T
-  obtain ⟨M₂, p₂, b₂⟩ := exists_bound (σ • dy Φ) 0 T
-  obtain ⟨M₃, p₃, b₃⟩ := exists_bound (dx eX) (dx pX) T
-  obtain ⟨M₄, p₄, b₄⟩ := exists_bound (dy eX) (dy pX) T
-  obtain ⟨M₅, p₅, b₅⟩ := exists_bound (dx eY) (dx pY) T
-  obtain ⟨M₆, p₆, b₆⟩ := exists_bound (dy eY) (dy pY) T
-  obtain ⟨M₇, p₇, b₇⟩ := exists_bound
-    (pX * (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) + pY * (σ • dy Φ)) 0 T
-  obtain ⟨M₈, p₈, b₈⟩ := exists_bound (convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX)
-    (pX * dx pX + pY * dy pX) T
-  obtain ⟨M₉, p₉, b₉⟩ := exists_bound (convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY)
-    (pX * dx pY + pY * dy pY) T
-  set M := M₁ + M₂ + M₃ + M₄ + M₅ + M₆ + M₇ + M₈ + M₉ with hM
+  obtain ⟨M₁, p₁, b₁⟩ := exists_bound_coefficients σ κ Φ T
+  obtain ⟨M₂, p₂, b₂⟩ := exists_bound_driftError σ κ Φ T
+  set M := M₁ + M₂ with hM
   set s := PeriodicPlane.integral 0 (1 : PeriodicPlane) with hs
   have hs0 : 0 ≤ s := PeriodicPlane.integral_nonneg _ (fun _ => zero_le_one) 0
   refine ⟨K + (5 * M + 1) * (1 + σ⁻¹) + 3 * M ^ 2 * s, by positivity, fun ε hε φ u v h hdiv => ?_⟩
   obtain ⟨g₀, g₁, g₂⟩ := difference_equations hε.1.ne' h hΦ rfl rfl
-  rw [← heX, ← hpX, ← heY, ← hpY] at g₀ g₁ g₂
   have hid := dt_difference_eq σ hε.1.ne' g₀ g₁ g₂
   have hderiv := hasDerivAt_integral_of_eq hid
   have hL : 0 ≤ K + (5 * M + 1) * (1 + σ⁻¹) := by positivity
@@ -344,48 +392,26 @@ lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ
     · nlinarith [sq_nonneg ε]
     · have := ht.1
       exact add_nonneg hE (by positivity)
-  · have hint : (K + (5 * M + 1) * (1 + σ⁻¹)) * PeriodicPlane.integral t
-      (squareSum σ (φ - Φ) (u - (eX + ε • pX))
-        (v - (eY + ε • pY))) + 3 * M ^ 2 * ε ^ 2 * s = PeriodicPlane.integral t
-          ((K + (5 * M + 1) * (1 + σ⁻¹)) • squareSum σ (φ - Φ) (u - (eX + ε • pX))
-            (v - (eY + ε • pY)) +
-            (3 * M ^ 2 * ε ^ 2) • (1 : PeriodicPlane)) := by
+  · set S := squareSum σ (φ - Φ) (u - (electricDriftX Φ + ε • polarizationDriftX Φ))
+      (v - (electricDriftY Φ + ε • polarizationDriftY Φ))
+    have hint : (K + (5 * M + 1) * (1 + σ⁻¹)) * PeriodicPlane.integral t S +
+        3 * M ^ 2 * ε ^ 2 * s = PeriodicPlane.integral t ((K + (5 * M + 1) * (1 + σ⁻¹)) • S +
+          (3 * M ^ 2 * ε ^ 2) • (1 : PeriodicPlane)) := by
       rw [map_add, map_smul, map_smul]
       rfl
     rw [hint]
     refine integral_le_of_le fun x hx y hy => ?_
     have hq : (t, x, y) ∈ Icc 0 T ×ˢ Icc 0 (2 * Real.pi) ×ˢ Icc 0 (2 * Real.pi) := ⟨ht, hx, hy⟩
-    have c₁ := b₁ ε hε _ hq
-    have c₂ := b₂ ε hε _ hq
-    have c₃ := b₃ ε hε _ hq
-    have c₄ := b₄ ε hε _ hq
-    have c₅ := b₅ ε hε _ hq
-    have c₆ := b₆ ε hε _ hq
-    have c₇ := b₇ ε hε _ hq
-    have c₈ := b₈ ε hε _ hq
-    have c₉ := b₉ ε hε _ hq
-    rw [smul_zero, add_zero] at c₁ c₂ c₇
-    have r₁ : driftError σ κ ε Φ 1 = convectiveDerivative eX eY pX + pX * dx eX + pY * dy eX +
-        ε • (pX * dx pX + pY * dy pX) := by
-      simp only [driftError, ← heX, ← hpX, ← heY, ← hpY, Matrix.cons_val_one, Matrix.cons_val_zero,
-        convectiveDerivative, Algebra.smul_def]
-      ring
-    have r₂ : driftError σ κ ε Φ 2 = convectiveDerivative eX eY pY + pX * dx eY + pY * dy eY +
-        ε • (pX * dx pY + pY * dy pY) := by
-      simp only [driftError, ← heX, ← hpX, ← heY, ← hpY, Matrix.cons_val,
-        convectiveDerivative, Algebra.smul_def]
-      ring
-    rw [← r₁] at c₈
-    rw [← r₂] at c₉
-    rw [← Derivation.map_smul, ← map_add] at c₃ c₄ c₅ c₆
+    obtain ⟨c₁, c₂, c₃, c₄, c₅, c₆⟩ := b₁ ε hε _ hq
+    have r := b₂ ε hε _ hq
     have hone : (3 * M ^ 2 * ε ^ 2) * (1 : PeriodicPlane) (t, x, y) = 3 * M ^ 2 * ε ^ 2 :=
       mul_one _
     change _ ≤ _ + (3 * M ^ 2 * ε ^ 2) * (1 : PeriodicPlane) (t, x, y)
     rw [hone]
     exact rate_le hσ (hdiv t ht x y) (c₁.trans (by linarith)) (c₂.trans (by linarith))
       (c₃.trans (by linarith)) (c₄.trans (by linarith)) (c₅.trans (by linarith))
-      (c₆.trans (by linarith)) (c₇.trans (by linarith)) (c₈.trans (by linarith))
-      (c₉.trans (by linarith))
+      (c₆.trans (by linarith)) ((r 0).trans (by linarith)) ((r 1).trans (by linarith))
+      ((r 2).trans (by linarith))
 
 /-- Let the initial values for the ions agree with those of a solution `Φ` of the Hasegawa–Mima
 equation up to terms of the order `ε` in the mean. Then for `0 ≤ t ≤ T` the potential differs from

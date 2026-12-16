@@ -10,6 +10,8 @@ public import Plasma.FluidModel.Induction
 
 # Straight-field-line coordinates
 
+Angles on a toroidal surface in which the field lines are straight.
+
 ## i. Overview
 
 In a region of nested toroidal surfaces a point is described by the toroidal flux `Φ`, divided by

@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 # The flow of particles in phase space
 
+The distribution function is constant along the orbits of the particles.
+
 ## i. Overview
 
 The motion of all particles of a species under a given force is a flow on the phase space of

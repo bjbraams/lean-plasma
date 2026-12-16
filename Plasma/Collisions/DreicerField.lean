@@ -15,6 +15,8 @@ import TauCeti.Analysis.SpecialFunctions.Erf.Series
 
 # The maximum of the drag by a Maxwellian background
 
+The largest electric force that the drag of a Maxwellian background can balance.
+
 ## i. Overview
 
 The friction force on a charged particle that moves with speed `v` through a background of particles
@@ -224,6 +226,50 @@ private lemma sqrt_half_lt : √(1 / 2 : ℝ) < 0.967 := by
 
 -/
 
+/-- A lower bound for `x exp(-x²) / √π` near the maximum of the Chandrasekhar function. -/
+private lemma lt_mul_exp_neg_sq_div_sqrt_pi {x₀ : ℝ} (h1 : 0.967 < x₀) (h2 : x₀ < 0.968) :
+    0.213 < x₀ * Real.exp (-x₀ ^ 2) / √Real.pi := by
+  rw [lt_div_iff₀ (by positivity)]
+  have hpi : √Real.pi < 1.7725 := by
+    rw [Real.sqrt_lt' (by norm_num)]
+    linarith [Real.pi_lt_d4]
+  have hexp : 1.0629 < Real.exp (-x₀ ^ 2) * Real.exp 1 := by
+    rw [← Real.exp_add]
+    have := Real.add_one_le_exp (-x₀ ^ 2 + 1)
+    nlinarith
+  have he := Real.exp_one_lt_d9
+  have hp : 0.391 < Real.exp (-x₀ ^ 2) := by
+    by_contra! h
+    nlinarith [Real.exp_pos 1]
+  nlinarith
+
+/-- An upper bound for `x exp(-x²) / √π` near the maximum of the Chandrasekhar function. -/
+private lemma mul_exp_neg_sq_div_sqrt_pi_lt {x₀ : ℝ} (h1 : 0.967 < x₀) (h2 : x₀ < 0.968) :
+    x₀ * Real.exp (-x₀ ^ 2) / √Real.pi < 0.215 := by
+  rw [div_lt_iff₀ (by positivity)]
+  have hpi : 1.7724 < √Real.pi := by
+    rw [Real.lt_sqrt (by norm_num)]
+    linarith [Real.pi_gt_d4]
+  have hexp : Real.exp 1 < Real.exp (x₀ ^ 2) * 1.0695 := by
+    have h3 : Real.exp 1 = Real.exp (x₀ ^ 2) * Real.exp (1 - x₀ ^ 2) := by
+      rw [← Real.exp_add]
+      congr 1
+      ring
+    have h4 := Real.add_one_le_exp (-(1 - x₀ ^ 2))
+    have h5 : Real.exp (1 - x₀ ^ 2) * Real.exp (-(1 - x₀ ^ 2)) = 1 := by
+      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    rw [h3]
+    refine mul_lt_mul_of_pos_left ?_ (Real.exp_pos _)
+    have h6 : 0.93508 < Real.exp (-(1 - x₀ ^ 2)) := by nlinarith
+    nlinarith [Real.exp_pos (1 - x₀ ^ 2)]
+  have he := Real.exp_one_gt_d9
+  have h7 : Real.exp (-x₀ ^ 2) * Real.exp (x₀ ^ 2) = 1 := by
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  have hp : Real.exp (-x₀ ^ 2) < 0.3935 := by
+    have h8 : 2.5416 < Real.exp (x₀ ^ 2) := by linarith
+    nlinarith [Real.exp_pos (-x₀ ^ 2)]
+  nlinarith [Real.exp_pos (-x₀ ^ 2)]
+
 /-- The Chandrasekhar function is strictly increasing on the interval from `0` to a number `x₀`
 between `0.967` and `0.968`, and strictly decreasing beyond `x₀`. Its value at `x₀` is
 `x₀ exp(-x₀²) / √π`, which lies between `0.213` and `0.215`. -/
@@ -265,42 +311,10 @@ lemma exists_chandrasekhar_maximum : ∃ x₀ : ℝ, 0.967 < x₀ ∧ x₀ < 0.9
     have hx' : 0 < x := hx0.trans hx
     rw [(hasDerivAt_chandrasekhar hx'.ne').deriv]
     exact div_neg_of_neg_of_pos (hneg hx) (pow_pos hx' 3)
-  · rw [hval, lt_div_iff₀ (by positivity)]
-    have hpi : √Real.pi < 1.7725 := by
-      rw [Real.sqrt_lt' (by norm_num)]
-      linarith [Real.pi_lt_d4]
-    have hexp : 1.0629 < Real.exp (-x₀ ^ 2) * Real.exp 1 := by
-      rw [← Real.exp_add]
-      have := Real.add_one_le_exp (-x₀ ^ 2 + 1)
-      nlinarith
-    have he := Real.exp_one_lt_d9
-    have hp : 0.391 < Real.exp (-x₀ ^ 2) := by
-      by_contra! h
-      nlinarith [Real.exp_pos 1]
-    nlinarith
-  · rw [hval, div_lt_iff₀ (by positivity)]
-    have hpi : 1.7724 < √Real.pi := by
-      rw [Real.lt_sqrt (by norm_num)]
-      linarith [Real.pi_gt_d4]
-    have hexp : Real.exp 1 < Real.exp (x₀ ^ 2) * 1.0695 := by
-      have h3 : Real.exp 1 = Real.exp (x₀ ^ 2) * Real.exp (1 - x₀ ^ 2) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      have h4 := Real.add_one_le_exp (-(1 - x₀ ^ 2))
-      have h5 : Real.exp (1 - x₀ ^ 2) * Real.exp (-(1 - x₀ ^ 2)) = 1 := by
-        rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-      rw [h3]
-      refine mul_lt_mul_of_pos_left ?_ (Real.exp_pos _)
-      have h6 : 0.93508 < Real.exp (-(1 - x₀ ^ 2)) := by nlinarith
-      nlinarith [Real.exp_pos (1 - x₀ ^ 2)]
-    have he := Real.exp_one_gt_d9
-    have h7 : Real.exp (-x₀ ^ 2) * Real.exp (x₀ ^ 2) = 1 := by
-      rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-    have hp : Real.exp (-x₀ ^ 2) < 0.3935 := by
-      have h8 : 2.5416 < Real.exp (x₀ ^ 2) := by linarith
-      nlinarith [Real.exp_pos (-x₀ ^ 2)]
-    nlinarith [Real.exp_pos (-x₀ ^ 2)]
+  · rw [hval]
+    exact lt_mul_exp_neg_sq_div_sqrt_pi h1 h2
+  · rw [hval]
+    exact mul_exp_neg_sq_div_sqrt_pi_lt h1 h2
 
 /-- The drag `C G(v / v_T)` with `C > 0` has the greatest value `C g`, where `g` lies between
 `0.213` and `0.215`. A constant force `F` exceeds the drag at all speeds if and only if it exceeds

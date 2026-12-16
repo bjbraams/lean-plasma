@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # The parallel current in the banana regime
 
+The current of passing particles that gradients and an electric field drive.
+
 ## i. Overview
 
 The bounce-averaged kinetic equation determines the current along the magnetic field that gradients
@@ -119,6 +121,135 @@ private lemma integral_div_sqrt_le {b : ℝ} (hb : 0 < b) (hbm : b ≤ Bmax)
   rw [h2]
   linarith
 
+/-- The function `λ / √(1 - λ B_max)` is integrable over the passing region. -/
+private lemma integrableOn_div_sqrt_max (hB : 0 < Bmax) :
+    IntegrableOn (fun l => l / √(1 - l * Bmax)) (Ioo 0 (1 / Bmax)) := by
+  have h1 := ((isSurfaceFieldStrength_const hB).intervalIntegrable_inv_average
+    (σ := Measure.dirac ())).continuousOn_mul (g := fun l => l) continuousOn_id
+  rw [intervalIntegrable_iff_integrableOn_Ioo_of_le (by positivity)] at h1
+  refine h1.congr_fun (fun l _ => ?_) measurableSet_Ioo
+  simp [div_eq_mul_inv]
+
+/-- For passing particles `λ / √(1 - λ B)` is largest at the maximum of the field strength. -/
+private lemma IsSurfaceFieldStrength.div_sqrt_le (h : IsSurfaceFieldStrength B Bmin Bmax) {l : ℝ}
+    (hl : l ∈ Ioo 0 (1 / Bmax)) (x : α) : l / √(1 - l * B x) ≤ l / √(1 - l * Bmax) :=
+  div_le_div_of_nonneg_left hl.1.le (Real.sqrt_pos.mpr (passing_pos hl))
+    (Real.sqrt_le_sqrt (h.one_sub_le hl.1.le x))
+
+/-- The weight `(B² / N)²` is at most its value at the maximum of the field strength. -/
+private lemma IsSurfaceFieldStrength.weight_le (h : IsSurfaceFieldStrength B Bmin Bmax) {N : ℝ}
+    (hN : 0 < N) (x : α) : (B x ^ 2 / N) ^ 2 ≤ (Bmax ^ 2 / N) ^ 2 := by
+  refine pow_le_pow_left₀ (by positivity) ?_ 2
+  exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (h.field_pos x).le (h.upper x) 2) hN.le
+
+/-- The weighted function `(B² / N)² λ / √(1 - λ B)` is integrable over the product of the passing
+region and the surface. -/
+private lemma IsSurfaceFieldStrength.integrable_weight_mul_div_sqrt
+    (h : IsSurfaceFieldStrength B Bmin Bmax) {N : ℝ} (hN : 0 < N) :
+    Integrable (Function.uncurry fun l x => (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)))
+      ((volume.restrict (Ioo 0 (1 / Bmax))).prod σ) := by
+  have hmeasB := h.measurable
+  have h1 : Integrable (fun z : ℝ × α => (Bmax ^ 2 / N) ^ 2 * (z.1 / √(1 - z.1 * Bmax)))
+      ((volume.restrict (Ioo 0 (1 / Bmax))).prod σ) :=
+    (Integrable.comp_fst (ν := σ) (integrableOn_div_sqrt_max (h.max_pos (σ := σ)))).const_mul _
+  refine h1.mono' ?_ ?_
+  · have : Measurable fun z : ℝ × α =>
+        (B z.2 ^ 2 / N) ^ 2 * (z.1 / √(1 - z.1 * B z.2)) := by fun_prop
+    exact this.aestronglyMeasurable
+  · have h2 : ∀ᵐ z ∂((volume.restrict (Ioo 0 (1 / Bmax))).prod σ), z.1 ∈ Ioo 0 (1 / Bmax) :=
+      Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioo)
+    filter_upwards [h2] with z hz
+    have hz0 : 0 ≤ z.1 := hz.1.le
+    rw [Function.uncurry, Real.norm_of_nonneg (by positivity)]
+    exact mul_le_mul (h.weight_le hN z.2) (h.div_sqrt_le hz z.2) (by positivity) (by positivity)
+
+/-- The inequality of Cauchy and Schwarz with the weight `B² / ⟨B²⟩`. It bounds
+`1 / ⟨√(1 - λ B)⟩` by the average of `(B² / ⟨B²⟩)² / √(1 - λ B)`. -/
+private lemma IsSurfaceFieldStrength.div_average_sqrt_le
+    (h : IsSurfaceFieldStrength B Bmin Bmax) {l : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) :
+    l / ∫ x, √(1 - l * B x) ∂σ ≤
+      ∫ x, (B x ^ 2 / ∫ x, B x ^ 2 ∂σ) ^ 2 * (l / √(1 - l * B x)) ∂σ := by
+  have hB2 := h.average_sq_pos (σ := σ)
+  have hmeasB := h.measurable
+  have hl0 : 0 ≤ l := hl.1.le
+  set N := ∫ x, B x ^ 2 ∂σ with hN
+  set M := ∫ x, √(1 - l * B x) ∂σ with hM
+  have hM0 : 0 < M := h.average_pos hl
+  have i1 : Integrable (fun x => (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x))) σ := by
+    refine IsSurfaceFieldStrength.integrable_of_le _ (by fun_prop)
+      (C := (Bmax ^ 2 / N) ^ 2 * (l / √(1 - l * Bmax))) fun x => ?_
+    rw [abs_of_nonneg (by positivity)]
+    exact mul_le_mul (h.weight_le hB2 x) (h.div_sqrt_le hl x) (by positivity) (by positivity)
+  have i2 : Integrable (fun x => 2 * l / M / N * B x ^ 2 - l / M ^ 2 * √(1 - l * B x)) σ :=
+    (h.integrable_sq.const_mul _).sub ((h.integrable_sqrt hl0).const_mul _)
+  have h1 := integral_mono i2 i1 fun x => ?_
+  · rw [integral_sub (h.integrable_sq.const_mul _) ((h.integrable_sqrt hl0).const_mul _),
+      integral_const_mul, integral_const_mul, ← hN, ← hM] at h1
+    refine le_trans (le_of_eq ?_) h1
+    field_simp
+    ring
+  · have h2 : 0 < √(1 - l * B x) :=
+      Real.sqrt_pos.mpr ((passing_pos hl).trans_le (h.one_sub_le hl0 x))
+    dsimp only
+    rw [← sub_nonneg]
+    have h3 : (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) -
+        (2 * l / M / N * B x ^ 2 - l / M ^ 2 * √(1 - l * B x)) =
+          l / √(1 - l * B x) * (B x ^ 2 / N - √(1 - l * B x) / M) ^ 2 := by
+      generalize √(1 - l * B x) = r at h2 ⊢
+      field_simp
+      ring
+    rw [h3]
+    positivity
+
+/-- The integral of the weighted function `(B² / N)² λ / √(1 - λ B)` over the passing region. -/
+private lemma IsSurfaceFieldStrength.setIntegral_weight_mul_div_sqrt_le
+    (h : IsSurfaceFieldStrength B Bmin Bmax) {N : ℝ} (hN : 0 < N) (x : α) :
+    ∫ l in Ioo (0 : ℝ) (1 / Bmax), (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) ≤
+      4 / 3 / N ^ 2 * B x ^ 2 := by
+  have hBx := h.field_pos x
+  have hB : 0 < Bmax := hBx.trans_le (h.upper x)
+  have hc : 0 ≤ 1 / Bmax := by positivity
+  have hi : IntervalIntegrable (fun l => l / √(1 - l * B x)) volume 0 (1 / Bmax) := by
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hc]
+    refine Integrable.mono' (integrableOn_div_sqrt_max hB) ?_ ?_
+    · exact (by fun_prop : Measurable fun l => l / √(1 - l * B x)).aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem measurableSet_Ioo] with l hl
+      rw [Real.norm_of_nonneg (div_nonneg hl.1.le (Real.sqrt_nonneg _))]
+      exact h.div_sqrt_le hl x
+  rw [integral_const_mul, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hc]
+  refine (mul_le_mul_of_nonneg_left (integral_div_sqrt_le hBx (h.upper x) hi)
+    (by positivity)).trans (le_of_eq ?_)
+  field_simp
+
+/-- The integral in the effective fraction of passing particles is at most its value for a uniform
+field with the same average of `B²`. -/
+private lemma IsSurfaceFieldStrength.integral_div_average_sqrt_le
+    (h : IsSurfaceFieldStrength B Bmin Bmax) :
+    ∫ l in (0 : ℝ)..1 / Bmax, l / ∫ x, √(1 - l * B x) ∂σ ≤ 4 / 3 / ∫ x, B x ^ 2 ∂σ := by
+  have hB : 0 < Bmax := h.max_pos (σ := σ)
+  have hc : 0 ≤ 1 / Bmax := by positivity
+  have hB2 := h.average_sq_pos (σ := σ)
+  have hprod := h.integrable_weight_mul_div_sqrt (σ := σ) hB2
+  set N := ∫ x, B x ^ 2 ∂σ with hN
+  have hQi : IntegrableOn (fun l => l / ∫ x, √(1 - l * B x) ∂σ) (Ioo 0 (1 / Bmax)) := by
+    have h2 := (h.intervalIntegrable_inv_average (σ := σ)).continuousOn_mul
+      (g := fun l => l) continuousOn_id
+    rwa [intervalIntegrable_iff_integrableOn_Ioo_of_le hc] at h2
+  rw [intervalIntegral.integral_of_le hc, integral_Ioc_eq_integral_Ioo]
+  calc ∫ l in Ioo (0 : ℝ) (1 / Bmax), l / ∫ x, √(1 - l * B x) ∂σ
+      ≤ ∫ l in Ioo (0 : ℝ) (1 / Bmax), ∫ x, (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) ∂σ :=
+        setIntegral_mono_on hQi hprod.integral_prod_left measurableSet_Ioo
+          fun l hl => h.div_average_sqrt_le hl
+    _ = ∫ x, (∫ l in Ioo (0 : ℝ) (1 / Bmax),
+          (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x))) ∂σ :=
+        integral_integral_swap hprod
+    _ ≤ ∫ x, 4 / 3 / N ^ 2 * B x ^ 2 ∂σ :=
+        integral_mono hprod.integral_prod_right (h.integrable_sq.const_mul _)
+          (h.setIntegral_weight_mul_div_sqrt_le hB2)
+    _ = 4 / 3 / N := by
+        rw [integral_const_mul, ← hN]
+        field_simp
+
 /-- The effective fraction of trapped particles is between zero and one for every variation of the
 field strength. The lower bound is a consequence of the inequality of Cauchy and Schwarz. -/
 lemma IsSurfaceFieldStrength.effectiveTrappedFraction_mem
@@ -126,113 +257,17 @@ lemma IsSurfaceFieldStrength.effectiveTrappedFraction_mem
   have hB : 0 < Bmax := h.max_pos (σ := σ)
   have hc : 0 < 1 / Bmax := by positivity
   have hB2 := h.average_sq_pos (σ := σ)
-  set N := ∫ x, B x ^ 2 ∂σ with hN
+  have hQ := h.integral_div_average_sqrt_le (σ := σ)
   have hQ0 : 0 ≤ ∫ l in (0 : ℝ)..1 / Bmax, l / ∫ x, √(1 - l * B x) ∂σ :=
     intervalIntegral.integral_nonneg hc.le fun l hl =>
       div_nonneg hl.1 (integral_nonneg fun x => Real.sqrt_nonneg _)
-  suffices hQ : ∫ l in (0 : ℝ)..1 / Bmax, l / ∫ x, √(1 - l * B x) ∂σ ≤ 4 / 3 / N by
-    rw [effectiveTrappedFraction, ← hN]
-    constructor
-    · have h1 := mul_le_mul_of_nonneg_left hQ (by positivity : 0 ≤ 3 / 4 * N)
-      have h2 : 3 / 4 * N * (4 / 3 / N) = 1 := by field_simp
-      linarith
-    · linarith [mul_nonneg (by positivity : 0 ≤ 3 / 4 * N) hQ0]
-  -- An integrable bound for the integrand on the product of the surface and the passing region.
-  let D : ℝ → ℝ := fun l => l / √(1 - l * Bmax)
-  have hmeasB := h.measurable
-  have hDi : IntegrableOn D (Ioo 0 (1 / Bmax)) := by
-    have h1 := (isSurfaceFieldStrength_const hB).intervalIntegrable_inv_average
-      (σ := Measure.dirac ())
-    have h2 := h1.continuousOn_mul (g := fun l => l) continuousOn_id
-    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hc.le] at h2
-    refine h2.congr_fun (fun l _ => ?_) measurableSet_Ioo
-    simp [D, div_eq_mul_inv]
-  have hle (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) (x : α) :
-      0 ≤ l / √(1 - l * B x) ∧ l / √(1 - l * B x) ≤ D l := by
-    have h1 := Real.sqrt_pos.mpr (passing_pos hl)
-    have h2 := Real.sqrt_le_sqrt (h.one_sub_le hl.1.le x)
-    have h3 := hl.1
-    exact ⟨by positivity, div_le_div_of_nonneg_left h3.le h1 h2⟩
-  have hw (x : α) : 0 ≤ (B x ^ 2 / N) ^ 2 ∧ (B x ^ 2 / N) ^ 2 ≤ (Bmax ^ 2 / N) ^ 2 := by
-    refine ⟨by positivity, pow_le_pow_left₀ (by positivity) ?_ 2⟩
-    exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (h.field_pos x).le (h.upper x) 2) hB2.le
-  have hprod : Integrable (Function.uncurry fun l x => (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)))
-      ((volume.restrict (Ioo 0 (1 / Bmax))).prod σ) := by
-    have h1 : Integrable (fun z : ℝ × α => (Bmax ^ 2 / N) ^ 2 * D z.1)
-        ((volume.restrict (Ioo 0 (1 / Bmax))).prod σ) :=
-      (Integrable.comp_fst (ν := σ) hDi).const_mul _
-    refine h1.mono' ?_ ?_
-    · have : Measurable fun z : ℝ × α =>
-          (B z.2 ^ 2 / N) ^ 2 * (z.1 / √(1 - z.1 * B z.2)) := by fun_prop
-      exact this.aestronglyMeasurable
-    · have h2 : ∀ᵐ z ∂((volume.restrict (Ioo 0 (1 / Bmax))).prod σ), z.1 ∈ Ioo 0 (1 / Bmax) :=
-        Measure.quasiMeasurePreserving_fst.ae (ae_restrict_mem measurableSet_Ioo)
-      filter_upwards [h2] with z hz
-      have h3 := hle z.1 hz z.2
-      have h4 := hw z.2
-      rw [Function.uncurry, Real.norm_of_nonneg (mul_nonneg h4.1 h3.1)]
-      exact mul_le_mul h4.2 h3.2 h3.1 (by positivity)
-  -- The inequality of Cauchy and Schwarz with the weight `B² / ⟨B²⟩`.
-  have hCS (l : ℝ) (hl : l ∈ Ioo 0 (1 / Bmax)) : l / ∫ x, √(1 - l * B x) ∂σ ≤
-      ∫ x, (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) ∂σ := by
-    set M := ∫ x, √(1 - l * B x) ∂σ with hM
-    have hM0 : 0 < M := h.average_pos hl
-    have i1 : Integrable (fun x => (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x))) σ := by
-      refine IsSurfaceFieldStrength.integrable_of_le _ (by fun_prop)
-        (C := (Bmax ^ 2 / N) ^ 2 * D l) fun x => ?_
-      rw [abs_of_nonneg (mul_nonneg (hw x).1 (hle l hl x).1)]
-      exact mul_le_mul (hw x).2 (hle l hl x).2 (hle l hl x).1 (by positivity)
-    have i2 : Integrable (fun x => 2 * l / M / N * B x ^ 2 - l / M ^ 2 * √(1 - l * B x)) σ :=
-      (h.integrable_sq.const_mul _).sub ((h.integrable_sqrt hl.1.le).const_mul _)
-    have h1 := integral_mono i2 i1 fun x => ?_
-    · rw [integral_sub (h.integrable_sq.const_mul _) ((h.integrable_sqrt hl.1.le).const_mul _),
-        integral_const_mul, integral_const_mul, ← hN, ← hM] at h1
-      refine le_trans (le_of_eq ?_) h1
-      field_simp
-      ring
-    · have h2 : 0 < √(1 - l * B x) :=
-        Real.sqrt_pos.mpr ((passing_pos hl).trans_le (h.one_sub_le hl.1.le x))
-      dsimp only
-      rw [← sub_nonneg]
-      have h3 : (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) -
-          (2 * l / M / N * B x ^ 2 - l / M ^ 2 * √(1 - l * B x)) =
-            l / √(1 - l * B x) * (B x ^ 2 / N - √(1 - l * B x) / M) ^ 2 := by
-        generalize √(1 - l * B x) = r at h2 ⊢
-        field_simp
-        ring
-      rw [h3]
-      exact mul_nonneg (hle l hl x).1 (sq_nonneg _)
-  have hpt (x : α) : ∫ l in Ioo (0 : ℝ) (1 / Bmax), (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) ≤
-      4 / 3 / N ^ 2 * B x ^ 2 := by
-    have hBx := h.field_pos x
-    have i1 : IntervalIntegrable (fun l => l / √(1 - l * B x)) volume 0 (1 / Bmax) := by
-      rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hc.le]
-      refine Integrable.mono' hDi ?_ ?_
-      · exact (by fun_prop : Measurable fun l => l / √(1 - l * B x)).aestronglyMeasurable
-      · filter_upwards [ae_restrict_mem measurableSet_Ioo] with l hl
-        rw [Real.norm_of_nonneg (hle l hl x).1]
-        exact (hle l hl x).2
-    rw [integral_const_mul, ← integral_Ioc_eq_integral_Ioo,
-      ← intervalIntegral.integral_of_le hc.le]
-    refine (mul_le_mul_of_nonneg_left (integral_div_sqrt_le hBx (h.upper x) i1)
-      (hw x).1).trans (le_of_eq ?_)
-    field_simp
-  have hQi : IntegrableOn (fun l => l / ∫ x, √(1 - l * B x) ∂σ) (Ioo 0 (1 / Bmax)) := by
-    have h2 := (h.intervalIntegrable_inv_average (σ := σ)).continuousOn_mul
-      (g := fun l => l) continuousOn_id
-    rwa [intervalIntegrable_iff_integrableOn_Ioo_of_le hc.le] at h2
-  rw [intervalIntegral.integral_of_le hc.le, integral_Ioc_eq_integral_Ioo]
-  calc ∫ l in Ioo (0 : ℝ) (1 / Bmax), l / ∫ x, √(1 - l * B x) ∂σ
-      ≤ ∫ l in Ioo (0 : ℝ) (1 / Bmax), ∫ x, (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x)) ∂σ :=
-        setIntegral_mono_on hQi hprod.integral_prod_left measurableSet_Ioo hCS
-    _ = ∫ x, (∫ l in Ioo (0 : ℝ) (1 / Bmax),
-          (B x ^ 2 / N) ^ 2 * (l / √(1 - l * B x))) ∂σ :=
-        integral_integral_swap hprod
-    _ ≤ ∫ x, 4 / 3 / N ^ 2 * B x ^ 2 ∂σ :=
-        integral_mono hprod.integral_prod_right (h.integrable_sq.const_mul _) hpt
-    _ = 4 / 3 / N := by
-        rw [integral_const_mul, ← hN]
-        field_simp
+  rw [effectiveTrappedFraction]
+  set N := ∫ x, B x ^ 2 ∂σ
+  constructor
+  · have h1 := mul_le_mul_of_nonneg_left hQ (by positivity : 0 ≤ 3 / 4 * N)
+    have h2 : 3 / 4 * N * (4 / 3 / N) = 1 := by field_simp
+    linarith
+  · linarith [mul_nonneg (by positivity : 0 ≤ 3 / 4 * N) hQ0]
 
 /-!
 

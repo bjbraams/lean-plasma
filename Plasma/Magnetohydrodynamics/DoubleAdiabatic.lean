@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # The double-adiabatic equations
 
+A collisionless fluid with different pressures along and across the field.
+
 ## i. Overview
 
 In a collisionless magnetized plasma the pressure `p⊥` across the magnetic field differs from the

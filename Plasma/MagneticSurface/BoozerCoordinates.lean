@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 # Boozer and Hamada coordinates
 
+Angles in which the field lines are straight and the field has a simple covariant form.
+
 ## i. Overview
 
 Let the magnetic field be straight in the angles `θ` and `ζ`, with the rotational transform `ι`. For
@@ -117,6 +119,38 @@ end Shift
 
 -/
 
+/-- If `∂_ζ b_θ = ∂_θ b_ζ`, then the derivative of the integral of `b_ζ` from `0` to `ζ` with
+respect to `θ` is the change of `b_θ` from `0` to `ζ`. -/
+private lemma hasDerivAt_integral_of_curl_eq_zero {bθ bζ : ℝ → ℝ → ℝ}
+    (h₁ : ContDiff ℝ 1 (Function.uncurry bθ)) (h₂ : ContDiff ℝ 1 (Function.uncurry bζ))
+    (hcurl : ∀ θ ζ, deriv (bθ θ) ζ = deriv (fun θ => bζ θ ζ) θ) (θ ζ : ℝ) :
+    HasDerivAt (fun θ => ∫ s in (0 : ℝ)..ζ, bζ θ s) (bθ θ ζ - bθ θ 0) θ := by
+  have c₂ (θ : ℝ) : Continuous (bζ θ) :=
+    h₂.continuous.comp (by fun_prop : Continuous fun s : ℝ => (θ, s))
+  have hc : Continuous (Function.uncurry fun θ ζ => deriv (fun θ => bζ θ ζ) θ) :=
+    (contDiff_deriv_fst (n := 0) (by simpa using h₂)).continuous
+  have hcθ : Continuous fun s => deriv (bθ θ) s := by
+    simp only [hcurl]
+    exact hc.comp (by fun_prop : Continuous fun s : ℝ => (θ, s))
+  have h3 : ∫ s in (0 : ℝ)..ζ, deriv (fun θ => bζ θ s) θ = bθ θ ζ - bθ θ 0 := by
+    simp only [← hcurl]
+    exact intervalIntegral.integral_deriv_eq_sub
+      (fun s _ => (hasDerivAt_snd_of_uncurry (h₁.differentiable one_ne_zero) θ s).differentiableAt)
+      (hcθ.intervalIntegrable _ _)
+  rw [← h3]
+  obtain ⟨C, hC⟩ := ((isCompact_closedBall θ 1).prod (isCompact_uIcc (a := (0 : ℝ))
+    (b := ζ))).exists_bound_of_continuousOn hc.continuousOn
+  refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun θ s => bζ θ s) (F' := fun θ s => deriv (fun θ => bζ θ s) θ) (bound := fun _ => C)
+    (Metric.ball_mem_nhds θ one_pos) (.of_forall fun θ => (c₂ θ).aestronglyMeasurable)
+    ((c₂ θ).intervalIntegrable _ _)
+    (hc.comp (by fun_prop : Continuous fun s : ℝ => (θ, s))).aestronglyMeasurable
+    (.of_forall fun s hs r hr => ?_) intervalIntegrable_const
+    (.of_forall fun s _ r _ => ?_)).2
+  · exact hC (r, s) ⟨Metric.ball_subset_closedBall hr, Set.uIoc_subset_uIcc hs⟩
+  · exact (hasDerivAt_fst_of_uncurry (h₂.differentiable one_ne_zero)
+      r s).differentiableAt.hasDerivAt
+
 /-- Let `b_θ` and `b_ζ` be periodic functions of two angles with `∂_ζ b_θ = ∂_θ b_ζ`. Then there are
 constants `I` and `G` and a periodic function `h` with `b_θ = I + ∂_θ h` and `b_ζ = G + ∂_ζ h`. The
 condition on the derivatives means that the current density has no component normal to the
@@ -131,8 +165,6 @@ lemma exists_covariant_potential {bθ bζ : ℝ → ℝ → ℝ} (h₁ : ContDif
       (∀ θ ζ, HasDerivAt (fun θ => h θ ζ) (bθ θ ζ - I) θ) ∧
       ∀ θ ζ, HasDerivAt (h θ) (bζ θ ζ - G) ζ := by
   have hπ := Real.two_pi_pos.ne'
-  have hd₁ := h₁.differentiable one_ne_zero
-  have hd₂ := h₂.differentiable one_ne_zero
   have c₁ : Continuous fun s => bθ s 0 :=
     h₁.continuous.comp (by fun_prop : Continuous fun s : ℝ => (s, (0 : ℝ)))
   have c₂ (θ : ℝ) : Continuous (bζ θ) :=
@@ -141,32 +173,9 @@ lemma exists_covariant_potential {bθ bζ : ℝ → ℝ → ℝ} (h₁ : ContDif
   set G := (2 * Real.pi)⁻¹ * ∫ s in (0 : ℝ)..2 * Real.pi, bζ 0 s with hG
   set h : ℝ → ℝ → ℝ := fun θ ζ =>
     (∫ s in (0 : ℝ)..θ, bθ s 0) + (∫ s in (0 : ℝ)..ζ, bζ θ s) - I * θ - G * ζ with hh
-  -- The derivative of the second integral with respect to `θ`.
-  have hpar (θ ζ : ℝ) : HasDerivAt (fun θ => ∫ s in (0 : ℝ)..ζ, bζ θ s) (bθ θ ζ - bθ θ 0) θ := by
-    have hc : Continuous (Function.uncurry fun θ ζ => deriv (fun θ => bζ θ ζ) θ) :=
-      (contDiff_deriv_fst (n := 0) (by simpa using h₂)).continuous
-    have hcθ : Continuous fun s => deriv (bθ θ) s := by
-      simp only [hcurl]
-      exact hc.comp (by fun_prop : Continuous fun s : ℝ => (θ, s))
-    have h3 : ∫ s in (0 : ℝ)..ζ, deriv (fun θ => bζ θ s) θ = bθ θ ζ - bθ θ 0 := by
-      simp only [← hcurl]
-      exact intervalIntegral.integral_deriv_eq_sub
-        (fun s _ => (hasDerivAt_snd_of_uncurry hd₁ θ s).differentiableAt)
-        (hcθ.intervalIntegrable _ _)
-    rw [← h3]
-    obtain ⟨C, hC⟩ := ((isCompact_closedBall θ 1).prod (isCompact_uIcc (a := (0 : ℝ))
-      (b := ζ))).exists_bound_of_continuousOn hc.continuousOn
-    refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      (F := fun θ s => bζ θ s) (F' := fun θ s => deriv (fun θ => bζ θ s) θ) (bound := fun _ => C)
-      (Metric.ball_mem_nhds θ one_pos) (.of_forall fun θ => (c₂ θ).aestronglyMeasurable)
-      ((c₂ θ).intervalIntegrable _ _)
-      (hc.comp (by fun_prop : Continuous fun s : ℝ => (θ, s))).aestronglyMeasurable
-      (.of_forall fun s hs r hr => ?_) intervalIntegrable_const
-      (.of_forall fun s _ r _ => ?_)).2
-    · exact hC (r, s) ⟨Metric.ball_subset_closedBall hr, Set.uIoc_subset_uIcc hs⟩
-    · exact (hasDerivAt_fst_of_uncurry hd₂ r s).differentiableAt.hasDerivAt
   have hdθ (θ ζ : ℝ) : HasDerivAt (fun θ => h θ ζ) (bθ θ ζ - I) θ := by
-    refine ((((c₁.integral_hasStrictDerivAt 0 θ).hasDerivAt.fun_add (hpar θ ζ)).fun_sub
+    refine ((((c₁.integral_hasStrictDerivAt 0 θ).hasDerivAt.fun_add
+      (hasDerivAt_integral_of_curl_eq_zero h₁ h₂ hcurl θ ζ)).fun_sub
       ((hasDerivAt_id' θ).const_mul I)).fun_sub (hasDerivAt_const θ (G * ζ))).congr_deriv ?_
     ring
   have hdζ (θ ζ : ℝ) : HasDerivAt (h θ) (bζ θ ζ - G) ζ := by
@@ -337,6 +346,34 @@ lemma det_fderiv_angleShift (ι : ℝ) {ν : ℝ × ℝ → ℝ} {p : ℝ × ℝ
   simp [LinearMap.toMatrix_apply]
   ring
 
+/-- A continuous function that is periodic in both variables with the period `2 π` is bounded. -/
+private lemma exists_abs_le_of_periodic {ν : ℝ × ℝ → ℝ} (hν : Continuous ν)
+    (hθ : ∀ θ ζ, ν (θ + 2 * Real.pi, ζ) = ν (θ, ζ))
+    (hζ : ∀ θ ζ, ν (θ, ζ + 2 * Real.pi) = ν (θ, ζ)) : ∃ C, ∀ p, |ν p| ≤ C := by
+  obtain ⟨C, hC⟩ := ((isCompact_Icc (a := (0 : ℝ)) (b := 2 * Real.pi)).prod
+    (isCompact_Icc (a := (0 : ℝ)) (b := 2 * Real.pi))).exists_bound_of_continuousOn
+      hν.continuousOn
+  refine ⟨C, fun p => ?_⟩
+  obtain ⟨a, ha, ha'⟩ := (show Function.Periodic (fun θ => ν (θ, p.2)) (2 * Real.pi) from
+    fun θ => hθ θ _).exists_mem_Ico₀ Real.two_pi_pos p.1
+  obtain ⟨b, hb, hb'⟩ := (show Function.Periodic (fun ζ => ν (a, ζ)) (2 * Real.pi) from
+    hζ _).exists_mem_Ico₀ Real.two_pi_pos p.2
+  have h1 : ν p = ν (a, b) := ha'.trans hb'
+  rw [h1]
+  exact hC (a, b) ⟨Set.Ico_subset_Icc_self ha, Set.Ico_subset_Icc_self hb⟩
+
+/-- A function on the real line whose derivative has no zero is injective. -/
+private lemma injective_of_hasDerivAt_ne_zero {f f' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)
+    (hf' : ∀ x, f' x ≠ 0) : Function.Injective f := by
+  have hc (s : Set ℝ) : ContinuousOn f s := fun x _ => (hf x).continuousAt.continuousWithinAt
+  intro a b h
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · obtain ⟨c, -, h1⟩ := exists_hasDerivAt_eq_zero hlt (hc _) h fun x _ => hf x
+    exact hf' c h1
+  · obtain ⟨c, -, h1⟩ := exists_hasDerivAt_eq_zero hlt (hc _) h.symm fun x _ => hf x
+    exact hf' c h1
+
 /-- If the function `ν` is periodic and the determinant does not vanish then the change of the
 angles is a bijection of the plane. -/
 lemma angleShift_bijective (ι : ℝ) {ν : ℝ × ℝ → ℝ} (hν : Differentiable ℝ ν)
@@ -344,18 +381,7 @@ lemma angleShift_bijective (ι : ℝ) {ν : ℝ × ℝ → ℝ} (hν : Different
     (hdet : ∀ p, 1 + fderiv ℝ ν p (0, 1) + ι * fderiv ℝ ν p (1, 0) ≠ 0) :
     Function.Bijective (angleShift ι ν) := by
   -- The function `ν` is bounded.
-  obtain ⟨C, hC⟩ : ∃ C, ∀ p, |ν p| ≤ C := by
-    obtain ⟨C, hC⟩ := ((isCompact_Icc (a := (0 : ℝ)) (b := 2 * Real.pi)).prod
-      (isCompact_Icc (a := (0 : ℝ)) (b := 2 * Real.pi))).exists_bound_of_continuousOn
-        hν.continuous.continuousOn
-    refine ⟨C, fun p => ?_⟩
-    obtain ⟨a, ha, ha'⟩ := (show Function.Periodic (fun θ => ν (θ, p.2)) (2 * Real.pi) from
-      fun θ => hθ θ _).exists_mem_Ico₀ Real.two_pi_pos p.1
-    obtain ⟨b, hb, hb'⟩ := (show Function.Periodic (fun ζ => ν (a, ζ)) (2 * Real.pi) from
-      hζ _).exists_mem_Ico₀ Real.two_pi_pos p.2
-    have h1 : ν p = ν (a, b) := ha'.trans hb'
-    rw [h1]
-    exact hC (a, b) ⟨Set.Ico_subset_Icc_self ha, Set.Ico_subset_Icc_self hb⟩
+  obtain ⟨C, hC⟩ := exists_abs_le_of_periodic hν.continuous hθ hζ
   -- The map preserves the lines in the direction `(ι, 1)`.
   set φ : ℝ × ℝ → ℝ → ℝ := fun p s => s + ν (p.1 + ι * s, p.2 + s) with hφ
   have hφd (p : ℝ × ℝ) (s : ℝ) : HasDerivAt (φ p) (1 + fderiv ℝ ν (p.1 + ι * s, p.2 + s) (0, 1) +
@@ -389,15 +415,7 @@ lemma angleShift_bijective (ι : ℝ) {ν : ℝ × ℝ → ℝ} (hν : Different
       have h5 : ν p' = ν (p.1 + ι * s, p.2 + s) := by rw [← h3]
       simp only [hφ, mul_zero, add_zero, zero_add, Prod.mk.eta, ← h5]
       linarith
-    have hs0 : s = 0 := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hlt
-      · obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_zero hlt (hφc p).continuousOn h4.symm
-          fun r _ => hφd p r
-        exact hdet _ hc
-      · obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_zero hlt (hφc p).continuousOn h4
-          fun r _ => hφd p r
-        exact hdet _ hc
+    have hs0 : s = 0 := (injective_of_hasDerivAt_ne_zero (hφd p) (fun _ => hdet _) h4).symm
     rw [h3, hs0]
     simp
   · intro p

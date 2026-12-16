@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Energy and Casimir functionals at a stationary state
 
+A conserved functional that measures the distance to a stationary state.
+
 ## i. Overview
 
 In a collisionless plasma the energy and the integrals of functions of the distribution function are
@@ -138,6 +140,16 @@ lemma hasDerivAt_casimirDensity (hG : ∀ e, HasDerivAt G (G' e) e) (hG' : ∀ e
 
 -/
 
+/-- If the continuous function `f₀` has values in an open set `U`, then `f₀ + s g` has values in `U`
+on a compact set for small `s`. -/
+private lemma eventually_forall_add_mul_mem {X : Type*} [TopologicalSpace X] {K : Set X}
+    (hK : IsCompact K) {f₀ g : X → ℝ} (hf₀ : Continuous f₀) (hg : Continuous g) {U : Set ℝ}
+    (hU : IsOpen U) (hfU : ∀ x, f₀ x ∈ U) : ∀ᶠ s : ℝ in 𝓝 0, ∀ x ∈ K, f₀ x + s * g x ∈ U := by
+  refine hK.eventually_forall_of_forall_eventually fun x _ => ?_
+  have hline : Continuous fun p : ℝ × X => f₀ p.2 + p.1 * g p.2 := by fun_prop
+  refine hline.continuousAt.eventually_mem (hU.mem_nhds ?_)
+  simpa using hfU x
+
 /-- Differentiation of `∫ c (f₀ + s g) h` over a compact set with respect to `s`. The values of `f₀`
 are in an open set where `c` is continuously differentiable. -/
 private lemma hasDerivAt_integral_line {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
@@ -148,10 +160,7 @@ private lemma hasDerivAt_integral_line {X : Type*} [TopologicalSpace X] [Measura
     ∀ᶠ s : ℝ in 𝓝 0, HasDerivAt (fun s => ∫ x in K, c (f₀ x + s * g x) * h x ∂μ)
       (∫ x in K, c' (f₀ x + s * g x) * (g x * h x) ∂μ) s := by
   have hline : Continuous fun p : ℝ × X => f₀ p.2 + p.1 * g p.2 := by fun_prop
-  have hev : ∀ᶠ s : ℝ in 𝓝 0, ∀ x ∈ K, f₀ x + s * g x ∈ U := by
-    refine hK.eventually_forall_of_forall_eventually fun x _ => ?_
-    refine hline.continuousAt.eventually_mem (hU.mem_nhds ?_)
-    simpa using hfU x
+  have hev := eventually_forall_add_mul_mem hK hf₀ hg hU hfU
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp hev
   have hcU : ContinuousOn c U := fun y hy => (hc y hy).continuousAt.continuousWithinAt
   have hcontc (s : ℝ) (hs : s ∈ Metric.ball 0 δ) :
@@ -377,6 +386,80 @@ private lemma energyCasimirChange_eq (hφ : ContDiff ℝ 2 φ) (hφe : Continuou
     integral_const_mul]
   ring
 
+/-- The range of a distribution function with a negative derivative is open. -/
+private lemma isOpen_range_of_deriv_neg (hG : ∀ e, HasDerivAt G (G' e) e) (hG' : ∀ e, G' e < 0) :
+    IsOpen (range G) := by
+  refine isOpen_iff_mem_nhds.mpr ?_
+  rintro _ ⟨e, rfl⟩
+  exact range_mem_nhds hG hG' e
+
+/-- The first derivative `-G⁻¹` of the density of the Casimir integral on the range of `G`. -/
+private lemma hasDerivAt_casimirDensity_of_mem (hG : ∀ e, HasDerivAt G (G' e) e)
+    (hG' : ∀ e, G' e < 0) : ∀ y ∈ range G,
+      HasDerivAt (casimirDensity G) (-Function.invFun G y) y := by
+  rintro _ ⟨e, rfl⟩
+  rw [Function.leftInverse_invFun (strictAnti_of_deriv_neg' hG hG').injective]
+  exact hasDerivAt_casimirDensity hG hG' e
+
+/-- The second derivative `-1 / G'(G⁻¹)` of the density of the Casimir integral on the range
+of `G`. -/
+private lemma hasDerivAt_neg_invFun_of_mem (hG : ∀ e, HasDerivAt G (G' e) e)
+    (hG' : ∀ e, G' e < 0) : ∀ y ∈ range G,
+      HasDerivAt (fun y => -Function.invFun G y) (-(G' (Function.invFun G y))⁻¹) y := by
+  rintro _ ⟨e, rfl⟩
+  rw [Function.leftInverse_invFun (strictAnti_of_deriv_neg' hG hG').injective]
+  exact (hasDerivAt_inverse_distribution hG hG' e).fun_neg
+
+/-- For a potential `χ` that belongs to the charge of the perturbation `g`, the work in the external
+potential and the change of the field energy of first order add up to the integral of the particle
+energy with the weight `g`. -/
+private lemma integral_particleEnergy_mul_eq (hφ : ContDiff ℝ 2 φ) (hφe : Continuous φe)
+    (hχ : ContDiff ℝ 2 χ) (hL : 0 ≤ L) (hφp : ∀ x j, φ (x + L j • basis j) = φ x)
+    (hχp : ∀ x j, χ (x + L j • basis j) = χ x) (hg : Continuous ↿g)
+    (hgR : ∀ x v, R < ‖v‖ → g x v = 0) (hP : ∀ x, -𝓕.ε₀ * Δ χ x = s.charge * ∫ v, g x v) :
+    (∫ z in phaseCell L R, particleEnergy s φe z * g (pointOfCoord z.1) z.2) +
+        𝓕.ε₀ * ∫ y in Icc 0 L, ⟪∇ φ (pointOfCoord y), ∇ χ (pointOfCoord y)⟫_ℝ =
+      ∫ z in phaseCell L R, particleEnergy s (φ + φe) z * g (pointOfCoord z.1) z.2 := by
+  have hp : Continuous pointOfCoord := (contDiff_pointOfCoord (k := 0)).continuous
+  have hgz : Continuous fun z : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) =>
+      g (pointOfCoord z.1) z.2 := hg.comp ((hp.comp continuous_fst).prodMk continuous_snd)
+  have hKi {f : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) → ℝ} (hf : Continuous f) :
+      IntegrableOn f (phaseCell L R) :=
+    hf.continuousOn.integrableOn_compact isCompact_phaseCell
+  have hφc := hφ.continuous
+  have hEe := continuous_particleEnergy (s := s) hφe
+  rw [integral_charge_mul_potential hφ hχ hL hφp hχp hg hgR hP,
+    ← integral_add (hKi (by fun_prop)) (hKi (by fun_prop))]
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  simp only [particleEnergy, Pi.add_apply]
+  ring
+
+/-- For small `σ` the change of the functional is the sum of a linear function, a quadratic function
+and the change of the Casimir integral, because the distribution function stays in the range
+of `G`. -/
+private lemma eventually_energyCasimirChange_eq (hG : ∀ e, HasDerivAt G (G' e) e)
+    (hG' : ∀ e, G' e < 0) (hφ : ContDiff ℝ 2 φ) (hφe : Continuous φe) (hχ : ContDiff ℝ 2 χ)
+    (hg : Continuous ↿g) : ∀ᶠ σ : ℝ in 𝓝 0, energyCasimirChange 𝓕 s G φ φe χ g L R σ =
+      σ * ((∫ z in phaseCell L R, particleEnergy s φe z * g (pointOfCoord z.1) z.2) +
+        𝓕.ε₀ * ∫ y in Icc 0 L, ⟪∇ φ (pointOfCoord y), ∇ χ (pointOfCoord y)⟫_ℝ) +
+      σ ^ 2 * (𝓕.ε₀ / 2 * ∫ y in Icc 0 L, ‖∇ χ (pointOfCoord y)‖ ^ 2) +
+      ((∫ z in phaseCell L R, casimirDensity G (G (particleEnergy s (φ + φe) z) +
+          σ * g (pointOfCoord z.1) z.2) * 1) -
+        ∫ z in phaseCell L R, casimirDensity G (G (particleEnergy s (φ + φe) z))) := by
+  have hp : Continuous pointOfCoord := (contDiff_pointOfCoord (k := 0)).continuous
+  have hgz : Continuous fun z : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) =>
+      g (pointOfCoord z.1) z.2 := hg.comp ((hp.comp continuous_fst).prodMk continuous_snd)
+  have hGcont : Continuous G := continuous_iff_continuousAt.mpr fun e => (hG e).continuousAt
+  have hE := continuous_particleEnergy (s := s) (hφ.continuous.add hφe)
+  have hf₀ : Continuous fun z => G (particleEnergy s (φ + φe) z) := hGcont.comp hE
+  have hmem (z) : G (particleEnergy s (φ + φe) z) ∈ range G := ⟨_, rfl⟩
+  have hcas : ContinuousOn (casimirDensity G) (range G) := fun y hy =>
+    (hasDerivAt_casimirDensity_of_mem hG hG' y hy).continuousAt.continuousWithinAt
+  filter_upwards [eventually_forall_add_mul_mem (isCompact_phaseCell (L := L) (R := R)) hf₀ hgz
+    (isOpen_range_of_deriv_neg hG hG') hmem] with σ hσ
+  exact energyCasimirChange_eq hφ hφe hχ hg (hcas.comp (by fun_prop) hσ)
+    (hcas.comp hf₀.continuousOn fun z _ => hmem z)
+
 /-- The first and the second variation of the sum of the energy and the Casimir integral. The
 distribution function `G (ε)` decreases with the particle energy. The potential `χ` belongs to the
 charge of the perturbation `g`. The first derivative of the functional along the perturbation is
@@ -395,62 +478,28 @@ lemma energyCasimir_variations (hG : ∀ e, HasDerivAt G (G' e) e) (hG' : ∀ e,
   have hinv := Function.leftInverse_invFun (strictAnti_of_deriv_neg' hG hG').injective
   have hE := continuous_particleEnergy (s := s) (hφ.continuous.add hφe)
   have hf₀ : Continuous fun z => G (particleEnergy s (φ + φe) z) := hGcont.comp hE
-  have hU : IsOpen (range G) := isOpen_iff_mem_nhds.mpr (by
-    rintro _ ⟨e, rfl⟩
-    exact range_mem_nhds hG hG' e)
+  have hU := isOpen_range_of_deriv_neg hG hG'
   have hmem (z) : G (particleEnergy s (φ + φe) z) ∈ range G := ⟨_, rfl⟩
-  have hc1 : ∀ y ∈ range G, HasDerivAt (casimirDensity G) (-Function.invFun G y) y := by
-    rintro _ ⟨e, rfl⟩
-    rw [hinv]
-    exact hasDerivAt_casimirDensity hG hG' e
-  have hc2 : ∀ y ∈ range G, HasDerivAt (fun y => -Function.invFun G y)
-      (-(G' (Function.invFun G y))⁻¹) y := by
-    rintro _ ⟨e, rfl⟩
-    rw [hinv]
-    exact (hasDerivAt_inverse_distribution hG hG' e).fun_neg
-  have hc1c : ContinuousOn (fun y => -Function.invFun G y) (range G) :=
-    (continuousOn_invFun hG hG').neg
   have hc2c : ContinuousOn (fun y => -(G' (Function.invFun G y))⁻¹) (range G) :=
     ((hGc.comp_continuousOn (continuousOn_invFun hG hG')).inv₀ fun y _ => (hG' _).ne).neg
-  have hcas : ContinuousOn (casimirDensity G) (range G) := fun y hy =>
-    (hc1 y hy).continuousAt.continuousWithinAt
+  -- the derivatives of the Casimir integral
   have hI1 := hasDerivAt_integral_line (μ := volume) (isCompact_phaseCell (L := L) (R := R)) hf₀ hgz
-    (continuous_const (y := (1 : ℝ))) hU hmem hc1 hc1c
+    (continuous_const (y := (1 : ℝ))) hU hmem (hasDerivAt_casimirDensity_of_mem hG hG')
+    (continuousOn_invFun hG hG').neg
   have hI2 := (hasDerivAt_integral_line (μ := volume) (isCompact_phaseCell (L := L) (R := R)) hf₀
-    hgz (hgz.mul (continuous_const (y := (1 : ℝ)))) hU hmem hc2 hc2c).self_of_nhds
+    hgz (hgz.mul (continuous_const (y := (1 : ℝ)))) hU hmem (hasDerivAt_neg_invFun_of_mem hG hG')
+    hc2c).self_of_nhds
+  -- the linear and the quadratic term
+  have hArw := integral_particleEnergy_mul_eq hφ hφe hχ hL hφp hχp hg hgR hP
+  have heq := eventually_energyCasimirChange_eq (𝓕 := 𝓕) (s := s) (L := L) (R := R) hG hG' hφ hφe
+    hχ hg
   set A := (∫ z in phaseCell L R, particleEnergy s φe z * g (pointOfCoord z.1) z.2) +
     𝓕.ε₀ * ∫ y in Icc 0 L, ⟪∇ φ (pointOfCoord y), ∇ χ (pointOfCoord y)⟫_ℝ with hA
   set W := 𝓕.ε₀ / 2 * ∫ y in Icc 0 L, ‖∇ χ (pointOfCoord y)‖ ^ 2 with hW
-  have hArw : A = ∫ z in phaseCell L R, particleEnergy s (φ + φe) z * g (pointOfCoord z.1) z.2 := by
-    have hKi {f : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) → ℝ} (hf : Continuous f) :
-        IntegrableOn f (phaseCell L R) :=
-      hf.continuousOn.integrableOn_compact isCompact_phaseCell
-    have hφc := hφ.continuous
-    have hEe := continuous_particleEnergy (s := s) hφe
-    rw [hA, integral_charge_mul_potential hφ hχ hL hφp hχp hg hgR hP,
-      ← integral_add (hKi (by fun_prop)) (hKi (by fun_prop))]
-    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-    simp only [particleEnergy, Pi.add_apply]
-    ring
   refine ⟨fun σ => A + 2 * σ * W + ∫ z in phaseCell L R, -Function.invFun G
     (G (particleEnergy s (φ + φe) z) + σ * g (pointOfCoord z.1) z.2) *
       (g (pointOfCoord z.1) z.2 * 1), ?_, ?_, ?_⟩
-  · have hev : ∀ᶠ σ : ℝ in 𝓝 0, ∀ z ∈ phaseCell L R,
-        G (particleEnergy s (φ + φe) z) + σ * g (pointOfCoord z.1) z.2 ∈ range G := by
-      refine isCompact_phaseCell.eventually_forall_of_forall_eventually fun z _ => ?_
-      have hline : Continuous fun p : ℝ × ((Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3)) =>
-          G (particleEnergy s (φ + φe) p.2) + p.1 * g (pointOfCoord p.2.1) p.2.2 :=
-        (hf₀.comp continuous_snd).add (continuous_fst.mul (hgz.comp continuous_snd))
-      refine hline.continuousAt.eventually_mem (hU.mem_nhds ?_)
-      simp
-    have heq : ∀ᶠ σ : ℝ in 𝓝 0, energyCasimirChange 𝓕 s G φ φe χ g L R σ =
-        σ * A + σ ^ 2 * W + ((∫ z in phaseCell L R, casimirDensity G
-          (G (particleEnergy s (φ + φe) z) + σ * g (pointOfCoord z.1) z.2) * 1) -
-            ∫ z in phaseCell L R, casimirDensity G (G (particleEnergy s (φ + φe) z))) := by
-      filter_upwards [hev] with σ hσ
-      exact energyCasimirChange_eq hφ hφe hχ hg (hcas.comp (by fun_prop) hσ)
-        (hcas.comp hf₀.continuousOn fun z _ => hmem z)
-    filter_upwards [hI1, heq.eventually_nhds] with σ h1 h2
+  · filter_upwards [hI1, heq.eventually_nhds] with σ h1 h2
     have hq : HasDerivAt (fun σ : ℝ => σ * A + σ ^ 2 * W) (A + 2 * σ * W) σ := by
       refine (((hasDerivAt_id σ).mul_const A).fun_add
         ((hasDerivAt_pow 2 σ).mul_const W)).congr_deriv ?_

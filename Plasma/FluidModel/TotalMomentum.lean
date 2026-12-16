@@ -12,6 +12,8 @@ public import Plasma.FluidModel.OhmsLaw
 
 # The momentum equation of a plasma as a single fluid
 
+The sum of the momentum equations of the electrons and the ions.
+
 ## i. Overview
 
 The plasma has ions of charge `e` and electrons of charge `-e` with equal densities `n`. The sum of
@@ -254,6 +256,45 @@ lemma continuity (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVelocities f
     electron.mass / (ion.mass + electron.mass) * he -
       ∂ₜ (fun t => density (fi t x)) t * hone
 
+/-- The velocity of the centre of mass is a differentiable function of the position and of the
+time. -/
+private lemma differentiable_plasmaVelocity (hfi : HasBoundedVelocities fi R)
+    (hfe : HasBoundedVelocities fe R) (t : Time) (x : Space) (i : Fin 3) :
+    (Differentiable ℝ fun x => plasmaVelocity ion electron (fi t x) (fe t x) i) ∧
+      Differentiable ℝ fun t => plasmaVelocity ion electron (fi t x) (fe t x) i := by
+  have hn := h.density_ne_zero
+  have hne (t : Time) (x : Space) : density (fe t x) ≠ 0 := h.density_eq t x ▸ hn t x
+  simp only [plasmaVelocity, massVelocity, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  exact ⟨(((hfi.differentiable_flux_and_meanVelocity_space hn t i).2.const_mul _).fun_add
+      ((hfe.differentiable_flux_and_meanVelocity_space hne t i).2.const_mul _)).const_mul _,
+    (((hfi.differentiable_density_and_meanVelocity_time hn x i).2.const_mul _).fun_add
+      ((hfe.differentiable_density_and_meanVelocity_time hne x i).2.const_mul _)).const_mul _⟩
+
+omit h in
+/-- The density is a differentiable function of the position. -/
+private lemma differentiable_density (hfi : HasBoundedVelocities fi R) (t : Time) :
+    Differentiable ℝ fun x => density (fi t x) := by
+  simpa [density] using hfi.differentiable_moment_space (g := fun _ => 1) contDiff_const t
+
+/-- The stress tensor is a differentiable function of the position. -/
+private lemma differentiableAt_plasmaStress (hfi : HasBoundedVelocities fi R)
+    (hfe : HasBoundedVelocities fe R) (t : Time) (x : Space) (i j : Fin 3) :
+    DifferentiableAt ℝ (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) x := by
+  have hVx (i : Fin 3) := (h.differentiable_plasmaVelocity hfi hfe t x i).1
+  have hfun : (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) =
+      fun x => momentumFlux (fi t x) ion i j + momentumFlux (fe t x) electron i j -
+        (ion.mass + electron.mass) * (density (fi t x) *
+          plasmaVelocity ion electron (fi t x) (fe t x) i *
+            plasmaVelocity ion electron (fi t x) (fe t x) j) := by
+    funext x
+    rw [h.momentumFlux_eq hfi hfe]
+    ring
+  rw [hfun]
+  exact (((hfi.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _
+    x).fun_add ((hfe.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop)
+      t).const_mul _ x)).fun_sub
+        ((((differentiable_density hfi t).fun_mul (hVx i)).fun_mul (hVx j)).const_mul _ x)
+
 /-- The equation of motion of the plasma as a single fluid. The acceleration of an element that
 moves with the centre of mass is due to the force `J ⨯ B` and the divergence of the stress tensor,
 which includes the momentum flux of the relative motion of the species. -/
@@ -264,38 +305,14 @@ lemma momentum_equation (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVeloc
           (fun t x => plasmaVelocity ion electron (fi t x) (fe t x) i) t x =
       (plasmaCurrent e (fi t x) (fe t x) ⨯ₑ₃ B t x) i -
         ∑ j, ∂[j] (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) x := by
-  have hn := h.density_ne_zero
-  have hne (t : Time) (x : Space) : density (fe t x) ≠ 0 := h.density_eq t x ▸ hn t x
-  have hVx (i : Fin 3) : Differentiable ℝ fun x =>
-      plasmaVelocity ion electron (fi t x) (fe t x) i := by
-    simp only [plasmaVelocity, massVelocity, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    exact (((hfi.differentiable_flux_and_meanVelocity_space hn t i).2.const_mul _).fun_add
-      ((hfe.differentiable_flux_and_meanVelocity_space hne t i).2.const_mul _)).const_mul _
-  have hVt : Differentiable ℝ fun t => plasmaVelocity ion electron (fi t x) (fe t x) i := by
-    simp only [plasmaVelocity, massVelocity, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    exact (((hfi.differentiable_density_and_meanVelocity_time hn x i).2.const_mul _).fun_add
-      ((hfe.differentiable_density_and_meanVelocity_time hne x i).2.const_mul _)).const_mul _
-  have hnx : Differentiable ℝ fun x => density (fi t x) := by
-    simpa [density] using hfi.differentiable_moment_space (g := fun _ => 1) contDiff_const t
-  have hnt := (hfi.differentiable_density_and_meanVelocity_time hn x i).1
+  have hVx (i : Fin 3) := (h.differentiable_plasmaVelocity hfi hfe t x i).1
+  have hVt := (h.differentiable_plasmaVelocity hfi hfe t x i).2
+  have hnx := differentiable_density hfi t
+  have hnt := (hfi.differentiable_density_and_meanVelocity_time h.density_ne_zero x i).1
   have hF (j : Fin 3) : DifferentiableAt ℝ (fun x => (ion.mass + electron.mass) *
       (density (fi t x) * plasmaVelocity ion electron (fi t x) (fe t x) i *
         plasmaVelocity ion electron (fi t x) (fe t x) j)) x :=
     ((hnx.fun_mul (hVx i)).fun_mul (hVx j)).const_mul _ x
-  have hσ (j : Fin 3) : DifferentiableAt ℝ
-      (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) x := by
-    have hfun : (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) =
-        fun x => momentumFlux (fi t x) ion i j + momentumFlux (fe t x) electron i j -
-          (ion.mass + electron.mass) * (density (fi t x) *
-            plasmaVelocity ion electron (fi t x) (fe t x) i *
-              plasmaVelocity ion electron (fi t x) (fe t x) j) := by
-      funext x
-      rw [h.momentumFlux_eq hfi hfe]
-      ring
-    rw [hfun]
-    exact (((hfi.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _
-      x).fun_add ((hfe.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop)
-        t).const_mul _ x)).fun_sub (hF j)
   have hb := h.momentum_balance hfi hfe t x i
   have hc := deriv_time_mul_add_sum_deriv (n := fun t x => density (fi t x))
     (w := fun t x => plasmaVelocity ion electron (fi t x) (fe t x) i)
@@ -316,7 +333,7 @@ lemma momentum_equation (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVeloc
           plasmaVelocity ion electron (fi t x) (fe t x) j) x +
         ∂[j] (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) x := by
     simp only [Space.deriv_eq]
-    rw [fderiv_fun_add (hF j) (hσ j),
+    rw [fderiv_fun_add (hF j) (h.differentiableAt_plasmaStress hfi hfe t x i j),
       fderiv_const_mul (((hnx.fun_mul (hVx i)).fun_mul (hVx j)) x)]
     rfl
   rw [h1] at hb

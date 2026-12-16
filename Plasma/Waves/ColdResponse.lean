@@ -11,6 +11,8 @@ public import Plasma.Waves.ColdPlasma
 
 # The dielectric tensor of a cold magnetized plasma
 
+The permittivity of a cold plasma from the linear motion of its particles.
+
 ## i. Overview
 
 In a cold plasma the particles of each species move with a single velocity. An electric field that

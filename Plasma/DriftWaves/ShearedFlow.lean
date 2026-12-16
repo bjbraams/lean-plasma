@@ -13,6 +13,8 @@ import Mathlib.Tactic.Positivity
 
 # Decorrelation in a sheared flow
 
+A sheared flow shortens the lifetime of density perturbations.
+
 ## i. Overview
 
 A density perturbation is carried by the flow `σ x` in the `y` direction and spreads with the

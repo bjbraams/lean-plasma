@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 # Accumulation of impurities in a magnetized plasma
 
+The density profile at which the friction on an impurity vanishes.
+
 ## i. Overview
 
 A trace impurity with charge number `Z` collides with hydrogenic ions. The flux of the impurity

@@ -21,6 +21,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Smooth functions of time on the periodic plane
 
+An algebra of smooth periodic functions with commuting derivations and an integral.
+
 ## i. Overview
 
 `PeriodicPlane` is the algebra of smooth real functions of `(t, x, y)` with the period `2 π` in `x`

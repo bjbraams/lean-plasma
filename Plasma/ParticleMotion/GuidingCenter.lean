@@ -238,6 +238,53 @@ private lemma deriv_guidingCenterMomentum (hA : Differentiable ℝ ↿A) (hb : D
     Time.deriv_euclid hbt]
   ring
 
+/-- The components of the force `q (E* + dX/dt ⨯ B*)` in terms of the potentials and the unit vector
+along the magnetic field. -/
+private lemma guidingCenterForce_apply (hq : s.charge ≠ 0) (t : Time) (i : Fin 3) :
+    (s.charge • (s.modifiedElectricField φ A b B t (X t) (u t) (μ t) +
+      ∂ₜᵥ X t ⨯ₑ₃ s.modifiedMagneticField A b t (X t) (u t))) i =
+      s.charge * (-∂[i] (φ t) (X t) - ∂ₜ (fun t' => A t' (X t)) t i +
+        (∑ j, ∂ₜᵥ X t j * ∂[i] (fun x => A t x j) (X t) -
+          ∑ j, ∂ₜᵥ X t j * ∂[j] (fun x => A t x i) (X t))) - μ t * ∂[i] (B t) (X t) +
+        s.mass * u t * (-∂ₜ (fun t' => b t' (X t)) t i +
+          (∑ j, ∂ₜᵥ X t j * ∂[i] (fun x => b t x j) (X t) -
+            ∑ j, ∂ₜᵥ X t j * ∂[j] (fun x => b t x i) (X t))) := by
+  have hcross : ∂ₜᵥ X t ⨯ₑ₃ s.modifiedMagneticField A b t (X t) (u t) =
+      ∂ₜᵥ X t ⨯ₑ₃ (∇ ⨯ (A t)) (X t) +
+        (s.mass * u t / s.charge) • (∂ₜᵥ X t ⨯ₑ₃ (∇ ⨯ (b t)) (X t)) := by
+    rw [modifiedMagneticField, magneticFieldOfPotential, cross_anticomm, cross_add_left,
+      cross_smul_left, neg_add, ← cross_anticomm, ← smul_neg, ← cross_anticomm]
+  rw [hcross]
+  simp only [modifiedElectricField, electricFieldOfPotentials, PiLp.smul_apply,
+    PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul, grad_apply]
+  field_simp
+  ring
+
+/-- The Euler–Lagrange equation for the position is the equation `m (du/dt) b = q (E* + dX/dt ⨯ B*)`
+for the momentum. -/
+private lemma momentum_equation_iff (hq : s.charge ≠ 0) (hφ : Differentiable ℝ ↿φ)
+    (hA : Differentiable ℝ ↿A) (hb : Differentiable ℝ ↿b) (hB : Differentiable ℝ ↿B)
+    (hX : Differentiable ℝ X) (hu : Differentiable ℝ u) (t : Time) :
+    (∀ i, ∂ₜ (fun t => s.guidingCenterMomentum A b t (X t) (u t) i) t =
+      ∂[i] (fun y => s.guidingCenterLagrangian φ A b B t y (u t) (μ t) (∂ₜᵥ X t) (∂ₜ θ t)) (X t)) ↔
+      (s.mass * ∂ₜ u t) • b t (X t) = s.charge •
+        (s.modifiedElectricField φ A b B t (X t) (u t) (μ t) +
+          ∂ₜᵥ X t ⨯ₑ₃ s.modifiedMagneticField A b t (X t) (u t)) := by
+  constructor
+  · intro h
+    ext i
+    have hi := h i
+    rw [deriv_guidingCenterMomentum hA hb hX hu,
+      deriv_guidingCenterLagrangian_position hφ hA hb hB] at hi
+    rw [guidingCenterForce_apply hq, PiLp.smul_apply, smul_eq_mul]
+    linear_combination hi
+  · intro h i
+    have hi := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) h
+    simp only [guidingCenterForce_apply hq, PiLp.smul_apply, smul_eq_mul] at hi
+    rw [deriv_guidingCenterMomentum hA hb hX hu,
+      deriv_guidingCenterLagrangian_position hφ hA hb hB]
+    linear_combination hi
+
 /-- The Euler–Lagrange equations are equivalent to the equations
 `m (du/dt) b = q (E* + dX/dt ⨯ B*)`, `b ⬝ dX/dt = u`, `dθ/dt = q B / m` and `dμ/dt = 0`. -/
 lemma isGuidingCenterMotion_iff (hq : s.charge ≠ 0) (hφ : Differentiable ℝ ↿φ)
@@ -250,43 +297,7 @@ lemma isGuidingCenterMotion_iff (hq : s.charge ≠ 0) (hφ : Differentiable ℝ 
       (∀ t, ⟪b t (X t), ∂ₜᵥ X t⟫_ℝ = u t) ∧ (∀ t, ∂ₜ θ t = s.charge * B t (X t) / s.mass) ∧
         ∀ t, ∂ₜ μ t = 0 := by
   have hm := s.mass_ne_zero
-  have hpos (t : Time) : (∀ i, ∂ₜ (fun t => s.guidingCenterMomentum A b t (X t) (u t) i) t =
-      ∂[i] (fun y => s.guidingCenterLagrangian φ A b B t y (u t) (μ t) (∂ₜᵥ X t) (∂ₜ θ t)) (X t)) ↔
-      (s.mass * ∂ₜ u t) • b t (X t) = s.charge •
-        (s.modifiedElectricField φ A b B t (X t) (u t) (μ t) +
-          ∂ₜᵥ X t ⨯ₑ₃ s.modifiedMagneticField A b t (X t) (u t)) := by
-    have hcross : ∂ₜᵥ X t ⨯ₑ₃ s.modifiedMagneticField A b t (X t) (u t) =
-        ∂ₜᵥ X t ⨯ₑ₃ (∇ ⨯ (A t)) (X t) +
-          (s.mass * u t / s.charge) • (∂ₜᵥ X t ⨯ₑ₃ (∇ ⨯ (b t)) (X t)) := by
-      rw [modifiedMagneticField, magneticFieldOfPotential, cross_anticomm, cross_add_left,
-        cross_smul_left, neg_add, ← cross_anticomm, ← smul_neg, ← cross_anticomm]
-    have hcomp (i : Fin 3) : (s.charge • (s.modifiedElectricField φ A b B t (X t) (u t) (μ t) +
-        ∂ₜᵥ X t ⨯ₑ₃ s.modifiedMagneticField A b t (X t) (u t))) i =
-        s.charge * (-∂[i] (φ t) (X t) - ∂ₜ (fun t' => A t' (X t)) t i +
-          (∑ j, ∂ₜᵥ X t j * ∂[i] (fun x => A t x j) (X t) -
-            ∑ j, ∂ₜᵥ X t j * ∂[j] (fun x => A t x i) (X t))) - μ t * ∂[i] (B t) (X t) +
-          s.mass * u t * (-∂ₜ (fun t' => b t' (X t)) t i +
-            (∑ j, ∂ₜᵥ X t j * ∂[i] (fun x => b t x j) (X t) -
-              ∑ j, ∂ₜᵥ X t j * ∂[j] (fun x => b t x i) (X t))) := by
-      rw [hcross]
-      simp only [modifiedElectricField, electricFieldOfPotentials, PiLp.smul_apply,
-        PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul, grad_apply]
-      field_simp
-      ring
-    constructor
-    · intro h
-      ext i
-      have hi := h i
-      rw [deriv_guidingCenterMomentum hA hb hX hu,
-        deriv_guidingCenterLagrangian_position hφ hA hb hB] at hi
-      rw [hcomp, PiLp.smul_apply, smul_eq_mul]
-      linear_combination hi
-    · intro h i
-      have hi := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) h
-      simp only [hcomp, PiLp.smul_apply, smul_eq_mul] at hi
-      rw [deriv_guidingCenterMomentum hA hb hX hu,
-        deriv_guidingCenterLagrangian_position hφ hA hb hB]
-      linear_combination hi
+  have hpos (t : Time) := momentum_equation_iff (s := s) (μ := μ) (θ := θ) hq hφ hA hb hB hX hu t
   have hvel (t : Time) : s.mass * (⟪b t (X t), ∂ₜᵥ X t⟫_ℝ - u t) = 0 ↔
       ⟪b t (X t), ∂ₜᵥ X t⟫_ℝ = u t := by
     rw [mul_eq_zero, or_iff_right hm, sub_eq_zero]

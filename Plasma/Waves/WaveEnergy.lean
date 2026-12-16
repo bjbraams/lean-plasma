@@ -12,6 +12,8 @@ public import Plasma.Waves.ColdResponse
 
 # Group velocity and absorbed power
 
+The velocity of a wave packet and the damping by weak absorption.
+
 ## i. Overview
 
 A wave packet moves with the group velocity, the derivative of the frequency with respect to the

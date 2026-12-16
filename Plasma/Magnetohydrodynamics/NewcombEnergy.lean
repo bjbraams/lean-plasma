@@ -12,6 +12,8 @@ public import Plasma.Magnetohydrodynamics.SuydamCriterion
 
 # Newcomb's energy of a screw pinch
 
+The energy of a displacement of a cylinder after minimization over two components.
+
 ## i. Overview
 
 A cylindrical screw pinch has the azimuthal field `B_θ(r)`, the axial field `B_z(r)` and the
@@ -484,6 +486,40 @@ namespace IsHelicalDisplacement
 variable {𝓕 : FreeSpace} {B J ξ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {P : ScrewPinch}
   {k γ : ℝ} {M n : ℤ} {u u' v w bθ' bz' Pr : ℝ → ℝ} {a b L : ℝ}
 
+/-- The term `H u²` of the energy density of a screw pinch is differentiable in the radius. Its
+derivative is the part of the energy density that gives a contribution only at the two radii. -/
+private lemma hasDerivAt_newcombH_mul_sq {m r : ℝ} (hN : k ^ 2 * r ^ 2 + m ^ 2 ≠ 0)
+    (hθ : HasDerivAt P.Bθ (bθ' r) r) (hz : HasDerivAt P.Bz (bz' r) r)
+    (hu : HasDerivAt u (u' r) r) :
+    HasDerivAt (fun r => P.newcombH k m r * u r ^ 2)
+      (P.newcombHDeriv k m bθ' bz' r * u r ^ 2 + P.newcombH k m r * (2 * u r * u' r)) r := by
+  refine ((P.hasDerivAt_newcombH hN hθ hz).fun_mul (hu.fun_pow 2)).congr_deriv ?_
+  push_cast
+  ring
+
+/-- The integral of the energy density of a helical displacement over the two angles at a fixed
+radius, as a sum of Newcomb's energy density, a derivative in the radius, a square and the
+compression of the plasma. -/
+private lemma integral_angles_energyDensity (h : IsHelicalDisplacement ξ M k u v w)
+    (hP : P.μ₀ = 𝓕.μ₀) (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
+    (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
+    (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
+    (hmk : (M : ℝ) ≠ 0 ∨ k ≠ 0) (hL : k * L = 2 * Real.pi * n) {r : ℝ} (hr : 0 < r)
+    (hPr : HasDerivAt Pr (P.p' r) r) (hu : HasDerivAt u (u' r) r)
+    (hθ : HasDerivAt P.Bθ (bθ' r) r) (hz : HasDerivAt P.Bz (bz' r) r) :
+    (∫ φ in (0 : ℝ)..2 * Real.pi, ∫ Z in (0 : ℝ)..L,
+      r * (fluidEnergyDensity 𝓕 B J p ξ (cylindricalPoint r φ Z) +
+        γ * p (cylindricalPoint r φ Z) * (∇ ⬝ ξ) (cylindricalPoint r φ Z) ^ 2)) =
+      Real.pi * L * 𝓕.μ₀⁻¹ * ((P.newcombF k M r * u' r ^ 2 + P.newcombG k M r * u r ^ 2) +
+        (P.newcombHDeriv k M bθ' bz' r * u r ^ 2 + P.newcombH k M r * (2 * u r * u' r)) +
+        P.surfaceEnergy k M u u' v w r +
+        𝓕.μ₀ * γ * (r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2)) := by
+  obtain ⟨x, y, h2, h3⟩ := h.exists_energyDensity (γ := γ) hP heq hBc hB hp hpc hξ hr hmk
+    hPr hu hθ hz
+  simp only [h2]
+  rw [integral_phase hL hmk, h3]
+  ring
+
 /-- The potential energy of a helical displacement in a cylindrical shell. It is the sum of
 Newcomb's energy, a term at the two radii, and the integrals of a square and of the compression of
 the plasma. -/
@@ -542,30 +578,11 @@ lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P
       (fun r => r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2) volume a b := by
     refine ContinuousOn.intervalIntegrable (hIcc ▸ ?_)
     fun_prop (disch := assumption)
-  have h1 : ∀ r ∈ Set.uIcc a b, (∫ φ in (0 : ℝ)..2 * Real.pi, ∫ Z in (0 : ℝ)..L,
-      r * (fluidEnergyDensity 𝓕 B J p ξ (cylindricalPoint r φ Z) +
-        γ * p (cylindricalPoint r φ Z) * (∇ ⬝ ξ) (cylindricalPoint r φ Z) ^ 2)) =
-      Real.pi * L * 𝓕.μ₀⁻¹ * ((P.newcombF k M r * u' r ^ 2 + P.newcombG k M r * u r ^ 2) +
-        (P.newcombHDeriv k M bθ' bz' r * u r ^ 2 + P.newcombH k M r * (2 * u r * u' r)) +
-        P.surfaceEnergy k M u u' v w r +
-        𝓕.μ₀ * γ * (r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2)) := by
-    intro r hr
-    rw [hIcc] at hr
-    obtain ⟨x, y, h2, h3⟩ := h.exists_energyDensity (γ := γ) hP heq hBc hB hp hpc hξ (hpos hr) hmk
-      (hPr r hr) (hu r hr) (hθ r hr) (hz r hr)
-    simp only [h2]
-    rw [integral_phase hL hmk, h3]
-    ring
-  have h4 : ∫ r in a..b, (P.newcombHDeriv k M bθ' bz' r * u r ^ 2 +
-      P.newcombH k M r * (2 * u r * u' r)) =
-        P.newcombH k M b * u b ^ 2 - P.newcombH k M a * u a ^ 2 := by
-    refine intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun r => P.newcombH k M r * u r ^ 2)
-      (fun r hr => ?_) i2
-    rw [hIcc] at hr
-    refine ((P.hasDerivAt_newcombH (hN r hr) (hθ r hr) (hz r hr)).fun_mul
-      ((hu r hr).fun_pow 2)).congr_deriv ?_
-    push_cast
-    ring
+  have hI {r : ℝ} (hr : r ∈ Set.uIcc a b) : r ∈ Set.Icc a b := hIcc ▸ hr
+  have h1 := fun r (hr : r ∈ Set.uIcc a b) => h.integral_angles_energyDensity (γ := γ) hP heq hBc
+    hB hp hpc hξ hmk hL (hpos (hI hr)) (hPr r (hI hr)) (hu r (hI hr)) (hθ r (hI hr)) (hz r (hI hr))
+  have h4 := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r hr =>
+    hasDerivAt_newcombH_mul_sq (hN r (hI hr)) (hθ r (hI hr)) (hz r (hI hr)) (hu r (hI hr))) i2
   rw [shellEnergy, intervalIntegral.integral_congr h1, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_add ((i1.add i2).add i3) (i4.const_mul _),
     intervalIntegral.integral_add (i1.add i2) i3, intervalIntegral.integral_add i1 i2, h4,

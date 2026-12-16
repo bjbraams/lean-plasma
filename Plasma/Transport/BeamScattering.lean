@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # Pitch-angle scattering of a fast ion beam
 
+The loss of direction of fast ions as they slow down.
+
 ## i. Overview
 
 A source injects `S` fast ions per unit volume and time with the speed `v_b` into a plasma. The mean

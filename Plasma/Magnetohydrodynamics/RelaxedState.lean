@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
 # Relaxed states
 
+Fields of least energy at fixed helicity are force-free.
+
 ## i. Overview
 
 A magnetic field `B = ∇ ⨯ A` in a box has the energy `∫ B² / (2 μ₀)` and the helicity `∫ A ⬝ B`.
@@ -252,6 +254,37 @@ lemma eq_zero_of_integral_inner_eq_zero {F : Space → EuclideanSpace ℝ (Fin 3
     refine setIntegral_congr_fun measurableSet_Icc fun y _ => ?_
     simp [real_inner_smul_left, EuclideanSpace.inner_single_left, pointOfCoord_apply]
 
+/-- At a critical point the first variation of the energy is a constant multiple of the first
+variation of the helicity. The constant is the Lagrange multiplier of the constraint. -/
+private lemma IsRelaxationCritical.exists_multiplier {𝓕 : FreeSpace}
+    (h : IsRelaxationCritical 𝓕 A a b) (hA : ContDiff ℝ 2 A) :
+    ∃ r : ℝ, ∀ v, IsBoxVariation a b v →
+      energyVariation 𝓕 A v a b = r * helicityVariation A v a b := by
+  have hB := contDiff_space_curl (n := 1) hA
+  have c1 : Continuous (∇ ⨯ A) := hB.continuous
+  have c2 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_space_curl (n := 0) hB).continuous
+  by_cases h0 : ∀ v, IsBoxVariation a b v → helicityVariation A v a b = 0
+  · exact ⟨0, fun v hv => by rw [h v hv (h0 v hv), zero_mul]⟩
+  push Not at h0
+  obtain ⟨w, hw, hw0⟩ := h0
+  refine ⟨energyVariation 𝓕 A w a b / helicityVariation A w a b, fun v hv => ?_⟩
+  have h1 (s : ℝ) : helicityVariation A (fun x => (1 : ℝ) • v x + s • w x) a b =
+      helicityVariation A v a b + s * helicityVariation A w a b := by
+    simp only [helicityVariation]
+    rw [integral_inner_add_smul c1 hv.contDiff.continuous hw.contDiff.continuous]
+    ring
+  have h2 (s : ℝ) : energyVariation 𝓕 A (fun x => (1 : ℝ) • v x + s • w x) a b =
+      energyVariation 𝓕 A v a b + s * energyVariation 𝓕 A w a b := by
+    simp only [energyVariation]
+    rw [integral_inner_add_smul c2 hv.contDiff.continuous hw.contDiff.continuous]
+    ring
+  have h3 := h _ (hv.add_smul hw 1 (-(helicityVariation A v a b / helicityVariation A w a b)))
+    (by rw [h1]; field_simp; ring)
+  rw [h2] at h3
+  field_simp
+  field_simp at h3
+  linear_combination h3
+
 /-- A magnetic field is a critical point of the energy at fixed helicity if and only if its curl is
 a constant multiple of the field in the interior of the box. -/
 lemma isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
@@ -263,46 +296,20 @@ lemma isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
   have hμ := 𝓕.μ₀_ne_zero
   constructor
   · intro h
-    by_cases h0 : ∀ v, IsBoxVariation a b v → helicityVariation A v a b = 0
-    · refine ⟨0, fun x hx => ?_⟩
-      rw [zero_smul]
-      refine eq_zero_of_integral_inner_eq_zero c2 (fun v hv => ?_) x hx
-      exact (mul_eq_zero.mp (h v hv (h0 v hv))).resolve_left (inv_ne_zero hμ)
-    · push Not at h0
-      obtain ⟨w, hw, hw0⟩ := h0
-      set r : ℝ := energyVariation 𝓕 A w a b / helicityVariation A w a b with hr
-      have key (v : Space → EuclideanSpace ℝ (Fin 3)) (hv : IsBoxVariation a b v) :
-          energyVariation 𝓕 A v a b = r * helicityVariation A v a b := by
-        have h1 (s : ℝ) : helicityVariation A (fun x => (1 : ℝ) • v x + s • w x) a b =
-            helicityVariation A v a b + s * helicityVariation A w a b := by
-          simp only [helicityVariation]
-          rw [integral_inner_add_smul c1 hv.contDiff.continuous hw.contDiff.continuous]
-          ring
-        have h2 (s : ℝ) : energyVariation 𝓕 A (fun x => (1 : ℝ) • v x + s • w x) a b =
-            energyVariation 𝓕 A v a b + s * energyVariation 𝓕 A w a b := by
-          simp only [energyVariation]
-          rw [integral_inner_add_smul c2 hv.contDiff.continuous hw.contDiff.continuous]
-          ring
-        have h3 := h _ (hv.add_smul hw 1 (-(helicityVariation A v a b / helicityVariation A w a b)))
-          (by rw [h1]; field_simp; ring)
-        rw [h2] at h3
-        rw [hr]
-        field_simp
-        field_simp at h3
-        linear_combination h3
-      refine ⟨2 * 𝓕.μ₀ * r, fun x hx => ?_⟩
-      have h4 := eq_zero_of_integral_inner_eq_zero (a := a) (b := b)
-        (F := fun x => (∇ ⨯ (∇ ⨯ A)) x - (2 * 𝓕.μ₀ * r) • (∇ ⨯ A) x)
-          (c2.sub (c1.const_smul (2 * 𝓕.μ₀ * r))) (fun v hv => ?_) x hx
-      · exact sub_eq_zero.mp h4
-      · have cv := hv.contDiff.continuous
-        have h5 := key v hv
-        rw [energyVariation, helicityVariation, inv_mul_eq_iff_eq_mul₀ hμ] at h5
-        simp only [inner_sub_right, real_inner_smul_right]
-        refine (integral_sub (integrableOn_box (cv.inner c2) a b)
-          ((integrableOn_box (cv.inner c1) a b).const_mul _)).trans ?_
-        rw [integral_const_mul, h5]
-        ring
+    obtain ⟨r, key⟩ := h.exists_multiplier hA
+    refine ⟨2 * 𝓕.μ₀ * r, fun x hx => ?_⟩
+    have h4 := eq_zero_of_integral_inner_eq_zero (a := a) (b := b)
+      (F := fun x => (∇ ⨯ (∇ ⨯ A)) x - (2 * 𝓕.μ₀ * r) • (∇ ⨯ A) x)
+        (c2.sub (c1.const_smul (2 * 𝓕.μ₀ * r))) (fun v hv => ?_) x hx
+    · exact sub_eq_zero.mp h4
+    · have cv := hv.contDiff.continuous
+      have h5 := key v hv
+      rw [energyVariation, helicityVariation, inv_mul_eq_iff_eq_mul₀ hμ] at h5
+      simp only [inner_sub_right, real_inner_smul_right]
+      refine (integral_sub (integrableOn_box (cv.inner c2) a b)
+        ((integrableOn_box (cv.inner c1) a b).const_mul _)).trans ?_
+      rw [integral_const_mul, h5]
+      ring
   · rintro ⟨l, hl⟩ v hv h0
     rw [helicityVariation, mul_eq_zero, or_iff_right two_ne_zero] at h0
     have h1 (y : Fin 3 → ℝ) : ⟪v (pointOfCoord y), (∇ ⨯ (∇ ⨯ A)) (pointOfCoord y)⟫_ℝ =

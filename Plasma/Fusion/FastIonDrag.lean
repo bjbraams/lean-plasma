@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 # The drag on fast ions
 
+The drag on fast ions by electrons and by thermal ions.
+
 ## i. Overview
 
 In the Coulomb interaction with an isotropic distribution of field particles only the particles that
@@ -51,6 +53,8 @@ the flux by the drag.
   [ref: gaffey_1976]
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 31 and 32, for the
+  slowing down of a test particle and its limits for low and high speed. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

@@ -12,6 +12,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 # Linear response with a positive and a skew part
 
+The inverse of `A + M` for positive definite `A` and skew `M`.
+
 ## i. Overview
 
 Let `A` be a symmetric positive definite linear map and `M` a skew linear map on a real inner

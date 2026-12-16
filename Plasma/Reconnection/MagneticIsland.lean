@@ -11,6 +11,8 @@ public import Mathlib.Analysis.Real.Sqrt
 
 # The width of a magnetic island
 
+The distance between the separatrices around a resonant magnetic surface.
+
 ## i. Overview
 
 Near a resonant magnetic surface a small helical perturbation of the magnetic field opens a chain of

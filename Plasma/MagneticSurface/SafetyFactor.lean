@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The safety factor
 
+The number of toroidal turns of a field line for one poloidal turn.
+
 ## i. Overview
 
 In an axisymmetric torus a field line advances in the toroidal angle `φ` while it goes once around

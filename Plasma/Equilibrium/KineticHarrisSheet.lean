@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 # The kinetic Harris sheet
 
+An exact stationary solution of the Vlasov–Maxwell system for a plane current sheet.
+
 ## i. Overview
 
 The Harris sheet is an exact stationary solution of the Vlasov–Maxwell system. The magnetic field is
@@ -135,7 +137,7 @@ lemma harrisDistribution_eq (hT : 0 < (T : ℝ)) (hV : s.charge * V * H.B₀ * H
 
 -/
 
-/-- The derivative of the logarithm of the density is `-(2 / a) tanh (x / a)`. -/
+/-- The derivative of the density is the density times `-(2 / a) tanh (x / a)`. -/
 private lemma hasDerivAt_harrisDensity (n₀ x : ℝ) :
     HasDerivAt (H.harrisDensity n₀)
       (-(2 / H.a * Real.tanh (x / H.a)) * H.harrisDensity n₀ x) x := by
@@ -146,6 +148,19 @@ private lemma hasDerivAt_harrisDensity (n₀ x : ℝ) :
   rw [harrisDensity, Real.tanh_eq_sinh_div_cosh]
   simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   field_simp
+
+/-- The power of the magnetic force in the frame with the drift velocity `V e_z`, divided by the
+mass. Only the normal component of the velocity contributes. -/
+private lemma inner_sub_drift_lorentzForce (t : Time) (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
+    ⟪v - V • EuclideanSpace.single 2 1,
+      s.mass⁻¹ • s.lorentzForce 0 (fun _ => H.sheetField) t x v⟫_ℝ =
+        -(s.charge / s.mass * V * v 0 * H.magneticField (x 0)) := by
+  simp only [lorentzForce, sheetField, inner_eq_three, PiLp.smul_apply, PiLp.add_apply,
+    PiLp.sub_apply, cross_apply_zero, cross_apply_one, cross_apply_two, smul_eq_mul,
+    Pi.zero_apply, PiLp.zero_apply, PiLp.single_apply]
+  simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, sub_zero, mul_one, zero_sub,
+    zero_add, mul_neg, zero_ne_one, sub_self, add_zero]
+  ring
 
 /-- The left side of the Vlasov equation for the distribution of the sheet. -/
 lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace ℝ (Fin 3))
@@ -192,18 +207,9 @@ lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace
       ContinuousLinearMap.comp_apply, innerSL_apply_apply, ContinuousLinearMap.id_apply,
       nsmul_eq_mul, Nat.cast_ofNat, div_eq_mul_inv]
     ring
-  have hforce : ⟪v - V • EuclideanSpace.single 2 1,
-      s.mass⁻¹ • s.lorentzForce 0 (fun _ => H.sheetField) t x v⟫_ℝ =
-        -(s.charge / s.mass * V * v 0 * H.magneticField (x 0)) := by
-    simp only [lorentzForce, sheetField, inner_eq_three, PiLp.smul_apply, PiLp.add_apply,
-      PiLp.sub_apply, cross_apply_zero, cross_apply_one, cross_apply_two, smul_eq_mul,
-      Pi.zero_apply, PiLp.zero_apply, PiLp.single_apply]
-    simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, sub_zero, mul_one, zero_sub,
-      zero_add, mul_neg, zero_ne_one, sub_self, add_zero]
-    ring
   have ht : ∂ₜ (fun _ : Time => H.harrisDistribution s kB T n₀ V x v) t = 0 := by
     simp [Time.deriv_eq]
-  rw [kineticDeriv, ht, ← map_smul, hv, hforce, s.thermalSpeed_sq]
+  rw [kineticDeriv, ht, ← map_smul, hv, H.inner_sub_drift_lorentzForce s, s.thermalSpeed_sq]
   simp only [hx, Fin.sum_univ_three, smul_eq_mul, magneticField]
   simp only [Fin.isValue, ↓reduceIte, neg_mul, mul_neg, _root_.one_ne_zero, mul_zero, add_zero,
     Fin.reduceEq, zero_add]

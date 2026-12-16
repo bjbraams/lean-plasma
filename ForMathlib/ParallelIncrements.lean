@@ -13,6 +13,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 # Maps whose increments are parallel to the increments of the argument
 
+A map with increments parallel to those of the argument is affine.
+
 ## i. Overview
 
 Let `g` be a map of a vector space of dimension at least two into itself, such that `g v - g w` is

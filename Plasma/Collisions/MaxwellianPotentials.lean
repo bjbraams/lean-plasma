@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Rosenbluth potentials of a Maxwellian
 
+The two potentials of a Maxwellian in terms of the error function.
+
 ## i. Overview
 
 Let `f` be a Maxwellian with density `n`, mean velocity `u` and thermal speed `a`, proportional to
@@ -60,6 +62,8 @@ trace.
   force. [ref: rosenbluth_macdonald_judd_1957]
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 31, for the relaxation
+  rates of a test particle in a Maxwellian background. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -141,6 +145,20 @@ lemma integral_exp_mul_exp {b : ℝ} (hb : 0 < b) (s : ℝ) (c : EuclideanSpace 
     Real.rpow_mul (by positivity), ← Real.sqrt_eq_rpow, Real.rpow_natCast,
     Real.sqrt_div Real.pi_nonneg, div_pow, div_eq_mul_inv]
 
+/-- The derivative of `s / √(s² + b)` is `b / (s² + b) ^ (3 / 2)`. -/
+private lemma hasDerivAt_div_sqrt_sq_add {b : ℝ} (hb : 0 < b) (s : ℝ) :
+    HasDerivAt (fun s => s / √(s ^ 2 + b)) (b * (√(s ^ 2 + b) ^ 3)⁻¹) s := by
+  have hp : 0 < √(s ^ 2 + b) := Real.sqrt_pos.mpr (by positivity)
+  have hsq : √(s ^ 2 + b) ^ 2 = s ^ 2 + b := Real.sq_sqrt (by positivity)
+  have h1 : HasDerivAt (fun s : ℝ => √(s ^ 2 + b)) (s / √(s ^ 2 + b)) s := by
+    convert (((hasDerivAt_pow 2 s).add_const b).sqrt (by positivity)) using 1
+    simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+    ring
+  refine ((hasDerivAt_id' s).fun_div h1 hp.ne').congr_deriv ?_
+  set t := √(s ^ 2 + b)
+  field_simp
+  linear_combination hsq
+
 /-- The substitution `t = s / √(1 + s² a²)`. -/
 private lemma integral_substitution (ha : 0 < a) (r : ℝ) :
     ∫ s in Set.Ioi (0 : ℝ), (√(s ^ 2 + (a ^ 2)⁻¹) ^ 3)⁻¹ *
@@ -156,20 +174,8 @@ private lemma integral_substitution (ha : 0 < a) (r : ℝ) :
     intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
       (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
   have hψ (s : ℝ) : HasDerivAt (fun s => a⁻¹ * (s / √(s ^ 2 + b)))
-      (a⁻¹ * (b * (√(s ^ 2 + b) ^ 3)⁻¹)) s := by
-    have h1 : HasDerivAt (fun s : ℝ => √(s ^ 2 + b)) (s / √(s ^ 2 + b)) s := by
-      convert (((hasDerivAt_pow 2 s).add_const b).sqrt (by positivity)) using 1
-      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-      ring
-    refine (((hasDerivAt_id s).div h1 (hp s).ne').const_mul a⁻¹).congr_deriv ?_
-    have h2 := hsq s
-    have h3 := (hp s).ne'
-    simp only [id]
-    set t := √(s ^ 2 + b) with ht
-    have h4 : (1 * t - s * (s / t)) / t ^ 2 = b * (t ^ 3)⁻¹ := by
-      field_simp
-      linear_combination h2
-    rw [h4]
+      (a⁻¹ * (b * (√(s ^ 2 + b) ^ 3)⁻¹)) s :=
+    (hasDerivAt_div_sqrt_sq_add hb0 s).const_mul a⁻¹
   have hd (s : ℝ) : HasDerivAt (fun s => a ^ 3 * Φ (a⁻¹ * (s / √(s ^ 2 + b))))
       ((√(s ^ 2 + b) ^ 3)⁻¹ * Real.exp (-(s ^ 2 * b / (s ^ 2 + b) * r ^ 2))) s := by
     refine (((hΦd _).comp s (hψ s)).const_mul (a ^ 3)).congr_deriv ?_
@@ -392,6 +398,55 @@ private lemma inner_diffusion_isometry
     rw [← map_sub, R.norm_map]
   simp only [landauTensor_isometry, LinearIsometryEquiv.inner_map_map, thermalGaussian_apply, h2]
 
+/-- For `e` perpendicular to the relative velocity, the image of `e` under the diffusion tensor is
+perpendicular to every vector that is perpendicular to `e`, by reflection in the plane perpendicular
+to `e`. -/
+private lemma inner_velocityDiffusionTensor_eq_zero {v e x : EuclideanSpace ℝ (Fin 3)}
+    (he : ⟪v - u, e⟫_ℝ = 0) (hx : ⟪x, e⟫_ℝ = 0) :
+    ⟪x, velocityDiffusionTensor (thermalGaussian ha n u) v e⟫_ℝ = 0 := by
+  set R := Submodule.reflection (ℝ ∙ e)ᗮ with hR
+  have hfix {y : EuclideanSpace ℝ (Fin 3)} (hy : ⟪y, e⟫_ℝ = 0) : R y = y :=
+    Submodule.reflection_mem_subspace_eq_self
+      (Submodule.mem_orthogonal_singleton_iff_inner_left.mpr hy)
+  have h1 := inner_diffusion_isometry ha n u R (hfix he) x e
+  rw [hfix hx, hR, Submodule.reflection_orthogonalComplement_singleton_eq_neg, map_neg,
+    inner_neg_right] at h1
+  linarith
+
+/-- The quadratic form of the diffusion tensor is the same for all vectors of the same norm that are
+perpendicular to the relative velocity. -/
+private lemma inner_velocityDiffusionTensor_eq_of_norm_eq {v e f : EuclideanSpace ℝ (Fin 3)}
+    (he : ⟪v - u, e⟫_ℝ = 0) (hf : ⟪v - u, f⟫_ℝ = 0) (hef : ‖e‖ = ‖f‖) :
+    ⟪f, velocityDiffusionTensor (thermalGaussian ha n u) v f⟫_ℝ =
+      ⟪e, velocityDiffusionTensor (thermalGaussian ha n u) v e⟫_ℝ := by
+  have h1 := inner_diffusion_isometry ha n u (Submodule.reflection (ℝ ∙ (e - f))ᗮ)
+    (Submodule.reflection_mem_subspace_eq_self
+      (Submodule.mem_orthogonal_singleton_iff_inner_left.mpr
+        (by rw [inner_sub_right, he, hf, sub_zero]))) e e
+  rwa [Submodule.reflection_sub hef] at h1
+
+/-- Two perpendicular vectors that are not zero determine the first two directions of an orthonormal
+basis of the velocity space. -/
+private lemma exists_orthonormalBasis_of_inner_eq_zero {c e : EuclideanSpace ℝ (Fin 3)}
+    (hc : c ≠ 0) (he0 : e ≠ 0) (he : ⟪c, e⟫_ℝ = 0) :
+    ∃ b : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3)),
+      b 0 = ‖c‖⁻¹ • c ∧ b 1 = ‖e‖⁻¹ • e := by
+  have hr : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr hc
+  have hen : ‖e‖ ≠ 0 := norm_ne_zero_iff.mpr he0
+  have h1 : Orthonormal ℝ (({0, 1} : Set (Fin 3)).domRestrict
+      ![‖c‖⁻¹ • c, ‖e‖⁻¹ • e, (0 : EuclideanSpace ℝ (Fin 3))]) := by
+    constructor
+    · rintro ⟨i, rfl | rfl⟩
+      · simp [norm_smul, hr]
+      · simp [norm_smul, hen]
+    · rintro ⟨i, rfl | rfl⟩ ⟨j, rfl | rfl⟩ hij
+      · exact absurd rfl hij
+      · simp [real_inner_smul_left, real_inner_smul_right, he]
+      · simp [real_inner_smul_right, real_inner_comm, he]
+      · exact absurd rfl hij
+  obtain ⟨b, hb⟩ := h1.exists_orthonormalBasis_extension_of_card_eq (by simp)
+  exact ⟨b, hb 0 (by simp), hb 1 (by simp)⟩
+
 /-- The eigenvalue of the diffusion tensor in the plane perpendicular to the relative velocity. -/
 lemma velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (Fin 3)}
     (hv : v ≠ u) (he : ⟪v - u, e⟫_ℝ = 0) :
@@ -401,44 +456,11 @@ lemma velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (Fi
   set c := v - u with hc
   have hc0 : c ≠ 0 := sub_ne_zero.mpr hv
   have hr : ‖c‖ ≠ 0 := norm_ne_zero_iff.mpr hc0
-  -- Perpendicular vectors are eigenvectors, by reflection.
-  have hortho {e x : EuclideanSpace ℝ (Fin 3)} (he : ⟪c, e⟫_ℝ = 0) (hx : ⟪x, e⟫_ℝ = 0) :
-      ⟪x, D e⟫_ℝ = 0 := by
-    set R := Submodule.reflection (ℝ ∙ e)ᗮ with hR
-    have hfix {y : EuclideanSpace ℝ (Fin 3)} (hy : ⟪y, e⟫_ℝ = 0) : R y = y :=
-      Submodule.reflection_mem_subspace_eq_self
-        (Submodule.mem_orthogonal_singleton_iff_inner_left.mpr hy)
-    have h1 := inner_diffusion_isometry ha n u R (hfix he) x e
-    rw [hfix hx, hR, Submodule.reflection_orthogonalComplement_singleton_eq_neg, map_neg,
-      inner_neg_right] at h1
-    linarith
-  -- The quadratic form is the same for all perpendicular vectors with the same norm.
-  have hequal {e f : EuclideanSpace ℝ (Fin 3)} (he : ⟪c, e⟫_ℝ = 0) (hf : ⟪c, f⟫_ℝ = 0)
-      (hef : ‖e‖ = ‖f‖) : ⟪f, D f⟫_ℝ = ⟪e, D e⟫_ℝ := by
-    have h1 := inner_diffusion_isometry ha n u (Submodule.reflection (ℝ ∙ (e - f))ᗮ)
-      (Submodule.reflection_mem_subspace_eq_self
-        (Submodule.mem_orthogonal_singleton_iff_inner_left.mpr
-          (by rw [inner_sub_right, he, hf, sub_zero]))) e e
-    rwa [Submodule.reflection_sub hef] at h1
   rcases eq_or_ne e 0 with rfl | he0
   · simp
   have hen : ‖e‖ ≠ 0 := norm_ne_zero_iff.mpr he0
   -- An orthonormal basis with the axis and the direction of `e`.
-  obtain ⟨b, hb⟩ : ∃ b : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3)),
-      b 0 = ‖c‖⁻¹ • c ∧ b 1 = ‖e‖⁻¹ • e := by
-    have h1 : Orthonormal ℝ (({0, 1} : Set (Fin 3)).domRestrict
-        ![‖c‖⁻¹ • c, ‖e‖⁻¹ • e, (0 : EuclideanSpace ℝ (Fin 3))]) := by
-      constructor
-      · rintro ⟨i, rfl | rfl⟩
-        · simp [norm_smul, hr]
-        · simp [norm_smul, hen]
-      · rintro ⟨i, rfl | rfl⟩ ⟨j, rfl | rfl⟩ hij
-        · exact absurd rfl hij
-        · simp [real_inner_smul_left, real_inner_smul_right, he]
-        · simp [real_inner_smul_right, real_inner_comm, he]
-        · exact absurd rfl hij
-    obtain ⟨b, hb⟩ := h1.exists_orthonormalBasis_extension_of_card_eq (by simp)
-    exact ⟨b, hb 0 (by simp), hb 1 (by simp)⟩
+  obtain ⟨b, hb⟩ := exists_orthonormalBasis_of_inner_eq_zero hc0 he0 he
   have hperp (i : Fin 3) (hi : i ≠ 0) : ⟪c, b i⟫_ℝ = 0 := by
     have h1 : ⟪b 0, b i⟫_ℝ = 0 := b.orthonormal.2 hi.symm
     rw [hb.1, real_inner_smul_left] at h1
@@ -450,8 +472,8 @@ lemma velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (Fi
     simp only [iteratedFDeriv_two_apply, Fin.sum_univ_three]
     have h1 (i : Fin 3) : fderiv ℝ (fderiv ℝ (rosenbluthG (thermalGaussian ha n u))) v
         (![b i, b i] 0) (![b i, b i] 1) = ⟪b i, D (b i)⟫_ℝ := fderiv_fderiv_rosenbluthG _ _ _ _
-    rw [h1, h1, h1, hequal (hperp 1 (by decide)) (hperp 2 (by decide))
-      (by rw [b.norm_eq_one, b.norm_eq_one])]
+    rw [h1, h1, h1, inner_velocityDiffusionTensor_eq_of_norm_eq ha n u (hperp 1 (by decide))
+      (hperp 2 (by decide)) (by rw [b.norm_eq_one, b.norm_eq_one])]
     ring
   have hpar : ⟪b 0, D (b 0)⟫_ℝ = 2 * n * chandrasekhar (‖c‖ / a) / ‖c‖ := by
     have h1 : D (b 0) = (2 * n * chandrasekhar (‖c‖ / a) / ‖c‖) • b 0 := by
@@ -470,7 +492,7 @@ lemma velocityDiffusionTensor_thermalGaussian_perp {v e : EuclideanSpace ℝ (Fi
       rw [← hc] at htrace
       linear_combination htrace / 2
     · have h1 : ⟪b i, b 1⟫_ℝ = 0 := b.orthonormal.2 hi
-      rw [hortho (hperp 1 (by decide)) h1, h1, mul_zero]
+      rw [inner_velocityDiffusionTensor_eq_zero ha n u (hperp 1 (by decide)) h1, h1, mul_zero]
   have h1 : e = ‖e‖ • b 1 := by rw [hb.2, smul_smul, mul_inv_cancel₀ hen, one_smul]
   rw [h1, map_smul, hDe, smul_comm]
 

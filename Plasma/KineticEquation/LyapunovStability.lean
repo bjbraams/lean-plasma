@@ -12,6 +12,8 @@ import Plasma.KineticEquation.Casimir
 
 # Nonlinear stability of distributions that decrease with the energy
 
+A uniform plasma with decreasing energy distributions is stable.
+
 ## i. Overview
 
 A uniform plasma without electric and magnetic fields, in which the distribution function of each
@@ -343,6 +345,28 @@ private lemma energyDistribution_eq_zero (s : Species) {G : ℝ → ℝ} {e₀ k
     linarith [le_abs_self e₀]
   exact ⟨max_eq_right (hG.eq_zero ▸ hG.strictAnti.antitone h2), h2⟩
 
+/-- The distribution function at a fixed time is a continuous function of the coordinates and the
+velocity. -/
+private lemma continuous_comp_pointOfCoord {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
+    (hf : HasBoundedVelocities f R) (t : Time) :
+    Continuous fun q : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) => f t (pointOfCoord q.1) q.2 :=
+  hf.contDiff.continuous.comp (continuous_const.prodMk
+    (((contDiff_pointOfCoord (k := 0)).continuous.comp continuous_fst).prodMk continuous_snd))
+
+/-- The integral over the cell and the velocities is linear. -/
+private lemma integral_cell_add_sub {Φ₁ Φ₂ Φ₃ : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {L : Fin 3 → ℝ}
+    (h₁ : (∀ y, Integrable (Φ₁ y)) ∧ IntegrableOn (fun y => ∫ v, Φ₁ y v) (Icc 0 L))
+    (h₂ : (∀ y, Integrable (Φ₂ y)) ∧ IntegrableOn (fun y => ∫ v, Φ₂ y v) (Icc 0 L))
+    (h₃ : (∀ y, Integrable (Φ₃ y)) ∧ IntegrableOn (fun y => ∫ v, Φ₃ y v) (Icc 0 L)) :
+    (∫ y in Icc 0 L, ∫ v, Φ₁ y v) + (∫ y in Icc 0 L, ∫ v, Φ₂ y v) -
+        (∫ y in Icc 0 L, ∫ v, Φ₃ y v) =
+      ∫ y in Icc 0 L, ∫ v, (Φ₁ y v + Φ₂ y v - Φ₃ y v) := by
+  rw [← integral_add h₁.2 h₂.2, ← integral_sub (by exact h₁.2.add h₂.2) h₃.2]
+  congr 1
+  funext y
+  rw [← integral_add (h₁.1 y) (h₂.1 y), ← integral_sub (by exact (h₁.1 y).add (h₂.1 y)) (h₃.1 y)]
+
 /-- The integrals in the definition of the deviation exist. -/
 private lemma integrable_deviation (s : Species) {G : ℝ → ℝ} {e₀ k K : ℝ}
     (hG : IsEnergyProfile G e₀ k K) (L : Fin 3 → ℝ)
@@ -356,10 +380,7 @@ private lemma integrable_deviation (s : Species) {G : ℝ → ℝ} {e₀ k K : �
           max (s.kineticEnergy v - e₀) 0 * f t (pointOfCoord y) v)) (Icc 0 L) := by
   have hε := continuous_kineticEnergy s
   have hf₀c : Continuous (energyDistribution s G) := (hG.continuous.comp hε).max continuous_const
-  have hfc : Continuous fun q : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) =>
-      f t (pointOfCoord q.1) q.2 :=
-    hf.contDiff.continuous.comp (continuous_const.prodMk
-      (((contDiff_pointOfCoord (k := 0)).continuous.comp continuous_fst).prodMk continuous_snd))
+  have hfc := continuous_comp_pointOfCoord hf t
   have hc : Continuous fun q : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) =>
       (f t (pointOfCoord q.1) q.2 - energyDistribution s G q.2) ^ 2 / (2 * κ) +
         max (s.kineticEnergy q.2 - e₀) 0 * f t (pointOfCoord q.1) q.2 := by
@@ -397,18 +418,15 @@ private lemma distributionDeviation_bounds (s : Species) {G : ℝ → ℝ} {e₀
       f t (pointOfCoord y) v = 0 := hf.eq_zero t _ v ((le_max_left _ _).trans_lt hv)
   have hf₀z (v : EuclideanSpace ℝ (Fin 3)) (hv : R' < ‖v‖) : f₀ v = 0 :=
     (energyDistribution_eq_zero s hG ((le_max_right _ _).trans_lt hv)).1
-  have hfc : Continuous fun q : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3) =>
-      f t (pointOfCoord q.1) q.2 :=
-    hf.contDiff.continuous.comp (continuous_const.prodMk
-      (((contDiff_pointOfCoord (k := 0)).continuous.comp continuous_fst).prodMk continuous_snd))
+  have hfc := continuous_comp_pointOfCoord hf t
   have hεc := hε.comp (continuous_snd (X := Fin 3 → ℝ) (Y := EuclideanSpace ℝ (Fin 3)))
   have hf₀c' := hf₀c.comp (continuous_snd (X := Fin 3 → ℝ) (Y := EuclideanSpace ℝ (Fin 3)))
-  obtain ⟨i1, j1⟩ := integrable_cell (R := R')
+  have i1 := integrable_cell (R := R')
     (Φ := fun y v => s.kineticEnergy v * f t (pointOfCoord y) v) (hεc.mul hfc)
     (fun y v hv => by simp only [hfz y v hv, mul_zero]) L
-  obtain ⟨i2, j2⟩ := integrable_cell (R := R') (Φ := fun y v => c (f t (pointOfCoord y) v))
+  have i2 := integrable_cell (R := R') (Φ := fun y v => c (f t (pointOfCoord y) v))
     (hcc.comp hfc) (fun y v hv => by simp only [hfz y v hv, hc0]) L
-  obtain ⟨i3, j3⟩ := integrable_cell (R := R')
+  have i3 := integrable_cell (R := R')
     (Φ := fun _ v => s.kineticEnergy v * f₀ v + c (f₀ v))
     ((hεc.mul hf₀c').add (hcc.comp hf₀c'))
     (fun y v hv => by simp only [hf₀z v hv, hc0, mul_zero, add_zero]) L
@@ -417,29 +435,23 @@ private lemma distributionDeviation_bounds (s : Species) {G : ℝ → ℝ} {e₀
       (∫ y in Icc 0 L, ∫ v, c (f t (pointOfCoord y) v)) -
         (∫ y in Icc (0 : Fin 3 → ℝ) L, ∫ v, (s.kineticEnergy v * f₀ v + c (f₀ v))) =
       ∫ y in Icc 0 L, ∫ v, (s.kineticEnergy v * f t (pointOfCoord y) v +
-        c (f t (pointOfCoord y) v) - (s.kineticEnergy v * f₀ v + c (f₀ v))) := by
-    simp only [kineticEnergyDensity]
-    rw [← integral_add j1 j2, ← integral_sub (by exact j1.add j2) j3]
-    congr 1
-    funext y
-    rw [← integral_add (i1 y) (i2 y), ← integral_sub (by exact (i1 y).add (i2 y)) (i3 y)]
+        c (f t (pointOfCoord y) v) - (s.kineticEnergy v * f₀ v + c (f₀ v))) :=
+    integral_cell_add_sub i1 i2 i3
   have hdiff := integrable_cell (R := R')
     (Φ := fun y v => s.kineticEnergy v * f t (pointOfCoord y) v +
         c (f t (pointOfCoord y) v) - (s.kineticEnergy v * f₀ v + c (f₀ v)))
     (((hεc.mul hfc).add (hcc.comp hfc)).sub ((hεc.mul hf₀c').add (hcc.comp hf₀c')))
     (fun y v hv => by simp only [hfz y v hv, hf₀z v hv]; simp) L
-  have hpt (y : Fin 3 → ℝ) (v : EuclideanSpace ℝ (Fin 3)) :=
-    hG.casimir_bounds (s.kineticEnergy v) (f t (pointOfCoord y) v)
   rw [hsum]
   constructor
   · refine setIntegral_mono (hdev K).2 hdiff.2 fun y =>
       integral_mono ((hdev K).1 y) (hdiff.1 y) fun v => ?_
-    have := (hpt y v).1
+    have := (hG.casimir_bounds (s.kineticEnergy v) (f t (pointOfCoord y) v)).1
     simp only [hc, hf₀, energyDistribution]
     linarith
   · refine setIntegral_mono hdiff.2 (hdev k).2 fun y =>
       integral_mono (hdiff.1 y) ((hdev k).1 y) fun v => ?_
-    have := (hpt y v).2
+    have := (hG.casimir_bounds (s.kineticEnergy v) (f t (pointOfCoord y) v)).2
     simp only [hc, hf₀, energyDistribution]
     linarith
 

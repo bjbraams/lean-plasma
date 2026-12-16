@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 # The energy principle for a plasma in a box
 
+A displacement that lowers the potential energy makes the equilibrium unstable.
+
 ## i. Overview
 
 A static equilibrium of ideal magnetohydrodynamics fills a box with rigid walls. Its magnetic field

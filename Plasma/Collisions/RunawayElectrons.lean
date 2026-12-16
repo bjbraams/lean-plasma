@@ -14,6 +14,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # Runaway electrons
 
+Electrons above a critical speed are accelerated without limit by an electric field.
+
 ## i. Overview
 
 An electric field accelerates an electron with the force `F`. Collisions slow a fast electron down

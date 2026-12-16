@@ -11,6 +11,8 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 
 # Bounds for the reactivity
 
+The dependence of the reactivity on the temperature and the cross section.
+
 ## i. Overview
 
 The reactivity of a Maxwellian mixture is the integral of the cross section `σ(ε)` with the weight

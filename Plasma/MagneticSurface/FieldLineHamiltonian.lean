@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 # Magnetic field lines as a Hamiltonian system
 
+The equations of the field lines in the form of Hamilton's equations.
+
 ## i. Overview
 
 A magnetic field with the vector potential `Φ ∇θ + ψ ∇ζ` is `∇Φ ⨯ ∇θ + ∇ψ ⨯ ∇ζ`. Here `ψ` may depend

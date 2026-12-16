@@ -12,6 +12,8 @@ import Mathlib.Order.Filter.AtTopBot.Field
 
 # Diffusion across a magnetic field in a drag model
 
+The particle flux across a magnetic field with a constant collision frequency.
+
 ## i. Overview
 
 In the simplest model of collisional transport a particle species moves through a background at rest
@@ -48,6 +50,8 @@ and ions, for which the friction depends on the difference of the two velocities
 
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 38 and 39, for the
+  diffusion coefficient and the conductivities of a weakly ionized plasma. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

@@ -14,6 +14,8 @@ import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 
 # Free streaming and phase mixing
 
+Density perturbations of free particles decay because the velocities differ.
+
 ## i. Overview
 
 Particles without forces move with constant velocity. In one dimension with period `L` the

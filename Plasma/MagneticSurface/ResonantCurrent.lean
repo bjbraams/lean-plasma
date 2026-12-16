@@ -16,6 +16,8 @@ import Plasma.MagneticSurface.QuasisymmetryConditions
 
 # The parallel current at a resonance
 
+The current along the field diverges near a surface with closed field lines.
+
 ## i. Overview
 
 In a static equilibrium the parallel current `J_∥ = σ B` is driven by the divergence of the

@@ -11,6 +11,8 @@ public import Plasma.Fusion.FastIonDrag
 
 # The drag law from the Landau operator
 
+The drag on a fast ion as the velocity-space flux of Coulomb collisions.
+
 ## i. Overview
 
 Fast ions of species `a` collide with field particles of species `b` that have a Maxwellian

@@ -14,6 +14,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # The force operator of ideal magnetohydrodynamics
 
+The linear force on a small displacement and its symmetry.
+
 ## i. Overview
 
 A small displacement `ξ` of the fluid from a static equilibrium changes the magnetic field by

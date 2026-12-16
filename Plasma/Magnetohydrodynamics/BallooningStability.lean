@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # A stable region of the `s`–`α` model
 
+A bound on the pressure gradient below which ballooning modes are stable.
+
 ## i. Overview
 
 The potential energy of a ballooning mode `X(θ)` in the `s`–`α` model is, with

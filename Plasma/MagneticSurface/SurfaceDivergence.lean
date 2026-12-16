@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 # The surface average of a divergence
 
+The averaged divergence of a flux as the derivative of the total flux.
+
 ## i. Overview
 
 A family of nested toroidal surfaces is described by the position `X(Φ, θ, ζ)` as a function of the
@@ -200,6 +202,27 @@ lemma fderiv_coordinateJacobian (hX : ContDiff ℝ 2 X) (z e u v w : V) :
   simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
   ring
 
+/-- The derivative of a function of the time `τ(z)` and the position `X(z)` with respect to the
+labels is the sum of the contributions of the time derivative and of the gradient. -/
+private lemma fderiv_comp_time_position {τ : V →L[ℝ] ℝ} {z : V} (hX : DifferentiableAt ℝ X z)
+    {φ : ℝ × Space → ℝ} (hφ : Differentiable ℝ φ) (y : V) :
+    fderiv ℝ (fun z => φ (τ z, X z)) z y = τ y * deriv (fun t => φ (t, X z)) (τ z) +
+      ⟪∇ (fun x => φ (τ z, x)) (X z), tangentVector X z y⟫_ℝ := by
+  have h1 := (hφ (τ z, X z)).hasFDerivAt.comp z (τ.hasFDerivAt.prodMk hX.hasFDerivAt)
+  have h2 : HasDerivAt (fun t => φ (t, X z)) (fderiv ℝ φ (τ z, X z) (1, 0)) (τ z) :=
+    (hφ (τ z, X z)).hasFDerivAt.comp_hasDerivAt (τ z)
+      ((hasDerivAt_id' (τ z)).prodMk (hasDerivAt_const _ _))
+  have h3 : HasFDerivAt (fun x => φ (τ z, x)) _ (X z) :=
+    (hφ (τ z, X z)).hasFDerivAt.comp (X z)
+      ((hasFDerivAt_const (τ z) (X z)).prodMk (hasFDerivAt_id (X z)))
+  rw [tangentVector, grad_inner_repr_eq, h3.fderiv, h2.deriv]
+  refine (congrArg (fun L => L y) h1.fderiv).trans ?_
+  have h4 : ((τ y, fderiv ℝ X z y) : ℝ × Space) = τ y • (1, 0) + (0, fderiv ℝ X z y) := by
+    simp
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply]
+  rw [h4, map_add, map_smul, smul_eq_mul]
+  simp
+
 /-- A conservation law in moving coordinates. Here `n` is the density and `Γ` the flux at the time
 `τ(z)`, where `τ` is a linear function of the labels with `τ(e) = 1` that does not depend on the
 other labels. The derivative at fixed labels of `n J` and the derivatives of the fluxes of
@@ -222,24 +245,6 @@ lemma conservation_movingCoordinates (hX : ContDiff ℝ 2 X) {τ : V →L[ℝ] �
     (contDiff_tangentVector hX u).differentiable one_ne_zero z
   have hpos : HasFDerivAt (fun z => (τ z, X z)) (τ.prod (fderiv ℝ X z)) z :=
     τ.hasFDerivAt.prodMk hXd.hasFDerivAt
-  -- The derivative of a function of time and position.
-  have hfun {φ : ℝ × Space → ℝ} (hφ : Differentiable ℝ φ) (y : V) :
-      fderiv ℝ (fun z => φ (τ z, X z)) z y = τ y * deriv (fun t => φ (t, X z)) (τ z) +
-        ⟪∇ (fun x => φ (τ z, x)) (X z), tangentVector X z y⟫_ℝ := by
-    have h1 := (hφ (τ z, X z)).hasFDerivAt.comp z hpos
-    have h2 : HasDerivAt (fun t => φ (t, X z)) (fderiv ℝ φ (τ z, X z) (1, 0)) (τ z) :=
-      (hφ (τ z, X z)).hasFDerivAt.comp_hasDerivAt (τ z)
-        ((hasDerivAt_id' (τ z)).prodMk (hasDerivAt_const _ _))
-    have h3 : HasFDerivAt (fun x => φ (τ z, x)) _ (X z) :=
-      (hφ (τ z, X z)).hasFDerivAt.comp (X z)
-        ((hasFDerivAt_const (τ z) (X z)).prodMk (hasFDerivAt_id (X z)))
-    rw [tangentVector, grad_inner_repr_eq, h3.fderiv, h2.deriv]
-    refine (congrArg (fun L => L y) h1.fderiv).trans ?_
-    have h4 : ((τ y, fderiv ℝ X z y) : ℝ × Space) = τ y • (1, 0) + (0, fderiv ℝ X z y) := by
-      simp
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply]
-    rw [h4, map_add, map_smul, smul_eq_mul]
-    simp
   have hN : DifferentiableAt ℝ (fun z => n (τ z, X z)) z :=
     (hn (τ z, X z)).comp z hpos.differentiableAt
   have hG : DifferentiableAt ℝ (fun z => Γ (τ z, X z)) z :=
@@ -255,7 +260,7 @@ lemma conservation_movingCoordinates (hX : ContDiff ℝ 2 X) {τ : V →L[ℝ] �
       τ y * deriv (fun t => Γ (t, X z) i) (τ z) +
         ⟪∇ (fun x => Γ (τ z, x) i) (X z), tangentVector X z y⟫_ℝ := by
     rw [← (fderiv_component hG y i).2]
-    exact hfun (φ := fun p => Γ p i)
+    exact fderiv_comp_time_position hXd (φ := fun p => Γ p i)
       (fun p => (fderiv_component (V := ℝ × Space) (hΓ p) 0 i).1.differentiableAt) y
   rw [sum_fderiv_triple hX (hG.fun_sub (hN.fun_smul (hT e)))]
   have hsub (y : V) : fderiv ℝ (fun z => Γ (τ z, X z) - n (τ z, X z) • tangentVector X z e) z y =
@@ -279,7 +284,7 @@ lemma conservation_movingCoordinates (hX : ContDiff ℝ 2 X) {τ : V →L[ℝ] �
         fderiv ℝ (fun z => tangentVector X z w) z e⟫_ℝ :=
     fderiv_triple (hT u) (hT v) (hT w) e
   rw [hprod, hJe]
-  simp only [hsub, hfun hn, he, hu, hv, hw, zero_mul, zero_add, one_mul]
+  simp only [hsub, fderiv_comp_time_position hXd hn, he, hu, hv, hw, zero_mul, zero_add, one_mul]
   simp only [coordinateJacobian, inner_eq_three, cross_apply_zero, cross_apply_one,
     cross_apply_two, PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hcG, hu, hv, hw,
     zero_mul, zero_add, grad_apply, Space.div, Fin.sum_univ_three]

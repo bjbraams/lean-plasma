@@ -11,6 +11,8 @@ public import Plasma.Waves.CutoffResonance
 
 # Limits of the cold plasma dispersion relation
 
+Alfvén, whistler and high-frequency waves as limits of the cold plasma.
+
 ## i. Overview
 
 A cold plasma of electrons and one species of ions has the parameters `ω_p`, the plasma frequency of

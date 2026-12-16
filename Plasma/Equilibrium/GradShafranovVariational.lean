@@ -21,6 +21,8 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 # The variational form of the Grad–Shafranov equation
 
+Axisymmetric equilibria are the stationary points of an energy functional.
+
 ## i. Overview
 
 With the weight `1 / R` the operator `Δ*` has divergence form,
@@ -95,6 +97,60 @@ lemma gradShafranovOperator_div (ψ : ℝ → ℝ → ℝ) {R : ℝ} (hR : R ≠
   rw [gradShafranovOperator, deriv_div_const]
   field_simp
 
+/-- The quotient of a continuously differentiable function by the coordinate `R` is continuously
+differentiable in the half plane. -/
+private lemma contDiffOn_div_fst {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) :
+    ContDiffOn ℝ 1 (fun x => g x / x.1) {x : ℝ × ℝ | 0 < x.1} :=
+  hg.contDiffOn.div contDiff_fst.contDiffOn fun _ hx => ne_of_gt hx
+
+/-- The quotient of a continuously differentiable function by the coordinate `R` is differentiable
+at each point of the half plane. -/
+private lemma differentiableAt_div_fst {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) {x : ℝ × ℝ}
+    (hx : 0 < x.1) : DifferentiableAt ℝ (fun x => g x / x.1) x :=
+  ((contDiffOn_div_fst hg).contDiffAt (isOpen_halfPlane.mem_nhds hx)).differentiableAt one_ne_zero
+
+/-- Integration by parts in the direction `v` for the product of `f` and the derivative of `g / R`,
+together with the integrability of both sides. The function `f` has compact support in the half
+plane `R > 0`. -/
+private lemma integral_mul_fderiv_div_fst {f g : ℝ × ℝ → ℝ} (hf : ContDiff ℝ 1 f)
+    (hc : HasCompactSupport f) (hs : tsupport f ⊆ {x | 0 < x.1}) (hg : ContDiff ℝ 1 g)
+    (v : ℝ × ℝ) :
+    Integrable (fun x => f x * fderiv ℝ (fun x => g x / x.1) x v) ∧
+      Integrable (fun x => fderiv ℝ f x v * (g x / x.1)) ∧
+      ∫ x, f x * fderiv ℝ (fun x => g x / x.1) x v = -∫ x, fderiv ℝ f x v * (g x / x.1) := by
+  have hHaar : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure :=
+    Measure.prod.instIsAddHaarMeasure _ _
+  have hdiv := contDiffOn_div_fst hg
+  have i1 := integrable_mul_of_support hf.continuous hc hs
+    ((hdiv.continuousOn_fderiv_of_isOpen isOpen_halfPlane le_rfl).clm_apply
+      (continuousOn_const (c := v)))
+  have i2 := integrable_mul_of_support (f := fun x => fderiv ℝ f x v)
+    ((hf.continuous_fderiv one_ne_zero).clm_apply continuous_const) (hc.fderiv_apply (𝕜 := ℝ) v)
+    ((tsupport_fderiv_apply_subset ℝ v).trans hs) hdiv.continuousOn
+  have i3 := integrable_mul_of_support hf.continuous hc hs hdiv.continuousOn
+  exact ⟨i1, i2, integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable i2 i1 i3
+    (fun x _ => hf.differentiable one_ne_zero x) fun x hx => differentiableAt_div_fst hg (hs hx)⟩
+
+/-- In the half plane the quotient `Δ*ψ / R` is the divergence of the flux `∇ψ / R`, written with
+the derivatives of functions of the pair `(R, Z)`. -/
+private lemma gradShafranovOperator_div_eq_fderiv (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+    {x : ℝ × ℝ} (hx : 0 < x.1) :
+    gradShafranovOperator ψ x.1 x.2 / x.1 =
+      fderiv ℝ (fun x : ℝ × ℝ => deriv (fun r => ψ r x.2) x.1 / x.1) x (1, 0) +
+        fderiv ℝ (fun x : ℝ × ℝ => deriv (ψ x.1) x.2 / x.1) x (0, 1) := by
+  have h1 : HasDerivAt (fun r : ℝ => (r, x.2)) ((1 : ℝ), (0 : ℝ)) x.1 :=
+    (hasDerivAt_id' x.1).prodMk (hasDerivAt_const x.1 x.2)
+  have h2 : HasDerivAt (fun z : ℝ => (x.1, z)) ((0 : ℝ), (1 : ℝ)) x.2 :=
+    (hasDerivAt_const x.2 x.1).prodMk (hasDerivAt_id' x.2)
+  have h3 := ((differentiableAt_div_fst
+    (contDiff_deriv_fst (n := 1) (hψ.of_le (by norm_num))) hx).hasFDerivAt.comp_hasDerivAt
+      x.1 h1).deriv
+  have h4 := ((differentiableAt_div_fst
+    (contDiff_deriv_snd (n := 1) (hψ.of_le (by norm_num))) hx).hasFDerivAt.comp_hasDerivAt
+      x.2 h2).deriv
+  rw [gradShafranovOperator_div ψ hx.ne']
+  exact congrArg₂ (· + ·) h3 h4
+
 /-- The weak form of the operator `Δ*` together with the integrability of both sides. -/
 private lemma integral_gradShafranovOperator_aux (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hη : ContDiff ℝ 1 (Function.uncurry η)) (hc : HasCompactSupport (Function.uncurry η))
@@ -105,55 +161,18 @@ private lemma integral_gradShafranovOperator_aux (hψ : ContDiff ℝ 2 (Function
       ∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovOperator ψ x.1 x.2 / x.1) =
         -∫ x : ℝ × ℝ, (deriv (fun r => ψ r x.2) x.1 * deriv (fun r => η r x.2) x.1 +
           deriv (ψ x.1) x.2 * deriv (η x.1) x.2) / x.1 := by
-  have hHaar : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure :=
-    Measure.prod.instIsAddHaarMeasure _ _
   set u : ℝ × ℝ → ℝ := Function.uncurry fun R Z => deriv (fun r => ψ r Z) R with hu
   set w : ℝ × ℝ → ℝ := Function.uncurry fun R Z => deriv (ψ R) Z with hw
   have hu1 : ContDiff ℝ 1 u := contDiff_deriv_fst (hψ.of_le (by norm_num))
   have hw1 : ContDiff ℝ 1 w := contDiff_deriv_snd (hψ.of_le (by norm_num))
   have hηd := hη.differentiable one_ne_zero
-  have hU := isOpen_halfPlane
-  -- The components of the flux `∇ψ / R`.
-  have hdiv {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) :
-      ContDiffOn ℝ 1 (fun x => g x / x.1) {x : ℝ × ℝ | 0 < x.1} :=
-    hg.contDiffOn.div contDiff_fst.contDiffOn fun x hx => ne_of_gt hx
-  have hdiff {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) {x : ℝ × ℝ} (hx : 0 < x.1) :
-      DifferentiableAt ℝ (fun x => g x / x.1) x :=
-    ((hdiv hg).contDiffAt (hU.mem_nhds hx)).differentiableAt one_ne_zero
-  have hcd {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) (v : ℝ × ℝ) :
-      ContinuousOn (fun x => fderiv ℝ (fun x => g x / x.1) x v) {x : ℝ × ℝ | 0 < x.1} :=
-    ((hdiv hg).continuousOn_fderiv_of_isOpen hU le_rfl).clm_apply continuousOn_const
-  have hparts {g : ℝ × ℝ → ℝ} (hg : ContDiff ℝ 1 g) (v : ℝ × ℝ) :
-      Integrable (fun x => Function.uncurry η x * fderiv ℝ (fun x => g x / x.1) x v) ∧
-      Integrable (fun x => fderiv ℝ (Function.uncurry η) x v * (g x / x.1)) ∧
-      ∫ x, Function.uncurry η x * fderiv ℝ (fun x => g x / x.1) x v =
-        -∫ x, fderiv ℝ (Function.uncurry η) x v * (g x / x.1) := by
-    have i1 := integrable_mul_of_support hη.continuous hc hs (hcd hg v)
-    have i2 := integrable_mul_of_support
-      (f := fun x => fderiv ℝ (Function.uncurry η) x v)
-      ((hη.continuous_fderiv one_ne_zero).clm_apply continuous_const) (hc.fderiv_apply (𝕜 := ℝ) v)
-      ((tsupport_fderiv_apply_subset ℝ v).trans hs) (hdiv hg).continuousOn
-    have i3 := integrable_mul_of_support hη.continuous hc hs (hdiv hg).continuousOn
-    exact ⟨i1, i2, integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable i2 i1 i3
-      (fun x _ => hηd x) fun x hx => hdiff hg (hs hx)⟩
-  obtain ⟨a1, a2, a3⟩ := hparts hu1 (1, 0)
-  obtain ⟨b1, b2, b3⟩ := hparts hw1 (0, 1)
+  obtain ⟨a1, a2, a3⟩ := integral_mul_fderiv_div_fst hη hc hs hu1 (1, 0)
+  obtain ⟨b1, b2, b3⟩ := integral_mul_fderiv_div_fst hη hc hs hw1 (0, 1)
   have hleft (x : ℝ × ℝ) : η x.1 x.2 * (gradShafranovOperator ψ x.1 x.2 / x.1) =
       Function.uncurry η x * fderiv ℝ (fun x => u x / x.1) x (1, 0) +
         Function.uncurry η x * fderiv ℝ (fun x => w x / x.1) x (0, 1) := by
     by_cases hx : x ∈ tsupport (Function.uncurry η)
-    · have hx0 : 0 < x.1 := hs hx
-      have h1 : deriv (fun r => deriv (fun r => ψ r x.2) r / r) x.1 =
-          fderiv ℝ (fun x => u x / x.1) x (1, 0) := by
-        have h3 : HasDerivAt (fun r : ℝ => (r, x.2)) ((1 : ℝ), (0 : ℝ)) x.1 :=
-          (hasDerivAt_id' x.1).prodMk (hasDerivAt_const x.1 x.2)
-        exact ((hdiff hu1 hx0).hasFDerivAt.comp_hasDerivAt x.1 h3).deriv
-      have h2 : deriv (fun z => deriv (ψ x.1) z / x.1) x.2 =
-          fderiv ℝ (fun x => w x / x.1) x (0, 1) := by
-        have h3 : HasDerivAt (fun z : ℝ => (x.1, z)) ((0 : ℝ), (1 : ℝ)) x.2 :=
-          (hasDerivAt_const x.2 x.1).prodMk (hasDerivAt_id' x.2)
-        exact ((hdiff hw1 hx0).hasFDerivAt.comp_hasDerivAt x.2 h3).deriv
-      rw [gradShafranovOperator_div ψ hx0.ne', h1, h2, ← mul_add]
+    · rw [gradShafranovOperator_div_eq_fderiv hψ (hs hx), ← mul_add]
       rfl
     · have h1 : η x.1 x.2 = 0 := image_eq_zero_of_notMem_tsupport
         (f := Function.uncurry η) hx
@@ -299,6 +318,30 @@ private lemma integral_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Fun
   rw [integral_sub j2 i1, integral_add j1 i1, j3]
   ring
 
+/-- The derivative of the density with respect to `s` is jointly continuous in `s` and the position,
+away from `R = 0`. -/
+private lemma continuousOn_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 1 (Function.uncurry ψ))
+    (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hη : ContDiff ℝ 1 (Function.uncurry η))
+    (S : Set ℝ) (hKR : ∀ x ∈ K, x.1 ≠ 0) :
+    ContinuousOn (Function.uncurry (variationDensity μ₀ P G ψ η)) (S ×ˢ K) := by
+  have cP' := hP.continuous_deriv le_rfl
+  have cG := hG.continuous
+  have cG' := hG.continuous_deriv le_rfl
+  have e1 : ∀ q ∈ S ×ˢ K, q.2.1 ≠ 0 := fun q hq => hKR _ hq.2
+  have k1 : Continuous fun q : ℝ × ℝ × ℝ => ψ q.2.1 q.2.2 := hψ.continuous.comp continuous_snd
+  have k2 : Continuous fun q : ℝ × ℝ × ℝ => η q.2.1 q.2.2 := hη.continuous.comp continuous_snd
+  have k3 : Continuous fun q : ℝ × ℝ × ℝ => deriv (fun r => ψ r q.2.2) q.2.1 :=
+    (continuous_partials hψ).1.comp continuous_snd
+  have k4 : Continuous fun q : ℝ × ℝ × ℝ => deriv (ψ q.2.1) q.2.2 :=
+    (continuous_partials hψ).2.comp continuous_snd
+  have k5 : Continuous fun q : ℝ × ℝ × ℝ => deriv (fun r => η r q.2.2) q.2.1 :=
+    (continuous_partials hη).1.comp continuous_snd
+  have k6 : Continuous fun q : ℝ × ℝ × ℝ => deriv (η q.2.1) q.2.2 :=
+    (continuous_partials hη).2.comp continuous_snd
+  simp only [Function.uncurry_def, variationDensity]
+  refine ((ContinuousOn.div ?_ ?_ e1).sub ?_).sub (ContinuousOn.div ?_ ?_ e1) <;>
+    exact Continuous.continuousOn (by fun_prop)
+
 /-- The first variation of the functional. For a variation `η` that vanishes outside a compact
 subset of the region `K` the derivative is `-∫ η (Δ*ψ + μ₀ R² P'(ψ) + G(ψ) G'(ψ)) / R`. -/
 lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
@@ -315,8 +358,6 @@ lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurr
   obtain ⟨ca, cb⟩ := continuous_partials hη
   have cP := hP.continuous
   have cG := hG.continuous
-  have cP' := hP.continuous_deriv le_rfl
-  have cG' := hG.continuous_deriv le_rfl
   have hdcont (s : ℝ) :
       ContinuousOn (fluxEnergyDensity μ₀ P G fun R Z => ψ R Z + s * η R Z) K := by
     have e1 : ∀ x ∈ K, 2 * x.1 ≠ 0 := fun x hx => (mul_pos two_pos (hKR x hx)).ne'
@@ -324,19 +365,8 @@ lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurr
     refine ((ContinuousOn.div ?_ ?_ e1).sub ?_).sub (ContinuousOn.div ?_ ?_ e1) <;>
       exact Continuous.continuousOn (by fun_prop)
   have hF'c : ContinuousOn (Function.uncurry (variationDensity μ₀ P G ψ η))
-      (Icc (-1) 1 ×ˢ K) := by
-    have e1 : ∀ q ∈ Icc (-1 : ℝ) 1 ×ˢ K, q.2.1 ≠ 0 := fun q hq => (hKR _ hq.2).ne'
-    have k1 : Continuous fun q : ℝ × ℝ × ℝ => ψ q.2.1 q.2.2 := cψ.comp continuous_snd
-    have k2 : Continuous fun q : ℝ × ℝ × ℝ => η q.2.1 q.2.2 := cη.comp continuous_snd
-    have k3 : Continuous fun q : ℝ × ℝ × ℝ => deriv (fun r => ψ r q.2.2) q.2.1 :=
-      cu.comp continuous_snd
-    have k4 : Continuous fun q : ℝ × ℝ × ℝ => deriv (ψ q.2.1) q.2.2 := cw.comp continuous_snd
-    have k5 : Continuous fun q : ℝ × ℝ × ℝ => deriv (fun r => η r q.2.2) q.2.1 :=
-      ca.comp continuous_snd
-    have k6 : Continuous fun q : ℝ × ℝ × ℝ => deriv (η q.2.1) q.2.2 := cb.comp continuous_snd
-    simp only [Function.uncurry_def, variationDensity]
-    refine ((ContinuousOn.div ?_ ?_ e1).sub ?_).sub (ContinuousOn.div ?_ ?_ e1) <;>
-      exact Continuous.continuousOn (by fun_prop)
+      (Icc (-1) 1 ×ˢ K) :=
+    continuousOn_variationDensity μ₀ (hψ.of_le one_le_two) hP hG hη _ fun x hx => (hKR x hx).ne'
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod hK).exists_bound_of_continuousOn hF'c
   have hKm := hK.measurableSet
   have hmain := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict K)
@@ -369,6 +399,30 @@ lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurr
 
 -/
 
+/-- The operator `Δ*` maps a twice continuously differentiable function to a continuous function
+away from `R = 0`. -/
+private lemma continuousOn_gradShafranovOperator {U : Set (ℝ × ℝ)}
+    (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) (hU : ∀ x ∈ U, x.1 ≠ 0) :
+    ContinuousOn (fun x : ℝ × ℝ => gradShafranovOperator ψ x.1 x.2) U := by
+  have hu1 : ContDiff ℝ 1 (Function.uncurry fun R Z => deriv (fun r => ψ r Z) R) :=
+    contDiff_deriv_fst (hψ.of_le (by norm_num))
+  have hw1 : ContDiff ℝ 1 (Function.uncurry fun R Z => deriv (ψ R) Z) :=
+    contDiff_deriv_snd (hψ.of_le (by norm_num))
+  obtain ⟨d1, -⟩ := continuous_partials hu1
+  obtain ⟨-, d2⟩ := continuous_partials hw1
+  obtain ⟨d3, -⟩ := continuous_partials (hψ.of_le one_le_two)
+  have e1 : ∀ x ∈ U, gradShafranovOperator ψ x.1 x.2 =
+      deriv (fun r => deriv (fun r => ψ r x.2) r) x.1 -
+        deriv (fun r => ψ r x.2) x.1 / x.1 + deriv (deriv (ψ x.1)) x.2 := fun x hx => by
+    have e2 := ((hasDerivAt_fst_of_uncurry (hu1.differentiable one_ne_zero) x.1 x.2)).fun_div
+      (hasDerivAt_id' x.1) (hU x hx)
+    rw [← (hasDerivAt_fst_of_uncurry (hu1.differentiable one_ne_zero) x.1 x.2).deriv] at e2
+    have := hU x hx
+    rw [gradShafranovOperator, e2.deriv]
+    field_simp
+  refine ContinuousOn.congr ?_ e1
+  exact (d1.continuousOn.sub (d3.continuousOn.div continuousOn_fst hU)).add d2.continuousOn
+
 /-- The functional is stationary with respect to all smooth variations with compact support in the
 interior of the region `K` if and only if the flux function satisfies the Grad–Shafranov equation
 `Δ*ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` there. -/
@@ -394,25 +448,7 @@ lemma isStationary_fluxEnergy_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.
       have cG := hG.continuous
       have cG' := hG.continuous_deriv le_rfl
       have hne : ∀ x ∈ interior K, x.1 ≠ 0 := fun x hx => (hKR x (interior_subset hx)).ne'
-      have c1 : ContinuousOn (fun x : ℝ × ℝ => gradShafranovOperator ψ x.1 x.2) (interior K) := by
-        have hu1 : ContDiff ℝ 1 (Function.uncurry fun R Z => deriv (fun r => ψ r Z) R) :=
-          contDiff_deriv_fst (hψ.of_le (by norm_num))
-        have hw1 : ContDiff ℝ 1 (Function.uncurry fun R Z => deriv (ψ R) Z) :=
-          contDiff_deriv_snd (hψ.of_le (by norm_num))
-        obtain ⟨d1, -⟩ := continuous_partials hu1
-        obtain ⟨-, d2⟩ := continuous_partials hw1
-        obtain ⟨d3, -⟩ := continuous_partials (hψ.of_le one_le_two)
-        have e1 : ∀ x ∈ interior K, gradShafranovOperator ψ x.1 x.2 =
-            deriv (fun r => deriv (fun r => ψ r x.2) r) x.1 -
-              deriv (fun r => ψ r x.2) x.1 / x.1 + deriv (deriv (ψ x.1)) x.2 := fun x hx => by
-          have e2 := ((hasDerivAt_fst_of_uncurry (hu1.differentiable one_ne_zero) x.1 x.2)).fun_div
-            (hasDerivAt_id' x.1) (hne x hx)
-          rw [← (hasDerivAt_fst_of_uncurry (hu1.differentiable one_ne_zero) x.1 x.2).deriv] at e2
-          have := hne x hx
-          rw [gradShafranovOperator, e2.deriv]
-          field_simp
-        refine ContinuousOn.congr ?_ e1
-        exact (d1.continuousOn.sub (d3.continuousOn.div continuousOn_fst hne)).add d2.continuousOn
+      have c1 := continuousOn_gradShafranovOperator hψ hne
       refine ((c1.add (Continuous.continuousOn (by fun_prop))).add
         (Continuous.continuousOn (by fun_prop))).div continuousOn_fst hne
     have hae := isOpen_interior.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := volume)

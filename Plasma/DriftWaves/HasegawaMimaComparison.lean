@@ -11,6 +11,8 @@ public import Plasma.DriftWaves.HasegawaMima
 
 # Plane waves of the Hasegawa–Mima equation and of the fluid equations
 
+The frequencies of drift waves in the reduced model and in the ion fluid model.
+
 ## i. Overview
 
 The Hasegawa–Mima equation is written in units in which a length `ℓ`, the time `1 / (ε Ω)` and the

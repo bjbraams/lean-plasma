@@ -10,6 +10,8 @@ public import Plasma.DriftWaves.HasegawaMima
 
 # Zonal flows in drift-wave turbulence
 
+Flows that depend only on the radial coordinate and their exchange of energy with waves.
+
 ## i. Overview
 
 A potential that does not depend on `y` gives an electric drift in the `y` direction, a zonal flow.

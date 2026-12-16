@@ -13,6 +13,8 @@ import TauCeti.Analysis.Fourier.ExpCos
 
 # The weights `exp (-b) I_n(b)`
 
+Modified Bessel functions as a probability distribution on the integers.
+
 ## i. Overview
 
 For `b ≥ 0` the numbers `exp (-b) I_|n|(b)`, with the modified Bessel functions `I_n`, are a
@@ -149,77 +151,80 @@ lemma hasSum_besselWeight (b : ℝ) : HasSum (besselWeight b) 1 := by
     sub_self, neg_zero, Real.exp_zero] at h
   exact_mod_cast h
 
+/-- For `0 < b ≤ 1` and `|n| ≥ m + 1` the weight divided by `b` is at most `e bᵐ / |n|!`. -/
+private lemma abs_besselWeight_div_le {b : ℝ} (hb : b ∈ Set.Ioc (0 : ℝ) 1) {m : ℕ} {n : ℤ}
+    (hm : m + 1 ≤ n.natAbs) :
+    |besselWeight b n / b| ≤ b ^ m * (Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹) := by
+  have hb0 : 0 ≤ b := hb.1.le
+  have h1 := abs_besselI_natCast_le n.natAbs b
+  have h2 : (|b| / 2) ^ n.natAbs ≤ b ^ (m + 1) := calc
+    _ ≤ b ^ n.natAbs := by
+        rw [abs_of_pos hb.1]
+        exact pow_le_pow_left₀ (by linarith) (by linarith) _
+    _ ≤ _ := pow_le_pow_of_le_one hb0 hb.2 hm
+  have h3 : Real.exp ((b / 2) ^ 2) ≤ Real.exp 1 := Real.exp_le_exp.mpr (by nlinarith [hb.2])
+  have h4 : Real.exp (-b) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+  rw [besselWeight_def, abs_div, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hb.1,
+    div_le_iff₀ hb.1]
+  calc _ ≤ 1 * (b ^ (m + 1) / (n.natAbs)! * Real.exp 1) := by
+        gcongr
+        exact h1.trans (by gcongr)
+    _ = _ := by
+        rw [pow_succ]
+        ring
+
+/-- The weights of `1` and `-1` divided by `b` tend to one half for `b → 0`. -/
+private lemma tendsto_besselWeight_div_of_natAbs_eq_one {n : ℤ} (hn : n.natAbs = 1) :
+    Tendsto (fun b : ℝ => besselWeight b n / b) (𝓝[>] 0) (𝓝 (1 / 2)) := by
+  have hexp : Tendsto (fun b : ℝ => Real.exp (-b) / 2) (𝓝[>] 0) (𝓝 (1 / 2)) := by
+    have hc : Continuous fun b : ℝ => Real.exp (-b) / 2 := by fun_prop
+    simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+  have h1 := hexp.mul (Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero 1)
+  have hΓ : (Real.Gamma (1 + 1))⁻¹ = 1 := by
+    rw [one_add_one_eq_two, Real.Gamma_two, inv_one]
+  rw [hΓ, mul_one] at h1
+  refine h1.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with b (hb : 0 < b)
+  rw [besselWeight_def, hn, Real.rpow_neg_one, Nat.cast_one]
+  field_simp
+
+/-- The weights of the integers `n` with `|n| ≥ 2` divided by `b` tend to zero for `b → 0`. -/
+private lemma tendsto_besselWeight_div_of_two_le {n : ℤ} (hn : 2 ≤ n.natAbs) :
+    Tendsto (fun b : ℝ => besselWeight b n / b) (𝓝[>] 0) (𝓝 0) := by
+  refine squeeze_zero_norm' (a := fun b => b ^ 1 * (Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹)) ?_ ?_
+  · filter_upwards [Ioc_mem_nhdsGT one_pos] with b hb using abs_besselWeight_div_le hb hn
+  · have hc : Continuous fun b : ℝ => b ^ 1 * (Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹) := by fun_prop
+    simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+
 /-- For small `b` the weights divided by `b` are concentrated on the integers `1` and `-1`, apart
 from the integer zero. -/
 lemma tendsto_tsum_besselWeight_div {c : ℤ → ℂ} {C : ℝ} (hC : ∀ n, ‖c n‖ ≤ C) (h0 : c 0 = 0) :
     Tendsto (fun b : ℝ => ∑' n, (besselWeight b n / b : ℝ) * c n) (𝓝[>] 0)
       (𝓝 ((c 1 + c (-1)) / 2)) := by
-  have hb1 : ∀ᶠ b : ℝ in 𝓝[>] 0, b ∈ Set.Ioc (0 : ℝ) 1 := Ioc_mem_nhdsGT one_pos
-  have hbound {b : ℝ} (hb : b ∈ Set.Ioc (0 : ℝ) 1) {m : ℕ} (n : ℤ) (hm : m + 1 ≤ n.natAbs) :
-      |besselWeight b n / b| ≤ b ^ m * (Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹) := by
-    have h1 := abs_besselI_natCast_le n.natAbs b
-    have h2 : (|b| / 2) ^ n.natAbs ≤ b ^ (m + 1) := calc
-      _ ≤ b ^ n.natAbs := by
-          rw [abs_of_pos hb.1]
-          exact pow_le_pow_left₀ (by linarith [hb.1]) (by linarith [hb.1]) _
-      _ ≤ _ := pow_le_pow_of_le_one hb.1.le hb.2 hm
-    have h3 : Real.exp ((b / 2) ^ 2) ≤ Real.exp 1 := Real.exp_le_exp.mpr (by nlinarith [hb.1, hb.2])
-    have h4 : Real.exp (-b) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hb.1])
-    rw [besselWeight_def, abs_div, abs_mul, abs_of_pos (Real.exp_pos _), abs_of_pos hb.1,
-      div_le_iff₀ hb.1]
-    have hb0 : 0 ≤ b := hb.1.le
-    calc _ ≤ 1 * (b ^ (m + 1) / (n.natAbs)! * Real.exp 1) := by
-          gcongr
-          exact h1.trans (by gcongr)
-      _ = _ := by
-          rw [pow_succ]
-          ring
   have hlim (n : ℤ) : Tendsto (fun b : ℝ => ((besselWeight b n / b : ℝ) : ℂ) * c n) (𝓝[>] 0)
       (𝓝 (if n = 1 ∨ n = -1 then c n / 2 else 0)) := by
     rcases eq_or_ne n 0 with rfl | hn0
     · simp [h0]
-    have hpos : 0 < n.natAbs := Int.natAbs_pos.mpr hn0
-    by_cases hn : n = 1 ∨ n = -1
-    · have habs : n.natAbs = 1 := by rcases hn with rfl | rfl <;> rfl
-      have h := Real.tendsto_rpow_neg_mul_besselI_nhdsGT_zero 1
-      have hexp : Tendsto (fun b : ℝ => Real.exp (-b) / 2) (𝓝[>] 0) (𝓝 (1 / 2)) := by
-        have hc : Continuous fun b : ℝ => Real.exp (-b) / 2 := by fun_prop
-        simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-      have h1 := hexp.mul h
-      have hΓ : (Real.Gamma (1 + 1))⁻¹ = 1 := by
-        rw [one_add_one_eq_two, Real.Gamma_two, inv_one]
-      rw [hΓ, mul_one] at h1
-      have h2 : Tendsto (fun b : ℝ => besselWeight b n / b) (𝓝[>] 0) (𝓝 (1 / 2)) := by
-        refine h1.congr' ?_
-        filter_upwards [self_mem_nhdsWithin] with b (hb : 0 < b)
-        rw [besselWeight_def, habs, Real.rpow_neg_one, Nat.cast_one]
-        field_simp
-      have h3 := ((Complex.continuous_ofReal.tendsto _).comp h2).mul_const (c n)
-      rw [ite_eq_left hn]
-      refine (h3.congr fun b => rfl).trans (le_of_eq ?_)
+    split_ifs with hn
+    · have h := ((Complex.continuous_ofReal.tendsto _).comp
+        (tendsto_besselWeight_div_of_natAbs_eq_one (n := n) (by omega))).mul_const (c n)
+      refine (h.congr fun b => rfl).trans (le_of_eq ?_)
       congr 1
       push_cast
       ring
-    · have hm : 1 + 1 ≤ n.natAbs := by omega
-      rw [ite_eq_right hn]
-      refine squeeze_zero_norm' (a := fun b => b ^ 1 * (Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹) * C) ?_ ?_
-      · filter_upwards [hb1] with b hb
-        rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-        exact mul_le_mul (hbound hb n hm) (hC n) (norm_nonneg _)
-          (mul_nonneg (pow_nonneg hb.1.le _) (by positivity))
-      · have hc : Continuous fun b : ℝ => b ^ 1 * (Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹) * C := by
-          fun_prop
-        simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+    · have h := ((Complex.continuous_ofReal.tendsto _).comp
+        (tendsto_besselWeight_div_of_two_le (n := n) (by omega))).mul_const (c n)
+      simpa using h
   have hsum := tendsto_tsum_of_dominated_convergence
     (bound := fun n : ℤ => Real.exp 1 * ((n.natAbs)! : ℝ)⁻¹ * C)
     ((summable_inv_factorial_natAbs.mul_left _).mul_right _) hlim (by
-      filter_upwards [hb1] with b hb n
+      filter_upwards [Ioc_mem_nhdsGT one_pos] with b hb n
       have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC 0)
       rcases eq_or_ne n 0 with rfl | hn0
       · rw [h0, mul_zero, norm_zero]
         positivity
       · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-        have h := hbound hb (m := 0) n (Int.natAbs_pos.mpr hn0)
+        have h := abs_besselWeight_div_le hb (m := 0) (Int.natAbs_pos.mpr hn0)
         rw [pow_zero, one_mul] at h
         exact mul_le_mul h (hC n) (norm_nonneg _) (by positivity))
   have hval : ∑' n : ℤ, (if n = 1 ∨ n = -1 then c n / 2 else 0) = (c 1 + c (-1)) / 2 := by

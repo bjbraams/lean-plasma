@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The drift-kinetic equation
 
+The kinetic equation for guiding centers, averaged over the gyrophase.
+
 ## i. Overview
 
 The distribution of the particles of one species depends on the time, the position `x` of the
@@ -120,6 +122,20 @@ lemma gyrophaseAverage_smul_const {E : Type} [NormedAddCommGroup E] [NormedSpace
   rw [gyrophaseAverage, gyrophaseAverage, intervalIntegral.integral_smul_const, smul_eq_mul,
     smul_smul]
 
+/-- The average of the flux `f (S + D r)`, where `S` and `D` do not depend on the gyrophase. -/
+lemma gyrophaseAverage_smul_add_smul {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {f : ℝ → ℝ} {r : ℝ → E} (hf : Continuous f) (hr : Continuous r) (S : E)
+    (D : ℝ) : gyrophaseAverage (fun θ => f θ • (S + D • r θ)) =
+      gyrophaseAverage f • S + D • gyrophaseAverage fun θ => f θ • r θ := by
+  have h : (fun θ => f θ • (S + D • r θ)) = fun θ => f θ • S + D • (f θ • r θ) := by
+    funext θ
+    rw [smul_add, smul_comm (f θ)]
+  rw [h, gyrophaseAverage_add (hf.fun_smul continuous_const) ((hf.fun_smul hr).fun_const_smul D),
+    gyrophaseAverage_smul_const]
+  congr 1
+  rw [gyrophaseAverage, intervalIntegral.integral_smul, smul_comm]
+  rfl
+
 /-- The average of a derivative of a periodic function vanishes. -/
 lemma gyrophaseAverage_deriv_eq_zero {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hp : Function.Periodic f (2 * Real.pi)) : gyrophaseAverage (deriv f) = 0 := by
@@ -168,6 +184,17 @@ private lemma fderiv_gyrophaseAverage {M : Type} [NormedAddCommGroup M] [NormedS
   · simp only [hs]
   · refine ContinuousOn.integrableOn_compact isCompact_Icc (Continuous.continuousOn ?_)
     exact ((hf.continuous_fderiv one_ne_zero).comp (by fun_prop)).clm_comp continuous_const
+
+/-- The average of a continuously differentiable function over the gyrophase is a continuously
+differentiable function of the other variables. -/
+private lemma contDiff_gyrophaseAverage {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : Time → Space → ℝ → ℝ → ℝ → E} (hG : ContDiff ℝ 1 ↿G) :
+    ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ =>
+      gyrophaseAverage (G p.1 p.2.1 p.2.2.1 p.2.2.2) :=
+  (ContDiff.parametric_intervalIntegral (n := 1)
+    (f := fun q : (Time × Space × ℝ × ℝ) × ℝ => G q.1.1 q.1.2.1 q.1.2.2.1 q.1.2.2.2 q.2)
+    (hG.comp (by fun_prop : ContDiff ℝ 1 fun q : (Time × Space × ℝ × ℝ) × ℝ =>
+      (q.1.1, q.1.2.1, q.1.2.2.1, q.1.2.2.2, q.2)))).const_smul _
 
 /-- The derivative in the other variables is a continuous function of the gyrophase. -/
 private lemma continuous_fderiv_gyrophase {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
@@ -375,6 +402,39 @@ private lemma contDiff_volumeFluxes (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff 
 
 -/
 
+/-- The drift-kinetic operator and the divergence of the additional fluxes `B*∥ gX` and `B*∥ gU` add
+up to the divergence of the total flux. -/
+private lemma driftKineticOperator_add_divergence (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
+    (hb : ContDiff ℝ 2 ↿b) (hB : ContDiff ℝ 2 ↿B) {f gU : Time → Space → ℝ → ℝ → ℝ}
+    {gX : Time → Space → ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
+    (hf : ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => f p.1 p.2.1 p.2.2.1 p.2.2.2)
+    (hgX : ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => gX p.1 p.2.1 p.2.2.1 p.2.2.2)
+    (hgU : ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => gU p.1 p.2.1 p.2.2.1 p.2.2.2)
+    (t : Time) (x : Space) (u μ : ℝ) :
+    s.driftKineticOperator φ A b B f t x u μ +
+        ((∇ ⬝ fun x => s.guidingCenterVolumeDensity A b t x u • gX t x u μ) x +
+          _root_.deriv (fun u => s.guidingCenterVolumeDensity A b t x u * gU t x u μ) u) =
+      ∂ₜ (fun t => s.guidingCenterVolumeDensity A b t x u * f t x u μ) t +
+        (∇ ⬝ fun x => f t x u μ • s.guidingCenterSpaceFlux φ A b B μ t x u +
+          s.guidingCenterVolumeDensity A b t x u • gX t x u μ) x +
+        _root_.deriv (fun u => f t x u μ * s.guidingCenterVelocityFlux φ A b B μ t x u +
+          s.guidingCenterVolumeDensity A b t x u * gU t x u μ) u := by
+  obtain ⟨hD, hSX, hSU⟩ := contDiff_volumeFluxes (s := s) hφ hA hb hB
+  have hsx : ContDiff ℝ 1 fun x : Space => (t, x, u, μ) := by fun_prop
+  have hsu : ContDiff ℝ 1 fun u : ℝ => (t, x, u, μ) := by fun_prop
+  have d1 : Differentiable ℝ fun x => f t x u μ • s.guidingCenterSpaceFlux φ A b B μ t x u :=
+    ((hf.smul hSX).comp hsx).differentiable one_ne_zero
+  have d2 : Differentiable ℝ fun x => s.guidingCenterVolumeDensity A b t x u • gX t x u μ :=
+    ((hD.smul hgX).comp hsx).differentiable one_ne_zero
+  have d3 : Differentiable ℝ fun u => f t x u μ * s.guidingCenterVelocityFlux φ A b B μ t x u :=
+    ((hf.mul hSU).comp hsu).differentiable one_ne_zero
+  have d4 : Differentiable ℝ fun u => s.guidingCenterVolumeDensity A b t x u * gU t x u μ :=
+    ((hD.mul hgU).comp hsu).differentiable one_ne_zero
+  have hdiv : (∇ ⬝ fun x => f t x u μ • s.guidingCenterSpaceFlux φ A b B μ t x u +
+      s.guidingCenterVolumeDensity A b t x u • gX t x u μ) x = _ := congrFun (div_add _ _ d1 d2) x
+  rw [driftKineticOperator, hdiv, Pi.add_apply, deriv_fun_add (d3 u) (d4 u)]
+  ring
+
 /-- The average over the gyrophase of the conservation law for particles. The distribution `F` and
 the source `Q` depend on the time, the position, the parallel velocity, the magnetic moment and the
 gyrophase. The rates of change of the position and the parallel velocity are those of the reduced
@@ -431,89 +491,26 @@ lemma driftKineticOperator_gyrophaseAverage (hφ : ContDiff ℝ 2 ↿φ) (hA : C
       ContDiff ℝ 1 fun θ : ℝ => (t, x, u, μ, θ) := by fun_prop
   have hFc (t : Time) (x : Space) (u μ : ℝ) : Continuous (F t x u μ) :=
     (hF.comp (hline t x u μ)).continuous
-  have hXc (t : Time) (x : Space) (u μ : ℝ) : Continuous fun θ => F t x u μ θ • rX t x u μ θ :=
-    (hFc t x u μ).smul (hrX.comp (hline t x u μ)).continuous
-  have hUc (t : Time) (x : Space) (u μ : ℝ) : Continuous fun θ => F t x u μ θ • rU t x u μ θ :=
-    (hFc t x u μ).smul (hrU.comp (hline t x u μ)).continuous
-  have e1 (x : Space) : gyrophaseAverage (fun θ => F t x u μ θ •
-      (s.guidingCenterSpaceFlux φ A b B μ t x u +
-        s.guidingCenterVolumeDensity A b t x u • rX t x u μ θ)) =
-      gyrophaseAverage (F t x u μ) • s.guidingCenterSpaceFlux φ A b B μ t x u +
-        s.guidingCenterVolumeDensity A b t x u •
-          gyrophaseAverage fun θ => F t x u μ θ • rX t x u μ θ := by
-    have h1 : (fun θ => F t x u μ θ • (s.guidingCenterSpaceFlux φ A b B μ t x u +
-        s.guidingCenterVolumeDensity A b t x u • rX t x u μ θ)) = fun θ =>
-        F t x u μ θ • s.guidingCenterSpaceFlux φ A b B μ t x u +
-          s.guidingCenterVolumeDensity A b t x u • (F t x u μ θ • rX t x u μ θ) := by
-      funext θ
-      rw [smul_add, smul_comm (F t x u μ θ)]
-    rw [h1, gyrophaseAverage_add, gyrophaseAverage_smul_const]
-    · congr 1
-      rw [gyrophaseAverage, intervalIntegral.integral_smul, smul_comm]
-      rfl
-    · exact (hFc t x u μ).smul continuous_const
-    · exact (hXc t x u μ).const_smul (s.guidingCenterVolumeDensity A b t x u)
-  have e2 (u : ℝ) : gyrophaseAverage (fun θ => F t x u μ θ *
-      (s.guidingCenterVelocityFlux φ A b B μ t x u +
-        s.guidingCenterVolumeDensity A b t x u * rU t x u μ θ)) =
-      gyrophaseAverage (F t x u μ) * s.guidingCenterVelocityFlux φ A b B μ t x u +
-        s.guidingCenterVolumeDensity A b t x u *
-          gyrophaseAverage fun θ => F t x u μ θ • rU t x u μ θ := by
-    have h1 : (fun θ => F t x u μ θ * (s.guidingCenterVelocityFlux φ A b B μ t x u +
-        s.guidingCenterVolumeDensity A b t x u * rU t x u μ θ)) = fun θ =>
-        s.guidingCenterVelocityFlux φ A b B μ t x u * F t x u μ θ +
-          s.guidingCenterVolumeDensity A b t x u * (F t x u μ θ • rU t x u μ θ) := by
-      funext θ
-      rw [smul_eq_mul]
-      ring
-    rw [h1, gyrophaseAverage_add, gyrophaseAverage_const_mul, gyrophaseAverage_const_mul,
-      mul_comm (s.guidingCenterVelocityFlux φ A b B μ t x u)]
-    · exact continuous_const.mul (hFc t x u μ)
-    · exact continuous_const.mul (hUc t x u μ)
-  have e3 (μ : ℝ) : gyrophaseAverage (fun θ => F t x u μ θ *
-      (s.guidingCenterVolumeDensity A b t x u * rM t x u μ θ)) =
-        s.guidingCenterVolumeDensity A b t x u *
-          gyrophaseAverage fun θ => F t x u μ θ • rM t x u μ θ := by
-    rw [← gyrophaseAverage_const_mul]
-    congr 1
-    funext θ
-    rw [smul_eq_mul]
-    ring
-  -- The averages are differentiable functions of the position and the parallel velocity.
-  have hAv {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-      {G : Time → Space → ℝ → ℝ → ℝ → E} (hG : ContDiff ℝ 1 ↿G) :
-      ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ =>
-        gyrophaseAverage (G p.1 p.2.1 p.2.2.1 p.2.2.2) :=
-    (ContDiff.parametric_intervalIntegral (n := 1)
-      (f := fun q : (Time × Space × ℝ × ℝ) × ℝ => G q.1.1 q.1.2.1 q.1.2.2.1 q.1.2.2.2 q.2)
-      (hG.comp (by fun_prop : ContDiff ℝ 1 fun q : (Time × Space × ℝ × ℝ) × ℝ =>
-        (q.1.1, q.1.2.1, q.1.2.2.1, q.1.2.2.2, q.2)))).const_smul _
-  have hsx : ContDiff ℝ 1 fun x : Space => (t, x, u, μ) := by fun_prop
-  have hsu : ContDiff ℝ 1 fun u : ℝ => (t, x, u, μ) := by fun_prop
-  have d1 : Differentiable ℝ fun x => gyrophaseAverage (F t x u μ) •
-      s.guidingCenterSpaceFlux φ A b B μ t x u :=
-    (((hAv hF).smul hSX).comp hsx).differentiable one_ne_zero
-  have d2 : Differentiable ℝ fun x => s.guidingCenterVolumeDensity A b t x u •
-      gyrophaseAverage fun θ => F t x u μ θ • rX t x u μ θ :=
-    ((hD.smul (hAv (G := fun t x u μ θ => F t x u μ θ • rX t x u μ θ)
-      (hF.smul hrX))).comp hsx).differentiable one_ne_zero
-  have d3 : Differentiable ℝ fun u => gyrophaseAverage (F t x u μ) *
-      s.guidingCenterVelocityFlux φ A b B μ t x u :=
-    (((hAv hF).mul hSU).comp hsu).differentiable one_ne_zero
-  have d4 : Differentiable ℝ fun u => s.guidingCenterVolumeDensity A b t x u *
-      gyrophaseAverage fun θ => F t x u μ θ • rU t x u μ θ :=
-    ((hD.mul (hAv (G := fun t x u μ θ => F t x u μ θ • rU t x u μ θ)
-      (hF.smul hrU))).comp hsu).differentiable one_ne_zero
-  have hdiv := congrFun (div_add _ _ d1 d2) x
-  rw [Pi.add_apply] at hdiv
-  have hder := deriv_fun_add (d3 u) (d4 u)
+  have e1 (x : Space) := gyrophaseAverage_smul_add_smul (r := rX t x u μ) (hFc t x u μ)
+    (hrX.comp (hline t x u μ)).continuous (s.guidingCenterSpaceFlux φ A b B μ t x u)
+    (s.guidingCenterVolumeDensity A b t x u)
+  have e2 (u : ℝ) := gyrophaseAverage_smul_add_smul (r := rU t x u μ) (hFc t x u μ)
+    (hrU.comp (hline t x u μ)).continuous (s.guidingCenterVelocityFlux φ A b B μ t x u)
+    (s.guidingCenterVolumeDensity A b t x u)
+  have e3 (μ : ℝ) := gyrophaseAverage_smul_add_smul (r := rM t x u μ) (hFc t x u μ)
+    (hrM.comp (hline t x u μ)).continuous 0 (s.guidingCenterVolumeDensity A b t x u)
+  simp only [smul_eq_mul, zero_add, mul_zero] at e2 e3
+  have hop := driftKineticOperator_add_divergence (s := s) hφ hA hb hB
+    (f := fun t x u μ => gyrophaseAverage (F t x u μ))
+    (gX := fun t x u μ => gyrophaseAverage fun θ => F t x u μ θ • rX t x u μ θ)
+    (gU := fun t x u μ => gyrophaseAverage fun θ => F t x u μ θ • rU t x u μ θ)
+    (contDiff_gyrophaseAverage hF)
+    (contDiff_gyrophaseAverage (G := fun t x u μ θ => F t x u μ θ • rX t x u μ θ) (hF.smul hrX))
+    (contDiff_gyrophaseAverage (G := fun t x u μ θ => F t x u μ θ • rU t x u μ θ) (hF.smul hrU))
+    t x u μ
   simp only [gyrophaseAverage_const_mul, e1, e2, e3] at hav
-  rw [driftKineticOperator, ← hav, hder]
-  have hdiv' : (∇ ⬝ fun x => gyrophaseAverage (F t x u μ) •
-      s.guidingCenterSpaceFlux φ A b B μ t x u + s.guidingCenterVolumeDensity A b t x u •
-        gyrophaseAverage fun θ => F t x u μ θ • rX t x u μ θ) x = _ := hdiv
-  rw [hdiv']
-  ring
+  simp only [smul_eq_mul] at hop ⊢
+  linear_combination hop + hav
 
 /-!
 

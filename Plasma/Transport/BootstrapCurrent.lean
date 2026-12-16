@@ -13,6 +13,8 @@ import Mathlib.Tactic.Ring
 
 # A fluid model of the bootstrap current and the Ware pinch
 
+The current driven by the pressure gradient and the inward flux it is related to.
+
 ## i. Overview
 
 In the banana regime the trapped electrons cannot follow a parallel flow through the variation of

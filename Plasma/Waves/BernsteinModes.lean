@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # Electrostatic waves across a magnetic field in a Maxwellian plasma
 
+The dielectric function of a hot magnetized plasma across the field.
+
 ## i. Overview
 
 An electrostatic wave with the potential `φ₁ exp (i (k x - ω t))` propagates along the `x` axis,
@@ -232,6 +234,28 @@ lemma IsGyratingResponse.eq_integral (hΩ : Ω ≠ 0) (hm : m ≠ 0) (hT : T ≠
 
 -/
 
+/-- A Gaussian function with a phase factor is integrable. -/
+private lemma integrable_cexp_mul_cexp_neg_mul_sq {β : ℂ} (hβ : 0 < β.re) (r : ℝ) :
+    Integrable fun x : ℝ => exp (I * r * x) * exp (-β * (x : ℂ) ^ 2) := by
+  refine ((integrable_cexp_neg_mul_sq hβ).bdd_mul (c := 1)
+    (by fun_prop : Continuous fun x : ℝ => exp (I * r * x)).aestronglyMeasurable
+    (Eventually.of_forall fun x => ?_))
+  have he : I * r * x = ((r * x : ℝ) : ℂ) * I := by
+    push_cast
+    ring
+  rw [he, norm_exp_ofReal_mul_I]
+
+/-- The product of the Fourier transforms of the Maxwellian at the two wavenumbers
+`k sin (Ω t) / Ω` and `k (1 - cos (Ω t)) / Ω`, which belong to the displacement in the gyration. -/
+private lemma exp_neg_sq_mul_exp_neg_sq (hm : 0 < m) (hT : 0 < T) (hΩ : Ω ≠ 0) (k t : ℝ) :
+    Real.exp (-(k * Real.sin (Ω * t) / Ω) ^ 2 / (4 * (m / (2 * T)))) *
+        Real.exp (-(k * (1 - Real.cos (Ω * t)) / Ω) ^ 2 / (4 * (m / (2 * T)))) =
+      Real.exp (-(k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)))) := by
+  rw [← Real.exp_add]
+  congr 1
+  field_simp
+  linear_combination (-2 * k ^ 2) * Real.sin_sq_add_cos_sq (Ω * t)
+
 /-- The integral over the velocities of a Maxwellian distribution and the phase factor of a wave.
 The parameter is `b = k² T / (m Ω²)`. -/
 private lemma integral_maxwellianPlane_mul_exp (hm : 0 < m) (hT : 0 < T) (hΩ : Ω ≠ 0) (k t : ℝ) :
@@ -258,14 +282,7 @@ private lemma integral_maxwellianPlane_mul_exp (hm : 0 < m) (hT : 0 < T) (hΩ : 
     push_cast
     field_simp
     ring
-  have hi (r : ℝ) : Integrable fun x : ℝ => exp (I * r * x) * exp (-β * (x : ℂ) ^ 2) := by
-    refine ((integrable_cexp_neg_mul_sq hβre).bdd_mul (c := 1)
-      (by fun_prop : Continuous fun x : ℝ => exp (I * r * x)).aestronglyMeasurable
-      (Eventually.of_forall fun x => ?_))
-    have he : I * r * x = ((r * x : ℝ) : ℂ) * I := by
-      push_cast
-      ring
-    rw [he, norm_exp_ofReal_mul_I]
+  have hi (r : ℝ) := integrable_cexp_mul_cexp_neg_mul_sq hβre r
   rw [hprod]
   refine ⟨((hi a).mul_prod (hi c)).const_mul _, ?_⟩
   rw [integral_const_mul, Measure.volume_eq_prod, integral_prod_mul
@@ -280,12 +297,7 @@ private lemma integral_maxwellianPlane_mul_exp (hm : 0 < m) (hT : 0 < T) (hΩ : 
     norm_num
   have hexp : exp (-(a : ℂ) ^ 2 / (4 * β)) * exp (-(c : ℂ) ^ 2 / (4 * β)) =
       (Real.exp (-(k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)))) : ℂ) := by
-    rw [← Complex.exp_add, ofReal_exp]
-    congr 1
-    norm_cast
-    rw [ha, hc, hβ]
-    field_simp
-    linear_combination (-2 * k ^ 2) * Real.sin_sq_add_cos_sq (Ω * t)
+    exact_mod_cast congrArg ofReal (exp_neg_sq_mul_exp_neg_sq hm hT hΩ k t)
   have hm' : (m : ℂ) ≠ 0 := ofReal_ne_zero.mpr hm.ne'
   have hT' : (T : ℂ) ≠ 0 := ofReal_ne_zero.mpr hT.ne'
   have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero

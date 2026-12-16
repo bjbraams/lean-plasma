@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 # Fusion power at a limited pressure
 
+The temperature that maximizes the fusion power at a given pressure.
+
 ## i. Overview
 
 The pressure of a uniform plasma with equal electron and ion density `n` and common temperature `T`

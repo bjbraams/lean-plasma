@@ -15,6 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # Stationary distributions in a potential well
 
+The trapped particles that belong to a given stationary potential.
+
 ## i. Overview
 
 In a stationary potential that depends on one coordinate the distribution function of particles is a

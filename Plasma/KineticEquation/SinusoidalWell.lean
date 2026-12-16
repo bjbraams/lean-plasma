@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # Equilibrium in a sinusoidal potential
 
+The trapped electrons that sustain a given periodic potential.
+
 ## i. Overview
 
 This module constructs a stationary electron distribution in the periodic potential

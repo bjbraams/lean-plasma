@@ -18,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The quasilinear plateau and the energy of the waves
 
+Diffusion by waves flattens the distribution of the resonant particles.
+
 ## i. Overview
 
 Quasilinear diffusion reduces the integral of a convex function `G(f)` of the distribution. If `G`
@@ -236,6 +238,20 @@ private lemma integral_sq_sub_mean_le_integral_deriv {g : ℝ → ℝ} (hg : Con
   rw [h]
   exact mul_nonneg (sq_nonneg _) (sub_pos.mpr hab).le
 
+/-- The rate of change of the mean square deviation of the distribution from a constant. -/
+private lemma hasDerivAt_integral_sq_sub_const (h : IsQuasilinearDiffusion 𝒟 f a b) (c : ℝ) {t : ℝ}
+    (ht : 0 ≤ t) : HasDerivAt (fun t => ∫ v in a..b, (f t v - c) ^ 2)
+      (-∫ v in a..b, 2 * (𝒟 t v * deriv (f t) v ^ 2)) t := by
+  have h1 := h.hasDerivAt_integral_comp (G := fun y => (y - c) ^ 2) (by fun_prop) ht
+  have h2 (y : ℝ) : HasDerivAt (fun y : ℝ => y - c) 1 y := (hasDerivAt_id y).sub_const c
+  have h3 : deriv (fun y : ℝ => (y - c) ^ 2) = fun y => 2 * (y - c) := by
+    funext y
+    rw [(HasDerivAt.fun_pow (h2 y) 2).deriv]
+    simp
+  have h4 (y : ℝ) : deriv (fun y : ℝ => 2 * (y - c)) y = 2 := by
+    rw [((h2 y).const_mul 2).deriv, mul_one]
+  simpa only [h3, h4] using h1
+
 /-- If the diffusion coefficient is at least `d` on the interval, then the mean square deviation of
 the distribution from its mean value decays exponentially. -/
 lemma integral_sq_sub_mean_le (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a < b) {d : ℝ}
@@ -248,18 +264,7 @@ lemma integral_sq_sub_mean_le (h : IsQuasilinearDiffusion 𝒟 f a b) (hab : a <
   set r := 2 * d / (b - a) ^ 2 with hr
   have hlen : 0 < b - a := sub_pos.mpr hab
   have hVd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt V (-∫ v in a..b, 2 * (𝒟 t v * deriv (f t) v ^ 2))
-      t := by
-    have h1 := h.hasDerivAt_integral_comp (G := fun y => (y - c) ^ 2) (by fun_prop) ht
-    have h2 : deriv (fun y : ℝ => (y - c) ^ 2) = fun y => 2 * (y - c) := by
-      funext y
-      have h3 : HasDerivAt (fun y : ℝ => y - c) 1 y := (hasDerivAt_id y).sub_const c
-      rw [(HasDerivAt.fun_pow h3 2).deriv]
-      simp
-    have h3 (y : ℝ) : deriv (fun y : ℝ => 2 * (y - c)) y = 2 := by
-      have h4 : HasDerivAt (fun y : ℝ => y - c) 1 y := (hasDerivAt_id y).sub_const c
-      rw [(h4.const_mul 2).deriv, mul_one]
-    simp only [h2, h3] at h1
-    exact h1
+      t := hasDerivAt_integral_sq_sub_const h c ht
   have hbound (t : ℝ) (ht : 0 ≤ t) : -∫ v in a..b, 2 * (𝒟 t v * deriv (f t) v ^ 2) ≤
       -(r * V t) := by
     have hdc : Continuous (deriv (f t)) := (h.contDiff_line t).continuous_deriv one_le_two

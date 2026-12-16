@@ -11,6 +11,8 @@ public import Plasma.Species.PlasmaFrequency
 
 # Waves in an ideal conducting fluid
 
+The Alfvén wave and the slow and fast magnetosonic waves.
+
 ## i. Overview
 
 A uniform ideal fluid of density `ρ` and pressure `p` at rest in a uniform magnetic field `B` along
@@ -45,6 +47,8 @@ zero frequency if the total pressure is not perturbed.
 * J. P. Freidberg, Ideal MHD, on waves in a homogeneous plasma. [ref: freidberg_2014]
 * J. P. Goedbloed, R. Keppens and S. Poedts, Magnetohydrodynamics of Laboratory and Astrophysical
   Plasmas, on waves in a homogeneous plasma. [ref: goedbloed_keppens_poedts_2019]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 25 and 26, for the
+  Alfvén speed in SI units and the sound speed of a perfect gas. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

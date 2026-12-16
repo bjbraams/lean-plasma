@@ -10,6 +10,8 @@ public import Plasma.VectorCalculus.CrossProduct
 
 # Transport across a magnetic field by electron-ion collisions
 
+The friction between electrons and ions moves both species at the same rate.
+
 ## i. Overview
 
 In a steady state without inertia the forces on the electrons and on the ions balance,

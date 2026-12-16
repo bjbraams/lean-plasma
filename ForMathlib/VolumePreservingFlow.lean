@@ -19,6 +19,8 @@ import TauCeti.Analysis.Calculus.Deriv.Matrix
 
 # Liouville's theorem on flows without divergence
 
+The Jacobian of a flow and the divergence of its vector field.
+
 ## i. Overview
 
 The flow of a vector field without divergence preserves volume. The determinant of a matrix that

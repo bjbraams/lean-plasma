@@ -11,6 +11,8 @@ public import Physlib.Thermodynamics.Temperature.Basic
 
 # The Lawson criterion
 
+The density and the confinement time that fusion needs to sustain the plasma temperature.
+
 ## i. Overview
 
 A uniform plasma consists of equal parts of deuterium and tritium with total ion density `n`, equal

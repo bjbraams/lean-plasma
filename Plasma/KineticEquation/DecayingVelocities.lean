@@ -12,6 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 # Distribution functions that decay at large velocities
 
+Conditions for finite velocity moments and for their differentiation.
+
 ## i. Overview
 
 The moment `∫ g f dv` of a distribution function is finite if `f` decreases faster at large

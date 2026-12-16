@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The heating profile of an absorbed wave
 
+The power that a beam of waves deposits along a ray.
+
 ## i. Overview
 
 A beam of waves with the cross section `A(l)` carries the power `W(l)` at the distance `l` along a

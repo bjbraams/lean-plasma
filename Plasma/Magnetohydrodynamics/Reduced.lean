@@ -11,6 +11,8 @@ public import Plasma.ElectromagneticField.Energy
 
 # Reduced magnetohydrodynamics
 
+The equations for slow motion in a strong uniform magnetic field.
+
 ## i. Overview
 
 In a strong uniform magnetic field `B₀ e_z` the slow motion of a plasma is described by two scalar
@@ -238,6 +240,20 @@ lemma poissonBracket_planeWaveField (a b : ℝ) (k : Fin 3 → ℝ) (ω : ℝ) (
   simp only [poissonBracket, deriv_planeWaveField]
   ring
 
+/-- There are a time and a point at which the sine of the phase of a wave is one, if the wavevector
+has a perpendicular component. -/
+private lemma exists_sin_wavePhase_eq_one {k : Fin 3 → ℝ} (hk : k 0 ^ 2 + k 1 ^ 2 ≠ 0) (ω : ℝ) :
+    ∃ t x, Real.sin (wavePhase k ω t x) = 1 := by
+  set r := Real.pi / 2 / (k 0 ^ 2 + k 1 ^ 2)
+  refine ⟨0, (r * k 0) • Space.basis 0 + (r * k 1) • Space.basis 1, ?_⟩
+  have h1 : wavePhase k ω 0 ((r * k 0) • Space.basis 0 + (r * k 1) • Space.basis 1) =
+      Real.pi / 2 := by
+    have h2 : r * (k 0 ^ 2 + k 1 ^ 2) = Real.pi / 2 := div_mul_cancel₀ _ hk
+    rw [← h2]
+    simp [wavePhase, Space.basis_apply]
+    ring
+  rw [h1, Real.sin_pi_div_two]
+
 /-- Two plane waves with the amplitudes `c` of the stream function and `a` of the flux function are
 a solution without resistivity if and only if the amplitudes satisfy two linear equations. -/
 lemma isReducedMHD_planeWave_iff {𝓕 : FreeSpace} {ρ B₀ a c ω : ℝ} {k : Fin 3 → ℝ}
@@ -254,17 +270,7 @@ lemma isReducedMHD_planeWave_iff {𝓕 : FreeSpace} {ρ B₀ a c ω : ℝ} {k : 
       ω * a * Real.sin (wavePhase k ω t x) := by
     refine (time_deriv_comp_wavePhase k ω t x (hasDerivAt_mul_cos a _)).trans ?_
     ring
-  -- A point at which the sine of the phase is one.
-  obtain ⟨t₀, x₀, h₀⟩ : ∃ t x, Real.sin (wavePhase k ω t x) = 1 := by
-    set r := Real.pi / 2 / (k 0 ^ 2 + k 1 ^ 2)
-    refine ⟨0, (r * k 0) • Space.basis 0 + (r * k 1) • Space.basis 1, ?_⟩
-    have h1 : wavePhase k ω 0 ((r * k 0) • Space.basis 0 + (r * k 1) • Space.basis 1) =
-        Real.pi / 2 := by
-      have h2 : r * (k 0 ^ 2 + k 1 ^ 2) = Real.pi / 2 := div_mul_cancel₀ _ hk
-      rw [← h2]
-      simp [wavePhase, Space.basis_apply]
-      ring
-    rw [h1, Real.sin_pi_div_two]
+  obtain ⟨t₀, x₀, h₀⟩ := exists_sin_wavePhase_eq_one hk ω
   have hflux (t : Time) (x : Space) : ∂ₜ (fun t => planeWaveField a k ω t x) t +
       poissonBracket (planeWaveField c k ω t) (planeWaveField a k ω t) x +
         B₀ * ∂[2] (planeWaveField c k ω t) x -

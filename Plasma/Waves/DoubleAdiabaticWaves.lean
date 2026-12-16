@@ -12,6 +12,8 @@ public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 # Waves in the double-adiabatic model
 
+The firehose and the mirror instability in a fluid with anisotropic pressure.
+
 ## i. Overview
 
 The double-adiabatic model of Chew, Goldberger and Low describes a collisionless plasma with the

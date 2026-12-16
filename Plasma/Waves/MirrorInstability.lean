@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # The kinetic threshold of the mirror instability
 
+The anisotropy above which a compression of the field grows without oscillation.
+
 ## i. Overview
 
 The ions of a plasma have a bi-Maxwellian distribution with a larger temperature across the magnetic
@@ -285,6 +287,99 @@ private lemma integral_maxwellianLine_mul_mul (hm : 0 < m) (hT : 0 < T) (A kz : 
   rw [hβ1]
   linear_combination (ω ^ 2 - (A - 1) * kz ^ 2 * (T / m)) * hN'
 
+/-- The integrand of the resonance integral of a growing wave is integrable. -/
+private lemma integrable_parallelResonance_integrand (hm : 0 < m) (hT : 0 < T) (hω : 0 < ω.im)
+    (A kz ν : ℝ) : Integrable fun u : ℝ =>
+      (maxwellianLine m T u : ℂ) * ((ω + (A - 1) * kz * u) / (ω - ν - kz * u)) := by
+  refine ((integrable_resonanceBound hm hT A kz ‖ω‖).div_const ω.im).mono'
+    ((continuous_ofReal.comp (continuous_maxwellianLine m T)).mul
+      (continuous_parallelResonance_integrand hω A kz ν)).aestronglyMeasurable
+    (Eventually.of_forall fun u => ?_)
+  rw [norm_mul, norm_real, Real.norm_of_nonneg (maxwellianLine_nonneg m T u), norm_div,
+    mul_div_assoc]
+  refine mul_le_mul_of_nonneg_left ?_ (maxwellianLine_nonneg m T u)
+  have h := im_le_norm_sub ω (ν + kz * u)
+  push_cast at h
+  rw [← sub_sub] at h
+  exact div_le_div₀ (by positivity) (norm_numerator_le ω A kz u) hω h
+
+/-- A positive multiple of the frequency of a growing wave, with the Doppler shift by the velocity
+`u`, is not equal to a real frequency `ν`. -/
+private lemma scaled_sub_ne_zero {l : ℝ} (hl : 0 < l) (hω : 0 < ω.im) (kz u ν : ℝ) :
+    (l * (ω - kz * u) - ν : ℂ) ≠ 0 := by
+  refine sub_ne_zero_of_im ?_ ν
+  rw [im_ofReal_mul]
+  exact mul_pos hl (by simpa using hω)
+
+/-- The sum of the resonance integrals of the harmonics `1` and `-1` as one integral, for a
+wavevector and a frequency that are proportional to `l`. A factor `l²` separates. -/
+private lemma parallelResonance_pair_eq_integral (hm : 0 < m) (hT : 0 < T) (hω : 0 < ω.im)
+    (Ω A kz : ℝ) {l : ℝ} (hl : 0 < l) : (parallelResonance m T A (l * kz) (l * ω) Ω +
+      parallelResonance m T A (l * kz) (l * ω) (-Ω)) / l ^ 2 =
+        ∫ u, (maxwellianLine m T u : ℂ) * ((ω + (A - 1) * kz * u) * (2 * (ω - kz * u) *
+          ((l * (ω - kz * u) - Ω)⁻¹ * (l * (ω - kz * u) - (-Ω : ℝ))⁻¹))) := by
+  have hlω : 0 < (l * ω : ℂ).im := by
+    rw [im_ofReal_mul]
+    exact mul_pos hl hω
+  have hi (ν : ℝ) := integrable_parallelResonance_integrand hm hT hlω A (l * kz) ν
+  rw [parallelResonance, parallelResonance, ← integral_add (hi _) (hi _), ← integral_div]
+  refine integral_congr_ae (Eventually.of_forall fun u => ?_)
+  dsimp only
+  rw [resonance_integrand_scaled, resonance_integrand_scaled]
+  have h1 := scaled_sub_ne_zero hl hω kz u Ω
+  have h2 := scaled_sub_ne_zero hl hω kz u (-Ω)
+  have hl' : (l : ℂ) ≠ 0 := ofReal_ne_zero.mpr hl.ne'
+  push_cast at h1 h2 ⊢
+  generalize (ω - kz * u : ℂ) = s at h1 h2 ⊢
+  field_simp
+  ring
+
+/-- The limit `l → 0` of the integrand for the sum of the harmonics `1` and `-1` has an explicit
+integral. -/
+private lemma integral_parallelResonance_pair_limit (hm : 0 < m) (hT : 0 < T) (Ω A kz : ℝ)
+    (ω : ℂ) : ∫ u, (maxwellianLine m T u : ℂ) * ((ω + (A - 1) * kz * u) * (2 * (ω - kz * u) *
+      ((0 - Ω : ℂ)⁻¹ * (0 - (-Ω : ℝ) : ℂ)⁻¹))) =
+        -(2 / Ω ^ 2 : ℂ) * (ω ^ 2 - (A - 1) * kz ^ 2 * (T / m)) := by
+  rw [← integral_maxwellianLine_mul_mul hm hT, ← integral_const_mul]
+  refine integral_congr_ae (Eventually.of_forall fun u => ?_)
+  have hinv : (0 - Ω : ℂ)⁻¹ * (0 - (-Ω : ℝ) : ℂ)⁻¹ = -(1 / Ω ^ 2) := by
+    rw [← mul_inv, ofReal_neg, zero_sub, zero_sub, neg_neg, neg_mul, inv_neg, ← sq, one_div]
+  dsimp only
+  rw [hinv]
+  ring
+
+/-- The integrand for the sum of the harmonics `1` and `-1` has a bound that does not depend on the
+scale `l` of the wavevector and the frequency. -/
+private lemma norm_parallelResonance_pair_integrand_le (hω : 0 < ω.im) (hΩ : Ω ≠ 0) {C l u : ℝ}
+    (hC0 : 0 ≤ C) (hl : 0 < l) (h1 : ‖ω + (A - 1) * kz * u‖ ≤ C * (1 + |u|))
+    (h2 : ‖ω - kz * u‖ ≤ C * (1 + |u|)) (h3 : 1 + ‖ω - kz * u‖ / ω.im ≤ C * (1 + |u|)) :
+    ‖(maxwellianLine m T u : ℂ) * ((ω + (A - 1) * kz * u) * (2 * (ω - kz * u) *
+      ((l * (ω - kz * u) - Ω)⁻¹ * (l * (ω - kz * u) - (-Ω : ℝ))⁻¹)))‖ ≤
+        2 * C ^ 4 / |Ω| ^ 2 * (maxwellianLine m T u * (1 + |u|) ^ 4) := by
+  have him : ω.im ≤ (ω - kz * u).im := by simp
+  have h4 := (norm_inv_sub_le hl hω him hΩ).trans (div_le_div_of_nonneg_right h3 (abs_nonneg Ω))
+  have h5 := (norm_inv_sub_le hl hω him (neg_ne_zero.mpr hΩ)).trans
+    (div_le_div_of_nonneg_right h3 (abs_nonneg _))
+  rw [abs_neg] at h5
+  rw [norm_mul, norm_mul, norm_mul, norm_mul, norm_mul, norm_real, Complex.norm_two,
+    Real.norm_of_nonneg (maxwellianLine_nonneg m T u)]
+  calc _ ≤ maxwellianLine m T u * (C * (1 + |u|) * (2 * (C * (1 + |u|)) *
+        (C * (1 + |u|) / |Ω| * (C * (1 + |u|) / |Ω|)))) := by
+        refine mul_le_mul_of_nonneg_left ?_ (maxwellianLine_nonneg m T u)
+        refine mul_le_mul h1 ?_ (by positivity) (by positivity)
+        refine mul_le_mul (mul_le_mul_of_nonneg_left h2 zero_le_two) ?_ (by positivity)
+          (by positivity)
+        exact mul_le_mul h4 h5 (norm_nonneg _) (by positivity)
+    _ = _ := by ring
+
+/-- The reciprocal `(l s - ν)⁻¹` is continuous at `l = 0` for `ν ≠ 0`. -/
+private lemma tendsto_inv_scaled_sub (s : ℂ) (hν : ν ≠ 0) :
+    Tendsto (fun l : ℝ => (l * s - ν : ℂ)⁻¹) (𝓝[>] 0) (𝓝 (0 - ν : ℂ)⁻¹) := by
+  have hc : Continuous fun l : ℝ => (l * s - ν : ℂ) := by fun_prop
+  have h0 := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
+  rw [ofReal_zero, zero_mul] at h0
+  exact h0.inv₀ (by simpa using hν)
+
 /-- The sum of the resonance integrals of the harmonics `1` and `-1` is of second order in the
 wavenumber. -/
 private lemma tendsto_parallelResonance_pair (hm : 0 < m) (hT : 0 < T) (hω : 0 < ω.im)
@@ -293,93 +388,24 @@ private lemma tendsto_parallelResonance_pair (hm : 0 < m) (hT : 0 < T) (hω : 0 
       parallelResonance m T A (l * kz) (l * ω) (-Ω)) / l ^ 2) (𝓝[>] 0)
       (𝓝 (-(2 / Ω ^ 2) * (ω ^ 2 - (A - 1) * kz ^ 2 * (T / m)))) := by
   obtain ⟨C, hC0, hC⟩ := exists_linear_bound hω A kz
-  have hΩ' : (Ω : ℂ) ≠ 0 := ofReal_ne_zero.mpr hΩ
-  -- The sum as one integral.
-  have hR (l : ℝ) (hl : 0 < l) : (parallelResonance m T A (l * kz) (l * ω) Ω +
-      parallelResonance m T A (l * kz) (l * ω) (-Ω)) / l ^ 2 =
-        ∫ u, (maxwellianLine m T u : ℂ) * ((ω + (A - 1) * kz * u) * (2 * (ω - kz * u) *
-          ((l * (ω - kz * u) - Ω)⁻¹ * (l * (ω - kz * u) - (-Ω : ℝ))⁻¹))) := by
-    have hlω : 0 < (l * ω : ℂ).im := by
-      rw [im_ofReal_mul]
-      exact mul_pos hl hω
-    have hi (ν : ℝ) : Integrable fun u : ℝ => (maxwellianLine m T u : ℂ) *
-        (((l * ω : ℂ) + (A - 1) * (l * kz : ℝ) * u) / (l * ω - ν - (l * kz : ℝ) * u)) := by
-      refine ((integrable_resonanceBound hm hT A (l * kz) ‖(l * ω : ℂ)‖).div_const
-        (l * ω : ℂ).im).mono' ((continuous_ofReal.comp (continuous_maxwellianLine m T)).mul
-          (continuous_parallelResonance_integrand hlω A (l * kz) ν)).aestronglyMeasurable
-        (Eventually.of_forall fun u => ?_)
-      rw [norm_mul, norm_real, Real.norm_of_nonneg (maxwellianLine_nonneg m T u), norm_div,
-        mul_div_assoc]
-      refine mul_le_mul_of_nonneg_left ?_ (maxwellianLine_nonneg m T u)
-      have h := im_le_norm_sub (l * ω) (ν + (l * kz) * u)
-      rw [ofReal_add, ← sub_sub, ofReal_mul (l * kz)] at h
-      exact div_le_div₀ (by positivity) (norm_numerator_le (l * ω) A (l * kz) u) hlω h
-    rw [parallelResonance, parallelResonance, ← integral_add (hi _) (hi _), ← integral_div]
-    refine integral_congr_ae (Eventually.of_forall fun u => ?_)
-    dsimp only
-    rw [resonance_integrand_scaled, resonance_integrand_scaled]
-    have hs : 0 < (ω - kz * u).im := by simpa using hω
-    have hls : 0 < (l * (ω - kz * u) : ℂ).im := by
-      rw [im_ofReal_mul]
-      exact mul_pos hl hs
-    have h1 := sub_ne_zero_of_im hls Ω
-    have h2 := sub_ne_zero_of_im hls (-Ω)
-    have hl' : (l : ℂ) ≠ 0 := ofReal_ne_zero.mpr hl.ne'
-    push_cast at h1 h2 ⊢
-    generalize (ω - kz * u : ℂ) = s at h1 h2 ⊢
-    field_simp
-    ring
-  have hlim : -(2 / Ω ^ 2 : ℂ) * (ω ^ 2 - (A - 1) * kz ^ 2 * (T / m)) =
-      ∫ u, (maxwellianLine m T u : ℂ) * ((ω + (A - 1) * kz * u) * (2 * (ω - kz * u) *
-        ((0 - Ω : ℂ)⁻¹ * (0 - (-Ω : ℝ) : ℂ)⁻¹))) := by
-    rw [← integral_maxwellianLine_mul_mul hm hT, ← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun u => ?_)
-    have hinv : (0 - Ω : ℂ)⁻¹ * (0 - (-Ω : ℝ) : ℂ)⁻¹ = -(1 / Ω ^ 2) := by
-      rw [← mul_inv, ofReal_neg, zero_sub, zero_sub, neg_neg, neg_mul, inv_neg, ← sq, one_div]
-    dsimp only
-    rw [hinv]
-    ring
-  rw [hlim]
-  refine Tendsto.congr' (eventually_mem_nhdsWithin.mono fun l hl => (hR l hl).symm) ?_
+  rw [← integral_parallelResonance_pair_limit hm hT]
+  refine Tendsto.congr' (eventually_mem_nhdsWithin.mono fun l hl =>
+    (parallelResonance_pair_eq_integral hm hT hω Ω A kz hl).symm) ?_
   refine tendsto_integral_filter_of_dominated_convergence
     (fun u => 2 * C ^ 4 / |Ω| ^ 2 * (maxwellianLine m T u * (1 + |u|) ^ 4)) ?_ ?_
     ((integrable_maxwellianLine_mul_pow hm hT 4).const_mul _) ?_
   · refine eventually_mem_nhdsWithin.mono fun l hl => Continuous.aestronglyMeasurable ?_
-    have hne (ν u : ℝ) : (l * (ω - kz * u) - ν : ℂ) ≠ 0 := by
-      refine sub_ne_zero_of_im ?_ ν
-      rw [im_ofReal_mul]
-      exact mul_pos hl (by simpa using hω)
     have hc (ν : ℝ) : Continuous fun u : ℝ => (l * (ω - kz * u) - ν : ℂ)⁻¹ :=
-      Continuous.inv₀ (by fun_prop) (hne ν)
+      Continuous.inv₀ (by fun_prop) fun u => scaled_sub_ne_zero hl hω kz u ν
     exact (continuous_ofReal.comp (continuous_maxwellianLine m T)).mul
       ((by fun_prop : Continuous fun u : ℝ => ω + (A - 1) * kz * u).mul
         ((by fun_prop : Continuous fun u : ℝ => 2 * (ω - kz * u)).mul ((hc Ω).mul (hc (-Ω)))))
   · refine eventually_mem_nhdsWithin.mono fun l hl => Eventually.of_forall fun u => ?_
     obtain ⟨h1, h2, h3⟩ := hC u
-    have him : ω.im ≤ (ω - kz * u).im := by simp
-    have h4 := (norm_inv_sub_le hl hω him hΩ).trans (div_le_div_of_nonneg_right h3 (abs_nonneg Ω))
-    have h5 := (norm_inv_sub_le hl hω him (neg_ne_zero.mpr hΩ)).trans
-      (div_le_div_of_nonneg_right h3 (abs_nonneg _))
-    rw [abs_neg] at h5
-    rw [norm_mul, norm_mul, norm_mul, norm_mul, norm_mul, norm_real, Complex.norm_two,
-      Real.norm_of_nonneg (maxwellianLine_nonneg m T u)]
-    calc _ ≤ maxwellianLine m T u * (C * (1 + |u|) * (2 * (C * (1 + |u|)) *
-          (C * (1 + |u|) / |Ω| * (C * (1 + |u|) / |Ω|)))) := by
-          refine mul_le_mul_of_nonneg_left ?_ (maxwellianLine_nonneg m T u)
-          refine mul_le_mul h1 ?_ (by positivity) (by positivity)
-          refine mul_le_mul (mul_le_mul_of_nonneg_left h2 zero_le_two) ?_ (by positivity)
-            (by positivity)
-          exact mul_le_mul h4 h5 (norm_nonneg _) (by positivity)
-      _ = _ := by ring
+    exact norm_parallelResonance_pair_integrand_le hω hΩ hC0 hl h1 h2 h3
   · refine Eventually.of_forall fun u => ?_
-    have hinv (ν : ℝ) (hν : ν ≠ 0) : Tendsto (fun l : ℝ => (l * (ω - kz * u) - ν : ℂ)⁻¹) (𝓝[>] 0)
-        (𝓝 (0 - ν : ℂ)⁻¹) := by
-      have hc : Continuous fun l : ℝ => (l * (ω - kz * u) - ν : ℂ) := by fun_prop
-      have h0 := (hc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
-      rw [ofReal_zero, zero_mul] at h0
-      exact h0.inv₀ (by simpa using hν)
-    exact (((hinv Ω hΩ).mul (hinv (-Ω) (neg_ne_zero.mpr hΩ))).const_mul _).const_mul _
-      |>.const_mul _
+    exact (((tendsto_inv_scaled_sub _ hΩ).mul
+      (tendsto_inv_scaled_sub _ (neg_ne_zero.mpr hΩ))).const_mul _).const_mul _ |>.const_mul _
 
 /-!
 
@@ -398,6 +424,110 @@ lemma summable_transverse_mul_parallelResonance (hm : 0 < m) (hT : 0 < T) (hω :
   rw [norm_mul, norm_real]
   exact mul_le_mul_of_nonneg_left (norm_parallelResonance_le hm hT hω A kz _) (norm_nonneg _)
 
+/-- The parameter `l² β` of the Bessel weights tends to zero from above with the scale `l` of the
+wavevector. -/
+private lemma tendsto_sq_mul_nhdsGT {β : ℝ} (hβ : 0 < β) :
+    Tendsto (fun l : ℝ => l ^ 2 * β) (𝓝[>] 0) (𝓝[>] 0) := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · have hc : Continuous fun l : ℝ => l ^ 2 * β := by fun_prop
+    simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with l (hl : 0 < l)
+    exact mem_Ioi.mpr (by positivity)
+
+/-- The long-wavelength limit of the contribution of the harmonic zero. -/
+private lemma tendsto_harmonic_zero {β : ℝ} (hβ : 0 < β) (m T A kz : ℝ) (ω : ℂ) :
+    Tendsto (fun l : ℝ => (besselWeightTransverse (l ^ 2 * β) 0 : ℂ) *
+      parallelResonance m T A (l * kz) (l * ω) 0 / l ^ 2) (𝓝[>] 0)
+        (𝓝 (2 * β * parallelResonance m T A kz ω 0)) := by
+  have h1 := (continuous_ofReal.tendsto _).comp
+    (tendsto_besselWeightTransverse_zero_div.comp (tendsto_sq_mul_nhdsGT hβ))
+  have h2 := h1.mul_const (β * parallelResonance m T A kz ω 0 : ℂ)
+  rw [ofReal_ofNat, ← mul_assoc] at h2
+  refine h2.congr' (eventually_mem_nhdsWithin.mono fun l hl => ?_)
+  have hl' : (l : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hl)
+  have hb' : (β : ℂ) ≠ 0 := ofReal_ne_zero.mpr hβ.ne'
+  simp only [Function.comp_apply]
+  rw [parallelResonance_scaled_zero (ne_of_gt hl)]
+  push_cast
+  field_simp
+
+/-- The long-wavelength limit of the contribution of the harmonics `1` and `-1`. -/
+private lemma tendsto_harmonic_one {β : ℝ} (hβ : 0 < β) (hm : 0 < m) (hT : 0 < T)
+    (hω : 0 < ω.im) (hΩ : Ω ≠ 0) (A kz : ℝ) :
+    Tendsto (fun l : ℝ => (besselWeightTransverse (l ^ 2 * β) 1 : ℂ) *
+      ((parallelResonance m T A (l * kz) (l * ω) Ω +
+        parallelResonance m T A (l * kz) (l * ω) (-Ω)) / l ^ 2)) (𝓝[>] 0)
+      (𝓝 (-((ω ^ 2 - (A - 1) * kz ^ 2 * (T / m)) / Ω ^ 2))) := by
+  have h2 := (continuous_ofReal.tendsto _).comp
+    (tendsto_besselWeightTransverse_one.comp (tendsto_sq_mul_nhdsGT hβ))
+  have h3 := h2.mul (tendsto_parallelResonance_pair hm hT hω hΩ A kz)
+  have he : ((1 / 2 : ℝ) : ℂ) * (-(2 / Ω ^ 2) * (ω ^ 2 - (A - 1) * kz ^ 2 * (T / m))) =
+      -((ω ^ 2 - (A - 1) * kz ^ 2 * (T / m)) / Ω ^ 2) := by
+    push_cast
+    ring
+  rw [he] at h3
+  exact h3
+
+/-- The harmonics other than `0`, `1` and `-1` contribute at most the order `l³`, where `C` is a
+bound for the resonance integrals at the scale `l`. -/
+private lemma norm_tsum_other_harmonics_le {β l C : ℝ} (hβ : 0 ≤ β) (hl : 0 < l) (hC0 : 0 ≤ C)
+    (hΩ : Ω ≠ 0)
+    (hC : ∀ ν : ℝ, ν ≠ 0 → ‖parallelResonance m T A (l * kz) (l * ω) ν‖ ≤ l * C / |ν|) :
+    ‖∑' j : ↥((({0, 1, -1} : Finset ℤ) : Set ℤ)ᶜ), (besselWeightTransverse (l ^ 2 * β) j : ℂ) *
+      parallelResonance m T A (l * kz) (l * ω) (j * Ω)‖ ≤
+        5 * (l ^ 2 * β) * (l * C / |Ω|) := by
+  obtain ⟨z, hz0, hz, S, hS, hzS⟩ := exists_hasSum_abs_besselWeightTransverse_le
+    (b := l ^ 2 * β) (by positivity)
+  have hzs : Summable fun j : ↥((({0, 1, -1} : Finset ℤ) : Set ℤ)ᶜ) => z j :=
+    hzS.summable.subtype _
+  refine (tsum_of_norm_bounded (hzs.hasSum.mul_right (l * C / |Ω|)) fun j => ?_).trans
+    (mul_le_mul_of_nonneg_right ?_ (by positivity))
+  · have hj := j.2
+    simp only [Finset.coe_insert, Finset.coe_singleton, mem_compl_iff, mem_insert_iff,
+      mem_singleton_iff, not_or] at hj
+    have hjΩ : ((j : ℤ) : ℝ) * Ω ≠ 0 := mul_ne_zero (by exact_mod_cast hj.1) hΩ
+    rw [norm_mul]
+    refine mul_le_mul ?_ ?_ (norm_nonneg _) (hz0 _)
+    · rw [norm_real]
+      exact hz _ hj.1 hj.2.1 hj.2.2
+    · refine (hC _ hjΩ).trans ?_
+      refine div_le_div_of_nonneg_left (by positivity) (abs_pos.mpr hΩ) ?_
+      rw [abs_mul]
+      have h3 : (1 : ℝ) ≤ |((j : ℤ) : ℝ)| := by
+        have h4 := Int.one_le_abs hj.1
+        exact_mod_cast h4
+      nlinarith [abs_nonneg Ω]
+  · exact (hzS.summable.tsum_subtype_le z _ hz0).trans (hzS.tsum_eq.le.trans hS)
+
+/-- The harmonics other than `0`, `1` and `-1` do not contribute in the long-wavelength limit. -/
+private lemma tendsto_other_harmonics {β : ℝ} (hβ : 0 < β) (hm : 0 < m) (hT : 0 < T)
+    (hω : 0 < ω.im) (hΩ : Ω ≠ 0) (A kz : ℝ) :
+    Tendsto (fun l : ℝ => (∑' j : ↥((({0, 1, -1} : Finset ℤ) : Set ℤ)ᶜ),
+      (besselWeightTransverse (l ^ 2 * β) j : ℂ) *
+        parallelResonance m T A (l * kz) (l * ω) (j * Ω)) / l ^ 2) (𝓝[>] 0) (𝓝 0) := by
+  obtain ⟨C, hC0, hC⟩ := exists_norm_parallelResonance_scaled_le hm hT hω A kz
+  have hg : Tendsto (fun l : ℝ => l * (5 * β * C / |Ω|)) (𝓝[>] 0) (𝓝 0) := by
+    have hc : Continuous fun l : ℝ => l * (5 * β * C / |Ω|) := by fun_prop
+    simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+  refine squeeze_zero_norm' (eventually_mem_nhdsWithin.mono fun l (hl : 0 < l) => ?_) hg
+  rw [norm_div, norm_pow, norm_real, Real.norm_of_nonneg hl.le, div_le_iff₀ (by positivity)]
+  refine (norm_tsum_other_harmonics_le hβ.le hl hC0 hΩ (hC l hl)).trans_eq ?_
+  ring
+
+/-- The series over the harmonics, with the harmonics `0`, `1` and `-1` separated. -/
+private lemma tsum_harmonics_eq (hm : 0 < m) (hT : 0 < T) (hω : 0 < ω.im) (A kz b Ω : ℝ) :
+    ∑' j : ℤ, (besselWeightTransverse b j : ℂ) * parallelResonance m T A kz ω (j * Ω) =
+      besselWeightTransverse b 0 * parallelResonance m T A kz ω 0 +
+        besselWeightTransverse b 1 *
+          (parallelResonance m T A kz ω Ω + parallelResonance m T A kz ω (-Ω)) +
+        ∑' j : ↥((({0, 1, -1} : Finset ℤ) : Set ℤ)ᶜ),
+          (besselWeightTransverse b j : ℂ) * parallelResonance m T A kz ω (j * Ω) := by
+  rw [← (summable_transverse_mul_parallelResonance hm hT hω A kz b Ω).sum_add_tsum_compl
+    (s := {0, 1, -1}), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_singleton, besselWeightTransverse_neg]
+  simp only [Int.cast_zero, zero_mul, Int.cast_one, one_mul, Int.cast_neg, neg_mul]
+  ring
+
 /-- The long-wavelength limit of the dispersion function, for a wavevector and a frequency that are
 proportional to a parameter `l`. The harmonic zero gives the integral over the velocity along the
 magnetic field. The harmonics `1` and `-1` give the polarization drift and the tension of the
@@ -412,78 +542,10 @@ lemma tendsto_inductiveDispersion (𝓕 : FreeSpace) (hΩ : Ω ≠ 0) (hm : 0 < 
   set b₁ : ℝ := kx ^ 2 * Tperp / (m * Ω ^ 2) with hb₁
   have hb₁0 : 0 < b₁ := by positivity
   have hb (l : ℝ) : (l * kx) ^ 2 * Tperp / (m * Ω ^ 2) = l ^ 2 * b₁ := by rw [hb₁]; ring
-  have hbt : Tendsto (fun l : ℝ => l ^ 2 * b₁) (𝓝[>] 0) (𝓝[>] 0) := by
-    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-    · have hc : Continuous fun l : ℝ => l ^ 2 * b₁ := by fun_prop
-      simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-    · filter_upwards [self_mem_nhdsWithin] with l (hl : 0 < l)
-      exact mem_Ioi.mpr (by positivity)
-  obtain ⟨C, hC0, hC⟩ := exists_norm_parallelResonance_scaled_le hm hpar hω A kz
-  let R (l : ℝ) (j : ℤ) : ℂ := parallelResonance m Tpar A (l * kz) (l * ω) (j * Ω)
-  let Y (l : ℝ) (j : ℤ) : ℂ := (besselWeightTransverse (l ^ 2 * b₁) j : ℂ)
-  let s : Finset ℤ := {0, 1, -1}
-  -- The harmonic zero.
-  have h0 : Tendsto (fun l : ℝ => Y l 0 * R l 0 / l ^ 2) (𝓝[>] 0)
-      (𝓝 (2 * b₁ * parallelResonance m Tpar A kz ω 0)) := by
-    have h1 := (continuous_ofReal.tendsto _).comp (tendsto_besselWeightTransverse_zero_div.comp hbt)
-    have h2 := h1.mul_const (b₁ * parallelResonance m Tpar A kz ω 0 : ℂ)
-    rw [ofReal_ofNat, ← mul_assoc] at h2
-    refine h2.congr' (eventually_mem_nhdsWithin.mono fun l hl => ?_)
-    have hl' : (l : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hl)
-    have hb' : (b₁ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb₁0.ne'
-    simp only [Y, R, Function.comp_apply, Int.cast_zero, zero_mul]
-    rw [parallelResonance_scaled_zero (ne_of_gt hl)]
-    push_cast
-    field_simp
-  -- The harmonics `1` and `-1`.
-  have h1 : Tendsto (fun l : ℝ => Y l 1 * ((R l 1 + R l (-1)) / l ^ 2)) (𝓝[>] 0)
-      (𝓝 (-((ω ^ 2 - (A - 1) * kz ^ 2 * (Tpar / m)) / Ω ^ 2))) := by
-    have h2 := (continuous_ofReal.tendsto _).comp (tendsto_besselWeightTransverse_one.comp hbt)
-    have h3 := h2.mul (tendsto_parallelResonance_pair hm hpar hω hΩ A kz)
-    have he : ((1 / 2 : ℝ) : ℂ) * (-(2 / Ω ^ 2) * (ω ^ 2 - (A - 1) * kz ^ 2 * (Tpar / m))) =
-        -((ω ^ 2 - (A - 1) * kz ^ 2 * (Tpar / m)) / Ω ^ 2) := by
-      push_cast
-      ring
-    rw [he] at h3
-    refine h3.congr fun l => ?_
-    simp only [Y, R, Function.comp_apply, Int.cast_one, one_mul, Int.cast_neg, neg_mul]
-  -- The other harmonics.
-  have h2 : Tendsto (fun l : ℝ => (∑' j : ↥((s : Set ℤ)ᶜ), Y l j * R l j) / l ^ 2) (𝓝[>] 0)
-      (𝓝 0) := by
-    have hg : Tendsto (fun l : ℝ => l * (5 * b₁ * C / |Ω|)) (𝓝[>] 0) (𝓝 0) := by
-      have hc : Continuous fun l : ℝ => l * (5 * b₁ * C / |Ω|) := by fun_prop
-      simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
-    refine squeeze_zero_norm' (eventually_mem_nhdsWithin.mono fun l (hl : 0 < l) => ?_) hg
-    obtain ⟨z, hz0, hz, S, hS, hzS⟩ := exists_hasSum_abs_besselWeightTransverse_le
-      (b := l ^ 2 * b₁) (by positivity)
-    have hzs : Summable fun j : ↥((s : Set ℤ)ᶜ) => z j := hzS.summable.subtype _
-    have hle : ‖∑' j : ↥((s : Set ℤ)ᶜ), Y l j * R l j‖ ≤
-        (∑' j : ↥((s : Set ℤ)ᶜ), z j) * (l * C / |Ω|) := by
-      refine tsum_of_norm_bounded (hzs.hasSum.mul_right _) fun j => ?_
-      have hj := j.2
-      simp only [s, Finset.coe_insert, Finset.coe_singleton, mem_compl_iff, mem_insert_iff,
-        mem_singleton_iff, not_or] at hj
-      have hjΩ : ((j : ℤ) : ℝ) * Ω ≠ 0 := mul_ne_zero (by exact_mod_cast hj.1) hΩ
-      rw [norm_mul]
-      refine mul_le_mul ?_ ?_ (norm_nonneg _) (hz0 _)
-      · simp only [Y]
-        rw [norm_real]
-        exact hz _ hj.1 hj.2.1 hj.2.2
-      · refine (hC l hl _ hjΩ).trans ?_
-        refine div_le_div_of_nonneg_left (by positivity) (abs_pos.mpr hΩ) ?_
-        rw [abs_mul]
-        have h3 : (1 : ℝ) ≤ |((j : ℤ) : ℝ)| := by
-          have h4 := Int.one_le_abs hj.1
-          exact_mod_cast h4
-        nlinarith [abs_nonneg Ω]
-    have hzle : ∑' j : ↥((s : Set ℤ)ᶜ), z j ≤ 5 * (l ^ 2 * b₁) := by
-      refine le_trans ?_ (hzS.tsum_eq.le.trans hS)
-      exact hzS.summable.tsum_subtype_le z _ hz0
-    rw [norm_div, norm_pow, norm_real, Real.norm_of_nonneg hl.le, div_le_iff₀ (by positivity)]
-    refine hle.trans ((mul_le_mul_of_nonneg_right hzle (by positivity)).trans (le_of_eq ?_))
-    ring
-  have hsum := ((h0.add h1).add h2).const_mul (𝓕.μ₀ * n * q ^ 2 / m : ℂ) |>.const_add
-    (kx ^ 2 + kz ^ 2 : ℂ)
+  have hsum := (((tendsto_harmonic_zero hb₁0 m Tpar A kz ω).add
+    (tendsto_harmonic_one hb₁0 hm hpar hω hΩ A kz)).add
+      (tendsto_other_harmonics hb₁0 hm hpar hω hΩ A kz)).const_mul (𝓕.μ₀ * n * q ^ 2 / m : ℂ)
+        |>.const_add (kx ^ 2 + kz ^ 2 : ℂ)
   have hl0 : (kx ^ 2 + kz ^ 2 : ℂ) + 𝓕.μ₀ * n * q ^ 2 / m *
       (2 * b₁ * parallelResonance m Tpar A kz ω 0 +
         -((ω ^ 2 - (A - 1) * kz ^ 2 * (Tpar / m)) / Ω ^ 2) + 0) =
@@ -499,20 +561,9 @@ lemma tendsto_inductiveDispersion (𝓕 : FreeSpace) (hΩ : Ω ≠ 0) (hm : 0 < 
     rw [im_ofReal_mul]
     exact mul_pos hl hω
   have hl' : (l : ℂ) ≠ 0 := ofReal_ne_zero.mpr hl.ne'
-  have hS := summable_transverse_mul_parallelResonance hm hpar hlω A (l * kz) (l ^ 2 * b₁) Ω
-  have hsplit := hS.sum_add_tsum_compl (s := s)
-  have hfin : ∑ j ∈ s, (besselWeightTransverse (l ^ 2 * b₁) j : ℂ) *
-      parallelResonance m Tpar A (l * kz) (l * ω) (j * Ω) =
-        Y l 0 * R l 0 + Y l 1 * (R l 1 + R l (-1)) := by
-    simp only [s, Y, R]
-    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
-      besselWeightTransverse_neg]
-    ring
-  rw [hfin] at hsplit
   dsimp only
-  rw [inductiveDispersion, hb, ← hA, ← hsplit]
-  simp only [Y, R]
-  generalize (∑' j : ↥((s : Set ℤ)ᶜ), _ : ℂ) = σ
+  rw [inductiveDispersion, hb, ← hA, tsum_harmonics_eq hm hpar hlω]
+  generalize (∑' j : ↥((({0, 1, -1} : Finset ℤ) : Set ℤ)ᶜ), _ : ℂ) = σ
   push_cast
   field_simp
 

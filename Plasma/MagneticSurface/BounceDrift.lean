@@ -20,6 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The second invariant and the radial drift in a bounce
 
+The mean radial drift of a trapped particle from its second invariant.
+
 ## i. Overview
 
 On a surface with the Boozer angles `θ` and `ζ` a field line is `θ = α + ι ζ`, where `α` is the
@@ -128,16 +130,22 @@ lemma inner_gradientCurvatureDrift_flux {q m μ G I ι β u Bv Bθ Bζ Bp : ℝ}
 
 -/
 
+/-- The inverse square root of the absolute value of a function with simple zeros is integrable. -/
+private lemma integrableOn_inv_sqrt_abs {F : ℝ → ℝ} {c d : ℝ} (hF : Continuous F)
+    (hzero : ∀ ζ ∈ Icc c d, F ζ = 0 → ∃ F', F' ≠ 0 ∧ HasDerivAt F F' ζ) :
+    IntegrableOn (fun ζ => (√|F ζ|)⁻¹) (Icc c d) := by
+  have h1 := integrableOn_inv_sqrt_abs_sub (U := fun ζ => -F ζ) (E := 0) (c := c) (d := d)
+    hF.neg.continuousOn fun ζ hζ h => by
+      obtain ⟨F', hF', hd⟩ := hzero ζ hζ (by linarith)
+      exact ⟨-F', neg_ne_zero.mpr hF', hd.fun_neg⟩
+  simpa only [zero_sub, neg_neg] using h1
+
 /-- The integral of a continuous function divided by the square root of a function with simple
 zeros. -/
 private lemma integrableOn_mul_inv_sqrt {F k : ℝ → ℝ} {c d : ℝ} (hF : Continuous F)
     (hk : Continuous k) (hzero : ∀ ζ ∈ Icc c d, F ζ = 0 → ∃ F', F' ≠ 0 ∧ HasDerivAt F F' ζ) :
     IntegrableOn (fun ζ => k ζ * (√(F ζ))⁻¹) (Icc c d) := by
-  have h1 := integrableOn_inv_sqrt_abs_sub (U := fun ζ => -F ζ) (E := 0) (c := c) (d := d)
-    hF.neg.continuousOn fun ζ hζ h => by
-      obtain ⟨F', hF', hd⟩ := hzero ζ hζ (by linarith)
-      exact ⟨-F', neg_ne_zero.mpr hF', hd.fun_neg⟩
-  simp only [zero_sub, neg_neg] at h1
+  have h1 := integrableOn_inv_sqrt_abs hF hzero
   have h2 : IntegrableOn (fun ζ => (√(F ζ))⁻¹) (Icc c d) := by
     refine h1.mono' (Measurable.aestronglyMeasurable (by fun_prop))
       (Eventually.of_forall fun ζ => ?_)
@@ -172,6 +180,20 @@ private lemma exists_lipschitz_bound {f : ℝ → ℝ → ℝ} (hf : ContDiff �
     (Metric.mem_ball_self one_pos) hα
   simpa only [Real.norm_eq_abs] using h2
 
+/-- An estimate for the change of the product `√x w`. The change of the square root is at most
+the change of `x` divided by the root of the initial value. -/
+private lemma abs_sqrt_mul_sub_sqrt_mul_le {x₀ x w₀ w h Lx Lw W : ℝ} (h0 : x₀ ≠ 0)
+    (hx : |x - x₀| ≤ Lx * h) (hW : |w| ≤ W) (hw : |w - w₀| ≤ Lw * h) :
+    |√x * w - √x₀ * w₀| ≤ (Lx * W * (√|x₀|)⁻¹ + √x₀ * Lw) * h := by
+  have h1 := (abs_sqrt_sub_sqrt_le h0 x).trans (mul_le_mul_of_nonneg_left hx (by positivity))
+  have h2 : 0 ≤ Lx * h := (abs_nonneg _).trans hx
+  calc |√x * w - √x₀ * w₀| = |(√x - √x₀) * w + √x₀ * (w - w₀)| := by ring_nf
+    _ ≤ |√x - √x₀| * |w| + √x₀ * |w - w₀| := by
+        refine (abs_add_le _ _).trans_eq ?_
+        rw [abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg x₀)]
+    _ ≤ (√|x₀|)⁻¹ * (Lx * h) * W + √x₀ * (Lw * h) := by gcongr
+    _ = (Lx * W * (√|x₀|)⁻¹ + √x₀ * Lw) * h := by ring
+
 /-- The derivative of `∫ √F w dζ` with respect to a parameter, where `F` has simple zeros. The
 derivative of the square root has a singularity at the zeros, which is integrable. -/
 private lemma hasDerivAt_integral_sqrt_mul {F w : ℝ → ℝ → ℝ} {α₀ c d : ℝ} {F' w' : ℝ → ℝ}
@@ -185,17 +207,11 @@ private lemma hasDerivAt_integral_sqrt_mul {F w : ℝ → ℝ → ℝ} {α₀ c 
       Continuous (f α) := hf.continuous.comp (by fun_prop : Continuous fun ζ : ℝ => (α, ζ))
   have hcont (α : ℝ) : Continuous fun ζ => √(F α ζ) * w α ζ :=
     (hline α hF).sqrt.mul (hline α hw)
-  obtain ⟨LF, hLF0, hLF⟩ := exists_lipschitz_bound hF α₀ c d
-  obtain ⟨Lw, hLw0, hLw⟩ := exists_lipschitz_bound hw α₀ c d
+  obtain ⟨LF, -, hLF⟩ := exists_lipschitz_bound hF α₀ c d
+  obtain ⟨Lw, -, hLw⟩ := exists_lipschitz_bound hw α₀ c d
   obtain ⟨W, hW⟩ := ((isCompact_Icc (a := α₀ - 1) (b := α₀ + 1)).prod
     (isCompact_Icc (a := c) (b := d))).exists_bound_of_continuousOn hw.continuous.continuousOn
-  have hzero' : ∀ ζ ∈ Icc c d, -F α₀ ζ = 0 → ∃ D, D ≠ 0 ∧ HasDerivAt (fun ζ => -F α₀ ζ) D ζ :=
-    fun ζ hζ h => by
-      obtain ⟨D, hD, hd⟩ := hzero ζ hζ (by linarith)
-      exact ⟨-D, neg_ne_zero.mpr hD, hd.fun_neg⟩
-  have hinv := integrableOn_inv_sqrt_abs_sub (U := fun ζ => -F α₀ ζ) (E := 0) (c := c) (d := d)
-    (hline α₀ hF).neg.continuousOn hzero'
-  simp only [zero_sub, neg_neg] at hinv
+  have hinv := integrableOn_inv_sqrt_abs (hline α₀ hF) hzero
   have hne : ∀ᵐ ζ ∂volume.restrict (Icc c d), F α₀ ζ ≠ 0 := by
     have h1 := volume_setOf_eq_zero_of_hasDerivAt (U := F α₀) (E := 0) hzero
     rw [ae_restrict_iff' measurableSet_Icc, ae_iff]
@@ -205,28 +221,14 @@ private lemma hasDerivAt_integral_sqrt_mul {F w : ℝ → ℝ → ℝ} {α₀ c 
   have hsub : Metric.ball α₀ 1 ⊆ Icc (α₀ - 1) (α₀ + 1) := by
     rw [Real.ball_eq_Ioo]
     exact Ioo_subset_Icc_self
-  set bound : ℝ → ℝ := fun ζ => LF * W * (√|F α₀ ζ|)⁻¹ + √(F α₀ ζ) * Lw with hbound
+  set bound : ℝ → ℝ := fun ζ => LF * W * (√|F α₀ ζ|)⁻¹ + √(F α₀ ζ) * Lw
   have hbi : IntegrableOn bound (Icc c d) :=
     (hinv.const_mul _).add (((hline α₀ hF).sqrt.mul_const _).integrableOn_Icc)
   have hlip : ∀ᵐ ζ ∂volume.restrict (Icc c d), ∀ α ∈ Metric.ball α₀ 1,
       ‖√(F α ζ) * w α ζ - √(F α₀ ζ) * w α₀ ζ‖ ≤ bound ζ * ‖α - α₀‖ := by
     filter_upwards [hne, ae_restrict_mem measurableSet_Icc] with ζ h0 hζ α hα
-    have h1 := (abs_sqrt_sub_sqrt_le h0 (F α ζ)).trans
-      (mul_le_mul_of_nonneg_left (hLF ζ hζ α hα) (by positivity))
-    have h2 : |w α ζ| ≤ W := hW (α, ζ) ⟨hsub hα, hζ⟩
-    have h3 := hLw ζ hζ α hα
-    have h4 : √(F α ζ) * w α ζ - √(F α₀ ζ) * w α₀ ζ =
-        (√(F α ζ) - √(F α₀ ζ)) * w α ζ + √(F α₀ ζ) * (w α ζ - w α₀ ζ) := by ring
-    rw [h4, Real.norm_eq_abs, Real.norm_eq_abs]
-    calc |(√(F α ζ) - √(F α₀ ζ)) * w α ζ + √(F α₀ ζ) * (w α ζ - w α₀ ζ)|
-        ≤ |√(F α ζ) - √(F α₀ ζ)| * |w α ζ| + √(F α₀ ζ) * |w α ζ - w α₀ ζ| := by
-          refine (abs_add_le _ _).trans_eq ?_
-          rw [abs_mul, abs_mul, abs_of_nonneg (Real.sqrt_nonneg (F α₀ ζ))]
-      _ ≤ (√|F α₀ ζ|)⁻¹ * (LF * |α - α₀|) * W + √(F α₀ ζ) * (Lw * |α - α₀|) := by
-          gcongr
-      _ = bound ζ * |α - α₀| := by
-          rw [hbound]
-          ring
+    exact abs_sqrt_mul_sub_sqrt_mul_le h0 (hLF ζ hζ α hα) (hW (α, ζ) ⟨hsub hα, hζ⟩)
+      (hLw ζ hζ α hα)
   have hmeas : AEStronglyMeasurable
       (fun ζ => F' ζ / (2 * √(F α₀ ζ)) * w α₀ ζ + √(F α₀ ζ) * w' ζ)
       (volume.restrict (Icc c d)) := by
@@ -551,6 +553,23 @@ lemma bounceDisplacement_neg (hm : 0 < m) (hμ : 0 < μ) (hq : 0 < q) (hG : 0 < 
     have h4 := hsign ζ hζ
     positivity
 
+/-- The integrand of the displacement in a field that depends on the angles in the combination
+`M θ - N ζ`, with the derivative `f'` of the field strength `g`. It is proportional to the integrand
+for a field with the derivative `(M ι - N) f'` along the line. -/
+private lemma displacement_integrand_quasisymmetric {M N g f' u : ℝ} (hH : G + ι * I ≠ 0)
+    (hk : M * ι - N ≠ 0) (hg : g ≠ 0) :
+    radialDrift q m μ G I ι g (M * f') (-N * f') u * ((G + ι * I) / (g * u)) =
+      -((M * G + N * I) / (q * (M * ι - N))) *
+        ((μ * g + m * u ^ 2) * ((M * ι - N) * f') / (g ^ 2 * u)) := by
+  rw [radialDrift]
+  rcases eq_or_ne q 0 with rfl | hq
+  · simp
+  rcases eq_or_ne u 0 with rfl | hu
+  · simp
+  have hH' : G + I * ι ≠ 0 := by rwa [mul_comm I]
+  field_simp
+  ring
+
 /-- In a quasisymmetric field the displacement in a bounce is zero for each well. -/
 lemma bounceDisplacement_eq_zero {M N : ℤ} {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hpos : ∀ χ, 0 < f χ) (hm : 0 < m) (hμ : 0 < μ) (hH : G + ι * I ≠ 0) {α c a b d : ℝ}
@@ -595,27 +614,7 @@ lemma bounceDisplacement_eq_zero {M N : ℤ} {f : ℝ → ℝ} (hf : ContDiff �
     linarith
   obtain ⟨-, h2⟩ := integral_total_derivative hm hμ hline (by fun_prop) (fun ζ => hpos _) hwell
   rw [bounceDisplacement]
-  have hform (ζ : ℝ) : radialDrift q m μ G I ι (f (M * (α + ι * ζ) - N * ζ))
-      (deriv (fun θ => f (M * θ - N * ζ)) (α + ι * ζ))
-      (deriv (fun ζ' => f (M * (α + ι * ζ) - N * ζ')) ζ)
-      (parallelSpeedOfField m E μ (f (M * (α + ι * ζ) - N * ζ))) *
-        ((G + ι * I) / (f (M * (α + ι * ζ) - N * ζ) *
-          parallelSpeedOfField m E μ (f (M * (α + ι * ζ) - N * ζ)))) =
-      -((M * G + N * I) / (q * (M * ι - N))) * ((μ * f (M * (α + ι * ζ) - N * ζ) +
-        m * parallelSpeedOfField m E μ (f (M * (α + ι * ζ) - N * ζ)) ^ 2) *
-          ((M * ι - N) * deriv f (M * (α + ι * ζ) - N * ζ)) /
-            (f (M * (α + ι * ζ) - N * ζ) ^ 2 *
-              parallelSpeedOfField m E μ (f (M * (α + ι * ζ) - N * ζ)))) := by
-    rw [hθ, hζ, radialDrift]
-    have h3 := (hpos (M * (α + ι * ζ) - N * ζ)).ne'
-    generalize parallelSpeedOfField m E μ (f (M * (α + ι * ζ) - N * ζ)) = u
-    rcases eq_or_ne q 0 with rfl | hq
-    · simp
-    rcases eq_or_ne u 0 with rfl | hu
-    · simp
-    field_simp
-    ring
-  simp only [hform]
+  simp only [hθ, hζ, displacement_integrand_quasisymmetric hH hk (hpos _).ne']
   rw [integral_const_mul, h2, mul_zero, mul_zero]
 
 /-- The field strength `B₀ (1 - ε cos θ - η cos (n ζ))` of a torus with the inverse aspect ratio `ε`

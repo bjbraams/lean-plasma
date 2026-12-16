@@ -21,6 +21,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 # Potentials of Schwartz functions
 
+The Newton potential of a Schwartz function solves Poisson's equation.
+
 ## i. Overview
 
 For a kernel `K` and a Schwartz function `f` let `P` be the function `x ↦ ∫ K(w) f(x - w) dw`. If
@@ -208,6 +210,34 @@ lemma kernelIntegral_lineDerivOp [μ.IsAddHaarMeasure]
   simp only [h2, mul_neg, integral_neg, neg_inj] at h3
   exact h3
 
+/-- Two integrations by parts move a second derivative from the Schwartz function to the kernel. -/
+lemma kernelIntegral_lineDerivOp_lineDerivOp [μ.IsAddHaarMeasure]
+    (hK : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * K w) μ) (hd : Differentiable ℝ K) {a b : E}
+    (hK' : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * fderiv ℝ K w a) μ)
+    (hd' : Differentiable ℝ fun w => fderiv ℝ K w a)
+    (hK'' : Integrable
+      (fun w => ((1 + ‖w‖) ^ k)⁻¹ * fderiv ℝ (fun w => fderiv ℝ K w a) w b) μ)
+    (f : 𝓢(E, ℝ)) (x : E) :
+    kernelIntegral μ K (∂_{a} (∂_{b} f)) x =
+      kernelIntegral μ (fun w => fderiv ℝ (fun w => fderiv ℝ K w a) w b) f x := by
+  rw [kernelIntegral_lineDerivOp hK hd hK', kernelIntegral_lineDerivOp hK' hd' hK'']
+
+/-- If kernels converge almost everywhere and are dominated by a kernel that is integrable with a
+weight, then their integrals with a Schwartz function converge. -/
+lemma tendsto_kernelIntegral {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated]
+    {K₀ : E → ℝ} {L : ι → E → ℝ} (hK₀ : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * K₀ w) μ)
+    (hm : ∀ᶠ i in l, AEStronglyMeasurable (L i) μ) (hle : ∀ᶠ i in l, ∀ᵐ w ∂μ, ‖L i w‖ ≤ ‖K₀ w‖)
+    (hlim : ∀ᵐ w ∂μ, Tendsto (fun i => L i w) l (𝓝 (K w))) (f : 𝓢(E, F)) (x : E) :
+    Tendsto (fun i => kernelIntegral μ (L i) f x) l (𝓝 (kernelIntegral μ K f x)) := by
+  refine tendsto_integral_filter_of_dominated_convergence _ ?_ ?_
+    (integrable_kernel_smul hK₀ f x).norm (hlim.mono fun w hw => hw.smul_const _)
+  · filter_upwards [hm] with i hi
+    exact hi.smul (f.continuous.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
+  · filter_upwards [hle] with i hi
+    filter_upwards [hi] with w hw
+    rw [norm_smul, norm_smul]
+    gcongr
+
 end General
 
 /-- The function `kernelIntegral` is smooth. -/
@@ -364,6 +394,164 @@ private lemma hasFDerivAt_fderiv_regNorm {ε : ℝ} (hε : 0 < ε) (a w : E) :
   field_simp
   ring
 
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The negative powers of the regularized norm are continuous. -/
+private lemma continuous_inv_regNorm_pow {ε : ℝ} (hε : 0 < ε) (n : ℕ) :
+    Continuous fun w : E => ((regNorm ε w) ^ n)⁻¹ :=
+  ((continuous_regNorm ε).pow n).inv₀ fun w => (pow_pos (regNorm_pos hε w) n).ne'
+
+/-- The second derivative of the regularized norm in the directions `a` and `b`. -/
+private noncomputable def regNormHessian (ε : ℝ) (a b w : E) : ℝ :=
+  (regNorm ε w)⁻¹ * ⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ((regNorm ε w) ^ 3)⁻¹ * ⟪w, b⟫_ℝ
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The second derivative of the regularized norm is continuous. -/
+private lemma continuous_regNormHessian {ε : ℝ} (hε : 0 < ε) (a b : E) :
+    Continuous (regNormHessian ε a b) := by
+  have h1 : Continuous fun w : E => (regNorm ε w)⁻¹ := by
+    simpa using continuous_inv_regNorm_pow (E := E) hε 1
+  have h2 := continuous_inv_regNorm_pow (E := E) hε 3
+  unfold regNormHessian
+  fun_prop
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative in the direction `b` of the first derivative of the regularized norm. -/
+private lemma fderiv_fderiv_regNorm {ε : ℝ} (hε : 0 < ε) (a b w : E) :
+    fderiv ℝ (fun w => ⟪w, a⟫_ℝ * (regNorm ε w)⁻¹) w b = regNormHessian ε a b w := by
+  rw [(hasFDerivAt_fderiv_regNorm hε a w).fderiv]
+  simp [regNormHessian]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The second derivative of the regularized norm is at most `2 ‖a‖ ‖b‖` divided by the regularized
+norm. -/
+private lemma abs_regNormHessian_le {ε : ℝ} (hε : 0 < ε) (a b w : E) :
+    |regNormHessian ε a b w| ≤ 2 * (‖a‖ * ‖b‖) * (regNorm ε w)⁻¹ := by
+  have hp := regNorm_pos hε w
+  have hab : |⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ| ≤ ‖a‖ * ‖b‖ * ‖w‖ ^ 2 := by
+    rw [abs_mul]
+    calc |⟪w, a⟫_ℝ| * |⟪w, b⟫_ℝ| ≤ (‖w‖ * ‖a‖) * (‖w‖ * ‖b‖) := by
+          gcongr <;> exact abs_real_inner_le_norm _ _
+      _ = _ := by ring
+  have h1 : |(regNorm ε w)⁻¹ * ⟪a, b⟫_ℝ| ≤ ‖a‖ * ‖b‖ * (regNorm ε w)⁻¹ := by
+    rw [abs_mul, abs_of_pos (inv_pos.mpr hp), mul_comm]
+    gcongr
+    exact abs_real_inner_le_norm _ _
+  have h2 : |⟪w, a⟫_ℝ * ((regNorm ε w) ^ 3)⁻¹ * ⟪w, b⟫_ℝ| ≤ ‖a‖ * ‖b‖ * (regNorm ε w)⁻¹ := by
+    rw [mul_right_comm, abs_mul, abs_of_pos (by positivity : 0 < ((regNorm ε w) ^ 3)⁻¹)]
+    calc |⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ| * ((regNorm ε w) ^ 3)⁻¹
+        ≤ ‖a‖ * ‖b‖ * (regNorm ε w) ^ 2 * ((regNorm ε w) ^ 3)⁻¹ := by
+          refine mul_le_mul_of_nonneg_right (hab.trans ?_) (by positivity)
+          gcongr
+          exact norm_le_regNorm ε w
+      _ = _ := by field_simp
+  calc |regNormHessian ε a b w| ≤ _ := abs_sub _ _
+    _ ≤ _ := by linarith
+
+/-- The regularized norm is integrable with a weight. -/
+private lemma integrable_weight_regNorm (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε) :
+    Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * regNorm ε w :=
+  integrable_weight_of_le hE (continuous_regNorm ε).aestronglyMeasurable (C := 1 + ε) fun w => by
+    rw [abs_of_pos (regNorm_pos hε w)]
+    nlinarith [regNorm_le hε w, norm_nonneg w, mul_nonneg (norm_nonneg w) hε.le]
+
+/-- The first derivative of the regularized norm is integrable with a weight. -/
+private lemma integrable_weight_fderiv_regNorm (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε)
+    (a : E) : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (⟪w, a⟫_ℝ * (regNorm ε w)⁻¹) := by
+  have hcont : Continuous fun w : E => ⟪w, a⟫_ℝ * (regNorm ε w)⁻¹ :=
+    (by fun_prop : Continuous fun w : E => ⟪w, a⟫_ℝ).mul
+      ((continuous_regNorm ε).inv₀ fun w => (regNorm_pos hε w).ne')
+  refine integrable_weight_of_le hE hcont.aestronglyMeasurable (C := ‖a‖) fun w => ?_
+  have hp := regNorm_pos hε w
+  rw [abs_mul, abs_of_pos (inv_pos.mpr hp), ← div_eq_mul_inv, div_le_iff₀ hp]
+  calc |⟪w, a⟫_ℝ| ≤ ‖w‖ * ‖a‖ := abs_real_inner_le_norm _ _
+    _ ≤ ‖a‖ * regNorm ε w := by
+      rw [mul_comm]
+      gcongr
+      exact norm_le_regNorm ε w
+    _ ≤ _ := by
+      rw [mul_right_comm]
+      exact le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w])
+
+/-- The second derivative of the regularized norm is integrable with a weight. -/
+private lemma integrable_weight_regNormHessian (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε)
+    (a b : E) : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * regNormHessian ε a b w :=
+  integrable_weight_of_le hE (continuous_regNormHessian hε a b).aestronglyMeasurable
+    (C := 2 * (‖a‖ * ‖b‖) * ε⁻¹) fun w => by
+      refine (abs_regNormHessian_le hε a b w).trans ?_
+      calc 2 * (‖a‖ * ‖b‖) * (regNorm ε w)⁻¹ ≤ 2 * (‖a‖ * ‖b‖) * ε⁻¹ := by
+            gcongr
+            exact le_regNorm ε w
+        _ ≤ _ := le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w])
+
+/-- For the regularized norm as kernel, two derivatives move from the Schwartz function to the
+kernel. -/
+private lemma kernelIntegral_regNorm_lineDerivOp (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε)
+    (f : 𝓢(E, ℝ)) (x a b : E) :
+    kernelIntegral volume (regNorm ε) (∂_{a} (∂_{b} f)) x =
+      kernelIntegral volume (regNormHessian ε a b) f x := by
+  have h := kernelIntegral_lineDerivOp_lineDerivOp (a := a) (b := b)
+    (integrable_weight_regNorm hE hε) (fun w => (hasFDerivAt_regNorm hε w).differentiableAt)
+    (by simpa only [fderiv_regNorm hε] using integrable_weight_fderiv_regNorm hE hε a)
+    (fun w => by
+      simpa only [fderiv_regNorm hε] using (hasFDerivAt_fderiv_regNorm hε a w).differentiableAt)
+    (by simpa only [fderiv_regNorm hε, fderiv_fderiv_regNorm hε] using
+      integrable_weight_regNormHessian hE hε a b) f x
+  simpa only [fderiv_regNorm hε, fderiv_fderiv_regNorm hε] using h
+
+/-- The integral with the regularized norm tends to the integral with the norm. -/
+private lemma tendsto_kernelIntegral_regNorm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
+    Tendsto (fun ε => kernelIntegral volume (regNorm ε) f x) (𝓝[>] 0)
+      (𝓝 (kernelIntegral volume (fun w => ‖w‖) f x)) := by
+  have hbd : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (‖w‖ + 1) :=
+    integrable_weight_of_le hE (by fun_prop : Continuous fun w : E =>
+      ‖w‖ + 1).aestronglyMeasurable (C := 1) fun w => by
+        rw [abs_of_pos (by positivity)]
+        linarith
+  refine tendsto_kernelIntegral hbd
+    (Eventually.of_forall fun ε => (continuous_regNorm ε).aestronglyMeasurable) ?_
+    (Eventually.of_forall tendsto_regNorm) f x
+  filter_upwards [Ioo_mem_nhdsGT (one_pos : (0 : ℝ) < 1)] with ε hε
+  refine Eventually.of_forall fun w => ?_
+  rw [Real.norm_of_nonneg (regNorm_pos hε.1 w).le,
+    Real.norm_of_nonneg (by positivity : 0 ≤ ‖w‖ + 1)]
+  linarith [regNorm_le hε.1 w, hε.2]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The second derivative of the regularized norm tends to that of the norm away from zero. -/
+private lemma tendsto_regNormHessian (a b : E) {w : E} (hw : w ≠ 0) :
+    Tendsto (fun ε => regNormHessian ε a b w) (𝓝[>] 0)
+      (𝓝 (‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2))) := by
+  have hw0 : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
+  have h1 := tendsto_regNorm w
+  have h2 := ((h1.inv₀ hw0).mul_const ⟪a, b⟫_ℝ).sub
+    ((((h1.pow 3).inv₀ (pow_ne_zero 3 hw0)).const_mul ⟪w, a⟫_ℝ).mul_const ⟪w, b⟫_ℝ)
+  have h3 : ‖w‖⁻¹ * ⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * (‖w‖ ^ 3)⁻¹ * ⟪w, b⟫_ℝ =
+      ‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2) := by field_simp
+  rwa [h3] at h2
+
+/-- The integral with the second derivative of the regularized norm tends to the integral with the
+second derivative of the norm. -/
+private lemma tendsto_kernelIntegral_regNormHessian (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ))
+    (x a b : E) :
+    Tendsto (fun ε => kernelIntegral volume (regNormHessian ε a b) f x) (𝓝[>] 0)
+      (𝓝 (kernelIntegral volume
+        (fun w => ‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2)) f x)) := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have hbd : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (2 * (‖a‖ * ‖b‖) * ‖w‖⁻¹) := by
+    simpa only [mul_left_comm] using
+      (integrable_weight_inv_norm hE).const_mul (2 * (‖a‖ * ‖b‖))
+  have h0 : ∀ᵐ w : E, w ≠ 0 := compl_mem_ae_iff.mpr (measure_singleton 0)
+  refine tendsto_kernelIntegral hbd ?_ ?_ (h0.mono fun w hw => tendsto_regNormHessian a b hw) f x
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    exact (continuous_regNormHessian hε a b).aestronglyMeasurable
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    filter_upwards [h0] with w hw
+    have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by positivity : 0 ≤ 2 * (‖a‖ * ‖b‖) * ‖w‖⁻¹)]
+    refine (abs_regNormHessian_le hε a b w).trans ?_
+    gcongr
+    exact norm_le_regNorm ε w
+
 /-- The second derivative for the kernel `‖w‖` is the integral with the second derivative of the
 norm. -/
 lemma fderiv_fderiv_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ))
@@ -372,130 +560,10 @@ lemma fderiv_fderiv_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : �
       kernelIntegral volume
         (fun w => ‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2)) f x := by
   rw [fderiv_fderiv_kernelIntegral (integrable_weight_norm hE)]
-  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
-  have hab (w : E) : |⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ| ≤ ‖a‖ * ‖b‖ * ‖w‖ ^ 2 := by
-    rw [abs_mul]
-    calc |⟪w, a⟫_ℝ| * |⟪w, b⟫_ℝ| ≤ (‖w‖ * ‖a‖) * (‖w‖ * ‖b‖) := by
-          gcongr <;> exact abs_real_inner_le_norm _ _
-      _ = _ := by ring
-  -- The second derivative of the regularized norm, and its bound.
-  set T : ℝ → E → ℝ := fun ε w => (regNorm ε w)⁻¹ * ⟪a, b⟫_ℝ -
-    ⟪w, a⟫_ℝ * ((regNorm ε w) ^ 3)⁻¹ * ⟪w, b⟫_ℝ with hT
-  have hTcont {ε : ℝ} (hε : 0 < ε) : Continuous (T ε) := by
-    have h1 : Continuous fun w : E => (regNorm ε w)⁻¹ :=
-      (continuous_regNorm ε).inv₀ fun w => (regNorm_pos hε w).ne'
-    have h2 : Continuous fun w : E => ((regNorm ε w) ^ 3)⁻¹ :=
-      ((continuous_regNorm ε).pow 3).inv₀ fun w => (pow_pos (regNorm_pos hε w) 3).ne'
-    simp only [hT]
-    fun_prop
-  have hTle {ε : ℝ} (hε : 0 < ε) (w : E) : |T ε w| ≤ 2 * (‖a‖ * ‖b‖) * (regNorm ε w)⁻¹ := by
-    have hp := regNorm_pos hε w
-    have h1 : |(regNorm ε w)⁻¹ * ⟪a, b⟫_ℝ| ≤ ‖a‖ * ‖b‖ * (regNorm ε w)⁻¹ := by
-      rw [abs_mul, abs_of_pos (inv_pos.mpr hp), mul_comm]
-      gcongr
-      exact abs_real_inner_le_norm _ _
-    have h2 : |⟪w, a⟫_ℝ * ((regNorm ε w) ^ 3)⁻¹ * ⟪w, b⟫_ℝ| ≤ ‖a‖ * ‖b‖ * (regNorm ε w)⁻¹ := by
-      rw [mul_right_comm, abs_mul, abs_of_pos (by positivity : 0 < ((regNorm ε w) ^ 3)⁻¹)]
-      calc |⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ| * ((regNorm ε w) ^ 3)⁻¹
-          ≤ ‖a‖ * ‖b‖ * (regNorm ε w) ^ 2 * ((regNorm ε w) ^ 3)⁻¹ := by
-            refine mul_le_mul_of_nonneg_right ((hab w).trans ?_) (by positivity)
-            gcongr
-            exact norm_le_regNorm ε w
-        _ = _ := by field_simp
-    calc |T ε w| ≤ _ := abs_sub _ _
-      _ ≤ _ := by linarith
-  have hreg {ε : ℝ} (hε : 0 < ε) : kernelIntegral volume (regNorm ε) (∂_{a} (∂_{b} f)) x =
-      kernelIntegral volume (T ε) f x := by
-    have hK0 : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * regNorm ε w :=
-      integrable_weight_of_le hE (continuous_regNorm ε).aestronglyMeasurable (C := 1 + ε)
-        fun w => by
-          rw [abs_of_pos (regNorm_pos hε w)]
-          nlinarith [regNorm_le hε w, norm_nonneg w, mul_nonneg (norm_nonneg w) hε.le]
-    have hd0 : Differentiable ℝ (regNorm ε : E → ℝ) := fun w =>
-      (hasFDerivAt_regNorm hε w).differentiableAt
-    have hcont1 : Continuous fun w : E => ⟪w, a⟫_ℝ * (regNorm ε w)⁻¹ :=
-      (by fun_prop : Continuous fun w : E => ⟪w, a⟫_ℝ).mul
-        ((continuous_regNorm ε).inv₀ fun w => (regNorm_pos hε w).ne')
-    have hK1 : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (⟪w, a⟫_ℝ * (regNorm ε w)⁻¹) :=
-      integrable_weight_of_le hE hcont1.aestronglyMeasurable (C := ‖a‖) fun w => by
-        have hp := regNorm_pos hε w
-        rw [abs_mul, abs_of_pos (inv_pos.mpr hp), ← div_eq_mul_inv, div_le_iff₀ hp]
-        calc |⟪w, a⟫_ℝ| ≤ ‖w‖ * ‖a‖ := abs_real_inner_le_norm _ _
-          _ ≤ ‖a‖ * regNorm ε w := by
-            rw [mul_comm]
-            gcongr
-            exact norm_le_regNorm ε w
-          _ ≤ _ := by
-            rw [mul_right_comm]
-            exact le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w])
-    have hK2 : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * T ε w :=
-      integrable_weight_of_le hE (hTcont hε).aestronglyMeasurable (C := 2 * (‖a‖ * ‖b‖) * ε⁻¹)
-        fun w => by
-          refine (hTle hε w).trans ?_
-          calc 2 * (‖a‖ * ‖b‖) * (regNorm ε w)⁻¹ ≤ 2 * (‖a‖ * ‖b‖) * ε⁻¹ := by
-                gcongr
-                exact le_regNorm ε w
-            _ ≤ _ := le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w])
-    have hfT (w : E) : fderiv ℝ (fun w => ⟪w, a⟫_ℝ * (regNorm ε w)⁻¹) w b = T ε w := by
-      rw [(hasFDerivAt_fderiv_regNorm hε a w).fderiv]
-      simp [hT]
-    have h1 := kernelIntegral_lineDerivOp hK0 hd0 (m := a)
-      (by simpa only [fderiv_regNorm hε] using hK1) (∂_{b} f) x
-    simp only [fderiv_regNorm hε] at h1
-    have h2 := kernelIntegral_lineDerivOp hK1
-      (fun w => (hasFDerivAt_fderiv_regNorm hε a w).differentiableAt) (m := b)
-      (by simpa only [hfT] using hK2) f x
-    simp only [hfT] at h2
-    rw [h1, h2]
-  -- The limit of both sides.
-  have hlim1 : Tendsto (fun ε => kernelIntegral volume (regNorm ε) (∂_{a} (∂_{b} f)) x) (𝓝[>] 0)
-      (𝓝 (kernelIntegral volume (fun w => ‖w‖) (∂_{a} (∂_{b} f)) x)) := by
-    have hbd : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (‖w‖ + 1) :=
-      integrable_weight_of_le hE (by fun_prop : Continuous fun w : E =>
-        ‖w‖ + 1).aestronglyMeasurable (C := 1) fun w => by
-          rw [abs_of_pos (by positivity)]
-          linarith
-    refine tendsto_integral_filter_of_dominated_convergence _
-      (Eventually.of_forall fun ε => ((continuous_regNorm ε).smul ((∂_{a} (∂_{b} f)).continuous.comp
-        (continuous_const.sub continuous_id))).aestronglyMeasurable) ?_
-      (integrable_kernel_smul hbd (∂_{a} (∂_{b} f)) x).norm
-      (Eventually.of_forall fun w => (tendsto_regNorm w).smul_const _)
-    filter_upwards [Ioo_mem_nhdsGT (one_pos : (0 : ℝ) < 1)] with ε hε
-    refine Eventually.of_forall fun w => ?_
-    rw [norm_smul, norm_smul, Real.norm_of_nonneg (regNorm_pos hε.1 w).le,
-      Real.norm_of_nonneg (by positivity : 0 ≤ ‖w‖ + 1)]
-    gcongr
-    linarith [regNorm_le hε.1 w, hε.2]
-  have hlim2 : Tendsto (fun ε => kernelIntegral volume (T ε) f x) (𝓝[>] 0)
-      (𝓝 (kernelIntegral volume
-        (fun w => ‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2)) f x)) := by
-    refine tendsto_integral_filter_of_dominated_convergence
-      (fun w => 2 * (‖a‖ * ‖b‖) * ‖‖w‖⁻¹ • f (x - w)‖) ?_ ?_
-      ((integrable_kernel_smul (integrable_weight_inv_norm hE) f x).norm.const_mul _) ?_
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      exact ((hTcont hε).smul (f.continuous.comp
-        (continuous_const.sub continuous_id))).aestronglyMeasurable
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (0 : E))] with w hw
-      have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
-      rw [norm_smul, norm_smul, ← mul_assoc, Real.norm_eq_abs, Real.norm_of_nonneg (by positivity :
-        0 ≤ ‖w‖⁻¹)]
-      gcongr
-      refine (hTle hε w).trans ?_
-      gcongr
-      exact norm_le_regNorm ε w
-    · filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (0 : E))] with w hw
-      have hw0 : ‖w‖ ≠ 0 := norm_ne_zero_iff.mpr hw
-      have h1 := tendsto_regNorm w
-      have h2 := ((h1.inv₀ hw0).mul_const ⟪a, b⟫_ℝ).sub
-        ((((h1.pow 3).inv₀ (pow_ne_zero 3 hw0)).const_mul ⟪w, a⟫_ℝ).mul_const ⟪w, b⟫_ℝ)
-      have h3 : ‖w‖⁻¹ * ⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * (‖w‖ ^ 3)⁻¹ * ⟪w, b⟫_ℝ =
-          ‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2) := by field_simp
-      rw [h3] at h2
-      exact h2.smul_const (f (x - w))
-  refine tendsto_nhds_unique hlim1 (hlim2.congr' ?_)
+  refine tendsto_nhds_unique (tendsto_kernelIntegral_regNorm hE (∂_{a} (∂_{b} f)) x)
+    ((tendsto_kernelIntegral_regNormHessian hE f x a b).congr' ?_)
   filter_upwards [self_mem_nhdsWithin] with ε hε
-  exact (hreg hε).symm
+  exact (kernelIntegral_regNorm_lineDerivOp hE hε f x a b).symm
 
 /-- The Laplacian of the integral with the kernel `‖w‖` is twice the Newton potential. -/
 lemma laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
@@ -628,169 +696,215 @@ private lemma integral_regNorm_one (hE : Module.finrank ℝ E = 3) :
   push_cast
   ring
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The first derivative of the inverse of the regularized norm. -/
+private lemma fderiv_inv_regNorm {ε : ℝ} (hε : 0 < ε) (w a : E) :
+    fderiv ℝ (fun w => (regNorm ε w)⁻¹) w a = -((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ := by
+  rw [(hasFDerivAt_inv_regNorm hε w).fderiv]
+  simp
+
+/-- The second derivative of the inverse of the regularized norm, twice in the direction `a`. -/
+private noncomputable def invRegNormHessian (ε : ℝ) (a w : E) : ℝ :=
+  3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ - ((regNorm ε w) ^ 3)⁻¹ * ⟪a, a⟫_ℝ
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative in the direction `a` of the first derivative of the inverse of the regularized
+norm. -/
+private lemma fderiv_fderiv_inv_regNorm {ε : ℝ} (hε : 0 < ε) (a w : E) :
+    fderiv ℝ (fun w => -((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ) w a = invRegNormHessian ε a w := by
+  rw [(hasFDerivAt_fderiv_inv_regNorm hε a w).fderiv]
+  simp [invRegNormHessian]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The second derivative of the inverse of the regularized norm is bounded for a fixed
+regularization. -/
+private lemma abs_invRegNormHessian_le {ε : ℝ} (hε : 0 < ε) (a w : E) :
+    |invRegNormHessian ε a w| ≤ 4 * (ε ^ 3)⁻¹ * ‖a‖ ^ 2 := by
+  have hp := regNorm_pos hε w
+  have h1 : ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ ≤ (regNorm ε w) ^ 2 * ‖a‖ ^ 2 := by
+    calc ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ = |⟪w, a⟫_ℝ| * |⟪w, a⟫_ℝ| := (abs_mul_abs_self _).symm
+      _ ≤ (‖w‖ * ‖a‖) * (‖w‖ * ‖a‖) := by gcongr <;> exact abs_real_inner_le_norm _ _
+      _ = ‖w‖ ^ 2 * ‖a‖ ^ 2 := by ring
+      _ ≤ _ := by gcongr; exact norm_le_regNorm ε w
+  have h2 : 3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ ≤
+      3 * (((regNorm ε w) ^ 3)⁻¹ * ‖a‖ ^ 2) := by
+    calc 3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ
+        = 3 * ((regNorm ε w) ^ 5)⁻¹ * (⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ) := by ring
+      _ ≤ 3 * ((regNorm ε w) ^ 5)⁻¹ * ((regNorm ε w) ^ 2 * ‖a‖ ^ 2) := by gcongr
+      _ = _ := by field_simp
+  have h3 : 0 ≤ 3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ := by
+    rw [mul_assoc]
+    exact mul_nonneg (by positivity) (mul_self_nonneg _)
+  have h4 : ((regNorm ε w) ^ 3)⁻¹ * ‖a‖ ^ 2 ≤ (ε ^ 3)⁻¹ * ‖a‖ ^ 2 := by
+    gcongr
+    exact le_regNorm ε w
+  have h5 : 0 ≤ ((regNorm ε w) ^ 3)⁻¹ * ‖a‖ ^ 2 := by positivity
+  rw [invRegNormHessian, real_inner_self_eq_norm_sq, abs_le]
+  constructor <;> linarith
+
+/-- The inverse of the regularized norm is integrable with a weight. -/
+private lemma integrable_weight_inv_regNorm (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε) :
+    Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (regNorm ε w)⁻¹ := by
+  refine integrable_weight_of_le hE
+    (by simpa using (continuous_inv_regNorm_pow hε 1).aestronglyMeasurable) (C := ε⁻¹) fun w => ?_
+  rw [abs_of_pos (inv_pos.mpr (regNorm_pos hε w))]
+  calc (regNorm ε w)⁻¹ ≤ ε⁻¹ := by gcongr; exact le_regNorm ε w
+    _ ≤ _ := le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w])
+
+/-- The first derivative of the inverse of the regularized norm is integrable with a weight. -/
+private lemma integrable_weight_fderiv_inv_regNorm (hE : Module.finrank ℝ E = 3) {ε : ℝ}
+    (hε : 0 < ε) (a : E) :
+    Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (-((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ) := by
+  refine integrable_weight_of_le hE ((continuous_inv_regNorm_pow hε 3).neg.mul
+    (by fun_prop : Continuous fun w : E => ⟪w, a⟫_ℝ)).aestronglyMeasurable
+      (C := (ε ^ 3)⁻¹ * ‖a‖) fun w => ?_
+  have hp := regNorm_pos hε w
+  rw [abs_mul, abs_neg, abs_of_pos (by positivity : 0 < ((regNorm ε w) ^ 3)⁻¹)]
+  calc ((regNorm ε w) ^ 3)⁻¹ * |⟪w, a⟫_ℝ| ≤ (ε ^ 3)⁻¹ * (‖w‖ * ‖a‖) := by
+        gcongr
+        · exact le_regNorm ε w
+        · exact abs_real_inner_le_norm _ _
+    _ ≤ (ε ^ 3)⁻¹ * ((1 + ‖w‖) * ‖a‖) := by gcongr; linarith
+    _ = _ := by ring
+
+/-- The second derivative of the inverse of the regularized norm is integrable with a weight. -/
+private lemma integrable_weight_invRegNormHessian (hE : Module.finrank ℝ E = 3) {ε : ℝ}
+    (hε : 0 < ε) (a : E) :
+    Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * invRegNormHessian ε a w := by
+  have hcont : Continuous (invRegNormHessian ε a) := by
+    have h3 := continuous_inv_regNorm_pow (E := E) hε 3
+    have h5 := continuous_inv_regNorm_pow (E := E) hε 5
+    unfold invRegNormHessian
+    fun_prop
+  exact integrable_weight_of_le hE hcont.aestronglyMeasurable (C := 4 * (ε ^ 3)⁻¹ * ‖a‖ ^ 2)
+    fun w => (abs_invRegNormHessian_le hε a w).trans
+      (le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w]))
+
+/-- For the inverse of the regularized norm as kernel, two derivatives move from the Schwartz
+function to the kernel. -/
+private lemma kernelIntegral_inv_regNorm_lineDerivOp (hE : Module.finrank ℝ E = 3) {ε : ℝ}
+    (hε : 0 < ε) (f : 𝓢(E, ℝ)) (x a : E) :
+    kernelIntegral volume (fun w => (regNorm ε w)⁻¹) (∂_{a} (∂_{a} f)) x =
+      kernelIntegral volume (invRegNormHessian ε a) f x := by
+  have h := kernelIntegral_lineDerivOp_lineDerivOp (a := a) (b := a)
+    (integrable_weight_inv_regNorm hE hε)
+    (fun w => (hasFDerivAt_inv_regNorm hε w).differentiableAt)
+    (by simpa only [fderiv_inv_regNorm hε] using integrable_weight_fderiv_inv_regNorm hE hε a)
+    (fun w => by
+      simpa only [fderiv_inv_regNorm hε] using
+        (hasFDerivAt_fderiv_inv_regNorm hε a w).differentiableAt)
+    (by simpa only [fderiv_inv_regNorm hε, fderiv_fderiv_inv_regNorm hε] using
+      integrable_weight_invRegNormHessian hE hε a) f x
+  simpa only [fderiv_inv_regNorm hε, fderiv_fderiv_inv_regNorm hε] using h
+
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The Laplacian of `(‖w‖² + ε²)^(-1/2)` in three dimensions is `-3 ε² (‖w‖² + ε²)^(-5/2)`. -/
+private lemma sum_invRegNormHessian (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε) (w : E) :
+    ∑ i, invRegNormHessian ε (stdOrthonormalBasis ℝ E i) w =
+      -3 * (ε ^ 2 * ((regNorm ε w) ^ 5)⁻¹) := by
+  set b := stdOrthonormalBasis ℝ E
+  have h1 : ∑ i, ⟪w, b i⟫_ℝ * ⟪w, b i⟫_ℝ = ‖w‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq w, ← b.sum_inner_mul_inner w w]
+    simp only [real_inner_comm w]
+  have h2 : ∑ i, invRegNormHessian ε (b i) w =
+      3 * ((regNorm ε w) ^ 5)⁻¹ * ‖w‖ ^ 2 - 3 * ((regNorm ε w) ^ 3)⁻¹ := by
+    simp only [invRegNormHessian]
+    rw [Finset.sum_sub_distrib, ← h1, Finset.mul_sum]
+    simp [hE, mul_assoc]
+  have hp := (regNorm_pos hε w).ne'
+  have h3 : ‖w‖ ^ 2 = (regNorm ε w) ^ 2 - ε ^ 2 := by rw [regNorm_sq]; ring
+  rw [h2, h3]
+  field_simp
+  ring
+
+/-- The substitution `w = ε z` in the integral of a function with the approximate identity
+`ε² (‖w‖² + ε²)^(-5/2)`. -/
+private lemma integral_regNorm_scaling (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε)
+    (f : E → ℝ) (x : E) :
+    ∫ w, ε ^ 2 * ((regNorm ε w) ^ 5)⁻¹ * f (x - w) =
+      ∫ z, ((regNorm 1 z) ^ 5)⁻¹ * f (x - ε • z) := by
+  have hsc := Measure.integral_comp_smul (volume : Measure E)
+    (fun w => ε ^ 2 * ((regNorm ε w) ^ 5)⁻¹ * f (x - w)) ε
+  rw [hE, abs_of_pos (by positivity), smul_eq_mul, eq_inv_mul_iff_mul_eq₀ (by positivity)] at hsc
+  rw [← hsc, ← integral_const_mul]
+  refine integral_congr_ae (Eventually.of_forall fun z => ?_)
+  have hr : regNorm ε (ε • z) = ε * regNorm 1 z := by
+    rw [regNorm, regNorm, norm_smul, Real.norm_of_nonneg hε.le,
+      show (ε * ‖z‖) ^ 2 + ε ^ 2 = ε ^ 2 * (‖z‖ ^ 2 + 1 ^ 2) by ring,
+      Real.sqrt_mul (by positivity), Real.sqrt_sq hε.le]
+  have hp := (regNorm_pos one_pos z).ne'
+  simp only [hr]
+  field_simp
+
+/-- The Laplacian of the potential with the regularized kernel `(‖w‖² + ε²)^(-1/2)` is an average of
+the Schwartz function over distances of order `ε`. -/
+private lemma sum_kernelIntegral_inv_regNorm (hE : Module.finrank ℝ E = 3) {ε : ℝ} (hε : 0 < ε)
+    (f : 𝓢(E, ℝ)) (x : E) :
+    ∑ i, kernelIntegral volume (fun w => (regNorm ε w)⁻¹)
+        (∂_{stdOrthonormalBasis ℝ E i} (∂_{stdOrthonormalBasis ℝ E i} f)) x =
+      -3 * ∫ z, ((regNorm 1 z) ^ 5)⁻¹ * f (x - ε • z) := by
+  simp only [kernelIntegral_inv_regNorm_lineDerivOp hE hε]
+  simp only [kernelIntegral]
+  rw [← integral_finsetSum _ fun i _ =>
+    integrable_kernel_smul (integrable_weight_invRegNormHessian hE hε _) f x]
+  simp only [← Finset.sum_smul, sum_invRegNormHessian hE hε]
+  simp only [smul_eq_mul, mul_assoc (-3 : ℝ)]
+  rw [integral_const_mul, integral_regNorm_scaling hE hε]
+
+/-- The integral with the inverse of the regularized norm tends to the Newton potential. -/
+private lemma tendsto_kernelIntegral_inv_regNorm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ))
+    (x : E) :
+    Tendsto (fun ε => kernelIntegral volume (fun w => (regNorm ε w)⁻¹) f x) (𝓝[>] 0)
+      (𝓝 (kernelIntegral volume (fun w => ‖w‖⁻¹) f x)) := by
+  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
+  have h0 : ∀ᵐ w : E, w ≠ 0 := compl_mem_ae_iff.mpr (measure_singleton 0)
+  refine tendsto_kernelIntegral (integrable_weight_inv_norm hE) ?_ ?_
+    (h0.mono fun w hw => (tendsto_regNorm w).inv₀ (norm_ne_zero_iff.mpr hw)) f x
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    simpa using (continuous_inv_regNorm_pow hε 1).aestronglyMeasurable
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    filter_upwards [h0] with w hw
+    have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
+    rw [Real.norm_of_nonneg (inv_pos.mpr (regNorm_pos hε w)).le,
+      Real.norm_of_nonneg (by positivity : 0 ≤ ‖w‖⁻¹)]
+    gcongr
+    exact norm_le_regNorm ε w
+
+/-- The averages of a Schwartz function with the weight `(1 + ‖z‖²)^(-5/2)` over distances of order
+`ε` tend to the value of the function times the integral of the weight. -/
+private lemma tendsto_integral_regNorm_one_mul (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ))
+    (x : E) :
+    Tendsto (fun ε : ℝ => ∫ z, ((regNorm 1 z) ^ 5)⁻¹ * f (x - ε • z)) (𝓝[>] 0)
+      (𝓝 (4 * Real.pi / 3 * f x)) := by
+  obtain ⟨C, hC, hb⟩ := f.exists_norm_comp_sub_le 0
+  have hfC (y : E) : ‖f y‖ ≤ C := by simpa using hb y 0
+  have hi : Integrable fun z : E => ((regNorm 1 z) ^ 5)⁻¹ :=
+    Integrable.of_integral_ne_zero (by rw [integral_regNorm_one hE]; positivity)
+  rw [← integral_regNorm_one hE, ← integral_mul_const]
+  refine tendsto_integral_filter_of_dominated_convergence
+    (fun z => ((regNorm 1 z) ^ 5)⁻¹ * C) ?_ ?_ (hi.mul_const C) ?_
+  · exact Eventually.of_forall fun ε => ((continuous_inv_regNorm_pow one_pos 5).mul
+      (f.continuous.comp (by fun_prop : Continuous fun z : E => x - ε • z))).aestronglyMeasurable
+  · refine Eventually.of_forall fun ε => Eventually.of_forall fun z => ?_
+    have hp := regNorm_pos one_pos z
+    rw [norm_mul, Real.norm_of_nonneg (by positivity : 0 ≤ ((regNorm 1 z) ^ 5)⁻¹)]
+    gcongr
+    exact hfC _
+  · refine Eventually.of_forall fun z => Tendsto.const_mul _ ?_
+    have h1 : Continuous fun ε : ℝ => f (x - ε • z) := f.continuous.comp (by fun_prop)
+    simpa using (h1.tendsto 0).mono_left nhdsWithin_le_nhds
+
 /-- The Newton potential satisfies the Poisson equation. -/
 lemma laplacian_kernelIntegral_inv_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
     Δ (kernelIntegral volume (fun w => ‖w‖⁻¹) f) x = -(4 * Real.pi) * f x := by
-  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
-  set b := stdOrthonormalBasis ℝ E with hb
-  rw [laplacian_kernelIntegral (integrable_weight_inv_norm hE) b]
-  have hcinv {ε : ℝ} (hε : 0 < ε) (n : ℕ) : Continuous fun w : E => ((regNorm ε w) ^ n)⁻¹ :=
-    ((continuous_regNorm ε).pow n).inv₀ fun w => (pow_pos (regNorm_pos hε w) n).ne'
-  have hle {ε : ℝ} (hε : 0 < ε) (n : ℕ) (w : E) : ((regNorm ε w) ^ n)⁻¹ ≤ (ε ^ n)⁻¹ := by
-    gcongr
-    exact le_regNorm ε w
-  -- The Laplacian of the regularized kernel.
-  have hreg {ε : ℝ} (hε : 0 < ε) :
-      ∑ i, kernelIntegral volume (fun w => (regNorm ε w)⁻¹) (∂_{b i} (∂_{b i} f)) x =
-        -3 * ∫ z, ((regNorm 1 z) ^ 5)⁻¹ * f (x - ε • z) := by
-    have hK0 : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (regNorm ε w)⁻¹ :=
-      integrable_weight_of_le hE (by simpa using (hcinv hε 1).aestronglyMeasurable) (C := ε⁻¹)
-        fun w => by
-          rw [abs_of_pos (inv_pos.mpr (regNorm_pos hε w))]
-          have h1 := hle hε 1 w
-          simp only [pow_one] at h1
-          exact h1.trans (le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w]))
-    have hfd (w a : E) : fderiv ℝ (fun w => (regNorm ε w)⁻¹) w a =
-        -((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ := by
-      rw [(hasFDerivAt_inv_regNorm hε w).fderiv]
-      simp
-    set Q : E → E → ℝ := fun a w =>
-      3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ - ((regNorm ε w) ^ 3)⁻¹ * ⟪a, a⟫_ℝ with hQ
-    have hfd2 (w a : E) : fderiv ℝ (fun w => -((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ) w a = Q a w := by
-      rw [(hasFDerivAt_fderiv_inv_regNorm hε a w).fderiv]
-      simp [hQ]
-    have hK1 (a : E) : Integrable fun w : E =>
-        ((1 + ‖w‖) ^ 5)⁻¹ * (-((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ) :=
-      integrable_weight_of_le hE ((hcinv hε 3).neg.mul (by fun_prop : Continuous fun w : E =>
-        ⟪w, a⟫_ℝ)).aestronglyMeasurable (C := (ε ^ 3)⁻¹ * ‖a‖) fun w => by
-          have hp := regNorm_pos hε w
-          rw [abs_mul, abs_neg, abs_of_pos (by positivity : 0 < ((regNorm ε w) ^ 3)⁻¹)]
-          calc ((regNorm ε w) ^ 3)⁻¹ * |⟪w, a⟫_ℝ| ≤ (ε ^ 3)⁻¹ * (‖w‖ * ‖a‖) := by
-                gcongr
-                · exact le_regNorm ε w
-                · exact abs_real_inner_le_norm _ _
-            _ ≤ (ε ^ 3)⁻¹ * ((1 + ‖w‖) * ‖a‖) := by gcongr; linarith
-            _ = _ := by ring
-    have hK2 (a : E) : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * Q a w := by
-      refine integrable_weight_of_le hE (Continuous.aestronglyMeasurable ?_)
-        (C := 4 * (ε ^ 3)⁻¹ * ‖a‖ ^ 2) fun w => ?_
-      · have h3 := hcinv hε 3
-        have h5 := hcinv hε 5
-        simp only [hQ]
-        fun_prop
-      · have hp := regNorm_pos hε w
-        have h1 : ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ ≤ (regNorm ε w) ^ 2 * ‖a‖ ^ 2 := by
-          calc ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ = |⟪w, a⟫_ℝ| * |⟪w, a⟫_ℝ| := (abs_mul_abs_self _).symm
-            _ ≤ (‖w‖ * ‖a‖) * (‖w‖ * ‖a‖) := by gcongr <;> exact abs_real_inner_le_norm _ _
-            _ = ‖w‖ ^ 2 * ‖a‖ ^ 2 := by ring
-            _ ≤ _ := by gcongr; exact norm_le_regNorm ε w
-        have h2 : 3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ ≤
-            3 * (((regNorm ε w) ^ 3)⁻¹ * ‖a‖ ^ 2) := by
-          calc 3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ
-              = 3 * ((regNorm ε w) ^ 5)⁻¹ * (⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ) := by ring
-            _ ≤ 3 * ((regNorm ε w) ^ 5)⁻¹ * ((regNorm ε w) ^ 2 * ‖a‖ ^ 2) := by gcongr
-            _ = _ := by field_simp
-        have h3 : 0 ≤ 3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ * ⟪w, a⟫_ℝ := by
-          rw [mul_assoc]
-          exact mul_nonneg (by positivity) (mul_self_nonneg _)
-        have h4 : ((regNorm ε w) ^ 3)⁻¹ * ‖a‖ ^ 2 ≤ (ε ^ 3)⁻¹ * ‖a‖ ^ 2 := by
-          gcongr
-          exact le_regNorm ε w
-        have h5 : 0 ≤ ((regNorm ε w) ^ 3)⁻¹ * ‖a‖ ^ 2 := by positivity
-        have h6 : |Q a w| ≤ 4 * (ε ^ 3)⁻¹ * ‖a‖ ^ 2 := by
-          simp only [hQ, real_inner_self_eq_norm_sq]
-          rw [abs_le]
-          constructor <;> linarith
-        exact h6.trans (le_mul_of_one_le_right (by positivity) (by linarith [norm_nonneg w]))
-    have hterm (i : Fin (Module.finrank ℝ E)) :
-        kernelIntegral volume (fun w => (regNorm ε w)⁻¹) (∂_{b i} (∂_{b i} f)) x =
-          kernelIntegral volume (Q (b i)) f x := by
-      have h1 := kernelIntegral_lineDerivOp hK0
-        (fun w => (hasFDerivAt_inv_regNorm hε w).differentiableAt) (m := b i)
-        (by simpa only [hfd] using hK1 (b i)) (∂_{b i} f) x
-      simp only [hfd] at h1
-      have h2 := kernelIntegral_lineDerivOp (hK1 (b i))
-        (fun w => (hasFDerivAt_fderiv_inv_regNorm hε (b i) w).differentiableAt) (m := b i)
-        (by simpa only [hfd2] using hK2 (b i)) f x
-      simp only [hfd2] at h2
-      rw [h1, h2]
-    rw [Finset.sum_congr rfl fun i _ => hterm i]
-    simp only [kernelIntegral]
-    rw [← integral_finsetSum _ fun i _ => integrable_kernel_smul (hK2 (b i)) f x]
-    have hsum (w : E) : ∑ i, Q (b i) w • f (x - w) =
-        -3 * (ε ^ 2 * ((regNorm ε w) ^ 5)⁻¹ * f (x - w)) := by
-      have h1 : ∑ i, ⟪w, b i⟫_ℝ * ⟪w, b i⟫_ℝ = ‖w‖ ^ 2 := by
-        rw [← real_inner_self_eq_norm_sq w, ← b.sum_inner_mul_inner w w]
-        simp only [real_inner_comm w]
-      have h2 : ∑ i, Q (b i) w =
-          3 * ((regNorm ε w) ^ 5)⁻¹ * ‖w‖ ^ 2 - 3 * ((regNorm ε w) ^ 3)⁻¹ := by
-        simp only [hQ]
-        rw [Finset.sum_sub_distrib, ← h1, Finset.mul_sum]
-        simp [hE, mul_assoc]
-      have hp := (regNorm_pos hε w).ne'
-      have h3 : ‖w‖ ^ 2 = (regNorm ε w) ^ 2 - ε ^ 2 := by rw [regNorm_sq]; ring
-      rw [← Finset.sum_smul, h2, h3, smul_eq_mul]
-      field_simp
-      ring
-    simp only [hsum]
-    rw [integral_const_mul]
-    congr 1
-    have hsc := Measure.integral_comp_smul (volume : Measure E)
-      (fun w => ε ^ 2 * ((regNorm ε w) ^ 5)⁻¹ * f (x - w)) ε
-    rw [hE, abs_of_pos (by positivity), smul_eq_mul, eq_inv_mul_iff_mul_eq₀ (by positivity)] at hsc
-    rw [← hsc, ← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun z => ?_)
-    have hr : regNorm ε (ε • z) = ε * regNorm 1 z := by
-      rw [regNorm, regNorm, norm_smul, Real.norm_of_nonneg hε.le,
-        show (ε * ‖z‖) ^ 2 + ε ^ 2 = ε ^ 2 * (‖z‖ ^ 2 + 1 ^ 2) by ring,
-        Real.sqrt_mul (by positivity), Real.sqrt_sq hε.le]
-    have hp := (regNorm_pos one_pos z).ne'
-    simp only [hr]
-    field_simp
-  -- The limit of the left side.
-  have hlim1 : Tendsto (fun ε => ∑ i, kernelIntegral volume (fun w => (regNorm ε w)⁻¹)
-      (∂_{b i} (∂_{b i} f)) x) (𝓝[>] 0)
-        (𝓝 (∑ i, kernelIntegral volume (fun w => ‖w‖⁻¹) (∂_{b i} (∂_{b i} f)) x)) := by
-    refine tendsto_finsetSum _ fun i _ => ?_
-    refine tendsto_integral_filter_of_dominated_convergence _ ?_ ?_
-      (integrable_kernel_smul (integrable_weight_inv_norm hE) (∂_{b i} (∂_{b i} f)) x).norm ?_
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      have h1 := hcinv hε 1
-      simp only [pow_one] at h1
-      exact (h1.smul ((∂_{b i} (∂_{b i} f)).continuous.comp
-        (continuous_const.sub continuous_id))).aestronglyMeasurable
-    · filter_upwards [self_mem_nhdsWithin] with ε hε
-      filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (0 : E))] with w hw
-      have hw0 : 0 < ‖w‖ := norm_pos_iff.mpr hw
-      rw [norm_smul, norm_smul, Real.norm_of_nonneg (inv_pos.mpr (regNorm_pos hε w)).le,
-        Real.norm_of_nonneg (by positivity : 0 ≤ ‖w‖⁻¹)]
-      gcongr
-      exact norm_le_regNorm ε w
-    · filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (0 : E))] with w hw
-      exact ((tendsto_regNorm w).inv₀ (norm_ne_zero_iff.mpr hw)).smul_const _
-  -- The limit of the right side.
-  have hlim2 : Tendsto (fun ε : ℝ => -3 * ∫ z, ((regNorm 1 z) ^ 5)⁻¹ * f (x - ε • z)) (𝓝[>] 0)
-      (𝓝 (-3 * ∫ z : E, ((regNorm 1 z) ^ 5)⁻¹ * f x)) := by
-    obtain ⟨C, hC, hb'⟩ := f.exists_norm_comp_sub_le 0
-    have hfC (y : E) : ‖f y‖ ≤ C := by simpa using hb' y 0
-    have hi : Integrable fun z : E => ((regNorm 1 z) ^ 5)⁻¹ :=
-      Integrable.of_integral_ne_zero (by rw [integral_regNorm_one hE]; positivity)
-    refine (tendsto_integral_filter_of_dominated_convergence
-      (fun z => ((regNorm 1 z) ^ 5)⁻¹ * C) ?_ ?_ (hi.mul_const C) ?_).const_mul _
-    · refine Eventually.of_forall fun ε => ((hcinv one_pos 5).mul (f.continuous.comp
-        (by fun_prop : Continuous fun z : E => x - ε • z))).aestronglyMeasurable
-    · refine Eventually.of_forall fun ε => Eventually.of_forall fun z => ?_
-      have hp := regNorm_pos one_pos z
-      rw [norm_mul, Real.norm_of_nonneg (by positivity : 0 ≤ ((regNorm 1 z) ^ 5)⁻¹)]
-      gcongr
-      exact hfC _
-    · refine Eventually.of_forall fun z => Tendsto.const_mul _ ?_
-      have h1 : Continuous fun ε : ℝ => f (x - ε • z) := f.continuous.comp (by fun_prop)
-      simpa using (h1.tendsto 0).mono_left nhdsWithin_le_nhds
-  have h := tendsto_nhds_unique hlim1 (hlim2.congr' (by
-    filter_upwards [self_mem_nhdsWithin] with ε hε
-    exact (hreg hε).symm))
-  rw [h, integral_mul_const, integral_regNorm_one hE]
+  rw [laplacian_kernelIntegral (integrable_weight_inv_norm hE) (stdOrthonormalBasis ℝ E)]
+  have h := tendsto_nhds_unique
+    (tendsto_finsetSum _ fun i _ => tendsto_kernelIntegral_inv_regNorm hE
+      (∂_{stdOrthonormalBasis ℝ E i} (∂_{stdOrthonormalBasis ℝ E i} f)) x)
+    (((tendsto_integral_regNorm_one_mul hE f x).const_mul (-3)).congr' (by
+      filter_upwards [self_mem_nhdsWithin] with ε hε
+      exact (sum_kernelIntegral_inv_regNorm hE hε f x).symm))
+  rw [h]
   ring
 
 /-- The kernel `‖w‖⁻¹` satisfies the condition for the results on `kernelIntegral`. -/

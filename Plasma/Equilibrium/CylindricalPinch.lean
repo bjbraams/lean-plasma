@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 # Cylindrical pinches
 
+The radial pressure balance in a straight plasma column.
+
 ## i. Overview
 
 In a straight cylindrical plasma column the pressure and the magnetic field depend only on the

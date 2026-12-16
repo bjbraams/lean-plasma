@@ -94,6 +94,95 @@ private lemma integral_Ioo_inv_sqrt {k : ℝ} (hk : k < 1) :
 
 -/
 
+/-- The angle `2 arcsin (κ sin φ)` of the pendulum as a function of the angle `φ` in the
+substitution `sin (θ / 2) = κ sin φ`. -/
+private noncomputable def librationAngle (κ φ : ℝ) : ℝ := 2 * Real.arcsin (κ * Real.sin φ)
+
+/-- For `0 < κ < 1` the product `κ sin φ` is between `-1` and `1`. -/
+private lemma mul_sin_mem_Ioo {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (φ : ℝ) :
+    κ * Real.sin φ ∈ Ioo (-1 : ℝ) 1 := by
+  rw [mem_Ioo, ← abs_lt, abs_mul, abs_of_pos hκ0]
+  exact (mul_le_of_le_one_right hκ0.le (Real.abs_sin_le_one φ)).trans_lt hκ1
+
+/-- The sine of half of the angle of the pendulum. -/
+private lemma sin_librationAngle_div_two {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (φ : ℝ) :
+    Real.sin (librationAngle κ φ / 2) = κ * Real.sin φ := by
+  have h := mul_sin_mem_Ioo hκ0 hκ1 φ
+  rw [librationAngle, mul_div_cancel_left₀ _ two_ne_zero, Real.sin_arcsin h.1.le h.2.le]
+
+/-- The derivative of the angle of the pendulum with respect to `φ`. -/
+private lemma hasDerivAt_librationAngle {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (φ : ℝ) :
+    HasDerivAt (librationAngle κ)
+      (2 * (1 / √(1 - (κ * Real.sin φ) ^ 2) * (κ * Real.cos φ))) φ :=
+  have h := mul_sin_mem_Ioo hκ0 hκ1 φ
+  HasDerivAt.const_mul 2 (HasDerivAt.comp φ (h₂ := Real.arcsin)
+    (Real.hasDerivAt_arcsin h.1.ne' h.2.ne) ((Real.hasDerivAt_sin φ).const_mul κ))
+
+/-- The angle of the pendulum increases with `φ` between `-π / 2` and `π / 2`. -/
+private lemma strictMonoOn_librationAngle {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) :
+    StrictMonoOn (librationAngle κ) (Icc (-(Real.pi / 2)) (Real.pi / 2)) := by
+  intro φ hφ φ' hφ' h
+  exact mul_lt_mul_of_pos_left (Real.strictMonoOn_arcsin
+    (Ioo_subset_Icc_self (mul_sin_mem_Ioo hκ0 hκ1 φ))
+    (Ioo_subset_Icc_self (mul_sin_mem_Ioo hκ0 hκ1 φ'))
+    (mul_lt_mul_of_pos_left (Real.strictMonoOn_sin hφ hφ' h) hκ0)) two_pos
+
+/-- The angle of the pendulum takes all values between the turning points `±2 arcsin κ`. -/
+private lemma image_librationAngle {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) :
+    librationAngle κ '' Ioo (-(Real.pi / 2)) (Real.pi / 2) =
+      Ioo (-(2 * Real.arcsin κ)) (2 * Real.arcsin κ) := by
+  have hπ := Real.pi_pos
+  have hc : Continuous (librationAngle κ) := continuous_iff_continuousAt.mpr fun φ =>
+    (hasDerivAt_librationAngle hκ0 hκ1 φ).continuousAt
+  have hmono := strictMonoOn_librationAngle hκ0 hκ1
+  have h1 : librationAngle κ (Real.pi / 2) = 2 * Real.arcsin κ := by simp [librationAngle]
+  have h0 : librationAngle κ (-(Real.pi / 2)) = -(2 * Real.arcsin κ) := by simp [librationAngle]
+  rw [← h0, ← h1]
+  refine subset_antisymm ?_ (intermediate_value_Ioo (by linarith) hc.continuousOn)
+  rintro _ ⟨φ, h, rfl⟩
+  have h' := Ioo_subset_Icc_self h
+  exact ⟨hmono (left_mem_Icc.mpr (by linarith)) h' h.1,
+    hmono h' (right_mem_Icc.mpr (by linarith)) h.2⟩
+
+/-- The integrand of `pendulumIntegral` in terms of `φ`, with the derivative of the angle of the
+pendulum. -/
+private lemma abs_deriv_librationAngle_smul {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) {φ : ℝ}
+    (hφ : φ ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
+    |2 * (1 / √(1 - (κ * Real.sin φ) ^ 2) * (κ * Real.cos φ))| •
+      (√(κ ^ 2 - Real.sin (librationAngle κ φ / 2) ^ 2))⁻¹ =
+        2 * (√(1 - κ ^ 2 * Real.sin φ ^ 2))⁻¹ := by
+  have h := mul_sin_mem_Ioo hκ0 hκ1 φ
+  have h1 : κ ^ 2 - (κ * Real.sin φ) ^ 2 = (κ * Real.cos φ) ^ 2 := by
+    rw [mul_pow, mul_pow]
+    linear_combination (-κ ^ 2) * Real.sin_sq_add_cos_sq φ
+  have hcos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo hφ
+  have h2 : 0 < κ * Real.cos φ := mul_pos hκ0 hcos
+  have h3 : 0 < √(1 - (κ * Real.sin φ) ^ 2) := by
+    refine Real.sqrt_pos.mpr ?_
+    nlinarith [h.1, h.2]
+  rw [sin_librationAngle_div_two hκ0 hκ1, h1, Real.sqrt_sq h2.le, abs_of_pos (by positivity),
+    smul_eq_mul, ← mul_pow]
+  field_simp
+
+/-- The integrand of `pendulumIntegral` vanishes beyond the turning points `±2 arcsin κ`. -/
+private lemma inv_sqrt_eq_zero_of_notMem {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) {θ : ℝ}
+    (hθ : θ ∈ Ioc (-Real.pi) Real.pi \ Ioo (-(2 * Real.arcsin κ)) (2 * Real.arcsin κ)) :
+    (√(κ ^ 2 - Real.sin (θ / 2) ^ 2))⁻¹ = 0 := by
+  have h1 : κ ^ 2 ≤ Real.sin (θ / 2) ^ 2 := by
+    rw [sq_le_sq, abs_of_pos hκ0]
+    by_contra hcon
+    rw [not_le, abs_lt] at hcon
+    have h2 : Real.arcsin (Real.sin (θ / 2)) = θ / 2 :=
+      Real.arcsin_sin (by linarith [hθ.1.1]) (by linarith [hθ.1.2])
+    have h3 : θ / 2 < Real.arcsin κ := by
+      rw [← h2]
+      exact Real.strictMonoOn_arcsin (Real.sin_mem_Icc _) ⟨by linarith, hκ1.le⟩ hcon.2
+    have h4 : -Real.arcsin κ < θ / 2 := by
+      rw [← h2, ← Real.arcsin_neg]
+      exact Real.strictMonoOn_arcsin ⟨by linarith, by linarith⟩ (Real.sin_mem_Icc _) hcon.1
+    exact hθ.2 ⟨by linarith, by linarith⟩
+  rw [Real.sqrt_eq_zero_of_nonpos (by linarith), inv_zero]
+
 /-- For `0 < k < 1` the substitution `sin (θ / 2) = √k sin φ` transforms the weighted integral of a
 function of `sin² (θ / 2)` into an integral over the angle `φ`. -/
 private lemma pendulum_substitution_aux {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
@@ -102,108 +191,32 @@ private lemma pendulum_substitution_aux {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
           g (Real.sin (θ / 2) ^ 2) * (√(k - Real.sin (θ / 2) ^ 2))⁻¹ =
         2 * ∫ φ in Ioo (-(Real.pi / 2)) (Real.pi / 2),
           g (k * Real.sin φ ^ 2) * (√(1 - k * Real.sin φ ^ 2))⁻¹ := by
-  have hπ := Real.pi_pos
-  set κ := √k with hκ
-  have hκ0 : 0 < κ := Real.sqrt_pos.mpr hk0
-  have hκ2 : κ ^ 2 = k := Real.sq_sqrt hk0.le
-  have hκ1 : κ < 1 := by
-    rw [hκ, ← Real.sqrt_one]
-    exact Real.sqrt_lt_sqrt hk0.le hk1
-  set I := Ioo (-(Real.pi / 2)) (Real.pi / 2) with hI
-  set f : ℝ → ℝ := fun φ => 2 * Real.arcsin (κ * Real.sin φ) with hf
-  set θc := 2 * Real.arcsin κ with hθc
-  have hbound (φ : ℝ) : |κ * Real.sin φ| ≤ κ := by
-    rw [abs_mul, abs_of_pos hκ0]
-    exact mul_le_of_le_one_right hκ0.le (Real.abs_sin_le_one φ)
-  have hmem (φ : ℝ) : κ * Real.sin φ ∈ Ioo (-1 : ℝ) 1 :=
-    ⟨by linarith [(abs_le.mp (hbound φ)).1], by linarith [(abs_le.mp (hbound φ)).2]⟩
-  have hderiv (φ : ℝ) : HasDerivAt f
-      (2 * (1 / √(1 - (κ * Real.sin φ) ^ 2) * (κ * Real.cos φ))) φ :=
-    HasDerivAt.const_mul 2 (HasDerivAt.comp φ (h₂ := Real.arcsin)
-      (Real.hasDerivAt_arcsin (hmem φ).1.ne' (hmem φ).2.ne) ((Real.hasDerivAt_sin φ).const_mul κ))
-  have hmono : StrictMonoOn f I := by
-    intro φ hφ φ' hφ' h
-    refine mul_lt_mul_of_pos_left ?_ two_pos
-    exact Real.strictMonoOn_arcsin (Ioo_subset_Icc_self (hmem φ)) (Ioo_subset_Icc_self (hmem φ'))
-      (mul_lt_mul_of_pos_left (Real.strictMonoOn_sin (Ioo_subset_Icc_self hφ)
-        (Ioo_subset_Icc_self hφ') h) hκ0)
-  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun φ => (hderiv φ).continuousAt
-  have hf1 : f (Real.pi / 2) = θc := by simp [hf, hθc]
-  have hf0 : f (-(Real.pi / 2)) = -θc := by simp [hf, hθc]
-  have himage : f '' I = Ioo (-θc) θc := by
-    rw [← hf0, ← hf1]
-    refine subset_antisymm ?_ (intermediate_value_Ioo (by linarith) hfc.continuousOn)
-    have hmono' : StrictMonoOn f (Icc (-(Real.pi / 2)) (Real.pi / 2)) := by
-      intro φ hφ φ' hφ' h
-      exact mul_lt_mul_of_pos_left (Real.strictMonoOn_arcsin (Ioo_subset_Icc_self (hmem φ))
-        (Ioo_subset_Icc_self (hmem φ')) (mul_lt_mul_of_pos_left
-          (Real.strictMonoOn_sin hφ hφ' h) hκ0)) two_pos
-    rintro _ ⟨φ, h, rfl⟩
-    have h' := Ioo_subset_Icc_self h
-    exact ⟨hmono' (left_mem_Icc.mpr (by linarith)) h' h.1,
-      hmono' h' (right_mem_Icc.mpr (by linarith)) h.2⟩
-  have hsin (φ : ℝ) : Real.sin (f φ / 2) = κ * Real.sin φ := by
-    rw [hf, mul_div_cancel_left₀ _ two_ne_zero,
-      Real.sin_arcsin (hmem φ).1.le (hmem φ).2.le]
-  have hint : ∀ φ ∈ I, |2 * (1 / √(1 - (κ * Real.sin φ) ^ 2) * (κ * Real.cos φ))| •
-      (√(k - Real.sin (f φ / 2) ^ 2))⁻¹ = 2 * (√(1 - k * Real.sin φ ^ 2))⁻¹ := by
-    intro φ hφ
-    have hcos : 0 < Real.cos φ := Real.cos_pos_of_mem_Ioo hφ
-    have h1 : k - (κ * Real.sin φ) ^ 2 = (κ * Real.cos φ) ^ 2 := by
-      rw [mul_pow, mul_pow, hκ2]
-      linear_combination (-k) * Real.sin_sq_add_cos_sq φ
-    have h2 : 0 < κ * Real.cos φ := mul_pos hκ0 hcos
-    have h3 : 0 < √(1 - (κ * Real.sin φ) ^ 2) := by
-      refine Real.sqrt_pos.mpr ?_
-      nlinarith [(hmem φ).1, (hmem φ).2]
-    rw [hsin, h1, Real.sqrt_sq h2.le, abs_of_pos (by positivity), smul_eq_mul,
-      show 1 - k * Real.sin φ ^ 2 = 1 - (κ * Real.sin φ) ^ 2 by rw [mul_pow, hκ2]]
-    field_simp
-  have hi := (integral_Ioo_inv_sqrt hk1).1
-  have hsub : Ioo (-θc) θc ⊆ Ioc (-Real.pi) Real.pi := by
-    have h1 : θc ≤ Real.pi := by
-      have := Real.arcsin_le_pi_div_two κ
-      rw [hθc]
-      linarith
-    exact fun θ hθ => ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
-  have hzero : ∀ θ ∈ Ioc (-Real.pi) Real.pi \ Ioo (-θc) θc,
-      (√(k - Real.sin (θ / 2) ^ 2))⁻¹ = 0 := by
-    intro θ hθ
-    have h1 : k ≤ Real.sin (θ / 2) ^ 2 := by
-      rw [← hκ2, sq_le_sq, abs_of_pos hκ0]
-      by_contra hcon
-      rw [not_le, abs_lt] at hcon
-      have hr : θ / 2 ∈ Icc (-(Real.pi / 2)) (Real.pi / 2) :=
-        ⟨by linarith [hθ.1.1], by linarith [hθ.1.2]⟩
-      have h2 : Real.arcsin (Real.sin (θ / 2)) = θ / 2 := Real.arcsin_sin hr.1 hr.2
-      have h3 : θ / 2 < Real.arcsin κ := by
-        rw [← h2]
-        exact Real.strictMonoOn_arcsin (Real.sin_mem_Icc _) ⟨by linarith, hκ1.le⟩ hcon.2
-      have h4 : -Real.arcsin κ < θ / 2 := by
-        rw [← h2, ← Real.arcsin_neg]
-        exact Real.strictMonoOn_arcsin ⟨by linarith, by linarith⟩ (Real.sin_mem_Icc _) hcon.1
-      exact hθ.2 ⟨by rw [hθc]; linarith, by rw [hθc]; linarith⟩
-    rw [Real.sqrt_eq_zero_of_nonpos (by linarith), inv_zero]
-  have hon : IntegrableOn (fun θ => (√(k - Real.sin (θ / 2) ^ 2))⁻¹) (Ioo (-θc) θc) := by
-    rw [← himage, integrableOn_image_iff_integrableOn_abs_deriv_smul measurableSet_Ioo
-      (fun φ _ => (hderiv φ).hasDerivWithinAt) hmono.injOn]
-    exact (integrableOn_congr_fun hint measurableSet_Ioo).mpr (hi.const_mul 2)
+  obtain ⟨κ, hκ0, hκ1, rfl⟩ : ∃ κ : ℝ, 0 < κ ∧ κ < 1 ∧ κ ^ 2 = k :=
+    ⟨√k, Real.sqrt_pos.mpr hk0, by rwa [Real.sqrt_lt' one_pos, one_pow], Real.sq_sqrt hk0.le⟩
+  have hder (φ : ℝ) := hasDerivAt_librationAngle hκ0 hκ1 φ
+  have hinj : InjOn (librationAngle κ) (Ioo (-(Real.pi / 2)) (Real.pi / 2)) :=
+    ((strictMonoOn_librationAngle hκ0 hκ1).mono Ioo_subset_Icc_self).injOn
+  have hsub : Ioo (-(2 * Real.arcsin κ)) (2 * Real.arcsin κ) ⊆ Ioc (-Real.pi) Real.pi :=
+    fun θ hθ => by
+      have h1 := Real.arcsin_le_pi_div_two κ
+      exact ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
   constructor
-  · exact hon.of_forall_sdiff_eq_zero measurableSet_Ioc hzero
+  · refine IntegrableOn.of_forall_sdiff_eq_zero ?_ measurableSet_Ioc
+      fun θ hθ => inv_sqrt_eq_zero_of_notMem hκ0 hκ1 hθ
+    rw [← image_librationAngle hκ0 hκ1, integrableOn_image_iff_integrableOn_abs_deriv_smul
+      measurableSet_Ioo (fun φ _ => (hder φ).hasDerivWithinAt) hinj]
+    exact (integrableOn_congr_fun (fun φ hφ => abs_deriv_librationAngle_smul hκ0 hκ1 hφ)
+      measurableSet_Ioo).mpr ((integral_Ioo_inv_sqrt hk1).1.const_mul 2)
   · intro g
-    have hintg : ∀ φ ∈ I, |2 * (1 / √(1 - (κ * Real.sin φ) ^ 2) * (κ * Real.cos φ))| •
-        (g (Real.sin (f φ / 2) ^ 2) * (√(k - Real.sin (f φ / 2) ^ 2))⁻¹) =
-          2 * (g (k * Real.sin φ ^ 2) * (√(1 - k * Real.sin φ ^ 2))⁻¹) := by
-      intro φ hφ
-      have h := hint φ hφ
-      rw [smul_eq_mul] at h
-      rw [smul_eq_mul, mul_left_comm, h, hsin, mul_pow, hκ2]
-      ring
     rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc hsub
-      (fun θ hθ => by rw [hzero θ hθ, mul_zero]), ← himage,
-      integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
-        (fun φ _ => (hderiv φ).hasDerivWithinAt) hmono.injOn,
-      setIntegral_congr_fun measurableSet_Ioo hintg, integral_const_mul]
+      (fun θ hθ => by rw [inv_sqrt_eq_zero_of_notMem hκ0 hκ1 hθ, mul_zero]),
+      ← image_librationAngle hκ0 hκ1, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+        (fun φ _ => (hder φ).hasDerivWithinAt) hinj, ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun φ hφ => ?_
+    have h := abs_deriv_librationAngle_smul hκ0 hκ1 hφ
+    rw [smul_eq_mul] at h
+    rw [smul_eq_mul, mul_left_comm, h, sin_librationAngle_div_two hκ0 hκ1, mul_pow]
+    ring
 
 /-- The substitution `sin (θ / 2) = √k sin φ` in the weighted integral of a function of
 `sin² (θ / 2)` for `0 < k < 1`. -/

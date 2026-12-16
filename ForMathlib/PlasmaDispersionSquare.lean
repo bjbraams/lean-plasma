@@ -10,6 +10,8 @@ public import ForMathlib.PlasmaDispersionFunction
 
 # The plasma dispersion function in terms of the squared argument
 
+The function `1 + z Z(z)` as a function of `z²` on the upper half-plane.
+
 ## i. Overview
 
 For `0 < im z` the function `1 + z Z(z)` is the integral of `t² / (t² - z²)` with the weight

@@ -10,6 +10,8 @@ public import Plasma.Reconnection.MagneticIsland
 
 # The overlap of magnetic islands
 
+The ratio of island widths to the distance between neighbouring resonances.
+
 ## i. Overview
 
 Two perturbations that are resonant at the neighbouring radii `r₁ < r₂` open islands with the half

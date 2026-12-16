@@ -16,6 +16,8 @@ import Mathlib.Analysis.Complex.Convex
 
 # The number of growing electrostatic waves
 
+The count of unstable roots from the extrema of the distribution function.
+
 ## i. Overview
 
 Let `F` be the weighted sum of the distribution functions of a uniform collisionless plasma, as in

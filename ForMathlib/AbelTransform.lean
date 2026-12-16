@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # The Abel transform
 
+The inversion of the integral with the kernel `1 / √(x - t)`.
+
 ## i. Overview
 
 The Abel transform of a function `g` is `x ↦ ∫ t in 0..x, g t / √(x - t)`. Applied twice it gives

@@ -14,6 +14,8 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 # Vector fields that are carried by a flow
 
+Transport of a vector field as a density of line elements.
+
 ## i. Overview
 
 Let `Φ` be the flow of the time-dependent vector field `b`. A vector field `F` that satisfies

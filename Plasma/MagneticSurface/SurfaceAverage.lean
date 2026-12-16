@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Averages over a magnetic surface
 
+The mean of a function over a magnetic surface with the volume element as weight.
+
 ## i. Overview
 
 A magnetic surface is described by a poloidal angle `θ` and a toroidal angle `ζ`. With the Jacobian

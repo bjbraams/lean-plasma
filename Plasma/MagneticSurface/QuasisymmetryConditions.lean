@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 
 # Conditions for quasisymmetry without coordinates
 
+Two forms of quasisymmetry that use only the field and its derivatives.
+
 ## i. Overview
 
 In Boozer coordinates the magnetic field is `B = ∇Φ ⨯ ∇θ + ι ∇ζ ⨯ ∇Φ = β ∇Φ + I ∇θ + G ∇ζ`, where

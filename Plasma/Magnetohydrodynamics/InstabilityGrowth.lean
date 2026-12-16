@@ -13,6 +13,8 @@ import Plasma.Magnetohydrodynamics.ForceOperator
 
 # Growth of unstable displacements
 
+A displacement of negative potential energy leads to exponential growth.
+
 ## i. Overview
 
 A displacement `ξ` of a static equilibrium satisfies `ρ ∂²ξ/∂t² = F ξ`. In the weak form this is

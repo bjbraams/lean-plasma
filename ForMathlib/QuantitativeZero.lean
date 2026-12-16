@@ -15,6 +15,8 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 # A quantitative theorem on zeros near an approximate zero
 
+A bound for the derivative gives a unique zero and its distance.
+
 ## i. Overview
 
 Let `h` be differentiable on a closed ball with center `x` and let its derivative differ from the

@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # Fourier integrals of a Gaussian function with polynomial factors
 
+Fourier integrals of `exp (-β x²)`, `x exp (-β x²)` and `x² exp (-β x²)`.
+
 ## i. Overview
 
 For `β > 0` the Fourier integrals of `exp (-β x²)`, `x exp (-β x²)` and `x² exp (-β x²)` are the

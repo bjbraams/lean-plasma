@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # The injection of free energy in the gyrokinetic equation
 
+Turbulent fluxes as the source of the free energy in a gyrokinetic plasma slab.
+
 ## i. Overview
 
 The background of a gyrokinetic plasma in a slab has densities `n` and temperatures `T` that depend

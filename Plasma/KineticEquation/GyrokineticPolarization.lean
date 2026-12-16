@@ -12,6 +12,8 @@ import ForMathlib.BesselJGaussian
 
 # The polarization of a magnetized plasma
 
+The charge density of gyrating particles in an electrostatic potential.
+
 ## i. Overview
 
 In gyrokinetic theory the particles of a species with the charge `q` respond to an electrostatic

@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # The Cauchy integral in the upper half-plane as a Fourier integral
 
+A representation of the Cauchy integral that extends to the real axis.
+
 ## i. Overview
 
 For an integrable function `g` on the real line and `u` in the open upper half-plane

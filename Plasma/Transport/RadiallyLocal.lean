@@ -18,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 
 # The radially local drift-kinetic equation
 
+The balance equations if the radial drift of the perturbation is neglected.
+
 ## i. Overview
 
 In a torus the motion of guiding centers is described by a radial coordinate `r`, a poloidal angle

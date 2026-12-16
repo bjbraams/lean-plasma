@@ -12,6 +12,8 @@ public import Plasma.VectorCalculus.BoxIntegral
 
 # The Vlasov–Poisson system and kinetic models with collisions
 
+The electrostatic kinetic model, with and without collisions.
+
 ## i. Overview
 
 In the electrostatic approximation the electric field of a plasma is `-∇ φ`, and the potential `φ`
@@ -107,21 +109,34 @@ lemma integral_laplacian_eq_zero_of_periodic {φ : Space → ℝ} (hφ : ContDif
   · rw [pointOfCoord_update y i (a i) ((a + L) i), Space.grad_apply, Space.grad_apply,
       Pi.add_apply, add_sub_cancel_left, deriv_periodic fun x => hper x i]
 
+/-- The divergence of `φ ∇φ` is `|∇φ|²` at a point where the Laplacian of `φ` vanishes. -/
+private lemma div_smul_grad_of_laplacian_eq_zero {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) {x : Space}
+    (hΔ : Δ φ x = 0) : (∇ ⬝ fun x => φ x • (∇ φ) x) x = ∑ i, ∂[i] φ x ^ 2 := by
+  have h (i : Fin 3) : ∂[i] (fun x => φ x * ∂[i] φ x) x =
+      φ x * ∂[i] (∂[i] φ) x + ∂[i] φ x ^ 2 := by
+    rw [Space.deriv_eq, fderiv_fun_mul (hφ.differentiable two_ne_zero x)
+      ((contDiff_deriv hφ i).differentiable one_ne_zero x), sq]
+    rfl
+  simp only [laplacian, Space.div, Space.grad_apply] at hΔ
+  simp only [Space.div, PiLp.smul_apply, Space.grad_apply, smul_eq_mul, h,
+    Finset.sum_add_distrib, ← Finset.mul_sum, hΔ, mul_zero, zero_add]
+
+/-- The derivative of a function in space is zero if all partial derivatives are zero. -/
+private lemma fderiv_eq_zero_of_deriv_eq_zero {φ : Space → ℝ} {x : Space}
+    (h : ∀ i, ∂[i] φ x = 0) : fderiv ℝ φ x = 0 := by
+  ext w
+  have hw : w = ∑ i, w i • (basis i : Space) := by
+    ext j
+    fin_cases j <;> simp [Fin.sum_univ_three, basis_apply]
+  rw [hw, map_sum]
+  refine Finset.sum_eq_zero fun i _ => ?_
+  rw [map_smul, ← Space.deriv_eq, h, smul_zero]
+
 /-- A periodic function with vanishing Laplacian is constant. -/
 lemma eq_const_of_laplacian_eq_zero_of_periodic {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ)
     {L : Fin 3 → ℝ} (hL : ∀ j, 0 < L j) (hper : ∀ x j, φ (x + L j • basis j) = φ x)
     (hΔ : ∀ x, Δ φ x = 0) (x x' : Space) : φ x = φ x' := by
-  have hd := hφ.differentiable two_ne_zero
-  have hdi (i : Fin 3) := (contDiff_deriv hφ i).differentiable one_ne_zero
-  have hdiv (x : Space) : (∇ ⬝ fun x => φ x • (∇ φ) x) x = ∑ i, ∂[i] φ x ^ 2 := by
-    have h (i : Fin 3) : ∂[i] (fun x => φ x * ∂[i] φ x) x =
-        φ x * ∂[i] (∂[i] φ) x + ∂[i] φ x ^ 2 := by
-      rw [Space.deriv_eq, fderiv_fun_mul (hd x) (hdi i x), sq]
-      rfl
-    have hΔx := hΔ x
-    simp only [laplacian, Space.div, Space.grad_apply] at hΔx
-    simp only [Space.div, PiLp.smul_apply, Space.grad_apply, smul_eq_mul, h,
-      Finset.sum_add_distrib, ← Finset.mul_sum, hΔx, mul_zero, zero_add]
+  have hdiv (x : Space) := div_smul_grad_of_laplacian_eq_zero hφ (hΔ x)
   have hcont : Continuous fun y => ∑ i, ∂[i] φ (pointOfCoord y) ^ 2 :=
     continuous_finsetSum _ fun i _ =>
       ((contDiff_deriv hφ i).continuous.comp (contDiff_pointOfCoord (k := 0)).continuous).pow 2
@@ -153,18 +168,12 @@ lemma eq_const_of_laplacian_eq_zero_of_periodic {φ : Space → ℝ} (hφ : Cont
       constructor <;> linarith [hL j]
     exact pow_eq_zero_iff two_ne_zero |>.mp
       ((Finset.sum_eq_zero_iff_of_nonneg fun i _ => sq_nonneg _).mp hz i (Finset.mem_univ i))
-  have hzero (x : Space) : fderiv ℝ φ x = 0 := by
-    have hx : x = pointOfCoord fun i => x i := by
-      ext i
-      simp
-    ext w
-    have hw : w = ∑ i, w i • (basis i : Space) := by
-      ext j
-      fin_cases j <;> simp [Fin.sum_univ_three, basis_apply]
-    rw [hw, map_sum]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [map_smul, ← Space.deriv_eq, hx, hgrad, smul_zero]
-  exact is_const_of_fderiv_eq_zero hd hzero x x'
+  refine is_const_of_fderiv_eq_zero (hφ.differentiable two_ne_zero) (fun x =>
+    fderiv_eq_zero_of_deriv_eq_zero fun i => ?_) x x'
+  have hx : x = pointOfCoord fun i => x i := by
+    ext i
+    simp
+  rw [hx, hgrad]
 
 /-!
 

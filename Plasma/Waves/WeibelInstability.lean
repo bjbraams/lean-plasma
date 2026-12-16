@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 # The Weibel instability
 
+A temperature anisotropy generates a magnetic field.
+
 ## i. Overview
 
 A plasma without a magnetic field has a bi-Maxwellian velocity distribution, with temperature `T₂`

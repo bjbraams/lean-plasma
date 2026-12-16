@@ -16,6 +16,8 @@ import Plasma.Fusion.ThermalStability
 
 # The ambipolar electric field
 
+The radial electric field that equalizes the fluxes of electrons and ions.
+
 ## i. Overview
 
 The densities `nₛ` of the species in a volume bounded by a magnetic surface change by the fluxes

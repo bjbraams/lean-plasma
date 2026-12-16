@@ -11,6 +11,8 @@ public import Plasma.VelocityDistribution.RelativeVelocity
 
 # The reaction rate of two Maxwellian species
 
+The rate of reactions as an integral over the relative velocity.
+
 ## i. Overview
 
 The number of reactions of two species per unit of volume and time is an integral over both

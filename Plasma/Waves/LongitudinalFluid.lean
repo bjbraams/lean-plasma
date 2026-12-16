@@ -11,6 +11,8 @@ public import Plasma.Species.PlasmaFrequency
 
 # Langmuir waves and ion sound in fluid models
 
+The frequencies of electron and ion waves with a pressure.
+
 ## i. Overview
 
 In a Langmuir wave the electrons oscillate at high frequency and the ions do not move. In ion sound
@@ -42,6 +44,8 @@ damped only if the ions are much colder than the electrons and much heavier.
 * D. R. Nicholson, Introduction to Plasma Theory, on electrostatic waves. [ref: nicholson_1983]
 * D. Bohm and E. P. Gross, Theory of plasma oscillations. A. Origin of medium-like behavior.
   [ref: bohm_gross_1949a]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 28 and 29, for the
+  plasma frequency and the ion sound velocity in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -144,6 +148,26 @@ variable (𝓕 kB s) in
 noncomputable def ionSoundSpeedSq (Te Ti : Temperature) (γi n k : ℝ) : ℝ :=
   (γi * (kB * Ti) + kB * Te / (1 + k ^ 2 * s.debyeLength 𝓕 kB Te n ^ 2)) / s.mass
 
+/-- The squared frequency `k² c²` of ion sound as a quotient of polynomials in the parameters of the
+plasma. -/
+private lemma sq_mul_ionSoundSpeedSq_eq (hn : 0 < n) (hq : s.charge ≠ 0) (hT : 0 < (Te : ℝ)) :
+    k ^ 2 * ionSoundSpeedSq 𝓕 kB s Te Ti γi n k =
+      k ^ 2 * (γi * (kB * Ti) * (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te)) +
+        kB * Te * (n * s.charge ^ 2)) /
+          (s.mass * (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te))) := by
+  have hε := 𝓕.ε₀_pos
+  have hτ : 0 < (kB : ℝ) * Te := mul_pos kB.val_pos hT
+  have hmR := s.mass_ne_zero
+  have hl : s.debyeLength 𝓕 kB Te n ^ 2 = 𝓕.ε₀ * (kB * Te) / (n * s.charge ^ 2) :=
+    Real.sq_sqrt (by positivity)
+  have hwR : 0 < n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te) := by positivity
+  have h1 : 1 + k ^ 2 * (𝓕.ε₀ * (kB * Te) / (n * s.charge ^ 2)) =
+      (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te)) / (n * s.charge ^ 2) := by
+    field_simp
+  rw [ionSoundSpeedSq, hl, h1]
+  generalize (kB : ℝ) * Te = τ at *
+  field_simp
+
 /-- The dispersion relation of ion sound. There is a wave with a perturbed ion density if and only
 if `ω² = k² c²`, where `c²` is the squared phase speed of ion sound at wavenumber `k`. -/
 lemma exists_ionSoundMode_iff (hk : k ≠ 0) (hn : 0 < n) (hq : s.charge ≠ 0)
@@ -152,21 +176,8 @@ lemma exists_ionSoundMode_iff (hk : k ≠ 0) (hn : 0 < n) (hq : s.charge ≠ 0)
       ω ^ 2 = ((k ^ 2 * ionSoundSpeedSq 𝓕 kB s Te Ti γi n k : ℝ) : ℂ) := by
   have hε := 𝓕.ε₀_pos
   have hτ : 0 < (kB : ℝ) * Te := mul_pos kB.val_pos hT
-  have hmR := s.mass_ne_zero
-  have hl : s.debyeLength 𝓕 kB Te n ^ 2 = 𝓕.ε₀ * (kB * Te) / (n * s.charge ^ 2) :=
-    Real.sq_sqrt (by positivity)
   have hwR : 0 < n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te) := by positivity
-  have hreal : k ^ 2 * ionSoundSpeedSq 𝓕 kB s Te Ti γi n k =
-      k ^ 2 * (γi * (kB * Ti) * (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te)) +
-        kB * Te * (n * s.charge ^ 2)) /
-          (s.mass * (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te))) := by
-    have h1 : 1 + k ^ 2 * (𝓕.ε₀ * (kB * Te) / (n * s.charge ^ 2)) =
-        (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * (kB * Te)) / (n * s.charge ^ 2) := by
-      field_simp
-    rw [ionSoundSpeedSq, hl, h1]
-    generalize (kB : ℝ) * Te = τ at *
-    field_simp
-  have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr hmR
+  have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   have hn' : (n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hn.ne'
   have hq' : (s.charge : ℂ) ≠ 0 := ofReal_ne_zero.mpr hq
@@ -180,7 +191,7 @@ lemma exists_ionSoundMode_iff (hk : k ≠ 0) (hn : 0 < n) (hq : s.charge ≠ 0)
         k ^ 2 * (γi * ((kB * Ti : ℝ) : ℂ) *
           (n * s.charge ^ 2 + k ^ 2 * 𝓕.ε₀ * ((kB * Te : ℝ) : ℂ)) +
             ((kB * Te : ℝ) : ℂ) * (n * s.charge ^ 2)) := by
-    rw [hreal, ← eq_div_iff (mul_ne_zero hm hw)]
+    rw [sq_mul_ionSoundSpeedSq_eq hn hq hT, ← eq_div_iff (mul_ne_zero hm hw)]
     refine Eq.congr_right ?_
     push_cast
     rfl

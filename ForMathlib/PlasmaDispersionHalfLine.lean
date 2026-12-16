@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # The plasma dispersion function as a Fourier integral on the half-line
 
+An integral formula that holds in the entire complex plane.
+
 ## i. Overview
 
 For every complex `z` the plasma dispersion function is `Z z = i ∫_0^∞ exp (i z s - s² / 4) ds`, and

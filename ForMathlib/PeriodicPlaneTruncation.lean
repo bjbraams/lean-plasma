@@ -11,6 +11,8 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 
 # Fourier truncation of periodic functions on the plane
 
+The projection of smooth periodic functions on finitely many Fourier modes.
+
 ## i. Overview
 
 For a finite set `Λ` of wave number pairs the truncation of a smooth function of `t`, `x` and `y`

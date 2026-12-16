@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 # Mixed partial derivatives of functions of two real variables
 
+Partial derivatives of functions of two real variables commute.
+
 ## i. Overview
 
 For a function `f : ℝ → ℝ → ℝ` with continuous second derivatives this file expresses the partial

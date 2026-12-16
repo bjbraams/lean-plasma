@@ -15,6 +15,8 @@ import Physlib.SpaceAndTime.Space.Integrals.Basic
 
 # The screened potential as a distribution
 
+The screened potential as the solution for a point source.
+
 ## i. Overview
 
 The potential `φ = Q exp (-k r) / (4 π ε₀ r)` of a point charge `Q` in a plasma is singular at the

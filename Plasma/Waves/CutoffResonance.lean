@@ -11,6 +11,8 @@ public import Plasma.Waves.ColdPlasma
 
 # Cutoffs and resonances of waves in a cold plasma
 
+The frequencies at which the refractive index is zero or infinite.
+
 ## i. Overview
 
 The square `x` of the refractive index of a wave in a cold plasma satisfies the quadratic equation

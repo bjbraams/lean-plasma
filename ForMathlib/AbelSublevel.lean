@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Sublevel sets and Abel inversion
 
+The measure of sublevel sets is determined by integrals with a square root.
+
 ## i. Overview
 
 For a positive function `g` and a finite measure `μ` the integrals `∫ √(y - g) / g dμ` as a function
@@ -206,44 +208,54 @@ private lemma integral_max_eq (hg : Continuous g) (hδ : 0 < δ) (hle : ∀ ζ, 
     (integrable_max hg hδ hle x), integral_const_mul]
   ring
 
+/-- A lower bound for the difference of the integrals of `(z - g)₊` and `(x - g)₊` in terms of the
+measure of a sublevel set. -/
+private lemma sub_mul_measureReal_le_integral (hg : Continuous g) (hδ : 0 < δ)
+    (hle : ∀ ζ, δ ≤ g ζ) {x z : ℝ} (hx : x < z) :
+    (z - x) * μ.real {ζ | g ζ < x} ≤ ∫ ζ, (max (z - g ζ) 0 - max (x - g ζ) 0) ∂μ := by
+  have hm : MeasurableSet {ζ | g ζ < x} := (isOpen_lt hg continuous_const).measurableSet
+  have h3 : (z - x) * μ.real {ζ | g ζ < x} =
+      ∫ ζ, {ζ | g ζ < x}.indicator (fun _ => z - x) ζ ∂μ := by
+    rw [integral_indicator_const _ hm, smul_eq_mul, mul_comm]
+  rw [h3]
+  refine integral_mono ((integrable_const _).indicator hm)
+    ((integrable_max hg hδ hle z).sub (integrable_max hg hδ hle x)) fun ζ => ?_
+  by_cases hζ : g ζ < x
+  · simp only [indicator_of_mem (show ζ ∈ {ζ | g ζ < x} from hζ)]
+    rw [max_eq_left (by linarith), max_eq_left (by linarith)]
+    linarith
+  · simp only [indicator_of_notMem (show ζ ∉ {ζ | g ζ < x} from hζ)]
+    exact sub_nonneg.mpr (max_le_max_right 0 (by linarith))
+
+/-- An upper bound for the difference of the integrals of `(z - g)₊` and `(x - g)₊` in terms of the
+measure of a sublevel set. -/
+private lemma integral_le_sub_mul_measureReal (hg : Continuous g) (hδ : 0 < δ)
+    (hle : ∀ ζ, δ ≤ g ζ) {x z : ℝ} (hx : x < z) :
+    ∫ ζ, (max (z - g ζ) 0 - max (x - g ζ) 0) ∂μ ≤ (z - x) * μ.real {ζ | g ζ < z} := by
+  have hm : MeasurableSet {ζ | g ζ < z} := (isOpen_lt hg continuous_const).measurableSet
+  have h3 : (z - x) * μ.real {ζ | g ζ < z} =
+      ∫ ζ, {ζ | g ζ < z}.indicator (fun _ => z - x) ζ ∂μ := by
+    rw [integral_indicator_const _ hm, smul_eq_mul, mul_comm]
+  rw [h3]
+  refine integral_mono ((integrable_max hg hδ hle z).sub (integrable_max hg hδ hle x))
+    ((integrable_const _).indicator hm) fun ζ => ?_
+  by_cases hζ : g ζ < z
+  · simp only [indicator_of_mem (show ζ ∈ {ζ | g ζ < z} from hζ)]
+    rw [max_eq_left (by linarith)]
+    linarith [le_max_left (x - g ζ) 0]
+  · simp only [indicator_of_notMem (show ζ ∉ {ζ | g ζ < z} from hζ)]
+    rw [max_eq_right (by linarith [not_lt.mp hζ]), max_eq_right (by linarith [not_lt.mp hζ]),
+      sub_zero]
+
 /-- One of the two inequalities for the measures of the sublevel sets. -/
 private lemma measureReal_lt_le {μ₁ μ₂ : Measure ℝ} [IsFiniteMeasure μ₁] [IsFiniteMeasure μ₂]
     {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁) (h₂ : Continuous g₂) (hδ : 0 < δ) (hle₁ : ∀ ζ, δ ≤ g₁ ζ)
     (hle₂ : ∀ ζ, δ ≤ g₂ ζ) {z : ℝ}
     (h : ∀ x ≤ z, ∫ ζ, max (x - g₁ ζ) 0 ∂μ₁ = ∫ ζ, max (x - g₂ ζ) 0 ∂μ₂) :
     μ₁.real {ζ | g₁ ζ < z} ≤ μ₂.real {ζ | g₂ ζ < z} := by
-  have hm₁ (y : ℝ) : MeasurableSet {ζ | g₁ ζ < y} := (isOpen_lt h₁ continuous_const).measurableSet
-  have hm₂ (y : ℝ) : MeasurableSet {ζ | g₂ ζ < y} := (isOpen_lt h₂ continuous_const).measurableSet
   have key (x : ℝ) (hx : x < z) : μ₁.real {ζ | g₁ ζ < x} ≤ μ₂.real {ζ | g₂ ζ < z} := by
-    have e1 : (z - x) * μ₁.real {ζ | g₁ ζ < x} ≤
-        ∫ ζ, (max (z - g₁ ζ) 0 - max (x - g₁ ζ) 0) ∂μ₁ := by
-      have h3 : (z - x) * μ₁.real {ζ | g₁ ζ < x} =
-          ∫ ζ, {ζ | g₁ ζ < x}.indicator (fun _ => z - x) ζ ∂μ₁ := by
-        rw [integral_indicator_const _ (hm₁ x), smul_eq_mul, mul_comm]
-      rw [h3]
-      refine integral_mono ((integrable_const _).indicator (hm₁ x))
-        ((integrable_max h₁ hδ hle₁ z).sub (integrable_max h₁ hδ hle₁ x)) fun ζ => ?_
-      by_cases hζ : g₁ ζ < x
-      · simp only [indicator_of_mem (show ζ ∈ {ζ | g₁ ζ < x} from hζ)]
-        rw [max_eq_left (by linarith), max_eq_left (by linarith)]
-        linarith
-      · simp only [indicator_of_notMem (show ζ ∉ {ζ | g₁ ζ < x} from hζ)]
-        exact sub_nonneg.mpr (max_le_max_right 0 (by linarith))
-    have e2 : ∫ ζ, (max (z - g₂ ζ) 0 - max (x - g₂ ζ) 0) ∂μ₂ ≤
-        (z - x) * μ₂.real {ζ | g₂ ζ < z} := by
-      have h3 : (z - x) * μ₂.real {ζ | g₂ ζ < z} =
-          ∫ ζ, {ζ | g₂ ζ < z}.indicator (fun _ => z - x) ζ ∂μ₂ := by
-        rw [integral_indicator_const _ (hm₂ z), smul_eq_mul, mul_comm]
-      rw [h3]
-      refine integral_mono ((integrable_max h₂ hδ hle₂ z).sub (integrable_max h₂ hδ hle₂ x))
-        ((integrable_const _).indicator (hm₂ z)) fun ζ => ?_
-      by_cases hζ : g₂ ζ < z
-      · simp only [indicator_of_mem (show ζ ∈ {ζ | g₂ ζ < z} from hζ)]
-        rw [max_eq_left (by linarith)]
-        linarith [le_max_left (x - g₂ ζ) 0]
-      · simp only [indicator_of_notMem (show ζ ∉ {ζ | g₂ ζ < z} from hζ)]
-        rw [max_eq_right (by linarith [not_lt.mp hζ]), max_eq_right (by linarith [not_lt.mp hζ]),
-          sub_zero]
+    have e1 := sub_mul_measureReal_le_integral (μ := μ₁) h₁ hδ hle₁ hx
+    have e2 := integral_le_sub_mul_measureReal (μ := μ₂) h₂ hδ hle₂ hx
     rw [integral_sub (integrable_max h₁ hδ hle₁ z) (integrable_max h₁ hδ hle₁ x), h z le_rfl,
       h x hx.le, ← integral_sub (integrable_max h₂ hδ hle₂ z) (integrable_max h₂ hδ hle₂ x)] at e1
     exact le_of_mul_le_mul_left (e1.trans e2) (sub_pos.mpr hx)

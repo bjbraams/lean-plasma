@@ -15,6 +15,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 # The injection of free energy by the background gradients
 
+The fluxes of particles and heat down the gradients feed the fluctuations.
+
 ## i. Overview
 
 The equilibrium distribution of a species is a Maxwellian whose density `n` and temperature `T`

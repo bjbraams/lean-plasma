@@ -11,6 +11,8 @@ public import Plasma.VelocityDistribution.Maxwellian
 
 # The decay of local Maxwellians
 
+Maxwellians with variable density, flow and temperature have finite moments.
+
 ## i. Overview
 
 A local Maxwellian has a density `n`, a mean velocity `u` and a temperature `T` that depend on time
@@ -254,6 +256,35 @@ end HasLocalPolynomialGrowth
 
 -/
 
+/-- The exponent of a Gaussian velocity distribution, with the coefficients `β i` and the mean
+velocity `u`, is at most `d - c ‖v‖²` with constants `c > 0` and `d` near a point where `β` and `u`
+are continuous and the coefficients `β i` are negative. -/
+private lemma exists_gaussianExponent_le {Y : Type*} [TopologicalSpace Y] {β : Fin 3 → Y → ℝ}
+    {u : Y → EuclideanSpace ℝ (Fin 3)} {q : Y} (hβ : ∀ i, ContinuousAt (β i) q)
+    (hβ0 : ∀ i, β i q < 0) (hu : ContinuousAt u q) :
+    ∃ c > 0, ∃ d, ∀ᶠ p in 𝓝 q, ∀ v : EuclideanSpace ℝ (Fin 3),
+      ∑ i, β i p * ((v i + -u p i) * (v i + -u p i)) ≤ d - c * ‖v‖ ^ 2 := by
+  obtain ⟨b, hbi, hb⟩ : ∃ b : ℝ, (∀ i, β i q < -b) ∧ 0 < b := by
+    have h1 : ∀ᶠ b : ℝ in 𝓝[>] 0, ∀ i, β i q < -b := eventually_all.mpr fun i =>
+      ((continuous_neg.tendsto' (0 : ℝ) 0 neg_zero).eventually_const_lt (hβ0 i)).filter_mono
+        nhdsWithin_le_nhds
+    exact (h1.and self_mem_nhdsWithin).exists
+  refine ⟨b / 2, by positivity, b * (‖u q‖ + 1) ^ 2, ?_⟩
+  have hev : ∀ᶠ p in 𝓝 q, ∀ i, β i p < -b :=
+    eventually_all.mpr fun i => (hβ i).eventually_lt_const (hbi i)
+  have hue : ∀ᶠ p in 𝓝 q, ‖u p‖ < ‖u q‖ + 1 := hu.norm.eventually_lt_const (lt_add_one _)
+  filter_upwards [hev, hue] with p hp hup v
+  have hi (i : Fin 3) : β i p * ((v i + -u p i) * (v i + -u p i)) ≤
+      -(b / 2) * v i ^ 2 + b * u p i ^ 2 := by
+    have h1 := mul_le_mul_of_nonneg_right (hp i).le (mul_self_nonneg (v i + -u p i))
+    nlinarith [mul_nonneg hb.le (sq_nonneg (v i - 2 * u p i))]
+  have h2 := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hup.le 2) hb.le
+  calc _ ≤ ∑ i, (-(b / 2) * v i ^ 2 + b * u p i ^ 2) := Finset.sum_le_sum fun i _ => hi i
+    _ = -(b / 2) * ‖v‖ ^ 2 + b * ‖u p‖ ^ 2 := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+          ← EuclideanSpace.real_norm_sq_eq, ← EuclideanSpace.real_norm_sq_eq]
+    _ ≤ _ := by linarith
+
 /-- A Gaussian velocity distribution decays faster than every power of the velocity if its density
 `n`, its mean velocity `u` and its variances `w i` are continuously differentiable functions of time
 and position and the variances are positive. -/
@@ -293,41 +324,12 @@ lemma hasDecayingVelocities_gaussianDistribution {n : Time → Space → ℝ}
       ring
     simp only [he]
     ring
-  · have hev (i : Fin 3) : ∀ᶠ p in 𝓝 q, β i p < β i q / 2 := by
-      refine (hβ i).continuous.continuousAt.eventually_lt continuousAt_const ?_
-      have : 0 < (2 * (w q.1 q.2 i : ℝ))⁻¹ := inv_pos.mpr (mul_pos two_pos (hpos q i))
-      simp only [β]
-      linarith
-    have hue : ∀ᶠ p in 𝓝 q, ‖u p.1 p.2‖ < ‖u q.1 q.2‖ + 1 :=
-      (hu.continuous.norm.continuousAt (x := q)).eventually_lt continuousAt_const
-        (lt_add_one _)
-    obtain ⟨b, hb, hbi⟩ : ∃ b > 0, ∀ i, β i q / 2 ≤ -b := by
-      have hβ0 (i : Fin 3) : 0 < -(β i q / 2) := by
-        have : 0 < (2 * (w q.1 q.2 i : ℝ))⁻¹ := inv_pos.mpr (mul_pos two_pos (hpos q i))
-        simp only [β]
-        linarith
-      refine ⟨min (-(β 0 q / 2)) (min (-(β 1 q / 2)) (-(β 2 q / 2))),
-        lt_min (hβ0 0) (lt_min (hβ0 1) (hβ0 2)), fun i => ?_⟩
-      have h0 := min_le_left (-(β 0 q / 2)) (min (-(β 1 q / 2)) (-(β 2 q / 2)))
-      have h1 := (min_le_right (-(β 0 q / 2)) (min (-(β 1 q / 2)) (-(β 2 q / 2)))).trans
-        (min_le_left _ _)
-      have h2 := (min_le_right (-(β 0 q / 2)) (min (-(β 1 q / 2)) (-(β 2 q / 2)))).trans
-        (min_le_right _ _)
-      fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;> linarith
-    refine ⟨b / 2, by positivity, b * (‖u q.1 q.2‖ + 1) ^ 2, ?_⟩
-    filter_upwards [hev 0, hev 1, hev 2, hue] with p h0 h1 h2 hup v
-    have hi (i : Fin 3) (h : β i p < β i q / 2) : φ (p.1, p.2, v) i ≤
-        -(b / 2) * v i ^ 2 + b * u p.1 p.2 i ^ 2 := by
-      have h3 : β i p ≤ -b := h.le.trans (hbi i)
-      have h4 : φ (p.1, p.2, v) i ≤ -b * ((v i + -u p.1 p.2 i) * (v i + -u p.1 p.2 i)) :=
-        mul_le_mul_of_nonneg_right h3 (mul_self_nonneg _)
-      nlinarith [mul_nonneg hb.le (sq_nonneg (v i - 2 * u p.1 p.2 i))]
-    have hu2 : ‖u p.1 p.2‖ ^ 2 ≤ (‖u q.1 q.2‖ + 1) ^ 2 :=
-      pow_le_pow_left₀ (norm_nonneg _) hup.le 2
-    have hu3 := mul_le_mul_of_nonneg_left hu2 hb.le
-    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three] at hu3
-    rw [EuclideanSpace.real_norm_sq_eq v, Fin.sum_univ_three]
-    linarith [hi 0 h0, hi 1 h1, hi 2 h2]
+  · have hβ0 (i : Fin 3) : β i q < 0 :=
+      neg_neg_of_pos (inv_pos.mpr (mul_pos two_pos (hpos q i)))
+    have h := exists_gaussianExponent_le (fun i => (hβ i).continuous.continuousAt) hβ0
+      (hu.continuous.continuousAt (x := q))
+    simp only [Fin.sum_univ_three] at h
+    exact h
 
 /-!
 

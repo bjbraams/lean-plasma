@@ -12,6 +12,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # The cross helicity
 
+The conservation of the integral of the velocity along the magnetic field.
+
 ## i. Overview
 
 The cross helicity is the integral `∫ u ⬝ B` of the product of the velocity and the magnetic field.
@@ -119,6 +121,37 @@ private lemma space_deriv_inner {v v' : Space → EuclideanSpace ℝ (Fin 3)}
   refine (congrArg (fun L => L (basis i)) h.fderiv).trans ?_
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, Fin.sum_univ_three]
 
+/-- The gradient of the pressure `π(f)` is `f` times the gradient of `w(f)` if `π'(r) = r w'(r)`.
+The function `w` is the enthalpy per unit mass for the density `f`. -/
+private lemma space_deriv_pressure {f : Space → ℝ} {x : Space}
+    (hw : DifferentiableAt ℝ w (f x)) (hπ : HasDerivAt π (f x * _root_.deriv w (f x)) (f x))
+    (hf : DifferentiableAt ℝ f x) (i : Fin 3) :
+    ∂[i] (fun x => π (f x)) x = f x * ∂[i] (fun x => w (f x)) x := by
+  have h1 := hπ.comp_hasFDerivAt x hf.hasFDerivAt
+  have h2 := hw.hasDerivAt.comp_hasFDerivAt x hf.hasFDerivAt
+  refine (congrArg (fun L => L (basis i)) h1.fderiv).trans ?_
+  refine Eq.trans ?_ (congrArg (fun L => f x * L (basis i)) h2.fderiv).symm
+  simp only [_root_.smul_apply, smul_eq_mul]
+  ring
+
+/-- The divergence of the flux `-(a u + c B)` of the cross helicity for a field `B` without
+divergence. -/
+private lemma div_neg_smul_add_smul {a c : Space → ℝ} {v v' : Space → EuclideanSpace ℝ (Fin 3)}
+    (ha : Differentiable ℝ a) (hc : Differentiable ℝ c) (hv : Differentiable ℝ v)
+    (hv' : Differentiable ℝ v') {x : Space} (hdiv : (∇ ⬝ v') x = 0) :
+    (∇ ⬝ fun x => -(a x • v x + c x • v' x)) x =
+      -((a x * (∇ ⬝ v) x + ⟪∇ a x, v x⟫_ℝ) + ⟪∇ c x, v' x⟫_ℝ) := by
+  have h1 : (fun x => -(a x • v x + c x • v' x)) =
+      (-1 : ℝ) • ((fun x => a x • v x) + fun x => c x • v' x) := by
+    funext x
+    exact (neg_one_smul ℝ _).symm
+  have d1 : Differentiable ℝ fun x => a x • v x := ha.smul hv
+  have d2 : Differentiable ℝ fun x => c x • v' x := hc.smul hv'
+  rw [h1, div_smul _ _ (d1.add d2), div_add _ _ d1 d2]
+  simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, neg_one_mul]
+  rw [div_fun_smul _ _ ha hv, div_fun_smul _ _ hc hv', hdiv, mul_zero, add_zero,
+    add_comm (a x * _)]
+
 /-- The local balance of the cross helicity. The function `w` is the enthalpy per unit mass. -/
 lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD 𝓕 π ρ u E B J)
     (hw : ContDiffOn ℝ 1 w (Set.Ioi 0)) (hπ : ∀ r > 0, HasDerivAt π (r * _root_.deriv w r) r)
@@ -130,21 +163,9 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
   have dρ : Differentiable ℝ (ρ t) := (contDiff_at_time hρ t).differentiable one_ne_zero
   have du : Differentiable ℝ (u t) := (contDiff_at_time hu t).differentiable one_ne_zero
   have dB : Differentiable ℝ (B t) := (contDiff_at_time hB t).differentiable one_ne_zero
-  have dw (x : Space) : HasFDerivAt (fun x => w (ρ t x))
-      (_root_.deriv w (ρ t x) • fderiv ℝ (ρ t) x) x :=
-    ((hw.differentiableOn one_ne_zero).differentiableAt
-      (Ioi_mem_nhds (hρ0 t x))).hasDerivAt.comp_hasFDerivAt x (dρ x).hasFDerivAt
-  have dwρ : Differentiable ℝ fun x => w (ρ t x) := fun x => (dw x).differentiableAt
-  have hwx (i : Fin 3) : ∂[i] (fun x => w (ρ t x)) x =
-      _root_.deriv w (ρ t x) * ∂[i] (ρ t) x := by
-    simp only [Space.deriv_eq, (dw x).fderiv, _root_.smul_apply, smul_eq_mul]
-  have hπx (i : Fin 3) : ∂[i] (fun x => π (ρ t x)) x =
-      ρ t x * ∂[i] (fun x => w (ρ t x)) x := by
-    have h1 := (hπ _ (hρ0 t x)).comp_hasFDerivAt x (dρ x).hasFDerivAt
-    rw [hwx]
-    refine (congrArg (fun L => L (basis i)) h1.fderiv).trans ?_
-    simp only [_root_.smul_apply, smul_eq_mul, Space.deriv_eq]
-    ring
+  have dw (x : Space) : DifferentiableAt ℝ w (ρ t x) :=
+    (hw.differentiableOn one_ne_zero).differentiableAt (Ioi_mem_nhds (hρ0 t x))
+  have dwρ : Differentiable ℝ fun x => w (ρ t x) := fun x => (dw x).comp x (dρ x)
   have dinner : Differentiable ℝ fun x => ⟪u t x, B t x⟫_ℝ := du.inner ℝ dB
   have dkin : Differentiable ℝ fun x => ⟪u t x, u t x⟫_ℝ / 2 := by
     simpa only [div_eq_mul_inv] using (du.inner ℝ du).mul_const (2⁻¹ : ℝ)
@@ -153,23 +174,6 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
       ∂[i] (fun x => w (ρ t x)) x - ∑ j, u t x j * ∂[i] (fun x => u t x j) x := by
     rw [← deriv_inner_self_div_two (du x) i]
     exact congrArg (fun L => L (basis i)) (fderiv_fun_sub (dwρ x) (dkin x))
-  -- The divergence of the flux.
-  have hdiv : (∇ ⬝ fun x => -(⟪u t x, B t x⟫_ℝ • u t x +
-      (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x)) x =
-        -((⟪u t x, B t x⟫_ℝ * (∇ ⬝ u t) x + ⟪∇ (fun x => ⟪u t x, B t x⟫_ℝ) x, u t x⟫_ℝ) +
-          ⟪∇ (fun x => w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) x, B t x⟫_ℝ) := by
-    have h1 : (fun x => -(⟪u t x, B t x⟫_ℝ • u t x +
-        (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x)) =
-          (-1 : ℝ) • ((fun x => ⟪u t x, B t x⟫_ℝ • u t x) +
-            fun x => (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x) := by
-      funext x
-      exact (neg_one_smul ℝ _).symm
-    have d1 : Differentiable ℝ fun x => ⟪u t x, B t x⟫_ℝ • u t x := dinner.smul du
-    have d2 : Differentiable ℝ fun x => (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x := dc.smul dB
-    rw [h1, div_smul _ _ (d1.add d2), div_add _ _ d1 d2]
-    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, neg_one_mul]
-    rw [div_fun_smul _ _ dinner du, div_fun_smul _ _ dc dB, h.div_magneticField t x, mul_zero,
-      add_zero, add_comm (⟪u t x, B t x⟫_ℝ * _)]
   -- The time derivative.
   have ht : Differentiable ℝ fun t : Time => (t, x) := by fun_prop
   have dut : Differentiable ℝ fun t => u t x := (hu.differentiable one_ne_zero).comp ht
@@ -187,7 +191,8 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
   have hut (i : Fin 3) : ∂ₜ (fun t => u t x) t i = (ρ t x)⁻¹ * (J t x ⨯ₑ₃ B t x) i -
       ∂[i] (fun x => w (ρ t x)) x - ∑ j, u t x j * ∂[j] (fun y => u t y i) x := by
     have h1 := h.momentum t x i
-    rw [hπx, convectiveDeriv, Time.deriv_euclid dut] at h1
+    rw [space_deriv_pressure (dw x) (hπ _ (hρ0 t x)) (dρ x), convectiveDeriv,
+      Time.deriv_euclid dut] at h1
     have h2 := (hρ0 t x).ne'
     field_simp
     linear_combination h1
@@ -196,7 +201,7 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
   have hg (i : Fin 3) := (grad_apply (fun x => ⟪u t x, B t x⟫_ℝ) x i).trans
     (space_deriv_inner du dB i x)
   have hg' (i : Fin 3) := (grad_apply (fun x => w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) x i).trans (hc i)
-  rw [htime, hdiv]
+  rw [htime, div_neg_smul_add_smul dinner dc du dB (h.div_magneticField t x)]
   generalize ∇ (fun x => ⟪u t x, B t x⟫_ℝ) x = G at hg ⊢
   generalize ∇ (fun x => w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) x = G' at hg' ⊢
   simp only [inner_eq_three, hg, hg', hBt, hut, Fin.sum_univ_three]

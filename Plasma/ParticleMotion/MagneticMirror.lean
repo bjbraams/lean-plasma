@@ -110,6 +110,28 @@ lemma mem_Ioo_of_lt (hm : 0 ≤ m) (ha : B a = Bmax) (hb : B b = Bmax) (hℰ : �
   · by_contra h
     exact hnot hb (hconn.out (mem_range_self t₀) (mem_range_self t) ⟨h₀.2.le, not_lt.mp h⟩)
 
+/-- A continuous velocity whose magnitude is at least `c > 0` after the time `t₀` has a constant
+sign. -/
+private lemma le_or_le_neg_of_le_abs {v : ℝ → ℝ} (hv : Continuous v) {c t₀ : ℝ} (hc : 0 < c)
+    (h : ∀ t > t₀, c ≤ |v t|) : (∀ t > t₀, c ≤ v t) ∨ ∀ t > t₀, v t ≤ -c := by
+  by_contra! hcon
+  obtain ⟨⟨t₁, ht₁, h₁⟩, t₂, ht₂, h₂⟩ := hcon
+  have h₁' : v t₁ ≤ 0 := by
+    by_contra! h3
+    have := h t₁ ht₁
+    rw [abs_of_pos h3] at this
+    linarith
+  have h₂' : 0 ≤ v t₂ := by
+    by_contra! h3
+    have := h t₂ ht₂
+    rw [abs_of_neg h3] at this
+    linarith
+  obtain ⟨t, ht, h0⟩ := isPreconnected_Ioi.intermediate_value (mem_Ioi.mpr ht₁) (mem_Ioi.mpr ht₂)
+    hv.continuousOn ⟨h₁', h₂'⟩
+  have := h t ht
+  rw [h0, abs_zero] at this
+  linarith
+
 /-- A particle with `μ B_max < ℰ` leaves the well. -/
 lemma exists_notMem_Icc_of_lt (hm : 0 < m) (hμ : 0 ≤ μ) (hB : ∀ l ∈ Icc a b, B l ≤ Bmax)
     (hℰ : μ * Bmax < ℰ) (t₀ : ℝ) : ∃ t > t₀, o.position t ∉ Icc a b := by
@@ -124,24 +146,7 @@ lemma exists_notMem_Icc_of_lt (hm : 0 < m) (hμ : 0 ≤ μ) (hB : ∀ l ∈ Icc 
     have h2 := mul_le_mul_of_nonneg_left (hB _ (hin t ht)) hμ
     linarith
   -- The velocity has a constant sign, and the particle covers an arbitrary distance.
-  have hsign : (∀ t > t₀, c ≤ o.velocity t) ∨ ∀ t > t₀, o.velocity t ≤ -c := by
-    by_contra! h
-    obtain ⟨⟨t₁, ht₁, h₁⟩, t₂, ht₂, h₂⟩ := h
-    have h₁' : o.velocity t₁ ≤ 0 := by
-      by_contra! h3
-      have := hspeed t₁ ht₁
-      rw [abs_of_pos h3] at this
-      linarith
-    have h₂' : 0 ≤ o.velocity t₂ := by
-      by_contra! h3
-      have := hspeed t₂ ht₂
-      rw [abs_of_neg h3] at this
-      linarith
-    obtain ⟨t, ht, h0⟩ := isPreconnected_Ioi.intermediate_value (mem_Ioi.mpr ht₁) (mem_Ioi.mpr ht₂)
-      o.continuous_velocity.continuousOn ⟨h₁', h₂'⟩
-    have := hspeed t ht
-    rw [h0, abs_zero] at this
-    linarith
+  have hsign := le_or_le_neg_of_le_abs o.continuous_velocity hc hspeed
   have hdiff : Differentiable ℝ o.position := fun t => (o.hasDerivAt_position t).differentiableAt
   have hderiv (t : ℝ) : deriv o.position t = o.velocity t := (o.hasDerivAt_position t).deriv
   set s := t₀ + 1

@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The fraction of trapped particles
 
+The part of velocity space in which particles are reflected along a field line.
+
 ## i. Overview
 
 A particle at a point with the field strength `B` is trapped if the magnetic field along its line

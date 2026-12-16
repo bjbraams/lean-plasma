@@ -12,6 +12,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # The energy of reduced magnetohydrodynamics
 
+The energy balance of the equations for a strong axial field.
+
 ## i. Overview
 
 Reduced magnetohydrodynamics describes a plasma in a strong axial field by the stream function `χ`
@@ -76,6 +78,53 @@ private lemma space_deriv_linear {f₁ f₂ f₃ f₄ : Space → ℝ} (h₁ : D
   simp only [Space.deriv_eq, h.fderiv]
   rfl
 
+/-- The partial derivatives of a twice continuously differentiable function are differentiable. -/
+private lemma differentiable_space_deriv {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (i : Fin 3) :
+    Differentiable ℝ (∂[i] f) := by
+  have h1 : ContDiff ℝ 1 fun x => fderiv ℝ f x (basis i) :=
+    (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
+  exact h1.differentiable one_ne_zero
+
+/-- The divergence of a vector field of the form of the energy flux of reduced magnetohydrodynamics,
+for arbitrary functions in the place of the stream function, the flux function, their time
+derivatives, the vorticity and the current. -/
+private lemma div_energyFlux {χ Φ ψ Ψ w J : Space → ℝ} (hχ : ContDiff ℝ 2 χ)
+    (hΦ : ContDiff ℝ 2 Φ) (hψ : ContDiff ℝ 2 ψ) (hΨ : ContDiff ℝ 2 Ψ) (hw : ContDiff ℝ 2 w)
+    (hJ : ContDiff ℝ 2 J) (ρ c B₀ : ℝ) (x : Space) :
+    (∇ ⬝ fun x => (!₂[ρ * (χ x * ∂[0] Φ x) + c * (Ψ x * ∂[0] ψ x) +
+          ρ / 2 * (χ x * χ x * ∂[1] w x) + 1 * (ψ x * ∂[1] (fun x => χ x * J x) x),
+        ρ * (χ x * ∂[1] Φ x) + c * (Ψ x * ∂[1] ψ x) +
+          -(ρ / 2) * (χ x * χ x * ∂[0] w x) + -1 * (ψ x * ∂[0] (fun x => χ x * J x) x),
+        -B₀ * (χ x * J x)] : EuclideanSpace ℝ (Fin 3))) x =
+      ρ * (∂[0] χ x * ∂[0] Φ x + ∂[1] χ x * ∂[1] Φ x + χ x * perpLaplacian Φ x) +
+        c * (∂[0] ψ x * ∂[0] Ψ x + ∂[1] ψ x * ∂[1] Ψ x + Ψ x * perpLaplacian ψ x) +
+        ρ * χ x * poissonBracket χ w x + χ x * poissonBracket ψ J x - J x * poissonBracket χ ψ x -
+        B₀ * (χ x * ∂[2] J x + J x * ∂[2] χ x) := by
+  have hχJ : ContDiff ℝ 2 fun x => χ x * J x := hχ.mul hJ
+  have dχ : Differentiable ℝ χ := hχ.differentiable two_ne_zero
+  have dψ : Differentiable ℝ ψ := hψ.differentiable two_ne_zero
+  have dΨ : Differentiable ℝ Ψ := hΨ.differentiable two_ne_zero
+  have dJ : Differentiable ℝ J := hJ.differentiable two_ne_zero
+  have ddΦ := differentiable_space_deriv hΦ
+  have ddψ := differentiable_space_deriv hψ
+  have ddw := differentiable_space_deriv hw
+  have ddχJ := differentiable_space_deriv hχJ
+  have h0 := space_deriv_linear (dχ.fun_mul (ddΦ 0)) (dΨ.fun_mul (ddψ 0))
+    ((dχ.fun_mul dχ).fun_mul (ddw 1)) (dψ.fun_mul (ddχJ 1)) ρ c (ρ / 2) 1 0 x
+  have h1 := space_deriv_linear (dχ.fun_mul (ddΦ 1)) (dΨ.fun_mul (ddψ 1))
+    ((dχ.fun_mul dχ).fun_mul (ddw 0)) (dψ.fun_mul (ddχJ 0)) ρ c (-(ρ / 2)) (-1) 1 x
+  have h2 : ∂[2] (fun x => -B₀ * (χ x * J x)) x = -B₀ * ∂[2] (fun x => χ x * J x) x :=
+    congrArg (fun L => L (basis 2)) ((dχ.fun_mul dJ x).hasFDerivAt.const_mul (-B₀)).fderiv
+  have hcw : ∂[1] (∂[0] w) x = ∂[0] (∂[1] w) x := congrFun (Space.deriv_commute w hw) x
+  have hcJ : ∂[1] (∂[0] fun x => χ x * J x) x = ∂[0] (∂[1] fun x => χ x * J x) x :=
+    congrFun (Space.deriv_commute _ hχJ) x
+  rw [Space.div, Fin.sum_univ_three]
+  refine (congrArg₂ (· + ·) (congrArg₂ (· + ·) h0 h1) h2).trans ?_
+  simp only [space_deriv_mul dχ (ddΦ _), space_deriv_mul dΨ (ddψ _),
+    space_deriv_mul (dχ.fun_mul dχ) (ddw _), space_deriv_mul dψ (ddχJ _), hcw, hcJ]
+  simp only [space_deriv_mul dχ dχ, space_deriv_mul dχ dJ, perpLaplacian, poissonBracket]
+  ring
+
 /-!
 
 ## B. The local balance
@@ -112,19 +161,59 @@ private lemma contDiff_perpLaplacian {n : ℕ} {f : Time → Space → ℝ}
   (contDiff_uncurry_space_deriv (contDiff_uncurry_space_deriv hf 0) 0).add
     (contDiff_uncurry_space_deriv (contDiff_uncurry_space_deriv hf 1) 1)
 
+/-- The rate of change of the energy density in terms of the gradients of the stream function, the
+flux function and their time derivatives. -/
+private lemma deriv_reducedEnergyDensity_eq (hχ2 : ContDiff ℝ 2 ↿χ) (hψ2 : ContDiff ℝ 2 ↿ψ)
+    (t : Time) (x : Space) :
+    ∂ₜ (fun t => reducedEnergyDensity 𝓕 ρ χ ψ t x) t =
+      ρ * (∂[0] (χ t) x * ∂[0] (fun x => ∂ₜ (fun t => χ t x) t) x +
+        ∂[1] (χ t) x * ∂[1] (fun x => ∂ₜ (fun t => χ t x) t) x) +
+      (∂[0] (ψ t) x * ∂[0] (fun x => ∂ₜ (fun t => ψ t x) t) x +
+        ∂[1] (ψ t) x * ∂[1] (fun x => ∂ₜ (fun t => ψ t x) t) x) / 𝓕.μ₀ := by
+  have hμ := 𝓕.μ₀_ne_zero
+  have hdt {f : Time → Space → ℝ} (hf : ContDiff ℝ 2 ↿f) (i : Fin 3) :
+      HasFDerivAt (fun t => ∂[i] (f t) x) (fderiv ℝ (fun t => ∂[i] (f t) x) t) t ∧
+        fderiv ℝ (fun t => ∂[i] (f t) x) t 1 = ∂[i] (fun x => ∂ₜ (fun t => f t x) t) x :=
+    ⟨(space_deriv_differentiable_time hf x t).hasFDerivAt, by
+      rw [← Time.deriv_eq, time_deriv_comm_space_deriv hf]⟩
+  have e : (fun t => reducedEnergyDensity 𝓕 ρ χ ψ t x) = fun t =>
+      ρ / 2 * ((∂[0] (χ t) x) ^ 2 + (∂[1] (χ t) x) ^ 2) +
+        (2 * 𝓕.μ₀)⁻¹ * ((∂[0] (ψ t) x) ^ 2 + (∂[1] (ψ t) x) ^ 2) := by
+    funext t
+    rw [reducedEnergyDensity]
+    ring
+  have h1 := ((((hdt hχ2 0).1.pow 2).fun_add ((hdt hχ2 1).1.pow 2)).const_mul (ρ / 2)).fun_add
+    ((((hdt hψ2 0).1.pow 2).fun_add ((hdt hψ2 1).1.pow 2)).const_mul (2 * 𝓕.μ₀)⁻¹)
+  rw [e, Time.deriv_eq]
+  refine (congrArg (fun L => L (1 : Time)) h1.fderiv).trans ?_
+  simp only [_root_.add_apply, _root_.smul_apply, (hdt hχ2 0).2, (hdt hχ2 1).2, (hdt hψ2 0).2,
+    (hdt hψ2 1).2, smul_eq_mul, nsmul_eq_mul]
+  push_cast
+  field_simp
+
+/-- The time derivative commutes with the perpendicular Laplace operator. -/
+private lemma time_deriv_perpLaplacian (hχ : ContDiff ℝ 3 ↿χ) (t : Time) (x : Space) :
+    ∂ₜ (fun t => perpLaplacian (χ t) x) t =
+      perpLaplacian (fun x => ∂ₜ (fun t => χ t x) t) x := by
+  have hc (i : Fin 3) : ContDiff ℝ 2 ↿(fun t x => ∂[i] (χ t) x) :=
+    contDiff_uncurry_space_deriv (n := 2) hχ i
+  have hcomm (i : Fin 3) : ∂ₜ (fun t => ∂[i] (fun x => ∂[i] (χ t) x) x) t =
+      ∂[i] (∂[i] fun x => ∂ₜ (fun t => χ t x) t) x := by
+    rw [time_deriv_comm_space_deriv (hc i)]
+    congr 1
+    funext y
+    exact time_deriv_comm_space_deriv (hχ.of_le (by norm_num)) t y
+  have hd (i : Fin 3) := space_deriv_differentiable_time (i := i) (hc i) x t
+  refine Eq.trans ?_ (congrArg₂ (· + ·) (hcomm 0) (hcomm 1))
+  simp only [Time.deriv_eq]
+  exact congrArg (fun L => L (1 : Time)) (fderiv_fun_add (hd 0) (hd 1))
+
 /-- The rate of change of the energy density is a divergence minus the resistive heating. -/
 lemma IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ χ ψ)
     (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) (x : Space) :
     ∂ₜ (fun t => reducedEnergyDensity 𝓕 ρ χ ψ t x) t =
       (∇ ⬝ reducedEnergyFlux 𝓕 ρ B₀ χ ψ t) x - η * reducedCurrent 𝓕 ψ t x ^ 2 := by
   have hμ := 𝓕.μ₀_ne_zero
-  have hχ2 : ContDiff ℝ 2 ↿χ := hχ.of_le (by norm_num)
-  have hψ2 : ContDiff ℝ 2 ↿ψ := hψ.of_le (by norm_num)
-  have hdt {f : Time → Space → ℝ} (hf : ContDiff ℝ 2 ↿f) (i : Fin 3) :
-      HasFDerivAt (fun t => ∂[i] (f t) x) (fderiv ℝ (fun t => ∂[i] (f t) x) t) t ∧
-        fderiv ℝ (fun t => ∂[i] (f t) x) t 1 = ∂[i] (fun x => ∂ₜ (fun t => f t x) t) x :=
-    ⟨(space_deriv_differentiable_time hf x t).hasFDerivAt, by
-      rw [← Time.deriv_eq, time_deriv_comm_space_deriv hf]⟩
   -- The functions that occur in the flux.
   set Φ : Space → ℝ := fun x => ∂ₜ (fun t => χ t x) t with hΦ
   set Ψ : Space → ℝ := fun x => ∂ₜ (fun t => ψ t x) t with hΨ
@@ -137,97 +226,27 @@ lemma IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ 
   have hwc : ContDiff ℝ 2 w := contDiff_at_time (contDiff_perpLaplacian (n := 2) hχ) t
   have hJc : ContDiff ℝ 2 J :=
     ((contDiff_at_time (contDiff_perpLaplacian (n := 2) hψ) t).div_const _).neg
-  have hχJ : ContDiff ℝ 2 fun x => χ t x * J x := (hχt.of_le (by norm_num)).mul hJc
-  have hdx {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (i : Fin 3) : Differentiable ℝ (∂[i] f) := by
-    have h1 : ContDiff ℝ 1 fun x => fderiv ℝ f x (basis i) :=
-      (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
-    exact h1.differentiable one_ne_zero
-  have dχ : Differentiable ℝ (χ t) := hχt.differentiable (by norm_num)
-  have dψ : Differentiable ℝ (ψ t) := hψt.differentiable (by norm_num)
-  have dΦ : Differentiable ℝ Φ := hΦc.differentiable (by norm_num)
-  have dΨ : Differentiable ℝ Ψ := hΨc.differentiable (by norm_num)
-  have dJ : Differentiable ℝ J := hJc.differentiable (by norm_num)
-  have ddΦ := hdx (hΦc.of_le (by norm_num))
-  have ddψ := hdx (hψt.of_le (by norm_num))
-  have ddw := hdx hwc
-  have ddχJ := hdx hχJ
-  -- The time derivative of the energy density.
-  have htime : ∂ₜ (fun t => reducedEnergyDensity 𝓕 ρ χ ψ t x) t =
-      ρ * (∂[0] (χ t) x * ∂[0] Φ x + ∂[1] (χ t) x * ∂[1] Φ x) +
-        (∂[0] (ψ t) x * ∂[0] Ψ x + ∂[1] (ψ t) x * ∂[1] Ψ x) / 𝓕.μ₀ := by
-    have e : (fun t => reducedEnergyDensity 𝓕 ρ χ ψ t x) = fun t =>
-        ρ / 2 * ((∂[0] (χ t) x) ^ 2 + (∂[1] (χ t) x) ^ 2) +
-          (2 * 𝓕.μ₀)⁻¹ * ((∂[0] (ψ t) x) ^ 2 + (∂[1] (ψ t) x) ^ 2) := by
-      funext t
-      rw [reducedEnergyDensity]
-      ring
-    have h1 := ((((hdt hχ2 0).1.pow 2).fun_add ((hdt hχ2 1).1.pow 2)).const_mul (ρ / 2)).fun_add
-      ((((hdt hψ2 0).1.pow 2).fun_add ((hdt hψ2 1).1.pow 2)).const_mul (2 * 𝓕.μ₀)⁻¹)
-    rw [e, Time.deriv_eq]
-    refine (congrArg (fun L => L (1 : Time)) h1.fderiv).trans ?_
-    simp only [_root_.add_apply, _root_.smul_apply, (hdt hχ2 0).2, (hdt hχ2 1).2, (hdt hψ2 0).2,
-      (hdt hψ2 1).2, smul_eq_mul, nsmul_eq_mul]
-    push_cast
-    field_simp
-    ring
-  -- The divergence of the flux.
-  have h0 : ∂[0] (fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x 0) x = _ :=
-    space_deriv_linear (dχ.fun_mul (ddΦ 0)) (dΨ.fun_mul (ddψ 0))
-      ((dχ.fun_mul dχ).fun_mul (ddw 1)) (dψ.fun_mul (ddχJ 1)) ρ 𝓕.μ₀⁻¹ (ρ / 2) 1 0 x
-  have h1 : ∂[1] (fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x 1) x = _ :=
-    space_deriv_linear (dχ.fun_mul (ddΦ 1)) (dΨ.fun_mul (ddψ 1))
-      ((dχ.fun_mul dχ).fun_mul (ddw 0)) (dψ.fun_mul (ddχJ 0)) ρ 𝓕.μ₀⁻¹ (-(ρ / 2)) (-1) 1 x
-  have h2 : ∂[2] (fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x 2) x =
-      -B₀ * ∂[2] (fun x => χ t x * J x) x := by
-    have h3 := ((dχ.fun_mul dJ x).hasFDerivAt.const_mul (-B₀)).fderiv
-    exact congrArg (fun L => L (basis 2)) h3
-  have hdiv : (∇ ⬝ reducedEnergyFlux 𝓕 ρ B₀ χ ψ t) x =
-      ∂[0] (fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x 0) x +
-        ∂[1] (fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x 1) x +
-          ∂[2] (fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x 2) x := by
-    rw [Space.div, Fin.sum_univ_three]
-  have hcw : ∂[1] (∂[0] w) x = ∂[0] (∂[1] w) x := congrFun (Space.deriv_commute w hwc) x
-  have hcJ : ∂[1] (∂[0] fun x => χ t x * J x) x = ∂[0] (∂[1] fun x => χ t x * J x) x :=
-    congrFun (Space.deriv_commute _ hχJ) x
+  have hdiv := div_energyFlux (hχt.of_le (by norm_num)) (hΦc.of_le (by norm_num))
+    (hψt.of_le (by norm_num)) (hΨc.of_le (by norm_num)) hwc hJc ρ 𝓕.μ₀⁻¹ B₀ x
   -- The equations of motion.
-  have hflux := h.flux t x
-  have hvort := h.vorticity t x
-  have hlap : ∂ₜ (fun t => perpLaplacian (χ t) x) t =
-      ∂[0] (∂[0] Φ) x + ∂[1] (∂[1] Φ) x := by
-    have hc (i : Fin 3) : ContDiff ℝ 2 ↿(fun t x => ∂[i] (χ t) x) :=
-      (contDiff_uncurry_space_deriv (n := 3) hχ i).of_le (by norm_num)
-    have hcomm (i : Fin 3) : ∂ₜ (fun t => ∂[i] (fun x => ∂[i] (χ t) x) x) t =
-        ∂[i] (∂[i] Φ) x := by
-      rw [time_deriv_comm_space_deriv (hc i)]
-      congr 1
-      funext y
-      exact time_deriv_comm_space_deriv hχ2 t y
-    have hd (i : Fin 3) := space_deriv_differentiable_time (i := i) (hc i) x t
-    rw [← hcomm 0, ← hcomm 1]
-    simp only [Time.deriv_eq]
-    exact congrArg (fun L => L (1 : Time)) (fderiv_fun_add (hd 0) (hd 1))
   have hJx : perpLaplacian (ψ t) x = -(𝓕.μ₀ * J x) := by
     rw [hJ, reducedCurrent]
     field_simp
-  have hJlap : ∂[0] (∂[0] (ψ t)) x + ∂[1] (∂[1] (ψ t)) x = -(𝓕.μ₀ * J x) := hJx
-  rw [hlap] at hvort
-  have hflux' : Ψ x + (∂[0] (χ t) x * ∂[1] (ψ t) x - ∂[1] (χ t) x * ∂[0] (ψ t) x) +
-      B₀ * ∂[2] (χ t) x = -(η * J x) := by
-    rw [hJx] at hflux
+  have hflux : Ψ x + poissonBracket (χ t) (ψ t) x + B₀ * ∂[2] (χ t) x = -(η * J x) := by
     have h3 : η / 𝓕.μ₀ * -(𝓕.μ₀ * J x) = -(η * J x) := by field_simp
-    rw [h3] at hflux
-    exact hflux
-  have hvort' : ρ * (∂[0] (∂[0] Φ) x + ∂[1] (∂[1] Φ) x +
-      (∂[0] (χ t) x * ∂[1] w x - ∂[1] (χ t) x * ∂[0] w x)) =
-        B₀ * ∂[2] J x - (∂[0] (ψ t) x * ∂[1] J x - ∂[1] (ψ t) x * ∂[0] J x) := hvort
-  have hJlap' : 𝓕.μ₀⁻¹ * (∂[0] (∂[0] (ψ t)) x + ∂[1] (∂[1] (ψ t)) x) = -J x := by
-    rw [hJlap]
+    rw [← h3, ← hJx]
+    exact h.flux t x
+  have hvort : ρ * (perpLaplacian Φ x + poissonBracket (χ t) w x) =
+      B₀ * ∂[2] J x - poissonBracket (ψ t) J x := by
+    rw [← time_deriv_perpLaplacian (hχ.of_le (by norm_num))]
+    exact h.vorticity t x
+  have hJx' : 𝓕.μ₀⁻¹ * perpLaplacian (ψ t) x = -J x := by
+    rw [hJx]
     field_simp
-  rw [htime, hdiv, h0, h1, h2]
-  simp only [space_deriv_mul dχ (ddΦ _), space_deriv_mul dΨ (ddψ _),
-    space_deriv_mul (dχ.fun_mul dχ) (ddw _), space_deriv_mul dψ (ddχJ _), hcw, hcJ]
-  simp only [space_deriv_mul dχ dχ, space_deriv_mul dχ dJ, div_eq_mul_inv]
-  linear_combination J x * hflux' - χ t x * hvort' - Ψ x * hJlap'
+  rw [deriv_reducedEnergyDensity_eq (hχ.of_le (by norm_num)) (hψ.of_le (by norm_num))]
+  refine Eq.trans ?_ (congrArg (· - η * J x ^ 2) hdiv.symm)
+  simp only [div_eq_mul_inv]
+  linear_combination J x * hflux - χ t x * hvort - Ψ x * hJx'
 
 /-!
 

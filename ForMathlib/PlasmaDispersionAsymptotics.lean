@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # Asymptotic expansions of Dawson's integral and the plasma dispersion function
 
+Expansions for large argument with bounds for the remainder.
+
 ## i. Overview
 
 Let `a j = (2 j)! / (4 ^ j j!)`, so that `√π a j` is the integral of `t ^ (2 j) exp (-t²)`. For
@@ -45,6 +47,7 @@ difference `R` of `F` and the sum of `n` terms satisfies `R' + 2 z R = a n / z ^
 ## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
+* [A. Beresnyak, *NRL Plasma Formulary*][beresnyak2023], page 30
 -/
 
 public section
@@ -143,6 +146,43 @@ lemma hasDerivAt_dawsonSum (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
 
 -/
 
+/-- The remainder of the asymptotic sum for Dawson's integral, multiplied by `exp z²`, has a
+derivative with a single term. -/
+private lemma hasDerivAt_exp_sq_mul_dawson_sub (n : ℕ) {z : ℂ} (hz : z ≠ 0) :
+    HasDerivAt (fun w : ℂ => exp (w ^ 2) * (TauCeti.dawson w - dawsonSum n w))
+      (exp (z ^ 2) * (dawsonCoeff n / z ^ (2 * n))) z := by
+  have h3 : HasDerivAt (fun w : ℂ => exp (w ^ 2)) (exp (z ^ 2) * (2 * z)) z := by
+    simpa using (hasDerivAt_pow 2 z).cexp
+  refine (h3.fun_mul ((TauCeti.hasDerivAt_dawson _).fun_sub
+    (hasDerivAt_dawsonSum n hz))).congr_deriv ?_
+  ring
+
+/-- The derivative of the comparison function `K exp (b x²) / x ^ (2 n + 1)`. -/
+private lemma hasDerivAt_exp_sq_div_pow (n : ℕ) (K b : ℝ) {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun x : ℝ => K * Real.exp (b * x ^ 2) / x ^ (2 * n + 1))
+      (K * Real.exp (b * x ^ 2) * (2 * b - (2 * n + 1) / x ^ 2) / x ^ (2 * n)) x := by
+  have h1 : HasDerivAt (fun x : ℝ => K * Real.exp (b * x ^ 2))
+      (K * (Real.exp (b * x ^ 2) * (b * (2 * x)))) x := by
+    simpa using (((hasDerivAt_pow 2 x).const_mul b).exp).const_mul K
+  refine (h1.fun_div (hasDerivAt_pow (2 * n + 1) x) (by positivity)).congr_deriv ?_
+  push_cast
+  rw [pow_succ x (2 * n)]
+  have h3 : x ^ (2 * n) ≠ 0 := pow_ne_zero _ hx.ne'
+  field_simp
+
+/-- The inequality between the derivatives of the remainder and of the comparison function, without
+the common factors. It holds for `x ≥ 1` with `x ≥ (2 n + 1) / c`. -/
+private lemma dawsonCoeff_le_mul_sub (n : ℕ) {b c x K : ℝ} (hc : 0 < c) (hcb : c ≤ b)
+    (hx1 : 1 ≤ x) (hx : (2 * n + 1) / c ≤ x) (hK : dawsonCoeff n / c ≤ K) :
+    dawsonCoeff n ≤ K * (2 * b - (2 * n + 1) / x ^ 2) := by
+  have hK0 : 0 < K := (div_pos (dawsonCoeff_pos n) hc).trans_le hK
+  have h1 : (2 * n + 1) / x ^ 2 ≤ c := by
+    rw [div_le_iff₀ (by positivity)]
+    rw [div_le_iff₀ hc] at hx
+    nlinarith [mul_le_mul_of_nonneg_left hx1 (mul_pos hc (zero_lt_one.trans_le hx1)).le]
+  rw [div_le_iff₀ hc] at hK
+  exact hK.trans (mul_le_mul_of_nonneg_left (by linarith) hK0.le)
+
 /-- The comparison of the remainder along a ray. -/
 private lemma norm_remainder_le_of_ray (n : ℕ) {c s₀ K : ℝ} {ζ : ℂ} (hc : 0 < c) (hs₀ : 1 ≤ s₀)
     (hs₀n : (2 * n + 1) / c ≤ s₀) (hζ : ‖ζ‖ = 1) (hζc : c ≤ (ζ ^ 2).re)
@@ -151,41 +191,19 @@ private lemma norm_remainder_le_of_ray (n : ℕ) {c s₀ K : ℝ} {ζ : ℂ} (hc
     (hs : s₀ ≤ s) :
     ‖TauCeti.dawson (s * ζ) - dawsonSum n (s * ζ)‖ ≤ K / s ^ (2 * n + 1) := by
   have hζ0 : ζ ≠ 0 := norm_ne_zero_iff.mp (by rw [hζ]; exact one_ne_zero)
-  have hK0 : 0 < K := (div_pos (dawsonCoeff_pos n) hc).trans_le hK
   set b := (ζ ^ 2).re with hb
   set φ : ℝ → ℂ := fun s => exp ((s * ζ) ^ 2) *
     (TauCeti.dawson (s * ζ) - dawsonSum n (s * ζ)) with hφ
-  set φ' : ℝ → ℂ := fun s => ζ * exp ((s * ζ) ^ 2) * (dawsonCoeff n / (s * ζ) ^ (2 * n)) with hφ'
-  have hne {x : ℝ} (hx : 0 < x) : (x * ζ : ℂ) ≠ 0 :=
-    mul_ne_zero (by exact_mod_cast hx.ne') hζ0
+  set φ' : ℝ → ℂ := fun s => exp ((s * ζ) ^ 2) * (dawsonCoeff n / (s * ζ) ^ (2 * n)) * ζ with hφ'
   have hexp (x : ℝ) : ‖exp ((x * ζ) ^ 2)‖ = Real.exp (b * x ^ 2) := by
     rw [norm_exp, mul_pow, ← ofReal_pow, re_ofReal_mul, mul_comm]
   have hd {x : ℝ} (hx : 0 < x) : HasDerivAt φ (φ' x) x := by
     have h1 : HasDerivAt (fun x : ℝ => (x * ζ : ℂ)) ζ x := by
       simpa using (hasDerivAt_id x).ofReal_comp.mul_const ζ
-    have h2 : HasDerivAt (fun w : ℂ => exp (w ^ 2) * (TauCeti.dawson w - dawsonSum n w))
-        (exp ((x * ζ) ^ 2) * (dawsonCoeff n / (x * ζ) ^ (2 * n))) (x * ζ) := by
-      have h3 : HasDerivAt (fun w : ℂ => exp (w ^ 2)) (exp ((x * ζ) ^ 2) * (2 * (x * ζ)))
-          (x * ζ) := by
-        simpa using (hasDerivAt_pow 2 (x * ζ : ℂ)).cexp
-      refine (h3.fun_mul ((TauCeti.hasDerivAt_dawson _).fun_sub
-        (hasDerivAt_dawsonSum n (hne hx)))).congr_deriv ?_
-      ring
-    refine (h2.comp x h1).congr_deriv ?_
-    simp only [hφ']
-    ring
-  have hB {x : ℝ} (hx : 0 < x) : HasDerivAt
-      (fun x : ℝ => K * Real.exp (b * x ^ 2) / x ^ (2 * n + 1))
-      (K * Real.exp (b * x ^ 2) * (2 * b - (2 * n + 1) / x ^ 2) / x ^ (2 * n)) x := by
-    have h1 : HasDerivAt (fun x : ℝ => K * Real.exp (b * x ^ 2))
-        (K * (Real.exp (b * x ^ 2) * (b * (2 * x)))) x := by
-      simpa using (((hasDerivAt_pow 2 x).const_mul b).exp).const_mul K
-    refine (h1.fun_div (hasDerivAt_pow (2 * n + 1) x) (by positivity)).congr_deriv ?_
-    push_cast
-    rw [pow_succ x (2 * n)]
-    have h3 : x ^ (2 * n) ≠ 0 := pow_ne_zero _ hx.ne'
-    field_simp
+    exact (hasDerivAt_exp_sq_mul_dawson_sub n
+      (mul_ne_zero (by exact_mod_cast hx.ne') hζ0)).comp x h1
   have hpos {x : ℝ} (hx : x ∈ Icc s₀ s) : 0 < x := by linarith [hx.1]
+  -- the comparison function grows faster than the remainder
   have key := image_norm_le_of_norm_deriv_right_le_deriv_boundary' (f := φ) (f' := φ')
     (a := s₀) (b := s)
     (fun x hx => (hd (hpos hx)).continuousAt.continuousWithinAt)
@@ -196,29 +214,20 @@ private lemma norm_remainder_le_of_ray (n : ℕ) {c s₀ K : ℝ} {ζ : ℂ} (hc
       simp only [hφ]
       rw [norm_mul, hexp, mul_comm K, mul_div_assoc]
       exact mul_le_mul_of_nonneg_left h0 (Real.exp_pos _).le)
-    (fun x hx => (hB (hpos hx)).continuousAt.continuousWithinAt)
-    (fun x hx => (hB (hpos (Ico_subset_Icc_self hx))).hasDerivWithinAt)
+    (fun x hx => (hasDerivAt_exp_sq_div_pow n K b
+      (hpos hx)).continuousAt.continuousWithinAt)
+    (fun x hx => (hasDerivAt_exp_sq_div_pow n K b
+      (hpos (Ico_subset_Icc_self hx))).hasDerivWithinAt)
     (fun x hx => by
       have hx0 := hpos (Ico_subset_Icc_self hx)
-      have hx1 : 1 ≤ x := hs₀.trans hx.1
-      have h1 : (2 * n + 1) / x ^ 2 ≤ c := by
-        rw [div_le_iff₀ (by positivity)]
-        rw [div_le_iff₀ hc] at hs₀n
-        nlinarith [mul_le_mul_of_nonneg_left hx.1 hc.le,
-          mul_le_mul_of_nonneg_left hx1 (mul_pos hc hx0).le]
-      have h2 : dawsonCoeff n ≤ K * (2 * b - (2 * n + 1) / x ^ 2) := by
-        rw [div_le_iff₀ hc] at hK
-        refine hK.trans (mul_le_mul_of_nonneg_left ?_ hK0.le)
-        linarith
+      have h2 := dawsonCoeff_le_mul_sub n hc hζc (hs₀.trans hx.1) (hs₀n.trans hx.1) hK
       simp only [hφ']
-      rw [norm_mul, norm_mul, hζ, hexp, one_mul, norm_div, norm_pow, norm_mul, hζ, mul_one,
+      rw [norm_mul, norm_mul, hζ, hexp, mul_one, norm_div, norm_pow, norm_mul, hζ, mul_one,
         norm_real, norm_real, Real.norm_of_nonneg hx0.le,
         Real.norm_of_nonneg (dawsonCoeff_pos n).le, ← mul_div_assoc]
       refine div_le_div_of_nonneg_right ?_ (by positivity)
-      calc Real.exp (b * x ^ 2) * dawsonCoeff n
-          ≤ Real.exp (b * x ^ 2) * (K * (2 * b - (2 * n + 1) / x ^ 2)) :=
-            mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le
-        _ = _ := by ring)
+      rw [mul_comm K, mul_assoc]
+      exact mul_le_mul_of_nonneg_left h2 (Real.exp_pos _).le)
     (right_mem_Icc.mpr hs)
   simp only [hφ] at key
   rw [norm_mul, hexp, mul_comm K, mul_div_assoc] at key
@@ -393,6 +402,63 @@ private lemma exists_pow_mul_exp_neg_le (m : ℕ) {c : ℝ} (hc : 0 < c) :
   rw [Real.exp_neg, div_div, ← mul_pow, inv_le_comm₀ (Real.exp_pos _) (by positivity), inv_div]
   exact (div_le_div_of_nonneg_right h2 hm.le).trans h1
 
+/-- In the sector `|Im z| ≤ μ |Re z|` with `μ < 1` the real part of `z²` is at least
+`((1 - μ²) / 2) |z|²`. -/
+private lemma mul_sq_norm_le_re_sq {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) {z : ℂ}
+    (hz : |z.im| ≤ μ * |z.re|) : (1 - μ ^ 2) / 2 * ‖z‖ ^ 2 ≤ (z ^ 2).re := by
+  have hns : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by rw [Complex.sq_norm, normSq_apply]; ring
+  have hsq : z.im ^ 2 ≤ μ ^ 2 * z.re ^ 2 := by
+    rw [← sq_abs z.im, ← sq_abs z.re, ← mul_pow]
+    exact pow_le_pow_left₀ (abs_nonneg _) hz 2
+  have h3 : (z ^ 2).re = z.re ^ 2 - z.im ^ 2 := by rw [sq, mul_re]; ring
+  have h4 : μ ^ 2 ≤ 1 := by nlinarith
+  rw [h3, hns]
+  nlinarith [mul_le_mul_of_nonneg_left h4 (sq_nonneg z.re), sq_nonneg z.re, sq_nonneg z.im,
+    mul_nonneg (sub_nonneg.mpr h4) (sub_nonneg.mpr hsq), sq_nonneg μ]
+
+/-- The asymptotic expansion of the plasma dispersion function in the sector `c |z|² ≤ Re z²` about
+the real axis, where the term with `exp (-z²)` is smaller than each power of `1 / |z|`. -/
+private lemma exists_norm_plasmaDispersion_add_dawsonSum_le_of_re (n : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, 1 ≤ ‖z‖ → c * ‖z‖ ^ 2 ≤ (z ^ 2).re →
+      ‖plasmaDispersion z + 2 * dawsonSum n z‖ ≤ C / ‖z‖ ^ (2 * n + 1) := by
+  obtain ⟨C₁, hC₁, h₁⟩ := norm_dawson_sub_dawsonSum_le n hc
+  obtain ⟨C₂, hC₂, h₂⟩ := exists_pow_mul_exp_neg_le (2 * n + 1) hc
+  refine ⟨√π * C₂ + 2 * C₁, by positivity, fun z hz1 hre => ?_⟩
+  have h5 : ‖exp (-z ^ 2)‖ ≤ C₂ / ‖z‖ ^ (2 * n + 1) := by
+    rw [norm_exp, neg_re]
+    exact (Real.exp_le_exp.mpr (neg_le_neg hre)).trans (h₂ ‖z‖ hz1)
+  have h6 : plasmaDispersion z + 2 * dawsonSum n z =
+      I * (√π : ℝ) * exp (-z ^ 2) - 2 * (TauCeti.dawson z - dawsonSum n z) := by
+    rw [plasmaDispersion_def]
+    ring
+  rw [h6]
+  calc ‖I * (√π : ℝ) * exp (-z ^ 2) - 2 * (TauCeti.dawson z - dawsonSum n z)‖
+      ≤ √π * ‖exp (-z ^ 2)‖ + 2 * ‖TauCeti.dawson z - dawsonSum n z‖ := by
+        refine (norm_sub_le _ _).trans (le_of_eq ?_)
+        rw [norm_mul, norm_mul, norm_mul, norm_I, one_mul, norm_real,
+          Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+        norm_num
+    _ ≤ √π * (C₂ / ‖z‖ ^ (2 * n + 1)) + 2 * (C₁ / ‖z‖ ^ (2 * n + 1)) := by
+        gcongr
+        exact h₁ z hz1 hre
+    _ = _ := by ring
+
+/-- The asymptotic expansion of the plasma dispersion function in the sector `μ |z| ≤ 2 Im z` in
+the upper half-plane. -/
+private lemma norm_plasmaDispersion_add_dawsonSum_le_of_le_im (n : ℕ) {μ : ℝ} (hμ : 0 < μ) {z : ℂ}
+    (hz : 0 < ‖z‖) (h : μ * ‖z‖ ≤ 2 * z.im) :
+    ‖plasmaDispersion z + 2 * dawsonSum n z‖ ≤ 2 * dawsonCoeff n / μ / ‖z‖ ^ (2 * n + 1) := by
+  have ha := dawsonCoeff_pos n
+  have hμz : 0 < μ * ‖z‖ := mul_pos hμ hz
+  refine (norm_plasmaDispersion_add_dawsonSum_le_of_im_pos n (by linarith)).trans ?_
+  calc dawsonCoeff n / (z.im * ‖z‖ ^ (2 * n))
+      ≤ dawsonCoeff n / (μ * ‖z‖ / 2 * ‖z‖ ^ (2 * n)) := by
+        gcongr
+        linarith
+    _ = 2 * dawsonCoeff n / μ / ‖z‖ ^ (2 * n + 1) := by
+        rw [pow_succ]
+        field_simp
+
 /-- The asymptotic expansion of the plasma dispersion function in the sector
 `-κ |Re z| ≤ Im z` with `κ < 1`. For `0 < κ` this sector contains the upper half-plane and the real
 axis, and its boundary rays make an angle less than `π / 4` with the real axis. The error after `n`
@@ -404,48 +470,16 @@ lemma exists_norm_plasmaDispersion_add_dawsonSum_le (n : ℕ) {κ : ℝ} (hκ : 
   set μ : ℝ := max κ (1 / 2) with hμ
   have hμ0 : 0 < μ := lt_of_lt_of_le (by norm_num) (le_max_right _ _)
   have hμ1 : μ < 1 := max_lt hκ (by norm_num)
-  set c : ℝ := (1 - μ ^ 2) / 2 with hc
-  have hc0 : 0 < c := by have : μ ^ 2 < 1 := by nlinarith
-                         rw [hc]; linarith
-  obtain ⟨C₁, hC₁, h₁⟩ := norm_dawson_sub_dawsonSum_le n hc0
-  obtain ⟨C₂, hC₂, h₂⟩ := exists_pow_mul_exp_neg_le (2 * n + 1) hc0
-  refine ⟨√π * C₂ + 2 * C₁ + 2 * dawsonCoeff n / μ, by
-    have := dawsonCoeff_pos n; positivity, fun z hz1 hz => ?_⟩
+  have hc0 : 0 < (1 - μ ^ 2) / 2 := by nlinarith
+  obtain ⟨C, hC, h₁⟩ := exists_norm_plasmaDispersion_add_dawsonSum_le_of_re n hc0
+  have ha : 0 < 2 * dawsonCoeff n / μ := by
+    have := dawsonCoeff_pos n
+    positivity
+  refine ⟨C + 2 * dawsonCoeff n / μ, by positivity, fun z hz1 hz => ?_⟩
   have hz0 : 0 < ‖z‖ := by linarith
-  have ha := dawsonCoeff_pos n
-  have hns : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by rw [Complex.sq_norm, normSq_apply]; ring
   by_cases hs : |z.im| ≤ μ * |z.re|
-  · have hsq : z.im ^ 2 ≤ μ ^ 2 * z.re ^ 2 := by
-      rw [← sq_abs z.im, ← sq_abs z.re, ← mul_pow]
-      exact pow_le_pow_left₀ (abs_nonneg _) hs 2
-    have hre : c * ‖z‖ ^ 2 ≤ (z ^ 2).re := by
-      have h3 : (z ^ 2).re = z.re ^ 2 - z.im ^ 2 := by rw [sq, mul_re]; ring
-      have h4 : μ ^ 2 ≤ 1 := by nlinarith
-      rw [h3, hns, hc]
-      nlinarith [mul_le_mul_of_nonneg_left h4 (sq_nonneg z.re), sq_nonneg z.re, sq_nonneg z.im,
-        mul_nonneg (sub_nonneg.mpr h4) (sub_nonneg.mpr hsq), sq_nonneg μ]
-    have h5 : ‖exp (-z ^ 2)‖ ≤ C₂ / ‖z‖ ^ (2 * n + 1) := by
-      rw [norm_exp, neg_re]
-      exact (Real.exp_le_exp.mpr (neg_le_neg hre)).trans (h₂ ‖z‖ hz1)
-    have h6 : plasmaDispersion z + 2 * dawsonSum n z =
-        I * (√π : ℝ) * exp (-z ^ 2) - 2 * (TauCeti.dawson z - dawsonSum n z) := by
-      rw [plasmaDispersion_def]
-      ring
-    rw [h6]
-    calc ‖I * (√π : ℝ) * exp (-z ^ 2) - 2 * (TauCeti.dawson z - dawsonSum n z)‖
-        ≤ √π * ‖exp (-z ^ 2)‖ + 2 * ‖TauCeti.dawson z - dawsonSum n z‖ := by
-          refine (norm_sub_le _ _).trans (le_of_eq ?_)
-          rw [norm_mul, norm_mul, norm_mul, norm_I, one_mul, norm_real,
-            Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-          norm_num
-      _ ≤ √π * (C₂ / ‖z‖ ^ (2 * n + 1)) + 2 * (C₁ / ‖z‖ ^ (2 * n + 1)) := by
-          gcongr
-          exact h₁ z hz1 hre
-      _ ≤ _ := by
-          rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
-          refine div_le_div_of_nonneg_right ?_ (by positivity)
-          have : 0 ≤ 2 * dawsonCoeff n / μ := by positivity
-          linarith
+  · refine (h₁ z hz1 (mul_sq_norm_le_re_sq hμ0.le hμ1 hs)).trans ?_
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
   · push Not at hs
     have him : 0 < z.im := by
       by_contra h
@@ -458,15 +492,5 @@ lemma exists_norm_plasmaDispersion_add_dawsonSum_le (n : ℕ) {κ : ℝ} (hκ : 
       have := norm_le_abs_re_add_abs_im z
       rw [abs_of_pos him] at this
       nlinarith
-    refine (norm_plasmaDispersion_add_dawsonSum_le_of_im_pos n him).trans ?_
-    calc dawsonCoeff n / (z.im * ‖z‖ ^ (2 * n))
-        ≤ dawsonCoeff n / (μ * ‖z‖ / 2 * ‖z‖ ^ (2 * n)) := by
-          gcongr
-          linarith
-      _ = 2 * dawsonCoeff n / μ / ‖z‖ ^ (2 * n + 1) := by
-          rw [pow_succ]
-          field_simp
-      _ ≤ _ := by
-          refine div_le_div_of_nonneg_right ?_ (by positivity)
-          have : 0 ≤ √π * C₂ + 2 * C₁ := by positivity
-          linarith
+    refine (norm_plasmaDispersion_add_dawsonSum_le_of_le_im n hμ0 hz0 h7).trans ?_
+    exact div_le_div_of_nonneg_right (by linarith) (by positivity)

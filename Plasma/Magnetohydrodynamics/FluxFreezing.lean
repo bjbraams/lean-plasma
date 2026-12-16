@@ -12,6 +12,8 @@ import ForMathlib.FlowCarriedField
 
 # The magnetic field carried by a perfectly conducting fluid
 
+The magnetic flux through a surface that moves with the fluid is constant.
+
 ## i. Overview
 
 Let `X t a` be the position at time `t` of the element of fluid that starts at `a`. In ideal

@@ -20,6 +20,8 @@ import Mathlib.Tactic.LinearCombination
 
 # The trapped electron mode
 
+The growth of a drift wave that is driven by trapped electrons.
+
 ## i. Overview
 
 The model describes a drift wave of small amplitude in a torus with a fraction `f` of trapped
@@ -279,14 +281,14 @@ private lemma exists_factorization (p q : ℂ) :
   refine ⟨(-p + s) / 2, (-p - s) / 2, fun z => ?_⟩
   linear_combination hs / 4
 
-/-- **The dissipative trapped electron mode.** With collisions there is exactly one growing mode,
-for every value of the precession frequency. -/
-lemma existsUnique_unstable_collisional (hf0 : 0 < f) (hf : f < 1 + b) (hb : 0 < b)
-    (hωs : ωs ≠ 0) (hν : 0 < ν) :
-    ∃! ω : ℂ, 0 < ω.im ∧ trappedElectronPolynomial f b ωs d ν ω = 0 := by
+/-- The factorization of the quadratic polynomial in the dispersion relation. The sum of the
+imaginary parts of its zeros is negative. -/
+private lemma exists_trappedElectronPolynomial_eq_mul (hf : f < 1 + b) :
+    ∃ z₁ z₂ : ℂ, z₁.im + z₂.im = -(ν * (1 + b) / (1 + b - f)) ∧
+      ∀ ω, trappedElectronPolynomial f b ωs d ν ω =
+        ((1 + b - f : ℝ) : ℂ) * ((ω - z₁) * (ω - z₂)) := by
   set A := 1 + b - f with hA
   have hA0 : 0 < A := by rw [hA]; linarith
-  have hb1 : 0 < 1 + b := by linarith
   have hAc : (A : ℂ) ≠ 0 := by exact_mod_cast hA0.ne'
   obtain ⟨z₁, z₂, hz⟩ := exists_factorization
     ((-((1 - f) * ωs + (1 + b) * d) + I * (ν * (1 + b))) / A) ((ωs * d - I * (ν * ωs)) / A)
@@ -296,70 +298,78 @@ lemma existsUnique_unstable_collisional (hf0 : 0 < f) (hf : f < 1 + b) (hb : 0 <
     rw [hA]
     push_cast
     ring
-  -- the sum of the imaginary parts of the zeros is negative
-  have hsum : z₁.im + z₂.im = -(ν * (1 + b) / A) := by
-    have h1 : z₁ + z₂ = ((1 - f) * ωs + (1 + b) * d - I * (ν * (1 + b))) / A := by
-      have h0 := hz 0
-      have h1 := hz 1
-      have h2 : z₁ + z₂ = -((-((1 - f) * ωs + (1 + b) * d) + I * (ν * (1 + b))) / A) := by
-        linear_combination h1 - h0
-      rw [h2]
-      ring
-    have h2 := congrArg Complex.im h1
-    rw [div_ofReal_im] at h2
-    simp at h2
+  refine ⟨z₁, z₂, ?_, hfac⟩
+  have h1 : z₁ + z₂ = ((1 - f) * ωs + (1 + b) * d - I * (ν * (1 + b))) / A := by
+    have h0 := hz 0
+    have h1 := hz 1
+    have h2 : z₁ + z₂ = -((-((1 - f) * ωs + (1 + b) * d) + I * (ν * (1 + b))) / A) := by
+      linear_combination h1 - h0
     rw [h2]
     ring
+  have h2 := congrArg Complex.im h1
+  rw [div_ofReal_im] at h2
+  simp at h2
+  rw [h2]
+  ring
+
+/-- Let the quadratic polynomial `(z - z₁) (z - z₂)` have a positive value at a real point `x`, and
+let the sum of the imaginary parts of its zeros be negative. Then one of the zeros lies in the upper
+half-plane and the other one in the lower half-plane. -/
+private lemma im_pos_and_im_neg_of_mul_eq {z₁ z₂ : ℂ} {x c : ℝ} (hsum : z₁.im + z₂.im < 0)
+    (hc : 0 < c) (hval : (x - z₁) * (x - z₂) = (c : ℂ)) :
+    (0 < z₁.im ∧ z₂.im < 0) ∨ (0 < z₂.im ∧ z₁.im < 0) := by
+  have hre := congrArg Complex.re hval
+  have him := congrArg Complex.im hval
+  simp only [mul_re, mul_im, sub_re, sub_im, ofReal_re, ofReal_im, zero_sub] at hre him
+  have him' : (x - z₁.re) * z₂.im + (x - z₂.re) * z₁.im = 0 := by linear_combination -him
+  have hre' : 0 < (x - z₁.re) * (x - z₂.re) - z₁.im * z₂.im := by linarith
+  set a₁ := x - z₁.re
+  set a₂ := x - z₂.re
+  rcases lt_or_ge 0 z₁.im with h1 | h1
+  · exact .inl ⟨h1, by linarith⟩
+  rcases lt_or_ge 0 z₂.im with h2 | h2
+  · exact .inr ⟨h2, by linarith⟩
+  -- Both imaginary parts would be zero.
+  exfalso
+  have h3 : 0 ≤ z₁.im * z₂.im := mul_nonneg_of_nonpos_of_nonpos h1 h2
+  have h4 : 0 < a₁ * a₂ := by linarith
+  have h5 : a₁ * a₂ * z₂.im + a₂ ^ 2 * z₁.im = 0 := by linear_combination a₂ * him'
+  have h6 : a₂ ≠ 0 := fun h => by rw [h, mul_zero] at h4; exact h4.false
+  have h7 : a₁ * a₂ * z₂.im ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h4.le h2
+  have h8 : a₂ ^ 2 * z₁.im ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) h1
+  have h9 : z₂.im = 0 := by
+    have h10 : a₁ * a₂ * z₂.im = 0 := by linarith
+    exact (mul_eq_zero.mp h10).resolve_left h4.ne'
+  have h11 : z₁.im = 0 := by
+    have h10 : a₂ ^ 2 * z₁.im = 0 := by linarith
+    exact (mul_eq_zero.mp h10).resolve_left (pow_ne_zero 2 h6)
+  linarith
+
+/-- **The dissipative trapped electron mode.** With collisions there is exactly one growing mode,
+for every value of the precession frequency. -/
+lemma existsUnique_unstable_collisional (hf0 : 0 < f) (hf : f < 1 + b) (hb : 0 < b)
+    (hωs : ωs ≠ 0) (hν : 0 < ν) :
+    ∃! ω : ℂ, 0 < ω.im ∧ trappedElectronPolynomial f b ωs d ν ω = 0 := by
+  have hA0 : 0 < 1 + b - f := by linarith
+  have hA : ((1 + b - f : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hA0.ne'
+  have hb1 : 0 < 1 + b := by linarith
+  obtain ⟨z₁, z₂, hsum, hfac⟩ :=
+    exists_trappedElectronPolynomial_eq_mul (ωs := ωs) (d := d) (ν := ν) hf
   have hsum0 : z₁.im + z₂.im < 0 := by
     rw [hsum]
     exact neg_neg_of_pos (by positivity)
   -- the value of the polynomial at the frequency `ω_s / (1 + b)`
-  set x := ωs / (1 + b) with hx
-  have hval : (A : ℂ) * ((x - z₁) * (x - z₂)) = (f * b * x ^ 2 : ℝ) := by
-    rw [← hfac, trappedElectronPolynomial]
+  obtain ⟨x, hx⟩ : ∃ x, x = ωs / (1 + b) := ⟨_, rfl⟩
+  have hx0 : x ≠ 0 := hx ▸ div_ne_zero hωs hb1.ne'
+  have hval : (x - z₁) * (x - z₂) = (f * b * x ^ 2 / (1 + b - f) : ℝ) := by
+    rw [ofReal_div, eq_div_iff hA, mul_comm, ← hfac, trappedElectronPolynomial]
     have h1 : ωs = (1 + b) * x := by rw [hx]; field_simp
     rw [h1]
     push_cast
     ring
-  have hx0 : x ≠ 0 := div_ne_zero hωs hb1.ne'
-  have hpos : 0 < f * b * x ^ 2 := by positivity
-  have hre := congrArg Complex.re hval
-  have him := congrArg Complex.im hval
-  simp only [mul_re, mul_im, sub_re, sub_im, ofReal_re, ofReal_im,
-    zero_sub] at hre him
-  have him' : (x - z₁.re) * z₂.im + (x - z₂.re) * z₁.im = 0 := by
-    refine (mul_eq_zero.mp ?_).resolve_left hA0.ne'
-    linear_combination -him
-  have hre' : 0 < (x - z₁.re) * (x - z₂.re) - z₁.im * z₂.im := by
-    refine pos_of_mul_pos_right (a := A) ?_ hA0.le
-    have h1 : A * ((x - z₁.re) * (x - z₂.re) - z₁.im * z₂.im) = f * b * x ^ 2 := by
-      linear_combination hre
-    rw [h1]
-    exact hpos
-  set a₁ := x - z₁.re
-  set a₂ := x - z₂.re
-  -- exactly one of the two imaginary parts is positive
-  have hone : (0 < z₁.im ∧ z₂.im < 0) ∨ (0 < z₂.im ∧ z₁.im < 0) := by
-    rcases lt_or_ge 0 z₁.im with h1 | h1
-    · exact .inl ⟨h1, by linarith⟩
-    rcases lt_or_ge 0 z₂.im with h2 | h2
-    · exact .inr ⟨h2, by linarith⟩
-    exfalso
-    have h3 : 0 ≤ z₁.im * z₂.im := mul_nonneg_of_nonpos_of_nonpos h1 h2
-    have h4 : 0 < a₁ * a₂ := by linarith
-    have h5 : a₁ * a₂ * z₂.im + a₂ ^ 2 * z₁.im = 0 := by linear_combination a₂ * him'
-    have h6 : a₂ ≠ 0 := fun h => by rw [h, mul_zero] at h4; exact h4.false
-    have h7 : a₁ * a₂ * z₂.im ≤ 0 := mul_nonpos_of_nonneg_of_nonpos h4.le h2
-    have h8 : a₂ ^ 2 * z₁.im ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) h1
-    have h9 : z₂.im = 0 := by
-      have h10 : a₁ * a₂ * z₂.im = 0 := by linarith
-      exact (mul_eq_zero.mp h10).resolve_left h4.ne'
-    have h11 : z₁.im = 0 := by
-      have h10 : a₂ ^ 2 * z₁.im = 0 := by linarith
-      exact (mul_eq_zero.mp h10).resolve_left (pow_ne_zero 2 h6)
-    linarith
+  have hone := im_pos_and_im_neg_of_mul_eq hsum0 (by positivity) hval
   have hzero (ω : ℂ) : trappedElectronPolynomial f b ωs d ν ω = 0 ↔ ω = z₁ ∨ ω = z₂ := by
-    rw [hfac, mul_eq_zero, or_iff_right hAc, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+    rw [hfac, mul_eq_zero, or_iff_right hA, mul_eq_zero, sub_eq_zero, sub_eq_zero]
   rcases hone with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · refine ⟨z₁, ⟨h1, (hzero _).mpr (.inl rfl)⟩, fun ω hω => ?_⟩
     rcases (hzero ω).mp hω.2 with h | h

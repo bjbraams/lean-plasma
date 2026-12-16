@@ -12,6 +12,8 @@ public import Plasma.Reconnection.HarrisTearing
 
 # The outer equation of the tearing mode
 
+The perturbed flux outside the resistive layer of a plane current sheet.
+
 ## i. Overview
 
 A plane current sheet has the flux function `ψ₀(x)`. The component of the magnetic field along `y`

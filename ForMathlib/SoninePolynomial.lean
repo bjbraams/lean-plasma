@@ -16,6 +16,8 @@ import Mathlib.RingTheory.Polynomial.Pochhammer
 
 # Associated Laguerre polynomials with a real parameter
 
+The orthogonality and the norm of the associated Laguerre polynomials.
+
 ## i. Overview
 
 For a real number `α > -1` the Sonine polynomial, or associated Laguerre polynomial, of degree `n`

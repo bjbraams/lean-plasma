@@ -11,6 +11,8 @@ public import Plasma.KineticEquation.MomentEquations
 
 # The momentum equation of a species
 
+Newton's law for the fluid of one species.
+
 ## i. Overview
 
 The first velocity moment of the kinetic equation is the balance of momentum of a species. With the
@@ -33,6 +35,8 @@ The equation is exact. It does not determine the pressure tensor.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on moment
   equations. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 36, for the momentum
+  equation of a species in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

@@ -12,6 +12,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 # Omnigenous fields
 
+Fields in which trapped particles have no mean radial drift.
+
 ## i. Overview
 
 A magnetic field is omnigenous on a surface if the second invariant of the trapped particles does

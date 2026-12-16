@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The derivation of the ballooning equation
 
+The potential energy of short-wavelength modes in a tokamak of large aspect ratio.
+
 ## i. Overview
 
 The `s`–`α` model describes a tokamak with circular flux surfaces at large aspect ratio. This module

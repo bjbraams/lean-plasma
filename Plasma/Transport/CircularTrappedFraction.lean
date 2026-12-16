@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # The effective trapped fraction at large aspect ratio
 
+For a small inverse aspect ratio `ε` the trapped fraction is proportional to `√ε`.
+
 ## i. Overview
 
 In a tokamak with circular magnetic surfaces and inverse aspect ratio `ε` the field strength is
@@ -567,24 +569,14 @@ private lemma abs_integral_excess_sub_le {ε : ℝ} (h0 : 0 < ε) (h1 : ε ≤ 1
             _ ≤ ε * z ^ (-(3 / 2) : ℝ) := by gcongr
     _ = 2 * ε := by rw [integral_const_mul, integral_rpow_three]; ring
 
-/-- **The effective trapped fraction at large aspect ratio.** For a circular surface with the
-inverse aspect ratio `ε ≤ 1 / 2` the effective trapped fraction differs from `c √ε` by at most
-`12 ε`. -/
-lemma abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B₀) (h0 : 0 < ε)
-    (h1 : ε ≤ 1 / 2) :
-    |effectiveTrappedFraction (circularSurfaceMeasure ε) (fun θ => B₀ / (1 + ε * Real.cos θ))
-      (B₀ / (1 - ε)) - trappedFractionCoefficient * √ε| ≤ 12 * ε := by
-  have hs := Real.sqrt_pos.mpr h0
-  have hs1 : √ε ≤ 1 := by rw [Real.sqrt_le_one]; linarith
+/-- The weight `1 + ε cos θ` in the average over the surface changes the integral over the passing
+particles by a relative amount of order `ε`. -/
+private lemma integral_div_weightedMean_mem {ε : ℝ} (h0 : 0 < ε) (h1 : ε ≤ 1 / 2) :
+    (1 - ε) * (∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / meanSqrtAddCos z) ≤
+        ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / weightedMeanSqrtAddCos ε z ∧
+      ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / weightedMeanSqrtAddCos ε z ≤
+        (1 + 2 * ε) * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / meanSqrtAddCos z := by
   have h1e : 1 ≤ 1 / ε := by rw [le_div_iff₀ h0]; linarith
-  have hscale := effectiveTrappedFraction_const_mul (circularSurfaceMeasure ε)
-    (fun θ => 1 / (1 + ε * Real.cos θ)) (1 / (1 - ε)) hB
-  simp only [mul_one_div] at hscale
-  rw [hscale, effectiveTrappedFraction, integral_passing_eq h0 h1]
-  obtain ⟨hb1, hb2⟩ := integral_sq_field_mem h0.le h1
-  set b := ∫ θ, (1 / (1 + ε * Real.cos θ)) ^ 2 ∂circularSurfaceMeasure ε
-  set I := √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / weightedMeanSqrtAddCos ε z with hI
-  set J := √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / meanSqrtAddCos z with hJ
   have hmem (z : ℝ) (hz : z ∈ Icc 1 (1 / ε)) : 0 ≤ 1 - ε * z ∧ 0 < meanSqrtAddCos z ∧
       (1 - ε) * meanSqrtAddCos z ≤ weightedMeanSqrtAddCos ε z ∧
       weightedMeanSqrtAddCos ε z ≤ (1 + ε) * meanSqrtAddCos z := by
@@ -604,21 +596,16 @@ lemma abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B�
     rw [uIcc_of_le h1e]
     exact (by fun_prop : Continuous fun z => 1 - ε * z).continuousOn.div
       continuous_meanSqrtAddCos.continuousOn fun z hz => (hmem z hz).2.1.ne'
-  -- the weight changes the integral by a relative amount of order `ε`
-  have hI1 : (1 - ε) * J ≤ I := by
-    rw [hI, hJ, mul_left_comm, ← intervalIntegral.integral_const_mul]
-    refine mul_le_mul_of_nonneg_left ?_ hs.le
-    refine intervalIntegral.integral_mono_on h1e (hiJ.const_mul _) hiI fun z hz => ?_
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul (1 + 2 * ε)]
+  constructor
+  · refine intervalIntegral.integral_mono_on h1e (hiJ.const_mul _) hiI fun z hz => ?_
     obtain ⟨h2, h3, h4, h5⟩ := hmem z hz
     rw [mul_div_assoc', div_le_div_iff₀ h3 (hwpos z hz)]
     have h6 : (1 - ε) * weightedMeanSqrtAddCos ε z ≤ meanSqrtAddCos z := by
       nlinarith [mul_le_mul_of_nonneg_left h5 (by linarith : 0 ≤ 1 - ε),
         mul_nonneg (sq_nonneg ε) h3.le]
     nlinarith [mul_le_mul_of_nonneg_left h6 h2]
-  have hI2 : I ≤ (1 + 2 * ε) * J := by
-    rw [hI, hJ, mul_left_comm, ← intervalIntegral.integral_const_mul (1 + 2 * ε)]
-    refine mul_le_mul_of_nonneg_left ?_ hs.le
-    refine intervalIntegral.integral_mono_on h1e hiI (hiJ.const_mul _) fun z hz => ?_
+  · refine intervalIntegral.integral_mono_on h1e hiI (hiJ.const_mul _) fun z hz => ?_
     obtain ⟨h2, h3, h4, h5⟩ := hmem z hz
     rw [mul_div_assoc', div_le_div_iff₀ (hwpos z hz) h3]
     have h6 : meanSqrtAddCos z ≤ (1 + 2 * ε) * weightedMeanSqrtAddCos ε z := by
@@ -627,23 +614,57 @@ lemma abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B�
         mul_nonneg (mul_nonneg h0.le (by linarith)) h3.le
       nlinarith
     nlinarith [mul_le_mul_of_nonneg_left h6 h2]
+
+/-- The integral over the passing particles without the weight as the sum of the elementary part and
+the integral of the excess. -/
+private lemma integral_div_meanSqrtAddCos_eq {ε : ℝ} (h0 : 0 < ε) (h1 : ε ≤ 1 / 2) :
+    √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / meanSqrtAddCos z =
+      4 / 3 - 2 * √ε + 2 / 3 * ε * √ε +
+        √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) * passingExcess z := by
+  have h1e : 1 ≤ 1 / ε := by rw [le_div_iff₀ h0]; linarith
+  rw [← integral_elementary h0 h1, ← mul_add, ← intervalIntegral.integral_add]
+  · congr 1
+    refine intervalIntegral.integral_congr fun z _ => ?_
+    simp only [passingExcess]
+    ring
+  · refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le h1e]
+    exact (by fun_prop : Continuous fun z => 1 - ε * z).continuousOn.mul
+      (Real.continuous_sqrt.continuousOn.inv₀ fun z hz =>
+        (Real.sqrt_pos.mpr (by linarith [hz.1])).ne')
+  · refine ContinuousOn.intervalIntegrable ?_
+    rw [uIcc_of_le h1e]
+    exact (by fun_prop : Continuous fun z => 1 - ε * z).continuousOn.mul
+      (continuousOn_passingExcess.mono Icc_subset_Ici_self)
+
+/-- **The effective trapped fraction at large aspect ratio.** For a circular surface with the
+inverse aspect ratio `ε ≤ 1 / 2` the effective trapped fraction differs from `c √ε` by at most
+`12 ε`. -/
+lemma abs_effectiveTrappedFraction_circular_sub_le {B₀ ε : ℝ} (hB : 0 < B₀) (h0 : 0 < ε)
+    (h1 : ε ≤ 1 / 2) :
+    |effectiveTrappedFraction (circularSurfaceMeasure ε) (fun θ => B₀ / (1 + ε * Real.cos θ))
+      (B₀ / (1 - ε)) - trappedFractionCoefficient * √ε| ≤ 12 * ε := by
+  have hs := Real.sqrt_pos.mpr h0
+  have hs1 : √ε ≤ 1 := by rw [Real.sqrt_le_one]; linarith
+  have hscale := effectiveTrappedFraction_const_mul (circularSurfaceMeasure ε)
+    (fun θ => 1 / (1 + ε * Real.cos θ)) (1 / (1 - ε)) hB
+  simp only [mul_one_div] at hscale
+  rw [hscale, effectiveTrappedFraction, integral_passing_eq h0 h1]
+  obtain ⟨hb1, hb2⟩ := integral_sq_field_mem h0.le h1
+  set b := ∫ θ, (1 / (1 + ε * Real.cos θ)) ^ 2 ∂circularSurfaceMeasure ε
+  set I := √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / weightedMeanSqrtAddCos ε z with hI
+  set J := √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) / meanSqrtAddCos z with hJ
+  -- the weight changes the integral by a relative amount of order `ε`
+  obtain ⟨hw1, hw2⟩ := integral_div_weightedMean_mem h0 h1
+  have hI1 : (1 - ε) * J ≤ I := by
+    rw [hI, hJ, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left hw1 hs.le
+  have hI2 : I ≤ (1 + 2 * ε) * J := by
+    rw [hI, hJ, mul_left_comm]
+    exact mul_le_mul_of_nonneg_left hw2 hs.le
   -- the value of the integral without the weight
-  have hJe : J = 4 / 3 - 2 * √ε + 2 / 3 * ε * √ε +
-      √ε * ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) * passingExcess z := by
-    rw [← integral_elementary h0 h1, hJ, ← mul_add, ← intervalIntegral.integral_add]
-    · congr 1
-      refine intervalIntegral.integral_congr fun z _ => ?_
-      simp only [passingExcess]
-      ring
-    · refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le h1e]
-      exact (by fun_prop : Continuous fun z => 1 - ε * z).continuousOn.mul
-        (Real.continuous_sqrt.continuousOn.inv₀ fun z hz =>
-          (Real.sqrt_pos.mpr (by linarith [hz.1])).ne')
-    · refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le h1e]
-      exact (by fun_prop : Continuous fun z => 1 - ε * z).continuousOn.mul
-        (continuousOn_passingExcess.mono Icc_subset_Ici_self)
+  have hJe := integral_div_meanSqrtAddCos_eq h0 h1
+  rw [← hJ] at hJe
   have hE := abs_le.mp (abs_integral_excess_sub_le h0 h1)
   obtain ⟨hD1, hD2⟩ := integral_passingExcess_mem
   set E := ∫ z in (1 : ℝ)..1 / ε, (1 - ε * z) * passingExcess z

@@ -18,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Gaussian averages of the Bessel function `J₀` in the plane
 
+The Gaussian mean of `J₀²` in terms of the modified Bessel function `I₀`.
+
 ## i. Overview
 
 The average of `J₀ (a |v|) ^ 2` over the plane with the Gaussian weight `(β / π) exp (-β |v|²)` is
@@ -207,6 +209,44 @@ lemma besselJZero_sq_le_one (x : ℝ) : besselJZero x ^ 2 ≤ 1 := by
 lemma continuous_besselJZero : Continuous besselJZero :=
   continuous_iff_continuousAt.mpr fun x => (hasDerivAt_besselJZero x).continuousAt
 
+/-- The Gaussian average of `J₀ (a |v|)` times a plane wave with the wavenumber `a` in the direction
+`φ` is the weight `exp (-b) I₀ b` with `b = a² / (2 β)` for every direction. -/
+private lemma integral_gaussian_mul_besselJZero_mul_cexp {β : ℝ} (hβ : 0 < β) (a φ : ℝ) :
+    ∫ v : ℝ × ℝ, ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ) *
+      besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) * cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I) =
+        (besselWeight (a ^ 2 / (2 * β)) 0 : ℂ) := by
+  set b := a ^ 2 / (2 * β) with hb
+  set G : ℝ × ℝ → ℂ := fun v => ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ)
+  have hGi : Integrable G := integrable_gaussian hβ
+  have h2π : (2 * π : ℂ) ≠ 0 := by simp [pi_ne_zero]
+  have hFi : Integrable fun v : ℝ × ℝ => G v * cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I) :=
+    (hGi.bdd_mul (c := 1) (f := fun v : ℝ × ℝ => cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I))
+      (by fun_prop) (.of_forall fun v => by rw [norm_exp_ofReal_mul_I])).congr
+        (.of_forall fun v => mul_comm _ _)
+  have h1 := integral_mul_besselJZero hFi a
+  have h2 (θ : ℝ) : ∫ v : ℝ × ℝ, G v * cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I) *
+      cexp ((a * (v.1 * cos θ + v.2 * sin θ) : ℝ) * I) =
+        (rexp (-(b * (1 + cos (θ - φ)))) : ℂ) := by
+    have h3 := (gaussian_mul_exp hβ (a * (cos φ + cos θ)) (a * (sin φ + sin θ))).2
+    have h4 : -((a * (cos φ + cos θ)) ^ 2 + (a * (sin φ + sin θ)) ^ 2) / (4 * β) =
+        -(b * (1 + cos (θ - φ))) := by
+      rw [hb, cos_sub]
+      field_simp
+      linear_combination (-2 * a ^ 2) * (sin_sq_add_cos_sq φ + sin_sq_add_cos_sq θ)
+    rw [h4] at h3
+    rw [← h3]
+    refine integral_congr_ae (.of_forall fun v => ?_)
+    dsimp only
+    rw [mul_assoc, ← Complex.exp_add]
+    congr 2
+    push_cast
+    ring
+  simp only [h2] at h1
+  rw [intervalIntegral.integral_ofReal, integral_exp_one_add_cos, ofReal_mul, ofReal_mul,
+    ofReal_ofNat] at h1
+  rw [← mul_left_cancel₀ h2π h1]
+  exact integral_congr_ae (.of_forall fun v => mul_right_comm _ _ _)
+
 /-- The average of `J₀ (a |v|) ^ 2` with the Gaussian weight `(β / π) exp (-β |v|²)` in the plane is
 `exp (-b) I₀ b` with `b = a² / (2 β)`. -/
 lemma integral_gaussian_mul_besselJZero_sq {β : ℝ} (hβ : 0 < β) (a : ℝ) :
@@ -218,51 +258,18 @@ lemma integral_gaussian_mul_besselJZero_sq {β : ℝ} (hβ : 0 < β) (a : ℝ) :
   have h2π : (2 * π : ℂ) ≠ 0 := by simp [pi_ne_zero]
   have hJc : Continuous fun v : ℝ × ℝ => (besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) : ℂ) :=
     continuous_ofReal.comp (continuous_besselJZero.comp (by fun_prop))
-  -- One factor `J₀` and one plane wave.
-  have hstep (φ : ℝ) : ∫ v, (G v * besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2))) *
-      cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I) = (besselWeight b 0 : ℂ) := by
-    have hFi : Integrable fun v : ℝ × ℝ => G v * cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I) :=
-      (hGi.bdd_mul (c := 1) (f := fun v : ℝ × ℝ => cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I))
-        (by fun_prop) (.of_forall fun v => by rw [norm_exp_ofReal_mul_I])).congr
-          (.of_forall fun v => mul_comm _ _)
-    have h1 := integral_mul_besselJZero hFi a
-    have h2 (θ : ℝ) : ∫ v : ℝ × ℝ, G v * cexp ((a * (v.1 * cos φ + v.2 * sin φ) : ℝ) * I) *
-        cexp ((a * (v.1 * cos θ + v.2 * sin θ) : ℝ) * I) =
-          (rexp (-(b * (1 + cos (θ - φ)))) : ℂ) := by
-      have h3 := (gaussian_mul_exp hβ (a * (cos φ + cos θ)) (a * (sin φ + sin θ))).2
-      have h4 : -((a * (cos φ + cos θ)) ^ 2 + (a * (sin φ + sin θ)) ^ 2) / (4 * β) =
-          -(b * (1 + cos (θ - φ))) := by
-        rw [hb, cos_sub]
-        field_simp
-        linear_combination (-2 * a ^ 2) * (sin_sq_add_cos_sq φ + sin_sq_add_cos_sq θ)
-      rw [h4] at h3
-      rw [← h3]
-      refine integral_congr_ae (.of_forall fun v => ?_)
-      dsimp only
-      rw [mul_assoc, ← Complex.exp_add]
-      congr 2
-      push_cast
-      ring
-    simp only [h2] at h1
-    rw [intervalIntegral.integral_ofReal, integral_exp_one_add_cos, ofReal_mul, ofReal_mul,
-      ofReal_ofNat] at h1
-    have h5 := mul_left_cancel₀ h2π h1
-    rw [← h5]
-    exact integral_congr_ae (.of_forall fun v => mul_right_comm _ _ _)
   have hFi : Integrable fun v : ℝ × ℝ => G v * besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) :=
     (hGi.bdd_mul (c := 1) hJc.aestronglyMeasurable (.of_forall fun v => by
       rw [norm_real, Real.norm_eq_abs]
       exact abs_besselJZero_le_one _)).congr (.of_forall fun v => mul_comm _ _)
   have h1 := integral_mul_besselJZero hFi a
-  simp only [hstep] at h1
+  simp only [hG, integral_gaussian_mul_besselJZero_mul_cexp hβ, ← hb] at h1
   rw [intervalIntegral.integral_const, sub_zero, real_smul, ofReal_mul, ofReal_ofNat] at h1
   have h2 := mul_left_cancel₀ h2π h1
   have h3 : ((∫ v : ℝ × ℝ, β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) *
       besselJZero (a * √(v.1 ^ 2 + v.2 ^ 2)) ^ 2 : ℝ) : ℂ) = (besselWeight b 0 : ℂ) := by
     rw [← h2]
     refine integral_complex_ofReal.symm.trans (integral_congr_ae (.of_forall fun v => ?_))
-    dsimp only
-    rw [hG]
     push_cast
     ring
   exact_mod_cast h3

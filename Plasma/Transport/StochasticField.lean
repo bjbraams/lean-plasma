@@ -11,6 +11,8 @@ import TauCeti.Probability.Distributions.Gaussian.Moments
 
 # Transport along stochastic field lines
 
+The heat conduction that results from the random walk of field lines.
+
 ## i. Overview
 
 In a stochastic magnetic field the radial displacement `Δr` of a field line over the length `l` has

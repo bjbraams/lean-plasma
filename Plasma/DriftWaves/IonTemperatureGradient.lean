@@ -14,6 +14,8 @@ import Mathlib.Tactic.Linarith
 
 # A fluid model of the ion temperature gradient mode
 
+The growth of a toroidal drift wave that is driven by the ion temperature gradient.
+
 ## i. Overview
 
 The model describes a wave of small amplitude with the frequency `ω` at one position in a torus. All

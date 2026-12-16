@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus at a Liouville number
 
+Smooth right-hand sides without a continuous solution.
+
 ## i. Overview
 
 For a Liouville number `ι` the divisors `n + ι m` with integers `m` and `n` are smaller than any
@@ -229,6 +231,113 @@ private lemma exists_divisor_sequence {ι : ℝ} (hι : Liouville ι) :
       exact (hP2 (j + 1) ⟨min ((1 / 2) ^ (j + 1)) (((S j).1.2 + ι * (S j).1.1) / 4),
         lt_min (by positivity) (div_pos (S j).2 (by norm_num))⟩).le.trans (min_le_left _ _)
 
+/-- A sequence that decays faster than any power of a weight `W j ≥ 1` is summable with each power
+of the weight. -/
+private lemma summable_mul_pow_of_le_geometric {d W : ℕ → ℝ} (hd : ∀ j, 0 < d j)
+    (hW : ∀ j, 1 ≤ W j) (hdec : ∀ j, d j * W j ^ j ≤ (1 / 2 : ℝ) ^ j) (k : ℕ) :
+    Summable fun j => d j * W j ^ k := by
+  refine (summable_nat_add_iff k).mp (.of_nonneg_of_le (fun j => ?_) (fun j => ?_)
+    ((summable_nat_add_iff k).mpr (summable_geometric_of_lt_one (r := (1 / 2 : ℝ))
+      (by norm_num) (by norm_num))))
+  · exact mul_nonneg (hd _).le (pow_nonneg (zero_le_one.trans (hW _)) _)
+  · refine le_trans ?_ (hdec (j + k))
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (hW _) (by omega)) (hd _).le
+
+/-- The norm of the linear form `a x + b y` is at most `|a| + |b|`. -/
+private lemma norm_smul_fst_add_smul_snd_le (a b : ℝ) :
+    ‖a • ContinuousLinearMap.fst ℝ ℝ ℝ + b • ContinuousLinearMap.snd ℝ ℝ ℝ‖ ≤ |a| + |b| := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun p => ?_
+  have h1 := norm_fst_le p
+  have h2 := norm_snd_le p
+  simp only [add_apply, smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    smul_eq_mul]
+  calc ‖a * p.1 + b * p.2‖ ≤ |a| * ‖p.1‖ + |b| * ‖p.2‖ := by
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_mul, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs b]
+    _ ≤ |a| * ‖p‖ + |b| * ‖p‖ := by gcongr
+    _ = (|a| + |b|) * ‖p‖ := by ring
+
+/-- The derivatives of order `k` of the cosine of a linear form `L` are at most `‖L‖ ^ k`. -/
+private lemma norm_iteratedFDeriv_cos_comp_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] ℝ) (k : ℕ) (p : E) : ‖iteratedFDeriv ℝ k (Real.cos ∘ L) p‖ ≤ ‖L‖ ^ k := by
+  rw [L.iteratedFDeriv_comp_right Real.contDiff_cos p (le_refl (k : WithTop ℕ∞))]
+  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
+  rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin]
+  exact mul_le_of_le_one_left (by positivity) (Real.abs_iteratedDeriv_cos_le_one _ _)
+
+/-- A double cosine series is smooth if its coefficients decay faster than each power of the size
+`W j` of the wavevector `(a j, b j)`. -/
+private lemma contDiff_tsum_mul_cos {d W a b : ℕ → ℝ} (hd : ∀ j, 0 < d j)
+    (hW : ∀ j, |a j| + |b j| ≤ W j) (hs : ∀ k : ℕ, Summable fun j => d j * W j ^ k) :
+    ContDiff ℝ ∞ (Function.uncurry fun θ ζ => ∑' j, d j * Real.cos (a j * θ + b j * ζ)) := by
+  let L (j : ℕ) : ℝ × ℝ →L[ℝ] ℝ :=
+    a j • ContinuousLinearMap.fst ℝ ℝ ℝ + b j • ContinuousLinearMap.snd ℝ ℝ ℝ
+  have h1 : (Function.uncurry fun θ ζ => ∑' j, d j * Real.cos (a j * θ + b j * ζ)) =
+      fun p => ∑' j, d j • Real.cos (L j p) := by
+    funext p
+    simp [L, Function.uncurry]
+  rw [h1]
+  refine contDiff_tsum (v := fun k j => d j * W j ^ k) (fun j => ?_) (fun k _ => hs k)
+    fun k j p _ => ?_
+  · exact (Real.contDiff_cos.comp (L j).contDiff).const_smul _
+  · have hc : ContDiff ℝ k (Real.cos ∘ L j) := Real.contDiff_cos.comp (L j).contDiff
+    have h2 := iteratedFDeriv_const_smul_apply (a := d j) (x := p) hc.contDiffAt
+    rw [show (fun p => d j • Real.cos (L j p)) = d j • (Real.cos ∘ L j) from rfl, h2, norm_smul,
+      Real.norm_eq_abs, abs_of_pos (hd j)]
+    refine mul_le_mul_of_nonneg_left ((norm_iteratedFDeriv_cos_comp_le (L j) k p).trans ?_)
+      (hd j).le
+    exact pow_le_pow_left₀ (norm_nonneg _) ((norm_smul_fst_add_smul_snd_le _ _).trans (hW j)) k
+
+/-- The terms of a cosine series are bounded by the coefficients. -/
+private lemma norm_mul_cos_le {d : ℝ} (hd : 0 < d) (x : ℝ) : ‖d * Real.cos x‖ ≤ d := by
+  rw [norm_mul, Real.norm_eq_abs, abs_of_pos hd]
+  exact mul_le_of_le_one_right hd.le (Real.abs_cos_le_one _)
+
+/-- A cosine series without terms that are independent of `θ` has the mean value zero on each
+circle of constant `ζ`. -/
+private lemma integral_tsum_mul_cos_eq_zero {d : ℕ → ℝ} {m n : ℕ → ℤ} (hd : ∀ j, 0 < d j)
+    (hs : Summable d) (hm : ∀ j, m j ≠ 0) (ζ : ℝ) :
+    ∫ θ in (0 : ℝ)..2 * π, ∑' j, d j * Real.cos (m j * θ + n j * ζ) = 0 := by
+  have hterm (θ : ℝ) (j : ℕ) := norm_mul_cos_le (hd j) (m j * θ + n j * ζ)
+  have hint (j : ℕ) : ∫ θ in (0 : ℝ)..2 * π, d j * Real.cos (m j * θ + n j * ζ) = 0 := by
+    have hmj : (m j : ℝ) ≠ 0 := by exact_mod_cast hm j
+    rw [intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_comp_mul_add (fun x => Real.cos x) hmj, integral_cos,
+      show (m j : ℝ) * (2 * π) + n j * ζ = m j * 0 + n j * ζ + m j * (2 * π) by ring,
+      Real.sin_add_int_mul_two_pi]
+    simp
+  have h1 := intervalIntegral.hasSum_integral_of_dominated_convergence
+    (μ := MeasureTheory.volume) (a := (0 : ℝ)) (b := 2 * π)
+    (F := fun j θ => d j * Real.cos (m j * θ + n j * ζ))
+    (f := fun θ => ∑' j, d j * Real.cos (m j * θ + n j * ζ))
+    (fun j _ => d j) (fun j => (by fun_prop : Continuous fun θ : ℝ =>
+      d j * Real.cos (m j * θ + n j * ζ)).aestronglyMeasurable)
+    (fun j => .of_forall fun θ _ => hterm θ j) (.of_forall fun _ _ => hs)
+    intervalIntegrable_const
+    (.of_forall fun θ _ => (Summable.of_norm_bounded hs (hterm θ)).hasSum)
+  simp only [hint] at h1
+  exact h1.unique hasSum_zero
+
+/-- The derivative of the sum of the sines with the frequencies `d j`. -/
+private lemma hasDerivAt_tsum_sin {d : ℕ → ℝ} (hd : ∀ j, 0 < d j) (hs : Summable d) (t : ℝ) :
+    HasDerivAt (fun t => ∑' j, Real.sin (d j * t)) (∑' j, d j * Real.cos (d j * t)) t :=
+  hasDerivAt_tsum (𝕜 := ℝ) (y₀ := (0 : ℝ)) hs (g := fun j t => Real.sin (d j * t))
+    (g' := fun j t => d j * Real.cos (d j * t))
+    (fun j t => by simpa [mul_comm] using ((hasDerivAt_id t).const_mul (d j)).sin)
+    (fun j _ => norm_mul_cos_le (hd j) _) (by simp) t
+
+/-- A solution of `(∂_ζ + ι ∂_θ) f = g` is differentiable along the line through the origin. -/
+private lemma hasDerivAt_line_of_transport {ι : ℝ} {f g : ℝ → ℝ → ℝ}
+    (hf : ∀ θ ζ, HasDerivAt (fun t => f (θ + ι * t) (ζ + t)) (g θ ζ) 0) (t : ℝ) :
+    HasDerivAt (fun t => f (ι * t) t) (g (ι * t) t) t := by
+  have h1 : HasDerivAt (fun s => f (ι * t + ι * s) (t + s)) (g (ι * t) t) (t - t) := by
+    rw [sub_self]
+    exact hf _ _
+  refine (h1.comp_sub_const t t).congr_of_eventuallyEq (.of_forall fun s => ?_)
+  change f (ι * s) s = f (ι * t + ι * (s - t)) (t + (s - t))
+  congr 1 <;> ring
+
 /-- **Small divisors without a solution.** For each Liouville number `ι` there is a smooth function
 `g` on the torus with the mean value zero, even on each circle of constant `ζ`, for which the
 equation `(∂_ζ + ι ∂_θ) f = g` has no bounded solution. -/
@@ -239,106 +348,27 @@ lemma Liouville.exists_smooth_not_transport {ι : ℝ} (hι : Liouville ι) :
         ∀ θ ζ, HasDerivAt (fun t => f (θ + ι * t) (ζ + t)) (g θ ζ) 0 := by
   obtain ⟨m, n, hm, hd, hd4, hdec⟩ := exists_divisor_sequence hι
   set d : ℕ → ℝ := fun j => n j + ι * m j with hddef
-  set W : ℕ → ℝ := fun j => 1 + |(m j : ℝ)| + |(n j : ℝ)| with hW
-  have hW1 (j : ℕ) : 1 ≤ W j := by
-    have h1 := abs_nonneg (m j : ℝ)
-    have h2 := abs_nonneg (n j : ℝ)
-    simp only [hW]
-    linarith
-  have hsumk (k : ℕ) : Summable fun j => d j * W j ^ k := by
-    refine (summable_nat_add_iff k).mp (.of_nonneg_of_le (fun j => ?_) (fun j => ?_)
-      ((summable_nat_add_iff k).mpr (summable_geometric_of_lt_one (r := (1 / 2 : ℝ))
-        (by norm_num) (by norm_num))))
-    · exact mul_nonneg (hd _).le (pow_nonneg (zero_le_one.trans (hW1 _)) _)
-    · refine le_trans ?_ (hdec (j + k))
-      exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (hW1 _) (by omega)) (hd _).le
+  have hsumk := summable_mul_pow_of_le_geometric hd (fun j => by
+    linarith [abs_nonneg (m j : ℝ), abs_nonneg (n j : ℝ)]) hdec
   have hsumd : Summable d := by simpa using hsumk 0
-  let L (j : ℕ) : ℝ × ℝ →L[ℝ] ℝ :=
-    (m j : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ + (n j : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ
-  have hL (j : ℕ) : ‖L j‖ ≤ W j := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (zero_le_one.trans (hW1 j)) fun p => ?_
-    have h1 := norm_fst_le p
-    have h2 := norm_snd_le p
-    simp only [L, hW, add_apply, smul_apply,
-      ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
-    calc ‖(m j : ℝ) * p.1 + n j * p.2‖ ≤ |(m j : ℝ)| * ‖p.1‖ + |(n j : ℝ)| * ‖p.2‖ := by
-          refine (norm_add_le _ _).trans ?_
-          rw [norm_mul, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs (n j : ℝ)]
-      _ ≤ |(m j : ℝ)| * ‖p‖ + |(n j : ℝ)| * ‖p‖ := by gcongr
-      _ ≤ (1 + |(m j : ℝ)| + |(n j : ℝ)|) * ‖p‖ := by nlinarith [norm_nonneg p]
-  set g : ℝ → ℝ → ℝ := fun θ ζ => ∑' j, d j * Real.cos (m j * θ + n j * ζ) with hg
-  have hterm (θ ζ : ℝ) (j : ℕ) : ‖d j * Real.cos (m j * θ + n j * ζ)‖ ≤ d j := by
-    rw [norm_mul, Real.norm_eq_abs, abs_of_pos (hd j)]
-    exact mul_le_of_le_one_right (hd j).le (Real.abs_cos_le_one _)
-  refine ⟨g, ?_, fun θ ζ => ?_, fun θ ζ => ?_, fun ζ => ?_, ?_⟩
-  · have h1 : Function.uncurry g = fun p => ∑' j, d j • Real.cos (L j p) := by
-      funext p
-      simp [hg, L, Function.uncurry]
-    rw [h1]
-    refine contDiff_tsum (v := fun k j => d j * W j ^ k) (fun j => ?_) (fun k _ => hsumk k)
-      fun k j p _ => ?_
-    · exact (Real.contDiff_cos.comp (L j).contDiff).const_smul _
-    · have hc : ContDiff ℝ k (Real.cos ∘ L j) := Real.contDiff_cos.comp (L j).contDiff
-      have h2 := iteratedFDeriv_const_smul_apply (a := d j) (x := p) hc.contDiffAt
-      rw [show (fun p => d j • Real.cos (L j p)) = d j • (Real.cos ∘ L j) from rfl, h2, norm_smul,
-        Real.norm_eq_abs, abs_of_pos (hd j)]
-      refine mul_le_mul_of_nonneg_left ?_ (hd j).le
-      rw [(L j).iteratedFDeriv_comp_right Real.contDiff_cos p (le_refl (k : WithTop ℕ∞))]
-      refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-      rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, Finset.prod_const, Finset.card_univ,
-        Fintype.card_fin]
-      calc _ ≤ 1 * ‖L j‖ ^ k := by
-            gcongr
-            exact Real.abs_iteratedDeriv_cos_le_one _ _
-        _ ≤ W j ^ k := by rw [one_mul]; gcongr; exact hL j
+  refine ⟨fun θ ζ => ∑' j, d j * Real.cos (m j * θ + n j * ζ),
+    contDiff_tsum_mul_cos hd (fun j => by linarith) hsumk, fun θ ζ => ?_, fun θ ζ => ?_,
+    integral_tsum_mul_cos_eq_zero hd hsumd hm, ?_⟩
   · refine tsum_congr fun j => ?_
     rw [show (m j : ℝ) * (θ + 2 * π) + n j * ζ = m j * θ + n j * ζ + m j * (2 * π) by ring,
       Real.cos_add_int_mul_two_pi]
   · refine tsum_congr fun j => ?_
     rw [show (m j : ℝ) * θ + n j * (ζ + 2 * π) = m j * θ + n j * ζ + n j * (2 * π) by ring,
       Real.cos_add_int_mul_two_pi]
-  · have hint (j : ℕ) : ∫ θ in (0 : ℝ)..2 * π, d j * Real.cos (m j * θ + n j * ζ) = 0 := by
-      have hmj : (m j : ℝ) ≠ 0 := by exact_mod_cast hm j
-      rw [intervalIntegral.integral_const_mul,
-        intervalIntegral.integral_comp_mul_add (fun x => Real.cos x) hmj, integral_cos,
-        show (m j : ℝ) * (2 * π) + n j * ζ = m j * 0 + n j * ζ + m j * (2 * π) by ring,
-        Real.sin_add_int_mul_two_pi]
-      simp
-    have h1 := intervalIntegral.hasSum_integral_of_dominated_convergence
-      (μ := MeasureTheory.volume) (a := (0 : ℝ)) (b := 2 * π)
-      (F := fun j θ => d j * Real.cos (m j * θ + n j * ζ)) (f := fun θ => g θ ζ)
-      (fun j _ => d j) (fun j => (by fun_prop : Continuous fun θ : ℝ =>
-        d j * Real.cos (m j * θ + n j * ζ)).aestronglyMeasurable)
-      (fun j => .of_forall fun θ _ => hterm θ ζ j) (.of_forall fun _ _ => hsumd)
-      intervalIntegrable_const
-      (.of_forall fun θ _ => (Summable.of_norm_bounded hsumd (hterm θ ζ)).hasSum)
-    simp only [hint] at h1
-    exact h1.unique hasSum_zero
   · rintro ⟨f, ⟨C, hC⟩, hf⟩
-    -- the solution along the line through the origin
-    have hline (t : ℝ) : HasDerivAt (fun t => f (ι * t) t) (g (ι * t) t) t := by
-      have h1 : HasDerivAt (fun s => f (ι * t + ι * s) (t + s)) (g (ι * t) t) (t - t) := by
-        rw [sub_self]
-        exact hf _ _
-      refine (h1.comp_sub_const t t).congr_of_eventuallyEq (.of_forall fun s => ?_)
-      change f (ι * s) s = f (ι * t + ι * (s - t)) (t + (s - t))
-      congr 1 <;> ring
-    have hsin (t : ℝ) : HasDerivAt (fun t => ∑' j, Real.sin (d j * t)) (g (ι * t) t) t := by
-      have h1 := hasDerivAt_tsum (𝕜 := ℝ) (y₀ := (0 : ℝ)) hsumd
-        (g := fun j t => Real.sin (d j * t)) (g' := fun j t => d j * Real.cos (d j * t))
-        (fun j t => by
-          simpa [mul_comm] using ((hasDerivAt_id t).const_mul (d j)).sin)
-        (fun j t => by
-          rw [norm_mul, Real.norm_eq_abs, abs_of_pos (hd j)]
-          exact mul_le_of_le_one_right (hd j).le (Real.abs_cos_le_one _))
-        (by simp) t
-      refine h1.congr_deriv (tsum_congr fun j => ?_)
+    -- the difference from a sum of sines is constant along the line through the origin
+    have hdiff (t : ℝ) : HasDerivAt (fun t => f (ι * t) t - ∑' j, Real.sin (d j * t)) 0 t := by
+      refine ((hasDerivAt_line_of_transport hf t).fun_sub
+        (hasDerivAt_tsum_sin hd hsumd t)).congr_deriv (sub_eq_zero.mpr (tsum_congr fun j => ?_))
       rw [show (m j : ℝ) * (ι * t) + n j * t = d j * t by simp only [hddef]; ring]
     have hconst (t : ℝ) : f (ι * t) t - ∑' j, Real.sin (d j * t) = f 0 0 := by
-      have h1 := is_const_of_deriv_eq_zero
-        (f := fun t => f (ι * t) t - ∑' j, Real.sin (d j * t))
-        (fun t => ((hline t).fun_sub (hsin t)).differentiableAt)
-        (fun t => by simpa using ((hline t).fun_sub (hsin t)).deriv) t 0
+      have h1 := is_const_of_deriv_eq_zero (fun t => (hdiff t).differentiableAt)
+        (fun t => (hdiff t).deriv) t 0
       simpa using h1
     obtain ⟨t, ht⟩ := not_bddAbove_tsum_sin_of_lacunary hd hd4 (2 * C)
     have h1 := hconst t

@@ -10,6 +10,8 @@ public import Plasma.Equilibrium.Basic
 
 # The parallel current in a static equilibrium
 
+The current along the field that makes the total current divergence-free.
+
 ## i. Overview
 
 In a static equilibrium `J ⨯ B = ∇p` the current perpendicular to the field is `B ⨯ ∇p / B²`, the

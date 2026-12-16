@@ -11,6 +11,8 @@ import ForMathlib.PlasmaDispersionSquare
 
 # Growing transverse waves do not oscillate
 
+The unstable roots of an anisotropic plasma have frequency zero.
+
 ## i. Overview
 
 A transverse wave in a plasma without a magnetic field, with a bi-Maxwellian velocity distribution,

@@ -15,6 +15,8 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 # The tearing stability index of a cylinder with a stepped current
 
+The stability index of a column whose current ends at a radius.
+
 ## i. Overview
 
 A tearing mode with the azimuthal mode number `m` in a cylindrical column has the flux function
@@ -329,7 +331,103 @@ private lemma jump_algebra {μ X Y A C p M : ℝ} (hX : 0 < X) (hY : 0 < Y) (hD 
   field_simp
   ring
 
+/-- A combination of `(r / ρ)^m` and `(ρ / r)^m` that is bounded near the axis does not contain the
+second power. -/
+private lemma coeff_eq_zero_of_bounded (hm : m ≠ 0) {A C ρ K : ℝ} (hρ : 0 < ρ)
+    (hK : ∀ r ∈ Ioo 0 ρ, |A * (r / ρ) ^ m + C * (ρ / r) ^ m| ≤ K) : C = 0 := by
+  by_contra hne
+  have t1 : Tendsto (fun r => (ρ / r) ^ m) (𝓝[>] 0) atTop :=
+    (tendsto_pow_atTop hm).comp (tendsto_inv_nhdsGT_zero.const_mul_atTop hρ |>.congr fun r => by
+      rw [div_eq_mul_inv])
+  have t2 := t1.const_mul_atTop (abs_pos.mpr hne)
+  have t3 : ∀ᶠ r in 𝓝[>] (0 : ℝ), r ∈ Ioo 0 ρ := Ioo_mem_nhdsGT hρ
+  obtain ⟨r, hr1, hr2⟩ := ((t2.eventually_gt_atTop (K + |A|)).and t3).exists
+  have hr0 : 0 < r := hr2.1
+  have h4 := hK r hr2
+  have h5 : |A * (r / ρ) ^ m| ≤ |A| := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (r / ρ) ^ m)]
+    exact mul_le_of_le_one_right (abs_nonneg _)
+      (pow_le_one₀ (by positivity) ((div_le_one hρ).mpr hr2.2.le))
+  have h6 : |C * (ρ / r) ^ m| = |C| * (ρ / r) ^ m := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (ρ / r) ^ m)]
+  have h7 := abs_sub_abs_le_abs_sub (C * (ρ / r) ^ m) (-(A * (r / ρ) ^ m))
+  rw [abs_neg, sub_neg_eq_add, add_comm (C * _)] at h7
+  linarith
+
+/-- The limits at a point of two functions that are equal to a combination of powers and to its
+derivative on one side of the point. -/
+private lemma tendsto_of_eq_powers {φ φ' : ℝ → ℝ} {A C ρ r y : ℝ} (hr : 0 < r) {l : Filter ℝ}
+    [l.NeBot] (hl : l ≤ 𝓝 r) (hy : Tendsto φ l (𝓝 y))
+    (h : ∀ᶠ x in l, φ x = A * (x / ρ) ^ m + C * (ρ / x) ^ m ∧
+      φ' x = m / x * (A * (x / ρ) ^ m - C * (ρ / x) ^ m)) :
+    y = A * (r / ρ) ^ m + C * (ρ / r) ^ m ∧
+      Tendsto φ' l (𝓝 (m / r * (A * (r / ρ) ^ m - C * (ρ / r) ^ m))) := by
+  have p := tendsto_powers (m := m) (A := A) (C := C) (ρ := ρ) hr l hl
+  exact ⟨tendsto_nhds_unique (hy.congr' (h.mono fun x hx => hx.1)) p.1,
+    p.2.congr' (h.mono fun x hx => hx.2.symm)⟩
+
 namespace IsSteppedOuterSolution
+
+/-- In an interval without current gradient and without the resonant surface the outer solution is a
+combination of two powers. -/
+private lemma exists_powers (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ : β ≠ 0)
+    (hm : m ≠ 0) (h₀ : 0 < r₀) (h₁ : r₀ < rs) {x y ρ : ℝ} (hx : 0 ≤ x) (hxy : x < y) (hρ : 0 < ρ)
+    (hsub : Ioo x y ⊆ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b) (hne : rs ∉ Ioo x y) :
+    ∃ A C : ℝ, ∀ r ∈ Ioo x y, ψ r = A * (r / ρ) ^ m + C * (ρ / r) ^ m ∧
+      ψ' r = m / r * (A * (r / ρ) ^ m - C * (ρ / r) ^ m) :=
+  exists_powers_of_euler hm hx hxy hρ (fun r hr => h.hasDerivAt r (hsub hr))
+    (fun r hr => h.hasDerivAt' r (hsub hr)) fun r hr =>
+      (mul_eq_zero.mp (h.outer r (hsub hr))).resolve_left
+        (steppedWaveNumber_ne_zero hβ (Nat.cast_ne_zero.mpr hm) h₀ h₁ fun e => hne (e ▸ hr))
+
+/-- The solution between the step of the current and the resonant surface. The jump of the
+derivative at the step determines the ratio of the two coefficients. -/
+private lemma exists_powers_middle (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ : β ≠ 0)
+    (hm : m ≠ 0) (h₀ : 0 < r₀) (h₁ : r₀ < rs) :
+    ∃ C : ℝ, ∀ r ∈ Ioo r₀ rs,
+      ψ r = (m * (1 - (r₀ / rs) ^ 2) - 1) * C * (r / r₀) ^ m + C * (r₀ / r) ^ m ∧
+        ψ' r = m / r * ((m * (1 - (r₀ / rs) ^ 2) - 1) * C * (r / r₀) ^ m - C * (r₀ / r) ^ m) := by
+  obtain ⟨A₁, C₁, e₁⟩ := h.exists_powers hβ hm h₀ h₁ le_rfl h₀ h₀
+    (fun r hr => Or.inl (Or.inl hr)) fun hr => hr.2.not_gt h₁
+  obtain ⟨A₂, C₂, e₂⟩ := h.exists_powers hβ hm h₀ h₁ h₀.le h₁ h₀
+    (fun r hr => Or.inl (Or.inr hr)) fun hr => hr.2.false
+  obtain ⟨K, hK⟩ := h.bounded
+  obtain rfl : C₁ = 0 := coeff_eq_zero_of_bounded hm h₀ fun r hr => (e₁ r hr).1 ▸ hK r hr
+  obtain ⟨q1, p1⟩ := tendsto_of_eq_powers h₀ nhdsWithin_le_nhds h.step.1
+    (mem_of_superset (Ioo_mem_nhdsLT h₀) e₁)
+  obtain ⟨q2, p2⟩ := tendsto_of_eq_powers h₀ nhdsWithin_le_nhds h.step.2
+    (mem_of_superset (Ioo_mem_nhdsGT h₁) e₂)
+  obtain ⟨l₁, l₂, s1, s2, s3⟩ := h.step'
+  have hF : steppedWaveNumber β m r₀ rs r₀ = m * β * (1 - (r₀ / rs) ^ 2) := by
+    rw [steppedWaveNumber, max_self, div_self (by positivity), div_pow]
+  rw [hF, tendsto_nhds_unique s1 p1, tendsto_nhds_unique s2 p2, q1] at s3
+  rw [q1] at q2
+  simp only [div_self h₀.ne', one_pow, mul_one, add_zero, sub_zero] at q2 s3
+  have hA : A₂ = (m * (1 - (r₀ / rs) ^ 2) - 1) * C₂ := by
+    have k2 : m * β * ((1 - (r₀ / rs) ^ 2) * (m * A₁) - 2 * A₁ -
+        (1 - (r₀ / rs) ^ 2) * (m * (A₂ - C₂))) = 0 := by
+      have k5 : r₀ * (m / r₀) = m := mul_div_cancel₀ _ h₀.ne'
+      linear_combination s3 -
+        m * β * (1 - (r₀ / rs) ^ 2) * (A₁ - (A₂ - C₂)) * k5
+    have k3 := (mul_eq_zero.mp k2).resolve_left (mul_ne_zero (Nat.cast_ne_zero.mpr hm) hβ)
+    rw [q2] at k3
+    linear_combination -k3 / 2
+  exact ⟨C₂, hA ▸ e₂⟩
+
+/-- The solution between the resonant surface and the wall, where it is zero. -/
+private lemma exists_powers_outside (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ : β ≠ 0)
+    (hm : m ≠ 0) (h₀ : 0 < r₀) (h₁ : r₀ < rs) (h₂ : rs < b) :
+    ∃ A : ℝ, ∀ r ∈ Ioo rs b, ψ r = A * (r / b) ^ m + -A * (b / r) ^ m ∧
+      ψ' r = m / r * (A * (r / b) ^ m - -A * (b / r) ^ m) := by
+  have hs : 0 < rs := h₀.trans h₁
+  have hb : 0 < b := hs.trans h₂
+  obtain ⟨A, C, e⟩ := h.exists_powers hβ hm h₀ h₁ hs.le h₂ hb (fun r hr => Or.inr hr)
+    fun hr => hr.1.false
+  have q := (tendsto_of_eq_powers hb nhdsWithin_le_nhds h.wall
+    (mem_of_superset (Ioo_mem_nhdsLT h₂) e)).1
+  simp only [div_self hb.ne', one_pow, mul_one] at q
+  obtain rfl : C = -A := by linarith
+  exact ⟨A, e⟩
 
 /-- At the resonant surface the derivative of every outer solution has limits on both sides. Their
 difference is `Δ' ψ(r_s)`. -/
@@ -340,89 +438,17 @@ lemma exists_jump (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ :
   have hs : 0 < rs := h₀.trans h₁
   have hb : 0 < b := hs.trans h₂
   have hm0 : m ≠ 0 := by omega
-  have hmR : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hm0
-  have heu (r : ℝ) (hr : r ∈ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b) (hne : r ≠ rs) :
-      ψ'' r + ψ' r / r - (m : ℝ) ^ 2 * ψ r / r ^ 2 = 0 :=
-    (mul_eq_zero.mp (h.outer r hr)).resolve_left (steppedWaveNumber_ne_zero hβ hmR h₀ h₁ hne)
-  have i1 {r : ℝ} (hr : r ∈ Ioo 0 r₀) : r ∈ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b := Or.inl (Or.inl hr)
-  have i2 {r : ℝ} (hr : r ∈ Ioo r₀ rs) : r ∈ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b := Or.inl (Or.inr hr)
-  have i3 {r : ℝ} (hr : r ∈ Ioo rs b) : r ∈ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b := Or.inr hr
-  -- The solution in the three regions.
-  obtain ⟨A₁, C₁, e₁⟩ := exists_powers_of_euler hm0 le_rfl h₀ h₀
-    (fun r hr => h.hasDerivAt r (i1 hr)) (fun r hr => h.hasDerivAt' r (i1 hr))
-    (fun r hr => heu r (i1 hr) (hr.2.trans h₁).ne)
-  obtain ⟨A₂, C₂, e₂⟩ := exists_powers_of_euler hm0 h₀.le h₁ h₀
-    (fun r hr => h.hasDerivAt r (i2 hr)) (fun r hr => h.hasDerivAt' r (i2 hr))
-    (fun r hr => heu r (i2 hr) hr.2.ne)
-  obtain ⟨A₃, C₃, e₃⟩ := exists_powers_of_euler hm0 hs.le h₂ hb
-    (fun r hr => h.hasDerivAt r (i3 hr)) (fun r hr => h.hasDerivAt' r (i3 hr))
-    (fun r hr => heu r (i3 hr) hr.1.ne')
-  -- The solution is bounded at the axis.
-  have hC₁ : C₁ = 0 := by
-    obtain ⟨K, hK⟩ := h.bounded
-    by_contra hne
-    have t1 : Tendsto (fun r => (r₀ / r) ^ m) (𝓝[>] 0) atTop :=
-      (tendsto_pow_atTop hm0).comp (tendsto_inv_nhdsGT_zero.const_mul_atTop h₀ |>.congr fun r => by
-        rw [div_eq_mul_inv])
-    have t2 := t1.const_mul_atTop (abs_pos.mpr hne)
-    have t3 : ∀ᶠ r in 𝓝[>] (0 : ℝ), r ∈ Ioo 0 r₀ := Ioo_mem_nhdsGT h₀
-    obtain ⟨r, hr1, hr2⟩ := ((t2.eventually_gt_atTop (K + |A₁|)).and t3).exists
-    have hr0 : 0 < r := hr2.1
-    have h4 := hK r hr2
-    rw [(e₁ r hr2).1] at h4
-    have h5 : |A₁ * (r / r₀) ^ m| ≤ |A₁| := by
-      rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (r / r₀) ^ m)]
-      exact mul_le_of_le_one_right (abs_nonneg _)
-        (pow_le_one₀ (by positivity) ((div_le_one h₀).mpr hr2.2.le))
-    have h6 : |C₁ * (r₀ / r) ^ m| = |C₁| * (r₀ / r) ^ m := by
-      rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (r₀ / r) ^ m)]
-    have h7 := abs_sub_abs_le_abs_sub (C₁ * (r₀ / r) ^ m) (-(A₁ * (r / r₀) ^ m))
-    rw [abs_neg, sub_neg_eq_add, add_comm (C₁ * _)] at h7
-    linarith
-  subst hC₁
-  -- The regions as neighbourhoods.
-  have n1 : ∀ᶠ r in 𝓝[<] r₀, r ∈ Ioo 0 r₀ := Ioo_mem_nhdsLT h₀
-  have n2 : ∀ᶠ r in 𝓝[>] r₀, r ∈ Ioo r₀ rs := Ioo_mem_nhdsGT h₁
-  have n3 : ∀ᶠ r in 𝓝[<] rs, r ∈ Ioo r₀ rs := Ioo_mem_nhdsLT h₁
-  have n4 : ∀ᶠ r in 𝓝[>] rs, r ∈ Ioo rs b := Ioo_mem_nhdsGT h₂
-  have n5 : ∀ᶠ r in 𝓝[<] b, r ∈ Ioo rs b := Ioo_mem_nhdsLT h₂
-  have p1 := tendsto_powers (m := m) (A := A₁) (C := 0) (ρ := r₀) h₀ (𝓝[<] r₀) nhdsWithin_le_nhds
-  have p2 := tendsto_powers (m := m) (A := A₂) (C := C₂) (ρ := r₀) h₀ (𝓝[>] r₀) nhdsWithin_le_nhds
-  have p3 := tendsto_powers (m := m) (A := A₂) (C := C₂) (ρ := r₀) hs (𝓝[<] rs) nhdsWithin_le_nhds
-  have p4 := tendsto_powers (m := m) (A := A₃) (C := C₃) (ρ := b) hs (𝓝[>] rs) nhdsWithin_le_nhds
-  have p5 := tendsto_powers (m := m) (A := A₃) (C := C₃) (ρ := b) hb (𝓝[<] b) nhdsWithin_le_nhds
-  have q1 := tendsto_nhds_unique (h.step.1.congr' (n1.mono fun r hr => (e₁ r hr).1)) p1.1
-  have q2 := tendsto_nhds_unique (h.step.2.congr' (n2.mono fun r hr => (e₂ r hr).1)) p2.1
-  have q3 := tendsto_nhds_unique (h.resonant.1.congr' (n3.mono fun r hr => (e₂ r hr).1)) p3.1
-  have q4 := tendsto_nhds_unique (h.resonant.2.congr' (n4.mono fun r hr => (e₃ r hr).1)) p4.1
-  have q5 := tendsto_nhds_unique (h.wall.congr' (n5.mono fun r hr => (e₃ r hr).1)) p5.1
-  obtain ⟨l₁, l₂, s1, s2, s3⟩ := h.step'
-  have q6 := tendsto_nhds_unique (s1.congr' (n1.mono fun r hr => (e₁ r hr).2)) p1.2
-  have q7 := tendsto_nhds_unique (s2.congr' (n2.mono fun r hr => (e₂ r hr).2)) p2.2
-  refine ⟨_, _, p3.2.congr' (n3.mono fun r hr => ((e₂ r hr).2).symm),
-    p4.2.congr' (n4.mono fun r hr => ((e₃ r hr).2).symm), ?_⟩
-  simp only [div_self h₀.ne', div_self hb.ne', one_pow, mul_one, add_zero, sub_zero]
-    at q1 q2 q5 q6 q7
+  -- The solution on both sides of the resonant surface and its limits there.
+  obtain ⟨C, e₂⟩ := h.exists_powers_middle hβ hm0 h₀ h₁
+  obtain ⟨A, e₃⟩ := h.exists_powers_outside hβ hm0 h₀ h₁ h₂
+  obtain ⟨q3, p3⟩ := tendsto_of_eq_powers hs nhdsWithin_le_nhds h.resonant.1
+    (mem_of_superset (Ioo_mem_nhdsLT h₁) e₂)
+  obtain ⟨q4, p4⟩ := tendsto_of_eq_powers hs nhdsWithin_le_nhds h.resonant.2
+    (mem_of_superset (Ioo_mem_nhdsGT h₂) e₃)
+  refine ⟨_, _, p3, p4, ?_⟩
   have hD := tearingDenominator_pos hm (div_pos h₀ hs) ((div_lt_one hs).mpr h₁)
   have hw : 0 < 1 - (rs / b) ^ (2 * m) :=
     sub_pos.mpr (pow_lt_one₀ (by positivity) ((div_lt_one hb).mpr h₂) (by omega))
-  -- The jump at the step gives the ratio of the two coefficients.
-  have hl : 0 < 1 - (r₀ / rs) ^ 2 :=
-    sub_pos.mpr (pow_lt_one₀ (by positivity) ((div_lt_one hs).mpr h₁) two_ne_zero)
-  have hF : steppedWaveNumber β m r₀ rs r₀ = m * β * (1 - (r₀ / rs) ^ 2) := by
-    rw [steppedWaveNumber, max_self, div_self (by positivity), div_pow]
-  have k1 : A₂ = (m * (1 - (r₀ / rs) ^ 2) - 1) * C₂ := by
-    rw [hF, q6, q7, q1] at s3
-    have k0 : A₁ = A₂ + C₂ := q1.symm.trans q2
-    have k2 : m * β * ((1 - (r₀ / rs) ^ 2) * (m * A₁) - 2 * A₁ -
-        (1 - (r₀ / rs) ^ 2) * (m * (A₂ - C₂))) = 0 := by
-      have k5 : r₀ * (m / r₀) = m := mul_div_cancel₀ _ h₀.ne'
-      linear_combination s3 -
-        m * β * (1 - (r₀ / rs) ^ 2) * (A₁ - (A₂ - C₂)) * k5
-    have k3 := (mul_eq_zero.mp k2).resolve_left (mul_ne_zero hmR hβ)
-    rw [k0] at k3
-    linear_combination -k3 / 2
-  have k4 : C₃ = -A₃ := by linarith
   set x := r₀ / rs with hx
   set y := rs / b with hy
   have hx0 : 0 < x := div_pos h₀ hs
@@ -436,10 +462,9 @@ lemma exists_jump (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ :
   rw [e2] at q4 ⊢
   have hD' : 0 < m * (1 - x ^ 2) - 1 + (x ^ m) ^ 2 := by rwa [← pow_mul, mul_comm m 2]
   have hw' : 0 < 1 - (y ^ m) ^ 2 := by rwa [← pow_mul, mul_comm m 2]
-  rw [k1, inv_pow] at q3
-  rw [k4, inv_pow] at q4
+  rw [inv_pow] at q3 q4
   have key := jump_algebra (M := m / rs) (pow_pos hx0 m) (pow_pos hy0 m) hD' hw' q3 q4
-  rw [k1, k4, inv_pow, inv_pow, key, steppedTearingIndex, hxy, mul_pow, pow_mul', pow_mul',
+  rw [inv_pow, inv_pow, key, steppedTearingIndex, hxy, mul_pow, pow_mul', pow_mul',
     ← hx]
   field_simp
 
@@ -468,6 +493,137 @@ private lemma hasDerivAt_powers (hm : m ≠ 0) (A C : ℝ) {ρ r : ℝ} (hρ : 0
   field_simp
   ring
 
+/-- The function that is equal to `f` up to `x`, to `g` between `x` and `y`, and to `h` beyond
+`y`. -/
+private noncomputable def threePiece (x y : ℝ) (f g h : ℝ → ℝ) (r : ℝ) : ℝ :=
+  if r ≤ x then f r else if r ≤ y then g r else h r
+
+/-- The values of the function in the three regions. -/
+private lemma threePiece_eq {x y : ℝ} (hxy : x < y) (f g h : ℝ → ℝ) :
+    (∀ r ≤ x, threePiece x y f g h r = f r) ∧ (∀ r ∈ Ioc x y, threePiece x y f g h r = g r) ∧
+      ∀ r, y < r → threePiece x y f g h r = h r :=
+  ⟨fun _ hr => ite_eq_left hr,
+    fun _ hr => (ite_eq_right (not_le.mpr hr.1)).trans (ite_eq_left hr.2),
+    fun _ hr => (ite_eq_right (not_le.mpr (hxy.trans hr))).trans (ite_eq_right (not_le.mpr hr))⟩
+
+/-- The derivative of the function in the open regions. -/
+private lemma hasDerivAt_threePiece {x y z : ℝ} (hxy : x < y) {f g h f' g' h' : ℝ → ℝ}
+    (hf : ∀ r ∈ Ioo 0 x, HasDerivAt f (f' r) r) (hg : ∀ r ∈ Ioo x y, HasDerivAt g (g' r) r)
+    (hh : ∀ r ∈ Ioo y z, HasDerivAt h (h' r) r) :
+    ∀ r ∈ Ioo 0 x ∪ Ioo x y ∪ Ioo y z,
+      HasDerivAt (threePiece x y f g h) (threePiece x y f' g' h' r) r := by
+  obtain ⟨v1, v2, v3⟩ := threePiece_eq hxy f g h
+  obtain ⟨v1', v2', v3'⟩ := threePiece_eq hxy f' g' h'
+  rintro r ((hr | hr) | hr)
+  · rw [v1' r hr.2.le]
+    exact (hf r hr).congr_of_eventuallyEq ((gt_mem_nhds hr.2).mono fun t ht => v1 t (le_of_lt ht))
+  · rw [v2' r ⟨hr.1, hr.2.le⟩]
+    exact (hg r hr).congr_of_eventuallyEq
+      (mem_of_superset (Ioo_mem_nhds hr.1 hr.2) fun t ht => v2 t ⟨ht.1, ht.2.le⟩)
+  · rw [v3' r hr.1]
+    exact (hh r hr).congr_of_eventuallyEq ((lt_mem_nhds hr.1).mono v3)
+
+/-- The limits of the function on both sides of the two boundaries. -/
+private lemma tendsto_threePiece {x y : ℝ} (hxy : x < y) {f g h : ℝ → ℝ} (hf : ContinuousAt f x)
+    (hgx : ContinuousAt g x) (hgy : ContinuousAt g y) (hh : ContinuousAt h y) :
+    Tendsto (threePiece x y f g h) (𝓝[<] x) (𝓝 (f x)) ∧
+      Tendsto (threePiece x y f g h) (𝓝[>] x) (𝓝 (g x)) ∧
+      Tendsto (threePiece x y f g h) (𝓝[<] y) (𝓝 (g y)) ∧
+      Tendsto (threePiece x y f g h) (𝓝[>] y) (𝓝 (h y)) := by
+  obtain ⟨v1, v2, v3⟩ := threePiece_eq hxy f g h
+  refine ⟨(hf.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_,
+    (hgx.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_,
+    (hgy.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_,
+    (hh.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with r hr using (v1 r (le_of_lt hr)).symm
+  · filter_upwards [Ioo_mem_nhdsGT hxy] with r hr using (v2 r ⟨hr.1, hr.2.le⟩).symm
+  · filter_upwards [Ioo_mem_nhdsLT hxy] with r hr using (v2 r ⟨hr.1, hr.2.le⟩).symm
+  · filter_upwards [self_mem_nhdsWithin] with r hr using (v3 r hr).symm
+
+/-- Between the resonant surface and the wall there is a solution with a given value at the resonant
+surface that is zero at the wall. -/
+private lemma exists_wall_coeff (h₀ : 0 < rs) (h₂ : 0 < b)
+    (hw : 0 < 1 - (rs / b) ^ (2 * m)) (p : ℝ) :
+    ∃ A : ℝ, A * (rs / b) ^ m + -A * (b / rs) ^ m = p := by
+  refine ⟨-(p * (rs / b) ^ m) / (1 - (rs / b) ^ (2 * m)), ?_⟩
+  have e1 : (b / rs) ^ m = ((rs / b) ^ m)⁻¹ := by rw [← inv_pow, inv_div]
+  have hY : 0 < (rs / b) ^ m := by positivity
+  rw [pow_mul'] at hw ⊢
+  rw [e1]
+  generalize (rs / b) ^ m = Y at *
+  field_simp
+  ring
+
+/-- The value at the resonant surface of the solution with the coefficients `μ` and `1` is
+positive. -/
+private lemma resonant_value_pos {μ : ℝ} (h₀ : 0 < r₀) (hs : 0 < rs)
+    (hD : 0 < μ + (r₀ / rs) ^ (2 * m)) : 0 < μ * (rs / r₀) ^ m + 1 * (r₀ / rs) ^ m := by
+  have e1 : (rs / r₀) ^ m = ((r₀ / rs) ^ m)⁻¹ := by rw [← inv_pow, inv_div]
+  have hX : 0 < (r₀ / rs) ^ m := by positivity
+  rw [pow_mul'] at hD
+  have e2 : μ * (rs / r₀) ^ m + 1 * (r₀ / rs) ^ m =
+      (μ + ((r₀ / rs) ^ m) ^ 2) / (r₀ / rs) ^ m := by
+    rw [e1]
+    field_simp
+  rw [e2]
+  exact div_pos hD hX
+
+/-- The function with the coefficients `A₁` inside the step, `A₂` and `C₂` up to the resonant
+surface, and `A₃` and `-A₃` up to the wall is an outer solution if it is continuous and if its
+derivative has the jump that the step of the current requires. -/
+private lemma isSteppedOuterSolution_threePiece (β : ℝ) (hm : m ≠ 0) (h₀ : 0 < r₀) (h₁ : r₀ < rs)
+    (h₂ : rs < b) {A₁ A₂ C₂ A₃ : ℝ} (hA₁ : A₁ = A₂ + C₂)
+    (hstep : m * (1 - (r₀ / rs) ^ 2) * C₂ = A₁)
+    (hA₃ : A₃ * (rs / b) ^ m + -A₃ * (b / rs) ^ m = A₂ * (rs / r₀) ^ m + C₂ * (r₀ / rs) ^ m) :
+    ∃ ψ ψ' ψ'' : ℝ → ℝ, IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'' ∧
+      ψ rs = A₂ * (rs / r₀) ^ m + C₂ * (r₀ / rs) ^ m := by
+  have hs : 0 < rs := h₀.trans h₁
+  have hb : 0 < b := hs.trans h₂
+  set P : ℝ → ℝ → ℝ → ℝ → ℝ := fun A C ρ r => A * (r / ρ) ^ m + C * (ρ / r) ^ m with hP
+  set Q : ℝ → ℝ → ℝ → ℝ → ℝ := fun A C ρ r => m / r * (A * (r / ρ) ^ m - C * (ρ / r) ^ m) with hQ
+  have hc (A C ρ : ℝ) {r : ℝ} (hr : 0 < r) : ContinuousAt (P A C ρ) r ∧ ContinuousAt (Q A C ρ) r :=
+    tendsto_powers hr (𝓝 r) le_rfl
+  have hd (A C : ℝ) {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r) := hasDerivAt_powers hm A C hρ hr
+  set ψ := threePiece r₀ rs (P A₁ 0 r₀) (P A₂ C₂ r₀) (P A₃ (-A₃) b)
+  set ψ' := threePiece r₀ rs (Q A₁ 0 r₀) (Q A₂ C₂ r₀) (Q A₃ (-A₃) b)
+  obtain ⟨v1, v2, v3⟩ := threePiece_eq h₁ (P A₁ 0 r₀) (P A₂ C₂ r₀) (P A₃ (-A₃) b)
+  obtain ⟨t1, t2, t3, t4⟩ := tendsto_threePiece h₁ (hc A₁ 0 r₀ h₀).1 (hc A₂ C₂ r₀ h₀).1
+    (hc A₂ C₂ r₀ hs).1 (hc A₃ (-A₃) b hs).1
+  obtain ⟨t1', t2', -, -⟩ := tendsto_threePiece h₁ (hc A₁ 0 r₀ h₀).2 (hc A₂ C₂ r₀ h₀).2
+    (hc A₂ C₂ r₀ hs).2 (hc A₃ (-A₃) b hs).2
+  have w₁ : P A₁ 0 r₀ r₀ = A₁ := by simp [hP, div_self h₀.ne']
+  have w₀ : ψ r₀ = A₁ := (v1 r₀ le_rfl).trans w₁
+  have w₂ : P A₂ C₂ r₀ r₀ = A₁ := by simp [hP, div_self h₀.ne', hA₁]
+  have hrs : ψ rs = P A₂ C₂ r₀ rs := v2 rs ⟨h₁, le_rfl⟩
+  refine ⟨ψ, ψ', fun r => -ψ' r / r + (m : ℝ) ^ 2 * ψ r / r ^ 2,
+    ⟨hasDerivAt_threePiece h₁ (fun r hr => (hd A₁ 0 h₀ hr.1).1)
+      (fun r hr => (hd A₂ C₂ h₀ (h₀.trans hr.1)).1) fun r hr => (hd A₃ (-A₃) hb (hs.trans hr.1)).1,
+    fun r hr => (hasDerivAt_threePiece h₁ (fun r hr => (hd A₁ 0 h₀ hr.1).2)
+      (fun r hr => (hd A₂ C₂ h₀ (h₀.trans hr.1)).2) (fun r hr => (hd A₃ (-A₃) hb
+        (hs.trans hr.1)).2) r hr).congr_deriv ?_, fun r hr => by ring, ⟨|A₁|, fun r hr => ?_⟩,
+      ⟨?_, ?_⟩, ⟨_, _, t1', t2', ?_⟩, ⟨hrs ▸ t3, ?_⟩, ?_⟩, hrs⟩
+  · simp only [ψ, ψ', threePiece]
+    split_ifs <;> rfl
+  · have hr0 : 0 < r := hr.1
+    rw [show ψ r = P A₁ 0 r₀ r from v1 r hr.2.le]
+    simp only [hP, zero_mul, add_zero]
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (r / r₀) ^ m)]
+    exact mul_le_of_le_one_right (abs_nonneg _)
+      (pow_le_one₀ (by positivity) ((div_le_one h₀).mpr hr.2.le))
+  · rwa [w₀, ← w₁]
+  · rwa [w₀, ← w₂]
+  · rw [w₀, steppedWaveNumber, max_self, div_self (by positivity), ← div_pow]
+    simp only [hQ, div_self h₀.ne', one_pow, mul_one, sub_zero]
+    have k5 : r₀ * (m / r₀) = m := mul_div_cancel₀ _ h₀.ne'
+    linear_combination (m * β * (1 - (r₀ / rs) ^ 2)) * (A₁ - (A₂ - C₂)) * k5 +
+      m ^ 2 * β * (1 - (r₀ / rs) ^ 2) * hA₁ + 2 * m * β * hstep
+  · rw [hrs, show P A₂ C₂ r₀ rs = P A₃ (-A₃) b rs from hA₃.symm]
+    exact t4
+  · have h := ((hc A₃ (-A₃) b hb).1.tendsto.mono_left
+      (nhdsWithin_le_nhds (s := Iio b))).congr'
+        (mem_of_superset (Ioo_mem_nhdsLT h₂) fun r hr => (v3 r hr.1).symm)
+    rwa [show P A₃ (-A₃) b b = 0 by simp [hP, div_self hb.ne']] at h
+
 /-- For `m ≥ 2` the stepped current has an outer solution that does not vanish at the resonant
 surface. -/
 lemma exists_isSteppedOuterSolution (β : ℝ) (hm : 2 ≤ m) (h₀ : 0 < r₀) (h₁ : r₀ < rs)
@@ -475,111 +631,13 @@ lemma exists_isSteppedOuterSolution (β : ℝ) (hm : 2 ≤ m) (h₀ : 0 < r₀) 
     ∃ ψ ψ' ψ'' : ℝ → ℝ, IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'' ∧ ψ rs ≠ 0 := by
   have hs : 0 < rs := h₀.trans h₁
   have hb : 0 < b := hs.trans h₂
-  have hm0 : m ≠ 0 := by omega
-  have hx0 : 0 < r₀ / rs := div_pos h₀ hs
-  have hD := tearingDenominator_pos hm hx0 ((div_lt_one hs).mpr h₁)
+  have hD := tearingDenominator_pos hm (div_pos h₀ hs) ((div_lt_one hs).mpr h₁)
   have hw : 0 < 1 - (rs / b) ^ (2 * m) :=
     sub_pos.mpr (pow_lt_one₀ (by positivity) ((div_lt_one hb).mpr h₂) (by omega))
-  set μ : ℝ := m * (1 - (r₀ / rs) ^ 2) - 1 with hμ
-  set p : ℝ := μ * (rs / r₀) ^ m + 1 * (r₀ / rs) ^ m with hp
-  -- The coefficient outside the resonant surface.
-  set A₃ : ℝ := -(p * (rs / b) ^ m) / (1 - (rs / b) ^ (2 * m)) with hA₃
-  have hout : A₃ * (rs / b) ^ m + -A₃ * (b / rs) ^ m = p := by
-    have e1 : (b / rs) ^ m = ((rs / b) ^ m)⁻¹ := by rw [← inv_pow, inv_div]
-    have hY : 0 < (rs / b) ^ m := by positivity
-    rw [pow_mul'] at hw hA₃
-    rw [e1, hA₃]
-    generalize (rs / b) ^ m = Y at *
-    field_simp
-    ring
-  have hp0 : 0 < p := by
-    have e1 : (rs / r₀) ^ m = ((r₀ / rs) ^ m)⁻¹ := by rw [← inv_pow, inv_div]
-    have hX : 0 < (r₀ / rs) ^ m := by positivity
-    rw [pow_mul'] at hD
-    have e2 : p = (μ + ((r₀ / rs) ^ m) ^ 2) / (r₀ / rs) ^ m := by
-      rw [hp, e1]
-      field_simp
-    rw [e2]
-    exact div_pos hD hX
-  -- The coefficients in the three regions.
-  set P : ℝ → ℝ → ℝ → ℝ → ℝ := fun A C ρ r => A * (r / ρ) ^ m + C * (ρ / r) ^ m with hP
-  set Q : ℝ → ℝ → ℝ → ℝ → ℝ := fun A C ρ r => m / r * (A * (r / ρ) ^ m - C * (ρ / r) ^ m) with hQ
-  set ψ : ℝ → ℝ := fun r =>
-    if r ≤ r₀ then P (μ + 1) 0 r₀ r else if r ≤ rs then P μ 1 r₀ r else P A₃ (-A₃) b r with hψ
-  set ψ' : ℝ → ℝ := fun r =>
-    if r ≤ r₀ then Q (μ + 1) 0 r₀ r else if r ≤ rs then Q μ 1 r₀ r else Q A₃ (-A₃) b r with hψ'
-  have v1 {r : ℝ} (hr : r ≤ r₀) : ψ r = P (μ + 1) 0 r₀ r ∧ ψ' r = Q (μ + 1) 0 r₀ r :=
-    ⟨ite_eq_left hr, ite_eq_left hr⟩
-  have v2 {r : ℝ} (hr : r ∈ Ioc r₀ rs) : ψ r = P μ 1 r₀ r ∧ ψ' r = Q μ 1 r₀ r :=
-    ⟨(ite_eq_right (not_le.mpr hr.1)).trans (ite_eq_left hr.2),
-      (ite_eq_right (not_le.mpr hr.1)).trans (ite_eq_left hr.2)⟩
-  have v3 {r : ℝ} (hr : rs < r) : ψ r = P A₃ (-A₃) b r ∧ ψ' r = Q A₃ (-A₃) b r :=
-    ⟨(ite_eq_right (not_le.mpr (h₁.trans hr))).trans (ite_eq_right (not_le.mpr hr)),
-      (ite_eq_right (not_le.mpr (h₁.trans hr))).trans (ite_eq_right (not_le.mpr hr))⟩
-  have hder (r : ℝ) (hr : r ∈ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b) : HasDerivAt ψ (ψ' r) r ∧
-      HasDerivAt ψ' (-ψ' r / r + (m : ℝ) ^ 2 * ψ r / r ^ 2) r := by
-    rcases hr with (hr | hr) | hr
-    · have hn : ∀ᶠ x in 𝓝 r, x < r₀ := gt_mem_nhds hr.2
-      have h := hasDerivAt_powers hm0 (μ + 1) 0 h₀ hr.1
-      rw [(v1 hr.2.le).1, (v1 hr.2.le).2]
-      exact ⟨h.1.congr_of_eventuallyEq (hn.mono fun x hx => (v1 hx.le).1),
-        h.2.congr_of_eventuallyEq (hn.mono fun x hx => (v1 hx.le).2)⟩
-    · have hn : ∀ᶠ x in 𝓝 r, x ∈ Ioo r₀ rs := Ioo_mem_nhds hr.1 hr.2
-      have h := hasDerivAt_powers hm0 μ 1 h₀ (h₀.trans hr.1)
-      rw [(v2 ⟨hr.1, hr.2.le⟩).1, (v2 ⟨hr.1, hr.2.le⟩).2]
-      exact ⟨h.1.congr_of_eventuallyEq (hn.mono fun x hx => (v2 ⟨hx.1, hx.2.le⟩).1),
-        h.2.congr_of_eventuallyEq (hn.mono fun x hx => (v2 ⟨hx.1, hx.2.le⟩).2)⟩
-    · have hn : ∀ᶠ x in 𝓝 r, rs < x := lt_mem_nhds hr.1
-      have h := hasDerivAt_powers hm0 A₃ (-A₃) hb (hs.trans hr.1)
-      rw [(v3 hr.1).1, (v3 hr.1).2]
-      exact ⟨h.1.congr_of_eventuallyEq (hn.mono fun x hx => (v3 hx).1),
-        h.2.congr_of_eventuallyEq (hn.mono fun x hx => (v3 hx).2)⟩
-  have w₀ : P (μ + 1) 0 r₀ r₀ = μ + 1 := by simp [hP, div_self h₀.ne']
-  have w₁ : P μ 1 r₀ r₀ = μ + 1 := by simp [hP, div_self h₀.ne']
-  have n1 : ∀ᶠ r in 𝓝[<] r₀, r ≤ r₀ := eventually_mem_nhdsWithin.mono fun r hr => le_of_lt hr
-  have n2 : ∀ᶠ r in 𝓝[>] r₀, r ∈ Ioc r₀ rs :=
-    mem_of_superset (Ioo_mem_nhdsGT h₁) Ioo_subset_Ioc_self
-  have n3 : ∀ᶠ r in 𝓝[<] rs, r ∈ Ioc r₀ rs :=
-    mem_of_superset (Ioo_mem_nhdsLT h₁) Ioo_subset_Ioc_self
-  have n4 : ∀ᶠ r in 𝓝[>] rs, rs < r := eventually_mem_nhdsWithin
-  have n5 : ∀ᶠ r in 𝓝[<] b, rs < r := nhdsWithin_le_nhds (lt_mem_nhds h₂)
-  have t1 := tendsto_powers (m := m) (A := μ + 1) (C := 0) (ρ := r₀) h₀ (𝓝[<] r₀)
-    nhdsWithin_le_nhds
-  have t2 := tendsto_powers (m := m) (A := μ) (C := 1) (ρ := r₀) h₀ (𝓝[>] r₀) nhdsWithin_le_nhds
-  have t3 := tendsto_powers (m := m) (A := μ) (C := 1) (ρ := r₀) hs (𝓝[<] rs) nhdsWithin_le_nhds
-  have t4 := tendsto_powers (m := m) (A := A₃) (C := -A₃) (ρ := b) hs (𝓝[>] rs) nhdsWithin_le_nhds
-  have t5 := tendsto_powers (m := m) (A := A₃) (C := -A₃) (ρ := b) hb (𝓝[<] b) nhdsWithin_le_nhds
-  have hrs : ψ rs = p := (v2 ⟨h₁, le_rfl⟩).1
-  refine ⟨ψ, ψ', fun r => -ψ' r / r + (m : ℝ) ^ 2 * ψ r / r ^ 2,
-    ⟨fun r hr => (hder r hr).1, fun r hr => (hder r hr).2, fun r hr => ?_, ?_, ⟨?_, ?_⟩, ?_,
-      ⟨?_, ?_⟩, ?_⟩, ?_⟩
-  · rw [show -ψ' r / r + (m : ℝ) ^ 2 * ψ r / r ^ 2 + ψ' r / r - (m : ℝ) ^ 2 * ψ r / r ^ 2 = 0 by
-      ring, mul_zero]
-  · refine ⟨|μ + 1|, fun r hr => ?_⟩
-    have hr0 : 0 < r := hr.1
-    rw [(v1 hr.2.le).1]
-    simp only [hP, zero_mul, add_zero]
-    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (r / r₀) ^ m)]
-    exact mul_le_of_le_one_right (abs_nonneg _)
-      (pow_le_one₀ (by positivity) ((div_le_one h₀).mpr hr.2.le))
-  · rw [(v1 le_rfl).1]
-    exact t1.1.congr' (n1.mono fun r hr => (v1 hr).1.symm)
-  · rw [(v1 le_rfl).1, w₀, ← w₁]
-    exact t2.1.congr' (n2.mono fun r hr => (v2 hr).1.symm)
-  · refine ⟨_, _, t1.2.congr' (n1.mono fun r hr => (v1 hr).2.symm),
-      t2.2.congr' (n2.mono fun r hr => (v2 hr).2.symm), ?_⟩
-    rw [(v1 le_rfl).1, w₀, steppedWaveNumber, max_self, div_self (by positivity), ← div_pow]
-    simp only [div_self h₀.ne', one_pow, mul_one, sub_zero]
-    have k5 : r₀ * (m / r₀) = m := mul_div_cancel₀ _ h₀.ne'
-    have k6 : m * (1 - (r₀ / rs) ^ 2) = μ + 1 := by rw [hμ]; ring
-    linear_combination (2 * m * β * (1 - (r₀ / rs) ^ 2)) * k5 + 2 * m * β * k6
-  · rw [hrs]
-    exact t3.1.congr' (n3.mono fun r hr => (v2 hr).1.symm)
-  · rw [hrs, ← hout]
-    exact t4.1.congr' (n4.mono fun r hr => (v3 hr).1.symm)
-  · have h := t5.1.congr' (n5.mono fun r hr => (v3 hr).1.symm)
-    simpa [div_self hb.ne'] using h
-  · rw [hrs]
-    exact hp0.ne'
+  obtain ⟨A₃, hA₃⟩ := exists_wall_coeff hs hb hw
+    ((m * (1 - (r₀ / rs) ^ 2) - 1) * (rs / r₀) ^ m + 1 * (r₀ / rs) ^ m)
+  obtain ⟨ψ, ψ', ψ'', h, hrs⟩ := isSteppedOuterSolution_threePiece β (by omega) h₀ h₁ h₂ rfl
+    (by ring) hA₃
+  exact ⟨ψ, ψ', ψ'', h, hrs ▸ (resonant_value_pos h₀ hs hD).ne'⟩
 
 end Plasma

@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # The current induced by a transverse wave in a hot magnetized plasma
 
+The current that a transverse electric field drives perpendicular to the wavevector.
+
 ## i. Overview
 
 A wave `exp (i (k_x x + k_z z - ω t))` propagates at an arbitrary angle to a uniform magnetic field
@@ -110,27 +112,17 @@ lemma inductiveSource_magnetizedMaxwellian (hm : m ≠ 0) (hperp : Tperp ≠ 0) 
 
 -/
 
-/-- The correlation of the velocity components along the `y` axis at the times zero and `t` in a
-Maxwellian distribution, with the phase factor of a wave and with `b = k² T / (m Ω²)`. -/
-lemma integral_maxwellianPlane_mul_correlation (hm : 0 < m) (hT : 0 < T) (hΩ : Ω ≠ 0) (k t : ℝ) :
-    ∫ v : ℝ × ℝ, (maxwellianPlane n m T v : ℂ) * (v.2 * (gyrate Ω t v).2 : ℝ) *
-        exp (I * (k * gyrationDisplacement Ω t v)) =
-      n * (T / m) * (((Real.cos (Ω * t) + k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)) ^ 2) *
-        Real.exp (-(k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)))) : ℝ) : ℂ) := by
-  have hβ : 0 < m / (2 * T) := by positivity
-  set β := m / (2 * T) with hβd
-  set a : ℝ := k * Real.sin (Ω * t) / Ω with ha
-  set c : ℝ := k * (1 - Real.cos (Ω * t)) / Ω with hc
+/-- The integral over the plane of a Gaussian function with the phase factor `exp (i (a x + c y))`
+and the weight `C y² - D x y`, which is a product of one-dimensional Gaussian integrals. -/
+private lemma integral_sq_sub_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a c : ℝ) (C D : ℂ) :
+    ∫ v : ℝ × ℝ, (C * ((exp (I * a * v.1) * (Real.exp (-β * v.1 ^ 2) : ℂ)) *
+        ((v.2 : ℂ) ^ 2 * (exp (I * c * v.2) * (Real.exp (-β * v.2 ^ 2) : ℂ)))) -
+        D * ((v.1 * (exp (I * a * v.1) * (Real.exp (-β * v.1 ^ 2) : ℂ))) *
+          (v.2 * (exp (I * c * v.2) * (Real.exp (-β * v.2 ^ 2) : ℂ))))) =
+      (C / (2 * β) - c * (c * C - a * D) / (4 * β ^ 2)) *
+        ((√(Real.pi / β) * Real.exp (-a ^ 2 / (4 * β)) *
+          (√(Real.pi / β) * Real.exp (-c ^ 2 / (4 * β))) : ℝ) : ℂ) := by
   let g (r x : ℝ) : ℂ := exp (I * r * x) * (Real.exp (-β * x ^ 2) : ℂ)
-  have he (v : ℝ × ℝ) : (maxwellianPlane n m T v : ℂ) * (v.2 * (gyrate Ω t v).2 : ℝ) *
-      exp (I * (k * gyrationDisplacement Ω t v)) = (n * (m / (2 * Real.pi * T)) : ℂ) *
-        (Real.cos (Ω * t) * (g a v.1 * ((v.2 : ℂ) ^ 2 * g c v.2)) -
-          Real.sin (Ω * t) * ((v.1 * g a v.1) * (v.2 * g c v.2))) := by
-    simp only [g]
-    rw [maxwellianPlane_eq_mul, cexp_gyrationDisplacement hΩ, ← ha, ← hc, ← hβd, gyrate]
-    push_cast
-    ring
-  simp only [he]
   have i1 : Integrable fun v : ℝ × ℝ => g a v.1 * ((v.2 : ℂ) ^ 2 * g c v.2) :=
     (integrable_cexp_mul_gaussian hβ a).mul_prod (integrable_sq_mul_cexp_mul_gaussian hβ c)
   have i2 : Integrable fun v : ℝ × ℝ => (v.1 * g a v.1) * (v.2 * g c v.2) :=
@@ -140,54 +132,57 @@ lemma integral_maxwellianPlane_mul_correlation (hm : 0 < m) (hT : 0 < T) (hΩ : 
   have p2 : ∫ v : ℝ × ℝ, (v.1 * g a v.1) * (v.2 * g c v.2) = _ :=
     integral_prod_mul (μ := volume) (ν := volume) (fun x : ℝ => x * g a x)
       (fun x : ℝ => x * g c x)
-  rw [integral_const_mul, integral_sub (i1.const_mul _) (i2.const_mul _), integral_const_mul,
-    integral_const_mul, p1, p2]
+  refine (integral_sub (i1.const_mul C) (i2.const_mul D)).trans ?_
+  rw [integral_const_mul, integral_const_mul, p1, p2]
   simp only [g]
   rw [integral_cexp_mul_gaussian hβ, integral_sq_mul_cexp_mul_gaussian hβ,
-    integral_mul_cexp_mul_gaussian hβ, integral_mul_cexp_mul_gaussian hβ]
-  have hgg := congrArg ((↑) : ℝ → ℂ) (gaussian_mul_gaussian_gyration hm hT hΩ k t)
-  rw [← hβd, ← ha, ← hc, ofReal_mul] at hgg
+    integral_mul_cexp_mul_gaussian hβ, integral_mul_cexp_mul_gaussian hβ, ofReal_mul (_ * _)]
+  have hβC : (β : ℂ) ≠ 0 := ofReal_ne_zero.mpr hβ.ne'
+  generalize ((√(Real.pi / β) * Real.exp (-a ^ 2 / (4 * β)) : ℝ) : ℂ) = J₁
+  generalize ((√(Real.pi / β) * Real.exp (-c ^ 2 / (4 * β)) : ℝ) : ℂ) = J₂
+  field_simp
+  linear_combination (-4 * a * c * D * J₁ * J₂) * I_sq
+
+/-- The correlation of the velocity components along the `y` axis at the times zero and `t` in a
+Maxwellian distribution, with the phase factor of a wave and with `b = k² T / (m Ω²)`. -/
+lemma integral_maxwellianPlane_mul_correlation (hm : 0 < m) (hT : 0 < T) (hΩ : Ω ≠ 0) (k t : ℝ) :
+    ∫ v : ℝ × ℝ, (maxwellianPlane n m T v : ℂ) * (v.2 * (gyrate Ω t v).2 : ℝ) *
+        exp (I * (k * gyrationDisplacement Ω t v)) =
+      n * (T / m) * (((Real.cos (Ω * t) + k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)) ^ 2) *
+        Real.exp (-(k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)))) : ℝ) : ℂ) := by
+  have hβ : 0 < m / (2 * T) := by positivity
+  set a : ℝ := k * Real.sin (Ω * t) / Ω with ha
+  set c : ℝ := k * (1 - Real.cos (Ω * t)) / Ω with hc
+  have he (v : ℝ × ℝ) : (maxwellianPlane n m T v : ℂ) * (v.2 * (gyrate Ω t v).2 : ℝ) *
+      exp (I * (k * gyrationDisplacement Ω t v)) = (n * (m / (2 * Real.pi * T)) : ℂ) *
+        ((Real.cos (Ω * t) : ℂ) * ((exp (I * a * v.1) *
+            (Real.exp (-(m / (2 * T)) * v.1 ^ 2) : ℂ)) *
+          ((v.2 : ℂ) ^ 2 * (exp (I * c * v.2) * (Real.exp (-(m / (2 * T)) * v.2 ^ 2) : ℂ)))) -
+          (Real.sin (Ω * t) : ℂ) * ((v.1 * (exp (I * a * v.1) *
+            (Real.exp (-(m / (2 * T)) * v.1 ^ 2) : ℂ))) *
+            (v.2 * (exp (I * c * v.2) * (Real.exp (-(m / (2 * T)) * v.2 ^ 2) : ℂ))))) := by
+    rw [maxwellianPlane_eq_mul, cexp_gyrationDisplacement hΩ, ← ha, ← hc, gyrate]
+    push_cast
+    ring
+  simp only [he]
+  rw [integral_const_mul, integral_sq_sub_mul_cexp_mul_gaussian hβ,
+    gaussian_mul_gaussian_gyration hm hT hΩ k t]
   -- The geometry of the gyration.
   have hgeo : c * Real.cos (Ω * t) - a * Real.sin (Ω * t) = -c := by
     rw [ha, hc]
     field_simp
     linear_combination (-k) * Real.sin_sq_add_cos_sq (Ω * t)
-  have hb : c ^ 2 * (T / m) = k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)) ^ 2 := by
+  have hb : k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)) ^ 2 = c ^ 2 * (T / m) := by
     rw [hc]
     field_simp
-  have hgeo' := congrArg ((↑) : ℝ → ℂ) hgeo
-  have hb' := congrArg ((↑) : ℝ → ℂ) hb
+  rw [hb]
+  norm_cast
+  rw [hgeo]
   have hm' : (m : ℂ) ≠ 0 := ofReal_ne_zero.mpr hm.ne'
   have hT' : (T : ℂ) ≠ 0 := ofReal_ne_zero.mpr hT.ne'
   have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hβC : (β : ℂ) = m / (2 * T) := by rw [hβd]; push_cast; rfl
-  have hn : (n * (m / (2 * Real.pi * T)) : ℂ) * (2 * Real.pi * T / m) = n := by field_simp
-  rw [ofReal_mul (_ + _)]
-  rw [ofReal_add, ← hb']
-  have hEE := hgg
-  rw [ofReal_mul (2 * Real.pi * T / m)] at hEE
-  generalize ((Real.exp (-(k ^ 2 * T / (m * Ω ^ 2) * (1 - Real.cos (Ω * t)))) : ℝ) : ℂ) = X
-    at hEE ⊢
-  generalize ((√(Real.pi / β) * Real.exp (-a ^ 2 / (4 * β)) : ℝ) : ℂ) = J₁ at hEE ⊢
-  generalize ((√(Real.pi / β) * Real.exp (-c ^ 2 / (4 * β)) : ℝ) : ℂ) = J₂ at hEE ⊢
-  push_cast at hgeo' hEE ⊢
-  generalize Complex.cos (Ω * t) = C at hgeo' ⊢
-  generalize Complex.sin (Ω * t) = D at hgeo' ⊢
-  have hβ1 : (1 / (2 * β) : ℂ) = T / m := by rw [hβC]; field_simp
-  have hβ2 : (c ^ 2 / (4 * β ^ 2) : ℂ) = c ^ 2 * (T / m) ^ 2 := by rw [hβC]; field_simp; ring
-  have hβ3 (r : ℂ) : I * r / (2 * β) = I * r * (T / m) := by rw [hβC]; field_simp
-  rw [hβ1, hβ2, hβ3, hβ3]
-  calc _ = (n * (m / (2 * Real.pi * T)) : ℂ) * (J₁ * J₂) * ((T / m) * C -
-        (T / m) ^ 2 * c * (c * C - a * D)) := by
-        linear_combination (-(n * (m / (2 * Real.pi * T)) : ℂ) * D * a * c * (T / m) ^ 2 *
-          J₁ * J₂) * I_sq
-    _ = (n * (m / (2 * Real.pi * T)) * (2 * Real.pi * T / m) : ℂ) * X * ((T / m) * C +
-        (T / m) ^ 2 * c ^ 2) := by
-        rw [hgeo', hEE]
-        ring
-    _ = _ := by
-        rw [hn]
-        ring
+  field_simp
+  ring
 
 /-!
 
@@ -220,15 +215,29 @@ private lemma integrable_correlation_bound (hm : 0 < m) (hT : 0 < T) (n : ℝ) :
           ((1 + |v.1|) ^ 2 * (1 + |v.2|) ^ 2) := mul_le_mul_of_nonneg_left h3 (by positivity)
       _ = _ := by ring
 
-/-- The linear factor in the source is integrable with the Maxwellian distribution of the velocity
-along the magnetic field. -/
-lemma integrable_maxwellianLine_mul_linear (hm : 0 < m) (hT : 0 < T) (ω : ℂ) (a : ℝ) :
-    Integrable fun u : ℝ => (maxwellianLine m T u : ℂ) * (ω + (a * u : ℝ)) := by
-  refine integrable_maxwellianLine_mul hm hT (by fun_prop) (C := ‖ω‖ + |a|) (N := 1) fun u => ?_
-  rw [pow_one]
-  have h1 : ‖((a * u : ℝ) : ℂ)‖ = |a| * |u| := by rw [norm_real, Real.norm_eq_abs, abs_mul]
-  have h2 := norm_add_le ω ((a * u : ℝ) : ℂ)
-  nlinarith [norm_nonneg ω, abs_nonneg a, abs_nonneg u, mul_nonneg (norm_nonneg ω) (abs_nonneg u)]
+/-- The product of the velocity components along the `y` axis at the times zero and `t` has a bound
+that does not depend on the time. -/
+private lemma abs_mul_gyrate_snd_le (Ω t : ℝ) (v : ℝ × ℝ) :
+    |v.2 * (gyrate Ω t v).2| ≤ |v.2| * (|v.1| + |v.2|) := by
+  rw [abs_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+  simp only [gyrate]
+  calc _ ≤ |v.2 * Real.cos (Ω * t)| + |v.1 * Real.sin (Ω * t)| := abs_sub _ _
+    _ ≤ |v.2| * 1 + |v.1| * 1 := by
+      rw [abs_mul, abs_mul]
+      exact add_le_add
+        (mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (abs_nonneg _))
+        (mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (abs_nonneg _))
+    _ = _ := by ring
+
+/-- The source of a transverse wave in a bi-Maxwellian distribution is continuous. -/
+private lemma continuous_inductiveSource (hm : m ≠ 0) (hperp : Tperp ≠ 0) (hpar : Tpar ≠ 0)
+    (hω : ω ≠ 0) :
+    Continuous (inductiveSource q m (magnetizedMaxwellian n m Tperp Tpar) kx kz ω E₁) := by
+  have hcf := continuous_magnetizedMaxwellian n m Tperp Tpar
+  simp only [funext (inductiveSource_magnetizedMaxwellian (q := q) (n := n) (kx := kx)
+    (kz := kz) (E₁ := E₁) hm hperp hpar hω)]
+  fun_prop
 
 /-- The current along the electric field in the response of a bi-Maxwellian distribution to a
 growing transverse wave, divided by the charge. It is a sum over the harmonics of the gyrofrequency
@@ -256,21 +265,10 @@ lemma integral_inductiveResponse (hΩ : Ω ≠ 0) (hm : 0 < m) (hperp : 0 < Tper
       fun_prop)
     (integrable_correlation_bound hm hperp n)
     (fun v t => by
-      have h1 : I * (kx * gyrationDisplacement Ω t v) =
-          ((kx * gyrationDisplacement Ω t v : ℝ) : ℂ) * I := by push_cast; ring
       simp only [F]
-      rw [h1, norm_mul, norm_exp_ofReal_mul_I, mul_one, norm_mul, norm_real, norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-      refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (abs_nonneg _))
-        (abs_nonneg _)
-      simp only [gyrate]
-      calc _ ≤ |v.2 * Real.cos (Ω * t)| + |v.1 * Real.sin (Ω * t)| := abs_sub _ _
-        _ ≤ |v.2| * 1 + |v.1| * 1 := by
-          rw [abs_mul, abs_mul]
-          exact add_le_add
-            (mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) (abs_nonneg _))
-            (mul_le_mul_of_nonneg_left (Real.abs_sin_le_one _) (abs_nonneg _))
-        _ = _ := by ring)
+      rw [norm_mul, norm_cexp_gyrationDisplacement, mul_one, norm_mul, norm_real, norm_real,
+        Real.norm_eq_abs, Real.norm_eq_abs]
+      exact mul_le_mul_of_nonneg_left (abs_mul_gyrate_snd_le Ω t v) (abs_nonneg _))
     (integrable_maxwellianLine_mul_linear hm hpar ω _) hGc
     (by
       simp only [norm_mul, norm_real]
@@ -279,46 +277,23 @@ lemma integral_inductiveResponse (hΩ : Ω ≠ 0) (hm : 0 < m) (hperp : 0 < Tper
       simp only [F, integral_maxwellianPlane_mul_correlation hm hperp hΩ]
       simpa only [mul_assoc] using (hasSum_besselWeightTransverse_mul_cexp b (Ω * t)).mul_left
         (n * (Tperp / m) : ℂ))
-  have hsrc : Continuous
-      (inductiveSource q m (magnetizedMaxwellian n m Tperp Tpar) kx kz ω E₁) := by
-    have hcf : Continuous (magnetizedMaxwellian n m Tperp Tpar) :=
-      ((continuous_maxwellianPlane n m Tperp).comp continuous_fst).mul
-        ((continuous_maxwellianLine m Tpar).comp continuous_snd)
-    simp only [funext (inductiveSource_magnetizedMaxwellian (q := q) (n := n) (kx := kx)
-      (kz := kz) (E₁ := E₁) hm.ne' hperp.ne' hpar.ne' hω0)]
-    fun_prop
-  have hgc (v : (ℝ × ℝ) × ℝ) : Continuous fun t => helix Ω t v := by
-    unfold helix gyrate
-    fun_prop
+  have hsrc := continuous_inductiveSource (q := q) (n := n) (kx := kx) (kz := kz) (E₁ := E₁)
+    hm.ne' hperp.ne' hpar.ne' hω0
   have he (v : (ℝ × ℝ) × ℝ) : v.1.2 * f₁ v = q * E₁ / (Tperp * ω) *
       ∫ t in Iic (0 : ℝ), F v.1 t * G v.2 * exp (I * ((kz * v.2 : ℝ) - ω) * t) := by
-    rw [h.eq_integral hΩ hω (fun v => hsrc.comp (hgc v)) v, ← integral_const_mul,
+    rw [h.eq_integral hΩ hω (fun v => hsrc.comp (continuous_helix v)) v, ← integral_const_mul,
       ← integral_const_mul]
     refine integral_congr_ae (Eventually.of_forall fun t => ?_)
     dsimp only
     rw [inductiveSource_magnetizedMaxwellian hm.ne' hperp.ne' hpar.ne' hω0]
-    simp only [F, G, magnetizedMaxwellian, helicalPhase, helix, maxwellianPlane_gyrate_eq]
-    have h1 : exp (I * (kx * gyrationDisplacement Ω t v.1 + kz * v.2 * t - ω * t)) =
-        exp (I * (kx * gyrationDisplacement Ω t v.1)) * exp (I * ((kz * v.2 : ℝ) - ω) * t) := by
-      rw [← Complex.exp_add]
-      congr 1
-      push_cast
-      ring
-    rw [h1, ← hA]
+    simp only [F, G, magnetizedMaxwellian, helicalPhase_eq_mul, helix, maxwellianPlane_gyrate_eq,
+      ← hA]
     push_cast
     ring
   simp only [he]
   rw [integral_const_mul, hmain.2, ← tsum_mul_left, ← tsum_mul_left]
   refine tsum_congr fun j => ?_
-  have hR : ∫ u, G u * (I / (ω - (j * Ω + kz * u : ℝ))) =
-      I * parallelResonance m Tpar A kz ω (j * Ω) := by
-    rw [parallelResonance, ← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun u => ?_)
-    simp only [G]
-    rw [show (ω - (j * Ω + kz * u : ℝ) : ℂ) = ω - (j * Ω : ℝ) - kz * u by push_cast; ring]
-    push_cast
-    ring
-  rw [hR]
+  simp only [G, integral_maxwellianLine_mul_resonance]
   have hm' : (m : ℂ) ≠ 0 := ofReal_ne_zero.mpr hm.ne'
   have hT' : (Tperp : ℂ) ≠ 0 := ofReal_ne_zero.mpr hperp.ne'
   field_simp

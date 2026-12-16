@@ -12,6 +12,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 # The spectrum of the Bernstein modes
 
+There is one wave frequency in each interval between harmonics of the gyrofrequency.
+
 ## i. Overview
 
 The dielectric function of electrostatic waves across a magnetic field in a Maxwellian plasma is
@@ -325,6 +327,61 @@ private lemma harmonicCoeff_im (Ω : ℝ) (ω : ℂ) (j : ℤ) :
   rw [harmonicCoeff, h1, div_im, ofReal_re, ofReal_im, sub_im, ofReal_im]
   ring
 
+/-- If the sum over the harmonics with positive weights has a real value then the square of the
+frequency is real. -/
+private lemma im_sq_eq_zero_of_hasSum (hb : 0 < b) (hΩ : Ω ≠ 0) {ω : ℂ}
+    (hne : ω ^ 2 - (Ω : ℂ) ^ 2 ≠ 0)
+    (h : HasSum (fun j : ℤ => (besselWeight b j : ℂ) * harmonicCoeff Ω ω j) κ) :
+    (ω ^ 2).im = 0 := by
+  by_contra h0
+  have h1 := hasSum_im (h)
+  simp only [im_ofReal_mul, harmonicCoeff_im, ofReal_im] at h1
+  have h2 : HasSum (fun j : ℤ => besselWeight b j *
+      ((j * Ω) ^ 2 / normSq (ω ^ 2 - (j * Ω) ^ 2))) 0 := by
+    have h3 := h1.mul_left (-((ω ^ 2).im)⁻¹)
+    rw [mul_zero] at h3
+    refine h3.congr_fun fun j => ?_
+    field_simp
+  have hnn (j : ℤ) : 0 ≤ besselWeight b j *
+      ((j * Ω) ^ 2 / normSq (ω ^ 2 - (j * Ω) ^ 2)) :=
+    mul_nonneg (besselWeight_pos hb j).le (div_nonneg (sq_nonneg _) (normSq_nonneg _))
+  have h4 := congrFun ((hasSum_zero_iff_of_nonneg hnn).mp h2) 1
+  have h5 : 0 < besselWeight b 1 * ((((1 : ℤ) : ℝ) * Ω) ^ 2 /
+      normSq (ω ^ 2 - (((1 : ℤ) : ℂ) * Ω) ^ 2)) := by
+    refine mul_pos (besselWeight_pos hb 1) (div_pos ?_ (normSq_pos.mpr ?_))
+    · rw [Int.cast_one, one_mul]
+      positivity
+    · rwa [Int.cast_one, one_mul]
+  exact h5.ne' h4
+
+/-- If the sum over the harmonics has a positive value and the square `s` of the frequency is real
+then `s` exceeds the square of the gyrofrequency. -/
+private lemma sq_lt_of_hasSum (hκ : 0 < κ) (hb : 0 < b) {ω : ℂ} {s : ℝ} (hs' : ω ^ 2 = s)
+    (h : HasSum (fun j : ℤ => (besselWeight b j : ℂ) * harmonicCoeff Ω ω j) κ) :
+    Ω ^ 2 < s := by
+  by_contra hle
+  rw [not_lt] at hle
+  have hterm (j : ℤ) : ((besselWeight b j : ℂ) * harmonicCoeff Ω ω j).re ≤ 0 := by
+    have h1 : harmonicCoeff Ω ω j = (((j * Ω) ^ 2 / (s - (j * Ω) ^ 2) : ℝ) : ℂ) := by
+      rw [harmonicCoeff, hs']
+      push_cast
+      rfl
+    rw [h1, re_ofReal_mul, ofReal_re]
+    refine mul_nonpos_of_nonneg_of_nonpos (besselWeight_pos hb j).le ?_
+    rcases eq_or_ne j 0 with rfl | hj
+    · simp
+    · refine div_nonpos_of_nonneg_of_nonpos (sq_nonneg _) ?_
+      have h2 : (1 : ℝ) ≤ (j : ℝ) ^ 2 := by
+        have h3 : 1 ≤ j ^ 2 := by
+          have := Int.one_le_abs hj
+          nlinarith [sq_abs j]
+        exact_mod_cast h3
+      nlinarith [mul_pow (j : ℝ) Ω 2, sq_nonneg Ω]
+  have h1 := hasSum_re (h)
+  have h2 := hasSum_le hterm h1 hasSum_zero
+  rw [ofReal_re] at h2
+  linarith
+
 /-- All Bernstein modes have real frequencies above the gyrofrequency. A zero of the dielectric
 function that is not a harmonic is `x` or `-x`, with `x` between two successive harmonics. -/
 lemma exists_mem_Ioo_of_bernsteinDielectric_eq_zero (hκ : 0 < κ) (hb : 0 < b) (hΩ : Ω ≠ 0) {ω : ℂ}
@@ -343,52 +400,10 @@ lemma exists_mem_Ioo_of_bernsteinDielectric_eq_zero (hκ : 0 < κ) (hb : 0 < b) 
     push_cast
     rw [neg_mul]
     exact eq_neg_of_add_eq_zero_left h2
-  -- The square of the frequency is real.
-  have him : (ω ^ 2).im = 0 := by
-    by_contra h0
-    have h1 := hasSum_im (hsum ▸ hs.hasSum)
-    simp only [im_ofReal_mul, harmonicCoeff_im, ofReal_im] at h1
-    have h2 : HasSum (fun j : ℤ => besselWeight b j *
-        ((j * Ω) ^ 2 / normSq (ω ^ 2 - (j * Ω) ^ 2))) 0 := by
-      have h3 := h1.mul_left (-((ω ^ 2).im)⁻¹)
-      rw [mul_zero] at h3
-      refine h3.congr_fun fun j => ?_
-      field_simp
-    have hnn (j : ℤ) : 0 ≤ besselWeight b j *
-        ((j * Ω) ^ 2 / normSq (ω ^ 2 - (j * Ω) ^ 2)) :=
-      mul_nonneg (besselWeight_pos hb j).le (div_nonneg (sq_nonneg _) (normSq_nonneg _))
-    have h4 := congrFun ((hasSum_zero_iff_of_nonneg hnn).mp h2) 1
-    have h5 : 0 < besselWeight b 1 * ((((1 : ℤ) : ℝ) * Ω) ^ 2 /
-        normSq (ω ^ 2 - (((1 : ℤ) : ℂ) * Ω) ^ 2)) := by
-      refine mul_pos (besselWeight_pos hb 1) (div_pos ?_ (normSq_pos.mpr (hne 1)))
-      rw [Int.cast_one, one_mul]
-      positivity
-    exact h5.ne' h4
+  have hsum' := hsum ▸ hs.hasSum
+  have him : (ω ^ 2).im = 0 := im_sq_eq_zero_of_hasSum hb hΩ (by simpa using hne 1) hsum'
   obtain ⟨s, hs'⟩ : ∃ s : ℝ, ω ^ 2 = s := ⟨(ω ^ 2).re, Complex.ext rfl (by simpa using him)⟩
-  -- The square of the frequency exceeds that of the gyrofrequency.
-  have hgt : Ω ^ 2 < s := by
-    by_contra hle
-    rw [not_lt] at hle
-    have hterm (j : ℤ) : ((besselWeight b j : ℂ) * harmonicCoeff Ω ω j).re ≤ 0 := by
-      have h1 : harmonicCoeff Ω ω j = (((j * Ω) ^ 2 / (s - (j * Ω) ^ 2) : ℝ) : ℂ) := by
-        rw [harmonicCoeff, hs']
-        push_cast
-        rfl
-      rw [h1, re_ofReal_mul, ofReal_re]
-      refine mul_nonpos_of_nonneg_of_nonpos (besselWeight_pos hb j).le ?_
-      rcases eq_or_ne j 0 with rfl | hj
-      · simp
-      · refine div_nonpos_of_nonneg_of_nonpos (sq_nonneg _) ?_
-        have h2 : (1 : ℝ) ≤ (j : ℝ) ^ 2 := by
-          have h3 : 1 ≤ j ^ 2 := by
-            have := Int.one_le_abs hj
-            nlinarith [sq_abs j]
-          exact_mod_cast h3
-        nlinarith [mul_pow (j : ℝ) Ω 2, sq_nonneg Ω]
-    have h1 := hasSum_re (hsum ▸ hs.hasSum)
-    have h2 := hasSum_le hterm h1 hasSum_zero
-    rw [ofReal_re] at h2
-    linarith
+  have hgt : Ω ^ 2 < s := sq_lt_of_hasSum hκ hb hs' hsum'
   have hs0 : 0 < s := (sq_nonneg Ω).trans_lt hgt
   set x := √s with hxdef
   have hx0 : 0 < x := Real.sqrt_pos.mpr hs0

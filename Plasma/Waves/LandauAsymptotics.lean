@@ -18,6 +18,8 @@ import Plasma.Waves.LandauDamping
 
 # Landau damping for all wavenumbers
 
+The electric field of a perturbed Maxwellian plasma decays exponentially.
+
 ## i. Overview
 
 Let a perturbation `f(t, v) exp (i k x)` of a Maxwellian plasma and its electric field
@@ -203,73 +205,89 @@ private lemma exists_norm_halfLineFourier_fieldKernel_le (hq : s.charge ≠ 0) (
 
 -/
 
+/-- The derivative of the Gaussian function. -/
+private lemma deriv_exp_neg_sq :
+    deriv (fun v : ℝ => Real.exp (-v ^ 2)) = fun v => -2 * v * Real.exp (-v ^ 2) := by
+  funext v
+  refine (((hasDerivAt_id v).fun_pow 2).fun_neg.exp.congr_deriv ?_).deriv
+  simp only [id]
+  push_cast
+  ring
+
+/-- The velocity integral in the dielectric function of a Gaussian distribution in terms of the
+plasma dispersion function. -/
+private lemma integral_deriv_gaussian_div_sub {ζ : ℂ} (h0 : 0 < ζ.im) :
+    ∫ v : ℝ, ((deriv (fun v : ℝ => Real.exp (-v ^ 2)) v : ℝ) : ℂ) / (v - ζ) =
+      -(2 * √Real.pi) * (1 + ζ * plasmaDispersion ζ) := by
+  have h1 := integral_mul_gaussian_div_sub h0
+  have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
+  have h2 : ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - ζ) = √Real.pi * plasmaDispersion ζ := by
+    rw [plasmaDispersion_eq_integral h0, mul_inv_cancel_left₀ hπC]
+  rw [h2] at h1
+  have h3 : ∫ v : ℝ, ((deriv (fun v : ℝ => Real.exp (-v ^ 2)) v : ℝ) : ℂ) / (v - ζ) =
+      ∫ v : ℝ, (-2) * (v * exp (-(v : ℂ) ^ 2) / (v - ζ)) := by
+    refine integral_congr_ae (Eventually.of_forall fun v => ?_)
+    simp only [deriv_exp_neg_sq]
+    push_cast
+    ring
+  rw [h3, integral_const_mul, h1]
+  ring
+
+/-- The function `d² + 1 + x Z x` has no real zero. Its imaginary part `√π x exp (-x²)` vanishes
+only at `x = 0`, where the value is `d² + 1`. -/
+private lemma sq_add_one_add_ne_zero_of_im_eq_zero (d : ℝ) {ζ : ℂ} (h0 : 0 = ζ.im) :
+    ((d ^ 2 : ℝ) : ℂ) + (1 + ζ * plasmaDispersion ζ) ≠ 0 := by
+  have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  intro h
+  have hx : ((ζ.re : ℝ) : ℂ) = ζ := Complex.ext (by simp) (by simp [← h0])
+  rw [← hx] at h
+  have h1 := congrArg im h
+  rw [add_im, ofReal_im, add_im, one_im, im_ofReal_mul, plasmaDispersion_ofReal_im, zero_im,
+    zero_add, zero_add] at h1
+  have h2 : ζ.re = 0 := by
+    rcases mul_eq_zero.mp h1 with h3 | h3
+    · exact h3
+    · exact absurd h3 (by positivity)
+  rw [h2, ofReal_zero, zero_mul, add_zero] at h
+  have h3 : d ^ 2 + 1 = 0 := by exact_mod_cast h
+  have h4 := sq_nonneg d
+  linarith
+
+/-- The function `d² + 1 + ζ Z ζ` has no zero in the open upper half-plane for `d > 0`, because a
+Gaussian distribution is stable. -/
+private lemma sq_add_one_add_ne_zero_of_im_pos {d : ℝ} (hd : 0 < d) {ζ : ℂ} (h0 : 0 < ζ.im) :
+    ((d ^ 2 : ℝ) : ℂ) + (1 + ζ * plasmaDispersion ζ) ≠ 0 := by
+  have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
+  obtain ⟨κ, hκ, hκ2⟩ : ∃ κ : ℝ, 0 < κ ∧ κ ^ 2 = 2 * √Real.pi * d ^ 2 :=
+    ⟨√(2 * √Real.pi * d ^ 2), by positivity, Real.sq_sqrt (by positivity)⟩
+  have hstab := electrostaticDielectric_ne_zero (F := fun v : ℝ => Real.exp (-v ^ 2)) (v₀ := 0)
+    (k := κ) hκ.ne' h0 (fun v hv w hw hvw => Real.exp_le_exp.mpr (neg_le_neg
+      (by nlinarith [show v ≤ 0 from hv, show w ≤ 0 from hw])))
+    (fun v hv w hw hvw => Real.exp_le_exp.mpr (neg_le_neg
+      (by nlinarith [show 0 ≤ v from hv, show 0 ≤ w from hw]))) (by
+      rw [deriv_exp_neg_sq]
+      refine ((integrable_mul_exp_neg_mul_sq one_pos).const_mul (-2)).congr
+        (Eventually.of_forall fun v => ?_)
+      simp only [neg_mul, one_mul]
+      ring)
+  intro h
+  refine hstab ?_
+  have hκC : (κ : ℂ) ^ 2 = 2 * √Real.pi * (d : ℂ) ^ 2 := by exact_mod_cast hκ2
+  have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hπ.ne'
+  have hdC : (d : ℂ) ≠ 0 := ofReal_ne_zero.mpr hd.ne'
+  have h4 : 1 + ζ * plasmaDispersion ζ = -(d : ℂ) ^ 2 := by
+    push_cast at h
+    linear_combination h
+  rw [electrostaticDielectric, integral_deriv_gaussian_div_sub h0, hκC, h4]
+  field_simp
+  ring
+
 /-- The function `d² + 1 + ζ Z ζ` has no zero in the closed upper half-plane for `d > 0`. -/
 private lemma sq_add_one_add_ne_zero {d : ℝ} (hd : 0 < d) {ζ : ℂ} (hζ : 0 ≤ ζ.im) :
     ((d ^ 2 : ℝ) : ℂ) + (1 + ζ * plasmaDispersion ζ) ≠ 0 := by
-  have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   rcases eq_or_lt_of_le hζ with h0 | h0
-  · -- On the real axis the imaginary part is `√π x exp (-x²)`.
-    intro h
-    have hx : ((ζ.re : ℝ) : ℂ) = ζ := Complex.ext (by simp) (by simp [← h0])
-    rw [← hx] at h
-    have h1 := congrArg im h
-    rw [add_im, ofReal_im, add_im, one_im, im_ofReal_mul, plasmaDispersion_ofReal_im, zero_im,
-      zero_add, zero_add] at h1
-    have h2 : ζ.re = 0 := by
-      rcases mul_eq_zero.mp h1 with h3 | h3
-      · exact h3
-      · exact absurd h3 (by positivity)
-    rw [h2, ofReal_zero, zero_mul, add_zero] at h
-    have h3 : d ^ 2 + 1 = 0 := by exact_mod_cast h
-    have h4 := sq_nonneg d
-    linarith
-  · -- In the upper half-plane the Gaussian distribution is stable.
-    obtain ⟨κ, hκ, hκ2⟩ : ∃ κ : ℝ, 0 < κ ∧ κ ^ 2 = 2 * √Real.pi * d ^ 2 :=
-      ⟨√(2 * √Real.pi * d ^ 2), by positivity, Real.sq_sqrt (by positivity)⟩
-    have hder (v : ℝ) :
-        HasDerivAt (fun v : ℝ => Real.exp (-v ^ 2)) (-2 * v * Real.exp (-v ^ 2)) v := by
-      refine (((hasDerivAt_id v).fun_pow 2).fun_neg.exp).congr_deriv ?_
-      simp only [id]
-      push_cast
-      ring
-    have hder' : deriv (fun v : ℝ => Real.exp (-v ^ 2)) = fun v => -2 * v * Real.exp (-v ^ 2) :=
-      funext fun v => (hder v).deriv
-    have hstab := electrostaticDielectric_ne_zero (F := fun v : ℝ => Real.exp (-v ^ 2)) (v₀ := 0)
-      (k := κ) hκ.ne' h0 (fun v hv w hw hvw => Real.exp_le_exp.mpr (neg_le_neg
-        (by nlinarith [show v ≤ 0 from hv, show w ≤ 0 from hw])))
-      (fun v hv w hw hvw => Real.exp_le_exp.mpr (neg_le_neg
-        (by nlinarith [show 0 ≤ v from hv, show 0 ≤ w from hw]))) (by
-        rw [hder']
-        refine ((integrable_mul_exp_neg_mul_sq one_pos).const_mul (-2)).congr
-          (Eventually.of_forall fun v => ?_)
-        simp only [neg_mul, one_mul]
-        ring)
-    have hint : ∫ v : ℝ, ((deriv (fun v : ℝ => Real.exp (-v ^ 2)) v : ℝ) : ℂ) / (v - ζ) =
-        -(2 * √Real.pi) * (1 + ζ * plasmaDispersion ζ) := by
-      have h1 := integral_mul_gaussian_div_sub h0
-      have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hπ.ne'
-      have h2 : ∫ t : ℝ, exp (-(t : ℂ) ^ 2) / (t - ζ) = √Real.pi * plasmaDispersion ζ := by
-        rw [plasmaDispersion_eq_integral h0, mul_inv_cancel_left₀ hπC]
-      rw [h2] at h1
-      have h3 : ∫ v : ℝ, ((deriv (fun v : ℝ => Real.exp (-v ^ 2)) v : ℝ) : ℂ) / (v - ζ) =
-          ∫ v : ℝ, (-2) * (v * exp (-(v : ℂ) ^ 2) / (v - ζ)) := by
-        refine integral_congr_ae (Eventually.of_forall fun v => ?_)
-        simp only [hder']
-        push_cast
-        ring
-      rw [h3, integral_const_mul, h1]
-      ring
-    intro h
-    refine hstab ?_
-    have hκC : (κ : ℂ) ^ 2 = 2 * √Real.pi * (d : ℂ) ^ 2 := by exact_mod_cast hκ2
-    have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hπ.ne'
-    have hdC : (d : ℂ) ≠ 0 := ofReal_ne_zero.mpr hd.ne'
-    have h4 : 1 + ζ * plasmaDispersion ζ = -(d : ℂ) ^ 2 := by
-      push_cast at h
-      linear_combination h
-    rw [electrostaticDielectric, hint, hκC, h4]
-    field_simp
-    ring
+  · exact sq_add_one_add_ne_zero_of_im_eq_zero d h0
+  · exact sq_add_one_add_ne_zero_of_im_pos hd h0
 
 /-- The dielectric function of a Maxwellian plasma has no zero in the closed upper half-plane. -/
 lemma Species.landauDielectric_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))

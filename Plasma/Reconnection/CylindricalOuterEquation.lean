@@ -11,6 +11,8 @@ public import Plasma.VectorCalculus.Cylindrical
 
 # The outer equation of the tearing mode in a cylinder
 
+The perturbed flux outside the resistive layer in a cylindrical column.
+
 ## i. Overview
 
 A cylindrical column has the guide field `B₀` along the axis and the flux function `ψ₀(r)`. The

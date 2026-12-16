@@ -11,6 +11,8 @@ public import Plasma.DriftWaves.HasegawaMima
 
 # Truncations of the Hasegawa–Mima equation
 
+A finite set of Fourier modes keeps the conserved energy and enstrophy.
+
 ## i. Overview
 
 In a numerical solution of the Hasegawa–Mima equation the potential has a finite number of Fourier

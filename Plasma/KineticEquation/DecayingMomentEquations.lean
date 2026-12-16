@@ -12,6 +12,8 @@ import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 
 # Moment equations and conservation laws for decaying distribution functions
 
+Balance equations for velocity moments when the distribution decays fast enough.
+
 ## i. Overview
 
 The balance equation of the moment `∫ g f dv` follows from the kinetic equation by integration over

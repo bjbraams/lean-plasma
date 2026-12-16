@@ -18,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # Quasilinear diffusion
 
+The slow change of the distribution of resonant particles by many weak waves.
+
 ## i. Overview
 
 Waves of small amplitude with many phases change the distribution `f` of the resonant particles by

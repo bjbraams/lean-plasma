@@ -16,6 +16,8 @@ import TauCeti.Analysis.SpecialFunctions.BesselI
 
 # Integral representation of the Bessel function `J₀`
 
+The mean of a plane wave over a circle is `J₀`.
+
 ## i. Overview
 
 The mean over a circle of a plane wave is a value of the Bessel function `J₀`,

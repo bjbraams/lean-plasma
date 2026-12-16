@@ -12,6 +12,8 @@ import Mathlib.Tactic.FieldSimp
 
 # The diamagnetic flow
 
+The flow across the magnetic field that balances a pressure gradient.
+
 ## i. Overview
 
 In a uniform magnetic field `B` a species with density `n` and scalar pressure `p` is in force

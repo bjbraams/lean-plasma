@@ -12,6 +12,8 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Integral
 
 # The bathtub principle
 
+A weighted integral is least for a function that decreases with the weight.
+
 ## i. Overview
 
 Let `w` be a nonnegative weight on a measure space. Among the sets of a given finite measure, the

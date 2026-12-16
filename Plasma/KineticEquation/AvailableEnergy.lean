@@ -12,6 +12,8 @@ import ForMathlib.Bathtub
 
 # The energy available from a rearrangement of phase space
 
+The lowest energy that a rearrangement of the distribution function can reach.
+
 ## i. Overview
 
 The motion of particles under an electromagnetic force conserves volume in phase space, so that a

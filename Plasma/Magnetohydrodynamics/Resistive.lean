@@ -13,6 +13,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # Resistive magnetohydrodynamics
 
+A conducting fluid with resistivity and its heating by the current.
+
 ## i. Overview
 
 A plasma with the resistivity `η` satisfies Ohm's law `E + u ⨯ B = η J` in the frame of the moving

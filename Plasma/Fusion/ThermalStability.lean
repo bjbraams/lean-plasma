@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 # The thermal stability of a burning plasma
 
+The condition for a steady burning plasma to return to its temperature.
+
 ## i. Overview
 
 The temperature of a uniform plasma at fixed density changes in time by `dT/dt = G(T)`, where `G`
@@ -54,6 +56,20 @@ open Filter Set Topology
 
 -/
 
+/-- Near a zero `T₀` of `G` with negative derivative `a` the function `G` has the sign opposite to
+that of `y - T₀`, with the bound `(y - T₀) G(y) ≤ -c (y - T₀)²` for every `c < -a`. -/
+private lemma exists_sub_mul_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivAt G a T₀)
+    (h₀ : G T₀ = 0) (hca : c < -a) :
+    ∃ δ > 0, ∀ y, |y - T₀| < δ → (y - T₀) * G y ≤ -c * (y - T₀) ^ 2 := by
+  obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.mp (hG.isLittleO.def (sub_pos.mpr hca))
+  refine ⟨δ, hδ, fun y hy => ?_⟩
+  have h2 := h (by rwa [Real.dist_eq])
+  simp only [h₀, sub_zero, smul_eq_mul, Real.norm_eq_abs] at h2
+  have h3 : (y - T₀) * (G y - (y - T₀) * a) ≤ |y - T₀| * |G y - (y - T₀) * a| := by
+    rw [← abs_mul]
+    exact le_abs_self _
+  nlinarith [mul_le_mul_of_nonneg_left h2 (abs_nonneg (y - T₀)), sq_abs (y - T₀)]
+
 /-- Near a zero of `G` with negative derivative `a` a solution of `dT/dt = G(T)` returns to the
 equilibrium at least at any rate `c < -a`. -/
 lemma abs_sub_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivAt G a T₀) (h₀ : G T₀ = 0)
@@ -61,17 +77,7 @@ lemma abs_sub_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivA
     ∃ δ > 0, ∀ T : ℝ → ℝ, (∀ t, HasDerivAt T (G (T t)) t) → |T 0 - T₀| < δ →
       ∀ t, 0 ≤ t → |T t - T₀| ≤ |T 0 - T₀| * Real.exp (-c * t) := by
   -- The sign of the right-hand side near the equilibrium.
-  obtain ⟨δ, hδ, hsign⟩ : ∃ δ > 0, ∀ y, |y - T₀| < δ →
-      (y - T₀) * G y ≤ -c * (y - T₀) ^ 2 := by
-    have h1 := hG.isLittleO.def (sub_pos.mpr hca)
-    obtain ⟨δ, hδ, h⟩ := Metric.eventually_nhds_iff.mp h1
-    refine ⟨δ, hδ, fun y hy => ?_⟩
-    have h2 := h (by rwa [Real.dist_eq])
-    simp only [h₀, sub_zero, smul_eq_mul, Real.norm_eq_abs] at h2
-    have h3 : (y - T₀) * (G y - (y - T₀) * a) ≤ |y - T₀| * |G y - (y - T₀) * a| := by
-      rw [← abs_mul]
-      exact le_abs_self _
-    nlinarith [mul_le_mul_of_nonneg_left h2 (abs_nonneg (y - T₀)), sq_abs (y - T₀)]
+  obtain ⟨δ, hδ, hsign⟩ := exists_sub_mul_le_of_deriv_neg hG h₀ hca
   refine ⟨δ, hδ, fun T hT h0 t ht => ?_⟩
   have hd (t : ℝ) : HasDerivAt (fun t => (T t - T₀) ^ 2) (2 * ((T t - T₀) * G (T t))) t := by
     refine (((hT t).sub_const T₀).fun_pow 2).congr_deriv ?_

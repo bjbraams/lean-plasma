@@ -14,6 +14,8 @@ public import Plasma.Species.Basic
 
 # Conservation laws of the Landau collision operator
 
+Landau collisions conserve the particles, the momentum and the energy.
+
 ## i. Overview
 
 The collisions of the particles of species `a` with those of species `b` change the distribution
@@ -51,6 +53,8 @@ then has no physical content.
 * L. Landau, Kinetic equation for the Coulomb effect. [ref: landau_1936]
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 35, for the collision
+  integral in the Landau form in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

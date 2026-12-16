@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # An omnigenous field that is not quasisymmetric
 
+A smooth field strength that shows that omnigenity is weaker than quasisymmetry.
+
 ## i. Overview
 
 On a surface with the rotational transform `ι` there is an omnigenous field strength that is not
@@ -342,6 +344,37 @@ private lemma omnigenousField_line (hp : IsContourShift p) (ι α : ℝ) (n : �
     show α + ι * (contourAngle p A x + n * (2 * Real.pi)) - ι * contourAngle p A x = A by
       rw [hA]; ring, contourParameter_angle hp]
 
+/-- The parameter of an angle in one period lies in the same period. -/
+private lemma contourParameter_mem_Ico (hp : IsContourShift p) (α : ℝ) {u : ℝ}
+    (hu : u ∈ Ico 0 (2 * Real.pi)) : contourParameter p α u ∈ Ico 0 (2 * Real.pi) := by
+  constructor
+  · rw [← not_lt, contourParameter_lt_iff hp, contourAngle_zero hp, not_lt]
+    exact hu.1
+  · rw [contourParameter_lt_iff hp, contourAngle_two_pi hp]
+    exact hu.2
+
+/-- An interval from `x` to `y` in which the cosine is smaller than at the ends lies symmetrically
+about `π`. -/
+private lemma lt_pi_and_eq_of_cos_lt {x y : ℝ} (hx : x ∈ Ico 0 (2 * Real.pi)) (hxy : x < y)
+    (hin : ∀ u ∈ Ioo x y, u ≤ 2 * Real.pi → Real.cos u < Real.cos x)
+    (hend : y ≤ 2 * Real.pi → Real.cos y = Real.cos x) :
+    x < Real.pi ∧ y = 2 * Real.pi - x := by
+  have hxπ : x < Real.pi := by
+    by_contra! hcon
+    -- the cosine increases between `π` and `2 π`
+    obtain ⟨u, h1, h2⟩ := exists_between (lt_min hxy hx.2)
+    have h3 := h2.trans_le (min_le_right _ _)
+    refine (hin u ⟨h1, h2.trans_le (min_le_left _ _)⟩ h3.le).not_gt ?_
+    rw [← Real.cos_two_pi_sub x, ← Real.cos_two_pi_sub u]
+    exact Real.cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith) (by linarith)
+  refine ⟨hxπ, le_antisymm ?_ ?_⟩
+  · by_contra! hcon
+    have h1 := hin (2 * Real.pi - x) ⟨by linarith, hcon⟩ (by linarith [hx.1])
+    rw [Real.cos_two_pi_sub] at h1
+    exact h1.false
+  · by_contra! hcon
+    exact (cos_lt_of_mem ⟨hx.1, hxπ⟩ ⟨hxy, hcon⟩).ne (hend (by linarith [hx.1]))
+
 /-- The turning points of each well are at the parameters `x` and `2 π - x`. -/
 private lemma exists_turning_parameter (hp : IsContourShift p) {ι α E μ a b : ℝ} (hμ : 0 < μ)
     (h : IsTurningPair E μ (fun ζ => omnigenousField p ι (α + ι * ζ) ζ) a b) :
@@ -360,67 +393,27 @@ private lemma exists_turning_parameter (hp : IsContourShift p) {ι α E μ a b :
     omnigenousField_line hp ι α n hx
   set x := contourParameter p A (a - T) with hx
   have hax : a = contourAngle p A x + T := by rw [hx, contourAngle_parameter hp]; ring
-  have hx0 : 0 ≤ x := by
-    rw [← not_lt, hx, contourParameter_lt_iff hp, contourAngle_zero hp, not_lt]
-    exact hn.1
-  have hx2 : x < 2 * Real.pi := by
-    rw [hx, contourParameter_lt_iff hp, contourAngle_two_pi hp]
-    exact hn.2
+  have hx0 : x ∈ Ico 0 (2 * Real.pi) := contourParameter_mem_Ico hp A hn
   have hEx : μ * (2 + Real.cos x) = E := by
-    rw [← hval ⟨hx0, hx2.le⟩, ← hax]
+    rw [← hval ⟨hx0.1, hx0.2.le⟩, ← hax]
     exact h.left
-  -- inside the well the cosine is smaller than at the turning points
-  have hinside {y : ℝ} (hxy : x < y) (hy : y ≤ 2 * Real.pi) (hyb : contourAngle p A y + T < b) :
-      Real.cos y < Real.cos x := by
-    have h1 := h.inside (contourAngle p A y + T)
-      ⟨by rw [hax]; linarith [hmono hxy], hyb⟩
-    change μ * g _ < E at h1
-    rw [hval ⟨hx0.trans hxy.le, hy⟩, ← hEx] at h1
-    linarith [lt_of_mul_lt_mul_left h1 hμ.le]
-  have hxπ : x < Real.pi := by
-    by_contra hcon
-    rw [not_lt] at hcon
-    -- a point between the turning points in the same well
-    set ζ := (a + min b (2 * Real.pi + T)) / 2 with hζ
-    have h1 : a < min b (2 * Real.pi + T) := lt_min h.lt (by linarith [hn.2])
-    have h2 : a < ζ := by rw [hζ]; linarith
-    have h3 : ζ < min b (2 * Real.pi + T) := by rw [hζ]; linarith
-    set y := contourParameter p A (ζ - T) with hy
-    have h4 : contourAngle p A y + T = ζ := by rw [hy, contourAngle_parameter hp]; ring
-    have h5 : x < y := by
-      rw [hy, lt_contourParameter_iff hp]
-      linarith
-    have h6 : y < 2 * Real.pi := by
-      rw [hy, contourParameter_lt_iff hp, contourAngle_two_pi hp]
-      linarith [h3.trans_le (min_le_right _ _)]
-    have h7 := hinside h5 h6.le (by rw [h4]; exact h3.trans_le (min_le_left _ _))
-    have h8 : Real.cos x < Real.cos y := by
-      rw [← Real.cos_two_pi_sub x, ← Real.cos_two_pi_sub y]
-      exact Real.cos_lt_cos_of_nonneg_of_le_pi (by linarith) (by linarith) (by linarith)
-    exact h7.not_gt h8
-  refine ⟨n, x, ⟨hx0, hxπ⟩, hEx, hax, ?_⟩
-  refine le_antisymm ?_ ?_
-  · by_contra hcon
-    rw [not_le] at hcon
-    have h1 := hinside (y := 2 * Real.pi - x) (by linarith) (by linarith) hcon
-    rw [Real.cos_two_pi_sub] at h1
-    exact h1.false
-  · by_contra hcon
-    rw [not_le] at hcon
-    set y := contourParameter p A (b - T) with hy
-    have h4 : contourAngle p A y + T = b := by rw [hy, contourAngle_parameter hp]; ring
-    have h5 : x < y := by
-      rw [hy, lt_contourParameter_iff hp]
-      linarith [h.lt]
-    have h6 : y < 2 * Real.pi - x := by
-      rw [hy, contourParameter_lt_iff hp]
-      linarith
-    have h7 := cos_lt_of_mem ⟨hx0, hxπ⟩ ⟨h5, h6⟩
-    have h8 := h.right
-    change μ * g b = E at h8
-    rw [← h4, hval ⟨by linarith, by linarith⟩, ← hEx] at h8
-    have h9 := mul_left_cancel₀ hμ.ne' h8
-    linarith
+  set y := contourParameter p A (b - T) with hy
+  have hby : b = contourAngle p A y + T := by rw [hy, contourAngle_parameter hp]; ring
+  have hxy : x < y := by
+    rw [hy, lt_contourParameter_iff hp]
+    linarith [h.lt]
+  obtain ⟨hxπ, hyx⟩ := lt_pi_and_eq_of_cos_lt hx0 hxy (fun u hu hu2 => by
+      -- inside the well the cosine is smaller than at the turning points
+      have h1 := h.inside (contourAngle p A u + T)
+        ⟨by rw [hax]; linarith [hmono hu.1], by rw [hby]; linarith [hmono hu.2]⟩
+      change μ * g _ < E at h1
+      rw [hval ⟨hx0.1.trans hu.1.le, hu2⟩, ← hEx] at h1
+      linarith [lt_of_mul_lt_mul_left h1 hμ.le]) fun hy2 => by
+    have h1 := h.right
+    change μ * g b = E at h1
+    rw [hby, hval ⟨hx0.1.trans hxy.le, hy2⟩, ← hEx] at h1
+    linarith [mul_left_cancel₀ hμ.ne' h1]
+  exact ⟨n, x, ⟨hx0.1, hxπ⟩, hEx, hax, by rw [← hyx]; exact hby⟩
 
 /-- The shift of the contours does not contribute to an integral over a well. -/
 private lemma integral_mul_deriv_shift (hp : IsContourShift p) (G : ℝ → ℝ) (c x : ℝ) :
@@ -507,6 +500,87 @@ private lemma lineAction_omnigenousField (hp : IsContourShift p) {ι α E μ a b
 
 -/
 
+/-- The maximal field strength is attained only at multiples of `2 π` of the toroidal angle. -/
+private lemma omnigenousField_eq_three_iff (hp : IsContourShift p) (ι θ ζ : ℝ) :
+    omnigenousField p ι θ ζ = 3 ↔ ∃ n : ℤ, ζ = n * (2 * Real.pi) := by
+  have hπ := Real.pi_gt_three
+  set n : ℤ := toIcoDiv Real.two_pi_pos 0 ζ
+  have hn := toIcoMod_mem_Ico Real.two_pi_pos 0 ζ
+  rw [toIcoMod, zsmul_eq_mul, zero_add] at hn
+  constructor
+  · intro h
+    rw [omnigenousField_eq hp ι θ (u := ζ - n * (2 * Real.pi)) n (by ring) (by linarith [hn.1])
+      (by linarith [hn.2])] at h
+    set A := θ - ι * (ζ - n * (2 * Real.pi))
+    set x := contourParameter p A (ζ - n * (2 * Real.pi)) with hx
+    have hx0 : x ∈ Ico 0 (2 * Real.pi) := contourParameter_mem_Ico hp A hn
+    have h1 : x = 0 := (Real.cos_eq_one_iff_of_lt_of_lt (by linarith [hx0.1]) hx0.2).mp
+      (by linarith)
+    have h2 := contourAngle_parameter hp A (ζ - n * (2 * Real.pi))
+    rw [← hx, h1, contourAngle_zero hp] at h2
+    exact ⟨n, by linarith⟩
+  · rintro ⟨k, hk⟩
+    rw [omnigenousField_eq hp ι θ (u := 0) k (by rw [hk, zero_add]) (by norm_num) (by linarith),
+      contourParameter_eq hp _ (by rw [le_abs]; right; linarith), Real.cos_zero]
+    norm_num
+
+/-- The field strength depends on the poloidal angle, because the line of minimal field strength is
+curved. -/
+private lemma exists_omnigenousField_ne (hp : IsContourShift p) (ι : ℝ) :
+    ∃ θ ζ : ℝ, omnigenousField p ι θ ζ ≠ omnigenousField p ι 0 ζ := by
+  by_contra! hsame
+  have hπ := Real.pi_gt_three
+  have hc1 := hp.le Real.pi
+  rw [abs_of_pos hp.pos] at hc1
+  set ζ₁ := contourAngle p 0 Real.pi with hζ₁
+  have hζ₁' : ζ₁ = Real.pi + p Real.pi := by rw [hζ₁, contourAngle, Real.cos_zero, mul_one]
+  have hv (α : ℝ) : omnigenousField p ι (α + ι * ζ₁) ζ₁ =
+      2 + Real.cos (contourParameter p α ζ₁) := by
+    rw [omnigenousField_eq hp ι _ (u := ζ₁) 0 (by simp) (by rw [hζ₁']; linarith [hp.pos])
+      (by rw [hζ₁']; linarith), add_sub_cancel_right]
+  have h1 := hv 0
+  rw [hζ₁, contourParameter_angle hp, ← hζ₁, Real.cos_pi, hsame] at h1
+  have h2 := hv Real.pi
+  rw [hsame, h1] at h2
+  set y := contourParameter p Real.pi ζ₁ with hy
+  have h3 : Real.pi < y := by
+    rw [hy, lt_contourParameter_iff hp, contourAngle, Real.cos_pi, hζ₁']
+    linarith [hp.pos]
+  have h4 : y < 2 * Real.pi := by
+    rw [hy, contourParameter_lt_iff hp, contourAngle_two_pi hp, hζ₁']
+    linarith
+  have h5 : Real.cos Real.pi < Real.cos y := by
+    rw [← Real.cos_two_pi_sub y]
+    have h6 := Real.cos_lt_cos_of_nonneg_of_le_pi (x := 2 * Real.pi - y) (y := Real.pi)
+      (by linarith) le_rfl (by linarith)
+    exact h6
+  rw [Real.cos_pi] at h5
+  linarith
+
+/-- The field strength is not a function of one linear combination of the angles with integer
+coefficients. -/
+private lemma not_isQuasisymmetric_omnigenousField (hp : IsContourShift p) (ι : ℝ) (M N : ℤ) :
+    ¬ IsQuasisymmetric M N (omnigenousField p ι) := by
+  intro h
+  -- the line of maximal field strength is `ζ = 0`
+  have hM : M = 0 := by
+    by_contra hM
+    have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM
+    have h1 := h.add_eq 0 0 (Real.pi / M)
+    rw [mul_div_cancel₀ _ hM', zero_add, zero_add,
+      (omnigenousField_eq_three_iff hp ι 0 0).mpr ⟨0, by simp⟩,
+      omnigenousField_eq_three_iff hp] at h1
+    obtain ⟨n, hn⟩ := h1
+    have h2 : (1 : ℝ) = n * 2 := by
+      refine mul_right_cancel₀ Real.pi_pos.ne' ?_
+      linarith
+    have h3 : (1 : ℤ) = n * 2 := by exact_mod_cast h2
+    omega
+  subst hM
+  obtain ⟨b, -, hb⟩ := h
+  obtain ⟨θ, ζ, hne⟩ := exists_omnigenousField_ne hp ι
+  exact hne (by simp [hb])
+
 /-- **Omnigenous fields without quasisymmetry.** For each rotational transform `ι` there is an
 infinitely differentiable field strength on the surface that is omnigenous and not quasisymmetric
 for any pair of integers. Near the line `ζ = 0` of maximal field strength it is equal to
@@ -519,83 +593,15 @@ lemma exists_isOmnigenous_not_isQuasisymmetric (ι : ℝ) :
       (∀ H, IsOmnigenous H ι B) ∧ ∀ M N : ℤ, ¬ IsQuasisymmetric M N B := by
   have hπ := Real.pi_gt_three
   obtain ⟨p, hp⟩ := exists_isContourShift
-  have hmax (θ ζ : ℝ) : omnigenousField p ι θ ζ = 3 ↔ ∃ n : ℤ, ζ = n * (2 * Real.pi) := by
-    set n : ℤ := toIcoDiv Real.two_pi_pos 0 ζ
-    have hn := toIcoMod_mem_Ico Real.two_pi_pos 0 ζ
-    rw [toIcoMod, zsmul_eq_mul, zero_add] at hn
-    constructor
-    · intro h
-      rw [omnigenousField_eq hp ι θ (u := ζ - n * (2 * Real.pi)) n (by ring) (by linarith [hn.1])
-        (by linarith [hn.2])] at h
-      set A := θ - ι * (ζ - n * (2 * Real.pi))
-      set x := contourParameter p A (ζ - n * (2 * Real.pi)) with hx
-      have hx0 : 0 ≤ x := by
-        rw [← not_lt, hx, contourParameter_lt_iff hp, contourAngle_zero hp, not_lt]
-        exact hn.1
-      have hx2 : x < 2 * Real.pi := by
-        rw [hx, contourParameter_lt_iff hp, contourAngle_two_pi hp]
-        exact hn.2
-      have h1 : x = 0 := (Real.cos_eq_one_iff_of_lt_of_lt (by linarith) hx2).mp (by linarith)
-      have h2 := contourAngle_parameter hp A (ζ - n * (2 * Real.pi))
-      rw [← hx, h1, contourAngle_zero hp] at h2
-      exact ⟨n, by linarith⟩
-    · rintro ⟨k, hk⟩
-      rw [omnigenousField_eq hp ι θ (u := 0) k (by rw [hk, zero_add]) (by norm_num) (by linarith),
-        contourParameter_eq hp _ (by rw [le_abs]; right; linarith), Real.cos_zero]
-      norm_num
   refine ⟨omnigenousField p ι, contDiff_omnigenousField hp ι,
     fun θ ζ => (omnigenousField_periodic p ι θ ζ).1,
     fun θ ζ => (omnigenousField_periodic p ι θ ζ).2, omnigenousField_mem p ι,
-    fun θ ζ hζ => ?_, hmax,
-    fun H => ?_, fun M N h => ?_⟩
+    fun θ ζ hζ => ?_, omnigenousField_eq_three_iff hp ι,
+    fun H => ?_, not_isQuasisymmetric_omnigenousField hp ι⟩
   · rw [omnigenousField_eq hp ι θ (u := ζ) 0 (by simp) hζ.1 (by linarith [hζ.2]),
       contourParameter_eq hp _ (by rw [le_abs]; right; linarith [hζ.2])]
   · intro m E μ _ hμ α₀ α₁ hα a b _ _ hwell
     rw [lineAction_omnigenousField hp m H hμ (hwell α₀ (left_mem_Icc.mpr hα)),
       lineAction_omnigenousField hp m H hμ (hwell α₁ (right_mem_Icc.mpr hα))]
-  · -- the line of maximal field strength is `ζ = 0`
-    have hM : M = 0 := by
-      by_contra hM
-      have hM' : (M : ℝ) ≠ 0 := by exact_mod_cast hM
-      have h1 := h.add_eq 0 0 (Real.pi / M)
-      rw [mul_div_cancel₀ _ hM', zero_add, zero_add, (hmax 0 0).mpr ⟨0, by simp⟩, hmax] at h1
-      obtain ⟨n, hn⟩ := h1
-      have h2 : (1 : ℝ) = n * 2 := by
-        refine mul_right_cancel₀ Real.pi_pos.ne' ?_
-        linarith
-      have h3 : (1 : ℤ) = n * 2 := by exact_mod_cast h2
-      omega
-    subst hM
-    -- the line of minimal field strength is curved
-    obtain ⟨b, -, hb⟩ := h
-    have hsame (θ ζ : ℝ) : omnigenousField p ι θ ζ = omnigenousField p ι 0 ζ := by
-      rw [hb, hb]
-      simp
-    have hc1 := hp.le Real.pi
-    rw [abs_of_pos hp.pos] at hc1
-    set ζ₁ := contourAngle p 0 Real.pi with hζ₁
-    have hζ₁' : ζ₁ = Real.pi + p Real.pi := by rw [hζ₁, contourAngle, Real.cos_zero, mul_one]
-    have hv (α : ℝ) : omnigenousField p ι (α + ι * ζ₁) ζ₁ =
-        2 + Real.cos (contourParameter p α ζ₁) := by
-      rw [omnigenousField_eq hp ι _ (u := ζ₁) 0 (by simp) (by rw [hζ₁']; linarith [hp.pos])
-        (by rw [hζ₁']; linarith), add_sub_cancel_right]
-    have h1 := hv 0
-    rw [hζ₁, contourParameter_angle hp, ← hζ₁, Real.cos_pi, hsame] at h1
-    have h2 := hv Real.pi
-    rw [hsame, h1] at h2
-    set y := contourParameter p Real.pi ζ₁ with hy
-    have h3 : Real.pi < y := by
-      rw [hy, lt_contourParameter_iff hp, contourAngle, Real.cos_pi, hζ₁']
-      linarith [hp.pos]
-    have h4 : y < 2 * Real.pi := by
-      rw [hy, contourParameter_lt_iff hp, contourAngle_two_pi hp, hζ₁']
-      linarith
-    have h5 : Real.cos Real.pi < Real.cos y := by
-      rw [← Real.cos_two_pi_sub y]
-      have h6 := Real.cos_lt_cos_of_nonneg_of_le_pi (x := 2 * Real.pi - y) (y := Real.pi)
-        (by linarith) le_rfl (by linarith)
-      exact h6
-    rw [Real.cos_pi] at h5
-    linarith
 
 end Plasma

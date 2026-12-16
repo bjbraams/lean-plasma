@@ -15,6 +15,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 # Positive real values of a holomorphic function on the upper half-plane
 
+The boundary values control the positive real values in the open half-plane.
+
 ## i. Overview
 
 Let `f` be continuous on the closed upper half-plane, holomorphic on the open upper half-plane and
@@ -182,6 +184,82 @@ lemma exists_im_pos_eq_of_mem_Ioo (hc : ContinuousOn f {u | 0 ≤ u.im})
     exact Complex.ext (by simp) (by simp [← hu0])
   · exact ⟨u, hu0, hfu⟩
 
+/-- For `a ≥ 0` and `b > 0` there is a number `η` between zero and one with `η a < b`. -/
+private lemma exists_pos_lt_one_mul_lt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 < b) :
+    ∃ η : ℝ, 0 < η ∧ η < 1 ∧ η * a < b := by
+  have hden : 0 < b + a + 1 := by positivity
+  refine ⟨b / (b + a + 1), by positivity, ?_, ?_⟩
+  · rw [div_lt_one hden]
+    linarith
+  · rw [div_mul_eq_mul_div, div_lt_iff₀ hden]
+    nlinarith
+
+/-- For a number `c` that is not real and small enough `|θ|` the direction `t (1 + i θ) / c` points
+into the upper half-plane if the real number `t` has the sign opposite to that of `Im c`. -/
+private lemma im_add_mul_div_pos {x t θ η : ℝ} {c : ℂ} (ht : 0 < -t * c.im)
+    (hη : η * |c.re| < |c.im|) (hθ : |θ| ≤ η) : 0 < (x + t * (1 + θ * I) / c : ℂ).im := by
+  have hc0 : c ≠ 0 := fun h => by simp [h] at ht
+  have ht0 : 0 < |t| := abs_pos.mpr fun h => by simp [h] at ht
+  have h1 : (x + t * (1 + θ * I) / c : ℂ).im = (t * θ * c.re + -t * c.im) / normSq c := by
+    simp only [add_im, ofReal_im, div_im, mul_im, mul_re, ofReal_re, add_re, one_re, one_im,
+      I_re, I_im]
+    ring
+  have h2 : |t * θ * c.re| < -t * c.im := by
+    calc |t * θ * c.re| = |t| * (|θ| * |c.re|) := by rw [abs_mul, abs_mul, mul_assoc]
+      _ ≤ |t| * (η * |c.re|) := by gcongr
+      _ < |t| * |c.im| := by gcongr
+      _ = -t * c.im := by rw [← abs_mul, ← abs_neg, ← neg_mul, abs_of_pos ht]
+  rw [h1]
+  exact div_pos (by linarith [(abs_lt.mp h2).1]) (normSq_pos.mpr hc0)
+
+/-- The points `x + t (1 + i θ) / c` with `|θ| ≤ 1` have at most the distance `2 |t| / |c|` from
+`x`. -/
+private lemma norm_mul_div_le {t θ : ℝ} (c : ℂ) (hθ : |θ| ≤ 1) :
+    ‖(t * (1 + θ * I) / c : ℂ)‖ ≤ 2 * |t| / ‖c‖ := by
+  have h3 : ‖(1 + θ * I : ℂ)‖ ≤ 2 := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_one, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs]
+    linarith
+  rw [norm_div, norm_mul, norm_real, Real.norm_eq_abs, mul_comm 2]
+  gcongr
+
+/-- If a continuous function `h` is close to `t (1 + i θ)` for `|θ| ≤ η`, then it has a real value,
+and this value is close to `t`. -/
+private lemma exists_im_eq_zero_of_norm_sub_le {h : ℝ → ℂ} {t η : ℝ} (ht : t ≠ 0) (hη : 0 < η)
+    (hc : ContinuousOn h (Icc (-η) η))
+    (herr : ∀ θ : ℝ, |θ| ≤ η → ‖h θ - t * (1 + θ * I)‖ ≤ |t| * η / 2) :
+    ∃ θ : ℝ, |θ| ≤ η ∧ (h θ).im = 0 ∧ |(h θ).re - t| ≤ |t| * η / 2 := by
+  have him {θ : ℝ} (hθ : |θ| ≤ η) : |t * (h θ).im - t ^ 2 * θ| ≤ t ^ 2 * η / 2 := by
+    have h1 := (abs_im_le_norm _).trans (herr θ hθ)
+    have h2 : (h θ - t * (1 + θ * I)).im = (h θ).im - t * θ := by
+      rw [sub_im, im_ofReal_mul]
+      simp
+    rw [h2] at h1
+    calc |t * (h θ).im - t ^ 2 * θ| = |t| * |(h θ).im - t * θ| := by
+          rw [← abs_mul]
+          congr 1
+          ring
+      _ ≤ |t| * (|t| * η / 2) := by gcongr
+      _ = t ^ 2 * η / 2 := by
+          rw [← sq_abs t]
+          ring
+  have hηabs : |η| = η := abs_of_pos hη
+  have hpos : 0 < t ^ 2 * η := by positivity
+  obtain ⟨θ, hθ, hθ0⟩ := intermediate_value_Icc (by linarith : -η ≤ η)
+    (continuousOn_const.fun_mul (continuous_im.comp_continuousOn hc) :
+      ContinuousOn (fun θ => t * (h θ).im) (Icc (-η) η))
+    (show (0 : ℝ) ∈ Icc _ _ from by
+      have h1 := abs_le.mp (him (θ := -η) (by rw [abs_neg, hηabs]))
+      have h2 := abs_le.mp (him (θ := η) hηabs.le)
+      constructor <;> linarith [h1.2, h2.1])
+  have hθ' : |θ| ≤ η := abs_le.mpr hθ
+  refine ⟨θ, hθ', (mul_eq_zero.mp hθ0).resolve_left ht, ?_⟩
+  have h1 := (abs_re_le_norm _).trans (herr θ hθ')
+  have h2 : (h θ - t * (1 + θ * I)).re = (h θ).re - t := by
+    rw [sub_re, re_ofReal_mul]
+    simp
+  rwa [h2] at h1
+
 /-- Let `f` be continuous on the open upper half-plane with the real value `κ₀` and the derivative
 `c` at the real number `x`. If `c` is not real, then the open half-plane contains points at which
 `f` has real values arbitrarily close to `κ₀`. These values are smaller than `κ₀` if `Im c > 0` and
@@ -192,21 +270,8 @@ lemma exists_im_pos_eq_near {x κ₀ : ℝ} {c : ℂ} (hc : ContinuousOn f {u | 
     ∃ u : ℂ, ∃ κ : ℝ, 0 < u.im ∧ f u = κ ∧ |κ - κ₀| < ε ∧ 0 < (κ₀ - κ) * c.im := by
   have hc0 : c ≠ 0 := fun h => hci (by simp [h])
   have hcn : 0 < ‖c‖ := norm_pos_iff.mpr hc0
-  -- The sign `σ` gives the direction `σ / c`, which points into the half-plane.
-  obtain ⟨σ, ⟨hσ, hσ1⟩, hσc⟩ : ∃ σ : ℝ, (σ ^ 2 = 1 ∧ |σ| = 1) ∧ -σ * c.im = |c.im| := by
-    rcases lt_or_gt_of_ne hci with h | h
-    · exact ⟨1, by simp, by rw [abs_of_neg h]; ring⟩
-    · exact ⟨-1, by simp, by rw [abs_of_pos h]; ring⟩
   have hai : 0 < |c.im| := abs_pos.mpr hci
-  set η : ℝ := |c.im| / (|c.im| + |c.re| + 1) with hη
-  have hden : 0 < |c.im| + |c.re| + 1 := by positivity
-  have hη0 : 0 < η := by positivity
-  have hη1 : η < 1 := by
-    rw [hη, div_lt_one hden]
-    linarith [abs_nonneg c.re]
-  have hηc : η * |c.re| < |c.im| := by
-    rw [hη, div_mul_eq_mul_div, div_lt_iff₀ hden]
-    nlinarith [abs_nonneg c.re]
+  obtain ⟨η, hη0, hη1, hηc⟩ := exists_pos_lt_one_mul_lt (abs_nonneg c.re) hai
   set ρ : ℝ := η * ‖c‖ / 4 with hρ
   have hρ0 : 0 < ρ := by positivity
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhdsWithin_iff.mp
@@ -215,89 +280,41 @@ lemma exists_im_pos_eq_near {x κ₀ : ℝ} {c : ℂ} (hc : ContinuousOn f {u | 
   have hr0 : 0 < r := by positivity
   have hrε : r ≤ ε / 2 := min_le_left _ _
   have hrδ : 4 * r ≤ δ * ‖c‖ := by linarith [min_le_right (ε / 2) (δ * ‖c‖ / 4)]
-  set g : ℝ → ℂ := fun θ => x + (r * σ : ℝ) * (1 + θ * I) / c with hg
-  have hgim {θ : ℝ} (hθ : |θ| ≤ η) : 0 < (g θ).im := by
-    have h1 : (g θ).im = r * (σ * θ * c.re + -σ * c.im) / normSq c := by
-      simp only [hg, add_im, ofReal_im, div_im, mul_im, mul_re, ofReal_re, add_re, one_re, one_im,
-        I_re, I_im]
-      ring
-    have h2 : |σ * θ * c.re| ≤ η * |c.re| := by
-      rw [abs_mul, abs_mul, hσ1, one_mul]
-      gcongr
-    rw [h1, hσc]
-    have h3 := (abs_le.mp h2).1
-    exact div_pos (mul_pos hr0 (by linarith)) (normSq_pos.mpr hc0)
-  have herr {θ : ℝ} (hθ : |θ| ≤ η) : ‖f (g θ) - κ₀ - (r * σ : ℝ) * (1 + θ * I)‖ ≤ r * η / 2 := by
-    have h1 : ‖g θ - x‖ ≤ 2 * r / ‖c‖ := by
-      have h2 : g θ - x = (r * σ : ℝ) * (1 + θ * I) / c := by simp only [hg]; ring
-      have h3 : ‖(1 + θ * I : ℂ)‖ ≤ 2 := by
-        refine (norm_add_le _ _).trans ?_
-        rw [norm_one, norm_mul, norm_I, mul_one, norm_real, Real.norm_eq_abs]
-        linarith
-      rw [h2, norm_div, norm_mul, norm_real, Real.norm_eq_abs, abs_mul, hσ1, mul_one,
-        abs_of_pos hr0, mul_comm 2 r]
-      gcongr
+  -- The sign of `t` is such that the direction `t / c` points into the half-plane.
+  obtain ⟨t, htr, htc⟩ : ∃ t : ℝ, |t| = r ∧ 0 < -t * c.im := by
+    rcases lt_or_gt_of_ne hci with h | h
+    · exact ⟨r, abs_of_pos hr0, mul_pos_of_neg_of_neg (by linarith) h⟩
+    · exact ⟨-r, by rw [abs_neg, abs_of_pos hr0], mul_pos (by linarith) h⟩
+  have ht0 : t ≠ 0 := fun h => by simp [h] at htc
+  set g : ℝ → ℂ := fun θ => x + t * (1 + θ * I) / c with hg
+  have hgim {θ : ℝ} (hθ : |θ| ≤ η) : 0 < (g θ).im := im_add_mul_div_pos htc hηc hθ
+  have herr (θ : ℝ) (hθ : |θ| ≤ η) : ‖f (g θ) - κ₀ - t * (1 + θ * I)‖ ≤ |t| * η / 2 := by
+    have h1 : ‖g θ - x‖ ≤ 2 * |t| / ‖c‖ := by
+      simpa only [hg, add_sub_cancel_left] using norm_mul_div_le c (hθ.trans hη1.le)
     have h4 : g θ ∈ ball (x : ℂ) δ := by
       rw [mem_ball, dist_eq_norm]
       refine h1.trans_lt ?_
       rw [div_lt_iff₀ hcn]
       linarith
     have h5 := hball ⟨h4, hgim hθ⟩
-    rw [mem_ofPred_eq, hx] at h5
-    have h6 : (g θ - x) • c = (r * σ : ℝ) * (1 + θ * I) := by
+    have h6 : (g θ - x) • c = t * (1 + θ * I) := by
       simp only [hg, add_sub_cancel_left, smul_eq_mul]
       field_simp
-    rw [h6] at h5
+    rw [mem_ofPred_eq, hx, h6] at h5
     refine h5.trans ?_
-    calc ρ * ‖g θ - x‖ ≤ ρ * (2 * r / ‖c‖) := by gcongr
-      _ = r * η / 2 := by rw [hρ]; field_simp; ring
-  have himg {θ : ℝ} (hθ : |θ| ≤ η) : |(f (g θ)).im - r * σ * θ| ≤ r * η / 2 := by
-    have h1 := (abs_im_le_norm _).trans (herr hθ)
-    have h2 : (f (g θ) - κ₀ - (r * σ : ℝ) * (1 + θ * I)).im = (f (g θ)).im - r * σ * θ := by
-      rw [sub_im, sub_im, im_ofReal_mul]
-      simp
-    rwa [h2] at h1
-  have hreg {θ : ℝ} (hθ : |θ| ≤ η) : |(f (g θ)).re - κ₀ - r * σ| ≤ r * η / 2 := by
-    have h1 := (abs_re_le_norm _).trans (herr hθ)
-    have h2 : (f (g θ) - κ₀ - (r * σ : ℝ) * (1 + θ * I)).re = (f (g θ)).re - κ₀ - r * σ := by
-      rw [sub_re, sub_re, re_ofReal_mul]
-      simp
-    rwa [h2] at h1
-  have hgc : ContinuousOn (fun θ => σ * (f (g θ)).im) (Icc (-η) η) := by
-    have h1 : Continuous g := by fun_prop
-    have h2 : ContinuousOn (fun θ => f (g θ)) (Icc (-η) η) :=
-      hc.comp h1.continuousOn fun θ hθ => hgim (abs_le.mpr hθ)
-    exact continuousOn_const.mul (continuous_im.comp_continuousOn h2)
-  have hrη : 0 < r * η := mul_pos hr0 hη0
-  have hend {θ : ℝ} (hθ : |θ| ≤ η) : |σ * (f (g θ)).im - r * θ| ≤ r * η / 2 := by
-    have h1 : σ * (f (g θ)).im - r * θ = σ * ((f (g θ)).im - r * σ * θ) := by
-      linear_combination r * θ * hσ
-    rw [h1, abs_mul, hσ1, one_mul]
-    exact himg hθ
-  have hηabs : |η| = η := abs_of_pos hη0
-  obtain ⟨θ, hθ, hθ0⟩ := intermediate_value_Icc (by linarith : -η ≤ η) hgc
-    (show (0 : ℝ) ∈ Icc _ _ from by
-      have h1 := abs_le.mp (hend (θ := -η) (by rw [abs_neg, hηabs]))
-      have h2 := abs_le.mp (hend (θ := η) hηabs.le)
-      constructor <;> linarith [h1.2, h2.1])
-  have hθ' : |θ| ≤ η := abs_le.mpr hθ
-  have hσ0 : σ ≠ 0 := fun h => by simp [h] at hσ
-  have him0 : (f (g θ)).im = 0 := (mul_eq_zero.mp hθ0).resolve_left hσ0
-  have h1 := abs_le.mp (hreg hθ')
-  have h2 : r * η < r := by nlinarith
-  have h3 : |((f (g θ)).re - κ₀) * σ - r| ≤ r * η / 2 := by
-    have h4 : ((f (g θ)).re - κ₀) * σ - r = σ * ((f (g θ)).re - κ₀ - r * σ) := by
-      linear_combination r * hσ
-    rw [h4, abs_mul, hσ1, one_mul]
-    exact hreg hθ'
-  refine ⟨g θ, (f (g θ)).re, hgim hθ', Complex.ext (by simp) (by simpa using him0), ?_, ?_⟩
-  · have h4 : |(f (g θ)).re - κ₀| ≤ r * η / 2 + r := by
-      calc |(f (g θ)).re - κ₀| = |((f (g θ)).re - κ₀ - r * σ) + r * σ| := by ring_nf
-        _ ≤ _ := (abs_add_le _ _).trans (add_le_add (hreg hθ') (by
-            rw [abs_mul, hσ1, mul_one, abs_of_pos hr0]))
+    calc ρ * ‖g θ - x‖ ≤ ρ * (2 * |t| / ‖c‖) := by gcongr
+      _ = |t| * η / 2 := by rw [hρ]; field_simp; ring
+  have hgc : ContinuousOn (fun θ => f (g θ) - κ₀) (Icc (-η) η) :=
+    (hc.comp (by fun_prop : Continuous g).continuousOn fun θ hθ =>
+      hgim (abs_le.mpr hθ)).sub continuousOn_const
+  obtain ⟨θ, hθ, him0, hre⟩ := exists_im_eq_zero_of_norm_sub_le ht0 hη0 hgc herr
+  rw [sub_im, ofReal_im, sub_zero] at him0
+  rw [sub_re, ofReal_re, htr] at hre
+  have hrη : r * η < r := by nlinarith
+  refine ⟨g θ, (f (g θ)).re, hgim hθ, Complex.ext (by simp) (by simpa using him0), ?_, ?_⟩
+  · have h1 := abs_sub_abs_le_abs_sub ((f (g θ)).re - κ₀) t
     linarith
-  · have h4 := (abs_le.mp h3).1
-    have h5 : (κ₀ - (f (g θ)).re) * c.im = ((f (g θ)).re - κ₀) * σ * (-σ * c.im) := by
-      linear_combination -(κ₀ - (f (g θ)).re) * c.im * hσ
-    rw [h5, hσc]
-    exact mul_pos (by linarith) hai
+  · have h1 : 0 < t * ((f (g θ)).re - κ₀) := by
+      rcases abs_cases t with h | h <;> nlinarith [abs_le.mp hre]
+    have h2 := mul_pos h1 htc
+    nlinarith [sq_nonneg t]

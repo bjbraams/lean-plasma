@@ -12,6 +12,8 @@ import TauCeti.Analysis.PDE.HeatKernel.Basic
 
 # Entropy growth by diffusion in velocity
 
+Diffusion in velocity increases the entropy of a distribution function.
+
 ## i. Overview
 
 In the collisionless kinetic equation the entropy of the distribution function does not change. In

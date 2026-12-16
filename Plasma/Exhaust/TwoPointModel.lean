@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The two-point model of the scrape-off layer
 
+The relation between the plasma upstream and at the target of a divertor.
+
 ## i. Overview
 
 A field line outside the separatrix connects an upstream position to a target plate. Heat flows

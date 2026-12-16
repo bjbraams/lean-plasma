@@ -10,6 +10,8 @@ public import Plasma.Equilibrium.HarrisSheet
 
 # The outer tearing solution for the Harris sheet
 
+The perturbed flux and the stability index of a plane current sheet.
+
 ## i. Overview
 
 A resistive tearing perturbation with wave number `k` along the sheet satisfies, outside a thin

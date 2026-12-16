@@ -10,6 +10,8 @@ public import ForMathlib.PlasmaDispersionFunction
 
 # The plasma dispersion function on the imaginary axis
 
+The function `1 + z Z(z)` is real and decreasing on the positive imaginary axis.
+
 ## i. Overview
 
 For a positive real number `y` the number `1 + z Z(z)` at `z = i y`, with the plasma dispersion

@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Group.Prod
 
 # Weak gradients and parallel increments
 
+The uniqueness of weak gradients and their convolution with smooth functions.
+
 ## i. Overview
 
 A locally integrable function `h` on a Euclidean space has the weak gradient `G` if

@@ -13,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 # The power series of the plasma dispersion function and Gaussian moments
 
+The coefficients of the series and a recurrence for Gaussian Cauchy integrals.
+
 ## i. Overview
 
 The power series of the plasma dispersion function `Z` at zero has the coefficients `c 0 = i √π`,
@@ -33,6 +35,7 @@ The power series of the plasma dispersion function `Z` at zero has the coefficie
 ## iv. References
 
 * [B. D. Fried and S. D. Conte, *The Plasma Dispersion Function*][friedconte1961]
+* [A. Beresnyak, *NRL Plasma Formulary*][beresnyak2023], page 30
 -/
 
 public section

@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The dependence of the Boozer angles on the surface label
 
+The Boozer angles are differentiable across the magnetic surfaces.
+
 ## i. Overview
 
 The angle shift that leads to the Boozer angles is constructed on each magnetic surface separately.
@@ -68,6 +70,56 @@ private lemma contDiff_integral_upper {E : Type*} [NormedAddCommGroup E] [Normed
     (f := fun q : E × ℝ => f (q.1, u q.1 * q.2)) ?_)
   exact hf.comp (contDiff_fst.prodMk ((hu.comp contDiff_fst).mul contDiff_snd))
 
+/-- If `f - c` has a periodic antiderivative then `c` is the average of `f` over a period. -/
+private lemma eq_average_of_hasDerivAt {f g : ℝ → ℝ} {c L : ℝ} (hL : L ≠ 0) (hf : Continuous f)
+    (hg : ∀ s, HasDerivAt g (f s - c) s) (hper : g L = g 0) :
+    c = L⁻¹ * ∫ s in (0 : ℝ)..L, f s := by
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hg s)
+    ((hf.sub continuous_const).intervalIntegrable 0 L)
+  rw [hper, sub_self, intervalIntegral.integral_sub (hf.intervalIntegrable _ _)
+    (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const, sub_zero,
+    smul_eq_mul, sub_eq_zero] at h
+  rw [h, inv_mul_cancel_left₀ hL]
+
+/-- If the constants `I` and `G` have the regularity of the covariant components on all surfaces
+then so has the potential `h` that vanishes where both angles are zero. -/
+private lemma contDiff_sub_of_hasDerivAt {N : ℕ∞} {bθ bζ h : ℝ → ℝ → ℝ → ℝ} {I G : ℝ → ℝ}
+    (h₁ : ContDiff ℝ N fun p : ℝ × ℝ × ℝ => bθ p.1 p.2.1 p.2.2)
+    (h₂ : ContDiff ℝ N fun p : ℝ × ℝ × ℝ => bζ p.1 p.2.1 p.2.2)
+    (hIs : ContDiff ℝ N I) (hGs : ContDiff ℝ N G)
+    (hdθ : ∀ x θ ζ, HasDerivAt (fun θ => h x θ ζ) (bθ x θ ζ - I x) θ)
+    (hdζ : ∀ x θ ζ, HasDerivAt (h x θ) (bζ x θ ζ - G x) ζ) :
+    ContDiff ℝ N fun p : ℝ × ℝ × ℝ => h p.1 p.2.1 p.2.2 - h p.1 0 0 := by
+  have c₁ (x ζ : ℝ) : Continuous fun s => bθ x s ζ :=
+    h₁.continuous.comp (by fun_prop : Continuous fun s : ℝ => (x, s, ζ))
+  have c₂ (x θ : ℝ) : Continuous (bζ x θ) :=
+    h₂.continuous.comp (by fun_prop : Continuous fun s : ℝ => (x, θ, s))
+  have eθ (x θ ζ : ℝ) : ∫ s in (0 : ℝ)..θ, (bθ x s ζ - I x) = h x θ ζ - h x 0 ζ :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hdθ x s ζ)
+      (((c₁ x ζ).sub continuous_const).intervalIntegrable _ _)
+  have eζ (x ζ : ℝ) : ∫ s in (0 : ℝ)..ζ, (bζ x 0 s - G x) = h x 0 ζ - h x 0 0 :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hdζ x 0 s)
+      (((c₂ x 0).sub continuous_const).intervalIntegrable _ _)
+  have hval (p : ℝ × ℝ × ℝ) : h p.1 p.2.1 p.2.2 - h p.1 0 0 =
+      (∫ s in (0 : ℝ)..p.2.1, (bθ p.1 s p.2.2 - I p.1)) +
+        ∫ s in (0 : ℝ)..p.2.2, (bζ p.1 0 s - G p.1) := by
+    rw [eθ, eζ]
+    ring
+  simp only [hval]
+  have hx : ContDiff ℝ N fun q : (ℝ × ℝ × ℝ) × ℝ => q.1.1 := contDiff_fst.comp contDiff_fst
+  refine ContDiff.add ?_ ?_
+  · refine contDiff_integral_upper
+      (f := fun q : (ℝ × ℝ × ℝ) × ℝ => bθ q.1.1 q.2 q.1.2.2 - I q.1.1) (ContDiff.sub ?_ ?_)
+      (contDiff_fst.comp contDiff_snd)
+    · exact h₁.comp (hx.prodMk (contDiff_snd.prodMk
+        (contDiff_snd.comp (contDiff_snd.comp contDiff_fst))))
+    · exact hIs.comp hx
+  · refine contDiff_integral_upper
+      (f := fun q : (ℝ × ℝ × ℝ) × ℝ => bζ q.1.1 0 q.2 - G q.1.1) (ContDiff.sub ?_ ?_)
+      (contDiff_snd.comp contDiff_snd)
+    · exact h₂.comp (hx.prodMk (contDiff_const.prodMk contDiff_snd))
+    · exact hGs.comp hx
+
 /-- The constants and the covariant potential on each surface have the regularity of the covariant
 components `bθ` and `bζ` of the field. The first argument is the label of the surface. -/
 lemma exists_contDiff_covariant_potential {N : ℕ∞} (hN : 1 ≤ N) {bθ bζ : ℝ → ℝ → ℝ → ℝ}
@@ -96,29 +148,9 @@ lemma exists_contDiff_covariant_potential {N : ℕ∞} (hN : 1 ≤ N) {bθ bζ :
     h₁.continuous.comp (by fun_prop : Continuous fun s : ℝ => (x, s, ζ))
   have c₂ (x θ : ℝ) : Continuous (bζ x θ) :=
     h₂.continuous.comp (by fun_prop : Continuous fun s : ℝ => (x, θ, s))
-  have eθ (x θ ζ : ℝ) : ∫ s in (0 : ℝ)..θ, (bθ x s ζ - I x) = h x θ ζ - h x 0 ζ :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hdθ x s ζ)
-      (((c₁ x ζ).sub continuous_const).intervalIntegrable _ _)
-  have eζ (x ζ : ℝ) : ∫ s in (0 : ℝ)..ζ, (bζ x 0 s - G x) = h x 0 ζ - h x 0 0 :=
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hdζ x 0 s)
-      (((c₂ x 0).sub continuous_const).intervalIntegrable _ _)
-  -- the constants are averages
-  have hI (x : ℝ) : I x = (2 * Real.pi)⁻¹ * ∫ s in (0 : ℝ)..2 * Real.pi, bθ x s 0 := by
-    have h3 := eθ x (2 * Real.pi) 0
-    have h4 := hpθ x 0 0
-    rw [zero_add] at h4
-    rw [h4, sub_self, intervalIntegral.integral_sub ((c₁ x 0).intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const, sub_zero,
-      smul_eq_mul, sub_eq_zero] at h3
-    rw [h3, inv_mul_cancel_left₀ hπ]
-  have hG (x : ℝ) : G x = (2 * Real.pi)⁻¹ * ∫ s in (0 : ℝ)..2 * Real.pi, bζ x 0 s := by
-    have h3 := eζ x (2 * Real.pi)
-    have h4 := hpζ x 0 0
-    rw [zero_add] at h4
-    rw [h4, sub_self, intervalIntegral.integral_sub ((c₂ x 0).intervalIntegrable _ _)
-      (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const, sub_zero,
-      smul_eq_mul, sub_eq_zero] at h3
-    rw [h3, inv_mul_cancel_left₀ hπ]
+  have hI (x : ℝ) := eq_average_of_hasDerivAt hπ (c₁ x 0) (fun s => hdθ x s 0)
+    (by simpa using hpθ x 0 0)
+  have hG (x : ℝ) := eq_average_of_hasDerivAt hπ (c₂ x 0) (hdζ x 0) (by simpa using hpζ x 0 0)
   have hIs : ContDiff ℝ N I := by
     rw [funext hI]
     exact contDiff_const.mul (ContDiff.parametric_intervalIntegral
@@ -129,28 +161,10 @@ lemma exists_contDiff_covariant_potential {N : ℕ∞} (hN : 1 ≤ N) {bθ bζ :
     exact contDiff_const.mul (ContDiff.parametric_intervalIntegral
       (f := fun q : ℝ × ℝ => bζ q.1 0 q.2)
       (h₂.comp (contDiff_fst.prodMk (contDiff_const.prodMk contDiff_snd))))
-  refine ⟨I, G, fun x θ ζ => h x θ ζ - h x 0 0, hIs, hGs, ?_, fun x θ ζ => by simp only [hpθ],
+  refine ⟨I, G, fun x θ ζ => h x θ ζ - h x 0 0, hIs, hGs,
+    contDiff_sub_of_hasDerivAt h₁ h₂ hIs hGs hdθ hdζ, fun x θ ζ => by simp only [hpθ],
     fun x θ ζ => by simp only [hpζ], fun x θ ζ => (hdθ x θ ζ).sub_const _,
     fun x θ ζ => (hdζ x θ ζ).sub_const _⟩
-  have hval (p : ℝ × ℝ × ℝ) : h p.1 p.2.1 p.2.2 - h p.1 0 0 =
-      (∫ s in (0 : ℝ)..p.2.1, (bθ p.1 s p.2.2 - I p.1)) +
-        ∫ s in (0 : ℝ)..p.2.2, (bζ p.1 0 s - G p.1) := by
-    rw [eθ, eζ]
-    ring
-  simp only [hval]
-  have hx : ContDiff ℝ N fun q : (ℝ × ℝ × ℝ) × ℝ => q.1.1 := contDiff_fst.comp contDiff_fst
-  refine ContDiff.add ?_ ?_
-  · refine contDiff_integral_upper
-      (f := fun q : (ℝ × ℝ × ℝ) × ℝ => bθ q.1.1 q.2 q.1.2.2 - I q.1.1) (ContDiff.sub ?_ ?_)
-      (contDiff_fst.comp contDiff_snd)
-    · exact h₁.comp (hx.prodMk (contDiff_snd.prodMk
-        (contDiff_snd.comp (contDiff_snd.comp contDiff_fst))))
-    · exact hIs.comp hx
-  · refine contDiff_integral_upper
-      (f := fun q : (ℝ × ℝ × ℝ) × ℝ => bζ q.1.1 0 q.2 - G q.1.1) (ContDiff.sub ?_ ?_)
-      (contDiff_snd.comp contDiff_snd)
-    · exact h₂.comp (hx.prodMk (contDiff_const.prodMk contDiff_snd))
-    · exact hGs.comp hx
 
 /-!
 

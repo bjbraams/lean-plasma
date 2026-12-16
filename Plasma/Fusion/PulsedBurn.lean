@@ -12,6 +12,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # The burn of fuel in a pulse
 
+The fraction of the fuel that burns in inertial confinement.
+
 ## i. Overview
 
 In inertial confinement a small sphere of fuel is compressed and burns during the short time

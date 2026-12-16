@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The sheath of a warm ion fluid
 
+The density of warm ions in a sheath and the condition for their entry.
+
 ## i. Overview
 
 Warm ions enter a sheath with the flux `M` and the density one, in units of the density at the

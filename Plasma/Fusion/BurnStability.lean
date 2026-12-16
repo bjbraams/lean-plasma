@@ -18,6 +18,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 # Stability of a burning plasma with two temperatures and ash
 
+The response of the temperatures and the helium content to small perturbations.
+
 ## i. Overview
 
 A burning plasma with the constant electron density `n` contains the density `a` of helium ash and
@@ -245,34 +247,37 @@ lemma quadratic_roots_neg_iff (p q : ℝ) :
       nlinarith [mul_nonneg hp.le h1, sq_nonneg z.re]
     · linarith
 
+/-- A monic cubic polynomial with real coefficients has a real root. -/
+private lemma exists_real_root_cubic (c₂ c₁ c₀ : ℝ) :
+    ∃ r : ℝ, r ^ 3 + c₂ * r ^ 2 + c₁ * r + c₀ = 0 := by
+  set K := 1 + |c₂| + |c₁| + |c₀|
+  have h2 := abs_le.mp (le_refl |c₂|)
+  have h1 := abs_le.mp (le_refl |c₁|)
+  have h0 := abs_le.mp (le_refl |c₀|)
+  have hK : 1 ≤ K := by simp only [K]; linarith [abs_nonneg c₂, abs_nonneg c₁, abs_nonneg c₀]
+  have hK2 : K ≤ K ^ 2 := by nlinarith
+  have hbound : |c₂| * K ^ 2 + |c₁| * K + |c₀| ≤ K ^ 3 := by
+    have h3 : K ^ 3 = K ^ 2 + |c₂| * K ^ 2 + |c₁| * K ^ 2 + |c₀| * K ^ 2 := by
+      simp only [K]
+      ring
+    nlinarith [mul_le_mul_of_nonneg_left hK2 (abs_nonneg c₁),
+      mul_le_mul_of_nonneg_left (hK.trans hK2) (abs_nonneg c₀), sq_nonneg K]
+  have hcont : ContinuousOn (fun r : ℝ => r ^ 3 + c₂ * r ^ 2 + c₁ * r + c₀) (Set.Icc (-K) K) := by
+    fun_prop
+  have hsign := intermediate_value_Icc (by linarith : -K ≤ K) hcont
+  obtain ⟨r, -, hr⟩ := hsign (show (0 : ℝ) ∈ _ from ⟨by
+    nlinarith [mul_le_mul_of_nonneg_right h2.2 (sq_nonneg K),
+      mul_le_mul_of_nonneg_right h1.1 (zero_le_one.trans hK)], by
+    nlinarith [mul_le_mul_of_nonneg_right h2.1 (sq_nonneg K),
+      mul_le_mul_of_nonneg_right h1.1 (zero_le_one.trans hK)]⟩)
+  exact ⟨r, hr⟩
+
 /-- The criterion of Routh and Hurwitz. All roots of `z³ + c₂ z² + c₁ z + c₀` with real coefficients
 have negative real parts exactly if `c₂ > 0`, `c₀ > 0` and `c₂ c₁ > c₀`. -/
 lemma cubic_roots_neg_iff (c₂ c₁ c₀ : ℝ) :
     (∀ z : ℂ, z ^ 3 + c₂ * z ^ 2 + c₁ * z + c₀ = 0 → z.re < 0) ↔
       0 < c₂ ∧ 0 < c₀ ∧ c₀ < c₂ * c₁ := by
-  -- The polynomial has a real root.
-  obtain ⟨r, hr⟩ : ∃ r : ℝ, r ^ 3 + c₂ * r ^ 2 + c₁ * r + c₀ = 0 := by
-    set K := 1 + |c₂| + |c₁| + |c₀|
-    have h2 := abs_le.mp (le_refl |c₂|)
-    have h1 := abs_le.mp (le_refl |c₁|)
-    have h0 := abs_le.mp (le_refl |c₀|)
-    have hK : 1 ≤ K := by simp only [K]; linarith [abs_nonneg c₂, abs_nonneg c₁, abs_nonneg c₀]
-    have hK2 : K ≤ K ^ 2 := by nlinarith
-    have hbound : |c₂| * K ^ 2 + |c₁| * K + |c₀| ≤ K ^ 3 := by
-      have h3 : K ^ 3 = K ^ 2 + |c₂| * K ^ 2 + |c₁| * K ^ 2 + |c₀| * K ^ 2 := by
-        simp only [K]
-        ring
-      nlinarith [mul_le_mul_of_nonneg_left hK2 (abs_nonneg c₁),
-        mul_le_mul_of_nonneg_left (hK.trans hK2) (abs_nonneg c₀), sq_nonneg K]
-    have hcont : ContinuousOn (fun r : ℝ => r ^ 3 + c₂ * r ^ 2 + c₁ * r + c₀) (Set.Icc (-K) K) := by
-      fun_prop
-    have hsign := intermediate_value_Icc (by linarith : -K ≤ K) hcont
-    obtain ⟨r, -, hr⟩ := hsign (show (0 : ℝ) ∈ _ from ⟨by
-      nlinarith [mul_le_mul_of_nonneg_right h2.2 (sq_nonneg K),
-        mul_le_mul_of_nonneg_right h1.1 (zero_le_one.trans hK)], by
-      nlinarith [mul_le_mul_of_nonneg_right h2.1 (sq_nonneg K),
-        mul_le_mul_of_nonneg_right h1.1 (zero_le_one.trans hK)]⟩)
-    exact ⟨r, hr⟩
+  obtain ⟨r, hr⟩ := exists_real_root_cubic c₂ c₁ c₀
   set p := c₂ + r with hp
   set q := c₁ + r * p with hq
   have hc₀ : c₀ = -(r * q) := by rw [hq, hp]; linarith

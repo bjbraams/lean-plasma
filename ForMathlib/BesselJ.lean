@@ -13,6 +13,8 @@ import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 # The Bessel functions `J₀` and `J₁` of a real variable
 
+Real Bessel functions of order zero and one and their derivatives.
+
 ## i. Overview
 
 Mathlib defines the Bessel function `Complex.besselJ a x` of complex order and argument. This file

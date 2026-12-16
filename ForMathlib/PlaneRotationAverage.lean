@@ -20,6 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 # Averages over rotations of a plane and the action of a closed curve
 
+Solution of the equation for a derivative along rotations with a parameter.
+
 ## i. Overview
 
 The plane with the coordinates `z` and `p` is rotated about the origin, and `r` is a parameter. For
@@ -339,6 +341,71 @@ lemma exists_circleAction_corrector (hx : ContDiff ℝ 2 x) :
     ← fderiv_circleAction_param hx1]
   ring
 
+/-- The action at the point `(0, a, r)` as an integral over the square of the momentum. This is an
+integration by parts over the full turn. -/
+private lemma circleAction_zero_fst (hx : ContDiff ℝ 1 x) (a r : ℝ) :
+    circleAction x (0, a, r) =
+      ∫ s in (0 : ℝ)..2 * π, (a * cos s) ^ 2 * fderiv ℝ x (a * sin s, r) (1, 0) := by
+  have hDc : Continuous fun u => fderiv ℝ x (u, r) (1, 0) :=
+    ((hx.continuous_fderiv one_ne_zero).comp (by fun_prop : Continuous fun u : ℝ => (u, r)))
+      |>.clm_apply continuous_const
+  have hxc : Continuous fun u => x (u, r) := hx.continuous.comp (by fun_prop)
+  have hxd (u : ℝ) : HasDerivAt (fun u => x (u, r)) (fderiv ℝ x (u, r) (1, 0)) u :=
+    (hx.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt u
+      ((hasDerivAt_id u).prodMk (hasDerivAt_const u _))
+  have hkc : Continuous fun s => (a * cos s) ^ 2 * fderiv ℝ x (a * sin s, r) (1, 0) :=
+    (by fun_prop : Continuous fun s => (a * cos s) ^ 2).mul
+      (hDc.comp (by fun_prop : Continuous fun s => a * sin s))
+  have hfc : Continuous fun s =>
+      (phaseRotation (0, a, r) s).1 * x ((phaseRotation (0, a, r) s).1, r) := by
+    simp only [phaseRotation, zero_mul, zero_add]
+    fun_prop
+  rw [← sub_eq_zero, circleAction, ← intervalIntegral.integral_sub
+    (hfc.intervalIntegrable _ _) (hkc.intervalIntegrable _ _)]
+  have h2 (s : ℝ) : HasDerivAt (fun s => -(a * cos s * x (a * sin s, r)))
+      ((phaseRotation (0, a, r) s).1 * x ((phaseRotation (0, a, r) s).1, r) -
+        (a * cos s) ^ 2 * fderiv ℝ x (a * sin s, r) (1, 0)) s := by
+    refine (((hasDerivAt_cos s).const_mul a).fun_mul
+      ((hxd _).comp s ((hasDerivAt_sin s).const_mul a))).fun_neg.congr_deriv ?_
+    simp only [phaseRotation, Function.comp_apply, zero_mul, zero_add]
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => h2 s)
+    ((hfc.sub hkc).intervalIntegrable _ _)]
+  simp
+
+/-- If a function with the period `2 π` is symmetric about `π / 2`, the two halves of a full turn
+contribute equally to its integral. -/
+private lemma integral_full_turn_eq_two_mul {k : ℝ → ℝ} (hk : Continuous k)
+    (hp : Function.Periodic k (2 * π)) (hsymm : ∀ s, k (π - s) = k s) :
+    ∫ s in (0 : ℝ)..2 * π, k s = 2 * ∫ s in -(π / 2)..π / 2, k s := by
+  have h3 := hp.intervalIntegral_add_eq (-(π / 2)) 0
+  rw [zero_add] at h3
+  have h4 : ∫ s in π / 2..-(π / 2) + 2 * π, k s = ∫ s in -(π / 2)..π / 2, k s := by
+    have h5 := intervalIntegral.integral_comp_sub_left (a := -(π / 2)) (b := π / 2) k π
+    rw [show π - π / 2 = π / 2 by ring, show π - -(π / 2) = -(π / 2) + 2 * π by ring] at h5
+    rw [← h5]
+    exact intervalIntegral.integral_congr fun s _ => hsymm s
+  rw [← h3, ← intervalIntegral.integral_add_adjacent_intervals
+    (hk.intervalIntegrable _ (π / 2)) (hk.intervalIntegrable _ _), h4]
+  ring
+
+/-- The substitution `u = a sin s` in an integral over a half turn. -/
+private lemma integral_cos_sq_mul_comp_sin {D : ℝ → ℝ} (hD : Continuous D) {a : ℝ} (ha : 0 ≤ a) :
+    ∫ s in -(π / 2)..π / 2, (a * cos s) ^ 2 * D (a * sin s) =
+      ∫ u in -a..a, √(a ^ 2 - u ^ 2) * D u := by
+  have h4 := intervalIntegral.integral_comp_mul_deriv (a := -(π / 2)) (b := π / 2)
+    (f := fun s => a * sin s) (f' := fun s => a * cos s) (g := fun u => √(a ^ 2 - u ^ 2) * D u)
+    (fun s _ => (hasDerivAt_sin s).const_mul a) (by fun_prop) (by fun_prop)
+  simp only [sin_neg, sin_pi_div_two, mul_neg, mul_one] at h4
+  rw [← h4]
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  rw [uIcc_of_le (by linarith [pi_pos])] at hs
+  have hcos : 0 ≤ a * cos s := mul_nonneg ha (cos_nonneg_of_mem_Icc hs)
+  have h5 : a ^ 2 - (a * sin s) ^ 2 = (a * cos s) ^ 2 := by
+    linear_combination -a ^ 2 * sin_sq_add_cos_sq s
+  simp only [Function.comp_apply, h5, sqrt_sq hcos]
+  ring
+
 /-- The action as an integral over the position. The circle through `(z, p)` has the radius
 `√(z² + p²)`, and the momentum at the coordinate `u` is `√(z² + p² - u²)`. The interval may extend
 beyond the circle, where the square root is zero. -/
@@ -359,65 +426,17 @@ lemma circleAction_eq_setIntegral (hx : ContDiff ℝ 1 x) (q : ℝ × ℝ × ℝ
     have h1 : a * cos w.arg = p := Complex.norm_mul_cos_arg w
     have h2 : a * sin w.arg = z := Complex.norm_mul_sin_arg w
     simp [phaseRotation, h1, h2]
-  set D : ℝ → ℝ := fun u => fderiv ℝ x (u, r) (1, 0) with hD
-  have hDc : Continuous D :=
+  have hDc : Continuous fun u => fderiv ℝ x (u, r) (1, 0) :=
     ((hx.continuous_fderiv one_ne_zero).comp (by fun_prop : Continuous fun u : ℝ => (u, r)))
       |>.clm_apply continuous_const
-  have hxc : Continuous fun u => x (u, r) := hx.continuous.comp (by fun_prop)
-  have hxd (u : ℝ) : HasDerivAt (fun u => x (u, r)) (D u) u :=
-    (hx.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt u
-      ((hasDerivAt_id u).prodMk (hasDerivAt_const u _))
-  have hsin (s : ℝ) : HasDerivAt (fun s => a * sin s) (a * cos s) s :=
-    (hasDerivAt_sin s).const_mul a
-  -- Integration by parts over the full turn.
-  set k : ℝ → ℝ := fun s => (a * cos s) ^ 2 * D (a * sin s) with hk
-  have hkc : Continuous k := by fun_prop
-  have h1 : circleAction x (z, p, r) = ∫ s in (0 : ℝ)..2 * π, k s := by
-    rw [← hrot, circleAction_phaseRotation, ← sub_eq_zero, circleAction,
-      ← intervalIntegral.integral_sub (Continuous.intervalIntegrable ?_ _ _)
-        (hkc.intervalIntegrable _ _)]
-    · have h2 (s : ℝ) : HasDerivAt (fun s => -(a * cos s * x (a * sin s, r)))
-          ((phaseRotation (0, a, r) s).1 * x ((phaseRotation (0, a, r) s).1, r) - k s) s := by
-        refine (((hasDerivAt_cos s).const_mul a).fun_mul
-          ((hxd _).comp s (hsin s))).fun_neg.congr_deriv ?_
-        simp only [phaseRotation, hk, Function.comp_apply, zero_mul, zero_add]
-        ring
-      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => h2 s)
-        (Continuous.intervalIntegrable ?_ _ _)]
-      · simp
-      · simp only [phaseRotation, zero_mul, zero_add]
-        fun_prop
-    · simp only [phaseRotation, zero_mul, zero_add]
-      fun_prop
-  -- The two halves of the turn contribute equally.
-  have h2 : ∫ s in (0 : ℝ)..2 * π, k s = 2 * ∫ s in -(π / 2)..π / 2, k s := by
-    have hp : Function.Periodic k (2 * π) := fun s => by simp [hk]
-    have h3 := hp.intervalIntegral_add_eq (-(π / 2)) 0
-    rw [zero_add] at h3
-    have h4 : ∫ s in π / 2..-(π / 2) + 2 * π, k s = ∫ s in -(π / 2)..π / 2, k s := by
-      have h5 := intervalIntegral.integral_comp_sub_left (a := -(π / 2)) (b := π / 2) k π
-      rw [show π - π / 2 = π / 2 by ring, show π - -(π / 2) = -(π / 2) + 2 * π by ring] at h5
-      rw [← h5]
-      refine intervalIntegral.integral_congr fun s _ => ?_
-      simp [hk, sin_pi_sub, cos_pi_sub]
-    rw [← h3, ← intervalIntegral.integral_add_adjacent_intervals
-      (hkc.intervalIntegrable _ (π / 2)) (hkc.intervalIntegrable _ _), h4]
-    ring
-  -- The substitution `u = a sin s`.
-  have h3 : ∫ s in -(π / 2)..π / 2, k s = ∫ u in -a..a, √(a ^ 2 - u ^ 2) * D u := by
-    have h4 := intervalIntegral.integral_comp_mul_deriv (a := -(π / 2)) (b := π / 2)
-      (f := fun s => a * sin s) (f' := fun s => a * cos s) (g := fun u => √(a ^ 2 - u ^ 2) * D u)
-      (fun s _ => hsin s) (by fun_prop) (by fun_prop)
-    simp only [sin_neg, sin_pi_div_two, mul_neg, mul_one] at h4
-    rw [← h4]
-    refine intervalIntegral.integral_congr fun s hs => ?_
-    rw [uIcc_of_le (by linarith [pi_pos])] at hs
-    have hcos : 0 ≤ a * cos s := mul_nonneg ha0 (cos_nonneg_of_mem_Icc hs)
-    have h5 : a ^ 2 - (a * sin s) ^ 2 = (a * cos s) ^ 2 := by
-      linear_combination -a ^ 2 * sin_sq_add_cos_sq s
-    simp only [hk, Function.comp_apply, h5, sqrt_sq hcos]
-    ring
-  rw [h1, h2, h3, ← hnorm, intervalIntegral.integral_of_le (by linarith),
+  have hkc : Continuous fun s => (a * cos s) ^ 2 * fderiv ℝ x (a * sin s, r) (1, 0) :=
+    (by fun_prop : Continuous fun s => (a * cos s) ^ 2).mul
+      (hDc.comp (by fun_prop : Continuous fun s => a * sin s))
+  rw [← hrot, circleAction_phaseRotation, circleAction_zero_fst hx,
+    integral_full_turn_eq_two_mul hkc (fun s => by simp)
+      (fun s => by simp [sin_pi_sub, cos_pi_sub]),
+    integral_cos_sq_mul_comp_sin hDc ha0, ← hnorm,
+    intervalIntegral.integral_of_le (by linarith),
     ← integral_Icc_eq_integral_Ioc]
   congr 1
   refine (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Icc

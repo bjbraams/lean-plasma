@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus for rational `ι`
 
+A periodic solution exists if the mean over every closed line is zero.
+
 ## i. Overview
 
 For `ι = p / q` the lines `θ - ι ζ = const` on the torus are closed, with the length `2 π q` in the

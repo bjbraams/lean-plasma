@@ -11,6 +11,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # Transport of a trace impurity
 
+The inward flux of heavy impurities and the effect of a temperature gradient.
+
 ## i. Overview
 
 Friction with the main ions drives a radial flux of a heavy impurity with the charge number `Z` and

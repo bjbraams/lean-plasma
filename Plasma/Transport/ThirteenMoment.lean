@@ -15,6 +15,8 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 # Electron transport in the thirteen-moment approximation
 
+The conductivity and the thermoelectric coefficients from two Sonine polynomials.
+
 ## i. Overview
 
 The transport coefficients of the electrons follow from the kinetic equation of first order for the
@@ -77,6 +79,9 @@ gradients are small, and the viscosity is not included.
 * R. Balescu, Transport Processes in Plasmas, volume 1. [ref: balescu_1988]
 * L. Spitzer and R. Härm, Transport phenomena in a completely ionized gas.
   [ref: spitzer_haerm_1953]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 36 and 37, for the
+  friction, the thermal force and the heat flux of the electrons in a strong field.
+  [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -196,6 +201,92 @@ private lemma eq_iff_forall_inner {x y : EuclideanSpace ℝ (Fin 3)} :
     x = y ↔ ∀ b, ⟪x, b⟫_ℝ = ⟪y, b⟫_ℝ :=
   ⟨fun h _ => by rw [h], fun h => ext_inner_right ℝ h⟩
 
+/-- The energy `k_B T` in terms of the thermal speed. -/
+private lemma boltzmann_mul_temperature_eq (T : Temperature) :
+    kB * (T : ℝ) = s.mass * s.thermalSpeed kB T ^ 2 / 2 := by
+  have hm := s.mass_pos
+  rw [s.thermalSpeed_sq]
+  field_simp
+
+/-- The product of two trial functions is integrable with a Maxwellian weight. -/
+private lemma integrable_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : ℝ) (j k : ℕ)
+    (a b' : EuclideanSpace ℝ (Fin 3)) : Integrable fun v =>
+      s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v * sonineTrial s kB T k a v) := by
+  have h1 := (isTrialFunction_sonineTrial s kB (T := T) j b').mul
+    (isTrialFunction_sonineTrial s kB (T := T) k a)
+  exact integrable_maxwellian_mul s kB n 0 hT h1.contDiff.continuous.measurable h1.growth
+
+/-- The projection of a combination of the first two trial functions on a trial function. -/
+private lemma integral_sonineTrial_mul_add (hT : 0 < (T : ℝ)) (n : ℝ) (j : ℕ) (c₀ c₁ : ℝ)
+    (a₀ a₁ b' : EuclideanSpace ℝ (Fin 3)) :
+    ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+        (c₀ * sonineTrial s kB T 0 a₀ v + c₁ * sonineTrial s kB T 1 a₁ v)) =
+      c₀ * (∫ v, s.maxwellian kB T n 0 v *
+          (sonineTrial s kB T j b' v * sonineTrial s kB T 0 a₀ v)) +
+        c₁ * ∫ v, s.maxwellian kB T n 0 v *
+          (sonineTrial s kB T j b' v * sonineTrial s kB T 1 a₁ v) := by
+  have hi := integrable_sonineTrial_mul_sonineTrial s kB hT n j
+  rw [← integral_const_mul, ← integral_const_mul,
+    ← integral_add ((hi 0 a₀ b').const_mul c₀) ((hi 1 a₁ b').const_mul c₁)]
+  congr 1
+  funext v
+  ring
+
+/-- The gyration in the magnetic field `B` replaces the coefficients `A` of the two trial functions
+by the vector products of `B` and `A`. -/
+private lemma inner_gradient_thirteenMomentTrial_cross (B A₀ A₁ v : EuclideanSpace ℝ (Fin 3)) :
+    s.charge / s.mass * ⟪gradient ((thirteenMomentTrial s kB T A₀ A₁).1 ()) v, v ⨯ₑ₃ B⟫_ℝ =
+      s.charge / s.mass * sonineTrial s kB T 0 (B ⨯ₑ₃ A₀) v +
+        s.charge / s.mass * sonineTrial s kB T 1 (B ⨯ₑ₃ A₁) v := by
+  have h1 := (isTrialFunction_sonineTrial s kB (T := T) 0 A₀).gradient_add
+    (isTrialFunction_sonineTrial s kB (T := T) 1 A₁) v
+  change _ * ⟪gradient (fun v => sonineTrial s kB T 0 A₀ v + sonineTrial s kB T 1 A₁ v) v, _⟫_ℝ
+    = _
+  rw [h1, inner_add_left, inner_gradient_sonineTrial_cross, inner_gradient_sonineTrial_cross]
+  ring
+
+/-- Collisions between electrons conserve the momentum, so that only the second trial function
+contributes to the collision form. -/
+private lemma collisionForm_thirteenMomentTrial (n κ : ℝ) (A₀ A₁ b' : EuclideanSpace ℝ (Fin 3))
+    (j : ℕ) :
+    collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
+        (thirteenMomentTrial s kB T A₀ A₁) (sonineElement s kB T j b') =
+      collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
+        (sonineElement s kB T 1 A₁) (sonineElement s kB T j b') := by
+  rw [thirteenMomentTrial, map_add, LinearMap.add_apply,
+    collisionForm_comm _ _ _ _ _ _ (sonineElement s kB T 0 A₀),
+    collisionForm_sonineElement_zero s kB hT, zero_add]
+
+/-- The projected kinetic equation in terms of the matrix elements of the collision operators and
+the inner products of the trial functions. -/
+private lemma isThirteenMomentSolution_iff_matrix (hC : C ≠ 0)
+    (B X G A₀ A₁ : EuclideanSpace ℝ (Fin 3)) :
+    IsThirteenMomentSolution s kB hT n κ C B X G (thirteenMomentTrial s kB T A₀ A₁) ↔
+      ∀ j : Fin 2, ∀ b' : EuclideanSpace ℝ (Fin 3),
+        collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
+            (sonineElement s kB T 1 A₁) (sonineElement s kB T j b') +
+          ((∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+            lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T 0 A₀) v)) +
+          ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+            lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T 1 A₁) v)) -
+          (s.charge / s.mass * (∫ v, s.maxwellian kB T n 0 v *
+            (sonineTrial s kB T j b' v * sonineTrial s kB T 0 (B ⨯ₑ₃ A₀) v)) +
+          s.charge / s.mass * ∫ v, s.maxwellian kB T n 0 v *
+            (sonineTrial s kB T j b' v * sonineTrial s kB T 1 (B ⨯ₑ₃ A₁) v)) =
+        (kB * (T : ℝ))⁻¹ * (∫ v, s.maxwellian kB T n 0 v *
+            (sonineTrial s kB T j b' v * sonineTrial s kB T 0 X v)) +
+          -(kB * (T : ℝ))⁻¹ * ∫ v, s.maxwellian kB T n 0 v *
+            (sonineTrial s kB T j b' v * sonineTrial s kB T 1 G v) := by
+  have hS (v : EuclideanSpace ℝ (Fin 3)) :
+      (⟪X, v⟫_ℝ + (‖v‖ ^ 2 / s.thermalSpeed kB T ^ 2 - 5 / 2) * ⟪G, v⟫_ℝ) / (kB * T) =
+        (kB * (T : ℝ))⁻¹ * sonineTrial s kB T 0 X v +
+          -(kB * (T : ℝ))⁻¹ * sonineTrial s kB T 1 G v := by
+    rw [sonineTrial_zero, sonineTrial_one]
+    ring
+  simp only [IsThirteenMomentSolution, integral_mul_lorentz_thirteenMomentTrial s kB hT hC, hS,
+    inner_gradient_thirteenMomentTrial_cross, integral_sonineTrial_mul_add s kB hT,
+    collisionForm_thirteenMomentTrial s kB hT]
+
 /-- The projected kinetic equation is equivalent to two vector equations, the balance of momentum
 and the balance of the heat flux. The ions have the charge number `Z` and the density `n / Z`, so
 that `C = 2 Z κ n / m²`. The mean velocity is `U = v_T² A₀ / 2`, and `W = v_T² A₁ / 2`. -/
@@ -209,9 +300,7 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
         ((s.thermalSpeed kB T ^ 2 / 2) • A₀) ((s.thermalSpeed kB T ^ 2 / 2) • A₁) := by
   have hm := s.mass_pos
   have hw := s.thermalSpeed_pos kB T hT
-  have hkT : kB * (T : ℝ) = s.mass * s.thermalSpeed kB T ^ 2 / 2 := by
-    rw [s.thermalSpeed_sq]
-    field_simp
+  have hkT := boltzmann_mul_temperature_eq s kB T
   have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   have hν : s.lorentzFrictionFrequency kB T C =
       4 * C / (3 * √Real.pi * s.thermalSpeed kB T ^ 3) := rfl
@@ -222,64 +311,15 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
   have hκ' : κ = C * s.mass ^ 2 / (2 * Z * n) := by
     rw [hκ]
     field_simp
-  have hL := integral_mul_lorentz_thirteenMomentTrial s kB hT (n := n) hC A₀ A₁
-  -- Products of two trial functions.
-  have hi (j k : ℕ) (a b' : EuclideanSpace ℝ (Fin 3)) : Integrable fun v =>
-      s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v * sonineTrial s kB T k a v) := by
-    have h1 := (isTrialFunction_sonineTrial s kB (T := T) j b').mul
-      (isTrialFunction_sonineTrial s kB (T := T) k a)
-    exact integrable_maxwellian_mul s kB n 0 hT h1.contDiff.continuous.measurable h1.growth
-  have hadd (j : ℕ) (c₀ c₁ : ℝ) (a₀ a₁ b' : EuclideanSpace ℝ (Fin 3)) :
-      ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
-        (c₀ * sonineTrial s kB T 0 a₀ v + c₁ * sonineTrial s kB T 1 a₁ v)) =
-      c₀ * (∫ v, s.maxwellian kB T n 0 v *
-          (sonineTrial s kB T j b' v * sonineTrial s kB T 0 a₀ v)) +
-        c₁ * ∫ v, s.maxwellian kB T n 0 v *
-          (sonineTrial s kB T j b' v * sonineTrial s kB T 1 a₁ v) := by
-    rw [← integral_const_mul, ← integral_const_mul,
-      ← integral_add ((hi j 0 a₀ b').const_mul c₀) ((hi j 1 a₁ b').const_mul c₁)]
-    congr 1
-    funext v
-    ring
-  -- The gyration.
-  have hB (v : EuclideanSpace ℝ (Fin 3)) : s.charge / s.mass *
-      ⟪gradient ((thirteenMomentTrial s kB T A₀ A₁).1 ()) v, v ⨯ₑ₃ (B₀ • b)⟫_ℝ =
-      s.charge / s.mass * sonineTrial s kB T 0 ((B₀ • b) ⨯ₑ₃ A₀) v +
-        s.charge / s.mass * sonineTrial s kB T 1 ((B₀ • b) ⨯ₑ₃ A₁) v := by
-    have h1 := (isTrialFunction_sonineTrial s kB (T := T) 0 A₀).gradient_add
-      (isTrialFunction_sonineTrial s kB (T := T) 1 A₁) v
-    change _ * ⟪gradient (fun v => sonineTrial s kB T 0 A₀ v + sonineTrial s kB T 1 A₁ v) v, _⟫_ℝ
-      = _
-    rw [h1, inner_add_left, inner_gradient_sonineTrial_cross, inner_gradient_sonineTrial_cross]
-    ring
-  -- The source.
-  have hS (v : EuclideanSpace ℝ (Fin 3)) :
-      (⟪X, v⟫_ℝ + (‖v‖ ^ 2 / s.thermalSpeed kB T ^ 2 - 5 / 2) * ⟪G, v⟫_ℝ) / (kB * T) =
-        (kB * (T : ℝ))⁻¹ * sonineTrial s kB T 0 X v +
-          -(kB * (T : ℝ))⁻¹ * sonineTrial s kB T 1 G v := by
-    rw [sonineTrial_zero, sonineTrial_one]
-    ring
   obtain ⟨e00, e01, e11⟩ := integral_exp_mul_sonine
-  have e10 : ∫ x in Set.Ioi (0 : ℝ), Real.exp (-x) * ((soninePolynomial (3 / 2) 1).eval x *
-      (soninePolynomial (3 / 2) 0).eval x) = 3 / 2 := by
-    refine Eq.trans ?_ e01
-    congr 1
-    funext x
-    ring
+  have e10 := e01
+  simp only [mul_comm (Polynomial.eval _ (soninePolynomial (3 / 2) 0))] at e10
   have hlor := integral_sonineTrial_mul_lorentzOperator s kB (n := n) hT hC
   have hgram := integral_sonineTrial_mul_sonineTrial s kB hT n
-  have hform (j : ℕ) (b' : EuclideanSpace ℝ (Fin 3)) :
-      collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
-        (thirteenMomentTrial s kB T A₀ A₁) (sonineElement s kB T j b') =
-      collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
-        (sonineElement s kB T 1 A₁) (sonineElement s kB T j b') := by
-    rw [thirteenMomentTrial, map_add, LinearMap.add_apply,
-      collisionForm_comm _ _ _ _ _ _ (sonineElement s kB T 0 A₀),
-      collisionForm_sonineElement_zero s kB hT, zero_add]
-  rw [IsThirteenMomentSolution, Fin.forall_fin_two, IsThirteenMomentBalance, eq_iff_forall_inner,
-    eq_iff_forall_inner]
+  rw [isThirteenMomentSolution_iff_matrix s kB hT hC, Fin.forall_fin_two, IsThirteenMomentBalance,
+    eq_iff_forall_inner, eq_iff_forall_inner]
   refine and_congr (forall_congr' fun b' => ?_) (forall_congr' fun b' => ?_)
-  · simp only [Fin.val_zero, hL, hB, hS, hadd, hform]
+  · simp only [Fin.val_zero]
     rw [collisionForm_sonineElement_zero s kB hT, hlor, hlor, e00, e01, (hgram _ b').1,
       (hgram _ b').2.1, (hgram _ b').1, (hgram _ b').2.1]
     simp only [inner_add_left, real_inner_smul_left, cross_smul_left, cross_smul_right]
@@ -292,7 +332,7 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
     rw [hν]
     field_simp
     ring
-  · simp only [Fin.val_one, hL, hB, hS, hadd, hform]
+  · simp only [Fin.val_one]
     rw [collisionForm_sonineElement_one s kB hT, hlor, hlor, e10, e11, (hgram _ b').2.2.1,
       (hgram _ b').2.2.2, (hgram _ b').2.2.1, (hgram _ b').2.2.2]
     simp only [inner_add_left, real_inner_smul_left, cross_smul_left, cross_smul_right]
@@ -319,11 +359,8 @@ lemma integral_thirteenMoment_velocity (hT : 0 < (T : ℝ)) (n : ℝ)
       n * ⟪e, (s.thermalSpeed kB T ^ 2 / 2) • A₀⟫_ℝ := by
   obtain ⟨h1, -, -, -⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₀ e
   obtain ⟨-, h2, -, -⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₁ e
-  have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) : Integrable fun v =>
-      s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 e v * sonineTrial s kB T k a v) := by
-    have h1 := (isTrialFunction_sonineTrial s kB (T := T) 0 e).mul
-      (isTrialFunction_sonineTrial s kB (T := T) k a)
-    exact integrable_maxwellian_mul s kB n 0 hT h1.contDiff.continuous.measurable h1.growth
+  have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :=
+    integrable_sonineTrial_mul_sonineTrial s kB hT n 0 k a e
   have h3 (v : EuclideanSpace ℝ (Fin 3)) : s.maxwellian kB T n 0 v *
       (⟪e, v⟫_ℝ * (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
       s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 e v * sonineTrial s kB T 0 A₀ v) +
@@ -345,14 +382,9 @@ lemma integral_thirteenMoment_heatFlux (hT : 0 < (T : ℝ)) (n : ℝ)
   obtain ⟨-, -, -, h2⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₁ e
   have hm := s.mass_pos
   have hw := s.thermalSpeed_pos kB T hT
-  have hkT : kB * (T : ℝ) = s.mass * s.thermalSpeed kB T ^ 2 / 2 := by
-    rw [s.thermalSpeed_sq]
-    field_simp
-  have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) : Integrable fun v =>
-      s.maxwellian kB T n 0 v * (sonineTrial s kB T 1 e v * sonineTrial s kB T k a v) := by
-    have h1 := (isTrialFunction_sonineTrial s kB (T := T) 1 e).mul
-      (isTrialFunction_sonineTrial s kB (T := T) k a)
-    exact integrable_maxwellian_mul s kB n 0 hT h1.contDiff.continuous.measurable h1.growth
+  have hkT := boltzmann_mul_temperature_eq s kB T
+  have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :=
+    integrable_sonineTrial_mul_sonineTrial s kB hT n 1 k a e
   have h3 (v : EuclideanSpace ℝ (Fin 3)) : s.maxwellian kB T n 0 v *
       ((s.mass * ‖v‖ ^ 2 / 2 - 5 / 2 * (kB * T)) * ⟪e, v⟫_ℝ *
         (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
@@ -470,6 +502,46 @@ lemma thirteenMomentDet_ne_zero {α : ℝ} (hα : 9 / 4 < α) (ω : ℝ) : thirt
   rw [h4] at h1
   linarith
 
+/-- Cramer's rule for two linear equations with a symmetric matrix `a, k, k, d`, in which the
+entries are elements of a commutative ring `K` of linear maps and the determinant has the inverse
+`r`. -/
+private lemma ringHom_add_eq_iff {K E : Type*} [CommRing K] [AddCommGroup E] [Module ℝ E]
+    (R : K →+* (E →ₗ[ℝ] E)) {a d k r : K} (hdet : r * (a * d - k * k) = 1) (f g U W : E) :
+    R a U + R k W = f ∧ R k U + R d W = g ↔
+      U = R (r * d) f - R (r * k) g ∧ W = R (r * a) g - R (r * k) f := by
+  have hcomp (c c' : K) (x : E) : R c (R c' x) = R (c * c') x := by
+    rw [map_mul]
+    rfl
+  have hone (x : E) : R 1 x = x := by
+    rw [map_one]
+    rfl
+  have hsub (c c' : K) (x : E) : R c x - R c' x = R (c - c') x := by
+    rw [map_sub]
+    rfl
+  have hadd (c c' : K) (x : E) : R c x + R c' x = R (c + c') x := by
+    rw [map_add]
+    rfl
+  have hzero (x : E) : R 0 x = 0 := by
+    rw [map_zero]
+    rfl
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    simp only [map_add, hcomp]
+    constructor
+    · rw [add_sub_add_comm, hsub, hsub, show r * d * a - r * k * k = r * (a * d - k * k) by ring,
+        show r * d * k - r * k * d = 0 by ring, hdet, hone, hzero, add_zero]
+    · rw [add_sub_add_comm, hsub, hsub, show r * a * d - r * k * k = r * (a * d - k * k) by ring,
+        show r * a * k - r * k * a = 0 by ring, hdet, hone, hzero, zero_add]
+  · rintro ⟨rfl, rfl⟩
+    simp only [map_sub, hcomp]
+    constructor
+    · rw [show a * (r * d) = r * (a * d - k * k) + k * (r * k) by ring,
+        show k * (r * a) = a * (r * k) by ring, hdet, ← hadd, hone]
+      abel
+    · rw [show d * (r * a) = r * (a * d - k * k) + k * (r * k) by ring,
+        show k * (r * d) = d * (r * k) by ring, hdet, ← hadd, hone]
+      abel
+
 /-- The inversion of the thirteen-moment equations. All four response functions have the symmetry of
 the magnetic field, and the two cross coefficients are equal. -/
 lemma isThirteenMomentBalance_iff (hb : ‖b‖ = 1) {α : ℝ} (hα : 9 / 4 < α) (ω : ℝ)
@@ -513,39 +585,8 @@ lemma isThirteenMomentBalance_iff (hb : ‖b‖ = 1) {α : ℝ} (hα : 9 / 4 < �
     refine and_congr ?_ ?_
     · rw [add_right_comm]
     · rw [add_assoc]
-  have hcomp (c c' : ℝ × ℂ) (x : EuclideanSpace ℝ (Fin 3)) : R c (R c' x) = R (c * c') x := by
-    rw [map_mul]
-    rfl
-  have hone (x : EuclideanSpace ℝ (Fin 3)) : R 1 x = x := by
-    rw [map_one]
-    rfl
-  have hsub (c c' : ℝ × ℂ) (x : EuclideanSpace ℝ (Fin 3)) : R c x - R c' x = R (c - c') x := by
-    rw [map_sub]
-    rfl
-  have hadd (c c' : ℝ × ℂ) (x : EuclideanSpace ℝ (Fin 3)) : R c x + R c' x = R (c + c') x := by
-    rw [map_add]
-    rfl
-  have hzero (x : EuclideanSpace ℝ (Fin 3)) : R 0 x = 0 := by
-    rw [map_zero]
-    rfl
   rw [hbal, e1, e2, e3]
-  constructor
-  · rintro ⟨rfl, rfl⟩
-    simp only [map_add, hcomp]
-    constructor
-    · rw [add_sub_add_comm, hsub, hsub, show r * d * a - r * k * k = r * (a * d - k * k) by ring,
-        show r * d * k - r * k * d = 0 by ring, hdet, hone, hzero, add_zero]
-    · rw [add_sub_add_comm, hsub, hsub, show r * a * d - r * k * k = r * (a * d - k * k) by ring,
-        show r * a * k - r * k * a = 0 by ring, hdet, hone, hzero, zero_add]
-  · rintro ⟨rfl, rfl⟩
-    simp only [map_sub, hcomp]
-    constructor
-    · rw [show a * (r * d) = r * (a * d - k * k) + k * (r * k) by ring,
-        show k * (r * a) = a * (r * k) by ring, hdet, ← hadd, hone]
-      abel
-    · rw [show d * (r * a) = r * (a * d - k * k) + k * (r * k) by ring,
-        show k * (r * d) = d * (r * k) by ring, hdet, ← hadd, hone]
-      abel
+  exact ringHom_add_eq_iff R hdet f g U W
 
 /-- The balance of the heat flux determines `W` for a given mean velocity. This is the form in which
 the friction and the heat flux are expressed by the mean velocity and the temperature gradient. -/

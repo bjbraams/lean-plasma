@@ -10,6 +10,8 @@ public import Plasma.DriftWaves.HasegawaMima
 
 # The Hasegawa–Mima equation from the fluid equations for the ions
 
+The drift ordering of the cold ion fluid leads to the Hasegawa–Mima equation.
+
 ## i. Overview
 
 Cold ions move in a uniform magnetic field in the `z` direction, and the electrons are in

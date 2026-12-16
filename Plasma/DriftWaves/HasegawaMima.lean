@@ -11,6 +11,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # The Hasegawa–Mima equation
 
+A model equation for drift waves and its conserved energy and enstrophy.
+
 ## i. Overview
 
 The Hasegawa–Mima equation describes drift waves in a plasma with a strong uniform magnetic field, a

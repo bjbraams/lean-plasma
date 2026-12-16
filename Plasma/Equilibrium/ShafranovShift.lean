@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # The Shafranov shift
 
+The outward shift of the magnetic surfaces in a tokamak with a large aspect ratio.
+
 ## i. Overview
 
 A tokamak with a large aspect ratio is close to a straight cylinder with circular flux surfaces. Let
@@ -256,6 +258,38 @@ private lemma derivs_height {a a₁ a₂ b b₁ b₂ : ℝ → ℝ} (ha : ∀ r 
   refine h1.congr_deriv ?_
   ring
 
+/-- The residual for the flux function `a(r) + κ x b(r)` in terms of the derivatives of `a` and
+`b`. The first two terms are the cylindrical operator applied to `a`. -/
+private lemma localResidual_eq {a a₁ a₂ b b₁ b₂ : ℝ → ℝ} (q h : ℝ → ℝ)
+    (ha : ∀ r > 0, HasDerivAt a (a₁ r) r) (ha₁ : ∀ r > 0, HasDerivAt a₁ (a₂ r) r)
+    (hb : ∀ r > 0, HasDerivAt b (b₁ r) r) (hb₁ : ∀ r > 0, HasDerivAt b₁ (b₂ r) r) {x Z : ℝ}
+    (hr : 0 < axisDistance x Z) (κ : ℝ) : localResidual q h κ
+      (fun x Z => a (axisDistance x Z) + x * (κ * b (axisDistance x Z))) x Z =
+    a₂ (axisDistance x Z) + a₁ (axisDistance x Z) / axisDistance x Z +
+      κ * (x * (b₂ (axisDistance x Z) + 3 * b₁ (axisDistance x Z) / axisDistance x Z)) -
+      κ / (1 + κ * x) * (a₁ (axisDistance x Z) * (x / axisDistance x Z) +
+        κ * (b (axisDistance x Z) + x * (b₁ (axisDistance x Z) * (x / axisDistance x Z)))) +
+      ((1 + κ * x) ^ 2 - 1) * q (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) +
+      (q (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) +
+        h (a (axisDistance x Z) + κ * (x * b (axisDistance x Z)))) := by
+  have hsq := axisDistance_sq x Z
+  have hb' : ∀ r > 0, HasDerivAt (fun r => κ * b r) (κ * b₁ r) r :=
+    fun r h => (hb r h).const_mul κ
+  have hb₁' : ∀ r > 0, HasDerivAt (fun r => κ * b₁ r) (κ * b₂ r) r :=
+    fun r h => (hb₁ r h).const_mul κ
+  obtain ⟨h1, h2⟩ := derivs_radius ha ha₁ hb' hb₁' hr
+  have h3 := derivs_height ha ha₁ hb' hb₁' hr
+  rw [localResidual, h1.deriv, h2.deriv, h3.deriv, show x * (κ * b (axisDistance x Z)) =
+    κ * (x * b (axisDistance x Z)) by ring]
+  generalize q (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) = Q
+  generalize h (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) = H
+  generalize κ / (1 + κ * x) = K
+  generalize axisDistance x Z = r at *
+  have hZ : Z ^ 2 = r ^ 2 - x ^ 2 := by linarith
+  rw [div_pow Z, hZ]
+  field_simp
+  ring
+
 /-- The derivative of the residual with respect to the curvature `κ` at `κ = 0`. The flux function
 is `ψ₀(r) + κ x b(r)`. -/
 private lemma hasDerivAt_localResidual {a a₁ a₂ b b₁ b₂ q h : ℝ → ℝ} {c : ℝ}
@@ -268,33 +302,7 @@ private lemma hasDerivAt_localResidual {a a₁ a₂ b b₁ b₂ q h : ℝ → �
       (x * (b₂ (axisDistance x Z) + 3 * b₁ (axisDistance x Z) / axisDistance x Z) -
         a₁ (axisDistance x Z) * (x / axisDistance x Z) + 2 * x * q (a (axisDistance x Z)) +
           c * (x * b (axisDistance x Z))) 0 := by
-  have hsq := axisDistance_sq x Z
-  have hform (κ : ℝ) : localResidual q h κ
-      (fun x Z => a (axisDistance x Z) + x * (κ * b (axisDistance x Z))) x Z =
-      a₂ (axisDistance x Z) + a₁ (axisDistance x Z) / axisDistance x Z +
-        κ * (x * (b₂ (axisDistance x Z) + 3 * b₁ (axisDistance x Z) / axisDistance x Z)) -
-        κ / (1 + κ * x) * (a₁ (axisDistance x Z) * (x / axisDistance x Z) +
-          κ * (b (axisDistance x Z) + x * (b₁ (axisDistance x Z) * (x / axisDistance x Z)))) +
-        ((1 + κ * x) ^ 2 - 1) * q (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) +
-        (q (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) +
-          h (a (axisDistance x Z) + κ * (x * b (axisDistance x Z)))) := by
-    have hb' : ∀ r > 0, HasDerivAt (fun r => κ * b r) (κ * b₁ r) r :=
-      fun r h => (hb r h).const_mul κ
-    have hb₁' : ∀ r > 0, HasDerivAt (fun r => κ * b₁ r) (κ * b₂ r) r :=
-      fun r h => (hb₁ r h).const_mul κ
-    obtain ⟨h1, h2⟩ := derivs_radius ha ha₁ hb' hb₁' hr
-    have h3 := derivs_height ha ha₁ hb' hb₁' hr
-    rw [localResidual, h1.deriv, h2.deriv, h3.deriv, show x * (κ * b (axisDistance x Z)) =
-      κ * (x * b (axisDistance x Z)) by ring]
-    generalize q (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) = Q
-    generalize h (a (axisDistance x Z) + κ * (x * b (axisDistance x Z))) = H
-    generalize κ / (1 + κ * x) = K
-    generalize axisDistance x Z = r at *
-    have hZ : Z ^ 2 = r ^ 2 - x ^ 2 := by linarith
-    rw [div_pow Z, hZ]
-    field_simp
-    ring
-  simp only [hform]
+  simp only [localResidual_eq q h ha ha₁ hb hb₁ hr]
   have l1 (w : ℝ) : HasDerivAt (fun κ : ℝ => κ * w) w 0 := by
     simpa using (hasDerivAt_id' (0 : ℝ)).mul_const w
   have l2 : HasDerivAt (fun κ : ℝ => κ / (1 + κ * x)) 1 0 := by
@@ -319,6 +327,57 @@ private lemma hasDerivAt_localResidual {a a₁ a₂ b b₁ b₂ q h : ℝ → �
         (b₁ (axisDistance x Z) * (x / axisDistance x Z)))).const_add (a₁ (axisDistance x Z) *
           (x / axisDistance x Z))))).fun_add (l4.fun_mul l5) |>.fun_add l6).congr_deriv ?_
   simp
+
+/-- The first two derivatives of the coefficient `-D u / r` of the term of the flux function that
+is proportional to `x`. -/
+private lemma hasDerivAt_neg_mul_div {D D₁ D₂ u u₁ u₂ : ℝ → ℝ} (e0 : ∀ r, HasDerivAt D (D₁ r) r)
+    (e1 : ∀ r, HasDerivAt D₁ (D₂ r) r) (d1 : ∀ r, HasDerivAt u (u₁ r) r)
+    (d2 : ∀ r, HasDerivAt u₁ (u₂ r) r) {r : ℝ} (h : 0 < r) :
+    HasDerivAt (fun r => -(D r * u r / r))
+        (-((D₁ r * u r + D r * u₁ r) / r - D r * u r / r ^ 2)) r ∧
+      HasDerivAt (fun r => -((D₁ r * u r + D r * u₁ r) / r - D r * u r / r ^ 2))
+        (-((D₂ r * u r + 2 * D₁ r * u₁ r + D r * u₂ r) / r -
+          2 * (D₁ r * u r + D r * u₁ r) / r ^ 2 + 2 * D r * u r / r ^ 3)) r := by
+  constructor
+  · refine (((e0 r).fun_mul (d1 r)).fun_div (hasDerivAt_id' r) h.ne').fun_neg.congr_deriv ?_
+    field_simp
+  · refine ((((e1 r).fun_mul (d1 r)).fun_add ((e0 r).fun_mul (d2 r))).fun_div
+      (hasDerivAt_id' r) h.ne' |>.fun_sub (((e0 r).fun_mul (d1 r)).fun_div
+        (hasDerivAt_pow 2 r) (pow_ne_zero 2 h.ne'))).fun_neg.congr_deriv ?_
+    push_cast
+    field_simp
+    ring
+
+/-- The derivative of the equation `ψ₀'' + ψ₀' / r = -(q(ψ₀) + h(ψ₀))` of a cylindrical equilibrium
+with respect to the radius. Here `u`, `u₁` and `u₂` are the derivatives of `ψ₀`. -/
+private lemma deriv_cylindrical_equilibrium {ψ₀ u u₁ u₂ q h : ℝ → ℝ} {c r : ℝ} (hr : 0 < r)
+    (d0 : HasDerivAt ψ₀ (u r) r) (d1 : HasDerivAt u (u₁ r) r) (d2 : HasDerivAt u₁ (u₂ r) r)
+    (hqh : HasDerivAt (fun y => q y + h y) c (ψ₀ r))
+    (hcyl : ∀ r > 0, u₁ r + u r / r = -q (ψ₀ r) - h (ψ₀ r)) :
+    u₂ r + u₁ r / r - u r / r ^ 2 = -(c * u r) := by
+  have g1 := d2.fun_add (d1.fun_div (hasDerivAt_id' _) hr.ne')
+  have g2 : HasDerivAt (fun r => -(q (ψ₀ r) + h (ψ₀ r))) _ r := (hqh.comp r d0).fun_neg
+  have g3 : (fun r => u₁ r + u r / r) =ᶠ[𝓝 r] fun r => -(q (ψ₀ r) + h (ψ₀ r)) := by
+    filter_upwards [lt_mem_nhds hr] with r h
+    rw [hcyl r h]
+    ring
+  rw [← g1.unique (g2.congr_of_eventuallyEq g3)]
+  field_simp
+  ring
+
+/-- The residual of first order in the curvature is a multiple of the difference between the two
+sides of the equation for the shift. The numbers `u`, `u₁`, `u₂` are the derivatives of the
+cylindrical flux function, `D`, `D₁`, `D₂` are the shift and its derivatives, and the hypothesis is
+the derivative of the equation of order zero. -/
+private lemma first_order_residual_eq {r x u u₁ u₂ D D₁ D₂ Q c : ℝ} (hr : r ≠ 0) (hu : u ≠ 0)
+    (hcyl : u₂ + u₁ / r - u / r ^ 2 = -(c * u)) :
+    x * (-((D₂ * u + 2 * D₁ * u₁ + D * u₂) / r - 2 * (D₁ * u + D * u₁) / r ^ 2 +
+        2 * D * u / r ^ 3) + 3 * -((D₁ * u + D * u₁) / r - D * u / r ^ 2) / r) - u * (x / r) +
+        2 * x * Q + c * (x * -(D * u / r)) =
+      -(x / (r ^ 2 * u)) * ((1 * u ^ 2 + r * (2 * u * u₁)) * D₁ + r * u ^ 2 * D₂ -
+        r * (2 * r * Q * u - u ^ 2)) := by
+  field_simp at hcyl ⊢
+  linear_combination (-(x * D)) * hcyl
 
 /-- **The equation for the Shafranov shift.** Let `ψ₀` be the flux function of a cylindrical
 equilibrium. The flux function with displaced circular surfaces satisfies the Grad–Shafranov
@@ -346,45 +405,11 @@ lemma shafranovShift_iff {ψ₀ D q h : ℝ → ℝ} (hψ : ContDiff ℝ 3 ψ₀
   have e1 (r : ℝ) : HasDerivAt (deriv D) (deriv (deriv D) r) r :=
     ((hD.deriv' (n := 1)).differentiable (by norm_num) r).hasDerivAt
   set u := deriv ψ₀
-  set u₁ := deriv u
-  set u₂ := deriv u₁
   set D₁ := deriv D
-  set D₂ := deriv D₁
-  -- The coefficient `b = -D u / r` and its derivatives.
-  have f0 (r : ℝ) (h : r > 0) : HasDerivAt (fun r => -(D r * u r / r))
-      (-((D₁ r * u r + D r * u₁ r) / r - D r * u r / r ^ 2)) r := by
-    refine (((e0 r).fun_mul (d1 r)).fun_div (hasDerivAt_id' r) h.ne').fun_neg.congr_deriv ?_
-    field_simp
-  have f1 (r : ℝ) (h : r > 0) : HasDerivAt
-      (fun r => -((D₁ r * u r + D r * u₁ r) / r - D r * u r / r ^ 2))
-      (-((D₂ r * u r + 2 * D₁ r * u₁ r + D r * u₂ r) / r -
-        2 * (D₁ r * u r + D r * u₁ r) / r ^ 2 + 2 * D r * u r / r ^ 3)) r := by
-    refine ((((e1 r).fun_mul (d1 r)).fun_add ((e0 r).fun_mul (d2 r))).fun_div
-      (hasDerivAt_id' r) h.ne' |>.fun_sub (((e0 r).fun_mul (d1 r)).fun_div
-        (hasDerivAt_pow 2 r) (pow_ne_zero 2 h.ne'))).fun_neg.congr_deriv ?_
-    push_cast
-    field_simp
-    ring
-  -- The derivative of the equation of order zero.
   have hqh : HasDerivAt (fun y => q y + h y)
       (deriv q (ψ₀ (axisDistance x Z)) + deriv h (ψ₀ (axisDistance x Z)))
       (ψ₀ (axisDistance x Z)) := (hq _).hasDerivAt.fun_add (hh _).hasDerivAt
-  have hcyl' : u₂ (axisDistance x Z) + u₁ (axisDistance x Z) / axisDistance x Z -
-      u (axisDistance x Z) / axisDistance x Z ^ 2 =
-        -((deriv q (ψ₀ (axisDistance x Z)) + deriv h (ψ₀ (axisDistance x Z))) *
-          u (axisDistance x Z)) := by
-    have g1 := (d2 (axisDistance x Z)).fun_add ((d1 (axisDistance x Z)).fun_div
-      (hasDerivAt_id' _) hr.ne')
-    have g2 : HasDerivAt (fun r => -(q (ψ₀ r) + h (ψ₀ r))) _ (axisDistance x Z) :=
-      (hqh.comp (axisDistance x Z) (d0 (axisDistance x Z))).fun_neg
-    have g3 : (fun r => u₁ r + u r / r) =ᶠ[𝓝 (axisDistance x Z)]
-        fun r => -(q (ψ₀ r) + h (ψ₀ r)) := by
-      filter_upwards [lt_mem_nhds hr] with r h
-      rw [hcyl r h]
-      ring
-    rw [← g1.unique (g2.congr_of_eventuallyEq g3)]
-    field_simp
-    ring
+  have hcyl' := deriv_cylindrical_equilibrium hr (d0 _) (d1 _) (d2 _) hqh hcyl
   have hflux : (fun κ => localResidual q h κ (shiftedFlux ψ₀ D κ) x Z) = fun κ =>
       localResidual q h κ (fun x Z => ψ₀ (axisDistance x Z) + x * (κ *
         (-(D (axisDistance x Z) * u (axisDistance x Z) / axisDistance x Z)))) x Z := by
@@ -393,26 +418,17 @@ lemma shafranovShift_iff {ψ₀ D q h : ℝ → ℝ} (hψ : ContDiff ℝ 3 ψ₀
     funext x Z
     rw [shiftedFlux]
     ring
-  have hmain := hasDerivAt_localResidual (q := q) (h := h) (fun r _ => d0 r) (fun r _ => d1 r) f0 f1
-    hr (hq _) hqh
+  have hmain := hasDerivAt_localResidual (q := q) (h := h) (fun r _ => d0 r) (fun r _ => d1 r)
+    (fun r h => (hasDerivAt_neg_mul_div e0 e1 d1 d2 h).1)
+    (fun r h => (hasDerivAt_neg_mul_div e0 e1 d1 d2 h).2) hr (hq _) hqh
   have hrhs := (((hasDerivAt_id' (axisDistance x Z)).fun_mul
     ((d1 (axisDistance x Z)).fun_pow 2)).fun_mul (e1 (axisDistance x Z))).deriv
   rw [hflux, hrhs]
   have hiff (v : ℝ) (F : ℝ → ℝ) (hF : HasDerivAt F v 0) : HasDerivAt F 0 0 ↔ v = 0 :=
     ⟨fun h => hF.unique h, fun h => h ▸ hF⟩
-  rw [hiff _ _ hmain]
-  generalize axisDistance x Z = r at *
-  have hr' := hr.ne'
-  have hfactor : x * (-((D₂ r * u r + 2 * D₁ r * u₁ r + D r * u₂ r) / r -
-        2 * (D₁ r * u r + D r * u₁ r) / r ^ 2 + 2 * D r * u r / r ^ 3) +
-        3 * -((D₁ r * u r + D r * u₁ r) / r - D r * u r / r ^ 2) / r) - u r * (x / r) +
-        2 * x * q (ψ₀ r) + (deriv q (ψ₀ r) + deriv h (ψ₀ r)) * (x * -(D r * u r / r)) =
-      -(x / (r ^ 2 * u r)) * ((1 * u r ^ 2 + r * (2 * u r * u₁ r)) * D₁ r + r * u r ^ 2 * D₂ r -
-        r * (2 * r * q (ψ₀ r) * u r - u r ^ 2)) := by
-    field_simp at hcyl' ⊢
-    linear_combination (-(D r)) * hcyl'
-  rw [hfactor, mul_eq_zero, or_iff_right (neg_ne_zero.mpr (div_ne_zero hx
-    (mul_ne_zero (pow_ne_zero 2 hr') hu))), sub_eq_zero]
+  rw [hiff _ _ hmain, first_order_residual_eq hr.ne' hu hcyl', mul_eq_zero,
+    or_iff_right (neg_ne_zero.mpr (div_ne_zero hx (mul_ne_zero (pow_ne_zero 2 hr.ne') hu))),
+    sub_eq_zero]
   simp
 
 /-- The equation for the shift in physical variables. With the poloidal field `B = ψ₀' / R₀`, the

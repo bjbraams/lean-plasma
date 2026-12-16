@@ -12,6 +12,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 # The deficit of the bootstrap current in a magnetic island
 
+The current that is missing where an island flattens the pressure.
+
 ## i. Overview
 
 The bootstrap current of a torus in the banana regime is proportional to the gradients of the

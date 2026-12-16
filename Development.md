@@ -282,8 +282,7 @@ Before a port:
   or role. None is in the first two contributions.
 - Enter each `[ref: key]` in the upstream bibliography file. The author checks every reference
   and adds the exact location where a header gives only the subject.
-- Add the one-line summary below the title. It is present in `Species/`, `ParticleMotion/`,
-  `VectorCalculus/` and `VelocityDistribution/`.
-- Split long proofs. About 160 have more than 50 lines, and 34 of these more than 100. None is
-  in the modules of the first two contributions.
+- Keep proofs within 50 lines and give every module a one-line summary below the title. This
+  now holds for all modules.
+- Give the private lemmas a docstring. It is missing for 271 of them.
 - Reduce the use of `change` and `unfold`, which the handbook discourages.

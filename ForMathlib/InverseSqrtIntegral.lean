@@ -20,6 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # Integrals with an inverse square root
 
+The derivative of `∫ √(E - U x)` with respect to `E`.
+
 ## i. Overview
 
 For a function `U` on a compact interval the integrals `∫ √(E - U x)` and `∫ 1 / √(E - U x)` are
@@ -281,6 +283,37 @@ private lemma sub_bounds_of_deriv_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ : �
   dsimp only at h3 h4
   constructor <;> linarith
 
+/-- If `k a² / 2` is at least `ε`, then `log a` is at least `(log (2 / k) + log ε) / 2`. -/
+private lemma log_ge_of_le_mul_sq {k a ε : ℝ} (hk : 0 < k) (hε : 0 < ε)
+    (h : ε ≤ k / 2 * a ^ 2) : (Real.log (2 / k) + Real.log ε) / 2 ≤ Real.log a := by
+  have h1 : 2 / k * ε ≤ a ^ 2 := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ hk]
+    linarith
+  have h2 := Real.log_le_log (by positivity) h1
+  rw [Real.log_mul (by positivity) hε.ne', Real.log_pow] at h2
+  push_cast at h2
+  linarith
+
+/-- If `k a² / 2` is at most `ε`, then `log a` is at most `(log (2 / k) + log ε) / 2`. -/
+private lemma log_le_of_mul_sq_le {k a ε : ℝ} (hk : 0 < k) (ha : 0 < a) (hε : 0 < ε)
+    (h : k / 2 * a ^ 2 ≤ ε) : Real.log a ≤ (Real.log (2 / k) + Real.log ε) / 2 := by
+  have h1 : a ^ 2 ≤ 2 / k * ε := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hk]
+    linarith
+  have h2 := Real.log_le_log (by positivity) h1
+  rw [Real.log_mul (by positivity) hε.ne', Real.log_pow] at h2
+  push_cast at h2
+  linarith
+
+/-- Bounds `k₁ s ≤ t ≤ k₂ s` give bounds for `1 / √t` in terms of `1 / √s`. -/
+private lemma inv_sqrt_bounds {k₁ k₂ s t : ℝ} (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hs : 0 < s)
+    (h : k₁ * s ≤ t ∧ t ≤ k₂ * s) :
+    (√k₂)⁻¹ * (√s)⁻¹ ≤ (√t)⁻¹ ∧ (√t)⁻¹ ≤ (√k₁)⁻¹ * (√s)⁻¹ := by
+  rw [← mul_inv, ← mul_inv, ← Real.sqrt_mul hk₂.le, ← Real.sqrt_mul hk₁.le]
+  have h3 : 0 < k₁ * s := mul_pos hk₁ hs
+  exact ⟨inv_anti₀ (Real.sqrt_pos.mpr (h3.trans_le h.1)) (Real.sqrt_le_sqrt h.2),
+    inv_anti₀ (Real.sqrt_pos.mpr h3) (Real.sqrt_le_sqrt h.1)⟩
+
 /-- The part of the integral near the minimum of `V`. -/
 private lemma near_integral_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ ε : ℝ} (hk₁ : 0 < k₁) (hk₂ : 0 < k₂)
     (hcont : ContinuousOn V (Icc 0 δ)) (hδ : 0 < δ) (h0 : V 0 = 0)
@@ -299,33 +332,15 @@ private lemma near_integral_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ ε : ℝ} 
   -- The zero of `V - ε`.
   have hsq := hbd le_rfl ha0.le ha.2.le
   rw [hVa, h0, sub_zero, zero_pow two_ne_zero, sub_zero] at hsq
-  have hlog1 : (Real.log (2 / k₂) + Real.log ε) / 2 ≤ Real.log a := by
-    have h1 : 2 / k₂ * ε ≤ a ^ 2 := by
-      rw [div_mul_eq_mul_div, div_le_iff₀ hk₂]
-      linarith [hsq.2]
-    have h2 := Real.log_le_log (by positivity) h1
-    rw [Real.log_mul (by positivity) hε.ne', Real.log_pow] at h2
-    push_cast at h2
-    linarith
-  have hlog2 : Real.log a ≤ (Real.log (2 / k₁) + Real.log ε) / 2 := by
-    have h1 : a ^ 2 ≤ 2 / k₁ * ε := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hk₁]
-      linarith [hsq.1]
-    have h2 := Real.log_le_log (by positivity) h1
-    rw [Real.log_mul (by positivity) hε.ne', Real.log_pow] at h2
-    push_cast at h2
-    linarith
+  have hlog1 := log_ge_of_le_mul_sq hk₂ hε hsq.2
+  have hlog2 := log_le_of_mul_sq_le hk₁ ha0 hε hsq.1
   -- Comparison of the integrand.
   have hfle (y : ℝ) (hy : y ∈ Ioc a δ) :
       (√(k₂ / 2))⁻¹ * (√(y ^ 2 - a ^ 2))⁻¹ ≤ (√(V y - ε))⁻¹ ∧
         (√(V y - ε))⁻¹ ≤ (√(k₁ / 2))⁻¹ * (√(y ^ 2 - a ^ 2))⁻¹ := by
     have h1 := hbd ha0.le hy.1.le hy.2
     rw [hVa] at h1
-    have h2 : 0 < y ^ 2 - a ^ 2 := by nlinarith [hy.1]
-    rw [← mul_inv, ← mul_inv, ← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
-    have h3 : 0 < k₁ / 2 * (y ^ 2 - a ^ 2) := by positivity
-    exact ⟨inv_anti₀ (Real.sqrt_pos.mpr (h3.trans_le h1.1)) (Real.sqrt_le_sqrt h1.2),
-      inv_anti₀ (Real.sqrt_pos.mpr h3) (Real.sqrt_le_sqrt h1.1)⟩
+    exact inv_sqrt_bounds (half_pos hk₁) (half_pos hk₂) (by nlinarith [hy.1]) h1
   have hzero (y : ℝ) (hy : y ∈ Icc 0 δ \ Ioc a δ) : (√(V y - ε))⁻¹ = 0 := by
     have hya : y ≤ a := not_lt.mp fun h => hy.2 ⟨h, hy.1.2⟩
     have h1 := (hbd hy.1.1 hya ha.2.le).1
@@ -359,6 +374,45 @@ private lemma near_integral_bounds {V V' : ℝ → ℝ} {k₁ k₂ δ ε : ℝ} 
     rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
 
+/-- If `V' y / y` has the limit `k` for `y → 0` and `k₁ < k < k₂`, then `V' y` is between `k₁ y` and
+`k₂ y` on an interval from `0` to some `δ ≤ L`. -/
+private lemma exists_deriv_bounds {V V' : ℝ → ℝ} {k k₁ k₂ L : ℝ} (hL : 0 < L)
+    (hd : ∀ᶠ y in 𝓝[>] 0, HasDerivAt V (V' y) y)
+    (hV' : Tendsto (fun y => V' y / y) (𝓝[>] 0) (𝓝 k)) (h₁ : k₁ < k) (h₂ : k < k₂) :
+    ∃ δ, 0 < δ ∧ δ ≤ L ∧ ∀ y ∈ Ioo 0 δ, HasDerivAt V (V' y) y ∧ k₁ * y ≤ V' y ∧ V' y ≤ k₂ * y := by
+  have h := hd.and ((hV'.eventually_const_lt h₁).and (hV'.eventually_lt_const h₂))
+  obtain ⟨δ', hδ', hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp h
+  refine ⟨min δ' L, lt_min hδ' hL, min_le_right _ _, fun y hy => ?_⟩
+  obtain ⟨h3, h4⟩ := hsub ⟨hy.1, hy.2.trans_le (min_le_left _ _)⟩
+  rw [lt_div_iff₀ hy.1, div_lt_iff₀ hy.1] at h4
+  exact ⟨h3, h4.1.le, h4.2.le⟩
+
+/-- On an interval on which `V` is continuous and positive the integral of `1 / √(V y - ε)` is
+bounded for small `ε`. -/
+private lemma exists_far_integral_bound {V : ℝ → ℝ} {δ L : ℝ} (hδL : δ ≤ L)
+    (hcont : ContinuousOn V (Icc δ L)) (hpos : ∀ y ∈ Icc δ L, 0 < V y) :
+    ∃ κ c : ℝ, 0 < κ ∧ 0 ≤ c ∧ ∀ ε < κ, IntegrableOn (fun y => (√(V y - ε))⁻¹) (Ioc δ L) ∧
+      ∫ y in Ioc δ L, (√(V y - ε))⁻¹ ≤ c := by
+  obtain ⟨z, hz, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hδL) hcont
+  have hκ : 0 < V z := hpos z hz
+  refine ⟨V z / 2, (√(V z / 2))⁻¹ * (L - δ), half_pos hκ,
+    mul_nonneg (by positivity) (by linarith), fun ε hε => ?_⟩
+  have hκε (y : ℝ) (hy : y ∈ Icc δ L) : V z / 2 ≤ V y - ε := by
+    have h1 : V z ≤ V y := hmin hy
+    linarith
+  have hfar : ContinuousOn (fun y => (√(V y - ε))⁻¹) (Icc δ L) :=
+    ((hcont.sub continuousOn_const).sqrt).inv₀ fun y hy =>
+      (Real.sqrt_pos.mpr ((half_pos hκ).trans_le (hκε y hy))).ne'
+  have hfi : IntegrableOn (fun y => (√(V y - ε))⁻¹) (Ioc δ L) :=
+    (hfar.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  refine ⟨hfi, ?_⟩
+  have h1 := setIntegral_mono_on hfi (integrableOn_const (C := (√(V z / 2))⁻¹)
+    measure_Ioc_lt_top.ne) measurableSet_Ioc fun y hy =>
+      inv_anti₀ (Real.sqrt_pos.mpr (half_pos hκ))
+        (Real.sqrt_le_sqrt (hκε y (Ioc_subset_Icc_self hy)))
+  rw [setIntegral_const, Real.volume_real_Ioc_of_le hδL, smul_eq_mul, mul_comm] at h1
+  exact h1
+
 /-- Bounds for the integral of `1 / √(V y - ε)` with a logarithmic main term. -/
 private lemma exists_log_bounds {V V' : ℝ → ℝ} {k k₁ k₂ L : ℝ} (hL : 0 < L)
     (hcont : ContinuousOn V (Icc 0 L)) (h0 : V 0 = 0) (hpos : ∀ y ∈ Ioc 0 L, 0 < V y)
@@ -368,61 +422,29 @@ private lemma exists_log_bounds {V V' : ℝ → ℝ} {k k₁ k₂ L : ℝ} (hL :
       (√(2 * k₂))⁻¹ * Real.log (1 / ε) - C ≤ ∫ y in Icc 0 L, (√(V y - ε))⁻¹ ∧
       ∫ y in Icc 0 L, (√(V y - ε))⁻¹ ≤ (√(2 * k₁))⁻¹ * Real.log (1 / ε) + C := by
   have hk₂ : 0 < k₂ := hk₁.trans (h₁.trans h₂)
-  -- An interval on which the derivative of `V` is close to `k y`.
-  obtain ⟨δ', hδ', hall⟩ : ∃ δ' > 0, ∀ y ∈ Ioo 0 δ',
-      HasDerivAt V (V' y) y ∧ k₁ < V' y / y ∧ V' y / y < k₂ := by
-    have h := hd.and ((hV'.eventually_const_lt h₁).and (hV'.eventually_lt_const h₂))
-    obtain ⟨δ', hδ', hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp h
-    exact ⟨δ', hδ', fun y hy => hsub hy⟩
-  set δ := min δ' L with hδdef
-  have hδ : 0 < δ := lt_min hδ' hL
-  have hδL : δ ≤ L := min_le_right _ _
-  have hcδ : ContinuousOn V (Icc 0 δ) := hcont.mono (Icc_subset_Icc_right hδL)
-  have hcL : ContinuousOn V (Icc δ L) := hcont.mono (Icc_subset_Icc_left hδ.le)
-  have hd' (y : ℝ) (hy : y ∈ Ioo 0 δ) : HasDerivAt V (V' y) y :=
-    (hall y ⟨hy.1, hy.2.trans_le (min_le_left _ _)⟩).1
-  have hb (y : ℝ) (hy : y ∈ Ioo 0 δ) : k₁ * y ≤ V' y ∧ V' y ≤ k₂ * y := by
-    have h := (hall y ⟨hy.1, hy.2.trans_le (min_le_left _ _)⟩).2
-    rw [lt_div_iff₀ hy.1, div_lt_iff₀ hy.1] at h
-    exact ⟨h.1.le, h.2.le⟩
-  -- The minimum of `V` on the rest of the interval.
-  obtain ⟨z, hz, hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hδL) hcL
-  have hκ : 0 < V z := hpos z ⟨hδ.trans_le hz.1, hz.2⟩
+  -- An interval on which the derivative of `V` is close to `k y`, and the rest of the interval.
+  obtain ⟨δ, hδ, hδL, hall⟩ := exists_deriv_bounds hL hd hV' h₁ h₂
+  obtain ⟨κ, c₃, hκ, hc₃, hfar⟩ := exists_far_integral_bound hδL
+    (hcont.mono (Icc_subset_Icc_left hδ.le)) fun y hy => hpos y ⟨hδ.trans_le hy.1, hy.2⟩
   have hs (c : ℝ) (hc : 0 < c) : (√(c / 2))⁻¹ * (1 / 2) = (√(2 * c))⁻¹ := by
     have h1 : 2 * c = 2 ^ 2 * (c / 2) := by ring
     rw [h1, Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num), mul_inv]
     ring
   set c₁ := (√(k₁ / 2))⁻¹ * (Real.log (2 * δ) - Real.log (2 / k₂) / 2)
   set c₂ := (√(k₂ / 2))⁻¹ * (Real.log δ - Real.log (2 / k₁) / 2)
-  set c₃ := (√(V z / 2))⁻¹ * (L - δ)
-  have hc₃ : 0 ≤ c₃ := mul_nonneg (by positivity) (by linarith)
   refine ⟨|c₁| + |c₂| + c₃, ?_⟩
   have hVδ : 0 < V δ := hpos δ ⟨hδ, hδL⟩
-  filter_upwards [Ioo_mem_nhdsGT (lt_min hVδ (half_pos hκ))] with ε hε
+  filter_upwards [Ioo_mem_nhdsGT (lt_min hVδ hκ)] with ε hε
   have hε0 : 0 < ε := hε.1
   have hlog : Real.log (1 / ε) = -Real.log ε := by rw [one_div, Real.log_inv]
-  obtain ⟨hi, hl, hu⟩ := near_integral_bounds hk₁ hk₂ hcδ hδ h0 hd' hb hε0
-    (hε.2.trans_le (min_le_left _ _))
-  have hκε (y : ℝ) (hy : y ∈ Icc δ L) : V z / 2 ≤ V y - ε := by
-    have h1 : V z ≤ V y := hmin hy
-    linarith [hε.2.trans_le (min_le_right _ _)]
-  have hfar : ContinuousOn (fun y => (√(V y - ε))⁻¹) (Icc δ L) :=
-    ((hcL.sub continuousOn_const).sqrt).inv₀ fun y hy =>
-      (Real.sqrt_pos.mpr ((half_pos hκ).trans_le (hκε y hy))).ne'
-  have hfi : IntegrableOn (fun y => (√(V y - ε))⁻¹) (Ioc δ L) :=
-    (hfar.integrableOn_compact isCompact_Icc).mono_set Ioc_subset_Icc_self
+  obtain ⟨hi, hl, hu⟩ := near_integral_bounds hk₁ hk₂ (hcont.mono (Icc_subset_Icc_right hδL)) hδ h0
+    (fun y hy => (hall y hy).1) (fun y hy => (hall y hy).2) hε0 (hε.2.trans_le (min_le_left _ _))
+  obtain ⟨hfi, hfar1⟩ := hfar ε (hε.2.trans_le (min_le_right _ _))
   have hunion : Icc 0 L = Icc 0 δ ∪ Ioc δ L := (Icc_union_Ioc_eq_Icc hδ.le hδL).symm
   have hdisj : Disjoint (Icc 0 δ) (Ioc δ L) :=
     Set.disjoint_left.mpr fun y hy hy' => hy'.1.not_ge hy.2
   have hfar0 : 0 ≤ ∫ y in Ioc δ L, (√(V y - ε))⁻¹ :=
     integral_nonneg fun y => by positivity
-  have hfar1 : ∫ y in Ioc δ L, (√(V y - ε))⁻¹ ≤ c₃ := by
-    have h1 := setIntegral_mono_on hfi (integrableOn_const (C := (√(V z / 2))⁻¹)
-      measure_Ioc_lt_top.ne) measurableSet_Ioc fun y hy =>
-        inv_anti₀ (Real.sqrt_pos.mpr (half_pos hκ))
-          (Real.sqrt_le_sqrt (hκε y (Ioc_subset_Icc_self hy)))
-    rw [setIntegral_const, Real.volume_real_Ioc_of_le hδL, smul_eq_mul, mul_comm] at h1
-    exact h1
   rw [hunion]
   refine ⟨hi.union hfi, ?_⟩
   rw [setIntegral_union hdisj measurableSet_Ioc hi hfi, hlog, ← hs k₁ hk₁, ← hs k₂ hk₂]

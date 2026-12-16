@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # The free energy of electrostatic gyrokinetic turbulence
 
+The balance of the free energy of small fluctuations in a plasma slab.
+
 ## i. Overview
 
 The plasma fills a slab with a uniform magnetic field `B` that is nearly perpendicular to the

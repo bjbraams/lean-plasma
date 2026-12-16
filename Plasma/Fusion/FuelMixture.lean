@@ -13,6 +13,8 @@ import Mathlib.Tactic.Linarith
 
 # The composition of a fusion fuel
 
+The mixture that maximizes the fusion rate and the dilution of the fuel by impurities.
+
 ## i. Overview
 
 The rate of fusion reactions per unit volume between two species with number densities `n₁` and
@@ -41,7 +43,8 @@ electron-ion collisions. It is at least one.
 
 ## iv. References
 
-* None.
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 45, for the fusion power
+  densities, which are proportional to the product of two densities. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

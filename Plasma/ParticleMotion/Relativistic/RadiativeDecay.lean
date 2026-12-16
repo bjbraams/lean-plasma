@@ -61,6 +61,8 @@ exists.
 
 * J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, problem 16.9(b) on page 772
   for the reaction force. The solution is derived here. [ref: jackson_1999]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 58, equation (36), for a
+  numerical formula for the time in which an electron loses its energy. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

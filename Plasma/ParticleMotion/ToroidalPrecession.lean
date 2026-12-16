@@ -402,6 +402,56 @@ private lemma bounce_average_eq {m μ B₀ ε L E : ℝ} (hm : 0 < m) (hμ : 0 <
   simp only [one_mul] at h2
   rw [h1, h2, mul_div_mul_left _ _ hc, mul_div_mul_left _ _ hL.ne', pendulumIntegral]
 
+/-- The drift of the field-line label at the position `l` along the field line. The energy
+`2 E - μ B` is `μ B₀` up to a relative correction of the order `ε`. -/
+private lemma fieldLineLabelDrift_bounce_eq {μ B₀ ε E : ℝ} (hμ : 0 < μ) (hB : 0 < B₀) (hε : 0 < ε)
+    (q R₀ r L qs s φ' l : ℝ) :
+    fieldLineLabelDrift q B₀ R₀ r qs s φ' (2 * E - μ * largeAspectField B₀ ε L l) (l / L) =
+      μ * qs / (q * R₀ * r) *
+          (1 + ε * (4 * bananaParameter μ B₀ ε E - 2 + Real.cos (l / L))) *
+            (Real.cos (l / L) + s * (l / L * Real.sin (l / L))) - qs * φ' / (r * B₀) := by
+  have h1 : 2 * E - μ * largeAspectField B₀ ε L l =
+      μ * B₀ * (1 + ε * (4 * bananaParameter μ B₀ ε E - 2 + Real.cos (l / L))) := by
+    rw [largeAspectField, bananaParameter]
+    field_simp
+    ring
+  rw [fieldLineLabelDrift, h1]
+  congr 2
+  rcases eq_or_ne q 0 with rfl | hq
+  · simp
+  field_simp
+
+/-- The correction to the averaged drift has at most the relative order `ε`. -/
+private lemma norm_integral_drift_correction_le {k ε : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (hε0 : 0 < ε)
+    (C s : ℝ) :
+    ‖∫ θ in Ioc (-Real.pi) Real.pi, C * ε * ((4 * k - 2 + Real.cos θ) *
+        (Real.cos θ + s * (θ * Real.sin θ))) * (√(k - Real.sin (θ / 2) ^ 2))⁻¹‖ ≤
+      3 * ε * |C| * (1 + Real.pi * |s|) * pendulumIntegral k := by
+  have hS0 (θ : ℝ) : 0 ≤ (√(k - Real.sin (θ / 2) ^ 2))⁻¹ := by positivity
+  rw [pendulumIntegral, ← integral_const_mul]
+  refine norm_integral_le_of_norm_le
+    ((integrableOn_pendulumIntegral hk0 hk1.ne).const_mul _) ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
+  have h1 : |4 * k - 2 + Real.cos θ| ≤ 3 := by
+    rw [abs_le]
+    constructor <;> linarith [Real.neg_one_le_cos θ, Real.cos_le_one θ]
+  have h2 : |Real.cos θ + s * (θ * Real.sin θ)| ≤ 1 + Real.pi * |s| := by
+    have h3 : |θ| ≤ Real.pi := abs_le.mpr ⟨hθ.1.le, hθ.2⟩
+    calc |Real.cos θ + s * (θ * Real.sin θ)| ≤ |Real.cos θ| + |s| * (|θ| * |Real.sin θ|) := by
+          rw [← abs_mul, ← abs_mul]
+          exact abs_add_le _ _
+      _ ≤ 1 + |s| * (Real.pi * 1) := by
+          gcongr
+          · exact Real.abs_cos_le_one θ
+          · exact Real.abs_sin_le_one θ
+      _ = 1 + Real.pi * |s| := by ring
+  rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_pos hε0,
+    abs_of_nonneg (hS0 θ)]
+  refine mul_le_mul_of_nonneg_right ?_ (hS0 θ)
+  calc |C| * ε * (|4 * k - 2 + Real.cos θ| * |Real.cos θ + s * (θ * Real.sin θ)|)
+      ≤ |C| * ε * (3 * (1 + Real.pi * |s|)) := by gcongr
+    _ = _ := by ring
+
 /-- **Toroidal precession of trapped particles.** The precession frequency is
 `μ qs / (q R₀ r) G(k, s) - qs φ' / (r B₀)` up to an error of the relative order `ε = r / R₀`. -/
 lemma abs_toroidalPrecession_sub_le {m q μ B₀ R₀ r L qs s φ' E : ℝ} (hm : 0 < m) (hμ : 0 < μ)
@@ -422,29 +472,12 @@ lemma abs_toroidalPrecession_sub_le {m q μ B₀ R₀ r L qs s φ' E : ℝ} (hm 
   set C := μ * qs / (q * R₀ * r) with hC
   -- the energy that enters the drift
   set w : ℝ → ℝ := fun θ => 1 + ε * (4 * k - 2 + Real.cos θ) with hw
-  have hE : E = μ * B₀ * (1 - ε + 2 * ε * k) := by
-    rw [hk, bananaParameter]
-    field_simp
-    ring
-  have hdrift (l : ℝ) : fieldLineLabelDrift q B₀ R₀ r qs s φ'
-      (2 * E - μ * largeAspectField B₀ ε L l) (l / L) =
-      C * w (l / L) * (Real.cos (l / L) + s * (l / L * Real.sin (l / L))) -
-        qs * φ' / (r * B₀) := by
-    have h1 : 2 * E - μ * largeAspectField B₀ ε L l = μ * B₀ * w (l / L) := by
-      rw [hE, largeAspectField, hw]
-      ring
-    rw [fieldLineLabelDrift, h1, hC]
-    congr 2
-    rcases eq_or_ne q 0 with rfl | hq
-    · simp
-    field_simp
   rw [toroidalPrecession, ← hε]
-  simp only [hdrift]
+  simp only [fieldLineLabelDrift_bounce_eq hμ hB hε0, ← hk, ← hC]
   rw [bounce_average_eq hm hμ hB hε0 hL fun θ =>
     C * w θ * (Real.cos θ + s * (θ * Real.sin θ)) - qs * φ' / (r * B₀), ← hk, ← hP]
   set S : ℝ → ℝ := fun θ => (√(k - Real.sin (θ / 2) ^ 2))⁻¹ with hS
   have hSi : IntegrableOn S (Ioc (-Real.pi) Real.pi) := integrableOn_pendulumIntegral hk0 hk1.ne
-  have hS0 (θ : ℝ) : 0 ≤ S θ := by positivity
   have hGi : IntegrableOn (fun θ => (Real.cos θ + s * (θ * Real.sin θ)) * S θ)
       (Ioc (-Real.pi) Real.pi) := integrableOn_mul_pendulum hk0 hk1 (by fun_prop)
   set e : ℝ → ℝ := fun θ => C * ε * ((4 * k - 2 + Real.cos θ) *
@@ -470,31 +503,6 @@ lemma abs_toroidalPrecession_sub_le {m q μ B₀ R₀ r L qs s φ' E : ℝ} (hm 
       ∫ θ in Ioc (-Real.pi) Real.pi, e θ) / P - (C * precessionFactor k s - qs * φ' / (r * B₀)) =
         (∫ θ in Ioc (-Real.pi) Real.pi, e θ) / P by field_simp; ring,
     abs_div, abs_of_pos hP0, div_le_iff₀ hP0, ← Real.norm_eq_abs]
-  calc ‖∫ θ in Ioc (-Real.pi) Real.pi, e θ‖
-      ≤ ∫ θ in Ioc (-Real.pi) Real.pi, 3 * ε * |C| * (1 + Real.pi * |s|) * S θ := by
-        refine norm_integral_le_of_norm_le (hSi.const_mul _) ?_
-        filter_upwards [ae_restrict_mem measurableSet_Ioc] with θ hθ
-        have h1 : |4 * k - 2 + Real.cos θ| ≤ 3 := by
-          rw [abs_le]
-          constructor <;> linarith [Real.neg_one_le_cos θ, Real.cos_le_one θ]
-        have h2 : |Real.cos θ + s * (θ * Real.sin θ)| ≤ 1 + Real.pi * |s| := by
-          have h3 : |θ| ≤ Real.pi := abs_le.mpr ⟨hθ.1.le, hθ.2⟩
-          calc |Real.cos θ + s * (θ * Real.sin θ)| ≤ |Real.cos θ| + |s| * (|θ| * |Real.sin θ|) := by
-                rw [← abs_mul, ← abs_mul]
-                exact abs_add_le _ _
-            _ ≤ 1 + |s| * (Real.pi * 1) := by
-                gcongr
-                · exact Real.abs_cos_le_one θ
-                · exact Real.abs_sin_le_one θ
-            _ = 1 + Real.pi * |s| := by ring
-        rw [he, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_mul, abs_of_pos hε0,
-          abs_of_nonneg (hS0 θ)]
-        refine mul_le_mul_of_nonneg_right ?_ (hS0 θ)
-        calc |C| * ε * (|4 * k - 2 + Real.cos θ| * |Real.cos θ + s * (θ * Real.sin θ)|)
-            ≤ |C| * ε * (3 * (1 + Real.pi * |s|)) := by gcongr
-          _ = _ := by ring
-    _ = _ := by
-        rw [integral_const_mul]
-        rfl
+  exact norm_integral_drift_correction_le hk0 hk1 hε0 C s
 
 end Plasma

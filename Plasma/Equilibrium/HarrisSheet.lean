@@ -13,6 +13,8 @@ import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 
 # The Harris current sheet
 
+A plane current sheet in which the magnetic field reverses its direction.
+
 ## i. Overview
 
 In the Harris sheet the magnetic field `B₀ tanh (x / a)` points along the second coordinate axis and

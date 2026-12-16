@@ -49,6 +49,8 @@ function does not exist as a function.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
   Maxwellian velocity distribution. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 36, for the Maxwellian
+  distribution function. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

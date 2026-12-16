@@ -16,6 +16,8 @@ import Plasma.VectorCalculus.CrossProduct
 
 # The linearization of the double-adiabatic equations
 
+The equations of small perturbations with separate parallel and perpendicular pressures.
+
 ## i. Overview
 
 The double-adiabatic model of Chew, Goldberger and Low consists of the equations
@@ -565,6 +567,75 @@ private lemma contDiffAt_norm (hB : B ≠ 0) (b : Fin 3 → ℂ) (t : Time) (x :
   · simpa only [Real.sqrt_sq (norm_nonneg _)] using h1.sqrt (by rw [norm_sq_zero]; exact h3)
   · simpa only [Real.sqrt_sq (norm_nonneg _)] using h2.sqrt (by rw [norm_sq_zero]; exact h3)
 
+/-- The equation for the adiabatic invariant `p_⊥ / (ρ |B|)` to first order. -/
+private lemma hasDerivAt_residual_invariant_perp (hρ : ρ ≠ 0) (hB : B ≠ 0) (t : Time) (x : Space) :
+    HasDerivAt (fun ε => perturbedResidual 𝓕 pPar pPerp ρ B ρ₁ qPar qPerp v b kx kz ω ε t x
+        (.inr (.inr (.inl 0))))
+      (realPlaneWave kx kz ω (-I * doubleAdiabaticAmplitude 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp
+        v b (.inr (.inr (.inl 0)))) t x) 0 := by
+  have hB' : |B| ≠ 0 := abs_ne_zero.mpr hB
+  have hN (t : Time) (x : Space) := hasDerivAt_norm (kx := kx) (kz := kz) (ω := ω) hB b t x
+  have hNS (t : Time) (x : Space) := contDiffAt_norm (kx := kx) (kz := kz) (ω := ω) hB b t x
+  have hne (t : Time) (x : Space) : perturbedField kx kz ω ρ ρ₁ 0 t x ≠ 0 := by
+    rwa [perturbedField_zero]
+  have hne' (t : Time) (x : Space) : ‖perturbedVector kx kz ω (axialField B) b 0 t x‖ ≠ 0 := by
+    rwa [norm_zero']
+  have h := (hasDerivAt_convective (kx := kx) (kz := kz) (ω := ω)
+    (a := ((ρ * |B|)⁻¹ : ℝ) * (qPerp - pPerp * (ρ₁ / ρ) - pPerp * (b 2 / B)))
+    (G := fun ε t x => perturbedField kx kz ω pPerp qPerp ε t x /
+      (perturbedField kx kz ω ρ ρ₁ ε t x * ‖perturbedVector kx kz ω (axialField B) b ε t x‖)) v
+    (fun t x => by rw [perturbedField_zero, perturbedField_zero, norm_zero'])
+    (fun t x => (contDiffAt_perturbedField_time _ _ x _).div
+      ((contDiffAt_perturbedField_time _ _ x _).mul (hNS t x).1)
+        (mul_ne_zero (hne t x) (hne' t x)))
+    (fun t x => (contDiffAt_perturbedField_space _ _ t _).div
+      ((contDiffAt_perturbedField_space _ _ t _).mul (hNS t x).2)
+        (mul_ne_zero (hne t x) (hne' t x)))
+    (fun t x => ?_) t x).2
+  · refine h.congr_deriv ?_
+    congr 1
+    simp only [doubleAdiabaticAmplitude, ite_true]
+    ring
+  · refine ((hasDerivAt_perturbedField pPerp qPerp t x).fun_div
+      ((hasDerivAt_perturbedField ρ ρ₁ t x).fun_mul (hN t x))
+        (mul_ne_zero (hne t x) (hne' t x))).congr_deriv ?_
+    rw [perturbedField_zero, perturbedField_zero, norm_zero', realPlaneWave_real_mul]
+    simp [realPlaneWave, sub_mul, mul_assoc, div_mul_eq_mul_div]
+    field_simp
+    ring
+/-- The equation for the adiabatic invariant `p_∥ |B|² / ρ³` to first order. -/
+private lemma hasDerivAt_residual_invariant_par (hρ : ρ ≠ 0) (hB : B ≠ 0) (t : Time) (x : Space) :
+    HasDerivAt (fun ε => perturbedResidual 𝓕 pPar pPerp ρ B ρ₁ qPar qPerp v b kx kz ω ε t x
+        (.inr (.inr (.inl 1))))
+      (realPlaneWave kx kz ω (-I * doubleAdiabaticAmplitude 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp
+        v b (.inr (.inr (.inl 1)))) t x) 0 := by
+  have hne (t : Time) (x : Space) : perturbedField kx kz ω ρ ρ₁ 0 t x ≠ 0 := by
+    rwa [perturbedField_zero]
+  have h := (hasDerivAt_convective (kx := kx) (kz := kz) (ω := ω)
+    (a := (B ^ 2 / ρ ^ 3 : ℝ) * (qPar + 2 * pPar * (b 2 / B) - 3 * pPar * (ρ₁ / ρ)))
+    (G := fun ε t x => perturbedField kx kz ω pPar qPar ε t x *
+      ‖perturbedVector kx kz ω (axialField B) b ε t x‖ ^ 2 /
+        perturbedField kx kz ω ρ ρ₁ ε t x ^ 3) v
+    (fun t x => by rw [perturbedField_zero, perturbedField_zero, norm_sq_zero])
+    (fun t x => ((contDiffAt_perturbedField_time _ _ x _).mul
+      (contDiffAt_norm_sq _ b t x).1).div ((contDiffAt_perturbedField_time _ _ x _).pow 3)
+        (pow_ne_zero 3 (hne t x)))
+    (fun t x => ((contDiffAt_perturbedField_space _ _ t _).mul
+      (contDiffAt_norm_sq _ b t x).2).div ((contDiffAt_perturbedField_space _ _ t _).pow 3)
+        (pow_ne_zero 3 (hne t x)))
+    (fun t x => ?_) t x).2
+  · simp only [perturbedResidual, doubleAdiabaticResidual, doubleAdiabaticAmplitude,
+      ite_eq_right (one_ne_zero : (1 : Fin 2) ≠ 0)]
+    refine h.congr_deriv ?_
+    congr 1
+    ring
+  · refine (((hasDerivAt_perturbedField pPar qPar t x).fun_mul
+      (hasDerivAt_norm_sq b t x)).fun_div ((hasDerivAt_perturbedField ρ ρ₁ t x).fun_pow 3)
+        (pow_ne_zero 3 (hne t x))).congr_deriv ?_
+    rw [perturbedField_zero, perturbedField_zero, norm_sq_zero, realPlaneWave_real_mul]
+    simp [realPlaneWave, add_mul, sub_mul, mul_assoc, div_mul_eq_mul_div]
+    field_simp
+
 /-- The two adiabatic invariants to first order. -/
 private lemma hasDerivAt_residual_invariant (hρ : ρ ≠ 0) (hB : B ≠ 0) (t : Time) (x : Space)
     (n : Fin 2) :
@@ -572,63 +643,9 @@ private lemma hasDerivAt_residual_invariant (hρ : ρ ≠ 0) (hB : B ≠ 0) (t :
         (.inr (.inr (.inl n))))
       (realPlaneWave kx kz ω (-I * doubleAdiabaticAmplitude 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp
         v b (.inr (.inr (.inl n)))) t x) 0 := by
-  have hB' : |B| ≠ 0 := abs_ne_zero.mpr hB
-  have hBB : |B| ^ 2 = B ^ 2 := sq_abs B
-  have hN (t : Time) (x : Space) := hasDerivAt_norm (kx := kx) (kz := kz) (ω := ω) hB b t x
-  have hNS (t : Time) (x : Space) := contDiffAt_norm (kx := kx) (kz := kz) (ω := ω) hB b t x
-  have hne (t : Time) (x : Space) : perturbedField kx kz ω ρ ρ₁ 0 t x ≠ 0 := by
-    rwa [perturbedField_zero]
-  have hne' (t : Time) (x : Space) : ‖perturbedVector kx kz ω (axialField B) b 0 t x‖ ≠ 0 := by
-    rwa [norm_zero']
-  by_cases hn : n = 0
-  · subst hn
-    have h := (hasDerivAt_convective (kx := kx) (kz := kz) (ω := ω)
-      (a := ((ρ * |B|)⁻¹ : ℝ) * (qPerp - pPerp * (ρ₁ / ρ) - pPerp * (b 2 / B)))
-      (G := fun ε t x => perturbedField kx kz ω pPerp qPerp ε t x /
-        (perturbedField kx kz ω ρ ρ₁ ε t x * ‖perturbedVector kx kz ω (axialField B) b ε t x‖)) v
-      (fun t x => by rw [perturbedField_zero, perturbedField_zero, norm_zero'])
-      (fun t x => (contDiffAt_perturbedField_time _ _ x _).div
-        ((contDiffAt_perturbedField_time _ _ x _).mul (hNS t x).1)
-          (mul_ne_zero (hne t x) (hne' t x)))
-      (fun t x => (contDiffAt_perturbedField_space _ _ t _).div
-        ((contDiffAt_perturbedField_space _ _ t _).mul (hNS t x).2)
-          (mul_ne_zero (hne t x) (hne' t x)))
-      (fun t x => ?_) t x).2
-    · refine h.congr_deriv ?_
-      congr 1
-      simp only [doubleAdiabaticAmplitude, ite_true]
-      ring
-    · refine ((hasDerivAt_perturbedField pPerp qPerp t x).fun_div
-        ((hasDerivAt_perturbedField ρ ρ₁ t x).fun_mul (hN t x))
-          (mul_ne_zero (hne t x) (hne' t x))).congr_deriv ?_
-      rw [perturbedField_zero, perturbedField_zero, norm_zero', realPlaneWave_real_mul]
-      simp [realPlaneWave, sub_mul, mul_assoc, div_mul_eq_mul_div]
-      field_simp
-      ring
-  · have h := (hasDerivAt_convective (kx := kx) (kz := kz) (ω := ω)
-      (a := (B ^ 2 / ρ ^ 3 : ℝ) * (qPar + 2 * pPar * (b 2 / B) - 3 * pPar * (ρ₁ / ρ)))
-      (G := fun ε t x => perturbedField kx kz ω pPar qPar ε t x *
-        ‖perturbedVector kx kz ω (axialField B) b ε t x‖ ^ 2 /
-          perturbedField kx kz ω ρ ρ₁ ε t x ^ 3) v
-      (fun t x => by rw [perturbedField_zero, perturbedField_zero, norm_sq_zero])
-      (fun t x => ((contDiffAt_perturbedField_time _ _ x _).mul
-        (contDiffAt_norm_sq _ b t x).1).div ((contDiffAt_perturbedField_time _ _ x _).pow 3)
-          (pow_ne_zero 3 (hne t x)))
-      (fun t x => ((contDiffAt_perturbedField_space _ _ t _).mul
-        (contDiffAt_norm_sq _ b t x).2).div ((contDiffAt_perturbedField_space _ _ t _).pow 3)
-          (pow_ne_zero 3 (hne t x)))
-      (fun t x => ?_) t x).2
-    · simp only [perturbedResidual, doubleAdiabaticResidual, doubleAdiabaticAmplitude,
-        ite_eq_right hn]
-      refine h.congr_deriv ?_
-      congr 1
-      ring
-    · refine (((hasDerivAt_perturbedField pPar qPar t x).fun_mul
-        (hasDerivAt_norm_sq b t x)).fun_div ((hasDerivAt_perturbedField ρ ρ₁ t x).fun_pow 3)
-          (pow_ne_zero 3 (hne t x))).congr_deriv ?_
-      rw [perturbedField_zero, perturbedField_zero, norm_sq_zero, realPlaneWave_real_mul]
-      simp [realPlaneWave, add_mul, sub_mul, mul_assoc, div_mul_eq_mul_div]
-      field_simp
+  revert n
+  exact Fin.forall_fin_two.mpr ⟨hasDerivAt_residual_invariant_perp hρ hB t x,
+    hasDerivAt_residual_invariant_par hρ hB t x⟩
 
 /-- The amplitude of the pressure tensor. -/
 private noncomputable def pressureAmplitude (pPar pPerp B : ℝ) (qPar qPerp : ℂ) (b : Fin 3 → ℂ) :
@@ -671,6 +688,23 @@ private lemma hasDerivAt_space_pressure (hB : B ≠ 0) (t : Time) (x : Space) (i
         -Complex.ofReal_div, realPlaneWave_real_mul] <;> field_simp
     ring
 
+/-- The components of the vector `(∇ ⨯ F) ⨯ F`, which is proportional to the magnetic force. -/
+private lemma curl_cross_self_apply (F : Space → EuclideanSpace ℝ (Fin 3)) (x : Space)
+    (i : Fin 3) :
+    ((∇ ⨯ F) x ⨯ₑ₃ F x) i =
+      (∂[i + 2] (fun x => F x i) x - ∂[i] (fun x => F x (i + 2)) x) * F x (i + 2) -
+        (∂[i] (fun x => F x (i + 1)) x - ∂[i + 1] (fun x => F x i) x) * F x (i + 1) := by
+  fin_cases i
+  · change (_ ⨯ₑ₃ _) 0 = _
+    rw [Space.cross_apply_zero]
+    rfl
+  · change (_ ⨯ₑ₃ _) 1 = _
+    rw [Space.cross_apply_one]
+    rfl
+  · change (_ ⨯ₑ₃ _) 2 = _
+    rw [Space.cross_apply_two]
+    rfl
+
 /-- The equation of motion to first order. -/
 private lemma hasDerivAt_residual_momentum (hB : B ≠ 0) (t : Time) (x : Space) (i : Fin 3) :
     HasDerivAt (fun ε => perturbedResidual 𝓕 pPar pPerp ρ B ρ₁ qPar qPerp v b kx kz ω ε t x
@@ -696,22 +730,6 @@ private lemma hasDerivAt_residual_momentum (hB : B ≠ 0) (t : Time) (x : Space)
     hasDerivAt_space_perturbedField (kx := kx) (kz := kz) (ω := ω) (axialField B l) (b l) t x j
   have b1 (l : Fin 3) := hasDerivAt_perturbedField (kx := kx) (kz := kz) (ω := ω)
     (axialField B l) (b l) t x
-  have e (ε : ℝ) (i : Fin 3) : ((∇ ⨯ perturbedVector kx kz ω (axialField B) b ε t) x ⨯ₑ₃
-      perturbedVector kx kz ω (axialField B) b ε t x) i =
-        (D ε (i + 2) i - D ε i (i + 2)) *
-          perturbedField kx kz ω (axialField B (i + 2)) (b (i + 2)) ε t x -
-        (D ε i (i + 1) - D ε (i + 1) i) *
-          perturbedField kx kz ω (axialField B (i + 1)) (b (i + 1)) ε t x := by
-    fin_cases i
-    · change (_ ⨯ₑ₃ _) 0 = _
-      rw [Space.cross_apply_zero]
-      rfl
-    · change (_ ⨯ₑ₃ _) 1 = _
-      rw [Space.cross_apply_one]
-      rfl
-    · change (_ ⨯ₑ₃ _) 2 = _
-      rw [Space.cross_apply_two]
-      rfl
   have h3 := (((d1 (i + 2) i).fun_sub (d1 i (i + 2))).fun_mul (b1 (i + 2))).fun_sub
     (((d1 i (i + 1)).fun_sub (d1 (i + 1) i)).fun_mul (b1 (i + 1)))
   have h2 := HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
@@ -726,7 +744,7 @@ private lemma hasDerivAt_residual_momentum (hB : B ≠ 0) (t : Time) (x : Space)
       simp [obliqueWaveVector, realPlaneWave, doubleAdiabaticAmplitude, axialField,
         pressureAmplitude] <;> field_simp <;> ring
   · change _ + _ - 𝓕.μ₀⁻¹ * _ = _
-    rw [e]
+    rw [curl_cross_self_apply]
     rfl
 
 /-- The derivative of every equation of the model with respect to the amplitude `ε` of the plane
@@ -768,6 +786,28 @@ lemma isDoubleAdiabaticFlow_uniform (𝓕 : FreeSpace) {ρ B : ℝ} (hρ : 0 < �
     simp [Time.deriv_eq]
   · simp [doubleAdiabaticResidual, Space.deriv_eq]
 
+/-- The amplitude of the linearized equation for the perpendicular pressure vanishes if and only if
+this holds without the factor `1 / (ρ |B|)`. -/
+private lemma amplitude_perp_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
+    doubleAdiabaticAmplitude 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp v b (.inr (.inr (.inl 0))) =
+        0 ↔
+      ω * (qPerp - pPerp * (ρ₁ / ρ) - pPerp * (b 2 / B)) = 0 := by
+  have k1 : (((ρ * |B|)⁻¹ : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (inv_ne_zero (mul_ne_zero hρ (abs_ne_zero.mpr hB)))
+  simp only [doubleAdiabaticAmplitude, ite_true]
+  rw [mul_left_comm, mul_eq_zero, or_iff_right k1]
+
+/-- The amplitude of the linearized equation for the parallel pressure vanishes if and only if this
+holds without the factor `B² / ρ³`. -/
+private lemma amplitude_par_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
+    doubleAdiabaticAmplitude 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp v b (.inr (.inr (.inl 1))) =
+        0 ↔
+      ω * (qPar + 2 * pPar * (b 2 / B) - 3 * pPar * (ρ₁ / ρ)) = 0 := by
+  have k2 : ((B ^ 2 / ρ ^ 3 : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (div_ne_zero (pow_ne_zero 2 hB) (pow_ne_zero 3 hρ))
+  simp only [doubleAdiabaticAmplitude, ite_eq_right (one_ne_zero : (1 : Fin 2) ≠ 0)]
+  rw [mul_left_comm, mul_eq_zero, or_iff_right k2]
+
 /-- The amplitudes of the linearized equations vanish if and only if the amplitudes of the fields
 satisfy the equations of a wave. -/
 lemma doubleAdiabaticAmplitude_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
@@ -775,10 +815,6 @@ lemma doubleAdiabaticAmplitude_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
       IsDoubleAdiabaticMode 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp v b := by
   have hρ' : (ρ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hρ
   have hB' : (B : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hB
-  have k1 : (((ρ * |B|)⁻¹ : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (inv_ne_zero (mul_ne_zero hρ (abs_ne_zero.mpr hB)))
-  have k2 : ((B ^ 2 / ρ ^ 3 : ℝ) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (div_ne_zero (pow_ne_zero 2 hB) (pow_ne_zero 3 hρ))
   -- The equations for the density and the field strength in units of the uniform values.
   have m1 (h : ω * ρ₁ = ρ * (kx * v 0 + kz * v 2)) : ω * (ρ₁ / ρ) = kx * v 0 + kz * v 2 := by
     rw [← mul_div_assoc, h, mul_div_cancel_left₀ _ hρ']
@@ -791,17 +827,13 @@ lemma doubleAdiabaticAmplitude_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
     have a1 := sub_eq_zero.mp (h (.inr (.inl 0)))
     have a2 := sub_eq_zero.mp (h (.inr (.inl 1)))
     have a3 := sub_eq_zero.mp (h (.inr (.inl 2)))
-    have a4 : ω * (((ρ * |B|)⁻¹ : ℝ) * (qPerp - pPerp * (ρ₁ / ρ) - pPerp * (b 2 / B))) = 0 :=
-      h (.inr (.inr (.inl 0)))
-    have a5 : ω * ((B ^ 2 / ρ ^ 3 : ℝ) * (qPar + 2 * pPar * (b 2 / B) - 3 * pPar * (ρ₁ / ρ))) = 0 :=
-      h (.inr (.inr (.inl 1)))
+    have a4 := (amplitude_perp_eq_zero_iff hρ hB).mp (h (.inr (.inr (.inl 0))))
+    have a5 := (amplitude_par_eq_zero_iff hρ hB).mp (h (.inr (.inr (.inl 1))))
     have a6 : ω * b 0 + kz * B * v 0 = 0 := h (.inr (.inr (.inr (.inl 0))))
     have a7 : ω * b 1 + kz * B * v 1 = 0 := h (.inr (.inr (.inr (.inl 1))))
     have a8 : ω * b 2 - kx * B * v 0 = 0 := h (.inr (.inr (.inr (.inl 2))))
     have a9 : -(kx * b 0 + kz * b 2) = 0 := h (.inr (.inr (.inr (.inr 0))))
     have a8' := sub_eq_zero.mp a8
-    rw [mul_left_comm, mul_eq_zero, or_iff_right k1] at a4
-    rw [mul_left_comm, mul_eq_zero, or_iff_right k2] at a5
     exact ⟨a0, a1, a2, a3, by linear_combination a4 + pPerp * m1 a0 + pPerp * m2 a8',
       by linear_combination a5 + 3 * pPar * m1 a0 - 2 * pPar * m2 a8',
       eq_neg_of_add_eq_zero_left a6, eq_neg_of_add_eq_zero_left a7, a8', neg_eq_zero.mp a9⟩
@@ -814,13 +846,11 @@ lemma doubleAdiabaticAmplitude_eq_zero_iff (hρ : ρ ≠ 0) (hB : B ≠ 0) :
       · exact sub_eq_zero.mpr h.momentum_zero
       · exact sub_eq_zero.mpr h.momentum_one
       · exact sub_eq_zero.mpr h.momentum_two
-    · by_cases hn : n = 0
-      · simp only [doubleAdiabaticAmplitude, ite_eq_left hn]
-        rw [mul_left_comm, mul_eq_zero, or_iff_right k1]
-        linear_combination h.pressure_perp - pPerp * n1 - pPerp * n2
-      · simp only [doubleAdiabaticAmplitude, ite_eq_right hn]
-        rw [mul_left_comm, mul_eq_zero, or_iff_right k2]
-        linear_combination h.pressure_par - 3 * pPar * n1 + 2 * pPar * n2
+    · revert n
+      refine Fin.forall_fin_two.mpr ⟨(amplitude_perp_eq_zero_iff hρ hB).mpr ?_,
+        (amplitude_par_eq_zero_iff hρ hB).mpr ?_⟩
+      · linear_combination h.pressure_perp - pPerp * n1 - pPerp * n2
+      · linear_combination h.pressure_par - 3 * pPar * n1 + 2 * pPar * n2
     · fin_cases n
       · exact add_eq_zero_iff_eq_neg.mpr h.induction_zero
       · exact add_eq_zero_iff_eq_neg.mpr h.induction_one

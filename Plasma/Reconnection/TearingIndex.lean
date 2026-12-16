@@ -20,6 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The existence of the tearing stability index
 
+The jump of the logarithmic derivative of the flux at the resonant surface.
+
 ## i. Overview
 
 Let `F(x)` be the component of the equilibrium magnetic field along the wave vector of a tearing
@@ -90,6 +92,63 @@ private lemma exists_tendsto_of_integrableOn_deriv {y g : ℝ → ℝ} {X : ℝ}
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht => hy t (hsub ht))
     (hg.mono hsub).intervalIntegrable, sub_sub_cancel]
 
+/-- The quadratic form `2 y (a y + b z) + 2 z (c y + d z)` is at most
+`2 (|a| + |b| + |c| + |d|) (1 + y² + z²)` in absolute value. -/
+private lemma abs_quadratic_le (y z a b c d : ℝ) :
+    |2 * y * (a * y + b * z) + 2 * z * (c * y + d * z)| ≤
+      2 * (|a| + |b| + |c| + |d|) * (1 + y ^ 2 + z ^ 2) := by
+  have e1 : |y * y| ≤ 1 + y ^ 2 + z ^ 2 := by
+    rw [abs_mul_self]
+    nlinarith [sq_nonneg z]
+  have e2 : |z * z| ≤ 1 + y ^ 2 + z ^ 2 := by
+    rw [abs_mul_self]
+    nlinarith [sq_nonneg y]
+  have e3 : |y * z| ≤ 1 + y ^ 2 + z ^ 2 := by
+    rw [abs_le]
+    constructor <;> nlinarith [sq_nonneg (y + z), sq_nonneg (y - z)]
+  have e4 : 2 * y * (a * y + b * z) + 2 * z * (c * y + d * z) =
+      2 * (a * (y * y) + b * (y * z) + c * (y * z) + d * (z * z)) := by ring
+  have e5 (u v : ℝ) (hv : |v| ≤ 1 + y ^ 2 + z ^ 2) : |u * v| ≤ |u| * (1 + y ^ 2 + z ^ 2) := by
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left hv (abs_nonneg u)
+  have e6 := abs_add_le (a * (y * y) + b * (y * z) + c * (y * z)) (d * (z * z))
+  have e7 := abs_add_le (a * (y * y) + b * (y * z)) (c * (y * z))
+  have e8 := abs_add_le (a * (y * y)) (b * (y * z))
+  rw [e4, abs_mul, abs_two]
+  linarith [e5 a _ e1, e5 b _ e3, e5 c _ e3, e5 d _ e2]
+
+/-- A positive function `N` on `(0, X]` with `|N'| ≤ K N`, where `K ≥ 0` is integrable up to `0`, is
+at most `N(X)` times the exponential of the integral of `K`. -/
+private lemma le_mul_exp_integral_of_abs_deriv_le {N N' K : ℝ → ℝ} {X : ℝ}
+    (hN0 : ∀ x, 0 < N x) (hNd : ∀ x ∈ Ioc 0 X, HasDerivAt N (N' x) x)
+    (hN'c : ContinuousOn N' (Ioc 0 X)) (hK0 : ∀ x, 0 ≤ K x) (hKi : IntegrableOn K (Ioc 0 X))
+    (hN'K : ∀ x, |N' x| ≤ K x * N x) {x : ℝ} (hx : x ∈ Ioc 0 X) :
+    N x ≤ N X * Real.exp (∫ t in Ioc 0 X, K t) := by
+  have hsub : uIcc x X ⊆ Ioc 0 X := by
+    rw [uIcc_of_le hx.2]
+    exact fun t ht => ⟨hx.1.trans_le ht.1, ht.2⟩
+  have hNc : ContinuousOn N (Ioc 0 X) := fun t ht => (hNd t ht).continuousAt.continuousWithinAt
+  have hqc : ContinuousOn (fun t => N' t / N t) (uIcc x X) :=
+    (hN'c.mono hsub).div (hNc.mono hsub) fun t _ => (hN0 t).ne'
+  -- The logarithm of `N` changes by at most the integral of `K`.
+  have h1 := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun t ht => (hNd t (hsub ht)).log (hN0 t).ne') hqc.intervalIntegrable
+  have hKx : IntegrableOn K (Ioc x X) := hKi.mono_set (Ioc_subset_Ioc_left hx.1.le)
+  have h2 : |∫ t in x..X, N' t / N t| ≤ ∫ t in Ioc 0 X, K t := by
+    rw [← Real.norm_eq_abs]
+    refine (intervalIntegral.norm_integral_le_of_norm_le hx.2 (.of_forall fun t _ => ?_)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hx.2).mpr hKx)).trans ?_
+    · rw [Real.norm_eq_abs, abs_div, abs_of_pos (hN0 t), div_le_iff₀ (hN0 t)]
+      exact hN'K t
+    · rw [intervalIntegral.integral_of_le hx.2]
+      exact setIntegral_mono_set hKi (.of_forall hK0)
+        (.of_forall fun t ht => Ioc_subset_Ioc_left hx.1.le ht)
+  rw [h1, abs_le] at h2
+  have h3 : Real.log (N x) ≤ Real.log (N X) + ∫ t in Ioc 0 X, K t := by linarith [h2.1]
+  rw [← Real.exp_log (hN0 x)]
+  refine (Real.exp_le_exp.mpr h3).trans ?_
+  rw [Real.exp_add, Real.exp_log (hN0 X)]
+
 /-- The solutions of a linear system of two equations on `(0, X]` with continuous coefficients that
 are integrable up to `0` have limits at `0`. -/
 lemma exists_tendsto_of_integrable_system {y z a b c d : ℝ → ℝ} {X : ℝ} (hX : 0 < X)
@@ -121,67 +180,14 @@ lemma exists_tendsto_of_integrable_system {y z a b c d : ℝ → ℝ} {X : ℝ} 
   have hzN (x : ℝ) : |z x| ≤ N x := by
     simp only [hN]
     nlinarith [sq_nonneg (|z x| - 1), sq_abs (z x), sq_nonneg (y x), abs_nonneg (z x)]
-  have hN'K (x : ℝ) : |N' x| ≤ K x * N x := by
-    have e1 : |y x * y x| ≤ N x := by
-      rw [abs_mul_self]
-      simp only [hN]
-      nlinarith [sq_nonneg (z x)]
-    have e2 : |z x * z x| ≤ N x := by
-      rw [abs_mul_self]
-      simp only [hN]
-      nlinarith [sq_nonneg (y x)]
-    have e3 : |y x * z x| ≤ N x := by
-      rw [abs_le]
-      simp only [hN]
-      constructor <;> nlinarith [sq_nonneg (y x + z x), sq_nonneg (y x - z x)]
-    have e4 : N' x = 2 * (a x * (y x * y x) + b x * (y x * z x) + c x * (y x * z x) +
-        d x * (z x * z x)) := by
-      simp only [N']
-      ring
-    have e5 (u v : ℝ) (hv : |v| ≤ N x) : |u * v| ≤ |u| * N x := by
-      rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left hv (abs_nonneg u)
-    have e6 := abs_add_le (a x * (y x * y x) + b x * (y x * z x) + c x * (y x * z x))
-      (d x * (z x * z x))
-    have e7 := abs_add_le (a x * (y x * y x) + b x * (y x * z x)) (c x * (y x * z x))
-    have e8 := abs_add_le (a x * (y x * y x)) (b x * (y x * z x))
-    rw [e4, abs_mul, abs_two]
-    simp only [hK]
-    linarith [e5 (a x) _ e1, e5 (b x) _ e3, e5 (c x) _ e3, e5 (d x) _ e2]
-  -- The logarithm of `N` changes by at most the integral of `K`.
-  set R := N X * Real.exp (∫ t in Ioc 0 X, K t) with hR
-  have hNR : ∀ x ∈ Ioc 0 X, N x ≤ R := by
-    intro x hx
-    have hsub : uIcc x X ⊆ Ioc 0 X := by
-      rw [uIcc_of_le hx.2]
-      exact fun t ht => ⟨hx.1.trans_le ht.1, ht.2⟩
-    have hN'c : ContinuousOn (fun t => N' t / N t) (uIcc x X) := by
-      have : ∀ t ∈ uIcc x X, 1 + y t ^ 2 + z t ^ 2 ≠ 0 := fun t _ => (hN0 t).ne'
-      have := ha.mono hsub
-      have := hb.mono hsub
-      have := hc.mono hsub
-      have := hd.mono hsub
-      have := hyc.mono hsub
-      have := hzc.mono hsub
-      simp only [N', hN]
-      fun_prop (disch := assumption)
-    have h1 := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (fun t ht => (hNd t (hsub ht)).log (hN0 t).ne') hN'c.intervalIntegrable
-    have hKx : IntegrableOn K (Ioc x X) := hKi.mono_set (Ioc_subset_Ioc_left hx.1.le)
-    have h2 : |∫ t in x..X, N' t / N t| ≤ ∫ t in Ioc 0 X, K t := by
-      rw [← Real.norm_eq_abs]
-      refine (intervalIntegral.norm_integral_le_of_norm_le hx.2 (.of_forall fun t _ => ?_)
-        ((intervalIntegrable_iff_integrableOn_Ioc_of_le hx.2).mpr hKx)).trans ?_
-      · rw [Real.norm_eq_abs, abs_div, abs_of_pos (hN0 t), div_le_iff₀ (hN0 t)]
-        exact hN'K t
-      · rw [intervalIntegral.integral_of_le hx.2]
-        exact setIntegral_mono_set hKi (.of_forall hK0)
-          (.of_forall fun t ht => Ioc_subset_Ioc_left hx.1.le ht)
-    rw [h1, abs_le] at h2
-    have h3 : Real.log (N x) ≤ Real.log (N X) + ∫ t in Ioc 0 X, K t := by linarith [h2.1]
-    rw [hR, ← Real.exp_log (hN0 x)]
-    refine (Real.exp_le_exp.mpr h3).trans ?_
-    rw [Real.exp_add, Real.exp_log (hN0 X)]
+  have hN'c : ContinuousOn N' (Ioc 0 X) := by
+    simp only [N']
+    fun_prop
+  -- The function `N` is bounded by the integral of the coefficients.
+  set R := N X * Real.exp (∫ t in Ioc 0 X, K t)
+  have hNR : ∀ x ∈ Ioc 0 X, N x ≤ R := fun x hx =>
+    le_mul_exp_integral_of_abs_deriv_le hN0 hNd hN'c hK0 hKi
+      (fun x => abs_quadratic_le (y x) (z x) (a x) (b x) (c x) (d x)) hx
   have hbound (u v : ℝ → ℝ) (hu : ContinuousOn u (Ioc 0 X)) (hv : ContinuousOn v (Ioc 0 X))
       (hui : IntegrableOn u (Ioc 0 X)) (hvN : ∀ x, |v x| ≤ N x) :
       IntegrableOn (fun x => u x * v x) (Ioc 0 X) := by
@@ -237,6 +243,17 @@ private lemma integrableOn_log_sq (X : ℝ) :
   rw [mul_pow, Real.sq_sqrt hy.le, Real.log_sqrt hy.le]
   ring
 
+/-- The product `√x log x` tends to `0` as `x` decreases to `0`. -/
+private lemma tendsto_sqrt_mul_log : Tendsto (fun x => √x * Real.log x) (𝓝[>] 0) (𝓝 0) := by
+  have h2 : Tendsto (fun x => 2 * (√x * Real.log √x)) (𝓝[>] 0) (𝓝 0) := by
+    have h3 := ((Real.continuous_mul_log.comp Real.continuous_sqrt).tendsto 0).const_mul 2
+    simp only [Function.comp_apply, Real.sqrt_zero, zero_mul, mul_zero] at h3
+    exact h3.mono_left nhdsWithin_le_nhds
+  refine h2.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  rw [Real.log_sqrt (le_of_lt hx)]
+  ring
+
 /-- Let `V = c / x + W` with `W` integrable up to the resonant surface. A solution of `ψ'' = V ψ`
 has a limit `ψ(0)` at the surface, and `ψ' - c ψ(0) log x` has a limit. -/
 lemma exists_tendsto_sub_log {ψ ψ' W : ℝ → ℝ} {c X : ℝ} (hX : 0 < X)
@@ -265,15 +282,7 @@ lemma exists_tendsto_sub_log {ψ ψ' W : ℝ → ℝ} {c X : ℝ} (hX : 0 < X)
     (integrableOn_const (by simp)) (hWi.sub ((integrableOn_log_sq X).const_mul (c ^ 2)))
     (hlogi.const_mul (-c))
   refine ⟨L₀, L₁, h0, ?_⟩
-  have hsl : Tendsto (fun x => √x * Real.log x) (𝓝[>] 0) (𝓝 0) := by
-    have h2 : Tendsto (fun x => 2 * (√x * Real.log √x)) (𝓝[>] 0) (𝓝 0) := by
-      have h3 := ((Real.continuous_mul_log.comp Real.continuous_sqrt).tendsto 0).const_mul 2
-      simp only [Function.comp_apply, Real.sqrt_zero, zero_mul, mul_zero] at h3
-      exact h3.mono_left nhdsWithin_le_nhds
-    refine h2.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with x hx
-    rw [Real.log_sqrt (le_of_lt hx)]
-    ring
+  have hsl := tendsto_sqrt_mul_log
   have hs0 : Tendsto (fun x : ℝ => √x) (𝓝[>] 0) (𝓝 0) := by
     have h2 := (Real.continuous_sqrt.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
     rwa [Real.sqrt_zero] at h2
@@ -331,6 +340,27 @@ lemma exists_tendsto_deriv_iff {ψ ψ' W : ℝ → ℝ} {c X L₀ : ℝ} (hX : 0
 
 -/
 
+/-- If `F(0) = 0` and `|F''| ≤ M` on `[0, δ]` then `|F(x) - F'(0) x| ≤ M x²` there. -/
+private lemma abs_sub_deriv_mul_le {F F' F'' : ℝ → ℝ} {M δ : ℝ} (hM : 0 ≤ M)
+    (h₁ : ∀ x, HasDerivAt F (F' x) x) (h₂ : ∀ x, HasDerivAt F' (F'' x) x) (h0 : F 0 = 0)
+    (hF'' : ∀ x ∈ Icc 0 δ, |F'' x| ≤ M) {x : ℝ} (hx : x ∈ Icc 0 δ) :
+    |F x - F' 0 * x| ≤ M * x ^ 2 := by
+  have e2 : ∀ x ∈ Icc 0 δ, |F' x - F' 0| ≤ M * x := fun x hx => by
+    have h := (convex_Icc 0 x).norm_image_sub_le_of_norm_hasDerivWithin_le (f := F')
+      (f' := F'') (C := M) (s := Icc 0 x)
+      (fun y _ => (h₂ y).hasDerivWithinAt) (fun y hy => hF'' y ⟨hy.1, hy.2.trans hx.2⟩)
+      (left_mem_Icc.mpr hx.1) (right_mem_Icc.mpr hx.1)
+    simpa [abs_of_nonneg hx.1] using h
+  have h := (convex_Icc 0 x).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (f := fun y => F y - F' 0 * y) (f' := fun y => F' y - F' 0) (C := M * x)
+    (s := Icc 0 x)
+    (fun y _ => (((h₁ y).fun_sub ((hasDerivAt_id' y).const_mul (F' 0))).congr_deriv
+      (by ring)).hasDerivWithinAt)
+    (fun y hy => (e2 y ⟨hy.1, hy.2.trans hx.2⟩).trans (mul_le_mul_of_nonneg_left hy.2 hM))
+    (left_mem_Icc.mpr hx.1) (right_mem_Icc.mpr hx.1)
+  simp only [h0, mul_zero, sub_zero, Real.norm_eq_abs, abs_of_nonneg hx.1] at h
+  linarith
+
 /-- Let `F(0) = 0` and `F'(0) ≠ 0` and let `F''` satisfy a Lipschitz condition at `0`. Then
 `F'' / F` differs from `c / x` with `c = F''(0) / F'(0)` by a bounded function near `0`. -/
 lemma abs_profileRatio_sub_le {F F' F'' : ℝ → ℝ} {M δ : ℝ} (hδ : 0 < δ)
@@ -346,23 +376,8 @@ lemma abs_profileRatio_sub_le {F F' F'' : ℝ → ℝ} {M δ : ℝ} (hδ : 0 < �
     have h1 := abs_sub_abs_le_abs_sub (F'' x) (F'' 0)
     have h2 := mul_le_mul_of_nonneg_left hx.2 hM0
     linarith [hM x hx]
-  have e2 : ∀ x ∈ Icc 0 δ, |F' x - F' 0| ≤ M₁ * x := fun x hx => by
-    have h := (convex_Icc 0 x).norm_image_sub_le_of_norm_hasDerivWithin_le (f := F')
-      (f' := F'') (C := M₁)
-      (s := Icc 0 x)
-      (fun y _ => (h₂ y).hasDerivWithinAt) (fun y hy => e1 y ⟨hy.1, hy.2.trans hx.2⟩)
-      (left_mem_Icc.mpr hx.1) (right_mem_Icc.mpr hx.1)
-    simpa [abs_of_nonneg hx.1] using h
-  have e3 : ∀ x ∈ Icc 0 δ, |F x - F' 0 * x| ≤ M₁ * x ^ 2 := fun x hx => by
-    have h := (convex_Icc 0 x).norm_image_sub_le_of_norm_hasDerivWithin_le
-      (f := fun y => F y - F' 0 * y) (f' := fun y => F' y - F' 0) (C := M₁ * x)
-      (s := Icc 0 x)
-      (fun y _ => (((h₁ y).fun_sub ((hasDerivAt_id' y).const_mul (F' 0))).congr_deriv
-        (by ring)).hasDerivWithinAt)
-      (fun y hy => (e2 y ⟨hy.1, hy.2.trans hx.2⟩).trans (mul_le_mul_of_nonneg_left hy.2 hM₁0))
-      (left_mem_Icc.mpr hx.1) (right_mem_Icc.mpr hx.1)
-    simp only [h0, mul_zero, sub_zero, Real.norm_eq_abs, abs_of_nonneg hx.1] at h
-    linarith
+  have e3 : ∀ x ∈ Icc 0 δ, |F x - F' 0 * x| ≤ M₁ * x ^ 2 := fun x hx =>
+    abs_sub_deriv_mul_le hM₁0 h₁ h₂ h0 e1 hx
   have hF0 : 0 < |F' 0| := abs_pos.mpr h0'
   set X := min δ (|F' 0| / (2 * (M₁ + 1))) with hXdef
   have hX : 0 < X := lt_min hδ (by positivity)

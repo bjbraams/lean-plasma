@@ -11,6 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 # Heat conduction along open magnetic field lines
 
+The temperature profile in a field line that conducts heat to a target.
+
 ## i. Overview
 
 In the edge of a magnetic confinement device heat flows along open field lines to a material target.

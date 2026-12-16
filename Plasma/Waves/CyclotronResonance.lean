@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 # Cyclotron resonance
 
+The condition for a steady exchange of energy between a wave and a gyrating particle.
+
 ## i. Overview
 
 A particle that moves along its unperturbed orbit in a uniform magnetic field sees a wave with the

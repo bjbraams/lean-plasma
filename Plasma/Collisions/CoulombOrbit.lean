@@ -14,6 +14,8 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 # Deflection in the two-body Coulomb problem
 
+The deflection angle in a Coulomb collision as a function of the impact parameter.
+
 ## i. Overview
 
 The relative motion of two charged particles satisfies `m r'' = K r / |r|³`, where `m` is the
@@ -303,6 +305,33 @@ lemma inner_angularMomentum (h : IsCoulombScattering m K r v vi vf) :
     exact tendsto_const_nhds
   exact ⟨hlim h.velocity_atBot, hlim h.velocity_atTop⟩
 
+/-- An angle `χ` between `0` and `π` with `(1 - cos χ) c² = (1 + cos χ) k²` and `c > 0` satisfies
+`tan (χ / 2) = |k| / c`. -/
+private lemma tan_half_eq_of_cos {χ c k : ℝ} (hχ0 : 0 ≤ χ) (hχπ : χ ≤ Real.pi) (hc : 0 < c)
+    (h : (1 - Real.cos χ) * c ^ 2 = (1 + Real.cos χ) * k ^ 2) :
+    Real.tan (χ / 2) = |k| / c := by
+  have hhalf : Real.cos χ = 2 * Real.cos (χ / 2) ^ 2 - 1 := by
+    rw [← Real.cos_two_mul, mul_div_cancel₀ _ two_ne_zero]
+  have hsc := Real.sin_sq_add_cos_sq (χ / 2)
+  have hkey : (Real.sin (χ / 2) * c) ^ 2 = (k * Real.cos (χ / 2)) ^ 2 := by
+    have hs : Real.sin (χ / 2) ^ 2 = 1 - Real.cos (χ / 2) ^ 2 := by linarith
+    rw [mul_pow, hs]
+    rw [hhalf] at h
+    linear_combination h / 2
+  have hs0 : 0 ≤ Real.sin (χ / 2) :=
+    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
+  have hc0 : 0 ≤ Real.cos (χ / 2) :=
+    Real.cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith [Real.pi_pos]) (by linarith)
+  have habs := abs_eq_abs.mpr (sq_eq_sq_iff_eq_or_eq_neg.mp hkey)
+  rw [abs_of_nonneg (by positivity), abs_mul, abs_of_nonneg hc0] at habs
+  have hcne : Real.cos (χ / 2) ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at habs
+    have h1 : Real.sin (χ / 2) = 0 := (mul_eq_zero.mp habs).resolve_right hc.ne'
+    rw [h0, h1] at hsc
+    norm_num at hsc
+  rw [Real.tan_eq_sin_div_cos, div_eq_div_iff hcne hc.ne', habs]
+
 /-- The angle of deflection `χ` in a Coulomb collision with the relative speed `g = |vi|` and the
 impact parameter `b = |L| / g` satisfies `tan (χ / 2) = b₉₀ / b`, where `b₉₀ = |K| / (m g²)`. -/
 lemma tan_half_angle (h : IsCoulombScattering m K r v vi vf) {b : ℝ} (hb : 0 < b)
@@ -341,34 +370,15 @@ lemma tan_half_angle (h : IsCoulombScattering m K r v vi vf) {b : ℝ} (hb : 0 <
   have hsum : ‖vf + vi‖ ^ 2 = 2 * g ^ 2 * (1 + Real.cos χ) := by
     rw [norm_add_sq_real, hgp, real_inner_comm, hcos, ← hg]
     ring
-  have hhalf : Real.cos χ = 2 * Real.cos (χ / 2) ^ 2 - 1 := by
-    rw [← Real.cos_two_mul, mul_div_cancel₀ _ two_ne_zero]
-  have hsc := Real.sin_sq_add_cos_sq (χ / 2)
-  have hkey : (Real.sin (χ / 2) * (g * b)) ^ 2 = (K / m * g⁻¹ * Real.cos (χ / 2)) ^ 2 := by
-    rw [hdiff, hsum, hhalf] at hnorm
-    have hg2 : (4 * g ^ 2) ≠ 0 := by positivity
+  have hkey : (1 - Real.cos χ) * (g * b) ^ 2 = (1 + Real.cos χ) * (K / m * g⁻¹) ^ 2 := by
+    rw [hdiff, hsum] at hnorm
+    have hg2 : 2 * g ^ 2 ≠ 0 := by positivity
     refine mul_left_cancel₀ hg2 ?_
-    have hs : Real.sin (χ / 2) ^ 2 = 1 - Real.cos (χ / 2) ^ 2 := by linarith
-    rw [mul_pow, hs]
     linear_combination hnorm
-  have hχ0 : 0 ≤ χ := InnerProductGeometry.angle_nonneg _ _
-  have hχπ : χ ≤ Real.pi := InnerProductGeometry.angle_le_pi _ _
-  have hs0 : 0 ≤ Real.sin (χ / 2) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith [Real.pi_pos])
-  have hc0 : 0 ≤ Real.cos (χ / 2) :=
-    Real.cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith [Real.pi_pos]) (by linarith)
-  have habs := abs_eq_abs.mpr (sq_eq_sq_iff_eq_or_eq_neg.mp hkey)
-  rw [abs_of_nonneg (by positivity), abs_mul, abs_mul, abs_div, abs_of_pos hm,
-    abs_of_pos (inv_pos.mpr hg0), abs_of_nonneg hc0] at habs
-  have hcne : Real.cos (χ / 2) ≠ 0 := by
-    intro h0
-    rw [h0, mul_zero] at habs
-    have h1 : Real.sin (χ / 2) = 0 := (mul_eq_zero.mp habs).resolve_right (by positivity)
-    rw [h0, h1] at hsc
-    norm_num at hsc
-  rw [Real.tan_eq_sin_div_cos, div_eq_iff hcne]
-  field_simp at habs ⊢
-  linarith
+  rw [tan_half_eq_of_cos (InnerProductGeometry.angle_nonneg _ _)
+    (InnerProductGeometry.angle_le_pi _ _) (mul_pos hg0 hb) hkey, abs_mul, abs_div, abs_of_pos hm,
+    abs_of_pos (inv_pos.mpr hg0)]
+  field_simp
 
 end IsCoulombScattering
 

@@ -12,6 +12,8 @@ import Plasma.Collisions.SpeciesExchange
 
 # Trial functions for the linearized collision operator
 
+Polynomials in the velocity are admissible in the weak form of the collision operator.
+
 ## i. Overview
 
 The transport coefficients of a plasma are calculated with trial functions for the perturbations

@@ -25,6 +25,8 @@ import TauCeti.Algebra.Module.ZLattice.Summable
 
 # The equation `(∂_ζ + x ∂_θ) f = g` on a family of tori
 
+Solutions on tori whose slope varies through rational numbers.
+
 ## i. Overview
 
 On the torus with the parameter `x` the operator `∂_ζ + x ∂_θ` has the slope `x`. For `g` with the
@@ -71,78 +73,95 @@ open scoped ContDiff
 
 -/
 
+/-- The iterated derivative of order `j` of a smooth function has the iterated derivative of order
+`j + 1` as its derivative. -/
+private lemma hasDerivAt_iteratedDeriv {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) (j : ℕ) (x : ℝ) :
+    HasDerivAt (iteratedDeriv j f) (iteratedDeriv (j + 1) f x) x := by
+  rw [iteratedDeriv_succ]
+  exact (hf.differentiable_iteratedDeriv j (by exact_mod_cast WithTop.coe_lt_top _) x).hasDerivAt
+
+/-- The mean `∫₀¹ t ^ j f^(j + 1)(x₀ + t (x - x₀)) dt` of a derivative on the interval between `x₀`
+and `x`. For `f x₀ = 0` it is the derivative of order `j` of the quotient `f x / (x - x₀)`. -/
+private noncomputable def hadamardIntegral (f : ℝ → ℂ) (x₀ : ℝ) (j : ℕ) (x : ℝ) : ℂ :=
+  ∫ t in Icc (0 : ℝ) 1, ((t ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + t * (x - x₀))
+
+/-- The derivative of the mean of order `j` is the mean of order `j + 1`. -/
+private lemma hasDerivAt_hadamardIntegral {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) (x₀ : ℝ) (j : ℕ)
+    (x : ℝ) : HasDerivAt (hadamardIntegral f x₀ j) (hadamardIntegral f x₀ (j + 1) x) x := by
+  have hF : ContDiff ℝ 1 fun p : ℝ × ℝ =>
+      ((p.2 ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + p.2 * (p.1 - x₀)) := by
+    refine ContDiff.mul (ofRealCLM.contDiff.comp (contDiff_snd.pow j)) ?_
+    rw [iteratedDeriv_eq_iterate]
+    exact ((hf.iterate_deriv (j + 1)).of_le (by exact_mod_cast le_top)).comp (by fun_prop)
+  have h1 := (hasFDerivAt_setIntegral_of_contDiff (μ := volume) hF
+    (isCompact_Icc : IsCompact (Icc (0 : ℝ) 1)) x).hasDerivAt
+  refine h1.congr_deriv ?_
+  have hint : Integrable (fun v : ℝ => (fderiv ℝ (fun p : ℝ × ℝ =>
+      ((p.2 ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + p.2 * (p.1 - x₀))) (x, v)).comp
+        (ContinuousLinearMap.inl ℝ ℝ ℝ)) (volume.restrict (Icc (0 : ℝ) 1)) := by
+    refine (Continuous.continuousOn ?_).integrableOn_compact isCompact_Icc
+    exact ((hF.continuous_fderiv one_ne_zero).comp (by fun_prop)).clm_comp continuous_const
+  rw [ContinuousLinearMap.integral_apply hint]
+  refine integral_congr_ae (.of_forall fun t => ?_)
+  have h2 : HasDerivAt (fun x : ℝ =>
+      ((t ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + t * (x - x₀)))
+      (((t ^ (j + 1) : ℝ) : ℂ) * iteratedDeriv (j + 1 + 1) f (x₀ + t * (x - x₀))) x := by
+    have h3 : HasDerivAt (fun x : ℝ => x₀ + t * (x - x₀)) t x := by
+      simpa using (((hasDerivAt_id' x).sub_const x₀).const_mul t).const_add x₀
+    refine (((hasDerivAt_iteratedDeriv hf (j + 1) _).scomp x h3).const_mul _).congr_deriv ?_
+    rw [real_smul]
+    push_cast
+    ring
+  have h4 := HasFDerivAt.comp_hasDerivAt (f := fun x : ℝ => (x, t)) x
+    (hF.differentiable one_ne_zero (x, t)).hasFDerivAt
+      ((hasDerivAt_id' x).prodMk (hasDerivAt_const x t))
+  exact h4.unique h2
+
+/-- The iterated derivatives of the mean of order zero are the means of higher order. -/
+private lemma iteratedDeriv_hadamardIntegral {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) (x₀ : ℝ) (j : ℕ) :
+    iteratedDeriv j (hadamardIntegral f x₀ 0) = hadamardIntegral f x₀ j := by
+  induction j with
+  | zero => exact iteratedDeriv_zero
+  | succ j ih =>
+    rw [iteratedDeriv_succ, ih]
+    exact funext fun x => (hasDerivAt_hadamardIntegral hf x₀ j x).deriv
+
+/-- Hadamard's formula. The increment of `f` from `x₀` to `x` is the product of `x - x₀` and the
+mean of the derivative. -/
+private lemma sub_eq_mul_hadamardIntegral {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) (x₀ x : ℝ) :
+    f x - f x₀ = (x - x₀) * hadamardIntegral f x₀ 0 x := by
+  have h1 (t : ℝ) : HasDerivAt (fun t : ℝ => f (x₀ + t * (x - x₀)))
+      ((x - x₀ : ℝ) * iteratedDeriv 1 f (x₀ + t * (x - x₀))) t := by
+    have h3 : HasDerivAt (fun t : ℝ => x₀ + t * (x - x₀)) (x - x₀) t := by
+      simpa using ((hasDerivAt_id' t).mul_const (x - x₀)).const_add x₀
+    have h4 := hasDerivAt_iteratedDeriv hf 0 (x₀ + t * (x - x₀))
+    rw [iteratedDeriv_zero] at h4
+    refine (h4.scomp t h3).congr_deriv ?_
+    rw [real_smul]
+  have hc : Continuous fun t : ℝ =>
+      ((x - x₀ : ℝ) : ℂ) * iteratedDeriv 1 f (x₀ + t * (x - x₀)) :=
+    continuous_const.mul ((hf.continuous_iteratedDeriv 1 (by exact_mod_cast le_top)).comp
+      (by fun_prop))
+  have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => h1 t)
+    (hc.intervalIntegrable 0 1)
+  rw [intervalIntegral.integral_const_mul] at h2
+  simp only [one_mul, zero_mul, add_zero, add_sub_cancel] at h2
+  rw [← h2, hadamardIntegral, integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le zero_le_one]
+  simp
+
 /-- A smooth function that vanishes at `x₀` is the product of `x - x₀` and a smooth function `h`. A
 bound for the derivative of order `j + 1` is a bound for the derivative of `h` of order `j`. -/
 lemma exists_hadamard_quotient {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) {x₀ : ℝ} (h0 : f x₀ = 0) :
     ∃ h : ℝ → ℂ, ContDiff ℝ ∞ h ∧ (∀ x, f x = (x - x₀) * h x) ∧
       ∀ (j : ℕ) (C : ℝ), (∀ x, ‖iteratedDeriv (j + 1) f x‖ ≤ C) →
         ∀ x, ‖iteratedDeriv j h x‖ ≤ C := by
-  have hfj (j : ℕ) : ContDiff ℝ ∞ (iteratedDeriv j f) := by
-    rw [iteratedDeriv_eq_iterate]
-    exact hf.iterate_deriv j
-  have hfd (j : ℕ) (x : ℝ) : HasDerivAt (iteratedDeriv j f) (iteratedDeriv (j + 1) f x) x := by
-    rw [iteratedDeriv_succ]
-    exact ((hfj j).differentiable (by simp) x).hasDerivAt
-  set H : ℕ → ℝ → ℂ := fun j x =>
-    ∫ t in Icc (0 : ℝ) 1, ((t ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + t * (x - x₀)) with hH
-  have hHd (j : ℕ) (x : ℝ) : HasDerivAt (H j) (H (j + 1) x) x := by
-    have hF : ContDiff ℝ 1 fun p : ℝ × ℝ =>
-        ((p.2 ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + p.2 * (p.1 - x₀)) := by
-      refine ContDiff.mul (ofRealCLM.contDiff.comp (contDiff_snd.pow j)) ?_
-      exact ((hfj (j + 1)).of_le (by exact_mod_cast le_top)).comp (by fun_prop)
-    have h1 := (hasFDerivAt_setIntegral_of_contDiff (μ := volume) hF
-      (isCompact_Icc : IsCompact (Icc (0 : ℝ) 1)) x).hasDerivAt
-    refine h1.congr_deriv ?_
-    have hint : Integrable (fun v : ℝ => (fderiv ℝ (fun p : ℝ × ℝ =>
-        ((p.2 ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + p.2 * (p.1 - x₀))) (x, v)).comp
-          (ContinuousLinearMap.inl ℝ ℝ ℝ)) (volume.restrict (Icc (0 : ℝ) 1)) := by
-      refine (Continuous.continuousOn ?_).integrableOn_compact isCompact_Icc
-      exact ((hF.continuous_fderiv one_ne_zero).comp (by fun_prop)).clm_comp continuous_const
-    rw [ContinuousLinearMap.integral_apply hint]
-    refine integral_congr_ae (.of_forall fun t => ?_)
-    have h2 : HasDerivAt (fun x : ℝ =>
-        ((t ^ j : ℝ) : ℂ) * iteratedDeriv (j + 1) f (x₀ + t * (x - x₀)))
-        (((t ^ (j + 1) : ℝ) : ℂ) * iteratedDeriv (j + 1 + 1) f (x₀ + t * (x - x₀))) x := by
-      have h3 : HasDerivAt (fun x : ℝ => x₀ + t * (x - x₀)) t x := by
-        simpa using (((hasDerivAt_id' x).sub_const x₀).const_mul t).const_add x₀
-      refine (((hfd (j + 1) _).scomp x h3).const_mul _).congr_deriv ?_
-      rw [real_smul]
-      push_cast
-      ring
-    have h4 := HasFDerivAt.comp_hasDerivAt (f := fun x : ℝ => (x, t)) x
-      (hF.differentiable one_ne_zero (x, t)).hasFDerivAt
-        ((hasDerivAt_id' x).prodMk (hasDerivAt_const x t))
-    exact h4.unique h2
-  have hHj (j : ℕ) : iteratedDeriv j (H 0) = H j := by
-    induction j with
-    | zero => exact iteratedDeriv_zero
-    | succ j ih =>
-      rw [iteratedDeriv_succ, ih]
-      exact funext fun x => (hHd j x).deriv
-  refine ⟨H 0, ?_, fun x => ?_, fun j C hC x => ?_⟩
+  refine ⟨hadamardIntegral f x₀ 0, ?_, fun x => ?_, fun j C hC x => ?_⟩
   · refine contDiff_of_differentiable_iteratedDeriv fun j _ => ?_
-    rw [hHj]
-    exact fun x => (hHd j x).differentiableAt
-  · have h1 (t : ℝ) : HasDerivAt (fun t : ℝ => f (x₀ + t * (x - x₀)))
-        ((x - x₀ : ℝ) * iteratedDeriv 1 f (x₀ + t * (x - x₀))) t := by
-      have h3 : HasDerivAt (fun t : ℝ => x₀ + t * (x - x₀)) (x - x₀) t := by
-        simpa using ((hasDerivAt_id' t).mul_const (x - x₀)).const_add x₀
-      have h4 := hfd 0 (x₀ + t * (x - x₀))
-      rw [iteratedDeriv_zero] at h4
-      refine (h4.scomp t h3).congr_deriv ?_
-      rw [real_smul]
-    have hc : Continuous fun t : ℝ =>
-        ((x - x₀ : ℝ) : ℂ) * iteratedDeriv 1 f (x₀ + t * (x - x₀)) :=
-      continuous_const.mul ((hfj 1).continuous.comp (by fun_prop))
-    have h2 := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => h1 t)
-      (hc.intervalIntegrable 0 1)
-    rw [intervalIntegral.integral_const_mul] at h2
-    simp only [one_mul, zero_mul, add_zero, h0, sub_zero, add_sub_cancel] at h2
-    rw [← h2, hH]
-    simp only
-    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
-    simp
-  · rw [hHj, hH]
+    rw [iteratedDeriv_hadamardIntegral hf]
+    exact fun x => (hasDerivAt_hadamardIntegral hf x₀ j x).differentiableAt
+  · rw [← sub_eq_mul_hadamardIntegral hf, h0, sub_zero]
+  · rw [iteratedDeriv_hadamardIntegral hf, hadamardIntegral]
     refine (norm_setIntegral_le_of_norm_le_const (C := C) measure_Icc_lt_top fun t ht => ?_).trans
       (by simp)
     rw [norm_mul, norm_real, Real.norm_of_nonneg (pow_nonneg ht.1 j)]
@@ -229,6 +248,45 @@ private lemma norm_iteratedDeriv_exp (j : ℕ) (t : ℝ) :
       ring
   rw [h1, norm_mul, norm_pow, norm_I, one_pow, one_mul, norm_exp_ofReal_mul_I]
 
+/-- The phase `m θ + n ζ` of a character as a linear function of `(x, θ, ζ)`. -/
+private noncomputable def modePhase (k : ℤ × ℤ) : ℝ × ℝ × ℝ →L[ℝ] ℝ :=
+  ((k.1 : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ + (k.2 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ).comp
+    (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+
+/-- The value of the phase. -/
+private lemma modePhase_apply (k : ℤ × ℤ) (p : ℝ × ℝ × ℝ) :
+    modePhase k p = k.1 * p.2.1 + k.2 * p.2.2 := by
+  simp [modePhase]
+
+/-- The norm of the phase is at most the size of the mode. -/
+private lemma norm_modePhase_le (k : ℤ × ℤ) : ‖modePhase k‖ ≤ modeSize k := by
+  refine (modePhase k).opNorm_le_bound (zero_le_one.trans (one_le_modeSize k)) fun p => ?_
+  have h1 : ‖p.2.1‖ ≤ ‖p‖ := (norm_fst_le p.2).trans (norm_snd_le p)
+  have h2 : ‖p.2.2‖ ≤ ‖p‖ := (norm_snd_le p.2).trans (norm_snd_le p)
+  rw [modePhase_apply, modeSize]
+  calc ‖(k.1 : ℝ) * p.2.1 + k.2 * p.2.2‖ ≤ |(k.1 : ℝ)| * ‖p.2.1‖ + |(k.2 : ℝ)| * ‖p.2.2‖ := by
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_mul, norm_mul, Real.norm_eq_abs (k.1 : ℝ), Real.norm_eq_abs (k.2 : ℝ)]
+    _ ≤ |(k.1 : ℝ)| * ‖p‖ + |(k.2 : ℝ)| * ‖p‖ := by gcongr
+    _ ≤ (1 + |(k.1 : ℝ)| + |(k.2 : ℝ)|) * ‖p‖ := by linarith [norm_nonneg p]
+
+/-- A character is a smooth function of `(x, θ, ζ)`, and its derivatives of order `j` are at most
+the `j`-th power of the size of the mode. -/
+private lemma contDiff_character_and_norm_le (k : ℤ × ℤ) :
+    ContDiff ℝ ∞ (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) ∧
+      ∀ (j : ℕ) (p : ℝ × ℝ × ℝ),
+        ‖iteratedFDeriv ℝ j (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) p‖ ≤
+          modeSize k ^ j := by
+  have hexp : ContDiff ℝ ∞ fun t : ℝ => exp (t * I) :=
+    (ofRealCLM.contDiff.mul contDiff_const).cexp
+  have h : (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) = fun p =>
+      exp ((modePhase k p : ℝ) * I) :=
+    funext fun p => by rw [modePhase_apply, torusCharacter]
+  rw [h]
+  refine ⟨hexp.comp (modePhase k).contDiff, fun j p => ?_⟩
+  simpa using norm_iteratedFDeriv_comp_linear_le hexp (modePhase k) (norm_modePhase_le k) j
+    (norm_iteratedDeriv_exp j) p
+
 /-- The sum of a Fourier series with rapidly decreasing coefficients is smooth in the parameter and
 in the angles. -/
 lemma IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s) :
@@ -237,31 +295,9 @@ lemma IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} (h
   have hC0 (j N : ℕ) : 0 ≤ C j N := by
     refine le_trans ?_ (hC j N 0 0)
     exact mul_nonneg (pow_nonneg (zero_le_one.trans (one_le_modeSize 0)) N) (norm_nonneg _)
-  -- the phase of the character
-  set L : ℤ × ℤ → ℝ × ℝ × ℝ →L[ℝ] ℝ := fun k =>
-    ((k.1 : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ + (k.2 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ).comp
-      (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)) with hLdef
-  have hL (k : ℤ × ℤ) (p : ℝ × ℝ × ℝ) : L k p = k.1 * p.2.1 + k.2 * p.2.2 := by simp [hLdef]
-  have hLn (k : ℤ × ℤ) : ‖L k‖ ≤ modeSize k := by
-    refine (L k).opNorm_le_bound (zero_le_one.trans (one_le_modeSize k)) fun p => ?_
-    have h1 : ‖p.2.1‖ ≤ ‖p‖ := (norm_fst_le p.2).trans (norm_snd_le p)
-    have h2 : ‖p.2.2‖ ≤ ‖p‖ := (norm_snd_le p.2).trans (norm_snd_le p)
-    rw [hL, modeSize]
-    calc ‖(k.1 : ℝ) * p.2.1 + k.2 * p.2.2‖ ≤ |(k.1 : ℝ)| * ‖p.2.1‖ + |(k.2 : ℝ)| * ‖p.2.2‖ := by
-          refine (norm_add_le _ _).trans ?_
-          rw [norm_mul, norm_mul, Real.norm_eq_abs (k.1 : ℝ), Real.norm_eq_abs (k.2 : ℝ)]
-      _ ≤ |(k.1 : ℝ)| * ‖p‖ + |(k.2 : ℝ)| * ‖p‖ := by gcongr
-      _ ≤ (1 + |(k.1 : ℝ)| + |(k.2 : ℝ)|) * ‖p‖ := by linarith [norm_nonneg p]
-  have hexp : ContDiff ℝ ∞ fun t : ℝ => exp (t * I) :=
-    (ofRealCLM.contDiff.mul contDiff_const).cexp
   have h1 (k : ℤ × ℤ) : ContDiff ℝ ∞ fun p : ℝ × ℝ × ℝ => s k p.1 :=
     (hs.contDiff k).comp contDiff_fst
-  have h2 (k : ℤ × ℤ) : ContDiff ℝ ∞ fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2 := by
-    have h3 : (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) = fun p =>
-        exp ((L k p : ℝ) * I) :=
-      funext fun p => by rw [hL, torusCharacter]
-    rw [h3]
-    exact hexp.comp (L k).contDiff
+  have h2 (k : ℤ × ℤ) := (contDiff_character_and_norm_le k).1
   refine contDiff_tsum (v := fun (j : ℕ) k =>
     (∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * C i (j + 3)) * (modeSize k ^ 3)⁻¹)
     (fun k => (h1 k).mul (h2 k)) (fun j _ => summable_inv_modeSize_pow.mul_left _) fun j k p _ => ?_
@@ -280,15 +316,9 @@ lemma IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} (h
         linarith [hC i (j + 3) k x]) p
     simpa using h4
   have h4 : ‖iteratedFDeriv ℝ (j - i) (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) p‖ ≤
-      modeSize k ^ j := by
-    have h5 := norm_iteratedFDeriv_comp_linear_le hexp (L k) (hLn k) (j - i)
-      (norm_iteratedDeriv_exp (j - i)) p
-    rw [one_mul] at h5
-    have h6 : (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) = fun p =>
-        exp ((L k p : ℝ) * I) :=
-      funext fun p => by rw [hL, torusCharacter]
-    rw [h6]
-    exact h5.trans (pow_le_pow_right₀ hk (Nat.sub_le j i))
+      modeSize k ^ j :=
+    ((contDiff_character_and_norm_le k).2 (j - i) p).trans
+      (pow_le_pow_right₀ hk (Nat.sub_le j i))
   calc (j.choose i : ℝ) * ‖iteratedFDeriv ℝ i (fun p : ℝ × ℝ × ℝ => s k p.1) p‖ *
         ‖iteratedFDeriv ℝ (j - i) (fun p : ℝ × ℝ × ℝ => torusCharacter k p.2.1 p.2.2) p‖
       ≤ (j.choose i : ℝ) * (C i (j + 3) / modeSize k ^ (j + 3)) * modeSize k ^ j := by
@@ -298,52 +328,57 @@ lemma IsRapidlyDecaying.contDiff_torusSeries {s : ℤ × ℤ → ℝ → ℂ} (h
         rw [pow_add]
         field_simp
 
+/-- If a smooth function vanishes at the resonance of a mode then its quotient by `i (n + x m)` is
+smooth. A bound for the derivatives of order `j` and `j + 1` is a bound for the derivative of the
+quotient of order `j`. -/
+private lemma exists_quotient_mode {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f) (k : ℤ × ℤ)
+    (h0 : ∀ x : ℝ, k.2 + x * k.1 = 0 → f x = 0) :
+    ∃ v : ℝ → ℂ, ContDiff ℝ ∞ v ∧ (∀ x : ℝ, ((k.2 + x * k.1 : ℝ) * I) * v x = f x) ∧
+      ∀ (j : ℕ) (C : ℝ), (∀ x, ‖iteratedDeriv j f x‖ ≤ C) →
+        (∀ x, ‖iteratedDeriv (j + 1) f x‖ ≤ C) → ∀ x, ‖iteratedDeriv j v x‖ ≤ C := by
+  -- a constant factor of absolute value at most one
+  have hconst (v : ℝ → ℂ) (a : ℂ) (ha : ‖a‖ ≤ 1) (j : ℕ) (C : ℝ)
+      (h : ∀ x, ‖iteratedDeriv j v x‖ ≤ C) (x : ℝ) :
+      ‖iteratedDeriv j (fun x => a * v x) x‖ ≤ C := by
+    rw [iteratedDeriv_const_mul_field, norm_mul]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ha).trans (h x)
+  have hint (l : ℤ) (hl : l ≠ 0) : ‖((l : ℂ) * I)⁻¹‖ ≤ 1 := by
+    rw [norm_inv, norm_mul, norm_I, mul_one]
+    refine inv_le_one_of_one_le₀ ?_
+    rw [norm_intCast]
+    exact_mod_cast Int.one_le_abs hl
+  rcases eq_or_ne k.1 0 with hm | hm
+  · rcases eq_or_ne k.2 0 with hn | hn
+    · refine ⟨fun _ => 0, contDiff_const, fun x => ?_, fun j C h1 _ x => ?_⟩
+      · rw [h0 x (by rw [hm, hn]; simp), mul_zero]
+      · have h2 : iteratedDeriv j (fun _ : ℝ => (0 : ℂ)) x = 0 := by
+          simp
+        rw [h2, norm_zero]
+        exact (norm_nonneg _).trans (h1 x)
+    · refine ⟨fun x => ((k.2 : ℂ) * I)⁻¹ * f x, contDiff_const.mul hf,
+        fun x => ?_, fun j C h1 _ => hconst _ _ (hint _ hn) j C h1⟩
+      have h2 : (k.2 : ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast hn) I_ne_zero
+      rw [hm]
+      push_cast
+      rw [mul_zero, add_zero, mul_inv_cancel_left₀ h2]
+  · have hm' : (k.1 : ℝ) ≠ 0 := by exact_mod_cast hm
+    obtain ⟨h, hh, hq, hb⟩ := exists_hadamard_quotient hf
+      (x₀ := -(k.2 / k.1 : ℝ)) (h0 _ (by field_simp; ring))
+    refine ⟨fun x => ((k.1 : ℂ) * I)⁻¹ * h x, contDiff_const.mul hh, fun x => ?_,
+      fun j C _ h2 => hconst _ _ (hint _ hm) j C (hb j C h2)⟩
+    have h2 : (k.1 : ℂ) ≠ 0 := by exact_mod_cast hm
+    rw [hq]
+    push_cast
+    field_simp [I_ne_zero]
+    ring
+
 /-- If each coefficient vanishes at its resonance then the quotients by `i (n + x m)` are smooth and
 decrease rapidly. -/
 lemma IsRapidlyDecaying.exists_quotient {s : ℤ × ℤ → ℝ → ℂ} (hs : IsRapidlyDecaying s)
     (h0 : ∀ (k : ℤ × ℤ) (x : ℝ), k.2 + x * k.1 = 0 → s k x = 0) :
     ∃ u : ℤ × ℤ → ℝ → ℂ, IsRapidlyDecaying u ∧
       ∀ (k : ℤ × ℤ) (x : ℝ), ((k.2 + x * k.1 : ℝ) * I) * u k x = s k x := by
-  have key (k : ℤ × ℤ) : ∃ v : ℝ → ℂ, ContDiff ℝ ∞ v ∧
-      (∀ x : ℝ, ((k.2 + x * k.1 : ℝ) * I) * v x = s k x) ∧ ∀ (j : ℕ) (C : ℝ),
-        (∀ x, ‖iteratedDeriv j (s k) x‖ ≤ C) → (∀ x, ‖iteratedDeriv (j + 1) (s k) x‖ ≤ C) →
-          ∀ x, ‖iteratedDeriv j v x‖ ≤ C := by
-    -- a constant factor of absolute value at most one
-    have hconst (v : ℝ → ℂ) (a : ℂ) (ha : ‖a‖ ≤ 1) (j : ℕ) (C : ℝ)
-        (h : ∀ x, ‖iteratedDeriv j v x‖ ≤ C) (x : ℝ) :
-        ‖iteratedDeriv j (fun x => a * v x) x‖ ≤ C := by
-      rw [iteratedDeriv_const_mul_field, norm_mul]
-      exact (mul_le_of_le_one_left (norm_nonneg _) ha).trans (h x)
-    have hint (l : ℤ) (hl : l ≠ 0) : ‖((l : ℂ) * I)⁻¹‖ ≤ 1 := by
-      rw [norm_inv, norm_mul, norm_I, mul_one]
-      refine inv_le_one_of_one_le₀ ?_
-      rw [norm_intCast]
-      exact_mod_cast Int.one_le_abs hl
-    rcases eq_or_ne k.1 0 with hm | hm
-    · rcases eq_or_ne k.2 0 with hn | hn
-      · refine ⟨fun _ => 0, contDiff_const, fun x => ?_, fun j C h1 _ x => ?_⟩
-        · rw [h0 k x (by rw [hm, hn]; simp), mul_zero]
-        · have h2 : iteratedDeriv j (fun _ : ℝ => (0 : ℂ)) x = 0 := by
-            simp
-          rw [h2, norm_zero]
-          exact (norm_nonneg _).trans (h1 x)
-      · refine ⟨fun x => ((k.2 : ℂ) * I)⁻¹ * s k x, contDiff_const.mul (hs.contDiff k),
-          fun x => ?_, fun j C h1 _ => hconst _ _ (hint _ hn) j C h1⟩
-        have h2 : (k.2 : ℂ) * I ≠ 0 := mul_ne_zero (by exact_mod_cast hn) I_ne_zero
-        rw [hm]
-        push_cast
-        rw [mul_zero, add_zero, mul_inv_cancel_left₀ h2]
-    · have hm' : (k.1 : ℝ) ≠ 0 := by exact_mod_cast hm
-      obtain ⟨h, hh, hq, hb⟩ := exists_hadamard_quotient (hs.contDiff k)
-        (x₀ := -(k.2 / k.1 : ℝ)) (h0 k _ (by field_simp; ring))
-      refine ⟨fun x => ((k.1 : ℂ) * I)⁻¹ * h x, contDiff_const.mul hh, fun x => ?_,
-        fun j C _ h2 => hconst _ _ (hint _ hm) j C (hb j C h2)⟩
-      have h2 : (k.1 : ℂ) ≠ 0 := by exact_mod_cast hm
-      rw [hq]
-      push_cast
-      field_simp [I_ne_zero]
-      ring
-  choose u hu huq hub using key
+  choose u hu huq hub using fun k => exists_quotient_mode (hs.contDiff k) k (h0 k)
   refine ⟨u, ⟨hu, fun j N => ?_⟩, huq⟩
   obtain ⟨C₁, h1⟩ := hs.bound j N
   obtain ⟨C₂, h2⟩ := hs.bound (j + 1) N

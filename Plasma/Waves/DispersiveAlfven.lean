@@ -11,6 +11,8 @@ public import Plasma.Waves.MagnetohydrodynamicWaves
 
 # Inertial and kinetic Alfvén waves
 
+Shear waves with a short wavelength across the field have a parallel electric field.
+
 ## i. Overview
 
 The shear wave of an ideal conducting fluid has no electric field along the magnetic field. A
@@ -177,6 +179,23 @@ lemma IsShearAlfvenField.ideal (h : IsShearAlfvenField 𝓕 s n mi B kperp kpar 
 
 -/
 
+/-- The parallel electric field that follows from the equation of motion of electrons with the
+inertia `M` and the thermal energy `K` per particle. -/
+private lemma mul_field_of_electronMomentum (hn : n ≠ 0) (hq : s.charge ≠ 0) {M K : ℝ}
+    (h : IsShearAlfvenField 𝓕 s n mi B kperp kpar ω φ A E u n₁)
+    (he : -I * ω * (M * n * u) = s.charge * n * E - I * kpar * (K * n₁)) :
+    ω * E = I * (kpar ^ 2 * (K / (𝓕.μ₀ * (n * s.charge ^ 2)) : ℝ) -
+      ω ^ 2 * (M / (𝓕.μ₀ * (n * s.charge ^ 2)) : ℝ)) * kperp ^ 2 * A := by
+  have hμ : (𝓕.μ₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.μ₀_ne_zero
+  have hn' : (n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hn
+  have hq' : (s.charge : ℂ) ≠ 0 := ofReal_ne_zero.mpr hq
+  have h1 := h.ampere
+  have h2 := h.continuity
+  push_cast
+  field_simp
+  linear_combination (-(ω * (𝓕.μ₀ : ℂ) * s.charge)) * he + I * kpar * K * 𝓕.μ₀ * s.charge * h2 -
+    I * (kpar ^ 2 * K - ω ^ 2 * M) * h1
+
 /-- The solutions for electrons with the inertia `M` and the thermal energy `K` per particle. One of
 these numbers vanishes in each of the two orderings. -/
 private lemma electronModel (hk : kperp ≠ 0) (hkpar : kpar ≠ 0) (hn : 0 < n) (hmi : 0 < mi)
@@ -203,19 +222,10 @@ private lemma electronModel (hk : kperp ≠ 0) (hkpar : kpar ≠ 0) (hn : 0 < n)
     rw [alfvenSpeedSq]
     positivity
   have hv' : (alfvenSpeedSq 𝓕 B (n * mi) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hv.ne'
-  have hfield (φ A E u n₁ : ℂ) (h : IsShearAlfvenField 𝓕 s n mi B kperp kpar ω φ A E u n₁)
-      (he : -I * ω * (M * n * u) = s.charge * n * E - I * kpar * (K * n₁)) :
-      ω * E = I * (kpar ^ 2 * (K / (𝓕.μ₀ * (n * s.charge ^ 2)) : ℝ) -
-        ω ^ 2 * (M / (𝓕.μ₀ * (n * s.charge ^ 2)) : ℝ)) * kperp ^ 2 * A := by
-    have h1 := h.ampere
-    have h2 := h.continuity
-    push_cast
-    field_simp
-    linear_combination (-(ω * (𝓕.μ₀ : ℂ) * s.charge)) * he + I * kpar * K * 𝓕.μ₀ * s.charge * h2 -
-      I * (kpar ^ 2 * K - ω ^ 2 * M) * h1
-  refine ⟨⟨?_, fun h => ?_⟩, fun φ A E u n₁ h _ he => hfield φ A E u n₁ h he⟩
+  refine ⟨⟨?_, fun h => ?_⟩, fun φ A E u n₁ h _ he =>
+    mul_field_of_electronMomentum hn.ne' hq h he⟩
   · rintro ⟨φ, A, E, u, n₁, hA, h, he⟩
-    have h1 := hfield φ A E u n₁ h he
+    have h1 := mul_field_of_electronMomentum hn.ne' hq h he
     rw [h.mul_field hk hρ hB] at h1
     have h2 : I * A ≠ 0 := mul_ne_zero I_ne_zero hA
     refine mul_left_cancel₀ h2 ?_

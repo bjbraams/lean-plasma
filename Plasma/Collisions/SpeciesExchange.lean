@@ -13,6 +13,8 @@ import Plasma.Collisions.EntropyProduction
 
 # Exchange of momentum and energy between two species
 
+The friction force and the heat exchange between two species by Coulomb collisions.
+
 ## i. Overview
 
 Collisions transfer momentum and thermal energy between two species with distribution functions
@@ -50,6 +52,8 @@ The exchange of energy stops when the temperatures are equal.
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
 * R. Fitzpatrick, Plasma Physics: An Introduction. [ref: fitzpatrick_2022]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, pages 33 and 34, for the
+  equilibration of the temperatures of two species. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -445,6 +449,100 @@ lemma momentumExchange_maxwellian_self (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : �
   rw [momentumExchange_maxwellian a b kB hTa hTb κ na nb u u e rfl, sub_self, inner_zero_right,
     mul_zero]
 
+/-- The gradient of the energy `m |v - u|² / 2` divided by the mass is `v - u`. -/
+private lemma inv_mass_smul_gradient_energy (a : Species) (u v : EuclideanSpace ℝ (Fin 3)) :
+    (1 / a.mass) • gradient (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2) v =
+      v - u := by
+  have hma := a.mass_ne_zero
+  have h1 : HasGradientAt (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2)
+      (a.mass • (v - u)) v := by
+    refine hasGradientAt_iff_hasFDerivAt.mpr ?_
+    have h2 := (((hasFDerivAt_id v).sub_const u).norm_sq.const_mul (a.mass / 2))
+    refine (h2.congr_of_eventuallyEq (Eventually.of_forall fun w => ?_)).congr_fderiv ?_
+    · simp only [id]
+      ring
+    · ext w
+      simp only [id_eq, map_sub, ContinuousLinearMap.comp_id, smul_apply, sub_apply,
+        coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, map_smul,
+        toDual_apply_apply]
+      ring
+  rw [h1.gradient, smul_smul, one_div, inv_mul_cancel₀ hma, one_smul]
+
+/-- The flux that enters the exchange of energy between two Maxwellians is integrable. -/
+private lemma integrable_inner_landauFlux_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ))
+    {na nb : ℝ} (hna : 0 < na) (hnb : 0 < nb) (u : EuclideanSpace ℝ (Fin 3)) :
+    Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
+      ⟪p.1 - u, landauFlux a b (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u) p.1 p.2⟫_ℝ := by
+  refine integrable_inner_landauFlux a b (a.isAdmissibleDensity_maxwellian kB hTa hna u)
+    (b.isAdmissibleDensity_maxwellian kB hTb hnb u) (by fun_prop) (C := 1 + ‖u‖) (k := 1)
+      fun p => ?_
+  rw [pow_one, pow_one]
+  have h1 := norm_nonneg p.1
+  have h2 := norm_nonneg p.2
+  have h3 := norm_nonneg u
+  calc ‖p.1 - u‖ ≤ ‖p.1‖ + ‖u‖ := norm_sub_le _ _
+    _ ≤ (1 + ‖u‖) * (1 + ‖p.1‖) := by nlinarith
+    _ ≤ _ := by
+      gcongr
+      exact le_mul_of_one_le_right (by positivity) (by linarith)
+
+/-- The component along `v - u` of the flux between two Maxwellians, integrated over the velocities
+of species `b`, in terms of the gradient of the potential. -/
+private lemma inner_sub_flux_thermalGaussian {va vb : ℝ} (hva0 : 0 < va) (hvb0 : 0 < vb)
+    {na : ℝ} (hna : 0 < na) (nb : ℝ) (u v : EuclideanSpace ℝ (Fin 3)) :
+    ⟪v - u, (1 / a.mass) • velocityDiffusionTensor (thermalGaussian hvb0 nb u) v
+          (gradient (thermalGaussian hva0 na u) v) -
+        (2 * thermalGaussian hva0 na u v / b.mass) •
+          gradient (rosenbluthH (thermalGaussian hvb0 nb u)) v⟫_ℝ =
+      (va ^ 2 / b.mass - vb ^ 2 / a.mass) * ⟪gradient (thermalGaussian hva0 na u) v,
+        gradient (rosenbluthH (thermalGaussian hvb0 nb u)) v⟫_ℝ := by
+  have hma := a.mass_ne_zero
+  have hmb := b.mass_ne_zero
+  set f := thermalGaussian hva0 na u with hf
+  set g := thermalGaussian hvb0 nb u with hg
+  have h1 : v - u = (-(va ^ 2 / 2 * (f v)⁻¹)) • gradient f v := by
+    have hfv : f v ≠ 0 := by
+      rw [hf, thermalGaussian_apply]
+      positivity
+    rw [hf, gradient_thermalGaussian, ← hf, smul_smul,
+      show -(va ^ 2 / 2 * (f v)⁻¹) * -(2 / va ^ 2 * f v) = 1 by field_simp, one_smul]
+  have h2 : velocityDiffusionTensor g v (gradient f v) =
+      (2 / va ^ 2 * f v * vb ^ 2) • gradient (rosenbluthH g) v := by
+    rw [hf, gradient_thermalGaussian, ← hf, map_smul, hg,
+      velocityDiffusionTensor_thermalGaussian_sub, smul_smul]
+    congr 1
+    ring
+  have h3 : ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ =
+      -(2 / va ^ 2 * f v) * ⟪v - u, gradient (rosenbluthH g) v⟫_ℝ := by
+    rw [hf, gradient_thermalGaussian, ← hf, real_inner_smul_left]
+  rw [h2, h3, smul_smul, inner_sub_right, real_inner_smul_right, real_inner_smul_right]
+  field_simp
+  ring
+
+/-- Integration by parts and the Poisson equation `Δ H = -4 π g` for the potential `H` of `g` give
+the integral of the product of the gradients of `f` and `H`. -/
+private lemma integral_inner_gradient_rosenbluthH (f g : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) :
+    ∫ v, ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ = 4 * Real.pi * ∫ v, f v * g v := by
+  set B := EuclideanSpace.basisFun (Fin 3) ℝ with hB
+  have hin (h : EuclideanSpace ℝ (Fin 3) → ℝ) (v e : EuclideanSpace ℝ (Fin 3)) :
+      ⟪gradient h v, e⟫_ℝ = fderiv ℝ h v e := by
+    rw [gradient, InnerProductSpace.toDual_symm_apply]
+  have h1 (v : EuclideanSpace ℝ (Fin 3)) : ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ =
+      ∑ i, (∂_{B i} f) v * rosenbluthH (∂_{B i} g : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) v := by
+    rw [← B.sum_inner_mul_inner]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [hin, real_inner_comm, hin, fderiv_rosenbluthH, lineDerivOp_apply_eq_fderiv]
+  simp only [h1]
+  rw [integral_finsetSum _ fun i _ => integrable_mul_rosenbluthH _ _]
+  simp only [integral_lineDeriv_mul_rosenbluthH]
+  rw [Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ => integrable_mul_rosenbluthH _ _,
+    ← integral_const_mul, ← integral_neg]
+  refine integral_congr_ae (Eventually.of_forall fun v => ?_)
+  have h2 := laplacian_rosenbluthH g v
+  rw [rosenbluthH_eq, laplacian_kernelIntegral (integrable_weight_mul_inv_norm (by simp)) B] at h2
+  simp only [← Finset.mul_sum, rosenbluthH_eq, h2]
+  ring
+
 /-- The rate at which the thermal energy of the Maxwellian species `a` increases by collisions with
 the Maxwellian species `b` that has the same mean velocity. -/
 lemma energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ : ℝ) {na nb : ℝ}
@@ -465,91 +563,17 @@ lemma energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (�
   set g := thermalGaussian hvb0 nb u with hg
   have hfM : a.maxwellian kB Ta na u = f := maxwellian_eq_thermalGaussian _ _ a kB hTa
   have hgM : b.maxwellian kB Tb nb u = g := maxwellian_eq_thermalGaussian _ _ b kB hTb
-  have hgrad (v : EuclideanSpace ℝ (Fin 3)) : (1 / a.mass) •
-      gradient (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2) v = v - u := by
-    have h1 : HasGradientAt (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2)
-        (a.mass • (v - u)) v := by
-      refine hasGradientAt_iff_hasFDerivAt.mpr ?_
-      have h2 := (((hasFDerivAt_id v).sub_const u).norm_sq.const_mul (a.mass / 2))
-      refine (h2.congr_of_eventuallyEq (Eventually.of_forall fun w => ?_)).congr_fderiv ?_
-      · simp only [id]
-        ring
-      · ext w
-        simp only [id_eq, map_sub, ContinuousLinearMap.comp_id, smul_apply, sub_apply,
-          coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, map_smul,
-          toDual_apply_apply]
-        ring
-    rw [h1.gradient, smul_smul, one_div, inv_mul_cancel₀ hma, one_smul]
-  have hint : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-      ⟪(1 / a.mass) • gradient (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2) p.1,
-        landauFlux a b f g p.1 p.2⟫_ℝ := by
-    simp only [hgrad, ← hfM, ← hgM]
-    refine integrable_inner_landauFlux a b (a.isAdmissibleDensity_maxwellian kB hTa hna u)
-      (b.isAdmissibleDensity_maxwellian kB hTb hnb u) (by fun_prop) (C := 1 + ‖u‖) (k := 1)
-        fun p => ?_
-    rw [pow_one, pow_one]
-    have h1 := norm_nonneg p.1
-    have h2 := norm_nonneg p.2
-    have h3 := norm_nonneg u
-    calc ‖p.1 - u‖ ≤ ‖p.1‖ + ‖u‖ := norm_sub_le _ _
-      _ ≤ (1 + ‖u‖) * (1 + ‖p.1‖) := by nlinarith
-      _ ≤ _ := by
-        gcongr
-        exact le_mul_of_one_le_right (by positivity) (by linarith)
-  -- The flux along the velocity in terms of the gradient of the potential.
-  have hJ (v : EuclideanSpace ℝ (Fin 3)) : ⟪(1 / a.mass) •
-      gradient (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2) v,
-      (1 / a.mass) • velocityDiffusionTensor g v (gradient f v) -
-        (2 * f v / b.mass) • gradient (rosenbluthH g) v⟫_ℝ =
-      (va ^ 2 / b.mass - vb ^ 2 / a.mass) * ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ := by
-    have h1 : v - u = (-(va ^ 2 / 2 * (f v)⁻¹)) • gradient f v := by
-      have hfv : f v ≠ 0 := by
-        rw [hf, thermalGaussian_apply]
-        positivity
-      rw [hf, gradient_thermalGaussian, ← hf, smul_smul,
-        show -(va ^ 2 / 2 * (f v)⁻¹) * -(2 / va ^ 2 * f v) = 1 by field_simp, one_smul]
-    have h2 : velocityDiffusionTensor g v (gradient f v) =
-        (2 / va ^ 2 * f v * vb ^ 2) • gradient (rosenbluthH g) v := by
-      rw [hf, gradient_thermalGaussian, ← hf, map_smul, hg,
-        velocityDiffusionTensor_thermalGaussian_sub, smul_smul]
-      congr 1
-      ring
-    have h3 : ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ =
-        -(2 / va ^ 2 * f v) * ⟪v - u, gradient (rosenbluthH g) v⟫_ℝ := by
-      rw [hf, gradient_thermalGaussian, ← hf, real_inner_smul_left]
-    rw [hgrad, h2, h3, smul_smul, inner_sub_right, real_inner_smul_right, real_inner_smul_right]
-    field_simp
-    ring
-  -- Integration by parts and the Poisson equation.
-  have hgradgrad : ∫ v, ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ =
-      4 * Real.pi * ∫ v, f v * g v := by
-    set B := EuclideanSpace.basisFun (Fin 3) ℝ with hB
-    have hin (h : EuclideanSpace ℝ (Fin 3) → ℝ) (v e : EuclideanSpace ℝ (Fin 3)) :
-        ⟪gradient h v, e⟫_ℝ = fderiv ℝ h v e := by
-      rw [gradient, InnerProductSpace.toDual_symm_apply]
-    have h1 (v : EuclideanSpace ℝ (Fin 3)) : ⟪gradient f v, gradient (rosenbluthH g) v⟫_ℝ =
-        ∑ i, (∂_{B i} f) v * rosenbluthH (∂_{B i} g : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) v := by
-      rw [← B.sum_inner_mul_inner]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [hin, real_inner_comm, hin, fderiv_rosenbluthH, lineDerivOp_apply_eq_fderiv]
-    simp only [h1]
-    rw [integral_finsetSum _ fun i _ => integrable_mul_rosenbluthH _ _]
-    simp only [integral_lineDeriv_mul_rosenbluthH]
-    rw [Finset.sum_neg_distrib, ← integral_finsetSum _ fun i _ => integrable_mul_rosenbluthH _ _,
-      ← integral_const_mul, ← integral_neg]
-    refine integral_congr_ae (Eventually.of_forall fun v => ?_)
-    have h2 := laplacian_rosenbluthH g v
-    rw [rosenbluthH_eq, laplacian_kernelIntegral (integrable_weight_mul_inv_norm (by simp)) B] at h2
-    simp only [← Finset.mul_sum, rosenbluthH_eq, h2]
-    ring
+  have hgrad := inv_mass_smul_gradient_energy a u
   have hover : ∫ v, f v * g v = na * (nb / (√Real.pi * c) ^ 3) := by
     have h1 := integral_thermalGaussian_mul hva0 hvb0 na nb u u 0
     simp only [sub_zero, ← hc] at h1
     rw [h1, thermalGaussian_apply]
     simp
-  rw [hfM, hgM, landauCollisionRate_eq_integral a b κ g hint]
-  simp only [hJ]
-  rw [integral_const_mul, hgradgrad, hover]
+  have hint := integrable_inner_landauFlux_maxwellian a b kB hTa hTb hna hnb u
+  rw [hfM, hgM] at hint ⊢
+  rw [landauCollisionRate_eq_integral a b κ g (by simpa only [hgrad] using hint)]
+  simp only [hgrad, hf, hg, inner_sub_flux_thermalGaussian a b hva0 hvb0 hna nb u]
+  rw [integral_const_mul, integral_inner_gradient_rosenbluthH, ← hf, ← hg, hover]
   have h1 : a.mass * va ^ 2 = 2 * (kB * Ta) := by
     rw [hva, thermalSpeed_sq]
     field_simp

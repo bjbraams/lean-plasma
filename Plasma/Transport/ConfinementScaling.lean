@@ -10,6 +10,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 # Power laws for the confinement time
 
+The power balance and the uncertainty for a confinement time that is a power law.
+
 ## i. Overview
 
 The energy confinement time of a tokamak is commonly represented by a product of powers of global

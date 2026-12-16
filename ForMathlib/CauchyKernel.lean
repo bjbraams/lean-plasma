@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # Integrals of products of Cauchy kernels
 
+Integrals over the real line of two simple poles.
+
 ## i. Overview
 
 For complex numbers `a` and `b` outside the real line the integral over the real line of

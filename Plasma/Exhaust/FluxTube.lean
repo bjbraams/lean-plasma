@@ -10,6 +10,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 # A thin open magnetic flux tube
 
+The heat flux and the cross section of a thin tube along open field lines.
+
 ## i. Overview
 
 The heat that leaves a confined plasma flows along open magnetic field lines to a target. The

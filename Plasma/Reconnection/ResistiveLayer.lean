@@ -16,6 +16,8 @@ import Plasma.VectorCalculus.BoxEvolution
 
 # The resistive layer of the tearing mode
 
+The equations of the thin layer in which the field lines reconnect.
+
 ## i. Overview
 
 A plane current sheet has the flux function `ψ₀(x)`. A tearing mode with the wave number `k` and the

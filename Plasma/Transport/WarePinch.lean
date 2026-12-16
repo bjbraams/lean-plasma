@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 
 # The inward pinch of trapped particles
 
+The toroidal electric field moves trapped particles towards the magnetic axis.
+
 ## i. Overview
 
 In the equatorial plane of a tokamak of large aspect ratio let `A(t, r)` be the toroidal component

@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # Transport by particles that are trapped in a ripple
 
+Diffusion by the drift of particles in local wells of the field strength.
+
 ## i. Overview
 
 In a field that is not omnigenous the particles trapped in a local well of the field strength have a
@@ -553,27 +555,96 @@ lemma flux_lt_of_precession (h : w.IsPerturbation ν Ω a p b r)
     div_lt_div_iff₀ (by positivity) (by positivity)]
   linarith
 
-/-- **The range of the `1 / ν` regime.** Let `τ` be a bound for the integral of the weight of the
-bounce time and `∫ₓ¹ dt / D`, so that `τ / ν` is a bound for the time of the loss from the well by
-scattering, and let `Ω₁` be a bound for the rate of precession. With `ε = Ω₁ τ / ν` the flux of the
-`1 / ν` regime exceeds the flux by at most the factor `1 + ε² + ε⁴`. -/
-lemma le_flux (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀)
-    (hν : 0 < ν) (hΩ : ContinuousOn Ω (Icc 0 1)) {Ω₁ τ : ℝ}
-    (hle : ∀ x ∈ Ioo (0 : ℝ) 1, |Ω x| ≤ Ω₁)
+/-- Young's inequality for the product of two amplitudes `f` and `g` with a rate of precession of
+at most `Ω₁`. If the weighted integrals of `f²` and `g²` are at most `τ E` and `τ F`, and the
+precession couples `f` to `g` with the dissipation `ν E`, then `E ≤ (Ω₁ τ / ν)² F`. -/
+private lemma dissipation_le_of_coupling {f g : ℝ → ℝ} {Ω₁ τ E F : ℝ} (hν : 0 < ν) (hτ : 0 < τ)
+    (hΩ : ContinuousOn Ω (Icc 0 1)) (hle : ∀ x ∈ Ioo (0 : ℝ) 1, |Ω x| ≤ Ω₁)
+    (hf : ContinuousOn f (Icc 0 1)) (hg : ContinuousOn g (Icc 0 1))
+    (hE : ∫ x in (0 : ℝ)..1, w.bounceWeight x * f x ^ 2 ≤ τ * E)
+    (hF : ∫ x in (0 : ℝ)..1, w.bounceWeight x * g x ^ 2 ≤ τ * F)
+    (hEF : ν * E = |∫ x in (0 : ℝ)..1, w.bounceWeight x * (Ω x * g x * f x)|) :
+    E ≤ (Ω₁ * τ / ν) ^ 2 * F := by
+  have i1 := integrable_weight_sq (w := w) hf
+  have i2 := integrable_weight_sq (w := w) hg
+  have h1 : |∫ x in (0 : ℝ)..1, w.bounceWeight x * (Ω x * g x * f x)| ≤
+      ∫ x in (0 : ℝ)..1, (ν / (2 * τ) * (w.bounceWeight x * f x ^ 2) +
+        Ω₁ ^ 2 * τ / (2 * ν) * (w.bounceWeight x * g x ^ 2)) := by
+    refine (intervalIntegral.abs_integral_le_integral_abs zero_le_one).trans ?_
+    refine intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one
+      (integrable_weight ((hΩ.mul hg).mul hf)).abs ((i1.const_mul _).add (i2.const_mul _))
+      fun x hx => ?_
+    have hT := w.bounceWeight_nonneg x hx
+    rw [abs_mul, abs_of_nonneg hT, abs_mul, abs_mul]
+    have h2 : |Ω x| * |g x| * |f x| ≤ Ω₁ * |g x| * |f x| := by
+      have := hle x hx
+      gcongr
+    have h3 : Ω₁ * |g x| * |f x| ≤ ν / (2 * τ) * f x ^ 2 + Ω₁ ^ 2 * τ / (2 * ν) * g x ^ 2 := by
+      have h4 : ν / (2 * τ) * f x ^ 2 + Ω₁ ^ 2 * τ / (2 * ν) * g x ^ 2 - Ω₁ * |g x| * |f x| =
+          (ν * |f x| - Ω₁ * τ * |g x|) ^ 2 / (2 * τ * ν) := by
+        rw [← sq_abs (f x), ← sq_abs (g x)]
+        field_simp
+        ring
+      have h5 : 0 ≤ (ν * |f x| - Ω₁ * τ * |g x|) ^ 2 / (2 * τ * ν) := by positivity
+      linarith
+    have h6 := mul_le_mul_of_nonneg_left (h2.trans h3) hT
+    linarith
+  rw [← hEF, intervalIntegral.integral_add (i1.const_mul _) (i2.const_mul _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at h1
+  have h2 := mul_le_mul_of_nonneg_left hE (by positivity : 0 ≤ ν / (2 * τ))
+  have h3 := mul_le_mul_of_nonneg_left hF (by positivity : 0 ≤ Ω₁ ^ 2 * τ / (2 * ν))
+  have h4 : ν / (2 * τ) * (τ * E) = ν / 2 * E := by field_simp
+  have h5 : ν / 2 * E ≤ Ω₁ ^ 2 * τ / (2 * ν) * (τ * F) := by linarith
+  have h6 : Ω₁ ^ 2 * τ / (2 * ν) * (τ * F) = ν / 2 * ((Ω₁ * τ / ν) ^ 2 * F) := by field_simp
+  rw [h6] at h5
+  exact le_of_mul_le_mul_left h5 (by positivity)
+
+/-- The dissipation of the difference of two sine amplitudes. -/
+private lemma dissipation_sub (h : w.IsPerturbation ν Ω a p b r)
+    (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (hΩ : ContinuousOn Ω (Icc 0 1)) :
+    ∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x =
+      (∫ x in (0 : ℝ)..1, r₀ x * r₀ x / w.diffusion x) -
+        2 * (∫ x in (0 : ℝ)..1, r₀ x * r x / w.diffusion x) +
+          ∫ x in (0 : ℝ)..1, r x * r x / w.diffusion x := by
+  have hri := h.integrable_sinFlux hΩ
+  have hr₀i := h₀.integrable_sinFlux continuousOn_const
+  have hmix := integrable_mul h₀.continuousOn_sinFlux h.continuousOn_sinFlux hr₀i hri
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub hr₀i
+    (hmix.const_mul 2), ← intervalIntegral.integral_add (hr₀i.sub (hmix.const_mul 2)) hri]
+  exact intervalIntegral.integral_congr fun x _ => by ring
+
+/-- The precession reduces the flux by half the dissipation of the cosine amplitude and of the
+change of the sine amplitude. -/
+private lemma two_mul_flux_no_precession (h : w.IsPerturbation ν Ω a p b r)
+    (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (hν : ν ≠ 0) (hΩ : ContinuousOn Ω (Icc 0 1)) :
+    2 * w.flux b₀ = 2 * w.flux b + ν * ((∫ x in (0 : ℝ)..1, p x * p x / w.diffusion x) +
+      ∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x) := by
+  have h0 : ContinuousOn (0 : ℝ → ℝ) (Icc 0 1) := continuousOn_const
+  have f1 := two_mul_flux h hν hΩ
+  have f2 := integral_sin h₀ hν h0 h.continuousOn_sin h.deriv_sin h.sin_one h.continuousOn_sinFlux
+    (h.integrable_sinFlux hΩ)
+  have f3 := integral_sin h₀ hν h0 h₀.continuousOn_sin h₀.deriv_sin h₀.sin_one
+    h₀.continuousOn_sinFlux (h₀.integrable_sinFlux h0)
+  simp only [Pi.zero_apply, zero_mul, mul_zero, intervalIntegral.integral_zero, sub_zero] at f2 f3
+  rw [dissipation_sub h h₀ hΩ]
+  simp only [flux] at f1 ⊢
+  linarith
+
+/-- The dissipation of the change of the sine amplitude by the precession is at most
+`(Ω₁ τ / ν)²` times the dissipation of the cosine amplitude. -/
+private lemma dissipation_sub_le (h : w.IsPerturbation ν Ω a p b r)
+    (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀) (hν : 0 < ν) (hΩ : ContinuousOn Ω (Icc 0 1))
+    {Ω₁ τ : ℝ} (hle : ∀ x ∈ Ioo (0 : ℝ) 1, |Ω x| ≤ Ω₁)
     (hD : ∀ x ∈ Ioo (0 : ℝ) 1, IntervalIntegrable (fun t => 1 / w.diffusion t) volume x 1)
     (hτi : IntervalIntegrable (fun x => w.bounceWeight x * ∫ t in x..1, 1 / w.diffusion t)
       volume 0 1) (hτ0 : 0 < τ)
     (hτ : ∫ x in (0 : ℝ)..1, w.bounceWeight x * ∫ t in x..1, 1 / w.diffusion t ≤ τ) :
-    w.flux b₀ ≤ (1 + (Ω₁ * τ / ν) ^ 2 + (Ω₁ * τ / ν) ^ 4) * w.flux b := by
-  have h0 : ContinuousOn (0 : ℝ → ℝ) (Icc 0 1) := continuousOn_const
+    ∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x ≤
+      (Ω₁ * τ / ν) ^ 2 * ∫ x in (0 : ℝ)..1, p x * p x / w.diffusion x := by
   have ha := h.continuousOn_cos
-  have hb := h.continuousOn_sin
-  have hpi := h.integrable_cosFlux hΩ
-  have hri := h.integrable_sinFlux hΩ
-  have hr₀i := h₀.integrable_sinFlux h0
-  have hmix := integrable_mul h₀.continuousOn_sinFlux h.continuousOn_sinFlux hr₀i hri
   -- the difference of the two perturbations
-  have hdc : ContinuousOn (fun x => b x - b₀ x) (Icc 0 1) := hb.sub h₀.continuousOn_sin
+  have hdc : ContinuousOn (fun x => b x - b₀ x) (Icc 0 1) :=
+    h.continuousOn_sin.sub h₀.continuousOn_sin
   have hdd (x : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1) :
       HasDerivAt (fun x => b x - b₀ x) ((r x - r₀ x) / w.diffusion x) x :=
     ((h.deriv_sin x hx).fun_sub (h₀.deriv_sin x hx)).congr_deriv (by ring)
@@ -587,81 +658,52 @@ lemma le_flux (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0
       ring)
   have hFc : ContinuousOn (fun x => -(Ω x * a x) / ν) (Icc 0 1) := (hΩ.mul ha).neg.div_const ν
   have hqi := integrable_sq (w := w) hqc hFc hdc hqd hdd
+  -- the bounds by the dissipation
+  have ba := integral_sq_le ha h.deriv_cos h.cos_one h.continuousOn_cosFlux
+    (h.integrable_cosFlux hΩ) hD hτi hτ
+  have bd := integral_sq_le hdc hdd hd1 hqc hqi hD hτi hτ
+  -- the coupling of the two amplitudes by the precession
+  have e2 := integral_parts hqc hFc hdc hqd hdd (by rw [h.sinFlux_zero, h₀.sinFlux_zero, sub_zero])
+    hd1 hqi
+  refine dissipation_le_of_coupling hν hτ0 hΩ hle hdc ha bd ba ?_
+  have e3 : ∫ x in (0 : ℝ)..1, w.bounceWeight x * (Ω x * a x * (b x - b₀ x)) =
+      ν * ∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x := by
+    rw [← neg_neg (∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x), ← e2,
+      ← intervalIntegral.integral_neg, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr fun x _ => ?_
+    field_simp
+  rw [e3, abs_of_nonneg (mul_nonneg hν.le (dissipation_nonneg (w := w) _))]
+
+/-- **The range of the `1 / ν` regime.** Let `τ` be a bound for the integral of the weight of the
+bounce time and `∫ₓ¹ dt / D`, so that `τ / ν` is a bound for the time of the loss from the well by
+scattering, and let `Ω₁` be a bound for the rate of precession. With `ε = Ω₁ τ / ν` the flux of the
+`1 / ν` regime exceeds the flux by at most the factor `1 + ε² + ε⁴`. -/
+lemma le_flux (h : w.IsPerturbation ν Ω a p b r) (h₀ : w.IsPerturbation ν 0 a₀ p₀ b₀ r₀)
+    (hν : 0 < ν) (hΩ : ContinuousOn Ω (Icc 0 1)) {Ω₁ τ : ℝ}
+    (hle : ∀ x ∈ Ioo (0 : ℝ) 1, |Ω x| ≤ Ω₁)
+    (hD : ∀ x ∈ Ioo (0 : ℝ) 1, IntervalIntegrable (fun t => 1 / w.diffusion t) volume x 1)
+    (hτi : IntervalIntegrable (fun x => w.bounceWeight x * ∫ t in x..1, 1 / w.diffusion t)
+      volume 0 1) (hτ0 : 0 < τ)
+    (hτ : ∫ x in (0 : ℝ)..1, w.bounceWeight x * ∫ t in x..1, 1 / w.diffusion t ≤ τ) :
+    w.flux b₀ ≤ (1 + (Ω₁ * τ / ν) ^ 2 + (Ω₁ * τ / ν) ^ 4) * w.flux b := by
+  have ha := h.continuousOn_cos
+  have hb := h.continuousOn_sin
+  have hpi := h.integrable_cosFlux hΩ
+  have hri := h.integrable_sinFlux hΩ
+  -- the dissipation of the cosine amplitude and of the change of the sine amplitude
+  have c2 := dissipation_sub_le h h₀ hν hΩ hle hD hτi hτ0 hτ
+  have f1 := two_mul_flux h hν.ne' hΩ
+  have f5 := two_mul_flux_no_precession h h₀ hν.ne' hΩ
   set Epp := ∫ x in (0 : ℝ)..1, p x * p x / w.diffusion x with hEpp
   set Err := ∫ x in (0 : ℝ)..1, r x * r x / w.diffusion x with hErr
   set Edd := ∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x with hEdd
   have hEpp0 : 0 ≤ Epp := dissipation_nonneg _
-  have hErr0 : 0 ≤ Err := dissipation_nonneg _
-  -- the bounds by the dissipation
-  have ba := integral_sq_le ha h.deriv_cos h.cos_one h.continuousOn_cosFlux hpi hD hτi hτ
-  have bb := integral_sq_le hb h.deriv_sin h.sin_one h.continuousOn_sinFlux hri hD hτi hτ
-  have bd := integral_sq_le hdc hdd hd1 hqc hqi hD hτi hτ
-  -- the product of two amplitudes
-  have hyoung {f g : ℝ → ℝ} (hf : ContinuousOn f (Icc 0 1)) (hg : ContinuousOn g (Icc 0 1))
-      {E F : ℝ} (hE : ∫ x in (0 : ℝ)..1, w.bounceWeight x * f x ^ 2 ≤ τ * E)
-      (hF : ∫ x in (0 : ℝ)..1, w.bounceWeight x * g x ^ 2 ≤ τ * F)
-      (hEF : ν * E = |∫ x in (0 : ℝ)..1, w.bounceWeight x * (Ω x * g x * f x)|) :
-      E ≤ (Ω₁ * τ / ν) ^ 2 * F := by
-    have i1 := integrable_weight_sq (w := w) hf
-    have i2 := integrable_weight_sq (w := w) hg
-    have h1 : |∫ x in (0 : ℝ)..1, w.bounceWeight x * (Ω x * g x * f x)| ≤
-        ∫ x in (0 : ℝ)..1, (ν / (2 * τ) * (w.bounceWeight x * f x ^ 2) +
-          Ω₁ ^ 2 * τ / (2 * ν) * (w.bounceWeight x * g x ^ 2)) := by
-      refine (intervalIntegral.abs_integral_le_integral_abs zero_le_one).trans ?_
-      refine intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one
-        (integrable_weight ((hΩ.mul hg).mul hf)).abs ((i1.const_mul _).add (i2.const_mul _))
-        fun x hx => ?_
-      have hT := w.bounceWeight_nonneg x hx
-      rw [abs_mul, abs_of_nonneg hT, abs_mul, abs_mul]
-      have h2 : |Ω x| * |g x| * |f x| ≤ Ω₁ * |g x| * |f x| := by
-        have := hle x hx
-        gcongr
-      have h3 : Ω₁ * |g x| * |f x| ≤ ν / (2 * τ) * f x ^ 2 + Ω₁ ^ 2 * τ / (2 * ν) * g x ^ 2 := by
-        have h4 : ν / (2 * τ) * f x ^ 2 + Ω₁ ^ 2 * τ / (2 * ν) * g x ^ 2 - Ω₁ * |g x| * |f x| =
-            (ν * |f x| - Ω₁ * τ * |g x|) ^ 2 / (2 * τ * ν) := by
-          rw [← sq_abs (f x), ← sq_abs (g x)]
-          field_simp
-          ring
-        have h5 : 0 ≤ (ν * |f x| - Ω₁ * τ * |g x|) ^ 2 / (2 * τ * ν) := by positivity
-        linarith
-      have h6 := mul_le_mul_of_nonneg_left (h2.trans h3) hT
-      linarith
-    rw [← hEF, intervalIntegral.integral_add (i1.const_mul _) (i2.const_mul _),
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at h1
-    have h2 := mul_le_mul_of_nonneg_left hE (by positivity : 0 ≤ ν / (2 * τ))
-    have h3 := mul_le_mul_of_nonneg_left hF (by positivity : 0 ≤ Ω₁ ^ 2 * τ / (2 * ν))
-    have h4 : ν / (2 * τ) * (τ * E) = ν / 2 * E := by field_simp
-    have h5 : ν / 2 * E ≤ Ω₁ ^ 2 * τ / (2 * ν) * (τ * F) := by linarith
-    have h6 : Ω₁ ^ 2 * τ / (2 * ν) * (τ * F) = ν / 2 * ((Ω₁ * τ / ν) ^ 2 * F) := by field_simp
-    rw [h6] at h5
-    exact le_of_mul_le_mul_left h5 (by positivity)
-  have e1 := integral_cos h hν.ne' hΩ ha h.deriv_cos h.cos_one h.continuousOn_cosFlux hpi
-  have c1 : Epp ≤ (Ω₁ * τ / ν) ^ 2 * Err := hyoung ha hb ba bb (by
-    rw [e1, abs_neg, abs_of_nonneg (mul_nonneg hν.le hEpp0)])
-  have e2 := integral_parts hqc hFc hdc hqd hdd (by rw [h.sinFlux_zero, h₀.sinFlux_zero, sub_zero])
-    hd1 hqi
-  have e3 : ∫ x in (0 : ℝ)..1, w.bounceWeight x * (Ω x * a x * (b x - b₀ x)) = ν * Edd := by
-    rw [hEdd, ← neg_neg (∫ x in (0 : ℝ)..1, (r x - r₀ x) * (r x - r₀ x) / w.diffusion x), ← e2,
-      ← intervalIntegral.integral_neg, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun x _ => ?_
-    field_simp
-  have c2 : Edd ≤ (Ω₁ * τ / ν) ^ 2 * Epp := hyoung hdc ha bd ba (by
-    rw [e3, abs_of_nonneg (mul_nonneg hν.le (dissipation_nonneg (w := w) _))])
-  -- the difference of the two fluxes
-  have f1 := two_mul_flux h hν.ne' hΩ
-  have f2 := integral_sin h₀ hν.ne' h0 hb h.deriv_sin h.sin_one h.continuousOn_sinFlux hri
-  have f3 := integral_sin h₀ hν.ne' h0 h₀.continuousOn_sin h₀.deriv_sin h₀.sin_one
-    h₀.continuousOn_sinFlux hr₀i
-  simp only [Pi.zero_apply, zero_mul, mul_zero, intervalIntegral.integral_zero, sub_zero] at f2 f3
-  have f4 : Edd = (∫ x in (0 : ℝ)..1, r₀ x * r₀ x / w.diffusion x) -
-      2 * (∫ x in (0 : ℝ)..1, r₀ x * r x / w.diffusion x) + Err := by
-    rw [hEdd, hErr, ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub hr₀i
-      (hmix.const_mul 2), ← intervalIntegral.integral_add (hr₀i.sub (hmix.const_mul 2)) hri]
-    exact intervalIntegral.integral_congr fun x _ => by ring
-  have f5 : 2 * w.flux b₀ = 2 * w.flux b + ν * (Epp + Edd) := by
-    rw [f4]
-    simp only [flux] at f1 ⊢
-    linarith
+  have c1 : Epp ≤ (Ω₁ * τ / ν) ^ 2 * Err :=
+    dissipation_le_of_coupling hν hτ0 hΩ hle ha hb
+      (integral_sq_le ha h.deriv_cos h.cos_one h.continuousOn_cosFlux hpi hD hτi hτ)
+      (integral_sq_le hb h.deriv_sin h.sin_one h.continuousOn_sinFlux hri hD hτi hτ) (by
+        rw [integral_cos h hν.ne' hΩ ha h.deriv_cos h.cos_one h.continuousOn_cosFlux hpi, abs_neg,
+          abs_of_nonneg (mul_nonneg hν.le hEpp0)])
   have f6 : Epp + Edd ≤ ((Ω₁ * τ / ν) ^ 2 + (Ω₁ * τ / ν) ^ 4) * (Epp + Err) := by
     have g1 : (Ω₁ * τ / ν) ^ 2 * Epp ≤ (Ω₁ * τ / ν) ^ 2 * ((Ω₁ * τ / ν) ^ 2 * Err) :=
       mul_le_mul_of_nonneg_left c1 (by positivity)

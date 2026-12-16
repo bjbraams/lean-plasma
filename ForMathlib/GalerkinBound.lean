@@ -13,6 +13,8 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 # Variational solution of symmetric positive linear equations
 
+The minimum of a quadratic functional on a subspace bounds the exact value.
+
 ## i. Overview
 
 Let `A` be a symmetric linear map on a real inner product space and `b` a vector. The quadratic

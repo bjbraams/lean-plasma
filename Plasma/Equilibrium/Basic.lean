@@ -10,6 +10,8 @@ public import Plasma.ElectromagneticField.Energy
 
 # Static equilibrium of a conducting fluid
 
+The balance between the magnetic force and the pressure gradient in a plasma at rest.
+
 ## i. Overview
 
 A plasma at rest is in equilibrium if the magnetic force balances the gradient of the pressure,

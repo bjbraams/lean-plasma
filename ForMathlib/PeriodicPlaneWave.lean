@@ -11,6 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 # Plane waves with a complex amplitude and a complex frequency
 
+Derivatives of plane waves multiply the complex amplitude.
+
 ## i. Overview
 
 For integers `k` and `l` and complex numbers `a` and `s` the function

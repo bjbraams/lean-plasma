@@ -12,6 +12,8 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 # A source without a periodic response on a rational magnetic surface
 
+A periodic solution needs a source without mean value along closed field lines.
+
 ## i. Overview
 
 On a toroidal magnetic surface with poloidal angle `θ` and toroidal angle `ζ`, straight field lines

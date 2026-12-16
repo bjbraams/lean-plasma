@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 # Distribution functions without entropy production
 
+Only Maxwellians with common temperature and mean velocity produce no entropy.
+
 ## i. Overview
 
 Coulomb collisions of two particles with velocities `v` and `v'` produce no entropy if the
@@ -153,6 +155,35 @@ private lemma coeff_neg_of_integrable {f : EuclideanSpace ℝ (Fin 3) → ℝ} (
 
 -/
 
+/-- The exponential of the quadratic function `m p ⬝ v + (m c / 2) |v|²` with `c < 0` is a
+Maxwellian with the temperature `-1 / c`, in units of energy, and the mean velocity `-p / c`. The
+temperature and the mean velocity do not depend on the mass. -/
+private lemma exists_eq_maxwellian (s : Species) (kB : BoltzmannConstant)
+    {f : EuclideanSpace ℝ (Fin 3) → ℝ} {K c : ℝ} (hK : 0 < K) (hc : c < 0) (hW : 0 < -1 / c)
+    (p : EuclideanSpace ℝ (Fin 3))
+    (hf : ∀ v, f v = K * Real.exp (⟪s.mass • p, v⟫_ℝ + s.mass * c / 2 * ‖v‖ ^ 2)) :
+    ∃ n : ℝ, 0 < n ∧
+      f = s.maxwellian kB (temperatureOfEnergy kB (-1 / c) hW.le) n ((-1 / c) • p) := by
+  set T := temperatureOfEnergy kB (-1 / c) hW.le with hT
+  set u := (-1 / c) • p with hu
+  have hvt := s.thermalSpeed_pos kB T (temperatureOfEnergy_pos kB hW)
+  have hm := s.mass_pos
+  have hvt2 : s.thermalSpeed kB T ^ 2 = 2 * (-1 / c) / s.mass := by
+    rw [hT, Species.thermalSpeed_temperatureOfEnergy_sq]
+  refine ⟨K * Real.exp (‖u‖ ^ 2 / s.thermalSpeed kB T ^ 2) *
+    (√Real.pi * s.thermalSpeed kB T) ^ 3, by positivity, ?_⟩
+  funext v
+  have h3 : (√Real.pi * s.thermalSpeed kB T) ^ 3 ≠ 0 := by positivity
+  rw [Species.maxwellian, mul_div_cancel_right₀ _ h3, hf v, mul_assoc, ← Real.exp_add]
+  congr 2
+  have h4 : p = (-c) • u := by
+    rw [hu, smul_smul, neg_mul, mul_div_cancel₀ _ hc.ne, neg_neg, one_smul]
+  rw [norm_sub_sq_real, hvt2, h4, real_inner_smul_left, real_inner_smul_left,
+    real_inner_comm u v]
+  have hc0 := hc.ne
+  field_simp
+  ring
+
 /-- Let the species of a plasma be the vertices of a connected graph. If collisions of each species
 with itself and with its neighbours in the graph produce no entropy, then all distribution functions
 are Maxwellians with a common temperature and a common mean velocity. -/
@@ -207,30 +238,8 @@ lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGra
     have : 0 ≤ (s a₀).mass * c / 2 := by positivity
     linarith
   have hW : 0 < -1 / c := div_pos_of_neg_of_neg (by norm_num) hc
-  refine ⟨temperatureOfEnergy kB (-1 / c) hW.le, (-1 / c) • p,
-    temperatureOfEnergy_pos kB hW, fun a => ?_⟩
-  set T := temperatureOfEnergy kB (-1 / c) hW.le with hT
-  set u := (-1 / c) • p with hu
-  have hTpos : 0 < (T : ℝ) := temperatureOfEnergy_pos kB hW
-  have hvt := (s a).thermalSpeed_pos kB T hTpos
-  have hm := (s a).mass_pos
-  have hvt2 : (s a).thermalSpeed kB T ^ 2 = 2 * (-1 / c) / (s a).mass := by
-    rw [hT, Species.thermalSpeed_temperatureOfEnergy_sq]
-  refine ⟨f a 0 * Real.exp (‖u‖ ^ 2 / (s a).thermalSpeed kB T ^ 2) *
-    (√Real.pi * (s a).thermalSpeed kB T) ^ 3, ?_, ?_⟩
-  · have := hpos a 0
-    positivity
-  · funext v
-    have h3 : (√Real.pi * (s a).thermalSpeed kB T) ^ 3 ≠ 0 := by positivity
-    rw [Species.maxwellian, mul_div_cancel_right₀ _ h3, hexp a v, mul_assoc, ← Real.exp_add]
-    congr 2
-    have h4 : p = (-c) • u := by
-      rw [hu, smul_smul, neg_mul, mul_div_cancel₀ _ hc.ne, neg_neg, one_smul]
-    rw [norm_sub_sq_real, hvt2, h4, real_inner_smul_left, real_inner_smul_left,
-      real_inner_comm u v]
-    have hc0 := hc.ne
-    field_simp
-    ring
+  exact ⟨temperatureOfEnergy kB (-1 / c) hW.le, (-1 / c) • p, temperatureOfEnergy_pos kB hW,
+    fun a => exists_eq_maxwellian (s a) kB (hpos a 0) hc hW p (hexp a)⟩
 
 /-- If collisions of a species with itself produce no entropy, then the distribution function is a
 Maxwellian. -/

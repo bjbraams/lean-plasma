@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The momentum transfer in Coulomb scattering
 
+The loss of parallel momentum in a Coulomb collision and the Coulomb logarithm.
+
 ## i. Overview
 
 In a Coulomb collision with impact parameter `b` the relative velocity is deflected by the angle
@@ -45,6 +47,8 @@ plasma the upper cutoff is of the order of the Debye length, which is a separate
 
 * P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
   [ref: helander_sigmar_2002]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 34, for the Coulomb
+  logarithm in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

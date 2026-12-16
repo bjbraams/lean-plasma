@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.Gamma
 
 # Diffusion in the banana regime
 
+The particle flux of a torus at low collision frequency.
+
 ## i. Overview
 
 In an axisymmetric torus the radial velocity of a guiding center is the derivative of

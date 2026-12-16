@@ -13,6 +13,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 
 # Diffusion of the poloidal field in a cylinder
 
+The penetration of the current into a resistive plasma column.
+
 ## i. Overview
 
 In a straight cylinder with the axis along `z` the axial current density `j(t, r)` and the axial

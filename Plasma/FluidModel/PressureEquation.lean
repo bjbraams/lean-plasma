@@ -10,6 +10,8 @@ public import Plasma.FluidModel.MomentumEquation
 
 # The equations for the pressure tensor and the internal energy
 
+The change of the pressure tensor and the internal energy by flow, heat and collisions.
+
 ## i. Overview
 
 The second moments of the kinetic equation about the mean velocity give an equation for the pressure
@@ -44,6 +46,8 @@ given point.
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on moment
   equations. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 36, for the equation for
+  the internal energy of a species. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
@@ -385,6 +389,18 @@ lemma heatFlux_eq_sum (hf : HasBoundedVelocities f R) (t : Time) (x : Space) (k 
     hf.integral_add_mul t x (by fun_prop) (by fun_prop)]
   ring
 
+/-- The derivative of the sum of three functions divided by a constant. -/
+private lemma fderiv_add_add_div {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {g₀ g₁ g₂ : V → ℝ} {y : V} (h₀ : DifferentiableAt ℝ g₀ y) (h₁ : DifferentiableAt ℝ g₁ y)
+    (h₂ : DifferentiableAt ℝ g₂ y) (c : ℝ) (w : V) :
+    fderiv ℝ (fun y => (g₀ y + g₁ y + g₂ y) / c) y w =
+      (fderiv ℝ g₀ y w + fderiv ℝ g₁ y w + fderiv ℝ g₂ y w) / c := by
+  simp only [div_eq_mul_inv]
+  rw [fderiv_mul_const (h₀.fun_add h₁ |>.fun_add h₂), fderiv_fun_add (h₀.fun_add h₁) h₂,
+    fderiv_fun_add h₀ h₁]
+  simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+  ring
+
 /-- The equation for the internal energy `3 p / 2`. It changes by compression, by the work of the
 pressure in the moving fluid, by the divergence of the heat flux and by collisions. -/
 lemma IsKineticSolution.internalEnergy_equation
@@ -404,29 +420,20 @@ lemma IsKineticSolution.internalEnergy_equation
   have hpt : ∂ₜ (fun t => pressure (f t x) s) t =
       (∂ₜ (fun t => pressureTensor (f t x) s 0 0) t + ∂ₜ (fun t => pressureTensor (f t x) s 1 1) t +
         ∂ₜ (fun t => pressureTensor (f t x) s 2 2) t) / 3 := by
-    simp only [pressure, Matrix.trace_fin_three, div_eq_mul_inv, Time.deriv_eq]
-    rw [fderiv_mul_const ((hPt 0).fun_add (hPt 1) |>.fun_add (hPt 2)),
-      fderiv_fun_add ((hPt 0).fun_add (hPt 1)) (hPt 2), fderiv_fun_add (hPt 0) (hPt 1)]
-    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    ring
+    simp only [pressure, Matrix.trace_fin_three, Time.deriv_eq]
+    exact fderiv_add_add_div (hPt 0) (hPt 1) (hPt 2) 3 1
   have hpx (k : Fin 3) : ∂[k] (fun x => pressure (f t x) s) x =
       (∂[k] (fun x => pressureTensor (f t x) s 0 0) x +
         ∂[k] (fun x => pressureTensor (f t x) s 1 1) x +
           ∂[k] (fun x => pressureTensor (f t x) s 2 2) x) / 3 := by
-    simp only [pressure, Matrix.trace_fin_three, div_eq_mul_inv, Space.deriv_eq]
-    rw [fderiv_mul_const ((hPx 0).fun_add (hPx 1) |>.fun_add (hPx 2)),
-      fderiv_fun_add ((hPx 0).fun_add (hPx 1)) (hPx 2), fderiv_fun_add (hPx 0) (hPx 1)]
-    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    ring
+    simp only [pressure, Matrix.trace_fin_three, Space.deriv_eq]
+    exact fderiv_add_add_div (hPx 0) (hPx 1) (hPx 2) 3 _
   have hhx (k : Fin 3) : ∂[k] (fun x => heatFlux (f t x) s k) x =
       (∂[k] (fun x => heatFluxTensor (f t x) s 0 0 k) x +
         ∂[k] (fun x => heatFluxTensor (f t x) s 1 1 k) x +
           ∂[k] (fun x => heatFluxTensor (f t x) s 2 2 k) x) / 2 := by
-    simp only [heatFlux_eq_sum hf, Fin.sum_univ_three, div_eq_mul_inv, Space.deriv_eq]
-    rw [fderiv_mul_const ((hH 0 k).fun_add (hH 1 k) |>.fun_add (hH 2 k)),
-      fderiv_fun_add ((hH 0 k).fun_add (hH 1 k)) (hH 2 k), fderiv_fun_add (hH 0 k) (hH 1 k)]
-    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    ring
+    simp only [heatFlux_eq_sum hf, Fin.sum_univ_three, Space.deriv_eq]
+    exact fderiv_add_add_div (hH 0 k) (hH 1 k) (hH 2 k) 2 _
   have hsym (i j : Fin 3) : pressureTensor (f t x) s i j = pressureTensor (f t x) s j i :=
     congrFun (congrFun (pressureTensor_transpose (f t x) s) j) i
   have hcol (i : Fin 3) := h.integrable_mul_collision hf

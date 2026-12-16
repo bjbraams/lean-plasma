@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The converse of Suydam's criterion
 
+A pressure gradient above the limit gives an unstable local displacement.
+
 ## i. Overview
 
 Let `r_s` be a resonant radius of a screw pinch at which the safety factor has a nonzero derivative.
@@ -99,6 +101,25 @@ private lemma marginal_form {A M s y y' : ℝ} (hA : 0 < A) (hM : 0 ≤ M) (hs :
   have h4 := nonneg_of_mul_nonneg_right h3 ha
   linarith
 
+/-- The derivative of `w ξ²` for the multiplier `w = A x / 2 + A x √x` with `x = r - r_s > 0`. -/
+private lemma hasDerivAt_multiplier_mul_sq {ξ : ℝ → ℝ} {A rs r y : ℝ} (hr : 0 < r - rs)
+    (hξ : HasDerivAt ξ y r) :
+    HasDerivAt (fun r => (A / 2 * (r - rs) + A * ((r - rs) * √(r - rs))) * ξ r ^ 2)
+      ((A / 2 + A * (3 / 2 * √(r - rs))) * ξ r ^ 2 +
+        (A / 2 * (r - rs) + A * ((r - rs) * √(r - rs))) * (2 * ξ r * y)) r := by
+  have h1 := (hasDerivAt_id' r).sub_const rs
+  have h2 := h1.sqrt (hr).ne'
+  refine (((h1.const_mul (A / 2)).fun_add ((h1.fun_mul h2).const_mul A)).fun_mul
+    ((hξ).fun_pow 2)).congr_deriv ?_
+  have h3 : √(r - rs) ≠ 0 := (sqrt_pos.mpr (hr)).ne'
+  have h4 : √(r - rs) * √(r - rs) = r - rs := mul_self_sqrt (hr).le
+  have h5 : (r - rs) * (1 / (2 * √(r - rs))) = √(r - rs) / 2 := by
+    rw [mul_one_div, div_eq_div_iff (mul_ne_zero two_ne_zero h3) two_ne_zero]
+    linarith
+  rw [h5]
+  push_cast
+  ring
+
 /-- Let `f ≥ A x² - M x³` and `g ≥ -A / 4 - M x` for small `x = r - r_s > 0`, with `A > 0`. Then the
 energy is nonnegative for every trial function that vanishes at the ends of an interval to the right
 of `r_s` and sufficiently close to it. -/
@@ -124,21 +145,8 @@ lemma radialEnergy_nonneg_right {f g : ℝ → ℝ} {A M rs δ : ℝ} (hA : 0 < 
   have hw : ∀ r ∈ Set.uIcc a b, HasDerivAt
       (fun r => (A / 2 * (r - rs) + A * ((r - rs) * √(r - rs))) * ξ r ^ 2)
       ((A / 2 + A * (3 / 2 * √(r - rs))) * ξ r ^ 2 +
-        (A / 2 * (r - rs) + A * ((r - rs) * √(r - rs))) * (2 * ξ r * ξ' r)) r := by
-    intro r hr
-    rw [hu] at hr
-    have h1 := (hasDerivAt_id' r).sub_const rs
-    have h2 := h1.sqrt (hx hr).ne'
-    refine (((h1.const_mul (A / 2)).fun_add ((h1.fun_mul h2).const_mul A)).fun_mul
-      ((hξ r hr).fun_pow 2)).congr_deriv ?_
-    have h3 : √(r - rs) ≠ 0 := (sqrt_pos.mpr (hx hr)).ne'
-    have h4 : √(r - rs) * √(r - rs) = r - rs := mul_self_sqrt (hx hr).le
-    have h5 : (r - rs) * (1 / (2 * √(r - rs))) = √(r - rs) / 2 := by
-      rw [mul_one_div, div_eq_div_iff (mul_ne_zero two_ne_zero h3) two_ne_zero]
-      linarith
-    rw [h5]
-    push_cast
-    ring
+        (A / 2 * (r - rs) + A * ((r - rs) * √(r - rs))) * (2 * ξ r * ξ' r)) r :=
+    fun r hr => hasDerivAt_multiplier_mul_sq (hx (hu ▸ hr)) (hξ r (hu ▸ hr))
   have c1 : ContinuousOn (fun r => (A / 2 + A * (3 / 2 * √(r - rs))) * ξ r ^ 2 +
       (A / 2 * (r - rs) + A * ((r - rs) * √(r - rs))) * (2 * ξ r * ξ' r)) (Set.uIcc a b) := by
     rw [hu]
@@ -368,24 +376,9 @@ lemma radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 
     ((e1.and e2).and (Ioi_mem_nhds hrs))
   rw [Real.ball_eq_Ioo] at hball
   have hsub : Set.Ioo (rs - ε) (rs + ε) ⊆ Set.Ioi 0 := fun r hr => (hball r hr).2
-  have hne3 : ∀ r ∈ Set.Ioo (rs - ε) (rs + ε), r ≠ 0 := fun r hr => (hsub hr : 0 < r).ne'
-  have hne : ∀ r ∈ Set.Ioo (rs - ε) (rs + ε), k ^ 2 * r ^ 2 + m ^ 2 ≠ 0 := fun r hr => by
-    have := hne3 r hr
-    positivity
-  have hne2 : ∀ r ∈ Set.Ioo (rs - ε) (rs + ε), (k ^ 2 * r ^ 2 + m ^ 2) ^ 2 ≠ 0 := fun r hr =>
-    pow_ne_zero 2 (hne r hr)
-  have c1 := P.continuousOn_Bθ.mono hsub
-  have c2 := P.continuousOn_Bz.mono hsub
-  have c3 := P.continuousOn_p'.mono hsub
-  have cF : ContinuousOn (P.waveVectorDotField k m) (Set.Ioo (rs - ε) (rs + ε)) := by
-    unfold waveVectorDotField
-    fun_prop (disch := assumption)
-  refine radialEnergy_nonneg_near (M := M₁ + M₂) hA0 (by positivity) hε ?_ ?_
+  refine radialEnergy_nonneg_near (M := M₁ + M₂) hA0 (by positivity) hε
+    ((continuousOn_newcombF hk).mono hsub) ((continuousOn_newcombG hk).mono hsub)
     (fun r hr => ?_) (fun r hr => ?_)
-  · unfold newcombF
-    fun_prop (disch := assumption)
-  · unfold newcombG
-    fun_prop (disch := assumption)
   · have h1 := (abs_le.mp (hball r hr).1.1).1
     have h2 : 0 ≤ M₂ * |r - rs| ^ 3 := by positivity
     linarith

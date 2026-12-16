@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The collisional regime of neoclassical transport
 
+Diffusion in a torus when the mean free path is short.
+
 ## i. Overview
 
 In a tokamak with circular surfaces, safety factor `q` and major radius `R`, the perturbation `g` of
@@ -82,12 +84,20 @@ open MeasureTheory Set
 def IsPitchAngleScattering (g' h : ℝ → ℝ) : Prop :=
   ∀ ξ, HasDerivAt (fun ξ => (1 - ξ ^ 2) / 2 * g' ξ) (h ξ) ξ
 
+/-- The source of the pitch-angle scattering has the integral zero, which is the conservation of
+particles. -/
+private lemma IsPitchAngleScattering.integral_eq_zero_of_continuousOn {g' S : ℝ → ℝ}
+    (h : IsPitchAngleScattering g' S) (hS : ContinuousOn S (Icc (-1) 1)) :
+    ∫ ξ in (-1 : ℝ)..1, S ξ = 0 := by
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun ξ _ => h ξ)]
+  · norm_num
+  · refine ContinuousOn.intervalIntegrable ?_
+    rwa [uIcc_of_le (by norm_num)]
+
 /-- Pitch-angle scattering conserves the number of particles. -/
 lemma IsPitchAngleScattering.integral_eq_zero {g' h : ℝ → ℝ} (hg : IsPitchAngleScattering g' h)
-    (hh : Continuous h) : ∫ ξ in (-1 : ℝ)..1, h ξ = 0 := by
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun ξ _ => hg ξ)
-    (hh.intervalIntegrable _ _)]
-  norm_num
+    (hh : Continuous h) : ∫ ξ in (-1 : ℝ)..1, h ξ = 0 :=
+  hg.integral_eq_zero_of_continuousOn hh.continuousOn
 
 /-- If the result of pitch-angle scattering is `s ξ`, then the derivative is `- s` for each `ξ`
 between `-1` and `1`. For `s = 0` the function does not depend on `ξ`. -/
@@ -219,6 +229,28 @@ lemma IsCollisionalExpansion.flow_eq (h : IsCollisionalExpansion v Ω R k a aθ 
   rw [eq_linear_of_deriv (h.deriv_b_pitch θ) hbξ hξ]
   ring
 
+/-- The integral over the pitch angle of a flow `A ξ + D ξ²` and the radial drift with a factor
+`S`. -/
+private lemma integral_flow_add_drift (v Ω R A D S : ℝ) :
+    ∫ ξ in (-1 : ℝ)..1, (A * ξ + D * ξ ^ 2 + radialDriftAmplitude v Ω R ξ * S) =
+      2 / 3 * D + 4 * v ^ 2 / (3 * Ω * R) * S := by
+  have hw : Continuous (radialDriftAmplitude v Ω R) := by
+    unfold radialDriftAmplitude
+    fun_prop
+  have h8 : ∫ ξ in (-1 : ℝ)..1, radialDriftAmplitude v Ω R ξ = 4 * v ^ 2 / (3 * Ω * R) := by
+    linear_combination 2 * average_radialDriftAmplitude v Ω R
+  rw [intervalIntegral.integral_add
+    ((by fun_prop : Continuous fun ξ : ℝ => A * ξ + D * ξ ^ 2).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun ξ : ℝ =>
+      radialDriftAmplitude v Ω R ξ * S).intervalIntegrable _ _),
+    intervalIntegral.integral_add
+    ((by fun_prop : Continuous fun ξ : ℝ => A * ξ).intervalIntegrable _ _)
+    ((by fun_prop : Continuous fun ξ : ℝ => D * ξ ^ 2).intervalIntegrable _ _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_mul_const, integral_id, integral_pow, h8]
+  norm_num
+  ring
+
 /-- The balance of the parallel flow and the radial drift, `k² a'' = 3 W sin θ` with the average
 `W = 2 v² / (3 Ω R)` of the drift. -/
 lemma IsCollisionalExpansion.hasDerivAt_angle (h : IsCollisionalExpansion v Ω R k a aθ aξ b bθ
@@ -239,45 +271,18 @@ lemma IsCollisionalExpansion.hasDerivAt_angle (h : IsCollisionalExpansion v Ω R
       funext fun θ => h.flow_eq θ hξ]
     exact (h.deriv_b_angle θ 0).fun_sub ((h2.const_mul k).mul_const ξ)
   -- the conservation of particles in the third equation
-  have h4 : ∫ ξ in (-1 : ℝ)..1, (k * ξ * bθ θ ξ + radialDriftAmplitude v Ω R ξ * Real.sin θ) =
-      0 := by
-    have h5 : EqOn (fun ξ => k * ξ * bθ θ ξ + radialDriftAmplitude v Ω R ξ * Real.sin θ)
-        (fun ξ => k * ξ * (bθ θ 0 - k * s * ξ) + radialDriftAmplitude v Ω R ξ * Real.sin θ)
-        (Icc (-1) 1) := fun ξ hξ => by simp only [h3 ξ hξ]
-    have hc : Continuous fun ξ =>
-        k * ξ * (bθ θ 0 - k * s * ξ) + radialDriftAmplitude v Ω R ξ * Real.sin θ := by
-      simp only [radialDriftAmplitude]
-      fun_prop
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun ξ _ => h.second θ ξ)]
-    · norm_num
-    · refine ContinuousOn.intervalIntegrable ?_
-      rw [uIcc_of_le (by norm_num)]
-      exact hc.continuousOn.congr h5
-  have h6 : ∫ ξ in (-1 : ℝ)..1, (k * ξ * bθ θ ξ + radialDriftAmplitude v Ω R ξ * Real.sin θ) =
-      ∫ ξ in (-1 : ℝ)..1, ((k * bθ θ 0) * ξ + (-(k ^ 2 * s)) * ξ ^ 2 +
-        radialDriftAmplitude v Ω R ξ * Real.sin θ) := by
-    refine intervalIntegral.integral_congr fun ξ hξ => ?_
-    rw [uIcc_of_le (by norm_num)] at hξ
+  have h5 : EqOn (fun ξ => k * ξ * bθ θ ξ + radialDriftAmplitude v Ω R ξ * Real.sin θ)
+      (fun ξ => (k * bθ θ 0) * ξ + (-(k ^ 2 * s)) * ξ ^ 2 +
+        radialDriftAmplitude v Ω R ξ * Real.sin θ) (Icc (-1) 1) := fun ξ hξ => by
     simp only [h3 ξ hξ]
     ring
-  have hw : Continuous (radialDriftAmplitude v Ω R) := by
-    unfold radialDriftAmplitude
+  have hc : Continuous fun ξ => (k * bθ θ 0) * ξ + (-(k ^ 2 * s)) * ξ ^ 2 +
+      radialDriftAmplitude v Ω R ξ * Real.sin θ := by
+    simp only [radialDriftAmplitude]
     fun_prop
-  have h7 := average_radialDriftAmplitude v Ω R
-  rw [h6, intervalIntegral.integral_add
-    ((by fun_prop : Continuous fun ξ : ℝ => (k * bθ θ 0) * ξ +
-      (-(k ^ 2 * s)) * ξ ^ 2).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun ξ : ℝ =>
-      radialDriftAmplitude v Ω R ξ * Real.sin θ).intervalIntegrable _ _),
-      intervalIntegral.integral_add
-    ((by fun_prop : Continuous fun ξ : ℝ => (k * bθ θ 0) * ξ).intervalIntegrable _ _)
-    ((by fun_prop : Continuous fun ξ : ℝ => (-(k ^ 2 * s)) * ξ ^ 2).intervalIntegrable _ _),
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_mul_const, integral_id, integral_pow] at h4
-  norm_num at h4
-  have h8 : ∫ ξ in (-1 : ℝ)..1, radialDriftAmplitude v Ω R ξ = 4 * v ^ 2 / (3 * Ω * R) := by
-    linear_combination 2 * h7
-  rw [h8] at h4
+  have h4 := (h.second θ).integral_eq_zero_of_continuousOn (hc.continuousOn.congr h5)
+  rw [intervalIntegral.integral_congr (by rwa [uIcc_of_le (by norm_num)]),
+    integral_flow_add_drift] at h4
   refine h2.congr_deriv ?_
   have h9 : k ^ 2 * s = 2 * v ^ 2 / (Ω * R) * Real.sin θ := by
     have h10 : 4 * v ^ 2 / (3 * Ω * R) = 2 / 3 * (2 * v ^ 2 / (Ω * R)) := by

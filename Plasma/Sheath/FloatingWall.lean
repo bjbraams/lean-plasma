@@ -11,6 +11,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 # The potential of a floating wall
 
+The voltage at which a wall receives equal currents of electrons and ions.
+
 ## i. Overview
 
 A wall in contact with a plasma is negative with respect to the plasma. The potential reflects most

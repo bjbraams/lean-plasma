@@ -12,6 +12,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # The kinetic equation
 
+The evolution of the distribution function of a species in position and velocity.
+
 ## i. Overview
 
 The distribution function `f(t, x, v)` of a species changes by the motion of the particles in
@@ -59,6 +61,8 @@ different values at velocities with equal energy.
 
 * J. H. Jeans, On the theory of star-streaming and the structure of the universe, Mon. Not. R.
   Astron. Soc. 76, 70 (1915). [ref: jeans_1915]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 35, for the kinetic
+  equation with a collision term. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

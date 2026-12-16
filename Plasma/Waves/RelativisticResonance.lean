@@ -16,6 +16,8 @@ import Mathlib.Tactic.Positivity
 
 # The relativistic cyclotron resonance
 
+The resonant momenta of an electron form a conic section.
+
 ## i. Overview
 
 An electron with the momentum `p` and the relativistic factor `γ = √(1 + p² / (m c)²)` is in

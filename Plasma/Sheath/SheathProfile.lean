@@ -16,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 # The profile of the potential in a sheath
 
+The monotonic decrease of the potential from the plasma to the wall.
+
 ## i. Overview
 
 In a planar sheath the scaled potential drop `x` obeys Poisson's equation `x'' = n_i - n_e`, where

@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 # The virial theorem
 
+A plasma cannot confine itself without external currents or walls.
+
 ## i. Overview
 
 In a static equilibrium the total stress `T = (p + B² / (2 μ₀)) I - B B / μ₀` has no divergence. The
@@ -117,6 +119,25 @@ theorem integral_box_virial (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff 
 
 -/
 
+/-- A continuous nonnegative function on three-dimensional space is zero if its integrals over the
+cubes about the origin vanish. -/
+private lemma eq_zero_of_integral_box_eq_zero {g : (Fin 3 → ℝ) → ℝ} (hcont : Continuous g)
+    (hg0 : ∀ y, 0 ≤ g y)
+    (hzero : ∀ R, 0 ≤ R → ∫ y in Set.Icc (fun _ => -R) (fun _ => R), g y = 0) (y : Fin 3 → ℝ) :
+    g y = 0 := by
+  set R := ‖y‖ + 1
+  have hR : 0 ≤ R := by positivity
+  have hsub : Metric.ball (0 : Fin 3 → ℝ) R ⊆ Set.Icc (fun _ => -R) fun _ => R := by
+    intro z hz
+    rw [mem_ball_zero_iff] at hz
+    have h1 (i : Fin 3) := abs_le.mp ((norm_le_pi_norm z i).trans hz.le)
+    exact ⟨fun i => (h1 i).1, fun i => (h1 i).2⟩
+  have h1 := (setIntegral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall hg0)
+    (hcont.continuousOn.integrableOn_compact isCompact_Icc)).mp (hzero R hR)
+  have h2 := ae_restrict_of_ae_restrict_of_subset hsub h1
+  exact Measure.eqOn_open_of_ae_eq (g := 0) h2 Metric.isOpen_ball hcont.continuousOn
+    continuousOn_const (by simp [R] : y ∈ Metric.ball 0 R)
+
 /-- An equilibrium in all of space with nonnegative pressure is trivial if the flux of `x ⬝ T`
 through the surface of large cubes tends to zero. -/
 lemma eq_zero_of_tendsto_boxFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
@@ -148,21 +169,7 @@ lemma eq_zero_of_tendsto_boxFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : Cont
     have hsub : Set.Icc (fun _ : Fin 3 => -R) (fun _ => R) ⊆ Set.Icc (fun _ => -R') fun _ => R' :=
       Set.Icc_subset_Icc (fun _ => neg_le_neg hR') fun _ => hR'
     exact Eventually.of_forall hsub
-  -- A continuous nonnegative function with vanishing integral is zero.
-  have hgx : g (fun i => x i) = 0 := by
-    set y : Fin 3 → ℝ := fun i => x i
-    set R := ‖y‖ + 1
-    have hR : 0 ≤ R := by positivity
-    have hsub : Metric.ball (0 : Fin 3 → ℝ) R ⊆ Set.Icc (fun _ => -R) fun _ => R := by
-      intro z hz
-      rw [mem_ball_zero_iff] at hz
-      have h1 (i : Fin 3) := abs_le.mp ((norm_le_pi_norm z i).trans hz.le)
-      exact ⟨fun i => (h1 i).1, fun i => (h1 i).2⟩
-    have h1 := (setIntegral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall hg0) (hint R)).mp
-      (hzero R hR)
-    have h2 := ae_restrict_of_ae_restrict_of_subset hsub h1
-    exact Measure.eqOn_open_of_ae_eq (g := 0) h2 Metric.isOpen_ball hcont.continuousOn
-      continuousOn_const (by simp [R] : y ∈ Metric.ball 0 R)
+  have hgx := eq_zero_of_integral_box_eq_zero hcont hg0 hzero fun i => x i
   have hx : pointOfCoord (fun i => x i) = x := by
     ext i
     simp

@@ -14,6 +14,8 @@ import Plasma.VectorCalculus.TimeDerivative
 
 # The magnetic helicity
 
+The linking of field lines and its conservation in an ideal plasma.
+
 ## i. Overview
 
 The magnetic helicity of the field `B = ∇ ⨯ A` in a volume is the integral `∫ A ⬝ B`. The volume

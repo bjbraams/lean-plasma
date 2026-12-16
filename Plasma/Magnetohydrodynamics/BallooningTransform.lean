@@ -18,6 +18,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 # The ballooning transform
 
+Periodic perturbations of a torus as sums of functions on an extended angle.
+
 ## i. Overview
 
 A perturbation in a torus has the period `2 π` in the poloidal angle `θ` and the toroidal angle `ζ`.

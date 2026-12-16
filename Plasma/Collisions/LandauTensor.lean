@@ -15,6 +15,8 @@ import Mathlib.MeasureTheory.Constructions.HaarToSphere
 
 # The tensor of the Landau collision operator
 
+The projection across the relative velocity, divided by the relative speed.
+
 ## i. Overview
 
 In a small-angle Coulomb collision the relative velocity `g` changes by a small vector perpendicular

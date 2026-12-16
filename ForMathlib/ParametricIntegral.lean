@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 # Differentiation of integrals of functions with compact support
 
+The derivative of an integral with respect to a parameter.
+
 ## i. Overview
 
 For a continuously differentiable function `F` of a parameter `p` and a variable `v` that vanishes

@@ -11,6 +11,8 @@ import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 
 # The momentum of the electromagnetic field
 
+The momentum density and the stress tensor of the field, and the force on the charges.
+
 ## i. Overview
 
 The electromagnetic field has the momentum density `ε₀ E ⨯ B`. The Lorentz force
@@ -128,6 +130,22 @@ lemma sum_deriv_tensionTensor {v : Space → EuclideanSpace ℝ (Fin 3)} (hv : D
 
 -/
 
+/-- The derivatives of the Maxwell stress tensor in terms of the derivatives of the electric and
+the magnetic part. -/
+private lemma deriv_maxwellStress {t : Time} (hE : Differentiable ℝ (E t))
+    (hB : Differentiable ℝ (B t)) (x : Space) (i j : Fin 3) :
+    ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x =
+      𝓕.ε₀ * ∂[j] (fun x => tensionTensor (E t x) i j) x +
+        𝓕.μ₀⁻¹ * ∂[j] (fun x => tensionTensor (B t x) i j) x := by
+  have hten {v : Space → EuclideanSpace ℝ (Fin 3)} (hv : Differentiable ℝ v) :
+      DifferentiableAt ℝ (fun x => tensionTensor (v x) i j) x := by
+    simp only [tensionTensor, Matrix.of_apply, inner_eq_three]
+    split_ifs <;> fun_prop
+  simp only [maxwellStress, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Space.deriv_eq]
+  rw [fderiv_fun_add ((hten hE).const_mul _) ((hten hB).const_mul _),
+    fderiv_const_mul (hten hE), fderiv_const_mul (hten hB)]
+  rfl
+
 /-- The balance of momentum of the electromagnetic field. The momentum density `ε₀ E ⨯ B` changes by
 the divergence of the Maxwell stress and loses the momentum transferred to the charges by the
 Lorentz force. -/
@@ -157,17 +175,6 @@ lemma IsMaxwellEvolution.momentum_balance (h : IsMaxwellEvolution 𝓕 E B J) {t
     refine (congrArg (fun L => L 1) hd).trans ?_
     simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply, smul_eq_mul,
       ← Time.deriv_eq, Time.deriv_euclid hEt, Time.deriv_euclid hBt]
-  have hT (j : Fin 3) : ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x =
-      𝓕.ε₀ * ∂[j] (fun x => tensionTensor (E t x) i j) x +
-        𝓕.μ₀⁻¹ * ∂[j] (fun x => tensionTensor (B t x) i j) x := by
-    have hten {v : Space → EuclideanSpace ℝ (Fin 3)} (hv : Differentiable ℝ v) :
-        DifferentiableAt ℝ (fun x => tensionTensor (v x) i j) x := by
-      simp only [tensionTensor, Matrix.of_apply, inner_eq_three]
-      split_ifs <;> fun_prop
-    simp only [maxwellStress, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Space.deriv_eq]
-    rw [fderiv_fun_add ((hten hEx).const_mul _) ((hten hBx).const_mul _),
-      fderiv_const_mul (hten hEx), fderiv_const_mul (hten hBx)]
-    rfl
   have hFar (i : Fin 3) : ∂ₜ (fun t => B t x) t i = -(∇ ⨯ E t) x i := by rw [h.faraday]; rfl
   have hAmp (i : Fin 3) : 𝓕.ε₀ * ∂ₜ (fun t => E t x) t i =
       𝓕.μ₀⁻¹ * (∇ ⨯ B t) x i - J t x i := by
@@ -175,8 +182,8 @@ lemma IsMaxwellEvolution.momentum_balance (h : IsMaxwellEvolution 𝓕 E B J) {t
     simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
     field_simp
     ring
-  simp only [hT, Finset.sum_add_distrib, ← Finset.mul_sum, sum_deriv_tensionTensor hEx,
-    sum_deriv_tensionTensor hBx, hG, hdB]
+  simp only [deriv_maxwellStress hEx hBx, Finset.sum_add_distrib, ← Finset.mul_sum,
+    sum_deriv_tensionTensor hEx, sum_deriv_tensionTensor hBx, hG, hdB]
   have hA0 := hAmp 0
   have hA1 := hAmp 1
   have hA2 := hAmp 2

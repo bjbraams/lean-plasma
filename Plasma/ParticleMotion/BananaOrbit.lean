@@ -237,6 +237,38 @@ lemma tendsto_transitTime_barelyPassing (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B�
 noncomputable def bananaOrbitWidth (m q Bθ μ B₀ ε E : ℝ) : ℝ :=
   2 * m * √(4 * ε * μ * B₀ / m * bananaParameter μ B₀ ε E) / (|q| * Bθ)
 
+/-- The energy of a particle determines the square of its parallel velocity, which is
+`(4 ε μ B₀ / m) (k - sin² (θ / 2))` with the parameter `k` of the orbit. -/
+private lemma energy_eq_iff_sq_parallelVelocity (hm : 0 < m) (hμ : 0 < μ) (hB : 0 < B₀)
+    (hε : 0 < ε) (θ v : ℝ) :
+    m * v ^ 2 / 2 + μ * largeAspectField B₀ ε 1 θ = E ↔
+      v ^ 2 = 4 * ε * μ * B₀ / m * (bananaParameter μ B₀ ε E - Real.sin (θ / 2) ^ 2) := by
+  have h1 := sub_largeAspectField (L := 1) (E := E) hμ.ne' hB.ne' hε.ne' θ
+  rw [div_one, effectivePotential, zero_mul, add_zero] at h1
+  have h2 : 4 * ε * μ * B₀ / m * (bananaParameter μ B₀ ε E - Real.sin (θ / 2) ^ 2) =
+      2 / m * (E - μ * largeAspectField B₀ ε 1 θ) := by
+    rw [h1]
+    ring
+  rw [h2]
+  constructor
+  · intro h
+    rw [← h]
+    field_simp
+    ring
+  · intro h
+    rw [h]
+    field_simp
+    ring
+
+/-- The conservation of the canonical toroidal momentum determines the parallel velocity as a
+function of the distance to the flux surface `r₀`. -/
+private lemma toroidalMomentum_eq_zero_iff {q Bθ R₀ r₀ : ℝ} (hm : m ≠ 0) (hR : R₀ ≠ 0) (r v : ℝ) :
+    m * R₀ * v + q * (R₀ * Bθ * (r - r₀)) = 0 ↔ v = -(q * Bθ * (r - r₀) / m) := by
+  rw [show m * R₀ * v + q * (R₀ * Bθ * (r - r₀)) = R₀ * (m * v + q * Bθ * (r - r₀)) by ring,
+    mul_eq_zero, or_iff_right hR, eq_neg_iff_add_eq_zero,
+    show m * v + q * Bθ * (r - r₀) = m * (v + q * Bθ * (r - r₀) / m) by field_simp,
+    mul_eq_zero, or_iff_right hm]
+
 /-- The minor radii on the orbit of a trapped particle fill an interval of the length
 `2 m v₀ / (|q| B_θ)` with the center `r₀`. On the orbit the parallel velocity `v` is determined by
 the energy, and `m R₀ v + q R₀ B_θ (r - r₀) = 0` is the conservation of the canonical toroidal
@@ -251,31 +283,8 @@ lemma bananaOrbit_radii {q Bθ R₀ r₀ : ℝ} (hm : 0 < m) (hμ : 0 < μ) (hB 
   set k := bananaParameter μ B₀ ε E with hk
   have hc : 0 < 4 * ε * μ * B₀ / m := by positivity
   have hq' : 0 < |q| := abs_pos.mpr hq
-  -- The energy determines the square of the parallel velocity.
-  have henergy (θ v : ℝ) : m * v ^ 2 / 2 + μ * largeAspectField B₀ ε 1 θ = E ↔
-      v ^ 2 = 4 * ε * μ * B₀ / m * (k - Real.sin (θ / 2) ^ 2) := by
-    have h1 := sub_largeAspectField (L := 1) (E := E) hμ.ne' hB.ne' hε.ne' θ
-    rw [div_one, ← hk, effectivePotential, zero_mul, add_zero] at h1
-    have h2 : 4 * ε * μ * B₀ / m * (k - Real.sin (θ / 2) ^ 2) =
-        2 / m * (E - μ * largeAspectField B₀ ε 1 θ) := by
-      rw [h1]
-      ring
-    rw [h2]
-    constructor
-    · intro h
-      rw [← h]
-      field_simp
-      ring
-    · intro h
-      rw [h]
-      field_simp
-      ring
-  have hmom (r v : ℝ) : m * R₀ * v + q * (R₀ * Bθ * (r - r₀)) = 0 ↔
-      v = -(q * Bθ * (r - r₀) / m) := by
-    rw [show m * R₀ * v + q * (R₀ * Bθ * (r - r₀)) = R₀ * (m * v + q * Bθ * (r - r₀)) by ring,
-      mul_eq_zero, or_iff_right hR, eq_neg_iff_add_eq_zero,
-      show m * v + q * Bθ * (r - r₀) = m * (v + q * Bθ * (r - r₀) / m) by field_simp,
-      mul_eq_zero, or_iff_right hm.ne']
+  have henergy (θ v : ℝ) := energy_eq_iff_sq_parallelVelocity (E := E) hm hμ hB hε θ v
+  have hmom (r v : ℝ) := toroidalMomentum_eq_zero_iff (q := q) (Bθ := Bθ) (r₀ := r₀) hm.ne' hR r v
   have hwidth (r : ℝ) : r ∈ Icc (r₀ - bananaOrbitWidth m q Bθ μ B₀ ε E / 2)
       (r₀ + bananaOrbitWidth m q Bθ μ B₀ ε E / 2) ↔
         (q * Bθ * (r - r₀) / m) ^ 2 ≤ 4 * ε * μ * B₀ / m * k := by

@@ -16,6 +16,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 # The equations of Chapman and Enskog and of Grad
 
+The expansion in the collision time and the method of moments agree in lowest order.
+
 ## i. Overview
 
 A small ratio `ε` of the collisional to the macroscopic scale multiplies the streaming terms of the

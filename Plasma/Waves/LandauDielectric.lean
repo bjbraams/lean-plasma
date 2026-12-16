@@ -12,6 +12,8 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 # The dielectric function of a Maxwellian plasma
 
+The susceptibility in terms of the plasma dispersion function.
+
 ## i. Overview
 
 A longitudinal perturbation proportional to `exp (i (k x - ω t))` of a Maxwellian plasma changes the
@@ -41,6 +43,8 @@ with the entire function `Z`, describes Landau damping.
 * B. D. Fried and S. D. Conte, The Plasma Dispersion Function. [ref: fried_conte_1961]
 * D. R. Nicholson, Introduction to Plasma Theory, on Landau damping. [ref: nicholson_1983]
 * L. Landau, On the vibrations of the electronic plasma. [ref: landau_1946]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 30, for the plasma
+  dispersion function. [ref: beresnyak_2023]
 -/
 
 @[expose] public section

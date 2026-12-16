@@ -17,6 +17,8 @@ import Mathlib.MeasureTheory.Group.Prod
 
 # Entropy production by Coulomb collisions
 
+Coulomb collisions between two species do not decrease the entropy.
+
 ## i. Overview
 
 The weak form of the Landau operator for two species, tested with functions `h_a` and `h_b`, is
@@ -240,6 +242,80 @@ private lemma integrable_bracket_kernel :
     have h2 := mul_le_mul_of_nonneg_left h1 (mul_nonneg (hw0 p.1) (hw0 p.2))
     linarith [mul_nonneg (hw0 p.1) (hk0 (p.1 - p.2))]
 
+/-- The difference of the logarithmic gradients has at most polynomial growth. -/
+private lemma norm_collisionDifference_log_le {ka kb : ℕ} {Ca Cb : ℝ}
+    (hCa : ∀ v, ‖gradient (fun v => Real.log (fa v)) v‖ ≤ Ca * (1 + ‖v‖) ^ ka)
+    (hCb : ∀ v, ‖gradient (fun v => Real.log (fb v)) v‖ ≤ Cb * (1 + ‖v‖) ^ kb)
+    (v v' : EuclideanSpace ℝ (Fin 3)) :
+    ‖collisionDifference a b (fun v => Real.log (fa v)) (fun v => Real.log (fb v)) v v'‖ ≤
+      (Ca / a.mass + Cb / b.mass) * ((1 + ‖v‖) ^ (ka + kb) * (1 + ‖v'‖) ^ (ka + kb)) := by
+  have hone (v : EuclideanSpace ℝ (Fin 3)) : 1 ≤ 1 + ‖v‖ := by linarith [norm_nonneg v]
+  have hCa0 : 0 ≤ Ca := by simpa using (norm_nonneg _).trans (hCa 0)
+  have hCb0 : 0 ≤ Cb := by simpa using (norm_nonneg _).trans (hCb 0)
+  have hma := a.mass_pos
+  have hmb := b.mass_pos
+  have h1 : (1 + ‖v‖) ^ ka ≤ (1 + ‖v‖) ^ (ka + kb) * (1 + ‖v'‖) ^ (ka + kb) :=
+    (pow_le_pow_right₀ (hone _) (Nat.le_add_right _ _)).trans
+      (le_mul_of_one_le_right (by positivity) (one_le_pow₀ (hone _)))
+  have h2 : (1 + ‖v'‖) ^ kb ≤ (1 + ‖v‖) ^ (ka + kb) * (1 + ‖v'‖) ^ (ka + kb) :=
+    (pow_le_pow_right₀ (hone _) (Nat.le_add_left _ _)).trans
+      (le_mul_of_one_le_left (by positivity) (one_le_pow₀ (hone _)))
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_smul, norm_smul, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg
+    (by positivity), add_mul]
+  refine add_le_add ?_ ?_
+  · rw [one_div, inv_mul_eq_div, div_mul_eq_mul_div]
+    gcongr
+    exact (hCa _).trans (by gcongr)
+  · rw [one_div, inv_mul_eq_div, div_mul_eq_mul_div]
+    gcongr
+    exact (hCb _).trans (by gcongr)
+
+/-- For distribution functions whose logarithmic gradients have at most polynomial growth, the flux
+is bounded by the kernel `1 / |v - v'|`, the distribution functions and a power of the speeds. -/
+private lemma norm_landauFlux_le (ha : IsAdmissibleDensity fa) (hb : IsAdmissibleDensity fb)
+    {m : ℕ} {D : ℝ} {v v' : EuclideanSpace ℝ (Fin 3)}
+    (hD : ‖collisionDifference a b (fun v => Real.log (fa v)) (fun v => Real.log (fb v)) v v'‖ ≤
+      D * ((1 + ‖v‖) ^ m * (1 + ‖v'‖) ^ m)) :
+    ‖landauFlux a b fa fb v v'‖ ≤ D * ‖v - v'‖⁻¹ *
+      (((1 + ‖v‖) ^ m * fa v) * ((1 + ‖v'‖) ^ m * fb v')) := by
+  have hpa := ha.pos v
+  have hpb := hb.pos v'
+  rw [landauFlux_eq_smul a b (ha.contDiff.differentiable one_ne_zero _)
+    (hb.contDiff.differentiable one_ne_zero _) hpa.ne' hpb.ne', norm_smul,
+    Real.norm_of_nonneg (by positivity)]
+  have hU := (landauTensor (v - v')).le_of_opNorm_le (norm_landauTensor_le (v - v'))
+    (collisionDifference a b (fun v => Real.log (fa v)) (fun v => Real.log (fb v)) v v')
+  calc _ ≤ fa v * fb v' * (‖v - v'‖⁻¹ * (D * ((1 + ‖v‖) ^ m * (1 + ‖v'‖) ^ m))) := by
+        gcongr
+        exact hU.trans (mul_le_mul_of_nonneg_left hD (by positivity))
+    _ = _ := by ring
+
+/-- The flux is a measurable function of the two velocities. -/
+private lemma measurable_landauFlux (hfa : ContDiff ℝ 1 fa) (hfb : ContDiff ℝ 1 fb) :
+    Measurable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
+      landauFlux a b fa fb p.1 p.2 := by
+  have h1 := (continuous_gradient hfa).measurable
+  have h2 := (continuous_gradient hfb).measurable
+  have h3 := hfa.continuous.measurable
+  have h4 := hfb.continuous.measurable
+  simp only [landauFlux, landauTensor_apply]
+  fun_prop
+
+/-- A bound with the power `k + m + 4` of the speed is an integrable bound with the power
+`k + m`. -/
+private lemma one_add_norm_pow_mul_le {f : EuclideanSpace ℝ (Fin 3) → ℝ} {M : ℝ} {k m : ℕ}
+    (hM : ∀ v, (1 + ‖v‖) ^ (k + m + 4) * f v ≤ M) (v : EuclideanSpace ℝ (Fin 3)) :
+    (1 + ‖v‖) ^ k * (1 + ‖v‖) ^ m * f v ≤ M * (1 + ‖v‖) ^ (-(4 : ℝ)) := by
+  have h0 : 0 < 1 + ‖v‖ := by positivity
+  have h4 : (1 + ‖v‖) ^ (-(4 : ℝ)) = ((1 + ‖v‖) ^ 4)⁻¹ := by
+    rw [Real.rpow_neg h0.le]
+    norm_cast
+  rw [h4, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+  refine le_trans (le_of_eq ?_) (hM v)
+  rw [pow_add, pow_add]
+  ring
+
 /-- The integrand of the weak form is integrable for admissible distribution functions and a factor
 of at most polynomial growth. -/
 lemma integrable_inner_landauFlux (ha : IsAdmissibleDensity fa) (hb : IsAdmissibleDensity fb)
@@ -249,88 +325,35 @@ lemma integrable_inner_landauFlux (ha : IsAdmissibleDensity fa) (hb : IsAdmissib
     Integrable fun p => ⟪x p, landauFlux a b fa fb p.1 p.2⟫_ℝ := by
   obtain ⟨ka, Ca, hCa⟩ := ha.growth
   obtain ⟨kb, Cb, hCb⟩ := hb.growth
-  have hone (v : EuclideanSpace ℝ (Fin 3)) : 1 ≤ 1 + ‖v‖ := by linarith [norm_nonneg v]
-  have hCa0 : 0 ≤ Ca := by
-    have h := (norm_nonneg _).trans (hCa 0)
-    simpa using h
-  have hCb0 : 0 ≤ Cb := by
-    have h := (norm_nonneg _).trans (hCb 0)
-    simpa using h
-  have hC0 : 0 ≤ C := by
-    have h := (norm_nonneg _).trans (hxC 0)
-    simpa using h
-  -- The difference of the logarithmic gradients has at most polynomial growth.
-  set m := ka + kb with hm
-  set D := Ca / a.mass + Cb / b.mass with hD
-  have hma := a.mass_pos
-  have hmb := b.mass_pos
+  set m := ka + kb
+  set D := Ca / a.mass + Cb / b.mass
   have hdiff (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
       ‖collisionDifference a b (fun v => Real.log (fa v)) (fun v => Real.log (fb v)) p.1 p.2‖ ≤
-        D * ((1 + ‖p.1‖) ^ m * (1 + ‖p.2‖) ^ m) := by
-    have h1 : (1 + ‖p.1‖) ^ ka ≤ (1 + ‖p.1‖) ^ m * (1 + ‖p.2‖) ^ m :=
-      (pow_le_pow_right₀ (hone _) (Nat.le_add_right _ _)).trans
-        (le_mul_of_one_le_right (by positivity) (one_le_pow₀ (hone _)))
-    have h2 : (1 + ‖p.2‖) ^ kb ≤ (1 + ‖p.1‖) ^ m * (1 + ‖p.2‖) ^ m :=
-      (pow_le_pow_right₀ (hone _) (Nat.le_add_left _ _)).trans
-        (le_mul_of_one_le_left (by positivity) (one_le_pow₀ (hone _)))
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_smul, norm_smul, Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg
-      (by positivity), hD, add_mul]
-    refine add_le_add ?_ ?_
-    · rw [one_div, inv_mul_eq_div, div_mul_eq_mul_div]
-      gcongr
-      exact (hCa _).trans (by gcongr)
-    · rw [one_div, inv_mul_eq_div, div_mul_eq_mul_div]
-      gcongr
-      exact (hCb _).trans (by gcongr)
+        D * ((1 + ‖p.1‖) ^ m * (1 + ‖p.2‖) ^ m) :=
+    norm_collisionDifference_log_le a b hCa hCb p.1 p.2
+  have hC0 : 0 ≤ C := by simpa using (norm_nonneg _).trans (hxC 0)
+  have hD0 : 0 ≤ D := by simpa using (norm_nonneg _).trans (hdiff 0)
   obtain ⟨Ma, hMa⟩ := ha.decay (k + m + 4)
   obtain ⟨Mb, hMb⟩ := hb.decay (k + m + 4)
-  have hbr {f : EuclideanSpace ℝ (Fin 3) → ℝ} {M : ℝ}
-      (hM : ∀ v, (1 + ‖v‖) ^ (k + m + 4) * f v ≤ M) (v : EuclideanSpace ℝ (Fin 3)) :
-      (1 + ‖v‖) ^ k * (1 + ‖v‖) ^ m * f v ≤ M * (1 + ‖v‖) ^ (-(4 : ℝ)) := by
-    have h0 : (0 : ℝ) < 1 + ‖v‖ := zero_lt_one.trans_le (hone v)
-    have h4 : (1 + ‖v‖) ^ (-(4 : ℝ)) = ((1 + ‖v‖) ^ 4)⁻¹ := by
-      rw [Real.rpow_neg h0.le]
-      norm_cast
-    rw [h4, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-    refine le_trans (le_of_eq ?_) (hM v)
-    rw [pow_add, pow_add]
-    ring
-  have hga := continuous_gradient ha.contDiff
-  have hgb := continuous_gradient hb.contDiff
-  have hmeas : Measurable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-      landauFlux a b fa fb p.1 p.2 := by
-    have h1 := hga.measurable
-    have h2 := hgb.measurable
-    have h3 := ha.contDiff.continuous.measurable
-    have h4 := hb.contDiff.continuous.measurable
-    simp only [landauFlux, landauTensor_apply]
-    fun_prop
   refine (integrable_bracket_kernel.const_mul (C * D * (Ma * Mb))).mono'
-    (Measurable.inner (𝕜 := ℝ) hx hmeas).aestronglyMeasurable (Eventually.of_forall fun p => ?_)
-  rw [landauFlux_eq_smul a b (ha.contDiff.differentiable one_ne_zero _)
-    (hb.contDiff.differentiable one_ne_zero _) (ha.pos _).ne' (hb.pos _).ne']
+    (Measurable.inner (𝕜 := ℝ) hx (measurable_landauFlux a b ha.contDiff
+      hb.contDiff)).aestronglyMeasurable (Eventually.of_forall fun p => ?_)
   refine (norm_inner_le_norm _ _).trans ?_
   have hpa := ha.pos p.1
   have hpb := hb.pos p.2
-  rw [norm_smul, Real.norm_of_nonneg (by positivity)]
-  have hU := (landauTensor (p.1 - p.2)).le_of_opNorm_le (norm_landauTensor_le (p.1 - p.2))
-    (collisionDifference a b (fun v => Real.log (fa v)) (fun v => Real.log (fb v)) p.1 p.2)
-  have hMa0 := (by positivity : 0 ≤ (1 + ‖p.1‖) ^ k * (1 + ‖p.1‖) ^ m * fa p.1).trans (hbr hMa _)
-  calc ‖x p‖ * (fa p.1 * fb p.2 * ‖landauTensor (p.1 - p.2) (collisionDifference a b
-        (fun v => Real.log (fa v)) (fun v => Real.log (fb v)) p.1 p.2)‖)
-      ≤ C * ((1 + ‖p.1‖) ^ k * (1 + ‖p.2‖) ^ k) * (fa p.1 * fb p.2 * (‖p.1 - p.2‖⁻¹ *
-          (D * ((1 + ‖p.1‖) ^ m * (1 + ‖p.2‖) ^ m)))) := by
-        gcongr
-        · exact hxC p
-        · exact hU.trans (mul_le_mul_of_nonneg_left (hdiff p) (by positivity))
+  have hMa0 := (by positivity : 0 ≤ (1 + ‖p.1‖) ^ k * (1 + ‖p.1‖) ^ m * fa p.1).trans
+    (one_add_norm_pow_mul_le hMa _)
+  calc ‖x p‖ * ‖landauFlux a b fa fb p.1 p.2‖
+      ≤ C * ((1 + ‖p.1‖) ^ k * (1 + ‖p.2‖) ^ k) * (D * ‖p.1 - p.2‖⁻¹ *
+          (((1 + ‖p.1‖) ^ m * fa p.1) * ((1 + ‖p.2‖) ^ m * fb p.2))) :=
+        mul_le_mul (hxC p) (norm_landauFlux_le a b ha hb (hdiff p)) (norm_nonneg _)
+          (by positivity)
     _ = C * D * ‖p.1 - p.2‖⁻¹ * (((1 + ‖p.1‖) ^ k * (1 + ‖p.1‖) ^ m * fa p.1) *
           ((1 + ‖p.2‖) ^ k * (1 + ‖p.2‖) ^ m * fb p.2)) := by ring
     _ ≤ C * D * ‖p.1 - p.2‖⁻¹ * ((Ma * (1 + ‖p.1‖) ^ (-(4 : ℝ))) *
-          (Mb * (1 + ‖p.2‖) ^ (-(4 : ℝ)))) := by
-        have h1 : 0 ≤ C * D * ‖p.1 - p.2‖⁻¹ := by positivity
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul (hbr hMa _) (hbr hMb _) (by positivity) hMa0) h1
+          (Mb * (1 + ‖p.2‖) ^ (-(4 : ℝ)))) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul (one_add_norm_pow_mul_le hMa _)
+          (one_add_norm_pow_mul_le hMb _) (by positivity) hMa0) (by positivity)
     _ = C * D * (Ma * Mb) * ((1 + ‖p.1‖) ^ (-(4 : ℝ)) * (1 + ‖p.2‖) ^ (-(4 : ℝ)) *
           ‖p.1 - p.2‖⁻¹) := by ring
 
@@ -363,6 +386,24 @@ lemma Species.gradient_log_maxwellian (s : Species) (kB : BoltzmannConstant) {T 
     nsmul_eq_mul, Nat.cast_ofNat]
   field_simp
 
+/-- A Gaussian function decays faster than any power, with an explicit bound. -/
+private lemma one_add_pow_mul_exp_neg_sq_le {a s : ℝ} (ha : 0 < a) (hs : 0 ≤ s) (k : ℕ) :
+    (1 + s) ^ k * Real.exp (-(s ^ 2 / a ^ 2)) ≤ Real.exp (a ^ 2 / 4 + 1) * k.factorial := by
+  have h1 : (1 + s) ^ k ≤ k.factorial * Real.exp (1 + s) := by
+    have := Real.pow_div_factorial_le_exp (1 + s) (by positivity) k
+    rwa [div_le_iff₀ (by positivity), mul_comm] at this
+  have h2 : Real.exp (1 + s) * Real.exp (-(s ^ 2 / a ^ 2)) ≤ Real.exp (a ^ 2 / 4 + 1) := by
+    rw [← Real.exp_add]
+    refine Real.exp_le_exp.mpr ?_
+    have h3 : (s / a - a / 2) ^ 2 = s ^ 2 / a ^ 2 - s + a ^ 2 / 4 := by
+      field_simp
+      ring
+    linarith [sq_nonneg (s / a - a / 2)]
+  calc (1 + s) ^ k * Real.exp (-(s ^ 2 / a ^ 2))
+      ≤ k.factorial * Real.exp (1 + s) * Real.exp (-(s ^ 2 / a ^ 2)) := by gcongr
+    _ = (Real.exp (1 + s) * Real.exp (-(s ^ 2 / a ^ 2))) * k.factorial := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right h2 (by positivity)
+
 /-- A Maxwellian with positive density and temperature is admissible. -/
 lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n : ℝ} (hn : 0 < n) (u : EuclideanSpace ℝ (Fin 3)) :
@@ -384,18 +425,6 @@ lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConsta
       have := norm_add_le (v - u) u
       rw [sub_add_cancel] at this
       nlinarith [norm_nonneg u, norm_nonneg (v - u)]
-    have h2 : (1 + ‖v - u‖) ^ k ≤ k.factorial * Real.exp (1 + ‖v - u‖) := by
-      have := Real.pow_div_factorial_le_exp (1 + ‖v - u‖) (by positivity) k
-      rwa [div_le_iff₀ (by positivity), mul_comm] at this
-    have h3 : Real.exp (1 + ‖v - u‖) * Real.exp (-(‖v - u‖ ^ 2 / a ^ 2)) ≤
-        Real.exp (a ^ 2 / 4 + 1) := by
-      rw [← Real.exp_add]
-      refine Real.exp_le_exp.mpr ?_
-      have h4 : 0 ≤ (‖v - u‖ / a - a / 2) ^ 2 := sq_nonneg _
-      have h5 : (‖v - u‖ / a - a / 2) ^ 2 = ‖v - u‖ ^ 2 / a ^ 2 - ‖v - u‖ + a ^ 2 / 4 := by
-        field_simp
-        ring
-      linarith
     rw [maxwellian, ← ha]
     calc (1 + ‖v‖) ^ k * (n / (√Real.pi * a) ^ 3 * Real.exp (-(‖v - u‖ ^ 2 / a ^ 2)))
         ≤ ((1 + ‖u‖) * (1 + ‖v - u‖)) ^ k *
@@ -404,15 +433,8 @@ lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConsta
             ((1 + ‖v - u‖) ^ k * Real.exp (-(‖v - u‖ ^ 2 / a ^ 2)))) := by
           rw [mul_pow]
           ring
-      _ ≤ _ := by
-          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ (by positivity))
-            (by positivity)
-          calc (1 + ‖v - u‖) ^ k * Real.exp (-(‖v - u‖ ^ 2 / a ^ 2))
-              ≤ k.factorial * Real.exp (1 + ‖v - u‖) * Real.exp (-(‖v - u‖ ^ 2 / a ^ 2)) := by
-                gcongr
-            _ = (Real.exp (1 + ‖v - u‖) * Real.exp (-(‖v - u‖ ^ 2 / a ^ 2))) * k.factorial := by
-                ring
-            _ ≤ _ := mul_le_mul_of_nonneg_right h3 (by positivity)
+      _ ≤ _ := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+          (one_add_pow_mul_exp_neg_sq_le hv (norm_nonneg _) k) (by positivity)) (by positivity)
   growth := by
     have hk := kB.val_pos
     have hm := s.mass_pos

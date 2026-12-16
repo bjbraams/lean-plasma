@@ -13,6 +13,8 @@ import Plasma.KineticEquation.Casimir
 
 # Conservation of energy in a periodic plasma
 
+The total energy of particles and fields in a periodic cell is constant.
+
 ## i. Overview
 
 The energy of a plasma in a cell of a spatially periodic configuration is the kinetic energy of the
@@ -212,6 +214,21 @@ private lemma contDiff_totalCurrent (hf : ∀ i, HasBoundedVelocities (f i) R)
     (hφ : ContDiff ℝ 3 ↿φ) (t : Time) : ContDiff ℝ 1 (totalCurrent 𝓕 s f φ t) :=
   (contDiff_kineticCurrentDensity hf t).add ((contDiff_displacement hφ t).const_smul _)
 
+/-- Poisson's equation in terms of the electric field. -/
+private lemma div_electrostaticField (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
+    (t : Time) (x : Space) :
+    𝓕.ε₀ * (∇ ⬝ electrostaticField φ t) x = kineticChargeDensity s f t x + ρ₀ := by
+  rw [← h.poisson]
+  have h1 (j : Fin 3) : ∂[j] (fun x => electrostaticField φ t x j) x =
+      -∂[j] (∂[j] (φ t)) x := by
+    have h2 : (fun x => electrostaticField φ t x j) = fun x => -∂[j] (φ t) x := by
+      funext x
+      simp [electrostaticField, Space.grad_apply]
+    rw [h2, Space.deriv_eq, Space.deriv_eq, fderiv_fun_neg]
+    rfl
+  simp only [laplacian, Space.div, Space.grad_apply, h1, Finset.sum_neg_distrib]
+  ring
+
 /-- The divergence of the current density plus the displacement current is zero. -/
 private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hφ : ContDiff ℝ 3 ↿φ) (t : Time) (x : Space) :
@@ -223,19 +240,6 @@ private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀
   have hJ := contDiff_kineticCurrentDensity (s := s) hf t
   have hc := charge_conservation (fun i => (h.vlasov i).isKineticSolution)
     (fun i t x => by simp) hf t x
-  -- Poisson's equation in terms of the electric field
-  have hP (t : Time) : 𝓕.ε₀ * (∇ ⬝ electrostaticField φ t) x =
-      kineticChargeDensity s f t x + ρ₀ := by
-    rw [← h.poisson]
-    have h1 (j : Fin 3) : ∂[j] (fun x => electrostaticField φ t x j) x =
-        -∂[j] (∂[j] (φ t)) x := by
-      have h2 : (fun x => electrostaticField φ t x j) = fun x => -∂[j] (φ t) x := by
-        funext x
-        simp [electrostaticField, Space.grad_apply]
-      rw [h2, Space.deriv_eq, Space.deriv_eq, fderiv_fun_neg]
-      rfl
-    simp only [laplacian, Space.div, Space.grad_apply, h1, Finset.sum_neg_distrib]
-    ring
   -- the time derivative of Poisson's equation
   have hdiv : 𝓕.ε₀ * (∇ ⬝ fun x => ∂ₜ (fun t => electrostaticField φ t x) t) x =
       ∂ₜ (fun t => kineticChargeDensity s f t x) t := by
@@ -252,7 +256,7 @@ private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀
       exact (congrArg (fun A => A (1 : Time)) h4).symm
     have h5 : ∂ₜ (fun t => kineticChargeDensity s f t x) t =
         ∂ₜ (fun t => 𝓕.ε₀ * (∇ ⬝ electrostaticField φ t) x) t := by
-      simp only [hP]
+      simp only [h.div_electrostaticField]
       rw [Time.deriv_eq, Time.deriv_eq, fderiv_add_const]
     have hdj (j : Fin 3) : DifferentiableAt ℝ
         (fun t => ∂[j] (fun x => electrostaticField φ t x j) x) t :=
@@ -269,6 +273,20 @@ private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀
   rw [Space.div_smul _ _ (hD.differentiable one_ne_zero), Pi.add_apply, Pi.smul_apply, smul_eq_mul,
     hdiv]
   linarith
+
+/-- The divergence of the flux of kinetic energy of all species is the sum of the divergences. -/
+private lemma div_sum_energyFlux (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time)
+    (x : Space) :
+    (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i)) x =
+      ∑ i, (∇ ⬝ fun x => energyFlux (f i t x) (s i)) x := by
+  have hQj (i : ι) (j : Fin 3) : Differentiable ℝ fun x => energyFlux (f i t x) (s i) j :=
+    (hf i).differentiable_moment_space (g := fun v => (s i).kineticEnergy v * v j)
+      ((contDiff_kineticEnergy' (s i)).mul (by fun_prop)) t
+  simp only [Space.div, WithLp.ofLp_sum, Finset.sum_apply]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Space.deriv_eq, fderiv_fun_sum fun i _ => hQj i j x]
+  simp [Space.deriv_eq]
 
 /-- The local conservation of energy in the Vlasov–Poisson system. The energy flux is the flux of
 the kinetic energy plus the product of the potential and the sum of the current density and the
@@ -305,21 +323,11 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
       fderiv_fun_sum fun i _ => hK i]
     simp [Time.deriv_eq]
   -- the divergence of the energy flux
-  have hQj (i : ι) (j : Fin 3) : Differentiable ℝ fun x => energyFlux (f i t x) (s i) j :=
-    (hf i).differentiable_moment_space (g := fun v => (s i).kineticEnergy v * v j)
-      ((contDiff_kineticEnergy' (s i)).mul (by fun_prop)) t
-  have hQ : (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i)) x =
-      ∑ i, (∇ ⬝ fun x => energyFlux (f i t x) (s i)) x := by
-    simp only [Space.div, WithLp.ofLp_sum, Finset.sum_apply]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Space.deriv_eq, fderiv_fun_sum fun i _ => hQj i j x]
-    simp [Space.deriv_eq]
   have hadd := congrFun (Space.div_add (fun x => ∑ i, energyFlux (f i t x) (s i))
     (fun x => φ t x • totalCurrent 𝓕 s f φ t x)
     (differentiable_euclidean.mpr fun j => (contDiff_energyFlux hf t j).differentiable one_ne_zero)
     ((hφt.smul hcur).differentiable one_ne_zero)) x
-  rw [Pi.add_apply, hQ, div_smul_field (hφt.differentiable one_ne_zero)
+  rw [Pi.add_apply, div_sum_energyFlux hf, div_smul_field (hφt.differentiable one_ne_zero)
     (fun j => (contDiff_euclidean.mp hcur j).differentiable one_ne_zero),
     h.div_totalCurrent hf hφ, mul_zero, add_zero] at hadd
   have hbal (i : ι) := (h.vlasov i).isKineticSolution.energy_balance (hf i) t x

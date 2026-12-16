@@ -18,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 # The balance averaged over magnetic surfaces
 
+The derivation of one-dimensional balance equations from a local conservation law.
+
 ## i. Overview
 
 A conserved quantity with the volume density `u`, the flux `Γ` and the source `S` obeys
@@ -179,6 +181,28 @@ private lemma angleIntegral_swap {F : ℝ → ℝ → ℝ} (hF : Continuous (Fun
   exact (hF.continuousOn.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
     (prod_mono uIoc_subset_uIcc uIoc_subset_uIcc)
 
+/-- The integral over the angles of a derivative with respect to the first angle is zero. -/
+private lemma angleIntegral_deriv_first {F : ℝ → ℝ → ℝ}
+    (hF : ContDiff ℝ 1 (Function.uncurry F)) (hp : ∀ θ ζ, F (θ + 2 * Real.pi) ζ = F θ ζ) :
+    angleIntegral (fun θ ζ => deriv (fun θ => F θ ζ) θ) = 0 := by
+  rw [angleIntegral_swap (contDiff_deriv_fst (n := 0) (by rwa [zero_add])).continuous]
+  exact angleIntegral_deriv_second (F := fun ζ θ => F θ ζ)
+    (hF.comp (by fun_prop : ContDiff ℝ 1 fun p : ℝ × ℝ => (p.2, p.1))) fun ζ θ => hp θ ζ
+
+/-- The integral over the angles of a sum of continuous functions. -/
+private lemma angleIntegral_add {F G : ℝ → ℝ → ℝ} (hF : Continuous (Function.uncurry F))
+    (hG : Continuous (Function.uncurry G)) :
+    angleIntegral (fun θ ζ => F θ ζ + G θ ζ) = angleIntegral F + angleIntegral G := by
+  have hl {F : ℝ → ℝ → ℝ} (hF : Continuous (Function.uncurry F)) (θ : ℝ) :
+      IntervalIntegrable (F θ) volume 0 (2 * Real.pi) :=
+    (hF.comp (by fun_prop : Continuous fun ζ : ℝ => (θ, ζ))).intervalIntegrable _ _
+  have ho {F : ℝ → ℝ → ℝ} (hF : Continuous (Function.uncurry F)) :
+      IntervalIntegrable (fun θ => ∫ ζ in (0 : ℝ)..2 * Real.pi, F θ ζ) volume 0 (2 * Real.pi) :=
+    (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hF _ _
+      ).intervalIntegrable _ _
+  simp only [angleIntegral, intervalIntegral.integral_add (hl hF _) (hl hG _)]
+  exact intervalIntegral.integral_add (ho hF) (ho hG)
+
 namespace IsLocalBalance
 
 variable {J : ℝ → ℝ → ℝ → ℝ} {u Γr Γθ Γζ S : ℝ → ℝ → ℝ → ℝ → ℝ}
@@ -211,11 +235,9 @@ lemma radial_balance (h : IsLocalBalance J u Γr Γθ Γζ S) (t r : ℝ) :
   have hc4 : Continuous (Function.uncurry fun θ ζ => deriv (fun ζ => J r θ ζ * Γζ t r θ ζ) ζ) :=
     (contDiff_deriv_snd (n := 0) (f := fun θ ζ => J r θ ζ * Γζ t r θ ζ)
       (by rw [zero_add]; exact h4)).continuous
-  have h5 : angleIntegral (fun θ ζ => deriv (fun θ => J r θ ζ * Γθ t r θ ζ) θ) = 0 := by
-    rw [angleIntegral_swap hc3]
-    exact angleIntegral_deriv_second (F := fun ζ θ => J r θ ζ * Γθ t r θ ζ)
-      (h3.comp (by fun_prop : ContDiff ℝ 1 fun p : ℝ × ℝ => (p.2, p.1)))
-      fun ζ θ => h.periodic_poloidal t r θ ζ
+  have h5 : angleIntegral (fun θ ζ => deriv (fun θ => J r θ ζ * Γθ t r θ ζ) θ) = 0 :=
+    angleIntegral_deriv_first (F := fun θ ζ => J r θ ζ * Γθ t r θ ζ) h3
+      fun θ ζ => h.periodic_poloidal t r θ ζ
   have h6 : angleIntegral (fun θ ζ => deriv (fun ζ => J r θ ζ * Γζ t r θ ζ) ζ) = 0 :=
     angleIntegral_deriv_second (F := fun θ ζ => J r θ ζ * Γζ t r θ ζ) h4
       fun θ ζ => h.periodic_toroidal t r θ ζ
@@ -225,18 +247,6 @@ lemma radial_balance (h : IsLocalBalance J u Γr Γθ Γζ S) (t r : ℝ) :
   have hc2 : Continuous (Function.uncurry fun θ ζ => deriv (fun r => J r θ ζ * Γr t r θ ζ) r) :=
     (continuous_first (F := fun r θ ζ => J r θ ζ * Γr t r θ ζ) h2).comp
       (by fun_prop : Continuous fun p : ℝ × ℝ => (r, p.1, p.2))
-  have hadd {F G : ℝ → ℝ → ℝ} (hF : Continuous (Function.uncurry F))
-      (hG : Continuous (Function.uncurry G)) :
-      angleIntegral (fun θ ζ => F θ ζ + G θ ζ) = angleIntegral F + angleIntegral G := by
-    have hl {F : ℝ → ℝ → ℝ} (hF : Continuous (Function.uncurry F)) (θ : ℝ) :
-        IntervalIntegrable (F θ) volume 0 (2 * Real.pi) :=
-      (hF.comp (by fun_prop : Continuous fun ζ : ℝ => (θ, ζ))).intervalIntegrable _ _
-    have ho {F : ℝ → ℝ → ℝ} (hF : Continuous (Function.uncurry F)) :
-        IntervalIntegrable (fun θ => ∫ ζ in (0 : ℝ)..2 * Real.pi, F θ ζ) volume 0 (2 * Real.pi) :=
-      (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' hF _ _
-        ).intervalIntegrable _ _
-    simp only [angleIntegral, intervalIntegral.integral_add (hl hF _) (hl hG _)]
-    exact intervalIntegral.integral_add (ho hF) (ho hG)
   rw [(hasDerivAt_angleIntegral (F := fun t θ ζ => J r θ ζ * u t r θ ζ) h1 t).deriv,
     (hasDerivAt_angleIntegral (F := fun r θ ζ => J r θ ζ * Γr t r θ ζ) h2 r).deriv]
   have h7 (θ ζ : ℝ) : J r θ ζ * S t r θ ζ = deriv (fun t => J r θ ζ * u t r θ ζ) t +
@@ -244,12 +254,12 @@ lemma radial_balance (h : IsLocalBalance J u Γr Γθ Γζ S) (t r : ℝ) :
         deriv (fun ζ => J r θ ζ * Γζ t r θ ζ) ζ := by
     rw [deriv_const_mul_field, h.balance]
   simp only [h7]
-  rw [hadd (F := fun θ ζ => deriv (fun t => J r θ ζ * u t r θ ζ) t +
+  rw [angleIntegral_add (F := fun θ ζ => deriv (fun t => J r θ ζ * u t r θ ζ) t +
       deriv (fun r => J r θ ζ * Γr t r θ ζ) r + deriv (fun θ => J r θ ζ * Γθ t r θ ζ) θ)
       ((hc1.add hc2).add hc3) hc4,
-    hadd (F := fun θ ζ => deriv (fun t => J r θ ζ * u t r θ ζ) t +
-      deriv (fun r => J r θ ζ * Γr t r θ ζ) r) (hc1.add hc2) hc3, hadd hc1 hc2, h5, h6,
-    add_zero, add_zero]
+    angleIntegral_add (F := fun θ ζ => deriv (fun t => J r θ ζ * u t r θ ζ) t +
+      deriv (fun r => J r θ ζ * Γr t r θ ζ) r) (hc1.add hc2) hc3, angleIntegral_add hc1 hc2,
+    h5, h6, add_zero, add_zero]
 
 /-- The average of a function of two parameters and the angles is continuously differentiable. -/
 private lemma contDiff_average {F : ℝ → ℝ → ℝ → ℝ → ℝ}

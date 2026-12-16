@@ -15,6 +15,8 @@ import Mathlib.Analysis.Calculus.DerivativeTest
 
 # Boundary problems for the Grad–Shafranov equation and X-points
 
+The fixed-boundary and the free-boundary problem and the properties of an X-point.
+
 ## i. Overview
 
 In the fixed-boundary problem the region `Ω` of the plasma in the half plane `R > 0` is given. The
@@ -248,53 +250,57 @@ private lemma deriv_deriv_eq_fderiv {ψ : ℝ → ℝ → ℝ} (hψ : ContDiff �
   · rw [funext fun z => (hasDerivAt_snd_of_uncurry hd R z).deriv]
     exact (k2 (0, 1)).deriv
 
+/-- A quadratic form in two variables with a negative determinant has a negative value. -/
+private lemma exists_quadraticForm_neg {A C E : ℝ} (hdet : A * E - C ^ 2 < 0) :
+    ∃ a b : ℝ, a ^ 2 * A + 2 * a * b * C + b ^ 2 * E < 0 := by
+  rcases lt_trichotomy A 0 with hA | hA | hA
+  · exact ⟨1, 0, by linarith⟩
+  · subst hA
+    have hC : C ≠ 0 := fun h0 => by rw [h0] at hdet; simp at hdet
+    have h3 : (-(E + 1) / (2 * C)) ^ 2 * 0 + 2 * (-(E + 1) / (2 * C)) * 1 * C +
+        1 ^ 2 * E = -1 := by
+      field_simp
+      ring
+    exact ⟨-(E + 1) / (2 * C), 1, by rw [h3]; norm_num⟩
+  · refine ⟨-C, A, ?_⟩
+    nlinarith
+
+/-- An X-point is not a local minimum of the flux function. -/
+private lemma not_isLocalMin (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
+    ¬IsLocalMin (Function.uncurry ψ) (R, Z) := by
+  obtain ⟨s1, s2, s3⟩ := deriv_deriv_eq_fderiv hψ R Z
+  have hd := hψ.differentiable two_ne_zero
+  have hsymm : fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) (0, 1) =
+      fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (0, 1) (1, 0) :=
+    (hψ.contDiffAt.isSymmSndFDerivAt (by simp)).eq _ _
+  have hdet := h.hessian_neg
+  rw [s1, s2, s3] at hdet
+  have hcrit : fderiv ℝ (Function.uncurry ψ) (R, Z) = 0 := by
+    have hg1 := (hasDerivAt_fst_of_uncurry hd R Z).deriv
+    have hg2 := (hasDerivAt_snd_of_uncurry hd R Z).deriv
+    rw [h.deriv_radius] at hg1
+    rw [h.deriv_height] at hg2
+    refine ContinuousLinearMap.ext fun w => ?_
+    have e : w = w.1 • ((1, 0) : ℝ × ℝ) + w.2 • ((0, 1) : ℝ × ℝ) := by ext <;> simp
+    rw [e, map_add, map_smul, map_smul, ← hg1, ← hg2]
+    simp
+  generalize hD₂ : fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) = D₂ at hdet hsymm
+  -- A direction in which the second derivative is negative.
+  obtain ⟨a, b, hab⟩ : ∃ a b : ℝ, a ^ 2 * D₂ (1, 0) (1, 0) + 2 * a * b * D₂ (1, 0) (0, 1) +
+      b ^ 2 * D₂ (0, 1) (0, 1) < 0 :=
+    exists_quadraticForm_neg hdet
+  refine not_isLocalMin_of_fderiv_neg hψ hcrit (w := a • (1, 0) + b • (0, 1)) ?_
+  rw [hD₂]
+  simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
+  rw [← hsymm]
+  linarith
+
 /-- An X-point is neither a local minimum nor a local maximum of the flux function. -/
 lemma not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
     ¬IsLocalExtr (Function.uncurry ψ) (R, Z) := by
-  have key {ψ : ℝ → ℝ → ℝ} (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
-      ¬IsLocalMin (Function.uncurry ψ) (R, Z) := by
-    obtain ⟨s1, s2, s3⟩ := deriv_deriv_eq_fderiv hψ R Z
-    have hd := hψ.differentiable two_ne_zero
-    have hsymm : fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) (0, 1) =
-        fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (0, 1) (1, 0) :=
-      (hψ.contDiffAt.isSymmSndFDerivAt (by simp)).eq _ _
-    have hdet := h.hessian_neg
-    rw [s1, s2, s3] at hdet
-    have hcrit : fderiv ℝ (Function.uncurry ψ) (R, Z) = 0 := by
-      have hg1 := (hasDerivAt_fst_of_uncurry hd R Z).deriv
-      have hg2 := (hasDerivAt_snd_of_uncurry hd R Z).deriv
-      rw [h.deriv_radius] at hg1
-      rw [h.deriv_height] at hg2
-      refine ContinuousLinearMap.ext fun w => ?_
-      have e : w = w.1 • ((1, 0) : ℝ × ℝ) + w.2 • ((0, 1) : ℝ × ℝ) := by ext <;> simp
-      rw [e, map_add, map_smul, map_smul, ← hg1, ← hg2]
-      simp
-    generalize hD₂ : fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) = D₂ at hdet hsymm
-    -- A direction in which the second derivative is negative.
-    obtain ⟨a, b, hab⟩ : ∃ a b : ℝ, a ^ 2 * D₂ (1, 0) (1, 0) + 2 * a * b * D₂ (1, 0) (0, 1) +
-        b ^ 2 * D₂ (0, 1) (0, 1) < 0 := by
-      generalize D₂ (1, 0) (1, 0) = A at hdet ⊢
-      generalize D₂ (1, 0) (0, 1) = C at hdet ⊢
-      generalize D₂ (0, 1) (0, 1) = E at hdet ⊢
-      rcases lt_trichotomy A 0 with hA | hA | hA
-      · exact ⟨1, 0, by linarith⟩
-      · subst hA
-        have hC : C ≠ 0 := fun h0 => by rw [h0] at hdet; simp at hdet
-        have h3 : (-(E + 1) / (2 * C)) ^ 2 * 0 + 2 * (-(E + 1) / (2 * C)) * 1 * C +
-            1 ^ 2 * E = -1 := by
-          field_simp
-          ring
-        exact ⟨-(E + 1) / (2 * C), 1, by rw [h3]; norm_num⟩
-      · refine ⟨-C, A, ?_⟩
-        nlinarith
-    refine not_isLocalMin_of_fderiv_neg hψ hcrit (w := a • (1, 0) + b • (0, 1)) ?_
-    rw [hD₂]
-    simp only [map_add, map_smul, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    rw [← hsymm]
-    linarith
   intro hext
   rcases hext with hmin | hmax
-  · exact key h hψ hmin
+  · exact h.not_isLocalMin hψ hmin
   · have h1 : IsXPoint (fun r z => -ψ r z) R Z := by
       refine ⟨?_, ?_, ?_, h.contDiffAt.neg⟩
       · simp [h.deriv_radius]
@@ -305,7 +311,7 @@ lemma not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncu
         rw [e1]
         simp only [_root_.deriv.fun_neg]
         linarith
-    exact key h1 hψ.neg hmax.neg
+    exact h1.not_isLocalMin hψ.neg hmax.neg
 
 end IsXPoint
 

@@ -14,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 # The energy of a wave in a dispersive medium
 
+The energy density of a slowly growing wave from the dielectric tensor.
+
 ## i. Overview
 
 An external current drives a plane wave with a fixed real wavevector `k` and the complex frequency
@@ -259,6 +261,15 @@ lemma tendsto_sourcePower_div (hω : ω ≠ 0) (hH : (K ω).IsHermitian)
 
 -/
 
+/-- The product of a differentiable function that vanishes at a point and a function that is
+continuous there is differentiable at the point. -/
+private lemma hasDerivAt_mul_of_eq_zero {M : Type*} [NormedRing M] [NormedAlgebra ℝ M]
+    {f g : ℝ → M} {f' : M} {x : ℝ} (hf : HasDerivAt f f' x) (h0 : f x = 0)
+    (hg : ContinuousAt g x) : HasDerivAt (fun s => f s * g s) (f' * g x) x := by
+  rw [hasDerivAt_iff_tendsto_slope] at hf ⊢
+  refine (hf.mul (hg.tendsto.mono_left nhdsWithin_le_nhds)).congr fun s => ?_
+  simp only [slope_def_module, h0, zero_mul, sub_zero, smul_mul_assoc]
+
 /-- The damping of a wave by a small change `s K₁` of the dielectric tensor. A free wave with the
 frequency `w s` and the amplitude `F s` is followed from a wave with real frequency `ω` in a medium
 without absorption. To first order in `s` the energy decreases at the rate `-2 Im w` by the power
@@ -277,16 +288,10 @@ lemma im_frequency_mul_waveEnergy {K₁ : ℂ → Matrix (Fin 3) (Fin 3) ℂ} {w
     have h1 : HasDerivAt (fun s : ℝ => K (w s) i j) (w' * K' i j) 0 := by
       exact HasDerivAt.scomp (h := w) (0 : ℝ) (hw0 ▸ hK i j) hw
     have h2 : HasDerivAt (fun s : ℝ => (s : ℂ) * K₁ (w s) i j) (K₁ ω i j) 0 := by
-      rw [hasDerivAt_iff_tendsto_slope]
       have hc : ContinuousAt (fun s : ℝ => K₁ (w s) i j) 0 :=
         ContinuousAt.comp (g := fun w => K₁ w i j) (by rw [hw0]; exact hK₁ i j) hw.continuousAt
-      have h := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := {0}ᶜ))
-      rw [hw0] at h
-      refine h.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with s (hs : s ≠ 0)
-      have hs' : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs
-      rw [slope_def_module]
-      simp [hs']
+      have h := hasDerivAt_mul_of_eq_zero (hasDerivAt_id (0 : ℝ)).ofReal_comp (by simp) hc
+      simpa [hw0] using h
     exact h1.fun_add h2
   have hq := imCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_quadratic hw hF hM)
   have hB := continuousAt_amplitudeSq (k := k) hw.continuousAt hF.continuousAt
@@ -294,14 +299,9 @@ lemma im_frequency_mul_waveEnergy {K₁ : ℂ → Matrix (Fin 3) (Fin 3) ℂ} {w
   -- The magnetic term is a product of a continuous function and one that vanishes at `0`.
   have hmag : HasDerivAt (fun s => (w s).im * amplitudeSq (waveMagneticField k (w s) (F s)))
       (w'.im * amplitudeSq (waveMagneticField k ω (F 0))) 0 := by
-    have hi : HasDerivAt (fun s => (w s).im) w'.im 0 := imCLM.hasFDerivAt.comp_hasDerivAt _ hw
-    have h0 : (w 0).im = 0 := by rw [hw0, ofReal_im]
-    rw [hasDerivAt_iff_tendsto_slope] at hi ⊢
-    have h := hi.mul (hB.tendsto.mono_left (nhdsWithin_le_nhds (s := {0}ᶜ)))
-    rw [hw0] at h
-    refine h.congr fun s => ?_
-    rw [slope_def_field, slope_def_field, h0]
-    ring
+    have h := hasDerivAt_mul_of_eq_zero (imCLM.hasFDerivAt.comp_hasDerivAt _ hw)
+      (by simp [hw0]) hB
+    rwa [hw0] at h
   have htot := (hmag.div_const (2 * 𝓕.μ₀)).fun_add (hq.const_mul (𝓕.ε₀ / 2))
   have hzero : (fun s => (w s).im * amplitudeSq (waveMagneticField k (w s) (F s)) / (2 * 𝓕.μ₀) +
       𝓕.ε₀ / 2 * (imCLM ∘ fun s => w s * (star (F s) ⬝ᵥ

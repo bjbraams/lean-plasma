@@ -14,6 +14,8 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 # The kernel of the linearized Landau operator for weakly differentiable functions
 
+Only density, momentum and energy perturbations are unaffected by collisions.
+
 ## i. Overview
 
 The quadratic form of the linearized collision operator contains only the gradients of the
@@ -171,6 +173,104 @@ private lemma exists_collisionInvariant_of_tendsto [Finite ι]
   filter_upwards [hlim a] with v hv
   exact (congrFun hx ⟨(a, v), hv⟩).symm
 
+/-- If the quadratic form vanishes, then for each pair of interacting species the difference of the
+gradients per unit mass is parallel to the relative velocity for almost all pairs of velocities. -/
+private lemma ae_exists_eq_smul_of_weakCollisionForm_eq_zero (hκ : ∀ a b, 0 ≤ κ a b)
+    (hM : ∀ a v, 0 < M a v) {g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (hint : ∀ a b, Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
+      M a p.1 * M b p.2 * ⟪weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2,
+        landauTensor (p.1 - p.2) (weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2)⟫_ℝ)
+    (h0 : weakCollisionForm s κ M g g = 0) {a b : ι} (hab : 0 < κ a b) :
+    ∀ᵐ p ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).prod volume, ∃ k : ℝ,
+      ((1 / (s a).mass) • g a) p.1 - ((1 / (s b).mass) • g b) p.2 = k • (p.1 - p.2) := by
+  have hnn (a b : ι) (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
+      0 ≤ M a p.1 * M b p.2 * ⟪weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2,
+        landauTensor (p.1 - p.2)
+          (weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2)⟫_ℝ :=
+    mul_nonneg (mul_pos (hM _ _) (hM _ _)).le (inner_landauTensor_nonneg _ _)
+  have hnn' (a b : ι) := mul_nonneg (hκ a b) (integral_nonneg (μ := volume) (hnn a b))
+  have h1 := (mul_eq_zero.mp h0).resolve_left (by norm_num)
+  have h2 := (Finset.sum_eq_zero_iff_of_nonneg fun b _ => hnn' a b).mp
+    ((Finset.sum_eq_zero_iff_of_nonneg fun a _ => Finset.sum_nonneg fun b _ => hnn' a b).mp h1 a
+      (Finset.mem_univ a)) b (Finset.mem_univ b)
+  have h3 := (integral_eq_zero_iff_of_nonneg (hnn a b) (hint a b)).mp
+    ((mul_eq_zero.mp h2).resolve_left hab.ne')
+  rw [← Measure.volume_eq_prod]
+  filter_upwards [h3, ae_fst_ne_snd] with p hp hne
+  have h4 := (mul_eq_zero.mp hp).resolve_left (mul_pos (hM _ _) (hM _ _)).ne'
+  obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp
+    ((inner_landauTensor_eq_zero_iff (sub_ne_zero.mpr hne) _).mp h4)
+  exact ⟨k, hk.symm⟩
+
+omit [Fintype ι] in
+/-- Let the differences of the gradients per unit mass be parallel to the relative velocity for
+almost all pairs of velocities. Then the convolution of the perturbations with a smooth function of
+compact support is a collision invariant. -/
+private lemma convolution_mem_range_collisionInvariant {G : SimpleGraph ι}
+    (hG : G.Connected) {h : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (hh : ∀ a, HasWeakGradient (h a) (g a) volume)
+    (hpar : ∀ a b, (a = b ∨ G.Adj a b) →
+      ∀ᵐ p ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).prod volume, ∃ k : ℝ,
+        ((1 / (s a).mass) • g a) p.1 - ((1 / (s b).mass) • g b) p.2 = k • (p.1 - p.2))
+    {ψ : EuclideanSpace ℝ (Fin 3) → ℝ} (hψ : ContDiff ℝ ∞ ψ) (hψc : HasCompactSupport ψ) :
+    (fun a => ψ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) ∈
+      LinearMap.range (collisionInvariant s) := by
+  set f : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun a =>
+    ψ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] ((1 / (s a).mass) • g a) with hf
+  have hinc (a b : ι) (hab : a = b ∨ G.Adj a b) (v w : EuclideanSpace ℝ (Fin 3))
+      (hvw : v ≠ w) : ∃ k : ℝ, f a v - f b w = k • (v - w) :=
+    exists_smul_convolution_sub ((hh a).locallyIntegrable_gradient.smul (1 / (s a).mass))
+      ((hh b).locallyIntegrable_gradient.smul (1 / (s b).mass)) (hpar a b hab)
+      hψ.continuous hψc hvw
+  have hsm (a : ι) : ContDiff ℝ 1 (ψ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) :=
+    hψc.contDiff_convolution_left (n := 1) _ (hψ.of_le (by exact_mod_cast le_top))
+      (hh a).locallyIntegrable
+  have hrank : 1 < Module.rank ℝ (EuclideanSpace ℝ (Fin 3)) := by
+    rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
+    norm_num
+  obtain ⟨p, c, hpc⟩ := exists_eq_add_smul_of_parallel_increments_family hrank hG
+    (fun a v w => hinc a a (Or.inl rfl) v w) fun a b hab v w => hinc a b (Or.inr hab) v w
+  refine ⟨(fun a => (ψ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) 0, p, c / 2), ?_⟩
+  funext a v
+  have hgrad (v : EuclideanSpace ℝ (Fin 3)) :
+      gradient (ψ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) v =
+        (s a).mass • p + ((s a).mass * c) • v := by
+    rw [(hh a).gradient_convolution hψ hψc]
+    have h1 := congrArg (fun x => (s a).mass • x) (hpc a v)
+    simp only [hf, convolution_smul, Pi.smul_apply, smul_smul, smul_add,
+      mul_one_div_cancel (s a).mass_ne_zero, one_smul] at h1
+    exact h1
+  rw [eq_quadratic_of_gradient ((hsm a).differentiable one_ne_zero) hgrad v]
+  simp only [collisionInvariant, LinearMap.coe_mk, AddHom.coe_mk, real_inner_smul_left]
+  ring
+
+/-- The quadratic form of the linearized collision operator vanishes for perturbations that are
+equal to a collision invariant almost everywhere. -/
+private lemma weakCollisionForm_self_eq_zero {h : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
+    {g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (hh : ∀ a, HasWeakGradient (h a) (g a) volume)
+    {x : (ι → ℝ) × EuclideanSpace ℝ (Fin 3) × ℝ}
+    (hx : ∀ a, h a =ᵐ[volume] collisionInvariant s x a) : weakCollisionForm s κ M g g = 0 := by
+  have hsm (a : ι) : ContDiff ℝ 1 (collisionInvariant s x a) := by
+    have h1 : collisionInvariant s x a = fun v =>
+        x.1 a + (s a).mass * (⟪x.2.1, v⟫_ℝ + x.2.2 * ‖v‖ ^ 2) := rfl
+    rw [h1]
+    exact contDiff_const.add (contDiff_const.mul
+      ((contDiff_const.inner ℝ contDiff_id).add (contDiff_const.mul (contDiff_norm_sq ℝ))))
+  rw [weakCollisionForm_congr_ae (G' := fun a => gradient (collisionInvariant s x a))
+    (K' := fun a => gradient (collisionInvariant s x a))
+    (fun a => (hh a).ae_eq (.of_contDiff (hsm a)) (hx a))
+    fun a => (hh a).ae_eq (.of_contDiff (hsm a)) (hx a)]
+  have hd (a b : ι) (v v' : EuclideanSpace ℝ (Fin 3)) :
+      weakCollisionDifference (s a) (s b) (gradient (collisionInvariant s x a))
+        (gradient (collisionInvariant s x b)) v v' = (2 * x.2.2) • (v - v') := by
+    rw [weakCollisionDifference, gradient_collisionInvariant, gradient_collisionInvariant,
+      smul_smul, smul_smul, one_div_mul_cancel (s a).mass_ne_zero,
+      one_div_mul_cancel (s b).mass_ne_zero, one_smul, one_smul, add_sub_add_left_eq_sub,
+      smul_sub]
+  simp [weakCollisionForm, hd, landauTensor_apply_self]
+
 /-- Let the interactions of the species, including those of each species with itself, form a
 connected graph. Let the perturbations `h_a` have weak gradients `G_a` for which the integrals in
 the quadratic form of the linearized collision operator converge. Then the form vanishes exactly if
@@ -184,90 +284,20 @@ lemma weakCollisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Connected)
       M a p.1 * M b p.2 * ⟪weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2,
         landauTensor (p.1 - p.2) (weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2)⟫_ℝ) :
     weakCollisionForm s κ M g g = 0 ↔ ∃ x, ∀ a, h a =ᵐ[volume] collisionInvariant s x a := by
-  constructor
-  · intro h0
-    have hnn (a b : ι) (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
-        0 ≤ M a p.1 * M b p.2 * ⟪weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2,
-          landauTensor (p.1 - p.2)
-            (weakCollisionDifference (s a) (s b) (g a) (g b) p.1 p.2)⟫_ℝ :=
-      mul_nonneg (mul_pos (hM _ _) (hM _ _)).le (inner_landauTensor_nonneg _ _)
-    have hnn' (a b : ι) := mul_nonneg (hκ a b) (integral_nonneg (μ := volume) (hnn a b))
-    have h1 := (mul_eq_zero.mp h0).resolve_left (by norm_num)
-    have h2 (a b : ι) := (Finset.sum_eq_zero_iff_of_nonneg fun b _ => hnn' a b).mp
-      ((Finset.sum_eq_zero_iff_of_nonneg fun a _ => Finset.sum_nonneg fun b _ => hnn' a b).mp h1 a
-        (Finset.mem_univ a)) b (Finset.mem_univ b)
-    have hpar (a b : ι) (hab : a = b ∨ G.Adj a b) :
-        ∀ᵐ p ∂(volume : Measure (EuclideanSpace ℝ (Fin 3))).prod volume, ∃ k : ℝ,
-          ((1 / (s a).mass) • g a) p.1 - ((1 / (s b).mass) • g b) p.2 = k • (p.1 - p.2) := by
-      have h3 := (integral_eq_zero_iff_of_nonneg (hnn a b) (hint a b)).mp
-        ((mul_eq_zero.mp (h2 a b)).resolve_left (hκG a b hab).ne')
-      rw [← Measure.volume_eq_prod]
-      filter_upwards [h3, ae_fst_ne_snd] with p hp hne
-      have h4 := (mul_eq_zero.mp hp).resolve_left (mul_pos (hM _ _) (hM _ _)).ne'
-      obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp
-        ((inner_landauTensor_eq_zero_iff (sub_ne_zero.mpr hne) _).mp h4)
-      exact ⟨k, hk.symm⟩
-    let φ (n : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin 3)) :=
-      ⟨1 / (n + 1), 2 / (n + 1), by positivity, by gcongr; norm_num⟩
-    have hφs (n : ℕ) : ContDiff ℝ ∞ ((φ n).normed volume) := (φ n).contDiff_normed
-    have hφc (n : ℕ) : HasCompactSupport ((φ n).normed volume) := (φ n).hasCompactSupport_normed
-    refine exists_collisionInvariant_of_tendsto (H := fun n a =>
-      (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) (fun n => ?_) fun a => ?_
-    · set f : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) := fun a =>
-        (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume]
-          ((1 / (s a).mass) • g a) with hf
-      have hinc (a b : ι) (hab : a = b ∨ G.Adj a b) (v w : EuclideanSpace ℝ (Fin 3))
-          (hvw : v ≠ w) : ∃ k : ℝ, f a v - f b w = k • (v - w) :=
-        exists_smul_convolution_sub ((hh a).locallyIntegrable_gradient.smul (1 / (s a).mass))
-          ((hh b).locallyIntegrable_gradient.smul (1 / (s b).mass)) (hpar a b hab)
-          (hφs n).continuous (hφc n) hvw
-      have hsm (a : ι) : ContDiff ℝ 1
-          ((φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) :=
-        (hφc n).contDiff_convolution_left (n := 1) _ ((hφs n).of_le (by exact_mod_cast le_top))
-          (hh a).locallyIntegrable
-      have hrank : 1 < Module.rank ℝ (EuclideanSpace ℝ (Fin 3)) := by
-        rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
-        norm_num
-      obtain ⟨p, c, hpc⟩ := exists_eq_add_smul_of_parallel_increments_family hrank hG
-        (fun a v w => hinc a a (Or.inl rfl) v w) fun a b hab v w => hinc a b (Or.inr hab) v w
-      refine ⟨(fun a => ((φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) 0,
-        p, c / 2), ?_⟩
-      funext a v
-      have hgrad (v : EuclideanSpace ℝ (Fin 3)) :
-          gradient ((φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) v =
-            (s a).mass • p + ((s a).mass * c) • v := by
-        rw [(hh a).gradient_convolution (hφs n) (hφc n)]
-        have h1 := congrArg (fun x => (s a).mass • x) (hpc a v)
-        simp only [hf, convolution_smul, Pi.smul_apply, smul_smul, smul_add,
-          mul_one_div_cancel (s a).mass_ne_zero, one_smul] at h1
-        exact h1
-      rw [eq_quadratic_of_gradient ((hsm a).differentiable one_ne_zero) hgrad v]
-      simp only [collisionInvariant, LinearMap.coe_mk, AddHom.coe_mk, real_inner_smul_left]
-      ring
-    · refine ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable (K := 2) ?_
-        (.of_forall fun n => ?_) (hh a).locallyIntegrable
-      · exact tendsto_const_div_atTop_nhds_zero_nat 2 |>.comp (tendsto_add_atTop_nat 1) |>.congr
-          fun n => by simp [φ]
-      · simp only [φ]
-        exact le_of_eq (by ring)
-  · rintro ⟨x, hx⟩
-    have hsm (a : ι) : ContDiff ℝ 1 (collisionInvariant s x a) := by
-      have h1 : collisionInvariant s x a = fun v =>
-          x.1 a + (s a).mass * (⟪x.2.1, v⟫_ℝ + x.2.2 * ‖v‖ ^ 2) := rfl
-      rw [h1]
-      exact contDiff_const.add (contDiff_const.mul
-        ((contDiff_const.inner ℝ contDiff_id).add (contDiff_const.mul (contDiff_norm_sq ℝ))))
-    rw [weakCollisionForm_congr_ae (G' := fun a => gradient (collisionInvariant s x a))
-      (K' := fun a => gradient (collisionInvariant s x a))
-      (fun a => (hh a).ae_eq (.of_contDiff (hsm a)) (hx a))
-      fun a => (hh a).ae_eq (.of_contDiff (hsm a)) (hx a)]
-    have hd (a b : ι) (v v' : EuclideanSpace ℝ (Fin 3)) :
-        weakCollisionDifference (s a) (s b) (gradient (collisionInvariant s x a))
-          (gradient (collisionInvariant s x b)) v v' = (2 * x.2.2) • (v - v') := by
-      rw [weakCollisionDifference, gradient_collisionInvariant, gradient_collisionInvariant,
-        smul_smul, smul_smul, one_div_mul_cancel (s a).mass_ne_zero,
-        one_div_mul_cancel (s b).mass_ne_zero, one_smul, one_smul, add_sub_add_left_eq_sub,
-        smul_sub]
-    simp [weakCollisionForm, hd, landauTensor_apply_self]
+  refine ⟨fun h0 => ?_, fun ⟨x, hx⟩ => weakCollisionForm_self_eq_zero hh hx⟩
+  -- The perturbations are limits of convolutions with smooth functions.
+  let φ (n : ℕ) : ContDiffBump (0 : EuclideanSpace ℝ (Fin 3)) :=
+    ⟨1 / (n + 1), 2 / (n + 1), by positivity, by gcongr; norm_num⟩
+  refine exists_collisionInvariant_of_tendsto (H := fun n a =>
+    (φ n).normed volume ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] h a) (fun n => ?_) fun a => ?_
+  · exact convolution_mem_range_collisionInvariant hG hh (fun a b hab =>
+      ae_exists_eq_smul_of_weakCollisionForm_eq_zero hκ hM hint h0 (hκG a b hab))
+      (φ n).contDiff_normed (φ n).hasCompactSupport_normed
+  · refine ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable (K := 2) ?_
+      (.of_forall fun n => ?_) (hh a).locallyIntegrable
+    · exact tendsto_const_div_atTop_nhds_zero_nat 2 |>.comp (tendsto_add_atTop_nat 1) |>.congr
+        fun n => by simp [φ]
+    · simp only [φ]
+      exact le_of_eq (by ring)
 
 end Plasma

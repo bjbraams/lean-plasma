@@ -20,6 +20,8 @@ import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
 
 # The equation `(∂_ζ + ι ∂_θ) f = g` on the torus
 
+Solutions in trigonometric polynomials and the resonance condition.
+
 ## i. Overview
 
 For trigonometric polynomials in the angles `θ` and `ζ` the operator `∂_ζ + ι ∂_θ` multiplies the

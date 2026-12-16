@@ -12,6 +12,8 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 
 # The resistive drift-wave instability
 
+Parallel resistivity makes drift waves grow.
+
 ## i. Overview
 
 A plane wave `φ = Re (a exp (s t + i (k x + l y)))`, `n = Re (b exp (s t + i (k x + l y)))` with the

@@ -13,6 +13,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 # Ambipolar transport in an axisymmetric torus
 
+The particle fluxes in an axisymmetric torus carry no charge.
+
 ## i. Overview
 
 In an axisymmetric magnetic field with the poloidal flux function `ψ` the toroidal component of the

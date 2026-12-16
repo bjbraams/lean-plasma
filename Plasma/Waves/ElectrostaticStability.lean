@@ -14,6 +14,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 # Stability of collisionless plasmas against electrostatic waves
 
+Distributions with a single maximum do not support growing electrostatic waves.
+
 ## i. Overview
 
 The distribution functions `f₀` of the velocity component along the wavevector enter the dispersion
@@ -123,6 +125,21 @@ lemma gauss_vlasovResponse_eq_dielectric {ι : Type*} [Fintype ι] (𝓕 : FreeS
 
 -/
 
+/-- For a function with a single maximum at `v₀` the product of the derivative and `v - v₀` is not
+positive. -/
+private lemma deriv_mul_sub_nonpos {F : ℝ → ℝ} {v₀ : ℝ} (hinc : MonotoneOn F (Iic v₀))
+    (hdec : AntitoneOn F (Ici v₀)) (v : ℝ) : deriv F v * (v - v₀) ≤ 0 := by
+  rcases lt_trichotomy v v₀ with hv | rfl | hv
+  · have h : 0 ≤ deriv F v := by
+      rw [← derivWithin_of_mem_nhds (Iic_mem_nhds hv)]
+      exact hinc.derivWithin_nonneg
+    exact mul_nonpos_of_nonneg_of_nonpos h (by linarith)
+  · simp
+  · have h : deriv F v ≤ 0 := by
+      rw [← derivWithin_of_mem_nhds (Ici_mem_nhds hv)]
+      exact hdec.derivWithin_nonpos
+    exact mul_nonpos_of_nonpos_of_nonneg h (by linarith)
+
 /-- A collisionless plasma is stable against electrostatic waves if the weighted sum of the
 distribution functions has a single maximum. The function increases up to the velocity `v₀` and
 decreases from there on. -/
@@ -166,18 +183,8 @@ lemma electrostaticDielectric_ne_zero {F : ℝ → ℝ} {v₀ k : ℝ} {u : ℂ}
       ring
     · rw [show ∫ v : ℝ, RCLike.re (((deriv F v : ℝ) : ℂ) / (v - u)) = k ^ 2 from h1,
         show ∫ v : ℝ, RCLike.im (((deriv F v : ℝ) : ℂ) / (v - u)) = 0 from h2, mul_zero, add_zero]
-  have hsign (v : ℝ) : deriv F v * (v - v₀) / normSq (v - u) ≤ 0 := by
-    refine div_nonpos_of_nonpos_of_nonneg ?_ (normSq_nonneg _)
-    rcases lt_trichotomy v v₀ with hv | rfl | hv
-    · have h : 0 ≤ deriv F v := by
-        rw [← derivWithin_of_mem_nhds (Iic_mem_nhds hv)]
-        exact hinc.derivWithin_nonneg
-      exact mul_nonpos_of_nonneg_of_nonpos h (by linarith)
-    · simp
-    · have h : deriv F v ≤ 0 := by
-        rw [← derivWithin_of_mem_nhds (Ici_mem_nhds hv)]
-        exact hdec.derivWithin_nonpos
-      exact mul_nonpos_of_nonpos_of_nonneg h (by linarith)
+  have hsign (v : ℝ) : deriv F v * (v - v₀) / normSq (v - u) ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (deriv_mul_sub_nonpos hinc hdec v) (normSq_nonneg _)
   have h := integral_nonpos (μ := volume) hsign
   rw [hcomb] at h
   exact absurd h (not_le.mpr (by positivity))
