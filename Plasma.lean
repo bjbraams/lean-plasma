@@ -163,8 +163,10 @@ public import Plasma.ParticleMotion.NewtonianSystem
 public import Plasma.ParticleMotion.OrbitResonance
 public import Plasma.ParticleMotion.PendulumIntegral
 public import Plasma.ParticleMotion.PolarizationDrift
+public import Plasma.ParticleMotion.Relativistic.LongitudinalBoost
 public import Plasma.ParticleMotion.Relativistic.Momentum
 public import Plasma.ParticleMotion.Relativistic.RadiatedPower
+public import Plasma.ParticleMotion.Relativistic.RadiatingOrbit
 public import Plasma.ParticleMotion.Relativistic.RadiationReaction
 public import Plasma.ParticleMotion.Relativistic.RadiativeDecay
 public import Plasma.ParticleMotion.Relativistic.Trajectory

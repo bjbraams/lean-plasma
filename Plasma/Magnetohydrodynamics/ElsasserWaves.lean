@@ -118,12 +118,14 @@ variable {𝓕 : FreeSpace} {ρ σ : ℝ} {p : Time → Space → ℝ}
 
 /-- Each Elsässer field is carried by the other one. Both are accelerated by the gradient of the
 total pressure `p + B² / (2 μ₀)`. -/
-lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u E B J)
-    (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u)
-    (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) (i : Fin 3) :
+lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u E B J) (hρ : 0 < ρ)
+    (hσ : σ ^ 2 = 1) (t : Time) (x : Space) (i : Fin 3) :
     convectiveDeriv (fun t x => elsasserField 𝓕 ρ (-σ) (u t x) (B t x))
         (fun t x => elsasserField 𝓕 ρ σ (u t x) (B t x) i) t x =
       -(ρ⁻¹ * ∂[i] (fun x => p t x + 𝓕.μ₀⁻¹ * (⟪B t x, B t x⟫_ℝ / 2)) x) := by
+  have hp := h.differentiable_pressure
+  have hu := h.differentiable_velocity
+  have hB := h.lowFrequency.differentiable_magneticField
   have hμ := 𝓕.μ₀_pos
   set a := (√(𝓕.μ₀ * ρ))⁻¹ with ha
   have ha2 : a ^ 2 = 𝓕.μ₀⁻¹ * ρ⁻¹ := by
@@ -159,7 +161,7 @@ lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u
   have hmom := h.momentum t x i
   have hlor := lorentz_eq (𝓕 := 𝓕) hBx (h.lowFrequency.ampere t x) i
   have hind := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
-    (h.lowFrequency.ideal_induction hux hBx (h.ohm t) x)
+    (h.lowFrequency.ideal_induction hux (h.ohm t) x)
   simp only [curl_cross_apply hux hBx, h.div_magneticField, h.div_velocity, mul_zero, sub_zero,
     zero_add, ← Time.deriv_euclid hBt] at hind
   simp only [convectiveDeriv, Fin.sum_univ_three] at hmom hind hlor

@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Arsinh
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Plasma.ParticleMotion.Relativistic.LongitudinalBoost
 public import Plasma.ParticleMotion.Relativistic.RadiationReaction
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Plasma.VectorCalculus.TimeDerivative
 /-!
 
@@ -18,18 +18,22 @@ The motion of a charged particle under the magnetic force and the radiation reac
 ## i. Overview
 
 A particle moves in the uniform static magnetic field `B b` under the Lorentz force and the
-Landau–Lifshitz reaction force. The radiation carries energy and momentum away, and the velocity
+Landau–Lifshitz reaction force. The radiation carries energy and momentum away, and the velocity `w`
 along the field does not change. The component of the momentum along the field decreases together
 with the Lorentz factor.
 
-If the velocity along the field is zero, then the Lorentz factor satisfies `dγ/dt = -(γ² - 1) / τ`
-with the decay time `τ = m / (K B²)` and `K = q⁴ / (6 π ε₀ m² c³)`. The solution is
-`γ = coth (t / τ + C)`. For large times `γ - 1` decays as `exp (-2 t / τ)`, as the perpendicular
-energy does in nonrelativistic mechanics.
+Let `Γ = (1 - w² / c²)^(-1/2)` be the Lorentz factor for the motion along the field. The Lorentz
+factor of the particle satisfies `dγ/dt = -(γ² / Γ² - 1) / τ` with the decay time `τ = m / (K B²)`
+and `K = q⁴ / (6 π ε₀ m² c³)`. The solution is `γ = Γ coth (t / (Γ τ) + C)`. In the frame that moves
+along the field with the particle the Lorentz factor is `γ / Γ` and the decay time is `τ`. In the
+laboratory frame this time is dilated by the factor `Γ`.
 
-The solution becomes infinite at the time `-C τ` in the past. It is therefore a trajectory for
-`t ≥ 0` only and cannot be continued to all times. The last section gives the motion explicitly and
-so shows that it exists.
+If `w = 0`, then `γ = coth (t / τ + C)`. For large times `γ - 1` decays as `exp (-2 t / τ)`, as the
+perpendicular energy does in nonrelativistic mechanics.
+
+The solution becomes infinite at the time `-C Γ τ` in the past. The results are therefore stated for
+`t ≥ 0`. The module `Plasma.ParticleMotion.Relativistic.RadiatingOrbit` shows that the motion
+exists.
 
 ## ii. Key results
 
@@ -40,20 +44,18 @@ so shows that it exists.
 - `Plasma.Species.IsRelativisticTrajectoryOn.inner_velocity_conserved` : The velocity along the
   field is constant.
 - `Plasma.Species.IsRelativisticTrajectoryOn.deriv_lorentzFactor_radiating` : The equation
-  `dγ/dt = -(γ² - 1) / τ`.
+  `dγ/dt = -(γ² / Γ² - 1) / τ`.
 - `Plasma.Species.IsRelativisticTrajectoryOn.lorentzFactor_eq_coth` : The solution
-  `γ = coth (t / τ + C)`.
-- `Plasma.Species.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_one_mul_exp` : The final
-  decay is that of nonrelativistic mechanics.
-- `Plasma.Species.exists_radiating_trajectory` : The motion exists for every momentum perpendicular
-  to the field.
+  `γ = Γ coth (t / (Γ τ) + C)`.
+- `Plasma.Species.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_mul_exp` : The final decay.
+- `Plasma.Species.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_one_mul_exp` : Without
+  velocity along the field the final decay is that of nonrelativistic mechanics.
 
 ## iii. Table of contents
 
 - A. The force and the decay time
 - B. The energy and the velocity along the field
 - C. The decay of the Lorentz factor
-- D. Existence of the motion
 
 ## iv. References
 
@@ -225,46 +227,57 @@ lemma lorentzFactor_sq_mul_norm_velocity_sq (c : SpeedOfLight) (p₀ : Euclidean
   rw [hv]
   field_simp
 
-/-- If the velocity along the magnetic field is zero, then the Lorentz factor satisfies
-`dγ/dt = -(γ² - 1) / τ` with the decay time `τ`. -/
+/-- The Lorentz factor of a particle with the velocity `w` along the magnetic field satisfies
+`dγ/dt = -(γ² / Γ² - 1) / τ` with the decay time `τ` and `1 / Γ² = 1 - w² / c²`. -/
 lemma IsRelativisticTrajectoryOn.deriv_lorentzFactor_radiating (hb : ‖b‖ = 1)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) I x p) {t : Time} (ht : t ∈ I)
+    {w : ℝ} (hv : ⟪∂ₜᵥ x t, b⟫_ℝ = w) :
+    ∂ₜ (fun t => s.lorentzFactor 𝓕.c (p t)) t =
+      -(s.lorentzFactor 𝓕.c (p t) ^ 2 * (1 - (w / 𝓕.c) ^ 2) - 1) /
+        s.radiativeDecayTime 𝓕 B := by
+  have hc := 𝓕.c.pos
+  have h1 := lorentzFactor_sq_mul_norm_velocity_sq (s := s) 𝓕.c (p t)
+  rw [h.velocity_eq t ht] at hv
+  have h2 : ‖s.relativisticVelocity 𝓕.c (p t) - w • b‖ ^ 2 =
+      ‖s.relativisticVelocity 𝓕.c (p t)‖ ^ 2 - w ^ 2 := by
+    rw [norm_sub_sq_real, real_inner_smul_right, hv, norm_smul, hb, mul_one, Real.norm_eq_abs,
+      sq_abs]
+    ring
+  have h3 : s.lorentzFactor 𝓕.c (p t) ^ 2 * (B ^ 2 * (‖s.relativisticVelocity 𝓕.c (p t)‖ ^ 2 -
+      w ^ 2)) = B ^ 2 * (s.lorentzFactor 𝓕.c (p t) ^ 2 * (1 - (w / 𝓕.c) ^ 2) - 1) * 𝓕.c ^ 2 := by
+    have h4 : (w / 𝓕.c) ^ 2 * 𝓕.c ^ 2 = w ^ 2 := by field_simp
+    linear_combination B ^ 2 * h1 + B ^ 2 * s.lorentzFactor 𝓕.c (p t) ^ 2 * h4
+  rw [h.deriv_lorentzFactor_eq_power ht, norm_cross_uniform_sq hb, hv, h2, h3, radiativeDecayTime,
+    div_div_eq_mul_div]
+  field_simp
+
+/-- For a particle without velocity along the magnetic field the Lorentz factor satisfies
+`dγ/dt = -(γ² - 1) / τ`. -/
+lemma IsRelativisticTrajectoryOn.deriv_lorentzFactor_of_perpendicular (hb : ‖b‖ = 1)
     (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) I x p) {t : Time} (ht : t ∈ I)
     (hv : ⟪∂ₜᵥ x t, b⟫_ℝ = 0) :
     ∂ₜ (fun t => s.lorentzFactor 𝓕.c (p t)) t =
       -(s.lorentzFactor 𝓕.c (p t) ^ 2 - 1) / s.radiativeDecayTime 𝓕 B := by
-  have hc := 𝓕.c.pos
-  rw [h.velocity_eq t ht] at hv
-  rw [h.deriv_lorentzFactor_eq_power ht, norm_cross_uniform_sq hb, hv, zero_smul, sub_zero,
-    radiativeDecayTime, div_div_eq_mul_div, mul_left_comm (_ ^ 2) (B ^ 2),
-    lorentzFactor_sq_mul_norm_velocity_sq]
-  field_simp
+  simpa using h.deriv_lorentzFactor_radiating hb ht hv
 
-/-- For a particle without velocity along the magnetic field the ratio `(γ - 1) / (γ + 1)` decays
-as `exp (-2 t / τ)`. -/
-lemma IsRelativisticTrajectoryOn.lorentzFactor_ratio (hb : ‖b‖ = 1)
-    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p)
-    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = 0) {t : Time} (ht : 0 ≤ t.val) :
-    (s.lorentzFactor 𝓕.c (p t) - 1) / (s.lorentzFactor 𝓕.c (p t) + 1) =
-      (s.lorentzFactor 𝓕.c (p 0) - 1) / (s.lorentzFactor 𝓕.c (p 0) + 1) *
-        Real.exp (-(2 * (t.val / s.radiativeDecayTime 𝓕 B))) := by
-  set τ := s.radiativeDecayTime 𝓕 B
-  set g : Time → ℝ := fun t => s.lorentzFactor 𝓕.c (p t) with hgdef
-  have hpos (t : Time) : g t + 1 ≠ 0 := (add_pos (s.lorentzFactor_pos 𝓕.c (p t)) one_pos).ne'
-  have hgd (t : Time) (ht : 0 ≤ t.val) : DifferentiableAt ℝ g t :=
-    differentiableAt_lorentzFactor (h.differentiableAt_momentum t ht)
-  have hg' (t : Time) (ht : 0 ≤ t.val) : ∂ₜ g t = -(g t ^ 2 - 1) / τ :=
-    h.deriv_lorentzFactor_radiating hb ht ((h.inner_velocity_conserved ht).trans hv)
-  have hexp (t : Time) : HasDerivAt (fun τ' : ℝ => Real.exp (2 * (τ' / τ)))
-      (Real.exp (2 * (t.val / τ)) * (2 * (1 / τ))) t.val :=
-    ((((hasDerivAt_id t.val).div_const τ).const_mul 2).exp)
-  have hexpd (t : Time) : DifferentiableAt ℝ (fun t : Time => Real.exp (2 * (t.val / τ))) t :=
+/-- The solution of `dg/dt = -(g² - 1) / T` for `t ≥ 0` in terms of the ratio `(g - 1) / (g + 1)`.
+-/
+private lemma ratio_of_deriv {g : Time → ℝ} {T : ℝ} (hg : ∀ t, 0 < g t)
+    (hgd : ∀ t : Time, 0 ≤ t.val → DifferentiableAt ℝ g t)
+    (hg' : ∀ t : Time, 0 ≤ t.val → ∂ₜ g t = -(g t ^ 2 - 1) / T) {t : Time} (ht : 0 ≤ t.val) :
+    (g t - 1) / (g t + 1) = (g 0 - 1) / (g 0 + 1) * Real.exp (-(2 * (t.val / T))) := by
+  have hpos (t : Time) : g t + 1 ≠ 0 := (add_pos (hg t) one_pos).ne'
+  have hexp (t : Time) : HasDerivAt (fun r : ℝ => Real.exp (2 * (r / T)))
+      (Real.exp (2 * (t.val / T)) * (2 * (1 / T))) t.val :=
+    ((((hasDerivAt_id t.val).div_const T).const_mul 2).exp)
+  have hexpd (t : Time) : DifferentiableAt ℝ (fun t : Time => Real.exp (2 * (t.val / T))) t :=
     (hexp t).differentiableAt.comp t (Time.val_differentiable t)
   have hquot (t : Time) (ht : 0 ≤ t.val) :
       DifferentiableAt ℝ (fun t => (g t - 1) / (g t + 1)) t := by
     simp only [div_eq_mul_inv]
     exact ((hgd t ht).sub_const 1).fun_mul (((hgd t ht).add_const 1).fun_inv (hpos t))
   have hconst := eq_zero_value
-    (f := fun t => (g t - 1) / (g t + 1) * Real.exp (2 * (t.val / τ)))
+    (f := fun t => (g t - 1) / (g t + 1) * Real.exp (2 * (t.val / T)))
     (fun t ht => (hquot t ht).mul (hexpd t)) (fun t ht => ?_) ht
   · simp only [Time.zero_val, zero_div, mul_zero, Real.exp_zero, mul_one] at hconst
     rw [← hconst, mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
@@ -272,9 +285,9 @@ lemma IsRelativisticTrajectoryOn.lorentzFactor_ratio (hb : ‖b‖ = 1)
       rw [Time.deriv_eq, fderiv_sub_const, ← Time.deriv_eq]
     have h2 : ∂ₜ (fun t => g t + 1) t = ∂ₜ g t := by
       rw [Time.deriv_eq, fderiv_add_const, ← Time.deriv_eq]
-    have h3 : ∂ₜ (fun t => (g t - 1) / (g t + 1) * Real.exp (2 * (t.val / τ))) t =
-        ∂ₜ (fun t => (g t - 1) / (g t + 1)) t * Real.exp (2 * (t.val / τ)) +
-          (g t - 1) / (g t + 1) * ∂ₜ (fun t : Time => Real.exp (2 * (t.val / τ))) t := by
+    have h3 : ∂ₜ (fun t => (g t - 1) / (g t + 1) * Real.exp (2 * (t.val / T))) t =
+        ∂ₜ (fun t => (g t - 1) / (g t + 1)) t * Real.exp (2 * (t.val / T)) +
+          (g t - 1) / (g t + 1) * ∂ₜ (fun t : Time => Real.exp (2 * (t.val / T))) t := by
       rw [Time.deriv_eq, fderiv_fun_mul (hquot t ht) (hexpd t)]
       simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, ← Time.deriv_eq]
       ring
@@ -284,17 +297,12 @@ lemma IsRelativisticTrajectoryOn.lorentzFactor_ratio (hb : ‖b‖ = 1)
     field_simp
     ring
 
-/-- For a particle without velocity along the magnetic field the Lorentz factor is
-`coth (t / τ + C)`, where the constant `C > 0` is determined by the initial value `coth C`. -/
-lemma IsRelativisticTrajectoryOn.lorentzFactor_eq_coth (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
-    (hB : B ≠ 0)
-    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p)
-    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = 0) {C : ℝ} (hC : 0 < C)
-    (h0 : s.lorentzFactor 𝓕.c (p 0) = Real.cosh C / Real.sinh C) {t : Time} (ht : 0 ≤ t.val) :
-    s.lorentzFactor 𝓕.c (p t) = Real.cosh (t.val / s.radiativeDecayTime 𝓕 B + C) /
-      Real.sinh (t.val / s.radiativeDecayTime 𝓕 B + C) := by
-  have hτ := radiativeDecayTime_pos (𝓕 := 𝓕) hq hB
-  have hr := h.lorentzFactor_ratio hb hv ht
+/-- A positive solution with `(g - 1) / (g + 1)` proportional to `exp (-2 t / T)` is a hyperbolic
+cotangent. -/
+private lemma eq_coth_of_ratio {g g₀ t T C : ℝ} (hg : 0 < g) (hT : 0 < T) (hC : 0 < C) (ht : 0 ≤ t)
+    (h0 : g₀ = Real.cosh C / Real.sinh C)
+    (hr : (g - 1) / (g + 1) = (g₀ - 1) / (g₀ + 1) * Real.exp (-(2 * (t / T)))) :
+    g = Real.cosh (t / T + C) / Real.sinh (t / T + C) := by
   have key (y : ℝ) (hy : 0 < y) :
       (Real.cosh y / Real.sinh y - 1) / (Real.cosh y / Real.sinh y + 1) = Real.exp (-(2 * y)) := by
     have hs := Real.sinh_pos_iff.mpr hy
@@ -302,14 +310,168 @@ lemma IsRelativisticTrajectoryOn.lorentzFactor_eq_coth (hb : ‖b‖ = 1) (hq : 
     rw [div_sub_one hs.ne', div_add_one hs.ne', div_div_div_cancel_right₀ hs.ne',
       Real.cosh_sub_sinh, Real.cosh_add_sinh, ← Real.exp_sub]
     ring_nf
-  set y := t.val / s.radiativeDecayTime 𝓕 B + C with hy
-  have hypos : 0 < y := add_pos_of_nonneg_of_pos (div_nonneg ht hτ.le) hC
+  set y := t / T + C with hy
+  have hypos : 0 < y := add_pos_of_nonneg_of_pos (div_nonneg ht hT.le) hC
   rw [h0, key C hC, ← Real.exp_add, ← neg_add, ← mul_add, add_comm C, ← hy, ← key y hypos] at hr
-  have hg := s.lorentzFactor_pos 𝓕.c (p t)
   have hcoth : 0 < Real.cosh y / Real.sinh y :=
     div_pos (Real.cosh_pos y) (Real.sinh_pos_iff.mpr hypos)
   rw [div_eq_div_iff (by positivity) (by positivity)] at hr
   linarith
+
+/-- A solution with `(g - 1) / (g + 1)` proportional to `exp (-2 t / T)` approaches one at the rate
+`2 / T`. -/
+private lemma tendsto_of_ratio {g : ℝ → ℝ} {T : ℝ} (hg : ∀ t, 0 < g t) (h1 : 1 ≤ g 0) (hT : 0 < T)
+    (hratio : ∀ t, 0 ≤ t →
+      (g t - 1) / (g t + 1) = (g 0 - 1) / (g 0 + 1) * Real.exp (-(2 * (t / T)))) :
+    Tendsto (fun t : ℝ => (g t - 1) * Real.exp (2 * (t / T))) atTop
+      (𝓝 (2 * ((g 0 - 1) / (g 0 + 1)))) := by
+  set r := (g 0 - 1) / (g 0 + 1) with hr
+  have hr1 : r < 1 := by
+    have := hg 0
+    rw [hr, div_lt_one (by positivity)]
+    linarith
+  have hr0 : 0 ≤ r := div_nonneg (sub_nonneg.mpr (h1))
+    (add_pos (hg 0) one_pos).le
+  have hexp : Tendsto (fun t : ℝ => Real.exp (-(2 * (t / T)))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      ((tendsto_id.atTop_div_const hT).const_mul_atTop two_pos)
+  have hlim : Tendsto (fun t : ℝ => 2 * r / (1 - r * Real.exp (-(2 * (t / T))))) atTop
+      (𝓝 (2 * r)) := by
+    have := (tendsto_const_nhds (x := 2 * r)).div ((hexp.const_mul r).const_sub 1) (by simp)
+    rw [mul_zero, sub_zero, div_one] at this
+    exact this
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  have hratio := hratio t ht
+  have hg := hg t
+  have he : Real.exp (-(2 * (t / T))) ≤ 1 := by
+    rw [Real.exp_le_one_iff]
+    have := div_nonneg ht hT.le
+    linarith
+  have hlt : r * Real.exp (-(2 * (t / T))) < 1 :=
+    (mul_le_of_le_one_right hr0 he).trans_lt hr1
+  have hee : Real.exp (-(2 * (t / T))) * Real.exp (2 * (t / T)) = 1 := by
+    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  rw [div_eq_iff (by positivity)] at hratio
+  rw [div_eq_iff (by linarith)]
+  set e := Real.exp (-(2 * (t / T)))
+  set E := Real.exp (2 * (t / T))
+  set g := g t
+  have h3 : g * (1 - r * e) = 1 + r * e := by linarith
+  have h2 : (g - 1) * (1 - r * e) = 2 * (r * e) := by linarith
+  calc 2 * r = 2 * r * (e * E) := by rw [hee, mul_one]
+    _ = (g - 1) * (1 - r * e) * E := by rw [h2]; ring
+    _ = _ := by ring
+
+/-- The Lorentz factor `Γ` for the constant velocity along the magnetic field is positive and at
+most the initial Lorentz factor of the particle. -/
+private lemma IsRelativisticTrajectoryOn.γ_bounds (hb : ‖b‖ = 1)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p) {w : ℝ}
+    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = w) :
+    0 < LorentzGroup.γ (w / 𝓕.c) ∧ LorentzGroup.γ (w / 𝓕.c) ^ 2 * (1 - (w / 𝓕.c) ^ 2) = 1 ∧
+      LorentzGroup.γ (w / 𝓕.c) ≤ s.lorentzFactor 𝓕.c (p 0) := by
+  rw [h.velocity_eq 0 (by simp)] at hv
+  have hw : |w| < 𝓕.c := hv ▸ abs_inner_relativisticVelocity_lt hb (p 0)
+  exact ⟨γ_pos hw, γ_sq_mul_one_sub hw, hv ▸ γ_le_lorentzFactor hb (p 0)⟩
+
+/-- The ratio `γ / Γ`, the Lorentz factor in the frame that moves along the magnetic field with the
+particle, for the solution of the equation of motion. -/
+private lemma IsRelativisticTrajectoryOn.ratio_div (hb : ‖b‖ = 1)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p) {w : ℝ}
+    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = w) {t : Time} (ht : 0 ≤ t.val) :
+    (s.lorentzFactor 𝓕.c (p t) / LorentzGroup.γ (w / 𝓕.c) - 1) /
+        (s.lorentzFactor 𝓕.c (p t) / LorentzGroup.γ (w / 𝓕.c) + 1) =
+      (s.lorentzFactor 𝓕.c (p 0) / LorentzGroup.γ (w / 𝓕.c) - 1) /
+        (s.lorentzFactor 𝓕.c (p 0) / LorentzGroup.γ (w / 𝓕.c) + 1) *
+          Real.exp (-(2 * (t.val / (LorentzGroup.γ (w / 𝓕.c) * s.radiativeDecayTime 𝓕 B)))) := by
+  obtain ⟨hΓ, hΓ2, -⟩ := h.γ_bounds hb hv
+  set Γ := LorentzGroup.γ (w / 𝓕.c)
+  have hgd (t : Time) (ht : 0 ≤ t.val) :
+      DifferentiableAt ℝ (fun t => s.lorentzFactor 𝓕.c (p t)) t :=
+    differentiableAt_lorentzFactor (h.differentiableAt_momentum t ht)
+  refine ratio_of_deriv (g := fun t => s.lorentzFactor 𝓕.c (p t) / Γ)
+    (fun t => div_pos (s.lorentzFactor_pos 𝓕.c _) hΓ) (fun t ht => ?_) (fun t ht => ?_) ht
+  · simp only [div_eq_mul_inv]
+    exact (hgd t ht).mul_const _
+  · have h1 : 1 - (w / 𝓕.c) ^ 2 = 1 / Γ ^ 2 := by
+      rw [eq_div_iff (by positivity), mul_comm]
+      exact hΓ2
+    simp only [div_eq_mul_inv _ Γ]
+    rw [Time.deriv_mul_const _ _ (hgd t ht),
+      h.deriv_lorentzFactor_radiating hb ht ((h.inner_velocity_conserved ht).trans hv), h1]
+    field_simp
+
+/-- For a particle with the velocity `w` along the magnetic field the ratio `(γ - Γ) / (γ + Γ)`
+decays as `exp (-2 t / (Γ τ))`, with `Γ = (1 - w² / c²)^(-1/2)`. -/
+lemma IsRelativisticTrajectoryOn.lorentzFactor_ratio (hb : ‖b‖ = 1)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p) {w : ℝ}
+    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = w) {t : Time} (ht : 0 ≤ t.val) :
+    (s.lorentzFactor 𝓕.c (p t) - LorentzGroup.γ (w / 𝓕.c)) /
+        (s.lorentzFactor 𝓕.c (p t) + LorentzGroup.γ (w / 𝓕.c)) =
+      (s.lorentzFactor 𝓕.c (p 0) - LorentzGroup.γ (w / 𝓕.c)) /
+        (s.lorentzFactor 𝓕.c (p 0) + LorentzGroup.γ (w / 𝓕.c)) *
+          Real.exp (-(2 * (t.val / (LorentzGroup.γ (w / 𝓕.c) * s.radiativeDecayTime 𝓕 B)))) := by
+  have hΓ := (h.γ_bounds hb hv).1.ne'
+  have hr := h.ratio_div hb hv ht
+  simpa only [div_sub_one hΓ, div_add_one hΓ, div_div_div_cancel_right₀ hΓ] using hr
+
+/-- For a particle with the velocity `w` along the magnetic field the Lorentz factor is
+`Γ coth (t / (Γ τ) + C)`, with `Γ = (1 - w² / c²)^(-1/2)`. The constant `C > 0` is determined by the
+initial value. The decay time `Γ τ` is the time `τ` in the frame that moves along the field with the
+particle, dilated by the factor `Γ`. -/
+lemma IsRelativisticTrajectoryOn.lorentzFactor_eq_coth (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
+    (hB : B ≠ 0)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p) {w : ℝ}
+    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = w) {C : ℝ} (hC : 0 < C)
+    (h0 : s.lorentzFactor 𝓕.c (p 0) = LorentzGroup.γ (w / 𝓕.c) * (Real.cosh C / Real.sinh C))
+    {t : Time} (ht : 0 ≤ t.val) :
+    s.lorentzFactor 𝓕.c (p t) = LorentzGroup.γ (w / 𝓕.c) *
+      (Real.cosh (t.val / (LorentzGroup.γ (w / 𝓕.c) * s.radiativeDecayTime 𝓕 B) + C) /
+        Real.sinh (t.val / (LorentzGroup.γ (w / 𝓕.c) * s.radiativeDecayTime 𝓕 B) + C)) := by
+  have hΓ := (h.γ_bounds hb hv).1
+  rw [mul_comm (LorentzGroup.γ _) (_ / _), ← div_eq_iff hΓ.ne']
+  exact eq_coth_of_ratio (div_pos (s.lorentzFactor_pos 𝓕.c _) hΓ)
+    (mul_pos hΓ (radiativeDecayTime_pos hq hB)) hC ht
+    ((div_eq_iff hΓ.ne').mpr (h0.trans (mul_comm _ _))) (h.ratio_div hb hv ht)
+
+/-- For a particle without velocity along the magnetic field the Lorentz factor is
+`coth (t / τ + C)`, where the constant `C > 0` is determined by the initial value `coth C`. -/
+lemma IsRelativisticTrajectoryOn.lorentzFactor_eq_coth_of_perpendicular (hb : ‖b‖ = 1)
+    (hq : s.charge ≠ 0) (hB : B ≠ 0)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p)
+    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = 0) {C : ℝ} (hC : 0 < C)
+    (h0 : s.lorentzFactor 𝓕.c (p 0) = Real.cosh C / Real.sinh C) {t : Time} (ht : 0 ≤ t.val) :
+    s.lorentzFactor 𝓕.c (p t) = Real.cosh (t.val / s.radiativeDecayTime 𝓕 B + C) /
+      Real.sinh (t.val / s.radiativeDecayTime 𝓕 B + C) := by
+  simpa using h.lorentzFactor_eq_coth hb hq hB hv hC (by simpa using h0) ht
+
+/-- For a particle with the velocity `w` along the magnetic field `(γ - Γ) exp (2 t / (Γ τ))` has
+the limit `2 Γ (γ₀ - Γ) / (γ₀ + Γ)`, where `γ₀` is the initial Lorentz factor. The Lorentz factor
+approaches the value `Γ = (1 - w² / c²)^(-1/2)` for motion along the field. -/
+lemma IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_mul_exp (hb : ‖b‖ = 1)
+    (hq : s.charge ≠ 0) (hB : B ≠ 0)
+    (h : s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p) {w : ℝ}
+    (hv : ⟪∂ₜᵥ x 0, b⟫_ℝ = w) :
+    Tendsto (fun t : ℝ => (s.lorentzFactor 𝓕.c (p ⟨t⟩) - LorentzGroup.γ (w / 𝓕.c)) *
+        Real.exp (2 * (t / (LorentzGroup.γ (w / 𝓕.c) * s.radiativeDecayTime 𝓕 B)))) atTop
+      (𝓝 (2 * LorentzGroup.γ (w / 𝓕.c) *
+        ((s.lorentzFactor 𝓕.c (p 0) - LorentzGroup.γ (w / 𝓕.c)) /
+          (s.lorentzFactor 𝓕.c (p 0) + LorentzGroup.γ (w / 𝓕.c))))) := by
+  obtain ⟨hΓ, -, hΓ1⟩ := h.γ_bounds hb hv
+  have h00 : (⟨0⟩ : Time) = 0 := by ext; simp
+  have hlim := tendsto_of_ratio
+    (g := fun t => s.lorentzFactor 𝓕.c (p ⟨t⟩) / LorentzGroup.γ (w / 𝓕.c))
+    (fun t => div_pos (s.lorentzFactor_pos 𝓕.c _) hΓ) (by rwa [h00, one_le_div hΓ])
+    (mul_pos hΓ (radiativeDecayTime_pos hq hB)) fun t ht => by
+      rw [h00]
+      exact h.ratio_div hb hv (t := ⟨t⟩) ht
+  set Γ := LorentzGroup.γ (w / 𝓕.c)
+  have hne := hΓ.ne'
+  have hlim2 := hlim.const_mul Γ
+  rw [h00, div_sub_one hne, div_add_one hne, div_div_div_cancel_right₀ hne, mul_left_comm,
+    ← mul_assoc] at hlim2
+  refine hlim2.congr fun t => ?_
+  field_simp
 
 /-- For a particle without velocity along the magnetic field `(γ - 1) exp (2 t / τ)` has the limit
 `2 (γ₀ - 1) / (γ₀ + 1)`, where `γ₀` is the initial Lorentz factor. The energy finally decays at the
@@ -321,241 +483,7 @@ lemma IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_one_mul_exp (hb : ‖
     Tendsto (fun t : ℝ => (s.lorentzFactor 𝓕.c (p ⟨t⟩) - 1) *
         Real.exp (2 * (t / s.radiativeDecayTime 𝓕 B))) atTop
       (𝓝 (2 * ((s.lorentzFactor 𝓕.c (p 0) - 1) / (s.lorentzFactor 𝓕.c (p 0) + 1)))) := by
-  have hτ := radiativeDecayTime_pos (𝓕 := 𝓕) hq hB
-  set τ := s.radiativeDecayTime 𝓕 B
-  set r := (s.lorentzFactor 𝓕.c (p 0) - 1) / (s.lorentzFactor 𝓕.c (p 0) + 1) with hr
-  have hr1 : r < 1 := by
-    have := s.lorentzFactor_pos 𝓕.c (p 0)
-    rw [hr, div_lt_one (by positivity)]
-    linarith
-  have hr0 : 0 ≤ r := div_nonneg (sub_nonneg.mpr (s.one_le_lorentzFactor 𝓕.c _))
-    (add_pos (s.lorentzFactor_pos 𝓕.c _) one_pos).le
-  have hexp : Tendsto (fun t : ℝ => Real.exp (-(2 * (t / τ)))) atTop (𝓝 0) :=
-    Real.tendsto_exp_neg_atTop_nhds_zero.comp
-      ((tendsto_id.atTop_div_const hτ).const_mul_atTop two_pos)
-  have hlim : Tendsto (fun t : ℝ => 2 * r / (1 - r * Real.exp (-(2 * (t / τ))))) atTop
-      (𝓝 (2 * r)) := by
-    have := (tendsto_const_nhds (x := 2 * r)).div ((hexp.const_mul r).const_sub 1) (by simp)
-    rw [mul_zero, sub_zero, div_one] at this
-    exact this
-  refine hlim.congr' ?_
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  have hratio := h.lorentzFactor_ratio hb hv (t := ⟨t⟩) ht
-  change _ = r * Real.exp (-(2 * (t / τ))) at hratio
-  have hg := s.lorentzFactor_pos 𝓕.c (p ⟨t⟩)
-  have he : Real.exp (-(2 * (t / τ))) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    have := div_nonneg ht hτ.le
-    linarith
-  have hlt : r * Real.exp (-(2 * (t / τ))) < 1 :=
-    (mul_le_of_le_one_right hr0 he).trans_lt hr1
-  have hee : Real.exp (-(2 * (t / τ))) * Real.exp (2 * (t / τ)) = 1 := by
-    rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  rw [div_eq_iff (by positivity)] at hratio
-  rw [div_eq_iff (by linarith)]
-  set e := Real.exp (-(2 * (t / τ)))
-  set E := Real.exp (2 * (t / τ))
-  set g := s.lorentzFactor 𝓕.c (p ⟨t⟩)
-  have h1 : g * (1 - r * e) = 1 + r * e := by linarith
-  have h2 : (g - 1) * (1 - r * e) = 2 * (r * e) := by linarith
-  calc 2 * r = 2 * r * (e * E) := by rw [hee, mul_one]
-    _ = (g - 1) * (1 - r * e) * E := by rw [h2]; ring
-    _ = _ := by ring
-
-/-!
-
-## D. Existence of the motion
-
--/
-
-/-- The reaction force on a particle with a momentum perpendicular to the magnetic field is
-`-γ p / τ` with the decay time `τ`. -/
-lemma magneticReactionForce_of_perpendicular (hb : ‖b‖ = 1) {p₁ : EuclideanSpace ℝ (Fin 3)}
-    (hp : ⟪p₁, b⟫_ℝ = 0) :
-    s.magneticReactionForce 𝓕 (B • b) (s.relativisticVelocity 𝓕.c p₁) =
-      -(s.lorentzFactor 𝓕.c p₁ / s.radiativeDecayTime 𝓕 B) • p₁ := by
-  have hc := 𝓕.c.pos
-  have hm := s.mass_pos
-  have hg := s.lorentzFactor_pos 𝓕.c p₁
-  have hv : ⟪s.relativisticVelocity 𝓕.c p₁, b⟫_ℝ = 0 := by
-    rw [relativisticVelocity, real_inner_smul_left, hp, mul_zero]
-  have h1 : s.lorentzFactor 𝓕.c p₁ ^ 2 * (B ^ 2 * ‖s.relativisticVelocity 𝓕.c p₁‖ ^ 2) /
-      𝓕.c ^ 2 = B ^ 2 * (s.lorentzFactor 𝓕.c p₁ ^ 2 - 1) := by
-    rw [mul_left_comm, lorentzFactor_sq_mul_norm_velocity_sq]
-    field_simp
-  rw [magneticReactionForce, ← s.lorentzFactor_eq_γ, norm_cross_uniform_sq hb, hv, zero_smul,
-    sub_zero, h1]
-  rw [cross_smul_right, cross_smul_right, cross_smul_left, cross_direction_cross_direction hb,
-    hv, zero_smul, zero_sub, relativisticVelocity, radiativeDecayTime]
-  simp only [smul_smul, ← neg_smul, ← sub_smul]
-  congr 1
-  field_simp
-  ring
-
-/-- The magnetic force on a particle with the momentum `p₁` is `(Ω / γ) p₁ ⨯ b`, where `Ω` is the
-gyrofrequency formed with the rest mass. -/
-lemma lorentzForce_uniform_relativisticVelocity {c : SpeedOfLight} (t : Time) (x : Space)
-    (p₁ : EuclideanSpace ℝ (Fin 3)) :
-    s.lorentzForce 0 (fun _ _ => B • b) t x (s.relativisticVelocity c p₁) =
-      (s.gyrofrequency B / s.lorentzFactor c p₁) • (p₁ ⨯ₑ₃ b) := by
-  have hm := s.mass_pos
-  have hg := s.lorentzFactor_pos c p₁
-  rw [lorentzForce, Pi.zero_apply, Pi.zero_apply, zero_add, relativisticVelocity, cross_smul_left,
-    cross_smul_right, smul_smul, smul_smul, gyrofrequency]
-  congr 1
-  field_simp
-
-variable (s 𝓕 B) in
-/-- The quantity `y = t / τ + C` with `sinh C = m c / ‖p₀‖` for a radiating particle with the
-momentum `p₀` at time zero. The Lorentz factor is `coth y`. -/
-noncomputable def decayPhase (p₀ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) : ℝ :=
-  t / s.radiativeDecayTime 𝓕 B + Real.arsinh (s.mass * 𝓕.c / ‖p₀‖)
-
-variable (s 𝓕 B) in
-/-- The angle `θ = Ω τ log (cosh y / cosh C)`, the integral of `Ω / γ` over time. The momentum of a
-radiating particle has rotated about the field through the angle `-θ`. -/
-noncomputable def decayAngle (p₀ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) : ℝ :=
-  s.gyrofrequency B * s.radiativeDecayTime 𝓕 B * (Real.log (Real.cosh (s.decayPhase 𝓕 B p₀ t)) -
-    Real.log (Real.cosh (s.decayPhase 𝓕 B p₀ 0)))
-
-variable (s 𝓕 b B) in
-/-- The momentum at time `t` of a radiating particle with the momentum `p₀` at time zero, where `p₀`
-is perpendicular to the magnetic field. Its magnitude is `m c / sinh y` with `y = t / τ + C`, and it
-rotates about the field in the same sense as without radiation. -/
-noncomputable def radiatingMomentum (p₀ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    EuclideanSpace ℝ (Fin 3) :=
-  (Real.sinh (s.decayPhase 𝓕 B p₀ 0) / Real.sinh (s.decayPhase 𝓕 B p₀ t)) •
-    (Real.cos (s.decayAngle 𝓕 B p₀ t) • p₀ + Real.sin (s.decayAngle 𝓕 B p₀ t) • (p₀ ⨯ₑ₃ b))
-
-/-- The initial value of the phase satisfies `sinh C = m c / ‖p₀‖`. -/
-lemma sinh_decayPhase_zero (p₀ : EuclideanSpace ℝ (Fin 3)) :
-    Real.sinh (s.decayPhase 𝓕 B p₀ 0) = s.mass * 𝓕.c / ‖p₀‖ := by
-  rw [decayPhase, zero_div, zero_add, Real.sinh_arsinh]
-
-/-- The phase is positive for `t ≥ 0`. -/
-lemma decayPhase_pos (hq : s.charge ≠ 0) (hB : B ≠ 0) {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : p₀ ≠ 0)
-    {t : ℝ} (ht : 0 ≤ t) : 0 < s.decayPhase 𝓕 B p₀ t :=
-  add_pos_of_nonneg_of_pos (div_nonneg ht (radiativeDecayTime_pos hq hB).le)
-    (Real.arsinh_pos_iff.mpr (div_pos (mul_pos s.mass_pos 𝓕.c.pos) (norm_pos_iff.mpr hp₀)))
-
-/-- The explicit momentum has the prescribed value at time zero. -/
-lemma radiatingMomentum_zero {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : p₀ ≠ 0) :
-    s.radiatingMomentum 𝓕 b B p₀ 0 = p₀ := by
-  have h : s.mass * (𝓕.c : ℝ) / ‖p₀‖ ≠ 0 :=
-    (div_pos (mul_pos s.mass_pos 𝓕.c.pos) (norm_pos_iff.mpr hp₀)).ne'
-  rw [radiatingMomentum, decayAngle, sinh_decayPhase_zero, div_self h, sub_self, mul_zero,
-    Real.cos_zero, Real.sin_zero, zero_smul, add_zero, one_smul, one_smul]
-
-/-- The explicit momentum is perpendicular to the magnetic field. -/
-lemma inner_radiatingMomentum {p₀ : EuclideanSpace ℝ (Fin 3)} (hp : ⟪p₀, b⟫_ℝ = 0) (t : ℝ) :
-    ⟪s.radiatingMomentum 𝓕 b B p₀ t, b⟫_ℝ = 0 := by
-  simp only [radiatingMomentum, real_inner_smul_left, inner_add_left, hp, inner_cross_right_self,
-    mul_zero, add_zero]
-
-/-- The Lorentz factor at the explicit momentum is `coth (t / τ + C)`. -/
-lemma lorentzFactor_radiatingMomentum (hb : ‖b‖ = 1) {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : p₀ ≠ 0)
-    (hp : ⟪p₀, b⟫_ℝ = 0) {t : ℝ} (ht : 0 < s.decayPhase 𝓕 B p₀ t) :
-    s.lorentzFactor 𝓕.c (s.radiatingMomentum 𝓕 b B p₀ t) =
-      Real.cosh (s.decayPhase 𝓕 B p₀ t) / Real.sinh (s.decayPhase 𝓕 B p₀ t) := by
-  have hm := s.mass_pos
-  have hc := 𝓕.c.pos
-  have hn : 0 < ‖p₀‖ := norm_pos_iff.mpr hp₀
-  have hcross : ‖p₀ ⨯ₑ₃ b‖ ^ 2 = ‖p₀‖ ^ 2 := by
-    rw [norm_cross_direction hb, hp, zero_smul, sub_zero]
-  have hs := Real.sinh_pos_iff.mpr ht
-  have hrot (θ : ℝ) : ‖Real.cos θ • p₀ + Real.sin θ • (p₀ ⨯ₑ₃ b)‖ ^ 2 = ‖p₀‖ ^ 2 := by
-    rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right,
-      real_inner_comm (p₀ ⨯ₑ₃ b) p₀, inner_cross_left_self, norm_smul, norm_smul, mul_pow, mul_pow,
-      hcross, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
-    linear_combination ‖p₀‖ ^ 2 * Real.sin_sq_add_cos_sq θ
-  rw [← sq_eq_sq₀ (s.lorentzFactor_pos 𝓕.c _).le (div_pos (Real.cosh_pos _) hs).le,
-    lorentzFactor_sq, radiatingMomentum, norm_smul, mul_pow, hrot, Real.norm_eq_abs, sq_abs,
-    div_pow (Real.cosh _), Real.cosh_sq, sinh_decayPhase_zero]
-  field_simp
-
-/-- The explicit momentum satisfies the equation of motion as long as the phase `t / τ + C` is
-positive. -/
-lemma hasDerivAt_radiatingMomentum (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
-    {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : p₀ ≠ 0) (hp : ⟪p₀, b⟫_ℝ = 0) {t : ℝ}
-    (ht : 0 < s.decayPhase 𝓕 B p₀ t) (t' : Time) (x : Space) :
-    HasDerivAt (s.radiatingMomentum 𝓕 b B p₀) (s.radiatingForce 𝓕 b B t' x
-      (s.relativisticVelocity 𝓕.c (s.radiatingMomentum 𝓕 b B p₀ t))) t := by
-  have hτ := radiativeDecayTime_pos (𝓕 := 𝓕) hq hB
-  have hs := Real.sinh_pos_iff.mpr ht
-  have hch := Real.cosh_pos (s.decayPhase 𝓕 B p₀ t)
-  have hpb : (p₀ ⨯ₑ₃ b) ⨯ₑ₃ b = -p₀ := by
-    rw [cross_direction_cross_direction hb, hp, zero_smul, zero_sub]
-  have hy : HasDerivAt (s.decayPhase 𝓕 B p₀) (1 / s.radiativeDecayTime 𝓕 B) t :=
-    ((hasDerivAt_id t).div_const _).add_const _
-  have hθ : HasDerivAt (s.decayAngle 𝓕 B p₀) (s.gyrofrequency B *
-      (Real.sinh (s.decayPhase 𝓕 B p₀ t) / Real.cosh (s.decayPhase 𝓕 B p₀ t))) t := by
-    refine (((hy.cosh.log hch.ne').sub_const _).const_mul
-      (s.gyrofrequency B * s.radiativeDecayTime 𝓕 B)).congr_deriv ?_
-    field_simp
-  have hρ : HasDerivAt
-      (fun t => Real.sinh (s.decayPhase 𝓕 B p₀ 0) / Real.sinh (s.decayPhase 𝓕 B p₀ t))
-      (-(Real.cosh (s.decayPhase 𝓕 B p₀ t) / Real.sinh (s.decayPhase 𝓕 B p₀ t) /
-        s.radiativeDecayTime 𝓕 B) *
-        (Real.sinh (s.decayPhase 𝓕 B p₀ 0) / Real.sinh (s.decayPhase 𝓕 B p₀ t))) t := by
-    simp only [div_eq_mul_inv (Real.sinh (s.decayPhase 𝓕 B p₀ 0))]
-    refine ((hy.sinh.fun_inv hs.ne').const_mul _).congr_deriv ?_
-    field_simp
-  refine (hρ.fun_smul ((hθ.cos.smul_const p₀).fun_add
-    (hθ.sin.smul_const (p₀ ⨯ₑ₃ b)))).congr_deriv ?_
-  rw [radiatingForce, lorentzForce_uniform_relativisticVelocity,
-    magneticReactionForce_of_perpendicular hb (inner_radiatingMomentum hp t),
-    lorentzFactor_radiatingMomentum hb hp₀ hp ht, radiatingMomentum, cross_smul_left,
-    cross_add_left, cross_smul_left, cross_smul_left, hpb, div_div_eq_mul_div]
-  module
-
-/-- For every position `x₀` and every nonzero momentum `p₀` perpendicular to the magnetic field
-there is a trajectory for `t ≥ 0` of a particle that radiates. -/
-lemma exists_radiating_trajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) (x₀ : Space)
-    {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : p₀ ≠ 0) (hp : ⟪p₀, b⟫_ℝ = 0) :
-    ∃ x p, s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p ∧
-      x 0 = x₀ ∧ p 0 = p₀ := by
-  set S : Set ℝ := {t | 0 < s.decayPhase 𝓕 B p₀ t}
-  have hSo : IsOpen S := by
-    refine isOpen_lt continuous_const ?_
-    unfold decayPhase
-    fun_prop
-  have hSmem (t : ℝ) (ht : 0 ≤ t) : t ∈ S := decayPhase_pos hq hB hp₀ ht
-  have hPd (t : ℝ) (ht : t ∈ S) (t' : Time) (x : Space) :=
-    hasDerivAt_radiatingMomentum (𝓕 := 𝓕) hb hq hB hp₀ hp ht t' x
-  have hV : ∃ V : ℝ → EuclideanSpace ℝ (Fin 3), ContinuousOn V S ∧
-      ∀ t, V t = s.relativisticVelocity 𝓕.c (s.radiatingMomentum 𝓕 b B p₀ t) := by
-    refine ⟨_, ?_, fun t => rfl⟩
-    have hPc : ContinuousOn (s.radiatingMomentum 𝓕 b B p₀) S :=
-      fun t ht => (hPd t ht 0 x₀).continuousAt.continuousWithinAt
-    have hgc : ContinuousOn (fun t => s.lorentzFactor 𝓕.c (s.radiatingMomentum 𝓕 b B p₀ t)) S := by
-      simp only [lorentzFactor]
-      exact (((hPc.norm.pow 2).div_const _).const_add 1).sqrt
-    exact ((hgc.mul continuousOn_const).inv₀ fun t _ =>
-      mul_ne_zero (s.lorentzFactor_ne_zero 𝓕.c _) s.mass_ne_zero).smul hPc
-  obtain ⟨V, hVc, hVeq⟩ := hV
-  have hX : ∃ X : ℝ → EuclideanSpace ℝ (Fin 3), X 0 = 0 ∧ ∀ t, 0 ≤ t → HasDerivAt X (V t) t := by
-    refine ⟨fun t => ∫ u in (0 : ℝ)..t, V u, intervalIntegral.integral_same, fun t ht => ?_⟩
-    refine intervalIntegral.integral_hasDerivAt_right ?_
-      (hVc.stronglyMeasurableAtFilter hSo t (hSmem t ht))
-      (hVc.continuousAt (hSo.mem_nhds (hSmem t ht)))
-    refine (hVc.mono fun u hu => hSmem u ?_).intervalIntegrable
-    rw [Set.uIcc_of_le ht] at hu
-    exact hu.1
-  obtain ⟨X, hX0, hXd⟩ := hX
-  have hvel (t : Time) (ht : 0 ≤ t.val) : ∂ₜᵥ (fun t : Time => X t.val +ᵥ x₀) t = V t.val := by
-    rw [derivVec_eq_fderiv_vsub _ x₀]
-    simp only [vadd_vsub]
-    exact Time.deriv_comp_val (hXd t.val ht)
-  refine ⟨fun t => X t.val +ᵥ x₀, fun t => s.radiatingMomentum 𝓕 b B p₀ t.val,
-    ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => (hvel t ht).trans (hVeq _), fun t ht => ?_⟩,
-    by simp [hX0], ?_⟩
-  · have h1 : DifferentiableAt ℝ (fun t : Time => X t.val) t :=
-      (hXd t.val ht).differentiableAt.comp t (Time.val_differentiable t)
-    exact ((Space.vadd_differentiable x₀).differentiableAt).comp t h1
-  · exact (hPd t.val (hSmem _ ht) 0 x₀).differentiableAt.comp t (Time.val_differentiable t)
-  · rw [hvel t ht, hVeq]
-    exact Time.deriv_comp_val (hPd t.val (hSmem _ ht) t _)
-  · simpa using radiatingMomentum_zero hp₀
+  simpa using h.tendsto_lorentzFactor_sub_mul_exp hb hq hB hv
 
 end Species
 

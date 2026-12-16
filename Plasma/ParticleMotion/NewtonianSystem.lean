@@ -66,6 +66,7 @@ lemma laboratoryFrame_isInertial : laboratoryFrame.IsInertial where
   origin_moves_uniformly := ⟨0, fun _ _ => by simp [laboratoryFrame]⟩
   basis_conserved _ _ := rfl
 
+/-- The inertial property of the laboratory frame for use by type class inference. -/
 instance : Fact laboratoryFrame.IsInertial := ⟨laboratoryFrame_isInertial⟩
 
 /-- The axes of the laboratory frame are orthonormal. -/

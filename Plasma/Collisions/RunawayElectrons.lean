@@ -21,8 +21,9 @@ with a drag that decreases with the speed as `C / v²`. The forces balance at th
 `√(C / F)`. A slower electron loses speed. A faster electron gains speed without bound.
 
 The speed of a relativistic electron is less than the speed of light `c`, and the drag is always
-more than `C / c²`. No electron runs away if the force is at most `C / c²`. For a larger force there
-is a critical momentum above which electrons are accelerated.
+more than `C / c²`. No electron runs away if the force is at most `C / c²`. For a larger force
+electrons are accelerated exactly if their momentum exceeds the critical momentum
+`m √(C / (F - C / c²))`. The momentum is here the positive magnitude of the momentum.
 
 ## ii. Key results
 
@@ -32,7 +33,10 @@ is a critical momentum above which electrons are accelerated.
 - `Plasma.norm_relativisticVelocity_eq` : The speed of a particle as a function of the magnitude of
   its momentum.
 - `Plasma.relativistic_net_force_neg` : The critical field below which no electron runs away.
-- `Plasma.exists_runaway_momentum_iff` : A critical momentum exists only above the critical field.
+- `Plasma.relativistic_net_force_pos_iff` : Above the critical field the electrons above a critical
+  momentum are accelerated.
+- `Plasma.exists_runaway_momentum_iff` : Some electrons are accelerated exactly above the critical
+  field.
 
 ## iii. Table of contents
 
@@ -112,7 +116,8 @@ lemma runaway_lower_bound (hC : 0 ≤ C) (hF : 0 < F) {m : ℝ} (hm : 0 < m) {v 
 
 -/
 
-/-- The speed `c p / √(m² c² + p²)` of a particle with rest mass `m` and momentum `p`. -/
+/-- The speed `c p / √(m² c² + p²)` of a particle with rest mass `m` and a momentum of magnitude
+`p ≥ 0`. -/
 noncomputable def relativisticSpeed (m c p : ℝ) : ℝ := c * p / √(m ^ 2 * c ^ 2 + p ^ 2)
 
 /-- The speed of a particle of species `s` with the momentum `p` is the relativistic speed that
@@ -144,14 +149,35 @@ lemma relativisticSpeed_pos (hm : 0 < m) (hc : 0 < c) (hp : 0 < p) :
   rw [relativisticSpeed]
   positivity
 
-/-- If the force is at most `C / c²`, then the drag exceeds the force at each momentum. No electron
-runs away. -/
+/-- If the force is at most `C / c²`, then the drag exceeds the force at each positive momentum. No
+electron runs away. -/
 lemma relativistic_net_force_neg (hC : 0 < C) (hm : 0 < m) (hc : 0 < c) (hF : F ≤ C / c ^ 2)
     (hp : 0 < p) : F - C / relativisticSpeed m c p ^ 2 < 0 := by
   have h1 := relativisticSpeed_pos hm hc hp
   have h2 := relativisticSpeed_lt (p := p) hm hc
   have h3 : C / c ^ 2 < C / relativisticSpeed m c p ^ 2 := by gcongr
   linarith
+
+/-- The drag on a relativistic electron is the sum of its limit `C / c²` for large momentum and a
+term that decreases with the momentum. -/
+lemma relativistic_drag_eq (hm : 0 < m) (hc : 0 < c) (hp : 0 < p) :
+    C / relativisticSpeed m c p ^ 2 = C / c ^ 2 + C * m ^ 2 / p ^ 2 := by
+  rw [relativisticSpeed, div_pow, Real.sq_sqrt (by positivity)]
+  field_simp
+  ring
+
+/-- The critical momentum `m √(C / (F - C / c²))` for the force `F` and the drag `C / v²`. It is
+used for `F > C / c²`. -/
+noncomputable def relativisticRunawayMomentum (m c C F : ℝ) : ℝ := m * √(C / (F - C / c ^ 2))
+
+/-- If the force exceeds `C / c²`, then it exceeds the drag exactly at the momenta above the
+critical momentum. -/
+lemma relativistic_net_force_pos_iff (hm : 0 < m) (hc : 0 < c) (hF : C / c ^ 2 < F) (hp : 0 < p) :
+    0 < F - C / relativisticSpeed m c p ^ 2 ↔ relativisticRunawayMomentum m c C F < p := by
+  have hg : 0 < F - C / c ^ 2 := sub_pos.mpr hF
+  rw [relativistic_drag_eq hm hc hp, relativisticRunawayMomentum, ← lt_div_iff₀' hm,
+    Real.sqrt_lt' (by positivity), div_pow, div_lt_div_iff₀ hg (by positivity), ← sub_sub, sub_pos,
+    div_lt_iff₀ (by positivity), mul_comm (p ^ 2)]
 
 /-- An electric field accelerates electrons of some momentum if and only if the force exceeds
 `C / c²`. -/
@@ -162,18 +188,8 @@ lemma exists_runaway_momentum_iff (hC : 0 < C) (hm : 0 < m) (hc : 0 < c) :
     by_contra hF
     exact absurd h (relativistic_net_force_neg hC hm hc (not_lt.mp hF) hp).not_gt
   · intro h
-    have hg : 0 < F - C / c ^ 2 := sub_pos.mpr h
-    have hdrag (p : ℝ) (hp : 0 < p) : C / relativisticSpeed m c p ^ 2 =
-        C / c ^ 2 + C * m ^ 2 / p ^ 2 := by
-      rw [relativisticSpeed, div_pow, Real.sq_sqrt (by positivity)]
-      field_simp
-      ring
-    have hp : 0 < √(2 * C * m ^ 2 / (F - C / c ^ 2)) := by positivity
-    refine ⟨_, hp, ?_⟩
-    rw [hdrag _ hp, Real.sq_sqrt (by positivity)]
-    have h4 : C * m ^ 2 / (2 * C * m ^ 2 / (F - C / c ^ 2)) = (F - C / c ^ 2) / 2 := by
-      field_simp
-    rw [h4]
-    linarith
+    have h0 : 0 ≤ relativisticRunawayMomentum m c C F := mul_nonneg hm.le (Real.sqrt_nonneg _)
+    have hp : 0 < relativisticRunawayMomentum m c C F + 1 := by linarith
+    exact ⟨_, hp, (relativistic_net_force_pos_iff hm hc h hp).mpr (lt_add_one _)⟩
 
 end Plasma

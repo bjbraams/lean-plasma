@@ -9,6 +9,8 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.SpaceAndTime.Time.Derivatives
 public import Plasma.Species.Basic
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 
 # Relativistic momentum, velocity and energy
@@ -289,6 +291,24 @@ lemma deriv_lorentzFactor {t : Time} (hp : DifferentiableAt ℝ p t) :
   simp only [relativisticVelocity, lorentzFactor, real_inner_smul_right, _root_.smul_apply,
     ContinuousLinearMap.comp_apply, innerSL_apply_apply, smul_eq_mul, ← Time.deriv_eq,
     real_inner_comm (∂ₜ p t), nsmul_eq_mul, Nat.cast_ofNat]
+  field_simp
+
+/-- The rate of change `⟪dp/dt, v⟫ / (m c²)` of the Lorentz factor for a momentum that depends on a
+real variable. -/
+lemma hasDerivAt_lorentzFactor {q : ℝ → EuclideanSpace ℝ (Fin 3)} {q' : EuclideanSpace ℝ (Fin 3)}
+    {t : ℝ} (hq : HasDerivAt q q' t) :
+    HasDerivAt (fun t => s.lorentzFactor c (q t))
+      (⟪q', s.relativisticVelocity c (q t)⟫_ℝ / (s.mass * c ^ 2)) t := by
+  have hm := s.mass_pos
+  have hc := c.pos
+  have hg := s.lorentzFactor_pos c (q t)
+  have h1 : HasDerivAt (fun t => ‖q t‖ ^ 2) (2 * ⟪q t, q'⟫_ℝ) t := hq.norm_sq
+  have h2 : HasDerivAt (fun t => 1 + ‖q t‖ ^ 2 / (s.mass * c) ^ 2)
+      (2 * ⟪q t, q'⟫_ℝ / (s.mass * c) ^ 2) t := (h1.div_const _).const_add 1
+  have hd := h2.sqrt (by positivity)
+  refine hd.congr_deriv ?_
+  change _ / (2 * s.lorentzFactor c (q t)) = _
+  rw [relativisticVelocity, real_inner_smul_right, real_inner_comm q']
   field_simp
 
 /-- The relativistic kinetic energy is a differentiable function of time if the momentum is. -/

@@ -359,12 +359,12 @@ lemma charge_conservation_of_decaying {C : ι → Time → Space → EuclideanSp
 of all species and the energy density of the fields changes only by the divergence of the total
 energy flux. -/
 lemma IsVlasovMaxwellSolution.energy_conservation_of_decaying
-    (h : IsVlasovMaxwellSolution 𝓕 s f E B)
-    (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 7 ≤ N) (hE : Differentiable ℝ ↿E)
-    (hB : Differentiable ℝ ↿B)
+    (h : IsVlasovMaxwellSolution 𝓕 s f E B) (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 7 ≤ N)
     (t : Time) (x : Space) :
     ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) + fieldEnergyDensity 𝓕 E B t x) t +
       (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) x = 0 := by
+  have hE := h.evolution.differentiable_electricField
+  have hB := h.evolution.differentiable_magneticField
   have hEt : DifferentiableAt ℝ (fun t => E t x) t :=
     (hE.comp (differentiable_id.prodMk (differentiable_const x))) t
   have hBt : DifferentiableAt ℝ (fun t => B t x) t :=
@@ -400,7 +400,7 @@ lemma IsVlasovMaxwellSolution.energy_conservation_of_decaying
     simp only [one_smul, one_mul] at hsum
     rw [← hsum]
     exact congrFun (Space.div_add _ _ hQs hS) x
-  have hP := h.evolution.poynting hE hB t x
+  have hP := h.evolution.poynting t x
   have hi (i : ι) := (h.vlasov i).isKineticSolution.energy_balance_of_decaying (hf i) hN t x
   simp only [mul_zero, integral_zero, add_zero] at hi
   have hJ : ⟪kineticCurrentDensity s f t x, E t x⟫_ℝ =
@@ -435,9 +435,7 @@ private lemma sum_lorentzForce (t : Time) (x : Space) (i : Fin 3) :
 all species and of the fields changes only by the divergence of the difference of the Maxwell stress
 and the momentum flux of the particles. -/
 lemma IsVlasovMaxwellSolution.momentum_conservation_of_decaying
-    (h : IsVlasovMaxwellSolution 𝓕 s f E B)
-    (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 6 ≤ N) (hE : Differentiable ℝ ↿E)
-    (hB : Differentiable ℝ ↿B)
+    (h : IsVlasovMaxwellSolution 𝓕 s f E B) (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 6 ≤ N)
     (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t +
         ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t =
@@ -449,7 +447,7 @@ lemma IsVlasovMaxwellSolution.momentum_conservation_of_decaying
   simp only [mul_zero, integral_zero, add_zero] at hb
   have hsum := Finset.sum_congr rfl fun a (_ : a ∈ Finset.univ) => hb a
   rw [sum_lorentzForce, Finset.sum_add_distrib, ← deriv_time_sum hK] at hsum
-  rw [h.evolution.momentum_balance hE hB (h.gauss t x) (h.div_magneticField t x) i]
+  rw [h.evolution.momentum_balance (h.gauss t x) (h.div_magneticField t x) i]
   linarith
 
 end Plasma

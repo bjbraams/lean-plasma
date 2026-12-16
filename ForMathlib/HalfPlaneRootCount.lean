@@ -65,8 +65,10 @@ open Complex Filter Topology Set Metric Bornology
 
 -/
 
-/-- The number of roots `u` of `f u = κ` in the open upper half-plane, counted with multiplicity.
-The value is zero if there are infinitely many roots. -/
+/-- The number of roots `u` of `f u = κ` in the open upper half-plane, counted with multiplicity,
+for a function `f` that is holomorphic there and not constant. The value is zero by convention if
+there are infinitely many such roots. For other functions `f` the sum contains only the points where
+`f` is analytic and `f - κ` has a zero of finite order. -/
 @[expose] noncomputable def halfPlaneRootCount (f : ℂ → ℂ) (κ : ℂ) : ℕ :=
   ∑ᶠ u ∈ {u : ℂ | 0 < u.im}, analyticOrderNatAt (fun w => f w - κ) u
 

@@ -132,14 +132,19 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
 variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ)
   (M : ι → EuclideanSpace ℝ (Fin 3) → ℝ)
 
-/-- The bilinear form of the linearized collision operator for a plasma with the species `s`, the
-symmetric coefficients `κ` and the distribution functions `M` in equilibrium. -/
+/-- The integral expression `Q(h, k)` of the linearized collision operator for a plasma with the
+species `s`, the coefficients `κ` and the distribution functions `M`. It is the weak form of the
+linearized operator if `κ` is symmetric and the `M a` are Maxwellians with a common temperature and
+mean velocity. For arbitrary functions `h` and `k` the integrals need not converge, and the
+expression is then not bilinear. The bilinear map on a space of trial functions is
+`Plasma.collisionForm`. -/
 noncomputable def linearizedCollisionForm (h k : ι → EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   -(1 / 2) * ∑ a, ∑ b, κ a b * ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
     M a p.1 * M b p.2 * ⟪collisionDifference (s a) (s b) (h a) (h b) p.1 p.2,
       landauTensor (p.1 - p.2) (collisionDifference (s a) (s b) (k a) (k b) p.1 p.2)⟫_ℝ
 
-/-- The form of the linearized collision operator is symmetric. -/
+/-- The form of the linearized collision operator is symmetric in `h` and `k`. This follows from the
+symmetry of the Landau tensor, and the coefficients `κ` need not be symmetric. -/
 lemma linearizedCollisionForm_comm (h k : ι → EuclideanSpace ℝ (Fin 3) → ℝ) :
     linearizedCollisionForm s κ M h k = linearizedCollisionForm s κ M k h := by
   simp only [linearizedCollisionForm]

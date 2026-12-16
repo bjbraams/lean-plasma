@@ -165,8 +165,9 @@ lemma classicalContinuityEquation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) :
 
 /-- The fluid with the magnetic body force satisfies the momentum equation of a Cauchy flow. -/
 lemma convectiveCauchyMomentumEquation_lorentz (h : IsResistiveMHD 𝓕 γ η ρ p u E B J)
-    (hρ : ∀ t x, ρ t x ≠ 0) (hu : Differentiable ℝ ↿u) :
+    (hρ : ∀ t x, ρ t x ≠ 0) :
     CauchyFlow.ConvectiveCauchyMomentumEquation 3 (lorentzCauchyFlow ρ p u B J) := by
+  have hu := h.differentiable_velocity
   intro t x
   ext i
   rw [CauchyFlow.matrixDiv_stress_eq_neg_grad_pressure_of_is_inviscid 3 _ p
@@ -177,9 +178,11 @@ lemma convectiveCauchyMomentumEquation_lorentz (h : IsResistiveMHD 𝓕 γ η ρ
   ring
 
 /-- The fluid with the magnetic stress satisfies the momentum equation of a Cauchy flow. -/
-lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ρ p u E B J)
-    (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u) (hB : Differentiable ℝ ↿B) :
+lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) :
     CauchyFlow.ConvectiveCauchyMomentumEquation 3 (magneticCauchyFlow 𝓕 ρ p u B) := by
+  have hp := h.differentiable_pressure
+  have hu := h.differentiable_velocity
+  have hB := h.lowFrequency.differentiable_magneticField
   intro t x
   ext i
   have h1 (j : Fin 3) : ∂[j] (fun x => (-mhdStress 𝓕 (p t x) (B t x)) i j) x =
@@ -208,11 +211,12 @@ lemma inner_current_electricField (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (
 
 /-- The balance of kinetic energy. The fluid gains kinetic energy by the work of the magnetic force
 and of the pressure gradient. -/
-lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hρ : Differentiable ℝ ↿ρ)
-    (hu : Differentiable ℝ ↿u) (t : Time) (x : Space) :
+lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Time) (x : Space) :
     ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2)) t +
         ∑ j, ∂[j] (fun x => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) * u t x j) x =
       ⟪u t x, J t x ⨯ₑ₃ B t x⟫_ℝ - ∑ j, u t x j * ∂[j] (p t) x := by
+  have hρ := h.differentiable_density
+  have hu := h.differentiable_velocity
   have hut := differentiable_at_point hu x
   have hux := differentiable_at_time hu t
   have hwt : DifferentiableAt ℝ (fun t => ⟪u t x, u t x⟫_ℝ / 2) t := by
@@ -238,10 +242,12 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hρ : 
 
 /-- The balance of the internal energy `p / (γ - 1)`. The fluid is heated by the current at the rate
 `η J²`, and it gives internal energy to the motion by expansion. -/
-lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1)
-    (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u) (t : Time) (x : Space) :
+lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1) (t : Time)
+    (x : Space) :
     ∂ₜ (fun t => p t x / (γ - 1)) t + (∇ ⬝ fun x => (γ / (γ - 1) * p t x) • u t x) x =
       η * ⟪J t x, J t x⟫_ℝ + ∑ j, u t x j * ∂[j] (p t) x := by
+  have hp := h.differentiable_pressure
+  have hu := h.differentiable_velocity
   have hγ' : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
   have hpt := differentiable_at_point hp x t
   have hpx := differentiable_at_time hp t x
@@ -259,10 +265,11 @@ lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ :
   linear_combination h3
 
 /-- The balance of the magnetic energy `B² / (2 μ₀)`. -/
-lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hE : Differentiable ℝ ↿E)
-    (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) :
+lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Time) (x : Space) :
     ∂ₜ (fun t => (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ) t + (∇ ⬝ poyntingVector 𝓕 E B t) x =
       -⟪J t x, E t x⟫_ℝ := by
+  have hE := h.lowFrequency.differentiable_electricField
+  have hB := h.lowFrequency.differentiable_magneticField
   have hBt := differentiable_at_point hB x
   have hBx := differentiable_at_time hB t
   have hEx := differentiable_at_time hE t
@@ -285,13 +292,17 @@ lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hE : 
 /-- The conservation of energy. The energy density is the sum of the kinetic, the internal and the
 magnetic energy, and the flux is the sum of the fluxes of kinetic energy and enthalpy and the
 Poynting vector. The resistivity does not change the total energy. -/
-lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1)
-    (hρ : Differentiable ℝ ↿ρ) (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u)
-    (hE : Differentiable ℝ ↿E) (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) :
+lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1) (t : Time)
+    (x : Space) :
     ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) + p t x / (γ - 1) +
         (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ) t +
       (∇ ⬝ fun x => (ρ t x * (⟪u t x, u t x⟫_ℝ / 2) + γ / (γ - 1) * p t x) • u t x +
         poyntingVector 𝓕 E B t x) x = 0 := by
+  have hρ := h.differentiable_density
+  have hp := h.differentiable_pressure
+  have hu := h.differentiable_velocity
+  have hE := h.lowFrequency.differentiable_electricField
+  have hB := h.lowFrequency.differentiable_magneticField
   have hρt := differentiable_at_point hρ x
   have hρx := differentiable_at_time hρ t
   have hpt := differentiable_at_point hp x
@@ -334,8 +345,8 @@ lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ
     rw [h3, div_add _ _ (hf1.add hf2) hS, div_add _ _ hf1 hf2]
     rfl
   rw [h1, h2]
-  linear_combination h.kineticEnergy_balance hρ hu t x + h.internalEnergy_balance hγ hp hu t x +
-    h.magneticEnergy_balance hE hB t x - h.inner_current_electricField t x
+  linear_combination h.kineticEnergy_balance t x + h.internalEnergy_balance hγ t x +
+    h.magneticEnergy_balance t x - h.inner_current_electricField t x
 
 end IsResistiveMHD
 

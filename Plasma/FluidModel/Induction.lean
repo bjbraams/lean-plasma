@@ -94,22 +94,24 @@ lemma div_currentDensity (h : IsLowFrequencyEvolution 𝓕 E B J) (hB : ContDiff
 
 /-- The induction equation of an ideal fluid, `∂B/∂t = ∇ ⨯ (u ⨯ B)`. -/
 lemma ideal_induction (h : IsLowFrequencyEvolution 𝓕 E B J) (hu : Differentiable ℝ u)
-    (hB : Differentiable ℝ (B t)) (hE : ∀ x, E t x + u x ⨯ₑ₃ B t x = 0) (x : Space) :
+    (hE : ∀ x, E t x + u x ⨯ₑ₃ B t x = 0) (x : Space) :
     ∂ₜ (fun t => B t x) t = (∇ ⨯ fun x => u x ⨯ₑ₃ B t x) x := by
+  have hB : Differentiable ℝ (B t) := h.differentiable_magneticField.comp
+    ((differentiable_const t).prodMk differentiable_id)
   have hEt : E t = -fun x => u x ⨯ₑ₃ B t x := funext fun x => eq_neg_of_add_eq_zero_left (hE x)
   rw [h.faraday, hEt, curl_neg _ (differentiable_fun_cross hu hB), Pi.neg_apply, neg_neg]
 
 /-- The induction equation with the Hall term. The magnetic field is carried by the electrons, whose
 velocity is `u - J / (e n)` for a fluid of density `n` with velocity `u`. -/
 lemma hall_induction (h : IsLowFrequencyEvolution 𝓕 E B J) (hu : Differentiable ℝ u)
-    (hJ : Differentiable ℝ (J t)) (hB : Differentiable ℝ (B t)) {n : Space → ℝ} {e : ℝ}
-    (hn : Differentiable ℝ n) (hn0 : ∀ x, n x ≠ 0)
-    (hE : ∀ x, E t x + u x ⨯ₑ₃ B t x = (e * n x)⁻¹ • (J t x ⨯ₑ₃ B t x)) (x : Space) :
+    (hJ : Differentiable ℝ (J t)) {n : Space → ℝ} {e : ℝ} (hn : Differentiable ℝ n)
+    (hn0 : ∀ x, n x ≠ 0) (hE : ∀ x, E t x + u x ⨯ₑ₃ B t x = (e * n x)⁻¹ • (J t x ⨯ₑ₃ B t x))
+    (x : Space) :
     ∂ₜ (fun t => B t x) t = (∇ ⨯ fun x => (u x - (e * n x)⁻¹ • J t x) ⨯ₑ₃ B t x) x := by
   have hd : Differentiable ℝ fun x => (e * n x)⁻¹ := by
     simp only [mul_inv]
     exact (hn.fun_inv hn0).const_mul _
-  refine h.ideal_induction (hu.sub (hd.fun_smul hJ)) hB (fun y => ?_) x
+  refine h.ideal_induction (hu.sub (hd.fun_smul hJ)) (fun y => ?_) x
   have hc : (u y - (e * n y)⁻¹ • J t y) ⨯ₑ₃ B t y =
       u y ⨯ₑ₃ B t y - (e * n y)⁻¹ • (J t y ⨯ₑ₃ B t y) := by
     rw [cross_sub_left, cross_smul_left]
@@ -167,11 +169,12 @@ lemma curl_inv_smul_grad {n p : Space → ℝ} (hn : Differentiable ℝ n) (hn0 
 /-- The induction equation with the gradient of the electron pressure `p` in Ohm's law. A magnetic
 field is created wherever the gradients of the pressure and the density `n` are not parallel. -/
 lemma battery_induction (h : IsLowFrequencyEvolution 𝓕 E B J) (hu : Differentiable ℝ u)
-    (hB : Differentiable ℝ (B t)) {n p : Space → ℝ} {e : ℝ} (hn : Differentiable ℝ n)
-    (hn0 : ∀ x, n x ≠ 0) (hp : ContDiff ℝ 2 p)
+    {n p : Space → ℝ} {e : ℝ} (hn : Differentiable ℝ n) (hn0 : ∀ x, n x ≠ 0) (hp : ContDiff ℝ 2 p)
     (hE : ∀ x, E t x + u x ⨯ₑ₃ B t x = -(e⁻¹ • (n x)⁻¹ • ∇ p x)) (x : Space) :
     ∂ₜ (fun t => B t x) t = (∇ ⨯ fun x => u x ⨯ₑ₃ B t x) x +
       (e * n x ^ 2)⁻¹ • (∇ p x ⨯ₑ₃ ∇ n x) := by
+  have hB : Differentiable ℝ (B t) := h.differentiable_magneticField.comp
+    ((differentiable_const t).prodMk differentiable_id)
   have hg : Differentiable ℝ (∇ p) := by
     refine differentiable_euclidean.mpr fun i => ?_
     have h1 : ContDiff ℝ 1 fun x => fderiv ℝ p x (basis i) :=

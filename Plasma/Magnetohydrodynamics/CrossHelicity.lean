@@ -181,7 +181,7 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
     exact congrArg (fun L => L (1 : Time)) ((dut t).hasFDerivAt.inner ℝ dBt.hasFDerivAt).fderiv
   have hBt (i : Fin 3) : ∂ₜ (fun t => B t x) t i = -(B t x i * (∇ ⬝ u t) x) +
       ∑ j, B t x j * ∂[j] (fun y => u t y i) x - ∑ j, u t x j * ∂[j] (fun y => B t y i) x := by
-    rw [h.lowFrequency.ideal_induction du dB (h.ohm t), curl_cross_apply du dB,
+    rw [h.lowFrequency.ideal_induction du (h.ohm t), curl_cross_apply du dB,
       h.div_magneticField t x]
     ring
   have hut (i : Fin 3) : ∂ₜ (fun t => u t x) t i = (ρ t x)⁻¹ * (J t x ⨯ₑ₃ B t x) i -

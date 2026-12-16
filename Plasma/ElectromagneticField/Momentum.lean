@@ -131,12 +131,13 @@ lemma sum_deriv_tensionTensor {v : Space → EuclideanSpace ℝ (Fin 3)} (hv : D
 /-- The balance of momentum of the electromagnetic field. The momentum density `ε₀ E ⨯ B` changes by
 the divergence of the Maxwell stress and loses the momentum transferred to the charges by the
 Lorentz force. -/
-lemma IsMaxwellEvolution.momentum_balance (h : IsMaxwellEvolution 𝓕 E B J)
-    (hE : Differentiable ℝ ↿E) (hB : Differentiable ℝ ↿B) {t : Time} {x : Space}
+lemma IsMaxwellEvolution.momentum_balance (h : IsMaxwellEvolution 𝓕 E B J) {t : Time} {x : Space}
     (hG : (∇ ⬝ E t) x = ρ t x / 𝓕.ε₀) (hdB : (∇ ⬝ B t) x = 0) (i : Fin 3) :
     ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t =
       ∑ j, ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x -
         (ρ t x * E t x i + (J t x ⨯ₑ₃ B t x) i) := by
+  have hE := h.differentiable_electricField
+  have hB := h.differentiable_magneticField
   have hμ := 𝓕.μ₀_ne_zero
   have hε := 𝓕.ε₀_ne_zero
   have hEt : Differentiable ℝ fun t => E t x :=

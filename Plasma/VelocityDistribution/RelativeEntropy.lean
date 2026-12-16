@@ -20,8 +20,10 @@ constant reference value that makes the argument of the logarithm dimensionless.
 increase the entropy at fixed density, momentum and energy. The Maxwellian is the unique state of
 maximal entropy under these constraints.
 
-The proof uses the relative entropy `∫ f log (f / g) dv`. For distributions of equal density it is
-not negative, and it vanishes only if the distributions agree at almost every velocity. The
+The proof uses the relative entropy `∫ f log (f / g) dv`. Let `f` be
+nonnegative and `g` positive, with equal densities, and let the integrals converge. The relative
+entropy is then not negative, and it vanishes only if the distributions agree at almost every
+velocity. The
 logarithm of a Maxwellian is a quadratic function of the velocity, so that its mean is the same for
 all distributions with the same density, mean velocity and pressure.
 
@@ -84,7 +86,8 @@ lemma relativeEntropy_eq_integral_klFun (hg : ∀ v, 0 < g v) (hfi : Integrable 
   rw [integral_sub (by exact hl.add hgi) hfi, integral_add hl hgi, h, add_sub_cancel_right,
     relativeEntropy]
 
-/-- The relative entropy of two distributions of equal density is not negative. -/
+/-- The relative entropy of a nonnegative distribution `f` with respect to a positive distribution
+`g` of equal density is not negative, if the integrals converge. -/
 lemma relativeEntropy_nonneg (hf : ∀ v, 0 ≤ f v) (hg : ∀ v, 0 < g v) (hfi : Integrable f)
     (hgi : Integrable g) (hfg : density f = density g)
     (hl : Integrable fun v => f v * Real.log (f v / g v)) : 0 ≤ relativeEntropy f g := by
@@ -92,8 +95,10 @@ lemma relativeEntropy_nonneg (hf : ∀ v, 0 ≤ f v) (hg : ∀ v, 0 < g v) (hfi 
   exact integral_nonneg fun v =>
     mul_nonneg (hg v).le (klFun_nonneg (div_nonneg (hf v) (hg v).le))
 
-/-- The relative entropy of two distributions of equal density vanishes exactly if they are equal
-at almost every velocity. -/
+/-- The relative entropy of a nonnegative distribution `f` with respect to a positive distribution
+`g` of equal density vanishes exactly if they are equal at almost every velocity. The integrals must
+converge. The condition `0 < g v` cannot be omitted, because the integrand is zero by convention
+where `g` vanishes. -/
 lemma relativeEntropy_eq_zero_iff (hf : ∀ v, 0 ≤ f v) (hg : ∀ v, 0 < g v) (hfi : Integrable f)
     (hgi : Integrable g) (hfg : density f = density g)
     (hl : Integrable fun v => f v * Real.log (f v / g v)) :

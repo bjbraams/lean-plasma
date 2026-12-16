@@ -65,6 +65,7 @@ are the moments of even order of the function `π^(-1/2) exp (-t²)`. -/
   | 0 => 1
   | n + 1 => (2 * n + 1) / 2 * dawsonCoeff n
 
+/-- The first coefficient. -/
 @[simp]
 lemma dawsonCoeff_zero : dawsonCoeff 0 = 1 := rfl
 
@@ -98,6 +99,7 @@ lemma dawsonSum_succ (n : ℕ) (z : ℂ) :
     dawsonSum (n + 1) z = dawsonSum n z + (dawsonCoeff n : ℂ) / (2 * z ^ (2 * n + 1)) :=
   Finset.sum_range_succ _ _
 
+/-- The expansion without terms. -/
 @[simp]
 lemma dawsonSum_zero (z : ℂ) : dawsonSum 0 z = 0 := rfl
 

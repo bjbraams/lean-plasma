@@ -20,10 +20,15 @@ position and velocity and by collisions. The kinetic equation states that
 rate of change by collisions. Without collisions this is the Vlasov equation. Its left side is the
 rate of change of `f` along the trajectory of a particle, so that a solution of the Vlasov equation
 is constant on trajectories. A quantity that is constant on every trajectory is called a first
-integral. Any function of first integrals solves the Vlasov equation, which is Jeans's theorem.
+integral. A differentiable function of differentiable first integrals solves the Vlasov equation.
+This is one direction of Jeans's theorem. The converse, that each solution is a function of first
+integrals, is not stated here.
 
-The Lorentz force has no divergence in velocity space. The flow in phase space is therefore
-incompressible.
+The number of particles is conserved if `f` satisfies a continuity equation in phase space. That
+equation has the additional term `f ∂/∂v ⬝ (F / m)` on the left side. The two equations agree if the
+force has no divergence in velocity space, and only then is a solution of the equation above a
+density of particles that are conserved. The Lorentz force has this property, and the flow in phase
+space is then incompressible. A drag force does not have it.
 
 A function of the energy is a stationary solution in static fields. The converse fails. Without
 fields every distribution that depends on the velocity alone is stationary, and it can take
@@ -52,7 +57,8 @@ different values at velocities with equal energy.
 
 ## iv. References
 
-* None.
+* J. H. Jeans, On the theory of star-streaming and the structure of the universe, Mon. Not. R.
+  Astron. Soc. 76, 70 (1915). [ref: jeans_1915]
 -/
 
 @[expose] public section
@@ -73,7 +79,9 @@ variable (s : Species) {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
 -/
 
 /-- The left side `∂f/∂t + v ⬝ ∇ f + (F / m) ⬝ ∂f/∂v` of the kinetic equation for particles of
-species `s` under the force `F`. -/
+species `s` under the force `F`. It is the rate of change of `f` along a trajectory for every force.
+For a density of particles the force must have no divergence in velocity space, as is shown for the
+Lorentz force in `sum_deriv_lorentzForce`. -/
 noncomputable def kineticDeriv
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) (t : Time) (x : Space)
@@ -188,8 +196,9 @@ lemma kineticDeriv_comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N]
   rw [kineticDeriv_eq_fderiv s hc.differentiableAt, kineticDeriv_eq_fderiv s hI, hc.fderiv,
     ContinuousLinearMap.comp_apply]
 
-/-- **Jeans's theorem.** A differentiable function of first integrals satisfies the Vlasov
-equation. Several first integrals are combined into one with values in a product space. -/
+/-- **Jeans's theorem.** A differentiable function of differentiable first integrals satisfies the
+Vlasov equation. Several first integrals are combined into one with values in a product space. The
+first integrals are given here as solutions of the Vlasov equation. -/
 theorem IsVlasovSolution.comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N]
     {I : Time → Space → EuclideanSpace ℝ (Fin 3) → M} (hI : s.IsVlasovSolution F I)
     {G : M → N} (hG : Differentiable ℝ G) :

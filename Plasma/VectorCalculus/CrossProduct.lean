@@ -139,13 +139,11 @@ lemma inner_cross_cross (x : EuclideanSpace ℝ (Fin 3)) :
 
 /-- The cross product is perpendicular to its first argument. -/
 lemma inner_cross_left_self : ⟪v ⨯ₑ₃ w, v⟫_ℝ = 0 := by
-  simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
-  ring
+  rw [real_inner_comm, inner_self_cross]
 
 /-- The cross product is perpendicular to its second argument. -/
 lemma inner_cross_right_self : ⟪v ⨯ₑ₃ w, w⟫_ℝ = 0 := by
-  simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
-  ring
+  rw [real_inner_comm, inner_cross_self]
 
 /-- The norm of a cross product is at most the product of the norms. -/
 lemma norm_cross_le (v w : EuclideanSpace ℝ (Fin 3)) : ‖v ⨯ₑ₃ w‖ ≤ ‖v‖ * ‖w‖ := by

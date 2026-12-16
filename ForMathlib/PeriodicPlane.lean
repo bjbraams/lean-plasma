@@ -84,32 +84,43 @@ abbrev PeriodicPlane : Type := periodicPlaneSubalgebra
 
 namespace PeriodicPlane
 
+/-- An element of `PeriodicPlane` is used as a function of `(t, x, y)`. -/
 instance : CoeFun PeriodicPlane fun _ => ℝ × ℝ × ℝ → ℝ := ⟨Subtype.val⟩
 
 /-- Two elements with equal values are equal. -/
 @[ext] lemma ext {f g : PeriodicPlane} (h : ∀ q, f q = g q) : f = g := Subtype.ext (funext h)
 
+/-- The elements are smooth. -/
 lemma contDiff (f : PeriodicPlane) : ContDiff ℝ ∞ f := f.2.1
 
+/-- The elements are differentiable. -/
 lemma differentiable (f : PeriodicPlane) : Differentiable ℝ f :=
   f.contDiff.differentiable (by simp)
 
+/-- The elements have the period `2 π` in `x`. -/
 lemma periodic_x (f : PeriodicPlane) (t x y : ℝ) : f (t, x + 2 * Real.pi, y) = f (t, x, y) :=
   f.2.2.1 t x y
 
+/-- The elements have the period `2 π` in `y`. -/
 lemma periodic_y (f : PeriodicPlane) (t x y : ℝ) : f (t, x, y + 2 * Real.pi) = f (t, x, y) :=
   f.2.2.2 t x y
 
+/-- The values of a sum. -/
 @[simp] lemma add_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f + g) q = f q + g q := rfl
 
+/-- The values of a difference. -/
 @[simp] lemma sub_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f - g) q = f q - g q := rfl
 
+/-- The values of a product. -/
 @[simp] lemma mul_apply (f g : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (f * g) q = f q * g q := rfl
 
+/-- The values of the negative of a function. -/
 @[simp] lemma neg_apply (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (-f) q = -f q := rfl
 
+/-- The values of a multiple by a real number. -/
 @[simp] lemma smul_apply (c : ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) : (c • f) q = c * f q := rfl
 
+/-- The values of the zero function. -/
 @[simp] lemma zero_apply (q : ℝ × ℝ × ℝ) : (0 : PeriodicPlane) q = 0 := rfl
 
 /-!
@@ -143,6 +154,7 @@ noncomputable def directional (v : ℝ × ℝ × ℝ) : Derivation ℝ PeriodicP
       ext q
       exact congrArg (fun L => L v) (fderiv_mul (f.differentiable q) (g.differentiable q))
 
+/-- The directional derivative in terms of the Fréchet derivative. -/
 lemma directional_apply (v : ℝ × ℝ × ℝ) (f : PeriodicPlane) (q : ℝ × ℝ × ℝ) :
     directional v f q = fderiv ℝ f q v := rfl
 
@@ -171,16 +183,22 @@ noncomputable def dy : Derivation ℝ PeriodicPlane PeriodicPlane := directional
 
 variable (f g h : PeriodicPlane)
 
+/-- The derivatives with respect to `x` and `t` commute. -/
 lemma dx_dt : dx (dt f) = dt (dx f) := directional_comm _ _ f
 
+/-- The derivatives with respect to `y` and `t` commute. -/
 lemma dy_dt : dy (dt f) = dt (dy f) := directional_comm _ _ f
 
+/-- The derivatives with respect to `y` and `x` commute. -/
 lemma dy_dx : dy (dx f) = dx (dy f) := directional_comm _ _ f
 
+/-- The product rule for the derivative with respect to `t`. -/
 lemma dt_mul : dt (f * g) = f * dt g + g * dt f := dt.leibniz f g
 
+/-- The product rule for the derivative with respect to `x`. -/
 lemma dx_mul : dx (f * g) = f * dx g + g * dx f := dx.leibniz f g
 
+/-- The product rule for the derivative with respect to `y`. -/
 lemma dy_mul : dy (f * g) = f * dy g + g * dy f := dy.leibniz f g
 
 /-- `dt f` is the derivative of `f` with respect to `t`. -/
@@ -210,6 +228,7 @@ noncomputable def bracket : PeriodicPlane := dx f * dy g - dy f * dx g
 
 -/
 
+/-- The elements are integrable in `y` over each bounded interval. -/
 lemma intervalIntegrable_y (t x a b : ℝ) :
     IntervalIntegrable (fun y => f (t, x, y)) volume a b :=
   (f.contDiff.continuous.comp (by fun_prop : Continuous fun y : ℝ => (t, x, y))).intervalIntegrable
@@ -237,6 +256,7 @@ noncomputable def average : PeriodicPlane →ₗ[ℝ] PeriodicPlane where
     change _ * ∫ y in (0 : ℝ)..2 * Real.pi, c * f (q.1, q.2.1, y) = c * _
     rw [intervalIntegral.integral_const_mul, mul_left_comm]
 
+/-- The values of the average over `y`. -/
 lemma average_apply (t x y : ℝ) :
     average f (t, x, y) = (2 * Real.pi)⁻¹ * ∫ y in (0 : ℝ)..2 * Real.pi, f (t, x, y) := rfl
 
@@ -253,6 +273,7 @@ noncomputable def integral (t : ℝ) : PeriodicPlane →ₗ[ℝ] ℝ where
   map_smul' c f := by
     simp only [smul_apply, intervalIntegral.integral_const_mul, RingHom.id_apply, smul_eq_mul]
 
+/-- The integral over one period as an iterated integral. -/
 lemma integral_apply (t : ℝ) : integral t f =
     ∫ x in (0 : ℝ)..2 * Real.pi, ∫ y in (0 : ℝ)..2 * Real.pi, f (t, x, y) := rfl
 
@@ -447,15 +468,18 @@ noncomputable def wave (k l : ℤ) (ν : ℝ) : PeriodicPlane :=
     congr 1
     ring⟩
 
+/-- The values of a plane wave. -/
 lemma wave_apply (k l : ℤ) (ν t x y : ℝ) :
     wave k l ν (t, x, y) = Real.cos (k * x + l * y - ν * t) := rfl
 
+/-- The derivative of a plane wave with respect to `t`. -/
 lemma dt_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     dt (wave k l ν) (t, x, y) = ν * Real.sin (k * x + l * y - ν * t) := by
   refine (hasDerivAt_dt _ t x y).unique ?_
   refine (((hasDerivAt_id t).const_mul ν).const_sub (k * x + l * y)).cos.congr_deriv ?_
   simp [mul_comm]
 
+/-- The derivative of a plane wave with respect to `x`. -/
 lemma dx_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     dx (wave k l ν) (t, x, y) = -k * Real.sin (k * x + l * y - ν * t) := by
   refine (hasDerivAt_dx _ t x y).unique ?_
@@ -463,6 +487,7 @@ lemma dx_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     (ν * t)).cos.congr_deriv ?_
   simp [mul_comm]
 
+/-- The derivative of a plane wave with respect to `y`. -/
 lemma dy_wave_apply (k l : ℤ) (ν t x y : ℝ) :
     dy (wave k l ν) (t, x, y) = -l * Real.sin (k * x + l * y - ν * t) := by
   refine (hasDerivAt_dy _ t x y).unique ?_

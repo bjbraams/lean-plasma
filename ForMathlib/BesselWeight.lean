@@ -51,6 +51,7 @@ open scoped Real Nat
 /-- The weight `exp (-b) I_|n|(b)` of the integer `n`. -/
 noncomputable def besselWeight (b : ℝ) (n : ℤ) : ℝ := Real.exp (-b) * Real.besselI n.natAbs b
 
+/-- The weight in terms of the modified Bessel function. -/
 lemma besselWeight_def (b : ℝ) (n : ℤ) :
     besselWeight b n = Real.exp (-b) * Real.besselI n.natAbs b := (rfl)
 

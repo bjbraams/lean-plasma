@@ -130,6 +130,7 @@ noncomputable def transportCoeff (ι : ℝ) (c : ℤ × ℤ →₀ ℂ) : ℤ ×
   Finsupp.onFinset c.support (fun k => ((k.2 + ι * k.1 : ℝ) * I) * c k) fun _ h =>
     Finsupp.mem_support_iff.mpr (right_ne_zero_of_mul h)
 
+/-- The values of the coefficients of the derivative along the field lines. -/
 lemma transportCoeff_apply (ι : ℝ) (c : ℤ × ℤ →₀ ℂ) (k : ℤ × ℤ) :
     transportCoeff ι c k = ((k.2 + ι * k.1 : ℝ) * I) * c k := rfl
 

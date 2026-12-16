@@ -53,14 +53,17 @@ noncomputable def plasmaDispersionCoeff : ℕ → ℂ
   | 1 => -2
   | n + 2 => -2 * plasmaDispersionCoeff n / (n + 2)
 
+/-- The coefficient of degree zero. -/
 @[simp]
 lemma plasmaDispersionCoeff_zero : plasmaDispersionCoeff 0 = I * (√π : ℝ) := by
   rw [plasmaDispersionCoeff]
 
+/-- The coefficient of degree one. -/
 @[simp]
 lemma plasmaDispersionCoeff_one : plasmaDispersionCoeff 1 = -2 := by
   rw [plasmaDispersionCoeff]
 
+/-- The recursion for the coefficients. -/
 lemma plasmaDispersionCoeff_add_two (n : ℕ) :
     plasmaDispersionCoeff (n + 2) = -2 * plasmaDispersionCoeff n / (n + 2) := by
   rw [plasmaDispersionCoeff]

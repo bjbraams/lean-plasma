@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith
 /-!
 
 # The composition of a fusion fuel

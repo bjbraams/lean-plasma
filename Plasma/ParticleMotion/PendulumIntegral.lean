@@ -51,7 +51,7 @@ inside and outside a magnetic island.
 
 ## iv. References
 
-* NIST Digital Library of Mathematical Functions, chapter 19. [ref: dlmf]
+* NIST Digital Library of Mathematical Functions, chapter 19. [ref: nist_dlmf]
 -/
 
 @[expose] public section

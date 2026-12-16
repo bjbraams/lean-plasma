@@ -6,6 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.Real.Sqrt
+public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.Species.Gyrofrequency
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -38,6 +40,10 @@ mass with the energy is then the only cause of the width of the resonance.
 
 - `Plasma.IsRelativisticResonance` : The resonance condition.
 - `Plasma.isRelativisticResonance_iff_frequency` : The condition in terms of the frequencies.
+- `Plasma.Species.isRelativisticResonance_iff_lorentzFactor` : The condition for a particle with a
+  given momentum.
+- `Plasma.Species.isRelativisticResonance_iff_velocity` : The frequency of the wave, shifted by the
+  velocity along the field, is a multiple of the relativistic gyrofrequency `Ω / γ`.
 - `Plasma.isRelativisticResonance_iff_ellipse` and the results that follow : The case `|n| < 1`.
 - `Plasma.isRelativisticResonance_iff_parabola` : The case `|n| = 1`.
 - `Plasma.isRelativisticResonance_iff_hyperbola` : The case `|n| > 1`.
@@ -58,6 +64,8 @@ mass with the energy is then the only cause of the width of the resonance.
 @[expose] public section
 
 namespace Plasma
+
+open InnerProductSpace
 
 variable {n y u w : ℝ}
 
@@ -80,6 +88,38 @@ lemma isRelativisticResonance_iff_frequency {m c ω : ℝ} (hm : m ≠ 0) (hc : 
     ring
   have h2 : c * k / ω * (p / (m * c)) = k * p / m / ω := by field_simp
   rw [IsRelativisticResonance, h1, h2, ← add_div, eq_div_iff hω, sub_eq_iff_eq_add]
+
+/-- The resonance condition `γ ω - k p_∥ / m = j Ω` for a particle of species `s` with the momentum
+`p` in a magnetic field along the unit vector `b`. Here `γ` is the Lorentz factor, `p_∥` the
+component of the momentum along the field, `B` the field strength and `j` the harmonic. -/
+lemma Species.isRelativisticResonance_iff_lorentzFactor (s : Species) (c : SpeedOfLight)
+    {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) {ω : ℝ} (hω : ω ≠ 0) (k B : ℝ) (j : ℤ)
+    (p : EuclideanSpace ℝ (Fin 3)) :
+    s.lorentzFactor c p * ω - k * ⟪p, b⟫_ℝ / s.mass = j * s.gyrofrequency B ↔
+      IsRelativisticResonance (c * k / ω) (j * s.gyrofrequency B / ω) (⟪p, b⟫_ℝ / (s.mass * c))
+        (‖p - ⟪p, b⟫_ℝ • b‖ / (s.mass * c)) := by
+  have hn : ‖p‖ ^ 2 = ⟪p, b⟫_ℝ ^ 2 + ‖p - ⟪p, b⟫_ℝ • b‖ ^ 2 := by
+    rw [norm_sub_sq_real, real_inner_smul_right, norm_smul, hb, mul_one, Real.norm_eq_abs, sq_abs]
+    ring
+  rw [← isRelativisticResonance_iff_frequency s.mass_ne_zero c.pos.ne' hω, lorentzFactor, hn]
+
+/-- The resonance condition `ω - k v_∥ = j Ω / γ` in terms of the velocity `v_∥` of the particle
+along the magnetic field and its gyrofrequency `Ω / γ`. -/
+lemma Species.isRelativisticResonance_iff_velocity (s : Species) (c : SpeedOfLight)
+    {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) {ω : ℝ} (hω : ω ≠ 0) (k B : ℝ) (j : ℤ)
+    (p : EuclideanSpace ℝ (Fin 3)) :
+    ω - k * ⟪s.relativisticVelocity c p, b⟫_ℝ = j * (s.gyrofrequency B / s.lorentzFactor c p) ↔
+      IsRelativisticResonance (c * k / ω) (j * s.gyrofrequency B / ω) (⟪p, b⟫_ℝ / (s.mass * c))
+        (‖p - ⟪p, b⟫_ℝ • b‖ / (s.mass * c)) := by
+  have hm := s.mass_ne_zero
+  have hg := s.lorentzFactor_ne_zero c p
+  have h1 : s.lorentzFactor c p * (ω - k * ⟪s.relativisticVelocity c p, b⟫_ℝ) =
+      s.lorentzFactor c p * ω - k * ⟪p, b⟫_ℝ / s.mass := by
+    rw [relativisticVelocity, real_inner_smul_left]
+    field_simp
+  have h2 : s.lorentzFactor c p * (j * (s.gyrofrequency B / s.lorentzFactor c p)) =
+      j * s.gyrofrequency B := by field_simp
+  rw [← s.isRelativisticResonance_iff_lorentzFactor c hb hω, ← mul_right_inj' hg, h1, h2]
 
 /-- The resonance condition without the square root. -/
 lemma isRelativisticResonance_iff_sq :

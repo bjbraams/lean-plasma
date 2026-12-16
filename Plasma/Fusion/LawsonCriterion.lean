@@ -20,11 +20,17 @@ the part `E_h` stays in the plasma as heat. The plasma loses energy by transport
 `3 n k_B T / τ`, where `τ` is the energy confinement time for transport alone, and by radiation at
 the rate `n² L`.
 
-In steady state external heating makes up for the difference. A gain of at least `Q₀` requires that
-the external heating power is at most the fusion power divided by `Q₀`. The losses can then be
-balanced exactly when `n τ ≥ 3 k_B T / D`, with
-`D = ⟨σv⟩ (E_h + E_f / Q₀) / 4 - L`, and only if `D` is positive. Ignition is the case without
-external heating.
+A gain of at least `Q₀` requires that the external heating power is at most the fusion power divided
+by `Q₀`. With such a heating power the losses can be covered, which means that the heating meets or
+exceeds them, if and only if `D` is positive and `n τ ≥ 3 k_B T / D`, with
+`D = ⟨σv⟩ (E_h + E_f / Q₀) / 4 - L`. Ignition is the case without external heating.
+
+In steady state the heating equals the losses. This requires in addition that the deposited fusion
+power does not exceed the losses, since external heating cannot remove energy. Otherwise the plasma
+heats up, and the steady state is at a different temperature.
+
+Physically `0 ≤ E_h ≤ E_f`. The results hold without this condition, and the model does not contain
+it.
 
 The reactivity and the radiation coefficient enter as values at the temperature considered.
 
@@ -32,9 +38,10 @@ The reactivity and the radiation coefficient enter as values at the temperature 
 
 - `Plasma.FusionPlasma` : The parameters of the model.
 - `Plasma.FusionPlasma.exists_heating_iff` : The Lawson criterion for a gain of at least `Q₀`.
+- `Plasma.FusionPlasma.exists_steady_heating_iff` : The criterion for a steady state.
 - `Plasma.FusionPlasma.ignition_iff` : The criterion for ignition.
 - `Plasma.FusionPlasma.ignition_triple_product_iff` : The criterion for ignition as a condition on
-  the triple product `n T τ`.
+  the triple product `n (k_B T) τ`.
 - `Plasma.FusionPlasma.lawson_totalConfinementTime_iff` : The criterion in terms of the confinement
   time that includes radiation losses.
 
@@ -47,7 +54,8 @@ The reactivity and the radiation coefficient enter as values at the temperature 
 
 ## iv. References
 
-* None.
+* S. E. Wurzel and S. C. Hsu, Progress toward fusion energy breakeven and gain as measured against
+  the Lawson criterion, equation (16). [ref: wurzel_hsu_2022]
 -/
 
 @[expose] public section
@@ -72,7 +80,8 @@ structure FusionPlasma where
   reactivity : ℝ
   /-- The energy released by one reaction. -/
   reactionEnergy : ℝ
-  /-- The energy of one reaction that is deposited in the plasma. -/
+  /-- The energy of one reaction that is deposited in the plasma. It is a part of
+  `reactionEnergy`. -/
   depositedEnergy : ℝ
   /-- The radiated power density divided by the squared density, at the given temperature. -/
   radiationCoefficient : ℝ
@@ -117,9 +126,9 @@ noncomputable def netHeating (g : ℝ) : ℝ :=
 
 -/
 
-/-- The deposited fusion power and external heating at the fraction `g` of the fusion power exceed
-the losses exactly when the net heating coefficient is positive and the product of density and
-confinement time is large enough. -/
+/-- The deposited fusion power and external heating at the fraction `g` of the fusion power meet
+or exceed the losses exactly when the net heating coefficient is positive and the product of density
+and confinement time is large enough. -/
 lemma losses_le_iff (g : ℝ) :
     F.transportLoss kB + F.radiationLoss ≤ F.depositedPower + g * F.fusionPower ↔
       0 < F.netHeating g ∧
@@ -167,21 +176,38 @@ theorem exists_heating_iff {Q₀ : ℝ} (hQ : 0 < Q₀) :
   · intro h
     exact ⟨F.fusionPower / Q₀, div_nonneg hP hQ.le, le_rfl, h⟩
 
+/-- The plasma can be in a steady state, with an external heating power of at most the fusion power
+divided by `Q₀`, exactly when the Lawson criterion is satisfied and the deposited fusion power does
+not exceed the losses. -/
+lemma exists_steady_heating_iff {Q₀ : ℝ} (hQ : 0 < Q₀) :
+    (∃ Pext, 0 ≤ Pext ∧ Pext ≤ F.fusionPower / Q₀ ∧
+      F.transportLoss kB + F.radiationLoss = F.depositedPower + Pext) ↔
+      F.depositedPower ≤ F.transportLoss kB + F.radiationLoss ∧
+        0 < F.netHeating (1 / Q₀) ∧
+          3 * F.thermalEnergy kB / F.netHeating (1 / Q₀) ≤ F.density * F.confinementTime := by
+  rw [← F.exists_heating_iff kB hQ]
+  constructor
+  · rintro ⟨Pext, h0, hle, hbal⟩
+    exact ⟨by linarith, Pext, h0, hle, hbal.le⟩
+  · rintro ⟨hdep, Pext, -, hle, hbal⟩
+    exact ⟨F.transportLoss kB + F.radiationLoss - F.depositedPower, by linarith, by linarith,
+      by ring⟩
+
 /-!
 
 ## C. Ignition
 
 -/
 
-/-- The deposited fusion power alone balances the losses exactly when `⟨σv⟩ E_h / 4` exceeds the
-radiation coefficient and `n τ` is at least `3 k_B T` divided by the difference. -/
+/-- The deposited fusion power alone meets or exceeds the losses exactly when `⟨σv⟩ E_h / 4` exceeds
+the radiation coefficient and `n τ` is at least `3 k_B T` divided by the difference. -/
 lemma ignition_iff :
     F.transportLoss kB + F.radiationLoss ≤ F.depositedPower ↔
       0 < F.netHeating 0 ∧
         3 * F.thermalEnergy kB / F.netHeating 0 ≤ F.density * F.confinementTime := by
   rw [← losses_le_iff, zero_mul, add_zero]
 
-/-- The condition for ignition in terms of the triple product of density, temperature and
+/-- The condition for ignition in terms of the triple product of density, thermal energy `k_B T` and
 confinement time. -/
 lemma ignition_triple_product_iff :
     F.transportLoss kB + F.radiationLoss ≤ F.depositedPower ↔

@@ -174,7 +174,7 @@ lemma IsVlasovMaxwellSolution.angularMomentum_conservation
     exact (hK i).fun_add (hW i)
   · simp only [hT]
     exact (hS i j).fun_sub (DifferentiableAt.fun_sum fun a _ => hM a i j)
-  · have hm := h.momentum_conservation hf hE hB t x i
+  · have hm := h.momentum_conservation hf t x i
     have h1 : ∂ₜ (fun t => totalMomentumDensity 𝓕 s f E B t x i) t =
         ∂ₜ (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t +
           ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t := by

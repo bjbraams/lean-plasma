@@ -223,11 +223,12 @@ $K=q^4/(6\pi\epsilon_0m^2c^3)$.
   -\gamma^2|\mathbf v\times\mathbf B|^2\mathbf v/c^2\bigr]$, and prove the exact balance
   $\mathbf f\cdot\mathbf v=-P$. *Needs* RADN.1.
 - **RADN.3** [I2] For motion under the magnetic force and $\mathbf f$ prove that $v_\parallel$ is
-  constant. For $v_\parallel=0$, $v_\perp\ne0$ and $B>0$ prove
-  $\dot\gamma=-(\gamma^2-1)/\tau_{\rm r}$ with $\tau_{\rm r}=m/(KB^2)$, and
-  $\gamma=\coth(t/\tau_{\rm r}+C)$ with $C>0$. This solution is infinite at $t=-C\tau_{\rm r}$, so
-  state the results for $t\ge0$ and prove that the motion exists. Deduce that $(\gamma-1)e^{2t/\tau_{\rm r}}$ tends to
-  $2e^{-2C}$, so that the energy finally decays at the nonrelativistic rate
+  constant. Put $\Gamma=(1-v_\parallel^2/c^2)^{-1/2}$ and $\tau_{\rm r}=m/(KB^2)$ with $B>0$. Prove
+  $\dot\gamma=-(\gamma^2/\Gamma^2-1)/\tau_{\rm r}$ and, for $v_\perp\ne0$,
+  $\gamma=\Gamma\coth(t/(\Gamma\tau_{\rm r})+C)$ with $C>0$. This solution is infinite at
+  $t=-C\Gamma\tau_{\rm r}$, so state the results for $t\ge0$ and prove that the motion exists for
+  every initial momentum. Deduce that $(\gamma-\Gamma)e^{2t/(\Gamma\tau_{\rm r})}$ tends to
+  $2\Gamma e^{-2C}$. For $v_\parallel=0$ the energy finally decays at the nonrelativistic rate
   $2/\tau_{\rm r}$. *Needs* RADN.2, RELKIN.2.
 - **RADN.4** [P] Derive the Liénard formula from the retarded fields of a moving point charge
   and the energy flux at large distance.

@@ -20,8 +20,11 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Let `W` be symmetric and nonnegative, let `A` satisfy `⟪y, A y⟫ ≥ λ ⟪y, W y⟫` with `λ > 0`, and let
 `M` be skew. A solution of `ε W a' = b(t) - (A + M) a` is compared with the static response
-`x(t)`, which satisfies `(A + M) x = b(t)`. The difference decays at the rate `λ / ε` up to a
-remainder of order `ε` that is due to the variation of `x`.
+`x(t)`, which satisfies `(A + M) x = b(t)`. The quadratic form `⟪y, W y⟫` of the
+difference `y = a - x` decays at the rate `λ / ε` up to a remainder of order `ε²` that is due to the
+variation of `x`. Its square root is therefore at most the sum of a term that decays at the rate
+`λ / (2 ε)` and a remainder of order `ε`. If `W` is singular, then there is no estimate for the
+components of `y` in its kernel.
 
 ## ii. Key results
 
@@ -49,8 +52,8 @@ open scoped InnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A M W : E →ₗ[ℝ] E}
 
-/-- The difference between a solution of `ε W a' = b - (A + M) a` and the static response decays
-exponentially, up to a remainder of second order in `ε` in the quadratic form of `W`. -/
+/-- For the difference between a solution of `ε W a' = b - (A + M) a` and the static response, the
+quadratic form of `W` decays at the rate `l / ε`, up to a remainder of second order in `ε`. -/
 lemma inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 < ε) (hl : 0 < l)
     (hWs : W.IsSymmetric) (hW : ∀ y, 0 ≤ ⟪y, W y⟫_ℝ)
     (hA : ∀ y, l * ⟪y, W y⟫_ℝ ≤ ⟪y, A y⟫_ℝ) (hM : ∀ x y, ⟪M x, y⟫_ℝ = -⟪x, M y⟫_ℝ)

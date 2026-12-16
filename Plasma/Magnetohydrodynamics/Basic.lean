@@ -152,11 +152,13 @@ variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
 
 /-- The conservation of momentum. The flux of momentum is the sum of the flux that is carried by the
 fluid and the total stress. -/
-lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hρ : Differentiable ℝ ↿ρ)
-    (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u) (hB : Differentiable ℝ ↿B) (t : Time)
-    (x : Space) (i : Fin 3) :
+lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => ρ t x * u t x i) t + ∑ j, ∂[j] (fun x => ρ t x * u t x i * u t x j) x +
       ∑ j, ∂[j] (fun x => mhdStress 𝓕 (p t x) (B t x) i j) x = 0 := by
+  have hρ := h.differentiable_density
+  have hp := h.differentiable_pressure
+  have hu := h.differentiable_velocity
+  have hB := h.lowFrequency.differentiable_magneticField
   have hui : Differentiable ℝ ↿(fun t x => u t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hu
   rw [deriv_time_mul_add_sum_deriv (differentiable_at_point hρ x t) (differentiable_at_time hρ t x)
@@ -174,25 +176,29 @@ lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hρ : Differe
 
 /-- The rate of change of the magnetic field along the motion of the fluid,
 `dB/dt = (B ⬝ ∇) u - B (∇ ⬝ u)`. -/
-lemma convectiveDeriv_magneticField (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hu : Differentiable ℝ ↿u)
-    (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) (i : Fin 3) :
+lemma convectiveDeriv_magneticField (h : IsIdealMHD 𝓕 γ ρ p u E B J) (t : Time) (x : Space)
+    (i : Fin 3) :
     convectiveDeriv u (fun t x => B t x i) t x =
       ∑ j, B t x j * ∂[j] (fun x => u t x i) x - B t x i * (∇ ⬝ u t) x := by
+  have hu := h.differentiable_velocity
+  have hB := h.lowFrequency.differentiable_magneticField
   have hut := differentiable_at_time hu t
   have hBt := differentiable_at_time hB t
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
-    (h.lowFrequency.ideal_induction hut hBt (h.ohm t) x)
+    (h.lowFrequency.ideal_induction hut (h.ohm t) x)
   simp only [curl_cross_apply hut hBt, h.div_magneticField, mul_zero, zero_sub] at h1
   rw [convectiveDeriv, Time.deriv_euclid (differentiable_at_point hB x), h1]
   ring
 
 /-- The quotient of the magnetic field and the mass density changes along the motion of the fluid
 like a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ ∇u`. -/
-lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ρ p u E B J)
-    (hρ : Differentiable ℝ ↿ρ) (hu : Differentiable ℝ ↿u) (hB : Differentiable ℝ ↿B)
-    {t : Time} {x : Space} (hρ0 : ρ t x ≠ 0) (i : Fin 3) :
+lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ρ p u E B J) {t : Time}
+    {x : Space} (hρ0 : ρ t x ≠ 0) (i : Fin 3) :
     convectiveDeriv u (fun t x => B t x i * (ρ t x)⁻¹) t x =
       ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x := by
+  have hρ := h.differentiable_density
+  have hu := h.differentiable_velocity
+  have hB := h.lowFrequency.differentiable_magneticField
   have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
   have hρt := differentiable_at_point hρ x t
@@ -201,7 +207,7 @@ lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ρ p u E
     (differentiable_at_time hBi t x) (hρt.fun_inv hρ0) (hρx.fun_inv hρ0),
     convectiveDeriv_comp (hasDerivAt_inv hρ0) hρt hρx,
     convectiveDeriv_density hρx (differentiable_at_time hu t x) (h.continuity t x),
-    h.convectiveDeriv_magneticField hu hB]
+    h.convectiveDeriv_magneticField]
   have h2 : ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x =
       (ρ t x)⁻¹ * ∑ j, B t x j * ∂[j] (fun x => u t x i) x := by
     rw [Finset.mul_sum]

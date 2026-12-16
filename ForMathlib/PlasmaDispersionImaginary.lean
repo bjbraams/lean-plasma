@@ -47,13 +47,16 @@ open scoped Real
 /-- The real part of `1 + i y Z(i y)` for the plasma dispersion function `Z`. -/
 noncomputable def plasmaDispersionImag (y : ℝ) : ℝ := (1 + I * y * plasmaDispersion (I * y)).re
 
+/-- The function in terms of the plasma dispersion function. -/
 lemma plasmaDispersionImag_def (y : ℝ) :
     plasmaDispersionImag y = (1 + I * y * plasmaDispersion (I * y)).re := (rfl)
 
+/-- The value at zero. -/
 @[simp]
 lemma plasmaDispersionImag_zero : plasmaDispersionImag 0 = 1 := by
   simp [plasmaDispersionImag_def]
 
+/-- The function is continuous. -/
 @[fun_prop]
 lemma continuous_plasmaDispersionImag : Continuous plasmaDispersionImag := by
   have h := differentiable_plasmaDispersion.continuous

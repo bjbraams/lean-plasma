@@ -149,8 +149,7 @@ lemma IsVlasovMaxwellSolution.cellEnergy_eq (h : IsVlasovMaxwellSolution 𝓕 s 
     cellEnergy 𝓕 s f E B L t = cellEnergy 𝓕 s f E B L t' := by
   refine cellEnergy_eq_of_local hf hE hB hL
     (Q := fun t x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) (fun t j => ?_)
-    (fun t i x => ?_) (fun t x => h.energy_conservation hf (hE.differentiable one_ne_zero)
-      (hB.differentiable one_ne_zero) t x) t t'
+    (fun t i x => ?_) (fun t x => h.energy_conservation hf t x) t t'
   · have hS : ContDiff ℝ 1 (poyntingVector 𝓕 E B t) :=
       (contDiff_fun_cross (contDiff_at_time hE t) (contDiff_at_time hB t)).const_smul _
     exact (contDiff_energyFlux hf t j).add (contDiff_euclidean.mp hS j)

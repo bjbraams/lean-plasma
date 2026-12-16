@@ -22,7 +22,7 @@ It contains no derivative of the field, and it shows that field lines are carrie
 A surface that moves with the fluid keeps its magnetic flux. The element of area of the moving
 surface is the image of the initial one under the cofactor matrix of `DX`, and the product with
 the field does not change at any point of the surface. The flux through every part of the surface
-is therefore constant.
+for which the integral converges is therefore constant.
 
 ## ii. Key results
 
@@ -30,6 +30,8 @@ is therefore constant.
 - `Plasma.IsFluidMotion.det_pos` : The motion preserves orientation.
 - `Plasma.IsIdealMHD.cauchy_formula` : The magnetic field at a moving element of fluid.
 - `Plasma.surfaceFlux` : The flux through a surface with parameters.
+- `Plasma.IsIdealMHD.integrableOn_parametricNormal_iff` : The flux integral converges at all times
+  if it converges initially.
 - `Plasma.IsIdealMHD.surfaceFlux_eq` : The flux through a surface that moves with the fluid is
   constant.
 
@@ -152,8 +154,9 @@ variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
 /-- Cauchy's formula `B(t, X) det DX = (DX) B₀` for the magnetic field at a moving element of
 fluid. -/
 lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
-    (hu : ContDiff ℝ 1 ↿u) (hB : Differentiable ℝ ↿B) (t : Time) (a : Space) (i : Fin 3) :
+    (hu : ContDiff ℝ 1 ↿u) (t : Time) (a : Space) (i : Fin 3) :
     (fderiv ℝ (X t) a).det * B t (X t a) i = ∑ j, B 0 a j * ∂[j] (fun a => X t a i) a := by
+  have hB := h.lowFrequency.differentiable_magneticField
   have hud := hu.differentiable one_ne_zero
   have hslice (r : ℝ) : Differentiable ℝ fun x => vecToSpace (u (r • (1 : Time)) x) :=
     vecToSpace.differentiable.comp (hud.comp ((differentiable_const _).prodMk differentiable_id))
@@ -171,7 +174,7 @@ lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFl
     have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
       (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
     have h1 := Species.deriv_field_path (hX.differentiable_path a) hBi (r • (1 : Time))
-    have h2 := h.convectiveDeriv_magneticField hud hB (r • (1 : Time)) (X (r • (1 : Time)) a) i
+    have h2 := h.convectiveDeriv_magneticField (r • (1 : Time)) (X (r • (1 : Time)) a) i
     rw [hX.velocity] at h1
     rw [vecToSpace_apply, derivVec_space hBX, trace_fderiv_space (hslice r)]
     simp only [sub_apply, smul_apply, fderiv_component (hslice r), vecToSpace_apply]
@@ -218,14 +221,13 @@ private lemma det_fderiv_space {f : Space → Space} (hf : Differentiable ℝ f)
 
 /-- The flux through an element of a surface that moves with the fluid does not change. -/
 lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
-    (hu : ContDiff ℝ 1 ↿u) (hB : Differentiable ℝ ↿B) {σ : ℝ × ℝ → Space}
-    (hσ : Differentiable ℝ σ) (t : Time) (q : ℝ × ℝ) :
+    (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ) (t : Time) (q : ℝ × ℝ) :
     ⟪B t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ =
       ⟪B 0 (σ q), parametricNormal σ q⟫_ℝ := by
   have hXt : Differentiable ℝ (X t) := (hX.contDiff.differentiable two_ne_zero).comp
     ((differentiable_const t).prodMk differentiable_id)
   have hd := (hX.det_pos hu t (σ q)).ne'
-  have hC := h.cauchy_formula hX hu hB t (σ q)
+  have hC := h.cauchy_formula hX hu t (σ q)
   have hcomp (w : ℝ × ℝ) (i : Fin 3) : fderiv ℝ (fun q => X t (σ q)) q w i =
       ∑ j, fderiv ℝ σ q w j * ∂[j] (fun x => X t x i) (σ q) := by
     have h1 := ((hXt (σ q)).hasFDerivAt.comp q (hσ q).hasFDerivAt).fderiv
@@ -238,12 +240,24 @@ lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ρ p u E B J)
     Space.vsub_apply, Space.zero_apply, sub_zero, hcomp, mul_add, ← mul_assoc, hC]
   ring
 
+/-- If the flux through the initial surface is given by a convergent integral, then so is the flux
+through the surface at every other time. -/
+lemma IsIdealMHD.integrableOn_parametricNormal_iff (h : IsIdealMHD 𝓕 γ ρ p u E B J)
+    (hX : IsFluidMotion u X) (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ)
+    (K : Set (ℝ × ℝ)) (t : Time) :
+    IntegrableOn (fun q => ⟪B t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ) K ↔
+      IntegrableOn (fun q => ⟪B 0 (σ q), parametricNormal σ q⟫_ℝ) K := by
+  simp only [h.inner_parametricNormal_eq hX hu hσ]
+
 /-- The flux of the magnetic field through a surface that moves with a perfectly conducting fluid is
-constant. The surface is given by its initial position `σ` and may have self-intersections. -/
+constant. The surface is given by its initial position `σ` and may have self-intersections. The
+integral converges at all times if it converges initially, by
+`IsIdealMHD.integrableOn_parametricNormal_iff`. If it does not converge, then both sides are zero by
+convention. -/
 theorem IsIdealMHD.surfaceFlux_eq (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
-    (hu : ContDiff ℝ 1 ↿u) (hB : Differentiable ℝ ↿B) {σ : ℝ × ℝ → Space}
-    (hσ : Differentiable ℝ σ) (K : Set (ℝ × ℝ)) (t : Time) :
+    (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ) (K : Set (ℝ × ℝ))
+    (t : Time) :
     surfaceFlux (B t) (fun q => X t (σ q)) K = surfaceFlux (B 0) σ K := by
-  simp only [surfaceFlux, h.inner_parametricNormal_eq hX hu hB hσ]
+  simp only [surfaceFlux, h.inner_parametricNormal_eq hX hu hσ]
 
 end Plasma

@@ -451,9 +451,13 @@ private lemma exists_matrixMap {J : Type*} [Fintype J]
 
 /-- The linearized moment equations with the time derivatives of the moments, for perturbations
 `h(t) = ∑ c_j(t) φ_j`, are compared with the equation of Chapman and Enskog at the same time, with
-the solution `∑ x_j(t) φ_j`. There is a positive rate `l`, which depends on the trial functions
-only, such that the difference decays as `exp (-l t / ε)` up to a remainder of order `ε`. The number
-`K` bounds the rate of change of the solution of the equation of Chapman and Enskog. -/
+the solution `∑ x_j(t) φ_j`. There is a positive rate `l` such that the quadratic form
+`velocityPairing` of the difference decays as `exp (-l t / ε)` up to a remainder of order `ε²`. The
+norm that belongs to this form then decays at least as `exp (-l t / (2 ε))` up to a remainder of
+order `ε`. The rate `l` depends on the trial functions, the species, the collision coefficients and
+the density, temperature and mean velocity of the Maxwellians. It does not depend on `ε`, on the
+source `G₀` or on the solutions. The number `K` bounds the rate of change of the solution of the
+equation of Chapman and Enskog. -/
 lemma gradMoments_relaxation {J : Type*} [Fintype J] {φ : J → trialSpace ι}
     (hφ : LinearIndependent ℝ φ)
     (hd : Disjoint (Submodule.span ℝ (Set.range φ)) (invariantSpace s)) :

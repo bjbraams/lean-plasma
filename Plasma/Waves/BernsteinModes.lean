@@ -93,6 +93,7 @@ lemma gyrate_sq_add_sq (t : ℝ) (v : ℝ × ℝ) :
   simp only [gyrate]
   linear_combination (v.1 ^ 2 + v.2 ^ 2) * Real.sin_sq_add_cos_sq (Ω * t)
 
+/-- At time zero the velocity has its initial value. -/
 @[simp]
 lemma gyrate_zero (v : ℝ × ℝ) : gyrate Ω 0 v = v := by
   simp [gyrate]

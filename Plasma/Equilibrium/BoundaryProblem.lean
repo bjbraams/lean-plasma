@@ -75,13 +75,18 @@ structure IsFixedBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (Ω : Set (�
   radius_pos : ∀ x ∈ closure Ω, 0 < x.1
   contDiffOn : ContDiffOn ℝ 2 (Function.uncurry ψ) Ω
   continuousOn : ContinuousOn (Function.uncurry ψ) (closure Ω)
+  /-- The pressure is differentiable at the values of the flux function in the plasma. -/
+  differentiableAt_pressure : ∀ x ∈ Ω, DifferentiableAt ℝ P (ψ x.1 x.2)
+  /-- The toroidal field function is differentiable at the values of the flux function in the
+  plasma. -/
+  differentiableAt_toroidalField : ∀ x ∈ Ω, DifferentiableAt ℝ G (ψ x.1 x.2)
   equation : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
     -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
   boundary : ∀ x ∈ frontier Ω, ψ x.1 x.2 = ψb
 
 /-- The flux function `ψ` and the region `Ω` of the plasma are a solution of the free-boundary
-problem in the chamber `W` with the density `J` of the external toroidal current. The current flows
-outside the plasma. -/
+problem in the chamber `W` with the density `J` of the external toroidal current. The values
+of `J` in the plasma do not enter. -/
 structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → ℝ → ℝ) (W Ω : Set (ℝ × ℝ)) (ψb : ℝ)
     (ψ : ℝ → ℝ → ℝ) : Prop where
   isOpen : IsOpen Ω
@@ -91,6 +96,11 @@ structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → 
   subset_chamber : closure Ω ⊆ W
   contDiffOn : ContDiffOn ℝ 1 (Function.uncurry ψ) {x | 0 < x.1}
   contDiffOn_plasma : ContDiffOn ℝ 2 (Function.uncurry ψ) Ω
+  /-- The pressure is differentiable at the values of the flux function in the plasma. -/
+  differentiableAt_pressure : ∀ x ∈ Ω, DifferentiableAt ℝ P (ψ x.1 x.2)
+  /-- The toroidal field function is differentiable at the values of the flux function in the
+  plasma. -/
+  differentiableAt_toroidalField : ∀ x ∈ Ω, DifferentiableAt ℝ G (ψ x.1 x.2)
   equation_plasma : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
     -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
   contDiffOn_vacuum : ContDiffOn ℝ 2 (Function.uncurry ψ) ({x | 0 < x.1} \ closure Ω)
@@ -111,6 +121,8 @@ lemma IsFreeBoundarySolution.isFixedBoundarySolution {μ₀ : ℝ} {P G : ℝ �
   radius_pos := h.radius_pos
   contDiffOn := h.contDiffOn_plasma
   continuousOn := h.contDiffOn.continuousOn.mono h.radius_pos
+  differentiableAt_pressure := h.differentiableAt_pressure
+  differentiableAt_toroidalField := h.differentiableAt_toroidalField
   equation := h.equation_plasma
   boundary := h.boundary
 

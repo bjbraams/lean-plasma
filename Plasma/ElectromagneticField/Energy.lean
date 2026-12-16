@@ -140,10 +140,11 @@ lemma deriv_fieldEnergyDensity {t : Time} {x : Space}
 
 /-- **Poynting's theorem.** The energy density of the electromagnetic field changes by the
 divergence of the energy flux and the work done on the charges. -/
-theorem IsMaxwellEvolution.poynting (h : IsMaxwellEvolution 𝓕 E B J)
-    (hE : Differentiable ℝ ↿E) (hB : Differentiable ℝ ↿B) (t : Time) (x : Space) :
+theorem IsMaxwellEvolution.poynting (h : IsMaxwellEvolution 𝓕 E B J) (t : Time) (x : Space) :
     ∂ₜ (fun t => fieldEnergyDensity 𝓕 E B t x) t + (∇ ⬝ poyntingVector 𝓕 E B t) x =
       -⟪J t x, E t x⟫_ℝ := by
+  have hE := h.differentiable_electricField
+  have hB := h.differentiable_magneticField
   have hEt : Differentiable ℝ fun t => E t x :=
     hE.comp (differentiable_id.prodMk (differentiable_const _))
   have hBt : Differentiable ℝ fun t => B t x :=

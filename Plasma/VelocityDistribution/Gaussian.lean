@@ -58,7 +58,9 @@ open scoped NNReal
 -/
 
 /-- The Gaussian velocity distribution with density `n`, mean velocity `u` and variance `w i` of the
-velocity component along axis `i`. -/
+velocity component along axis `i`. The variances must be positive for this interpretation. If one of
+them is zero, then the function is zero everywhere and does not represent a degenerate Gaussian
+measure. -/
 noncomputable def gaussianDistribution (n : ℝ) (u : EuclideanSpace ℝ (Fin 3)) (w : Fin 3 → ℝ≥0) :
     VelocityDistribution := fun v => n * ∏ i, gaussianPDFReal (u i) (w i) (v i)
 

@@ -55,6 +55,7 @@ open MeasureTheory Set
 /-- The Abel transform `∫ t in 0..x, g t / √(x - t)` of `g`. -/
 noncomputable def abelTransform (g : ℝ → ℝ) (x : ℝ) : ℝ := ∫ t in 0..x, g t / √(x - t)
 
+/-- The Abel transform as an integral. -/
 lemma abelTransform_def (g : ℝ → ℝ) (x : ℝ) :
     abelTransform g x = ∫ t in 0..x, g t / √(x - t) := (rfl)
 

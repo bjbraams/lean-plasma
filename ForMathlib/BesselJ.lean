@@ -76,10 +76,12 @@ private lemma besselJOne_eq (x : ℝ) :
   push_cast
   rfl
 
+/-- The value `J₀(0) = 1`. -/
 @[simp]
 lemma besselJZero_zero : besselJZero 0 = 1 := by
   simp [besselJZero, besselJ_zero]
 
+/-- The value `J₁(0) = 0`. -/
 @[simp]
 lemma besselJOne_zero : besselJOne 0 = 0 := by
   simp [besselJOne, besselJ_zero]
@@ -136,9 +138,11 @@ line. -/
 noncomputable def besselJOneSq (s : ℝ) : ℝ :=
   (regularizedHGFun 0 {((2 : ℝ) : ℂ)} ((-(s / 4) : ℝ) : ℂ)).re / 2
 
+/-- The function `besselJZeroSq` at `x²` is `J₀(x)`. -/
 lemma besselJZeroSq_sq (x : ℝ) : besselJZeroSq (x ^ 2) = besselJZero x := by
   rw [besselJZeroSq, besselJZero_eq, show x ^ 2 / 4 = (x / 2) ^ 2 by ring]
 
+/-- The function `besselJOneSq` at `x²`, multiplied by `x`, is `J₁(x)`. -/
 lemma mul_besselJOneSq_sq (x : ℝ) : x * besselJOneSq (x ^ 2) = besselJOne x := by
   rw [besselJOneSq, besselJOne_eq, show x ^ 2 / 4 = (x / 2) ^ 2 by ring]
   ring

@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 274 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 276 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -120,11 +120,10 @@ These results cover their targets under assumptions that could be weakened.
    the physics in their definitions and hypotheses needs a reading by the author against the
    cited sources.
 3. **Relativistic motion and radiation.** RELKIN.1 to RELKIN.3 and RADN.1 to RADN.3
-   are formalized in `Plasma/ParticleMotion/Relativistic/`. The decay of the Lorentz factor is
-   given for motion perpendicular to the field, and the existence of the motion is proved in that
-   case. The case with a velocity along the field remains. `RunawayElectrons.lean` is linked to the general
-   definitions by a lemma, and `RelativisticResonance.lean` still needs such a link. RELKIN.4 can
-   come later, after asking the maintainers where worldlines belong.
+   are formalized in `Plasma/ParticleMotion/Relativistic/`. The decay of the Lorentz factor
+   is given for every velocity along the field, and the motion exists for every initial momentum.
+   `RunawayElectrons.lean` and `RelativisticResonance.lean` are linked to the general definitions
+   by lemmas. RELKIN.4 can come later, after asking the maintainers where worldlines belong.
 4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
    near-identity transformation that this needs would also supply the remainders in DK.2.
 5. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
