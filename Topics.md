@@ -183,14 +183,63 @@ of cross products. This section is the recommended first contribution.
 - **GYRO.5** [X1] Check the field-free case from the original equation, since the formulas
   above divide by $B$.
 
+**Relativistic motion.** Newton's law keeps the form
+$\dot{\mathbf p}=q(\mathbf E+\mathbf v\times\mathbf B)$ with another relation between momentum
+and velocity. Take the momentum as the variable and set
+$$
+\gamma=\sqrt{1+|\mathbf p|^2/(m^2c^2)},\qquad \mathbf v=\mathbf p/(\gamma m),\qquad
+\mathcal E_{\rm kin}=(\gamma-1)mc^2 ,
+$$
+where $m$ is the rest mass and $\Omega=qB/m$ keeps its meaning from §1.
+
+- **RELKIN.1** [D1] Define $\gamma$, velocity and kinetic energy as functions of momentum.
+  Prove $|\mathbf v|<c$, the inverse relation $\mathbf p=\gamma m\mathbf v$ for
+  $|\mathbf v|<c$, and agreement of $\gamma$ with Physlib's `LorentzGroup.γ`.
+- **RELKIN.2** [I1] Prove $\dot{\mathcal E}_{\rm kin}=\dot{\mathbf p}\cdot\mathbf v$ for every
+  differentiable $\mathbf p(t)$. Deduce the work identity and the conservation laws of ORBIT.1
+  and ORBIT.2 for relativistic motion. *Needs* RELKIN.1.
+- **RELKIN.3** [I1] For uniform $\mathbf B\ne0$ and $\mathbf E=0$ show that $\gamma$ is constant
+  and that the momentum rotates about $\mathbf b$ with angular frequency $-\Omega/\gamma$. Give
+  the orbit, its period and its gyroradius. *Needs* RELKIN.2, GYRO.1.
+- **RELKIN.4** [I2] State the covariant equation
+  $m\,du^\mu/d\tau=qF^{\mu\nu}u_\nu$ for a worldline in `SpaceTime` with proper time $\tau$, in
+  Physlib's sign and unit conventions. Prove its equivalence with the equation in a fixed
+  frame. *Needs* RELKIN.1.
+
+**Radiation in a magnetic field.** The model is one classical particle in vacuum. The
+Liénard formula for the radiated power and the Landau–Lifshitz force are taken as
+definitions, with sources, and are not derived. Reabsorption and the curvature of the
+field lines are left out, although both can matter in a plasma. Put
+$K=q^4/(6\pi\epsilon_0m^2c^3)$.
+
+- **RADN.1** [D1] Define the radiated power
+  $P=\frac{q^2\gamma^6}{6\pi\epsilon_0c^3}
+  \bigl(|\mathbf a|^2-|\mathbf v\times\mathbf a|^2/c^2\bigr)$ for velocity $\mathbf v$ and
+  acceleration $\mathbf a$. For motion under the magnetic force alone prove
+  $P=KB^2\gamma^2v_\perp^2$. *Needs* RELKIN.1.
+- **RADN.2** [D1] Define the Landau–Lifshitz force in a uniform static magnetic field,
+  $\mathbf f=K\bigl[(\mathbf v\times\mathbf B)\times\mathbf B
+  -\gamma^2|\mathbf v\times\mathbf B|^2\mathbf v/c^2\bigr]$, and prove the exact balance
+  $\mathbf f\cdot\mathbf v=-P$. *Needs* RADN.1.
+- **RADN.3** [I2] For motion under the magnetic force and $\mathbf f$ prove that $v_\parallel$ is
+  constant. For $v_\parallel=0$, $v_\perp\ne0$ and $B>0$ prove
+  $\dot\gamma=-(\gamma^2-1)/\tau_{\rm r}$ with $\tau_{\rm r}=m/(KB^2)$, and
+  $\gamma=\coth(t/\tau_{\rm r}+C)$. Deduce that $(\gamma-1)e^{2t/\tau_{\rm r}}$ tends to
+  $2e^{-2C}$, so that the energy finally decays at the nonrelativistic rate
+  $2/\tau_{\rm r}$. *Needs* RADN.2, RELKIN.2.
+- **RADN.4** [P] Derive the Liénard formula from the retarded fields of a moving point charge
+  and the energy flux at large distance.
+
 **Syntheses and textbooks.** [Beresnyak (2023)](#ref-nrl), Lorentz force and gyration;
 [Gurnett and Bhattacharjee (2017)](#ref-gurnett), uniform
 fields and particle orbits; [Cary and Brizard (2009)](#ref-carybrizard2009), from exact
 motion to guiding centers; [Fitzpatrick (2022)](#ref-fitzpatrick2022), uniform fields,
-magnetic drifts and adiabatic invariants.
+magnetic drifts and adiabatic invariants; [Jackson (1999)](#ref-jackson1999), relativistic motion
+and radiation by moving charges; [Landau and Lifshitz (1975)](#ref-landaulifshitz1975), radiation
+damping in the relativistic case.
 
 **Original and research works.** [Lorentz (1909)](#ref-lorentz), electromagnetic force
-on a charge.
+on a charge; [Liénard (1898)](#ref-lienard1898), field and radiated power of a moving charge.
 
 ### 3. Distributions and the Maxwellian
 
@@ -1937,14 +1986,17 @@ or page before it is cited in Lean.
 - <a id="ref-fitzpatrick2022"></a>R. Fitzpatrick, *Plasma Physics: An Introduction*, 2nd ed., CRC Press, 2022.
 - <a id="ref-gurnett"></a>D. A. Gurnett and A. Bhattacharjee, [Introduction to Plasma Physics with Space, Laboratory and Astrophysical Applications](https://www.cambridge.org/core/books/abs/introduction-to-plasma-physics/introduction/FC2E1099BFAF49B264BEB782B31E0A98), second edition, Cambridge University Press (2017).
 - <a id="ref-hazeltinewaelbroeck"></a>R. D. Hazeltine and F. L. Waelbroeck, *The Framework of Plasma Physics*, Westview Press, 2004.
+- <a id="ref-jackson1999"></a>J. D. Jackson, *Classical Electrodynamics*, 3rd ed., Wiley, 1999.
 - <a id="ref-kralltrivelpiece1973"></a>N. A. Krall and A. W. Trivelpiece, *Principles of Plasma Physics*, McGraw-Hill, 1973.
 - <a id="ref-kulsrud2005"></a>R. M. Kulsrud, *Plasma Physics for Astrophysics*, Princeton University Press, 2005.
+- <a id="ref-landaulifshitz1975"></a>L. D. Landau and E. M. Lifshitz, *The Classical Theory of Fields*, 4th ed., Pergamon, 1975.
 
 **Original and research works**
 
 - <a id="ref-grad1949"></a>H. Grad, “On the kinetic theory of rarefied gases,” *Comm. Pure Appl. Math.* **2**, 331 (1949). [doi:10.1002/cpa.3160020403](https://doi.org/10.1002/cpa.3160020403)
 - <a id="ref-hall"></a>E. H. Hall, [On a new action of the magnet on electric currents](https://www.jstor.org/stable/2369245), *American Journal of Mathematics* **2** (1879).
 - <a id="ref-jeans1915"></a>J. H. Jeans, “On the theory of star-streaming and the structure of the universe,” *Mon. Not. R. Astron. Soc.* **76**, 70 (1915). [doi:10.1093/mnras/76.2.70](https://doi.org/10.1093/mnras/76.2.70)
+- <a id="ref-lienard1898"></a>A. Liénard, “Champ électrique et magnétique produit par une charge électrique concentrée en un point et animée d'un mouvement quelconque,” *L'Éclairage Électrique* **16**, 5 (1898).
 - <a id="ref-lorentz"></a>H. A. Lorentz, [The Theory of Electrons and Its Applications to the Phenomena of Light and Radiant Heat](https://books.google.com/books?id=3aomAAAAMAAJ) (1909).
 - <a id="ref-maxwell"></a>J. C. Maxwell, “Illustrations of the dynamical theory of gases,” Part I, *Philosophical Magazine* (1860).
 - <a id="ref-poynting"></a>J. H. Poynting, [On the transfer of energy in the electromagnetic field](https://en.wikisource.org/wiki/On_the_Transfer_of_Energy_in_the_Electromagnetic_Field), *Philosophical Transactions of the Royal Society of London* **175** (1884).

@@ -12,10 +12,10 @@ B12 are the mathematical developments in its
 
 | Targets | Number | State |
 |---|---|---|
-| Difficulty 1 | 152 | Formalized |
-| Difficulty 2 | 160 | Formalized, except the convention SCALE.2, which has nothing to prove |
+| Difficulty 1 | 157 | 152 formalized, RELKIN.1 to RELKIN.3, RADN.1 and RADN.2 open |
+| Difficulty 2 | 162 | 160 formalized, counting the convention SCALE.2, which has nothing to prove. RELKIN.4 and RADN.3 open |
 | Difficulty 3, without **P** | 35 | 28 formalized, 7 in part (Section 3) |
-| Separate projects **P** | 14 | Open (Section 5) |
+| Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
 consists of 268 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
@@ -23,8 +23,8 @@ or warnings. There is no `sorry`, and no declaration uses an axiom other than `p
 `Classical.choice` and `Quot.sound`.
 
 The joint import with all of Physlib, PhyslibAlpha and QuantumInfo works for the eight modules
-of the trial port (Section 8) and has not been tested for the others. No contribution has been
-submitted upstream.
+of the trial port (Section 8) and has not been tested for the others. The first
+contribution, on charged-particle motion, is under review upstream (Section 8).
 
 Two longer examples were planned as tests of several parts together. Both are done.
 
@@ -119,13 +119,18 @@ These results cover their targets under assumptions that could be weakened.
 2. **Review the recent modules.** The results of difficulty 3 have been checked by Lean, but
    the physics in their definitions and hypotheses needs a reading by the author against the
    cited sources.
-3. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
+3. **Relativistic motion and radiation.** Formalize RELKIN.1 to RELKIN.3 and then RADN.1 to
+   RADN.3. They are independent of the review of the first contribution. `RunawayElectrons.lean`
+   and `RelativisticResonance.lean` already contain special cases of the relation between momentum
+   and velocity, and should then use the general definitions. RELKIN.4 can come later, after
+   asking the maintainers where worldlines belong.
+4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
    near-identity transformation that this needs would also supply the remainders in DK.2.
-4. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
+5. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
    damped zeros at long wavelength.
-5. **Collision operator.** Identify the operator of LIN.4 with the Landau operator on smooth
+6. **Collision operator.** Identify the operator of LIN.4 with the Landau operator on smooth
    functions and determine its kernel.
-6. **Connect existing results.** BOOT.2 with BOOT.1, ANGLES.4 with MDE.7, and the two-stream
+7. **Connect existing results.** BOOT.2 with BOOT.1, ANGLES.4 with MDE.7, and the two-stream
    threshold with PEN.2.
 
 The other gaps can be taken up when they are needed, and then the separate projects of
@@ -133,7 +138,7 @@ Section 5.
 
 ## 5. Separate projects
 
-The targets tagged **P** need a plan of their own before work starts. They are CMA.4,
+The targets tagged **P** need a plan of their own before work starts. They are RADN.4, CMA.4,
 WAVE.5, LAND.5, RUN.4, MIRROR.1, GK.4, RELAX.2, ENERGY.6, MERCIER.1, SP.3, CHAOS.3, AXIS.1,
 HEAT.6 and SOL.5.
 
@@ -158,10 +163,16 @@ have to be brought into the form described in Section 8.
    15 December 2026, proposes Poynting's theorem and the conservation of magnetic
    helicity. Await its outcome and offer only what it lacks.
 
-Before preparing the first one, ask the Physlib maintainers where plasma physics should
-live, and whether particle motion in a field belongs with electromagnetism or classical
-mechanics. Submit one of the three and learn from its review before preparing the others
-in final form.
+The maintainers want particle motion in a field under classical mechanics (Section 8). Charged
+particles therefore come in several steps.
+
+1. The particle, its momentum, the Lorentz force, the equation of motion and the energy laws. This
+   is submitted and awaits review (Section 8).
+2. Nonrelativistic gyration in a uniform field, GYRO.1 to GYRO.5.
+3. Relativistic momentum, energy and gyration, RELKIN.1 to RELKIN.3.
+4. Radiated power and radiation reaction in a uniform magnetic field, RADN.1 to RADN.3.
+
+Learn from the review of the first step before preparing the others in final form.
 
 ### Collisions
 
@@ -247,11 +258,20 @@ with the rules for the cross product and the time derivative that they use. Only
 `NewtonianSystem.lean` needed changes, because `ReferenceFrame`, `Particle` and
 `NewtonianSystem` have new fields in current Physlib. No other module has been ported.
 
-The proposed first submission is smaller: `Species/Basic`, `Species/Gyrofrequency`,
-`ParticleMotion/Basic` and two lemmas on the time derivative. The `handbook-alignment` review was
-run on it with one agent for three chapters instead of one per chapter, and the corrections were
-made here and in the port. Left for the maintainers is whether the motion of one charged particle
-belongs in a directory on plasma physics, and how to divide the definitions into files.
+The maintainers asked on Zulip for the motion of charged particles to be placed under
+`ClassicalMechanics`. The first submission is prepared in this form for the directory
+`PhyslibAlpha/ClassicalMechanics/ChargedParticle/`, with the modules `Basic`, `Momentum`,
+`LorentzForce`, `EquationOfMotion`, `KineticEnergy` and `Energy`. There `Plasma.Species` is called
+`ClassicalMechanics.ChargedParticle`. `IsTrajectory` is called `IsSolution`, stated for the Lorentz
+force, and `EquationOfMotion` is the equation without the differentiability conditions. The
+`handbook-alignment` review was run twice with four agents for the twelve chapters, and the
+corrections were made. It was submitted on 16 December 2026 as Physlib
+[pull request 2379](https://github.com/leanprover-community/physlib/pull/2379)
+and awaits review. The second contribution is to be the gyrofrequency together with the orbits in a
+uniform field.
+
+General lemmas left for a separate pull request to core Physlib are that a function of `Time` with
+zero derivative is constant, and the chain rule for a function on `Space` along a path.
 
 Before a port:
 
