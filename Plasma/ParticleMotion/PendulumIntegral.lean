@@ -33,6 +33,7 @@ inside and outside a magnetic island.
 ## ii. Key results
 
 - `Plasma.pendulumIntegral` : The integral.
+- `Plasma.integral_mul_inv_sqrt_pendulum` : The substitution for a trapped particle.
 - `Plasma.pendulumIntegral_of_lt_one`, `Plasma.pendulumIntegral_of_one_lt` : The values in terms of
   complete elliptic integrals.
 - `Plasma.tendsto_pendulumIntegral_zero` : The limit of small oscillations.
@@ -91,11 +92,14 @@ private lemma integral_Ioo_inv_sqrt {k : ℝ} (hk : k < 1) :
 
 -/
 
-/-- For `0 < k < 1` the substitution `sin (θ / 2) = √k sin φ` transforms the integral into a
-complete elliptic integral. -/
-private lemma pendulumIntegral_trapped_aux {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
+/-- For `0 < k < 1` the substitution `sin (θ / 2) = √k sin φ` transforms the weighted integral of a
+function of `sin² (θ / 2)` into an integral over the angle `φ`. -/
+private lemma pendulum_substitution_aux {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
     IntegrableOn (fun θ => (√(k - Real.sin (θ / 2) ^ 2))⁻¹) (Ioc (-Real.pi) Real.pi) ∧
-      pendulumIntegral k = 4 * completeEllipticK k := by
+      ∀ g : ℝ → ℝ, ∫ θ in Ioc (-Real.pi) Real.pi,
+          g (Real.sin (θ / 2) ^ 2) * (√(k - Real.sin (θ / 2) ^ 2))⁻¹ =
+        2 * ∫ φ in Ioo (-(Real.pi / 2)) (Real.pi / 2),
+          g (k * Real.sin φ ^ 2) * (√(1 - k * Real.sin φ ^ 2))⁻¹ := by
   have hπ := Real.pi_pos
   set κ := √k with hκ
   have hκ0 : 0 < κ := Real.sqrt_pos.mpr hk0
@@ -153,7 +157,7 @@ private lemma pendulumIntegral_trapped_aux {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     rw [hsin, h1, Real.sqrt_sq h2.le, abs_of_pos (by positivity), smul_eq_mul,
       show 1 - k * Real.sin φ ^ 2 = 1 - (κ * Real.sin φ) ^ 2 by rw [mul_pow, hκ2]]
     field_simp
-  obtain ⟨hi, hv⟩ := integral_Ioo_inv_sqrt hk1
+  have hi := (integral_Ioo_inv_sqrt hk1).1
   have hsub : Ioo (-θc) θc ⊆ Ioc (-Real.pi) Real.pi := by
     have h1 : θc ≤ Real.pi := by
       have := Real.arcsin_le_pi_div_two κ
@@ -184,15 +188,37 @@ private lemma pendulumIntegral_trapped_aux {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1)
     exact (integrableOn_congr_fun hint measurableSet_Ioo).mpr (hi.const_mul 2)
   constructor
   · exact hon.of_forall_sdiff_eq_zero measurableSet_Ioc hzero
-  · rw [pendulumIntegral, setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc hsub
-      hzero, ← himage, integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
+  · intro g
+    have hintg : ∀ φ ∈ I, |2 * (1 / √(1 - (κ * Real.sin φ) ^ 2) * (κ * Real.cos φ))| •
+        (g (Real.sin (f φ / 2) ^ 2) * (√(k - Real.sin (f φ / 2) ^ 2))⁻¹) =
+          2 * (g (k * Real.sin φ ^ 2) * (√(1 - k * Real.sin φ ^ 2))⁻¹) := by
+      intro φ hφ
+      have h := hint φ hφ
+      rw [smul_eq_mul] at h
+      rw [smul_eq_mul, mul_left_comm, h, hsin, mul_pow, hκ2]
+      ring
+    rw [setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc hsub
+      (fun θ hθ => by rw [hzero θ hθ, mul_zero]), ← himage,
+      integral_image_eq_integral_abs_deriv_smul measurableSet_Ioo
         (fun φ _ => (hderiv φ).hasDerivWithinAt) hmono.injOn,
-      setIntegral_congr_fun measurableSet_Ioo hint, integral_const_mul, hv]
-    ring
+      setIntegral_congr_fun measurableSet_Ioo hintg, integral_const_mul]
+
+/-- The substitution `sin (θ / 2) = √k sin φ` in the weighted integral of a function of
+`sin² (θ / 2)` for `0 < k < 1`. -/
+lemma integral_mul_inv_sqrt_pendulum {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) (g : ℝ → ℝ) :
+    ∫ θ in Ioc (-Real.pi) Real.pi,
+        g (Real.sin (θ / 2) ^ 2) * (√(k - Real.sin (θ / 2) ^ 2))⁻¹ =
+      2 * ∫ φ in Ioo (-(Real.pi / 2)) (Real.pi / 2),
+        g (k * Real.sin φ ^ 2) * (√(1 - k * Real.sin φ ^ 2))⁻¹ :=
+  (pendulum_substitution_aux hk0 hk1).2 g
 
 /-- For `0 < k < 1` the integral is `4 K(k)`. -/
 theorem pendulumIntegral_of_lt_one {k : ℝ} (hk0 : 0 < k) (hk1 : k < 1) :
-    pendulumIntegral k = 4 * completeEllipticK k := (pendulumIntegral_trapped_aux hk0 hk1).2
+    pendulumIntegral k = 4 * completeEllipticK k := by
+  have h := integral_mul_inv_sqrt_pendulum hk0 hk1 fun _ => 1
+  simp only [one_mul] at h
+  rw [pendulumIntegral, h, (integral_Ioo_inv_sqrt hk1).2]
+  ring
 
 /-!
 
@@ -231,7 +257,7 @@ theorem pendulumIntegral_of_one_lt {k : ℝ} (hk : 1 < k) :
 lemma integrableOn_pendulumIntegral {k : ℝ} (hk0 : 0 < k) (hk1 : k ≠ 1) :
     IntegrableOn (fun θ => (√(k - Real.sin (θ / 2) ^ 2))⁻¹) (Ioc (-Real.pi) Real.pi) := by
   rcases hk1.lt_or_gt with h | h
-  · exact (pendulumIntegral_trapped_aux hk0 h).1
+  · exact (pendulum_substitution_aux hk0 h).1
   · exact (pendulumIntegral_passing_aux h).1.integrableOn_Ioc
 
 /-!

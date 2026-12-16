@@ -14,24 +14,24 @@ B12 are the mathematical developments in its
 |---|---|---|
 | Difficulty 1 | 152 | Formalized |
 | Difficulty 2 | 160 | Formalized, except the convention SCALE.2, which has nothing to prove |
-| Difficulty 3, without **P** | 35 | LAND.3 and ENERGY.2 formalized, 33 open (Section 3) |
+| Difficulty 3, without **P** | 35 | 28 formalized, 7 in part (Section 3) |
 | Separate projects **P** | 14 | Open (Section 5) |
 
-Some formalized targets are covered in part or under restrictions, listed in Section 2. The code
-consists of 203 modules in `Plasma/` and 32 in `ForMathlib/`. The full build gives no errors
+Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
+consists of 264 modules in `Plasma/` and 54 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
 The joint import with all of Physlib and PhyslibAlpha has not been tested. No contribution
 has been submitted upstream.
 
-Two longer examples were planned as tests of several parts together.
+Two longer examples were planned as tests of several parts together. Both are done.
 
-- **Pinch.** Done. The Bennett column of PINCH.2 has its force balance, current and fusion
-  power computed (PROFILE.6).
-- **Resonance.** Open in part. A resonant source without a periodic response is formalized
-  (MDE.2), with the source prescribed. It remains to compute the source of the parallel
-  current from an angular perturbation of a toroidal field by PS.1.
+- **Pinch.** The Bennett column of PINCH.2 has its force balance, current and fusion power
+  computed (PROFILE.6).
+- **Resonance.** The parallel current driven by one harmonic of the field strength follows
+  from the static equilibrium in Boozer coordinates. It diverges towards the resonant surface,
+  where no periodic solution exists. This extends PS.1 and MDE.2.
 
 ## 2. Gaps in formalized targets
 
@@ -39,88 +39,96 @@ Two longer examples were planned as tests of several parts together.
 
 | Target | What remains |
 |---|---|
-| LIN.1, LIN.2 | Extension from continuously differentiable functions to the full $L^2$ space |
+| LIN.1, LIN.2 | Extension from weakly differentiable functions to the closure of the form |
 | VAR.2, VAR.3 | Extension beyond finite dimension |
-| DK.3 | Connection with the drift-kinetic equation, which is DK.2 |
-| CGL.2, CGL.3 | Derivation of the linearized equations from the nonlinear model |
-| SHIFT.2 | Derivation of the self-inductance of a thin ring |
-| ENERGY.5 | Application of the abstract result to the ideal MHD operator |
-| KINK.1 | Derivation of the reduced-MHD energy |
-| SUYDAM.1 | Derivation of Newcomb's energy formula, and the case of equality |
-| BALLOON.2 | Stability boundary, and the derivation of the equation, which is BALLOON.1 |
-| TEAR.3 | Cylindrical geometry |
-| TEAR.6 | Derivation of the bootstrap deficit, using BOOT.2 |
-| ANGLES.1, ANGLES.3, ANGLES.4 | Smooth dependence on the surface label |
-| BOOT.2 | Kinetic solution in place of the fluid closure, which needs BOOT.1 |
-| HM.2 | Comparison of the dispersion relation with DW.2 |
-| HM.5 | Comparison of solutions |
-| MICRO.3 | Coupling to the gyrokinetic equation of GK.3 |
+| SHIFT.2 | Corrections of relative order $a/R$ to the inductance of a thin ring |
+| ENERGY.5 | Existence of solutions of the linearized ideal MHD equation, which is assumed |
+| KINK.1 | Derivation of the vacuum energy and of the absence of a surface current |
+| SUYDAM.1 | A neighborhood of the magnetic axis, and a smooth displacement in three dimensions |
+| BALLOON.2 | Exact stability boundary and second region of stability |
+| TEAR.3 | Smooth current profiles with a gradient at the resonant surface in a cylinder |
+| TEAR.6 | Response of trapped particles to the island, and the polarization current |
+| ANGLES.4 | Smooth dependence of Hamada angles on the surface label, for which MDE.7 gives conditions |
+| BOOT.2 | Formal connection with the kinetic solution of BOOT.1 |
+| HM.5 | Existence of the solutions, and the uniform bound for the divergence of the velocity |
 | BURN.4 | Nonlinear behavior |
-| HEAT.4 | Pitch-angle scattering, using LIN.3 |
-| BOHM.4 | Sufficiency of the criterion for warm fluid ions |
+| HEAT.4 | Existence of the distribution function with pitch-angle scattering |
 
 ### 2.2. Restrictions
 
 These results cover their targets under assumptions that could be weakened.
 
-- **Moments and conservation laws (§§4, 5).** The distribution function vanishes above a
-  fixed speed. An extension to decaying distributions would include Maxwellians.
-- **Phase mixing (§13).** One space dimension.
+- **Phase mixing (§13).** Free streaming, without the self-consistent field.
+- **Penrose criterion (PEN.1, PEN.2).** The derivative of the profile has finitely many zeros,
+  all simple. The count is proved by continuity in $k^2$ and not by a contour integral.
 - **Group velocity (§15).** The branch $\omega(\mathbf k)$ is assumed differentiable.
-- **Weibel instability (§15).** The criterion covers purely growing waves. Growing waves
-  that also oscillate are not excluded.
-- **Bernstein modes (§15).** The dispersion function is derived, but the existence of its
-  zeros between the harmonics is not proved.
+- **Mirror threshold (CGL.4).** One ion species and cold electrons without mass.
 - **Two streams (§14).** The threshold is computed for Lorentzian beams and does not use the
   general criterion PEN.2.
+- **Alfvén corrections (MHDW.4).** Cold ions and isothermal fluid electrons, without magnetic
+  compression or Landau damping.
 - **Rosenbluth potentials (§18).** The distribution functions are Schwartz functions.
+- **Transport coefficients (TRANS.3).** Thirteen-moment electrons and infinitely heavy ions,
+  without viscosity. The truncation is too low for accurate heat conduction.
 - **Drifts (DRIFT.3).** The direction of the field is constant in time.
-- **Gyrokinetic free energy (GK.3).** Electrostatic, in a periodic slab with constant field.
+- **Magnetic moment (ADIAB.1).** Static field without an electric field, to first order in
+  $\rho/L$.
+- **Bounce action (ADIAB.2).** The well has a regular coordinate in which the potential is
+  quadratic. This is verified for quadratic wells only.
+- **Gyrokinetic free energy (GK.3, MICRO.3).** Electrostatic, in a periodic slab with constant
+  field and constant logarithmic gradients.
+- **Reduced MHD (RMHD.4).** The equations are compared in the ordering, but not their solutions.
+- **Resistive layer (TEAR.4).** The approximations of constant flux and of a thin layer are part
+  of the model.
 - **Helicity and relaxation (HEL.1 to HEL.4, RELAX.1) and MHD energy (ENERGY.2).** The
   domain is a box.
 - **Small divisors (MDE.5).** The solution loses $\tau+3$ derivatives.
+- **Dependence on the surface label (MDE.7).** The slope is the label, and the data are Fourier
+  series with rapidly decreasing coefficients.
 - **Shafranov shift and banana orbits (SHIFT.1, BANANA.2, BANANA.3).** Leading order in the
   inverse aspect ratio.
-- **Omnigenity (OMNI.1, OMNI.5).** In OMNI.1 $\partial B/\partial\zeta\ne0$ at the turning
-  points. OMNI.5 takes $I=0$.
+- **Quasisymmetry (QS.4).** The converse of the triple-product condition needs irrational
+  $\iota$, nondegenerate extrema along the field lines and one contour that meets all of them.
+- **Omnigenity (OMNI.1, OMNI.4, OMNI.5).** In OMNI.1 $\partial B/\partial\zeta\ne0$ at the
+  turning points. In OMNI.4 $\iota$ is irrational, and the closed contour of nondegenerate
+  maxima with a single well between them is assumed. OMNI.5 takes $I=0$.
+- **Neoclassical transport (NEO.3, NEO.4, BOOT.1).** Lorentz collisions start from the averaged
+  equation in the banana regime and from a formal expansion in the collisional regime. The
+  plateau is derived with a Krook operator. BOOT.1 has one light species.
+- **Ripple transport (AMB.4).** Existence of the solution with precession is not shown.
 - **Stochastic transport (CHAOS.2).** The diffusion coefficient of the field lines is given.
 - **Quasilinear diffusion (QL.1).** A bounded velocity interval with zero flux at its ends.
 
-## 3. Open targets of difficulty 3
+## 3. Targets of difficulty 3 that are covered in part
 
-Targets in the second column have the prerequisites they list among the targets, in full
-or in part. Those in the third column wait for the targets in parentheses. Entries B name
-the mathematics that is still needed.
-
-| Area | Can start now | Later |
+| Target | Available | What remains |
 |---|---|---|
-| Landau damping (§§12, 13) | ZFUN.5, LANDAU.5 | LANDAU.2 (ZFUN.5), LANDAU.3 (LANDAU.2), LANDAU.4 (LANDAU.2, LANDAU.3, B8) |
-| Stability of Vlasov equilibria (§14) | PEN.1 (B7), EC.3 (B12) | PEN.2 (PEN.1) |
-| Waves (§§11, 15) | MHDW.4, HOT.1 | |
-| Collisional transport (§§18, 19) | LIN.4 (B12), BASIS.2 | TRANS.3 (BASIS.2) |
-| Guiding centers and adiabatic invariants (§§20 to 22) | DK.2, GC.5, ADIAB.1, ADIAB.2 (B11) | |
-| MHD (§§23, 26 to 28) | RMHD.4, BALLOON.1, TEAR.4 | CGL.4 (HOT.1) |
-| Field lines and orbits (§§30, 31) | MDE.6 (B9), MDE.7, BANANA.4 | |
-| Stellarators (§32) | QS.4, OMNI.3, OMNI.4 | |
-| Neoclassical transport (§33) | TRAP.2, NEO.3, NEO.4, AMB.4 | BOOT.1 (NEO.3) |
-| Microinstabilities (§35) | | MICRO.2 (BANANA.4) |
+| LANDAU.5 | Existence and uniqueness for general equilibria. For a Maxwellian, decay at every wavenumber and the expansion in residues | Simplicity of all zeros, identification of the least damped ones, and initial data for which the free-particle field decays exponentially |
+| EC.3 | Control in a weighted $L^2$ norm for uniform equilibria without particles above a fixed speed | Maxwellians, equilibria in an external potential, existence of solutions |
+| HOT.1 | Electrostatic response and the $E_y$ component, for growing waves | The complete dielectric tensor and its continuation to damped waves |
+| LIN.4 | The closed form and its self-adjoint, nonnegative operator | Agreement with the Landau differential operator, and the complete kernel |
+| GC.5 | Straight field lines with a transverse gradient, over the drift time $L^2/(\rho V)$ | Curvature, parallel gradients and electric fields |
+| DK.2 | Gyrophase average, truncation, Jacobian, sources and collisions | Derivation of the conservation law in guiding-center variables and of the size of its remainders, for which DK.3 waits also |
+| BALLOON.1 | The equation from the leading-order energy along a field line, and the ballooning transform | Estimate of the neglected terms in the inverse mode number |
 
 ## 4. Order of work
 
 1. **Prepare the first contributions** of Section 6. They are formalized, and an early review
    shows what the maintainers expect before more material is brought into final form.
-2. **Connect existing results.** Begin with ENERGY.5, which joins the abstract energy
-   principle to the symmetric force operator of ENERGY.2, then KINK.1 and SUYDAM.1. HM.2 is
-   a short comparison. The extension of the moment equations to decaying distributions
-   removes the main restriction in Part I.
-3. **Landau damping.** ZFUN.5, then LANDAU.2 to LANDAU.4.
-4. **Neoclassical transport.** NEO.3, then BOOT.1, which also serves BOOT.2 and TEAR.6.
-   LIN.3 and TRAP.1 are available.
-5. **Hot plasma waves.** HOT.1, then CGL.4.
-6. **Independent results.** BANANA.4 followed by MICRO.2, TRAP.2, MDE.6, OMNI.3 and TEAR.4.
-7. **Harder analysis.** PEN.1 and PEN.2, GC.5, ADIAB.1 and ADIAB.2, LIN.4 and EC.3.
+2. **Review the recent modules.** The results of difficulty 3 have been checked by Lean, but
+   the physics in their definitions and hypotheses needs a reading by the author against the
+   cited sources.
+3. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
+   near-identity transformation that this needs would also supply the remainders in DK.2.
+4. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
+   damped zeros at long wavelength.
+5. **Collision operator.** Identify the operator of LIN.4 with the Landau operator on smooth
+   functions and determine its kernel.
+6. **Connect existing results.** BOOT.2 with BOOT.1, ANGLES.4 with MDE.7, and the two-stream
+   threshold with PEN.2.
 
-The other open targets can be taken up when they are needed.
+The other gaps can be taken up when they are needed, and then the separate projects of
+Section 5.
 
 ## 5. Separate projects
 

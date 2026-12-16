@@ -1,0 +1,145 @@
+/-
+Copyright (c) 2026 Bastiaan Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan Braams
+-/
+module
+
+public import ForMathlib.SkewResponse
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Topology.Algebra.Module.FiniteDimension
+/-!
+# Fast linear relaxation to a slowly varying response
+
+Let `W` be symmetric and nonnegative, let `A` satisfy `⟪y, A y⟫ ≥ λ ⟪y, W y⟫` with `λ > 0`, and let
+`M` be skew. A solution of `ε W a' = b(t) - (A + M) a` is compared with the static response
+`x(t)`, which satisfies `(A + M) x = b(t)`. The difference decays at the rate `λ / ε` up to a
+remainder of order `ε` that is due to the variation of `x`.
+
+## Main results
+
+* `inner_sub_response_le`: the estimate of the difference.
+* `exists_pos_mul_inner_le`: the constant `λ` exists in finite dimension.
+-/
+
+@[expose] public section
+
+open scoped InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {A M W : E →ₗ[ℝ] E}
+
+/-- The difference between a solution of `ε W a' = b - (A + M) a` and the static response decays
+exponentially, up to a remainder of second order in `ε` in the quadratic form of `W`. -/
+theorem inner_sub_response_le [FiniteDimensional ℝ E] {ε l K : ℝ} (hε : 0 < ε) (hl : 0 < l)
+    (hWs : W.IsSymmetric) (hW : ∀ y, 0 ≤ ⟪y, W y⟫_ℝ)
+    (hA : ∀ y, l * ⟪y, W y⟫_ℝ ≤ ⟪y, A y⟫_ℝ) (hM : ∀ x y, ⟪M x, y⟫_ℝ = -⟪x, M y⟫_ℝ)
+    {a a' x x' b : ℝ → E} (ha : ∀ t, 0 ≤ t → HasDerivAt a (a' t) t)
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (x' t) t)
+    (hode : ∀ t, 0 ≤ t → ε • W (a' t) = b t - (A + M) (a t))
+    (hstat : ∀ t, 0 ≤ t → (A + M) (x t) = b t) (hK : ∀ t, 0 ≤ t → ⟪x' t, W (x' t)⟫_ℝ ≤ K ^ 2)
+    {t : ℝ} (ht : 0 ≤ t) :
+    ⟪a t - x t, W (a t - x t)⟫_ℝ ≤
+      ⟪a 0 - x 0, W (a 0 - x 0)⟫_ℝ * Real.exp (-(l / ε * t)) + (ε * K / l) ^ 2 := by
+  set y : ℝ → E := fun t => a t - x t with hy
+  set F : ℝ → ℝ := fun t => ⟪y t, W (y t)⟫_ℝ with hF
+  set c := l / ε with hc
+  have hc0 : 0 < c := div_pos hl hε
+  set d := (ε * K / l) ^ 2 with hd
+  have hyd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt y (a' t - x' t) t := (ha t ht).fun_sub (hx t ht)
+  have hFd (t : ℝ) (ht : 0 ≤ t) : HasDerivAt F (2 * ⟪y t, W (a' t - x' t)⟫_ℝ) t := by
+    have h1 : HasDerivAt (fun t => W (y t)) (W (a' t - x' t)) t :=
+      (LinearMap.toContinuousLinearMap W).hasFDerivAt.comp_hasDerivAt t (hyd t ht)
+    refine ((hyd t ht).inner ℝ h1).congr_deriv ?_
+    have h2 : ⟪a' t - x' t, W (y t)⟫_ℝ = ⟪y t, W (a' t - x' t)⟫_ℝ := by
+      rw [← hWs, real_inner_comm]
+    rw [h2, two_mul]
+  have hbound (t : ℝ) (ht : 0 ≤ t) : 2 * ⟪y t, W (a' t - x' t)⟫_ℝ ≤ -c * F t + c * d := by
+    have h1 : ε * ⟪y t, W (a' t)⟫_ℝ = -⟪y t, A (y t)⟫_ℝ := by
+      rw [← real_inner_smul_right, hode t ht, ← hstat t ht, ← map_sub, ← neg_sub, map_neg,
+        inner_neg_right, LinearMap.add_apply, inner_add_right, inner_self_eq_zero_of_skew hM,
+        add_zero]
+    have h2 := hA (y t)
+    have h3 := hW (c • y t + x' t)
+    have h4 : ⟪x' t, W (y t)⟫_ℝ = ⟪y t, W (x' t)⟫_ℝ := by rw [← hWs, real_inner_comm]
+    simp only [map_add, map_smul, inner_add_left, inner_add_right, real_inner_smul_left,
+      real_inner_smul_right, h4] at h3
+    have h5 := hK t ht
+    have h6 : ⟪y t, W (a' t)⟫_ℝ ≤ -c * F t := by
+      have : ⟪y t, W (a' t)⟫_ℝ = -⟪y t, A (y t)⟫_ℝ / ε := by
+        rw [← h1, mul_div_cancel_left₀ _ hε.ne']
+      rw [this, hc, div_le_iff₀ hε]
+      have : -(l / ε) * F t * ε = -(l * F t) := by field_simp
+      rw [this]
+      linarith
+    have h7 : c * (c * d) = K ^ 2 := by
+      rw [hc, hd]
+      field_simp
+    rw [map_sub, inner_sub_right]
+    have h8 : c * (2 * (⟪y t, W (a' t)⟫_ℝ - ⟪y t, W (x' t)⟫_ℝ)) ≤ c * (-c * F t + c * d) := by
+      have := mul_le_mul_of_nonneg_left h6 hc0.le
+      have h9 : F t = ⟪y t, W (y t)⟫_ℝ := rfl
+      rw [← h9] at h3
+      nlinarith
+    exact le_of_mul_le_mul_left h8 hc0
+  have hG (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (fun t => (F t - d) * Real.exp (c * t))
+      (2 * ⟪y t, W (a' t - x' t)⟫_ℝ * Real.exp (c * t) +
+        (F t - d) * (Real.exp (c * t) * c)) t := by
+    have h1 : HasDerivAt (fun t => Real.exp (c * t)) (Real.exp (c * t) * c) t := by
+      simpa using ((hasDerivAt_id t).const_mul c).exp
+    exact ((hFd t ht).sub_const d).mul h1
+  have hanti : AntitoneOn (fun t => (F t - d) * Real.exp (c * t)) (Set.Ici 0) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
+      (fun t ht => (hG t ht).continuousAt.continuousWithinAt) (fun t ht => ?_) fun t ht => ?_
+    · rw [interior_Ici] at ht
+      exact (hG t (le_of_lt ht)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at ht
+      have ht' : 0 ≤ t := le_of_lt ht
+      rw [(hG t ht').deriv]
+      have h1 := hbound t ht'
+      have h2 := Real.exp_pos (c * t)
+      nlinarith
+  have h := hanti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht) ht
+  simp only [mul_zero, Real.exp_zero, mul_one] at h
+  have h1 : F t - d ≤ (F 0 - d) * Real.exp (-(c * t)) := by
+    have h2 := mul_le_mul_of_nonneg_right h (Real.exp_pos (-(c * t))).le
+    rwa [mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one] at h2
+  have h3 : 0 ≤ d * Real.exp (-(c * t)) := by positivity
+  change F t ≤ F 0 * Real.exp (-(c * t)) + d
+  linarith
+
+/-- In finite dimension a positive definite form bounds a positive multiple of any other form. -/
+theorem exists_pos_mul_inner_le [FiniteDimensional ℝ E] (hA : ∀ x, x ≠ 0 → 0 < ⟪x, A x⟫_ℝ)
+    (W : E →ₗ[ℝ] E) : ∃ l, 0 < l ∧ ∀ y, l * ⟪y, W y⟫_ℝ ≤ ⟪y, A y⟫_ℝ := by
+  have hAc : Continuous fun y => ⟪y, A y⟫_ℝ :=
+    continuous_id.inner (LinearMap.continuous_of_finiteDimensional A)
+  obtain ⟨m, hm, hmA⟩ : ∃ m, 0 < m ∧ ∀ y, m * ‖y‖ ^ 2 ≤ ⟪y, A y⟫_ℝ := by
+    rcases subsingleton_or_nontrivial E with h | h
+    · exact ⟨1, one_pos, fun y => by simp [Subsingleton.elim y 0]⟩
+    obtain ⟨z, hz, hmin⟩ := (isCompact_sphere (0 : E) 1).exists_isMinOn
+      (NormedSpace.sphere_nonempty.mpr zero_le_one) hAc.continuousOn
+    have hz0 : z ≠ 0 := by
+      rintro rfl
+      simp at hz
+    refine ⟨_, hA z hz0, fun y => ?_⟩
+    rcases eq_or_ne y 0 with rfl | hy
+    · simp
+    have hy' := norm_ne_zero_iff.mpr hy
+    have h1 := isMinOn_iff.mp hmin (‖y‖⁻¹ • y) (by simp [norm_smul, hy'])
+    rw [map_smul, real_inner_smul_left, real_inner_smul_right] at h1
+    have h2 := mul_le_mul_of_nonneg_right h1 (sq_nonneg ‖y‖)
+    refine h2.trans_eq ?_
+    field_simp
+  set C := ‖LinearMap.toContinuousLinearMap W‖ with hC
+  have hC0 : 0 ≤ C := norm_nonneg _
+  refine ⟨m / (C + 1), by positivity, fun y => le_trans ?_ (hmA y)⟩
+  have h1 : ⟪y, W y⟫_ℝ ≤ C * ‖y‖ ^ 2 := by
+    refine (real_inner_le_norm _ _).trans ?_
+    have := (LinearMap.toContinuousLinearMap W).le_opNorm y
+    rw [LinearMap.coe_toContinuousLinearMap'] at this
+    nlinarith [norm_nonneg y]
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  nlinarith [sq_nonneg ‖y‖]
