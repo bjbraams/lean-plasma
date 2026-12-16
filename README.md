@@ -54,5 +54,5 @@ the direction of the author.
 
 ## License
 
-Copyright (c) 2026 Bastiaan Braams. Released under the Apache License 2.0, see
+Copyright (c) 2026 Bastiaan J. Braams. Released under the Apache License 2.0, see
 [LICENSE](LICENSE).

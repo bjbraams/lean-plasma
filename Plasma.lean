@@ -163,6 +163,9 @@ public import Plasma.ParticleMotion.NewtonianSystem
 public import Plasma.ParticleMotion.OrbitResonance
 public import Plasma.ParticleMotion.PendulumIntegral
 public import Plasma.ParticleMotion.PolarizationDrift
+public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.ParticleMotion.Relativistic.Trajectory
+public import Plasma.ParticleMotion.Relativistic.UniformMagneticField
 public import Plasma.ParticleMotion.StraightFieldDrift
 public import Plasma.ParticleMotion.TokamakOrbit
 public import Plasma.ParticleMotion.ToroidalPrecession

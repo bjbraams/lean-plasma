@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Bastiaan Braams. All rights reserved.
+Copyright (c) 2026 Bastiaan J. Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Bastiaan Braams
+Authors: Bastiaan J. Braams
 -/
 module
 
@@ -187,7 +187,7 @@ lemma deriv_energy_of_electrostatic {φ : Space → ℝ} (hφ : Differentiable �
   simp only [energy, mul_comm s.charge]
   rw [Time.deriv_add _ _ (h.differentiable_kineticEnergy t) (hP.mul_const _ t),
     Time.deriv_mul_const _ _ (hP t), h.deriv_kineticEnergy_lorentzForce,
-    Time.deriv_comp_path hφ h.differentiable_position, Pi.neg_apply, inner_neg_left]
+    Time.deriv_comp_path (hφ _) h.differentiable_position, Pi.neg_apply, inner_neg_left]
   ring
 
 /-- The energy `m ‖v‖² / 2 + q φ(x)` is constant in a magnetic field, which may depend on time and

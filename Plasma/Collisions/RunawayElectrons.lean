@@ -1,12 +1,13 @@
 /-
-Copyright (c) 2026 Bastiaan Braams. All rights reserved.
+Copyright (c) 2026 Bastiaan J. Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Bastiaan Braams
+Authors: Bastiaan J. Braams
 -/
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
+public import Plasma.ParticleMotion.Relativistic.Momentum
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
 /-!
@@ -28,6 +29,8 @@ is a critical momentum above which electrons are accelerated.
 - `Plasma.runawaySpeed` : The critical speed.
 - `Plasma.runaway_net_force_pos_iff` : Electrons above the critical speed are accelerated.
 - `Plasma.runaway_lower_bound` : The speed of a runaway electron increases without bound.
+- `Plasma.norm_relativisticVelocity_eq` : The speed of a particle as a function of the magnitude of
+  its momentum.
 - `Plasma.relativistic_net_force_neg` : The critical field below which no electron runs away.
 - `Plasma.exists_runaway_momentum_iff` : A critical momentum exists only above the critical field.
 
@@ -111,6 +114,20 @@ lemma runaway_lower_bound (hC : 0 ≤ C) (hF : 0 < F) {m : ℝ} (hm : 0 < m) {v 
 
 /-- The speed `c p / √(m² c² + p²)` of a particle with rest mass `m` and momentum `p`. -/
 noncomputable def relativisticSpeed (m c p : ℝ) : ℝ := c * p / √(m ^ 2 * c ^ 2 + p ^ 2)
+
+/-- The speed of a particle of species `s` with the momentum `p` is the relativistic speed that
+belongs to the magnitude of the momentum. -/
+lemma norm_relativisticVelocity_eq (s : Species) (c : SpeedOfLight) (p : EuclideanSpace ℝ (Fin 3)) :
+    ‖s.relativisticVelocity c p‖ = relativisticSpeed s.mass c ‖p‖ := by
+  have hm := s.mass_pos
+  have hc := c.pos
+  have hg := s.lorentzFactor_pos c p
+  have h : √(s.mass ^ 2 * c ^ 2 + ‖p‖ ^ 2) = s.lorentzFactor c p * (s.mass * c) := by
+    rw [Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity), mul_pow, s.lorentzFactor_sq]
+    field_simp
+  rw [relativisticSpeed, h, Species.relativisticVelocity, norm_smul, norm_inv,
+    Real.norm_of_nonneg (by positivity)]
+  field_simp
 
 variable {m c p : ℝ}
 

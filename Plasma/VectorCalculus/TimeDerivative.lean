@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Bastiaan Braams. All rights reserved.
+Copyright (c) 2026 Bastiaan J. Braams. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Bastiaan Braams
+Authors: Bastiaan J. Braams
 -/
 module
 
@@ -111,9 +111,10 @@ lemma deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differen
 
 /-- The rate of change of a function of position along a path. If `v` is the velocity, the function
 `f` changes at the rate `⟪∇ f, v⟫`. -/
-lemma deriv_comp_path {d : ℕ} {x : Time → Space d} {f : Space d → ℝ} (hf : Differentiable ℝ f)
-    (hx : Differentiable ℝ x) (t : Time) : ∂ₜ (fun t => f (x t)) t = ⟪(∇ f) (x t), ∂ₜᵥ x t⟫_ℝ := by
-  rw [Time.deriv_eq, fderiv_fun_comp t (hf _) (hx t), ContinuousLinearMap.comp_apply,
+lemma deriv_comp_path {d : ℕ} {x : Time → Space d} {f : Space d → ℝ} {t : Time}
+    (hf : DifferentiableAt ℝ f (x t)) (hx : Differentiable ℝ x) :
+    ∂ₜ (fun t => f (x t)) t = ⟪(∇ f) (x t), ∂ₜᵥ x t⟫_ℝ := by
+  rw [Time.deriv_eq, fderiv_fun_comp t hf (hx t), ContinuousLinearMap.comp_apply,
     ← Time.deriv_eq, Space.fderiv_eq_sum_deriv, Space.grad_inner_eq]
   simp only [smul_eq_mul, derivVec_space hx, deriv_space hx]
 

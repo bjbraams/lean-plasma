@@ -12,13 +12,13 @@ B12 are the mathematical developments in its
 
 | Targets | Number | State |
 |---|---|---|
-| Difficulty 1 | 157 | 152 formalized, RELKIN.1 to RELKIN.3, RADN.1 and RADN.2 open |
+| Difficulty 1 | 157 | 155 formalized, RADN.1 and RADN.2 open |
 | Difficulty 2 | 162 | 160 formalized, counting the convention SCALE.2, which has nothing to prove. RELKIN.4 and RADN.3 open |
 | Difficulty 3, without **P** | 35 | 28 formalized, 7 in part (Section 3) |
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 268 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 271 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -119,11 +119,11 @@ These results cover their targets under assumptions that could be weakened.
 2. **Review the recent modules.** The results of difficulty 3 have been checked by Lean, but
    the physics in their definitions and hypotheses needs a reading by the author against the
    cited sources.
-3. **Relativistic motion and radiation.** Formalize RELKIN.1 to RELKIN.3 and then RADN.1 to
-   RADN.3. They are independent of the review of the first contribution. `RunawayElectrons.lean`
-   and `RelativisticResonance.lean` already contain special cases of the relation between momentum
-   and velocity, and should then use the general definitions. RELKIN.4 can come later, after
-   asking the maintainers where worldlines belong.
+3. **Relativistic motion and radiation.** RELKIN.1 to RELKIN.3 are formalized in
+   `Plasma/ParticleMotion/Relativistic/`. Continue with RADN.1 to RADN.3, which are independent of
+   the review of the first contribution. `RunawayElectrons.lean` is linked to the general
+   definitions by a lemma, and `RelativisticResonance.lean` still needs such a link. RELKIN.4 can
+   come later, after asking the maintainers where worldlines belong.
 4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
    near-identity transformation that this needs would also supply the remainders in DK.2.
 5. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
