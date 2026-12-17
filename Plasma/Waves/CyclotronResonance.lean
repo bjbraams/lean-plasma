@@ -40,8 +40,8 @@ gyration is zero.
 - `Plasma.Species.orbitPhase_add_gyroperiod` : The change of the phase in one gyroperiod.
 - `Plasma.Species.phaseFactor_eq_one_iff` : The phases of successive gyrations agree exactly at
   resonance.
-- `Plasma.Species.integral_phase_of_resonance`,
-  `Plasma.Species.norm_integral_phase_le` : The time integral with and without resonance.
+- `Plasma.Species.integral_phase_of_resonance`, `Plasma.Species.norm_integral_phase_le` : The time
+  integral with and without resonance.
 
 ## iii. Table of contents
 

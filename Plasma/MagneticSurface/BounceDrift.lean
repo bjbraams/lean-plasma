@@ -78,8 +78,6 @@ field, and more generally in a quasisymmetric field, the displacement is zero fo
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Set MeasureTheory InnerProductSpace Filter
 open scoped Topology
 

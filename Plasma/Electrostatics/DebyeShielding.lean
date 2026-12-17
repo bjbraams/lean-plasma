@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Plasma.Electromagnetism.PointParticle.ScreenedPotential.Basic
 public import Plasma.Species.PlasmaFrequency
 import Mathlib.MeasureTheory.Integral.Gamma
 /-!
@@ -23,7 +24,8 @@ is screened. A species with density `n`, charge `q` and temperature `T` in equil
 potential `φ` has the density `n exp (-q φ / (k_B T))`. For a small potential the charge density of
 a neutral plasma responds as `-ε₀ k_D² φ`, with the Debye wavenumber given by
 `k_D² = ∑ n q² / (ε₀ k_B T)`. The potential of a point charge `Q` is then
-`Q exp (-k_D r) / (4 π ε₀ r)`, and the charge induced in the plasma is `-Q`.
+`Q exp (-k_D r) / (4 π ε₀ r)`, the screened potential
+`Electromagnetism.screenedPotential` with `k = k_D`, and the charge induced in the plasma is `-Q`.
 
 The linear response is accurate where `|q φ|` is small compared with `k_B T`. This fails close to
 a point charge, where the potential is unbounded.
@@ -35,8 +37,6 @@ Coulomb energy of neighbouring particles is small compared with the temperature.
 
 - `Plasma.debyeWavenumberSq` : The squared Debye wavenumber of a plasma.
 - `Plasma.abs_boltzmannChargeDensity_add_le` : The error of the linear response.
-- `Plasma.screenedPotential` : The screened potential of a point charge.
-- `Plasma.screenedPotential_radial_equation` : It satisfies the linear shielding equation.
 - `Plasma.integral_inducedCharge` : The total induced charge is the opposite of the point charge.
 - `Plasma.Species.debyeNumber_sq_mul_coupling_cube` : The relation between the number of particles
   in a Debye cube and the coupling parameter.
@@ -44,10 +44,9 @@ Coulomb energy of neighbouring particles is small compared with the temperature.
 ## iii. Table of contents
 
 - A. The linear response
-- B. The screened potential
-- C. The induced charge
-- D. The coupling parameter
-- E. The Coulomb logarithm
+- B. The induced charge
+- C. The coupling parameter
+- D. The Coulomb logarithm
 
 ## iv. References
 
@@ -131,70 +130,11 @@ lemma abs_boltzmannChargeDensity_add_le (hn : ∀ i, 0 ≤ n i)
 
 end LinearResponse
 
-/-!
-
-## B. The screened potential
-
--/
-
-/-- The potential `Q exp (-k r) / (4 π ε₀ r)` at distance `r` from a point charge `Q` in a plasma
-with Debye wavenumber `k`. -/
-noncomputable def screenedPotential (𝓕 : FreeSpace) (Q k r : ℝ) : ℝ :=
-  Q * Real.exp (-(k * r)) / (4 * Real.pi * 𝓕.ε₀ * r)
-
-/-- The derivative of the screened potential with respect to the distance. -/
-noncomputable def screenedPotentialDeriv (𝓕 : FreeSpace) (Q k r : ℝ) : ℝ :=
-  -(k + r⁻¹) * screenedPotential 𝓕 Q k r
-
-variable {𝓕 : FreeSpace} {Q k r : ℝ}
-
-/-- The first derivative of the screened potential. -/
-lemma hasDerivAt_screenedPotential (hr : r ≠ 0) :
-    HasDerivAt (screenedPotential 𝓕 Q k) (screenedPotentialDeriv 𝓕 Q k r) r := by
-  have hε := 𝓕.ε₀_ne_zero
-  have hπ := Real.pi_ne_zero
-  have h1 : HasDerivAt (fun r => Real.exp (-(k * r))) (Real.exp (-(k * r)) * -(k * 1)) r :=
-    (((hasDerivAt_id r).const_mul k).neg).exp
-  have h := (h1.const_mul Q).div ((hasDerivAt_id r).const_mul (4 * Real.pi * 𝓕.ε₀))
-    (mul_ne_zero (by positivity) hr)
-  refine h.congr_deriv ?_
-  simp only [screenedPotentialDeriv, screenedPotential, id]
-  field_simp
-  ring
-
-/-- Away from the point charge the screened potential satisfies the equation
-`φ'' + (2 / r) φ' = k² φ`, whose left side is the Laplacian of a function of the distance. -/
-lemma screenedPotential_radial_equation (hr : r ≠ 0) :
-    HasDerivAt (screenedPotentialDeriv 𝓕 Q k)
-      (k ^ 2 * screenedPotential 𝓕 Q k r - 2 / r * screenedPotentialDeriv 𝓕 Q k r) r := by
-  have h := (((hasDerivAt_inv hr).const_add k).neg).mul (hasDerivAt_screenedPotential (𝓕 := 𝓕)
-    (Q := Q) (k := k) hr)
-  refine h.congr_deriv ?_
-  simp only [screenedPotentialDeriv, Pi.neg_apply]
-  field_simp
-  ring
-
-/-- Without a plasma the screened potential is the Coulomb potential. -/
-@[simp]
-lemma screenedPotential_zero_wavenumber : screenedPotential 𝓕 Q 0 r =
-    Q / (4 * Real.pi * 𝓕.ε₀ * r) := by simp [screenedPotential]
-
-/-- The potential of a positive charge is unbounded near the charge, so that the linear response
-fails there. -/
-lemma tendsto_screenedPotential_atTop (hQ : 0 < Q) :
-    Tendsto (screenedPotential 𝓕 Q k) (𝓝[>] 0) atTop := by
-  have hε := 𝓕.ε₀_pos
-  have hc : Tendsto (fun r => Q * Real.exp (-(k * r)) / (4 * Real.pi * 𝓕.ε₀)) (𝓝[>] 0)
-      (𝓝 (Q / (4 * Real.pi * 𝓕.ε₀))) := by
-    have h : Continuous fun r => Q * Real.exp (-(k * r)) / (4 * Real.pi * 𝓕.ε₀) := by fun_prop
-    simpa using (h.tendsto 0).mono_left nhdsWithin_le_nhds
-  refine (hc.pos_mul_atTop (by positivity) tendsto_inv_nhdsGT_zero).congr fun r => ?_
-  rw [screenedPotential, ← div_div (Q * Real.exp (-(k * r))) (4 * Real.pi * 𝓕.ε₀) r,
-    div_eq_mul_inv _ r]
+variable {𝓕 : FreeSpace} {Q k : ℝ}
 
 /-!
 
-## C. The induced charge
+## B. The induced charge
 
 -/
 
@@ -220,7 +160,7 @@ lemma integral_inducedCharge (hk : 0 < k) :
 
 /-!
 
-## D. The coupling parameter
+## C. The coupling parameter
 
 -/
 
@@ -259,7 +199,7 @@ end Species
 
 /-!
 
-## E. The Coulomb logarithm
+## D. The Coulomb logarithm
 
 -/
 

@@ -37,8 +37,8 @@ resistivity appears as internal energy.
 
 - `Plasma.IsResistiveMHD` : The equations of resistive magnetohydrodynamics.
 - `Plasma.isResistiveMHD_zero_iff` : The ideal case.
-- `Plasma.IsResistiveMHD.convectiveCauchyMomentumEquation_lorentz` : The fluid as an inviscid
-  Cauchy flow with the magnetic body force.
+- `Plasma.IsResistiveMHD.convectiveCauchyMomentumEquation_lorentz` : The fluid as an inviscid Cauchy
+  flow with the magnetic body force.
 - `Plasma.IsResistiveMHD.convectiveCauchyMomentumEquation_stress` : The fluid as a Cauchy flow with
   the magnetic stress.
 - `Plasma.IsResistiveMHD.internalEnergy_balance` : The balance of internal energy.
@@ -59,6 +59,8 @@ resistivity appears as internal energy.
 @[expose] public section
 
 namespace Plasma
+
+open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 

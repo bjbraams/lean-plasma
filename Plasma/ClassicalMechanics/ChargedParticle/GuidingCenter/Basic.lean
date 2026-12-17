@@ -39,8 +39,7 @@ approximates the motion of the particle.
 - `ClassicalMechanics.ChargedParticle.guidingCenterLagrangian` : The Lagrangian.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion` : The Euler–Lagrange equations.
 - `ClassicalMechanics.ChargedParticle.isGuidingCenterMotion_iff` : The equations of motion before
-  they are solved for
-  the velocity.
+  they are solved for the velocity.
 - `ClassicalMechanics.guidingCenter_solve` : The solution for the velocity and the parallel
   acceleration.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.velocity_eq` : The velocity of the

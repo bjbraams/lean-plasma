@@ -51,8 +51,7 @@ are straight.
 - `Plasma.exists_isQuasisymmetric_of_two_term` : The converse of the two-term condition.
 - `Plasma.two_term_iff_inner` : The two-term condition in space and on the surface.
 - `Plasma.triple_product_iff_inner` : The triple-product condition in space and on the surface.
-- `Plasma.exists_isQuasisymmetric_of_triple_product` : The converse of the triple-product
-  condition.
+- `Plasma.exists_isQuasisymmetric_of_triple_product` : The converse of the triple-product condition.
 
 ## iii. Table of contents
 

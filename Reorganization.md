@@ -2,8 +2,11 @@
 
 *Of 17 December 2026. The decisions of Section 2 were approved as proposed.*
 
-Progress: steps 1 (charged-particle mechanics, with the pendulum integral) and 2 (space and time)
-of Section 5 are done.
+Progress: steps 1 (charged-particle mechanics, with the pendulum integral), 2 (space and time)
+and 3 (electromagnetism) of Section 5 are done. In step 3 the definition `screenedPotential` and
+its radial equation moved from `Electrostatics/DebyeShielding` to
+`Electromagnetism/PointParticle/ScreenedPotential/Basic`, and `ScreenedPointCharge` became
+`ScreenedPotential/Distribution`.
 
 ## 1. Principles
 

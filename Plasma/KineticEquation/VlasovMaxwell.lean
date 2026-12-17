@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ElectromagneticField.Momentum
+public import Plasma.Electromagnetism.ThreeDimension.Momentum
 public import Plasma.KineticEquation.MomentEquations
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
@@ -54,6 +54,8 @@ fluid equations.
 @[expose] public section
 
 namespace Plasma
+
+open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 

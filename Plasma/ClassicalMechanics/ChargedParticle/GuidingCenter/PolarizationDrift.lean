@@ -38,9 +38,8 @@ The polarization drift depends on the sign of the charge and is proportional to 
 - `ClassicalMechanics.ChargedParticle.gyrationRemainder` : The velocity of the gyration.
 - `ClassicalMechanics.ChargedParticle.IsSolution.deriv_gyrationRemainder` : The equation for the
   gyration.
-- `ClassicalMechanics.ChargedParticle.IsSolution.abs_norm_gyrationRemainder_sub_le` : The change
-  of the magnitude of
-  the gyration.
+- `ClassicalMechanics.ChargedParticle.IsSolution.abs_norm_gyrationRemainder_sub_le` : The change of
+  the magnitude of the gyration.
 - `ClassicalMechanics.ChargedParticle.IsSolution.derivVec_gyrationCenter` : The velocity of the
   center.
 

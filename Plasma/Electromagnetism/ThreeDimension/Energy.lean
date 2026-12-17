@@ -6,7 +6,6 @@ Authors: Bastiaan J. Braams
 module
 
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
-public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
@@ -34,15 +33,17 @@ electric field if charge is conserved.
 
 ## ii. Key results
 
-- `Plasma.IsMaxwellEvolution` : Faraday's law and Ampère's law for given fields and current.
-- `Plasma.fieldEnergyDensity`, `Plasma.poyntingVector` : The energy density and energy flux.
-- `Plasma.IsMaxwellEvolution.poynting` : Poynting's theorem.
-- `Plasma.isMaxwellEvolution_of_isExtrema` : Solutions in terms of a potential satisfy the
-  evolution equations.
-- `Plasma.IsMaxwellEvolution.div_magneticField_eq` : The divergence of the magnetic field does not
-  change in time.
-- `Plasma.IsMaxwellEvolution.gauss_of_gauss_at_time` : Gauss's law holds at all times if it holds at
-  one time and charge is conserved.
+- `Electromagnetism.ThreeDimension.IsMaxwellEvolution` : Faraday's law and Ampère's law for given
+  fields and current.
+- `Electromagnetism.ThreeDimension.fieldEnergyDensity`,
+  `Electromagnetism.ThreeDimension.poyntingVector` : The energy density and energy flux.
+- `Electromagnetism.ThreeDimension.IsMaxwellEvolution.poynting` : Poynting's theorem.
+- `Electromagnetism.ThreeDimension.isMaxwellEvolution_of_isExtrema` : Solutions in terms of a
+  potential satisfy the evolution equations.
+- `Electromagnetism.ThreeDimension.IsMaxwellEvolution.div_magneticField_eq` : The divergence of the
+  magnetic field does not change in time.
+- `Electromagnetism.ThreeDimension.IsMaxwellEvolution.gauss_of_gauss_at_time` : Gauss's law holds at
+  all times if it holds at one time and charge is conserved.
 
 ## iii. Table of contents
 
@@ -59,11 +60,11 @@ electric field if charge is conserved.
 
 @[expose] public section
 
-namespace Plasma
+namespace Electromagnetism
+
+namespace ThreeDimension
 
 open TimeAndSpace
-
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix ContDiff
 open ElectromagneticPotential
@@ -231,4 +232,6 @@ lemma IsMaxwellEvolution.gauss_of_gauss_at_time (h : IsMaxwellEvolution 𝓕 E B
       _root_.sub_apply, _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, hderiv,
       smul_eq_mul, sub_self]
 
-end Plasma
+end ThreeDimension
+
+end Electromagnetism

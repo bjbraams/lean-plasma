@@ -33,8 +33,8 @@ only constraint, is Taylor's hypothesis.
 
 ## ii. Key results
 
-- `Plasma.magneticEnergy_add`, `Plasma.magneticHelicity_add` : The expansions of the energy and
-  the helicity.
+- `Plasma.magneticEnergy_add`, `Plasma.magneticHelicity_add` : The expansions of the energy and the
+  helicity.
 - `Plasma.IsRelaxationCritical` : The critical points of the energy at fixed helicity.
 - `Plasma.isRelaxationCritical_iff` : The critical points satisfy `∇ ⨯ B = λ B`.
 - `Plasma.isRelaxationCritical_of_minimal` : Fields with the lowest energy are critical points.

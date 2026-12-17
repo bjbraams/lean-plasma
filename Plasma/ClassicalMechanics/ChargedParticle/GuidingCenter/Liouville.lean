@@ -30,11 +30,10 @@ vector field `b`. It expresses that `B*` and `E*` are the fields of the modified
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.modifiedVectorPotential`,
-  `ClassicalMechanics.ChargedParticle.modifiedScalarPotential` : The modified
-  potentials.
+  `ClassicalMechanics.ChargedParticle.modifiedScalarPotential` : The modified potentials.
 - `ClassicalMechanics.ChargedParticle.div_modifiedMagneticField`,
-  `ClassicalMechanics.ChargedParticle.curl_modifiedElectricField` : The
-  modified fields satisfy the homogeneous Maxwell equations.
+  `ClassicalMechanics.ChargedParticle.curl_modifiedElectricField` : The modified fields satisfy the
+  homogeneous Maxwell equations.
 - `ClassicalMechanics.ChargedParticle.guidingCenter_liouville` : Liouville's theorem.
 
 ## iii. Table of contents

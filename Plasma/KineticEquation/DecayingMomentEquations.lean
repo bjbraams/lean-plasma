@@ -60,6 +60,8 @@ moments then exist as a consequence of the decay of `f`.
 
 namespace Plasma
 
+open Electromagnetism.ThreeDimension
+
 open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle

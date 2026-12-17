@@ -37,8 +37,8 @@ mechanics.
 - `Plasma.Species.relativisticVelocity` : The velocity as a function of the momentum.
 - `Plasma.Species.norm_relativisticVelocity_lt` : The speed is less than the speed of light.
 - `Plasma.Species.lorentzFactor_eq_γ` : The Lorentz factor agrees with that of Physlib.
-- `Plasma.Species.relativisticVelocity_eq_iff` : The relation between momentum and velocity is
-  one to one for speeds less than the speed of light.
+- `Plasma.Species.relativisticVelocity_eq_iff` : The relation between momentum and velocity is one
+  to one for speeds less than the speed of light.
 - `Plasma.Species.relativisticKineticEnergy` : The kinetic energy as a function of the momentum.
 - `Plasma.Species.deriv_relativisticKineticEnergy` : The rate of change of the kinetic energy.
 

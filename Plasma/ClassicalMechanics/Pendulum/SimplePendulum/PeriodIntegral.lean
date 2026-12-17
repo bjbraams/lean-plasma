@@ -38,13 +38,13 @@ inside and outside a magnetic island.
 - `ClassicalMechanics.SimplePendulum.integral_mul_inv_sqrt_pendulum` : The substitution for a
   trapped particle.
 - `ClassicalMechanics.SimplePendulum.pendulumIntegral_of_lt_one`,
-  `ClassicalMechanics.SimplePendulum.pendulumIntegral_of_one_lt` : The values in terms of
-  complete elliptic integrals.
+  `ClassicalMechanics.SimplePendulum.pendulumIntegral_of_one_lt` : The values in terms of complete
+  elliptic integrals.
 - `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_zero` : The limit of small
   oscillations.
 - `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_sub_log_left`,
-  `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_sub_log_right` :
-  The asymptotic form near `k = 1`.
+  `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_sub_log_right` : The asymptotic form
+  near `k = 1`.
 
 ## iii. Table of contents
 

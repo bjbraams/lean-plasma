@@ -44,6 +44,8 @@ This applies to the total momentum of particles and fields in the Vlasov–Maxwe
 
 namespace Plasma
 
+open Electromagnetism.ThreeDimension
+
 open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution

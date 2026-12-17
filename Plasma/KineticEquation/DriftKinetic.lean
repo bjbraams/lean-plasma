@@ -58,8 +58,7 @@ difference between solutions of the averaged and the truncated equations.
 - `Plasma.norm_gyrophaseAverage_smul_le` : The size of the omitted fluxes.
 - `Plasma.Species.driftKineticOperator_eq_advective` : The advective form.
 - `Plasma.Species.IsDriftKineticSolution` : The drift-kinetic equation with sources and collisions.
-- `Plasma.Species.divergence_fokkerPlanck` : The collision operator in the variables `u` and
-  `μ`.
+- `Plasma.Species.divergence_fokkerPlanck` : The collision operator in the variables `u` and `μ`.
 
 ## iii. Table of contents
 

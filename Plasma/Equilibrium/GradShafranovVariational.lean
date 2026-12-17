@@ -61,8 +61,6 @@ function satisfies the Grad–Shafranov equation `Δ*ψ = -μ₀ R² P'(ψ) - G(
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Filter MeasureTheory Set Topology
 open scoped ContDiff
 

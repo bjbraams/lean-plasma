@@ -39,16 +39,13 @@ of the particle from the gyrocenter is the gyroradius.
 - `ClassicalMechanics.ChargedParticle.norm_gyrocenter_vsub` : The distance from the particle to the
   gyrocenter.
 - `ClassicalMechanics.ChargedParticle.uniformFieldPosition_isTrajectory` : The explicit solution
-  satisfies Newton's
-  equation.
+  satisfies Newton's equation.
 - `ClassicalMechanics.ChargedParticle.IsTrajectory.eq_uniformFieldPosition` : Every solution is the
   explicit one.
 - `ClassicalMechanics.ChargedParticle.uniformFieldVelocity_add_gyroperiod` : Without a constant
-  force the velocity is
-  periodic with the gyroperiod.
+  force the velocity is periodic with the gyroperiod.
 - `ClassicalMechanics.ChargedParticle.uniformFieldDisplacement_add_gyroperiod` : Without a constant
-  force the
-  displacement in one gyroperiod is along the magnetic field.
+  force the displacement in one gyroperiod is along the magnetic field.
 - `ClassicalMechanics.ChargedParticle.IsTrajectory.eq_of_field_free` : The motion without a magnetic
   field.
 

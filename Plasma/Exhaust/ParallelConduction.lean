@@ -24,8 +24,7 @@ temperature insensitive to the heat flux.
 
 ## ii. Key results
 
-- `Plasma.parallelConduction_two_point` : The relation between the upstream and target
-  temperatures.
+- `Plasma.parallelConduction_two_point` : The relation between the upstream and target temperatures.
 
 ## iii. Table of contents
 

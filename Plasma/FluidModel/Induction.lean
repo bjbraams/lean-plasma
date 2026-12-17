@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ElectromagneticField.Energy
+public import Plasma.Electromagnetism.ThreeDimension.Energy
 /-!
 
 # The induction equation
@@ -33,8 +33,7 @@ determines the small charge density from the electric field.
 - `Plasma.IsLowFrequencyEvolution.ideal_induction` : The induction equation of an ideal fluid.
 - `Plasma.IsLowFrequencyEvolution.hall_induction` : The induction equation with the Hall term.
 - `Plasma.IsLowFrequencyEvolution.resistive_induction` : The induction equation with resistivity.
-- `Plasma.IsLowFrequencyEvolution.battery_induction` : The induction equation with the battery
-  term.
+- `Plasma.IsLowFrequencyEvolution.battery_induction` : The induction equation with the battery term.
 
 ## iii. Table of contents
 

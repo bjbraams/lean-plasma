@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ElectromagneticField.Momentum
+public import Plasma.Electromagnetism.ThreeDimension.Momentum
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.Induction
 public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
@@ -55,6 +55,8 @@ fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ �
 @[expose] public section
 
 namespace Plasma
+
+open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 

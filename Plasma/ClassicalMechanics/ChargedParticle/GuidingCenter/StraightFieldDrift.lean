@@ -42,11 +42,9 @@ are not included.
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.derivVec_straight` : The reduced
-  equations in a straight
-  field have constant parallel velocity and the gradient drift.
+  equations in a straight field have constant parallel velocity and the gradient drift.
 - `ClassicalMechanics.ChargedParticle.IsSolution.dist_guidingCenter_le` : The distance between the
-  particle and the
-  guiding center of the reduced equations.
+  particle and the guiding center of the reduced equations.
 
 ## iii. Table of contents
 

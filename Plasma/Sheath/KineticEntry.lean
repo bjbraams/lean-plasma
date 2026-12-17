@@ -46,8 +46,8 @@ For a warm fluid with the flux `M` and the enthalpy `w(n)` the conservation of e
 - `Plasma.kineticIonDensity` : The density of the ions.
 - `Plasma.hasDerivWithinAt_kineticIonDensity` : The derivative at the edge.
 - `Plasma.kineticBohm_necessary`, `Plasma.kineticBohm_sufficient` : The kinetic criterion.
-- `Plasma.warmFluid_hasDerivWithinAt`, `Plasma.warmFluidBohm_necessary` : The criterion for a
-  warm fluid.
+- `Plasma.warmFluid_hasDerivWithinAt`, `Plasma.warmFluidBohm_necessary` : The criterion for a warm
+  fluid.
 
 ## iii. Table of contents
 

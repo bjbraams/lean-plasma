@@ -49,6 +49,8 @@ magnetic force.
 
 namespace Plasma
 
+open Electromagnetism.ThreeDimension
+
 open Electromagnetism Filter InnerProductSpace Matrix MeasureTheory Space Topology
 
 variable {𝓕 : FreeSpace} {B J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}

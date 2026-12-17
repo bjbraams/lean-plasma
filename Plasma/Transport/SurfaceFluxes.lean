@@ -33,8 +33,8 @@ temperature `T` in units of energy. The conductive heat flux is therefore `q = Q
 - `Plasma.SurfaceDistribution.particleFlux`, `Plasma.SurfaceDistribution.energyFlux`,
   `Plasma.SurfaceDistribution.conductiveHeatFlux` : The fluxes.
 - `Plasma.SurfaceDistribution.conductiveHeatFlux_eq` : The heat flux as one velocity moment.
-- `Plasma.SurfaceDistribution.conductiveHeatFlux_of_eq` : The heat flux for particles with the
-  same energy.
+- `Plasma.SurfaceDistribution.conductiveHeatFlux_of_eq` : The heat flux for particles with the same
+  energy.
 
 ## iii. Table of contents
 

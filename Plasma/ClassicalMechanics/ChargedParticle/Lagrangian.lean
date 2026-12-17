@@ -28,14 +28,11 @@ affect the equation of motion.
 
 - `ClassicalMechanics.ChargedParticle.lagrangian` : The Lagrangian.
 - `ClassicalMechanics.ChargedParticle.isSolution_iff_eulerLagrange` : Newton's equation with the
-  Lorentz force is
-  equivalent to the Euler–Lagrange equations.
+  Lorentz force is equivalent to the Euler–Lagrange equations.
 - `ClassicalMechanics.magneticFieldOfPotential_gauge`,
-  `ClassicalMechanics.electricFieldOfPotentials_gauge` : The fields do
-  not depend on the gauge.
+  `ClassicalMechanics.electricFieldOfPotentials_gauge` : The fields do not depend on the gauge.
 - `ClassicalMechanics.ChargedParticle.IsTrajectory.lagrangian_gauge` : The change of the Lagrangian
-  under a gauge
-  transformation is a total time derivative.
+  under a gauge transformation is a total time derivative.
 
 ## iii. Table of contents
 

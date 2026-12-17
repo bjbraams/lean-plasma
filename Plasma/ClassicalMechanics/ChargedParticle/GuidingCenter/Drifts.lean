@@ -40,8 +40,7 @@ is at most `r < 1`, then the usual drift formula has a relative error of at most
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.velocity_eq_drift` : The velocity of a
   guiding center.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.norm_velocity_sub_drift_le` : The
-  accuracy of the
-  usual drift formula.
+  accuracy of the usual drift formula.
 
 ## iii. Table of contents
 

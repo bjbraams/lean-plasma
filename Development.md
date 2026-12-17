@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 285 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 286 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -157,7 +157,7 @@ have to be brought into the form described in Section 8.
    `Plasma/VelocityDistribution/`. `Gaussian.lean` imports
    `TauCeti.Probability.Distributions.Gaussian.Moments`, which has to be replaced.
 3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
-   `Plasma/ElectromagneticField/Energy.lean` and its prerequisites in
+   `Plasma/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
    `Plasma/SpaceAndTime/`. Physlib
    [pull request 2237](https://github.com/leanprover-community/physlib/pull/2237), open on
    15 December 2026, proposes Poynting's theorem and the conservation of magnetic
@@ -283,7 +283,11 @@ stated with `IsSolution`. The pendulum integral is in
 version lacks, and is deleted when the pin moves.
 
 The second step moved `VectorCalculus/` to `SpaceAndTime/`, in the namespaces `Space`, `Time`
-and `TimeAndSpace` of Physlib.
+and `TimeAndSpace` of Physlib. The third step moved the energy and momentum of the field to
+`Electromagnetism/ThreeDimension/` (namespace `Electromagnetism.ThreeDimension`), and the screened
+potential of a point charge, with its equation as a distribution, to
+`Electromagnetism/PointParticle/ScreenedPotential/` (namespace `Electromagnetism`). The Debye
+shielding of a plasma stays in `Electrostatics/` and uses it.
 
 General lemmas left for a separate pull request to core Physlib are that a function of `Time` with
 zero derivative is constant, and the chain rule for a function on `Space` along a path.

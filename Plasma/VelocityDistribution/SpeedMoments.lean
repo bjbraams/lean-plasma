@@ -26,8 +26,8 @@ sphere and a radial integral, which is a Gamma function. The moment of order `p`
 ## ii. Key results
 
 - `Plasma.Species.integral_norm_pow_mul_maxwellian` : The moment of any order.
-- `Plasma.Species.integral_norm_pow_add_two_mul_maxwellian` : The recurrence between orders `p`
-  and `p + 2`.
+- `Plasma.Species.integral_norm_pow_add_two_mul_maxwellian` : The recurrence between orders `p` and
+  `p + 2`.
 - `Plasma.Species.integral_norm_mul_maxwellian` : The mean speed `2 v_T / √π`.
 
 ## iii. Table of contents

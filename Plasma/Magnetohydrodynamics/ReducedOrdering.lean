@@ -71,8 +71,6 @@ namespace Plasma
 
 open TimeAndSpace
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Electromagnetism Matrix Space Time
 
 /-!

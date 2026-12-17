@@ -53,6 +53,8 @@ equation of continuity and Poisson's equation. A uniform background charge does 
 
 namespace Plasma
 
+open Electromagnetism.ThreeDimension
+
 open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution

@@ -33,8 +33,8 @@ uniform or distribution functions that increase with energy in some range.
 - `Plasma.chargeDensityOfPotential_strictAnti` : The charge density is a decreasing function of the
   potential.
 - `Plasma.laplacian_nonpos_of_isMaxOn` : The Laplacian is not positive at a maximum.
-- `Plasma.eq_const_of_poisson_of_strictAnti` : A periodic solution of Poisson's equation with such
-  a charge density is constant.
+- `Plasma.eq_const_of_poisson_of_strictAnti` : A periodic solution of Poisson's equation with such a
+  charge density is constant.
 - `Plasma.potential_eq_const_of_energyDistributions` : The result for distribution functions that
   decrease with energy.
 

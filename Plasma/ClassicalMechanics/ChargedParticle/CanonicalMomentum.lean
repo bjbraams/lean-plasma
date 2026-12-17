@@ -30,11 +30,10 @@ surface.
 
 - `ClassicalMechanics.ChargedParticle.canonicalMomentum` : The canonical momentum.
 - `ClassicalMechanics.ChargedParticle.IsSolution.deriv_canonicalMomentum` : The rate of change of
-  the canonical
-  momentum.
-- `ClassicalMechanics.ChargedParticle.IsSolution.canonicalMomentum_eq_of_symmetric` : A component
-  of the canonical
-  momentum is constant if the potentials do not depend on the corresponding coordinate.
+  the canonical momentum.
+- `ClassicalMechanics.ChargedParticle.IsSolution.canonicalMomentum_eq_of_symmetric` : A component of
+  the canonical momentum is constant if the potentials do not depend on the corresponding
+  coordinate.
 
 ## iii. Table of contents
 

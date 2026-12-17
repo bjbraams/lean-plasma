@@ -33,12 +33,10 @@ The guiding center has a separate canonical angular momentum, the moment about t
   rotational symmetry.
 - `ClassicalMechanics.ChargedParticle.canonicalAngularMomentum` : The canonical angular momentum.
 - `ClassicalMechanics.ChargedParticle.IsSolution.canonicalAngularMomentum_eq` : It is constant.
-- `ClassicalMechanics.ChargedParticle.abs_poloidalFlux_sub_le` : The bound on the
-  excursion.
+- `ClassicalMechanics.ChargedParticle.abs_poloidalFlux_sub_le` : The bound on the excursion.
 - `ClassicalMechanics.ChargedParticle.IsSolution.norm_velocity_le` : The bound on the speed.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.canonicalAngularMomentum_eq` : The
-  canonical angular
-  momentum of the guiding center is constant.
+  canonical angular momentum of the guiding center is constant.
 
 ## iii. Table of contents
 

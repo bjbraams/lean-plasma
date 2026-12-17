@@ -59,11 +59,12 @@ public import Plasma.DriftWaves.ResistiveInstability
 public import Plasma.DriftWaves.ShearedFlow
 public import Plasma.DriftWaves.TrappedElectronMode
 public import Plasma.DriftWaves.ZonalFlow
-public import Plasma.ElectromagneticField.Energy
-public import Plasma.ElectromagneticField.Momentum
 public import Plasma.Electromagnetism.Kinematics.ElectricField
+public import Plasma.Electromagnetism.PointParticle.ScreenedPotential.Basic
+public import Plasma.Electromagnetism.PointParticle.ScreenedPotential.Distribution
+public import Plasma.Electromagnetism.ThreeDimension.Energy
+public import Plasma.Electromagnetism.ThreeDimension.Momentum
 public import Plasma.Electrostatics.DebyeShielding
-public import Plasma.Electrostatics.ScreenedPointCharge
 public import Plasma.Equilibrium.Basic
 public import Plasma.Equilibrium.BennettPinch
 public import Plasma.Equilibrium.BoundaryProblem

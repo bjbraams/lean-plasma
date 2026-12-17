@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Plasma.ElectromagneticField.Energy
+public import Plasma.Electromagnetism.ThreeDimension.Energy
 /-!
 
 # Reduced magnetohydrodynamics

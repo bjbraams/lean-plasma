@@ -26,9 +26,8 @@ static magnetic field without electric field the derivative of the velocity is
 
 - `ClassicalMechanics.positionCurve` : The position vector as a function of a real time coordinate.
 - `ClassicalMechanics.hasDerivAt_positionCurve` : Its derivative is the velocity.
-- `ClassicalMechanics.ChargedParticle.IsSolution.hasDerivAt_velocityCurve` : The equation of
-  motion in a static
-  magnetic field.
+- `ClassicalMechanics.ChargedParticle.IsSolution.hasDerivAt_velocityCurve` : The equation of motion
+  in a static magnetic field.
 
 ## iii. Table of contents
 

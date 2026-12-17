@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ElectromagneticField.Energy
+public import Plasma.Electromagnetism.ThreeDimension.Energy
 import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
@@ -26,10 +26,11 @@ law with the displacement current.
 
 ## ii. Key results
 
-- `Plasma.IsMaxwellEvolution.charge_conservation` : The conservation of charge from Ampère's law and
-  Gauss's law.
-- `Plasma.maxwellStress` : The Maxwell stress tensor.
-- `Plasma.IsMaxwellEvolution.momentum_balance` : The balance of momentum of the field.
+- `Electromagnetism.ThreeDimension.IsMaxwellEvolution.charge_conservation` : The conservation of
+  charge from Ampère's law and Gauss's law.
+- `Electromagnetism.ThreeDimension.maxwellStress` : The Maxwell stress tensor.
+- `Electromagnetism.ThreeDimension.IsMaxwellEvolution.momentum_balance` : The balance of momentum of
+  the field.
 
 ## iii. Table of contents
 
@@ -45,7 +46,9 @@ law with the displacement current.
 
 @[expose] public section
 
-namespace Plasma
+namespace Electromagnetism
+
+namespace ThreeDimension
 
 open TimeAndSpace
 
@@ -198,4 +201,6 @@ lemma IsMaxwellEvolution.momentum_balance (h : IsMaxwellEvolution 𝓕 E B J) {t
   · linear_combination B t x 0 * hA2 - B t x 2 * hA0 - E t x 1 * hρ
   · linear_combination B t x 1 * hA0 - B t x 0 * hA1 - E t x 2 * hρ
 
-end Plasma
+end ThreeDimension
+
+end Electromagnetism

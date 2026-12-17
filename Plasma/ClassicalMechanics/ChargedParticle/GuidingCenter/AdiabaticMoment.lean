@@ -45,9 +45,8 @@ magnetic moment in the reduced guiding-center equations.
 - `ClassicalMechanics.momentCorrection` : The correction, before multiplication by `m² / q`.
 - `ClassicalMechanics.ChargedParticle.correctedMagneticMoment` : The corrected moment.
 - `ClassicalMechanics.abs_momentCorrection_le` : A bound for the correction.
-- `ClassicalMechanics.ChargedParticle.IsSolution.abs_correctedMagneticMoment_sub_le` : The
-  corrected moment varies
-  slowly along a solution of the Lorentz equation.
+- `ClassicalMechanics.ChargedParticle.IsSolution.abs_correctedMagneticMoment_sub_le` : The corrected
+  moment varies slowly along a solution of the Lorentz equation.
 - `ClassicalMechanics.ChargedParticle.IsSolution.abs_magneticMoment_sub_le` : The variation of the
   moment itself.
 

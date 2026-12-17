@@ -7,7 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Space.DistOfFunction
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
-public import Plasma.Electrostatics.DebyeShielding
+public import Plasma.Electromagnetism.PointParticle.ScreenedPotential.Basic
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Physlib.SpaceAndTime.Space.Integrals.Basic
@@ -30,8 +30,8 @@ along rays, where the boundary term at the charge gives the Dirac distribution.
 
 ## ii. Key results
 
-- `Plasma.screenedPotentialDistribution` : The screened potential as a distribution.
-- `Plasma.screenedPotentialDistribution_equation` : The equation with a point charge.
+- `Electromagnetism.screenedPotentialDistribution` : The screened potential as a distribution.
+- `Electromagnetism.screenedPotentialDistribution_equation` : The equation with a point charge.
 
 ## iii. Table of contents
 
@@ -47,9 +47,9 @@ along rays, where the boundary term at the charge gives the Dirac distribution.
 
 @[expose] public section
 
-namespace Plasma
+namespace Electromagnetism
 
-open Space InnerProductSpace MeasureTheory SchwartzMap Physlib Physlib.Distribution Electromagnetism
+open Space InnerProductSpace MeasureTheory SchwartzMap Physlib Physlib.Distribution
   Filter Topology
 
 /-!
@@ -436,4 +436,4 @@ lemma screenedPotentialDistribution_equation (𝓕 : FreeSpace) (Q : ℝ) (hk : 
   field_simp
   linear_combination Q * h
 
-end Plasma
+end Electromagnetism

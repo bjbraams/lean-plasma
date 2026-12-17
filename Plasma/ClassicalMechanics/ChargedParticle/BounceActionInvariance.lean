@@ -49,11 +49,9 @@ well. It is verified here for quadratic wells with variable center, depth and fr
 - `ClassicalMechanics.IsSlowWellMotion` : The equation of motion in a slowly varying well.
 - `ClassicalMechanics.WellCoordinate.action` : The bounce action.
 - `ClassicalMechanics.WellCoordinate.exists_abs_action_sub_le` : The change of the action of a
-  confined
-  particle.
+  confined particle.
 - `ClassicalMechanics.WellCoordinate.exists_action_invariance` : Confinement and invariance of the
-  action over
-  times of the order of `1 / ε`.
+  action over times of the order of `1 / ε`.
 - `ClassicalMechanics.quadraticWellCoordinate` : The coordinate of a quadratic well.
 
 ## iii. Table of contents

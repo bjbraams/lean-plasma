@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ElectromagneticField.Energy
+public import Plasma.Electromagnetism.ThreeDimension.Energy
 /-!
 
 # Static equilibrium of a conducting fluid
