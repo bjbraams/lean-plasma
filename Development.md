@@ -276,7 +276,8 @@ are in `Plasma/ClassicalMechanics/ChargedParticle/` with their names, `Plasma.Sp
 abbreviation of `ClassicalMechanics.ChargedParticle`, and the mechanics of a charged particle,
 including the guiding-center theory, is in that directory under the namespace
 `ClassicalMechanics.ChargedParticle`. `IsTrajectory` stays for a general force, with
-`isTrajectory_lorentzForce_iff` as the link to `IsSolution`. The pendulum integral is in
+`isTrajectory_lorentzForce_iff` as the link to `IsSolution`; the results for the Lorentz force are
+stated with `IsSolution`. The pendulum integral is in
 `ClassicalMechanics/Pendulum/SimplePendulum/PeriodIntegral`. The file
 `Electromagnetism/Kinematics/ElectricField` holds a lemma of current Physlib that the pinned
 version lacks, and is deleted when the pin moves.

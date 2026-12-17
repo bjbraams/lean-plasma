@@ -26,7 +26,7 @@ static magnetic field without electric field the derivative of the velocity is
 
 - `ClassicalMechanics.positionCurve` : The position vector as a function of a real time coordinate.
 - `ClassicalMechanics.hasDerivAt_positionCurve` : Its derivative is the velocity.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.hasDerivAt_velocityCurve` : The equation of
+- `ClassicalMechanics.ChargedParticle.IsSolution.hasDerivAt_velocityCurve` : The equation of
   motion in a static
   magnetic field.
 
@@ -79,13 +79,13 @@ lemma hasDerivAt_positionCurve {x : Time → Space} (hx : Differentiable ℝ x) 
 -/
 
 /-- In a static magnetic field the velocity satisfies `dv/dt = (q / m) v ⨯ B(x)`. -/
-lemma ChargedParticle.IsTrajectory.hasDerivAt_velocityCurve {s : ChargedParticle} {x : Time → Space}
+lemma ChargedParticle.IsSolution.hasDerivAt_velocityCurve {s : ChargedParticle} {x : Time → Space}
     {B : Space → EuclideanSpace ℝ (Fin 3)}
-    (h : s.IsTrajectory (s.lorentzForce 0 (fun _ => B)) x) (t : ℝ) :
+    (h : s.IsSolution 0 (fun _ => B) x) (t : ℝ) :
     HasDerivAt (fun τ : ℝ => ∂ₜᵥ x ⟨τ⟩)
       ((s.charge / s.mass) • (∂ₜᵥ x ⟨t⟩ ⨯ₑ₃ B (x ⟨t⟩))) t := by
   refine (hasDerivAt_mk h.differentiable_velocity t).congr_deriv ?_
-  have h1 := h.newton_second_law ⟨t⟩
+  have h1 := h.mass_smul_acceleration ⟨t⟩
   simp only [lorentzForce, Pi.zero_apply, zero_add] at h1
   rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) ⟨t⟩), h1, smul_smul, inv_mul_eq_div]
 

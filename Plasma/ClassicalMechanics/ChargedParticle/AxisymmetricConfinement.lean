@@ -63,25 +63,25 @@ variable (s : ChargedParticle) {φ : Time → Space → ℝ} {A : Space → Eucl
 /-- The change of the poloidal flux function between two points of an orbit at which the major
 radius is at most `R_max` and the speed is at most `v_max`. -/
 lemma abs_poloidalFlux_sub_initial_le (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
-    (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ fun _ => A)
-      (magneticFieldOfPotential fun _ => A)) x)
+    (h : s.IsSolution (electricFieldOfPotentials φ fun _ => A)
+      (magneticFieldOfPotential fun _ => A) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : IsAxisymmetricVector A)
     (hv : ∀ t, ‖∂ₜᵥ x t‖ ≤ vmax) {t₀ t : Time} (hR₀ : √(x t₀ 0 ^ 2 + x t₀ 1 ^ 2) ≤ Rmax)
     (hR : √(x t 0 ^ 2 + x t 1 ^ 2) ≤ Rmax) :
     |axialMoment (x t) (A (x t)) - axialMoment (x t₀) (A (x t₀))| ≤
       2 * (s.mass * Rmax * vmax / |s.charge|) := by
   have hA' : Differentiable ℝ ↿fun _ : Time => A := hA.comp differentiable_snd
-  have h1 := IsTrajectory.abs_poloidalFlux_sub_le (s := s) (A := fun _ => A) hq hR (hv t)
-  have h2 := IsTrajectory.abs_poloidalFlux_sub_le (s := s) (A := fun _ => A) hq hR₀ (hv t₀)
-  rw [IsTrajectory.canonicalAngularMomentum_eq hA' h hφs (fun _ => hAs) t t₀] at h1
+  have h1 := abs_poloidalFlux_sub_le (s := s) (A := fun _ => A) hq hR (hv t)
+  have h2 := abs_poloidalFlux_sub_le (s := s) (A := fun _ => A) hq hR₀ (hv t₀)
+  rw [IsSolution.canonicalAngularMomentum_eq hA' h hφs (fun _ => hAs) t t₀] at h1
   rw [abs_le] at h1 h2 ⊢
   constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
 /-- An orbit that starts in a chamber `U` stays in it if the poloidal flux function on the wall
 differs from its initial value by more than `2 m R_max v_max / |q|`. -/
 lemma mem_chamber_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
-    (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ fun _ => A)
-      (magneticFieldOfPotential fun _ => A)) x)
+    (h : s.IsSolution (electricFieldOfPotentials φ fun _ => A)
+      (magneticFieldOfPotential fun _ => A) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : IsAxisymmetricVector A)
     (hx : Continuous x) (hv : ∀ t, ‖∂ₜᵥ x t‖ ≤ vmax) {U : Set Space} (hU : IsOpen U)
     (hUR : ∀ y ∈ U, √(y 0 ^ 2 + y 1 ^ 2) ≤ Rmax) {t₀ : Time} (h₀ : x t₀ ∈ U)
@@ -106,8 +106,8 @@ lemma mem_chamber_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
 satisfies a Lipschitz condition with the constant `L` and differs on the wall by at least `D` from
 its initial value. -/
 lemma dist_wall_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
-    (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ fun _ => A)
-      (magneticFieldOfPotential fun _ => A)) x)
+    (h : s.IsSolution (electricFieldOfPotentials φ fun _ => A)
+      (magneticFieldOfPotential fun _ => A) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : IsAxisymmetricVector A)
     (hx : Continuous x) (hv : ∀ t, ‖∂ₜᵥ x t‖ ≤ vmax) {U : Set Space} (hU : IsOpen U)
     (hUR : ∀ y ∈ U, √(y 0 ^ 2 + y 1 ^ 2) ≤ Rmax) {t₀ : Time} (h₀ : x t₀ ∈ U) {D L : ℝ}

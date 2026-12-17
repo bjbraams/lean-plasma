@@ -33,7 +33,6 @@ equation of motion of `ChargedParticle.IsSolution`.
 - A. Newton's equation
 - B. The Lorentz force
 - C. The kinetic energy
-- D. Conservation laws for the Lorentz force
 
 ## iv. References
 
@@ -112,48 +111,6 @@ lemma IsTrajectory.deriv_kineticEnergy (h : S.IsTrajectory F x) (t : Time) :
     ∂ₜ (fun t => S.kineticEnergy (∂ₜᵥ x t)) t = ⟪F t (x t) (∂ₜᵥ x t), ∂ₜᵥ x t⟫_ℝ := by
   rw [S.deriv_kineticEnergy h.differentiable_velocity, S.deriv_momentum h.differentiable_velocity,
     h.newton_second_law]
-
-/-!
-
-## D. Conservation laws for the Lorentz force
-
-These restate results of `ChargedParticle.IsSolution` for a trajectory under the Lorentz force.
-They are transitional and are to be replaced by the results on `IsSolution` themselves.
-
--/
-
-/-- The kinetic energy is `m ‖v‖² / 2`. -/
-lemma kineticEnergy_eq_norm (v : EuclideanSpace ℝ (Fin 3)) :
-    S.kineticEnergy v = S.mass * ‖v‖ ^ 2 / 2 := by
-  rw [kineticEnergy]
-  ring
-
-/-- In electric and magnetic fields the kinetic energy changes at the rate `q ⟪E, v⟫`. -/
-lemma IsTrajectory.deriv_kineticEnergy_lorentzForce (h : S.IsTrajectory (S.lorentzForce E B) x)
-    (t : Time) : ∂ₜ (fun t => S.kineticEnergy (∂ₜᵥ x t)) t = S.charge * ⟪E t (x t), ∂ₜᵥ x t⟫_ℝ :=
-  (isTrajectory_lorentzForce_iff.mp h).deriv_kineticEnergy t
-
-/-- The kinetic energy is constant in a magnetic field without an electric field. -/
-lemma IsTrajectory.kineticEnergy_conserved_of_magnetic (h : S.IsTrajectory (S.lorentzForce 0 B) x)
-    (t t' : Time) : S.kineticEnergy (∂ₜᵥ x t) = S.kineticEnergy (∂ₜᵥ x t') :=
-  (isTrajectory_lorentzForce_iff.mp h).kineticEnergy_conserved t t'
-
-/-- The speed is constant in a magnetic field without an electric field. -/
-lemma IsTrajectory.norm_velocity_eq_of_magnetic (h : S.IsTrajectory (S.lorentzForce 0 B) x)
-    (t t' : Time) : ‖∂ₜᵥ x t‖ = ‖∂ₜᵥ x t'‖ :=
-  (isTrajectory_lorentzForce_iff.mp h).norm_velocity_conserved t t'
-
-/-- The energy has zero rate of change in a magnetic field and a static electric potential. -/
-lemma IsTrajectory.deriv_energy_of_electrostatic {φ : Space → ℝ} (hφ : Differentiable ℝ φ)
-    (h : S.IsTrajectory (S.lorentzForce (fun _ => -∇ φ) B) x) (t : Time) :
-    ∂ₜ (fun t => S.energy φ (x t) (∂ₜᵥ x t)) t = 0 :=
-  (isTrajectory_lorentzForce_iff.mp h).deriv_energy_eq_zero (fun _ => hφ _) t
-
-/-- The energy is constant in a magnetic field and a static electric potential. -/
-lemma IsTrajectory.energy_conserved_of_electrostatic {φ : Space → ℝ} (hφ : Differentiable ℝ φ)
-    (h : S.IsTrajectory (S.lorentzForce (fun _ => -∇ φ) B) x) (t t' : Time) :
-    S.energy φ (x t) (∂ₜᵥ x t) = S.energy φ (x t') (∂ₜᵥ x t') :=
-  (isTrajectory_lorentzForce_iff.mp h).energy_conserved (fun _ => hφ _) t t'
 
 end ChargedParticle
 

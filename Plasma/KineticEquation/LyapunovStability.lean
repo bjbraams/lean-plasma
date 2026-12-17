@@ -348,7 +348,7 @@ private lemma energyDistribution_eq_zero (s : Species) {G : ℝ → ℝ} {e₀ k
   have h1 : 2 * |e₀| / s.mass ≤ ‖v‖ ^ 2 := by nlinarith
   rw [div_le_iff₀ hm] at h1
   have h2 : e₀ ≤ s.kineticEnergy v := by
-    rw [s.kineticEnergy_eq_norm]
+    rw [kineticEnergy]
     linarith [le_abs_self e₀]
   exact ⟨max_eq_right (hG.eq_zero ▸ hG.strictAnti.antitone h2), h2⟩
 

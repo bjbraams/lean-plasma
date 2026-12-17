@@ -29,10 +29,10 @@ surface.
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.canonicalMomentum` : The canonical momentum.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_canonicalMomentum` : The rate of change of
+- `ClassicalMechanics.ChargedParticle.IsSolution.deriv_canonicalMomentum` : The rate of change of
   the canonical
   momentum.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.canonicalMomentum_eq_of_symmetric` : A component
+- `ClassicalMechanics.ChargedParticle.IsSolution.canonicalMomentum_eq_of_symmetric` : A component
   of the canonical
   momentum is constant if the potentials do not depend on the corresponding coordinate.
 
@@ -144,9 +144,9 @@ noncomputable def canonicalMomentum (A : Time → Space → EuclideanSpace ℝ (
 
 /-- The rate of change of a component of the canonical momentum is given by the derivatives of the
 potentials in the direction of that component. -/
-lemma IsTrajectory.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
-    (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ A)
-      (magneticFieldOfPotential A)) x) (t : Time) (i : Fin 3) :
+lemma IsSolution.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
+    (h : s.IsSolution (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) x) (t : Time)
+    (i : Fin 3) :
     ∂ₜ (fun t => s.canonicalMomentum A t (x t) (∂ₜᵥ x t) i) t =
       s.charge * (∑ j, ∂ₜᵥ x t j * ∂[i] (fun x => A t x j) (x t) - ∂[i] (φ t) (x t)) := by
   have hv := h.differentiable_velocity
@@ -157,23 +157,23 @@ lemma IsTrajectory.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
     hAi.comp (differentiable_id.prodMk h.differentiable_position)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
     differentiable_fixedPosition hA _
-  have hnewton := congrArg (fun w => w i) (h.newton_second_law t)
+  have hnewton := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w i) (h.mass_smul_acceleration t)
   simp only [lorentzForce, electricFieldOfPotentials, magneticFieldOfPotential, PiLp.smul_apply,
     PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul] at hnewton
   have hgrad : (∇ (φ t) (x t)) i = ∂[i] (φ t) (x t) := rfl
   simp only [canonicalMomentum, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Time.deriv_eq, fderiv_fun_add ((hvi t).const_mul _) ((hAx t).const_mul _),
     fderiv_const_mul (hvi t), fderiv_const_mul (hAx t), _root_.add_apply, _root_.smul_apply,
-    _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, h.deriv_field hAi, smul_eq_mul,
-    smul_eq_mul, Time.deriv_euclid hv, hnewton, hgrad, Time.deriv_euclid hAt]
+    _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, h.isTrajectory.deriv_field hAi,
+    smul_eq_mul, smul_eq_mul, Time.deriv_euclid hv, hnewton, hgrad, Time.deriv_euclid hAt]
   ring
 
 /-- A component of the canonical momentum is constant if the potentials do not depend on the
 corresponding coordinate. The potentials may depend on time. -/
-lemma IsTrajectory.canonicalMomentum_eq_of_symmetric (hA : Differentiable ℝ ↿A) {i : Fin 3}
+lemma IsSolution.canonicalMomentum_eq_of_symmetric (hA : Differentiable ℝ ↿A) {i : Fin 3}
     (hAi : ∀ t x j, ∂[i] (fun x => A t x j) x = 0) (hφi : ∀ t x, ∂[i] (φ t) x = 0)
-    (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ A)
-      (magneticFieldOfPotential A)) x) (t t' : Time) :
+    (h : s.IsSolution (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) x)
+    (t t' : Time) :
     s.canonicalMomentum A t (x t) (∂ₜᵥ x t) i =
       s.canonicalMomentum A t' (x t') (∂ₜᵥ x t') i := by
   refine Time.eq_of_deriv_eq_zero (f := fun t => s.canonicalMomentum A t (x t) (∂ₜᵥ x t) i)

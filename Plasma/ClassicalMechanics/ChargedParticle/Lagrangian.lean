@@ -27,7 +27,7 @@ affect the equation of motion.
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.lagrangian` : The Lagrangian.
-- `ClassicalMechanics.ChargedParticle.isTrajectory_iff_eulerLagrange` : Newton's equation with the
+- `ClassicalMechanics.ChargedParticle.isSolution_iff_eulerLagrange` : Newton's equation with the
   Lorentz force is
   equivalent to the Euler–Lagrange equations.
 - `ClassicalMechanics.magneticFieldOfPotential_gauge`,
@@ -148,14 +148,14 @@ private lemma deriv_canonicalMomentum_path (hA : Differentiable ℝ ↿A) (hx : 
 /-- A path satisfies Newton's equation with the Lorentz force exactly if it satisfies the
 Euler–Lagrange equations: the canonical momentum changes at the rate given by the derivative of the
 Lagrangian with respect to the position. -/
-lemma isTrajectory_iff_eulerLagrange (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A)
+lemma isSolution_iff_eulerLagrange (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A)
     (hx : Differentiable ℝ x) (hv : Differentiable ℝ (∂ₜᵥ x)) :
-    s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ A)
-      (magneticFieldOfPotential A)) x ↔
+    s.IsSolution (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) x ↔
       ∀ t i, ∂ₜ (fun t => s.canonicalMomentum A t (x t) (∂ₜᵥ x t) i) t =
         ∂[i] (fun y => s.lagrangian φ A t y (∂ₜᵥ x t)) (x t) := by
   simp only [deriv_lagrangian_position hφ hA]
-  refine ⟨fun h t i => h.deriv_canonicalMomentum hA t i, fun h => ⟨hx, hv, fun t => ?_⟩⟩
+  refine ⟨fun h t i => h.deriv_canonicalMomentum hA t i, fun h =>
+    isTrajectory_lorentzForce_iff.mp ⟨hx, hv, fun t => ?_⟩⟩
   ext i
   have hi := h t i
   rw [deriv_canonicalMomentum_path hA hx hv] at hi

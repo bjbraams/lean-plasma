@@ -45,10 +45,10 @@ magnetic moment in the reduced guiding-center equations.
 - `ClassicalMechanics.momentCorrection` : The correction, before multiplication by `m² / q`.
 - `ClassicalMechanics.ChargedParticle.correctedMagneticMoment` : The corrected moment.
 - `ClassicalMechanics.abs_momentCorrection_le` : A bound for the correction.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_correctedMagneticMoment_sub_le` : The
+- `ClassicalMechanics.ChargedParticle.IsSolution.abs_correctedMagneticMoment_sub_le` : The
   corrected moment varies
   slowly along a solution of the Lorentz equation.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_magneticMoment_sub_le` : The variation of the
+- `ClassicalMechanics.ChargedParticle.IsSolution.abs_magneticMoment_sub_le` : The variation of the
   moment itself.
 
 ## iii. Table of contents
@@ -435,8 +435,8 @@ field. The strength of the field on the path is at least `B₀`, and its first a
 are at most `B₀ / L` and `B₀ / L²`. In the time `t₂ - t₁` the corrected moment changes by at most
 `26 (m V² / B₀) (ρ / L) (V (t₂ - t₁) / L)`, where `V` is the speed and `ρ` is the gyroradius of a
 particle of speed `V` in the field `B₀`. -/
-lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
-    (h : s.IsTrajectory (s.lorentzForce 0 (fun _ => B)) x) (hq : s.charge ≠ 0)
+lemma IsSolution.abs_correctedMagneticMoment_sub_le
+    (h : s.IsSolution 0 (fun _ => B) x) (hq : s.charge ≠ 0)
     (hB : ContDiff ℝ 2 B) (hdiv : ∀ y, (∇ ⬝ B) y = 0) {B₀ L V : ℝ} (hB₀ : 0 < B₀) (hL : 0 < L)
     {t₁ t₂ : Time} (ht : t₁.val ≤ t₂.val) (hV : ‖∂ₜᵥ x t₁‖ = V)
     (h0 : ∀ t : Time, t.val ∈ Set.Icc t₁.val t₂.val → B₀ ≤ ‖B (x t)‖)
@@ -454,7 +454,7 @@ lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
   have hfield (t : ℝ) : HasDerivAt (fun τ : ℝ => B (x ⟨τ⟩))
       (fieldDerivative B (x ⟨t⟩) (∂ₜᵥ x ⟨t⟩)) t :=
     (hBd _).hasFDerivAt.comp_hasDerivAt t (hpos t)
-  have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = V := (h.norm_velocity_eq_of_magnetic t t₁).trans hV
+  have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = V := (h.norm_velocity_conserved t t₁).trans hV
   have key (t : ℝ) (htI : t ∈ Set.Icc t₁.val t₂.val) : ∃ r,
       HasDerivAt (fun τ : ℝ => s.correctedMagneticMoment B (x ⟨τ⟩) (∂ₜᵥ x ⟨τ⟩)) r t ∧
         |r| ≤ 26 * (s.mass * V ^ 2 / B₀) * (s.gyroradius B₀ V / L) * (V / L) := by
@@ -497,8 +497,8 @@ lemma IsTrajectory.abs_correctedMagneticMoment_sub_le
 /-- The adiabatic invariance of the magnetic moment for the Lorentz equation. Under the assumptions
 of `abs_correctedMagneticMoment_sub_le` the magnetic moment itself changes in the time `t₂ - t₁` by
 at most `(m V² / B₀) (ρ / L) (5 + 26 V (t₂ - t₁) / L)`. -/
-lemma IsTrajectory.abs_magneticMoment_sub_le
-    (h : s.IsTrajectory (s.lorentzForce 0 (fun _ => B)) x) (hq : s.charge ≠ 0)
+lemma IsSolution.abs_magneticMoment_sub_le
+    (h : s.IsSolution 0 (fun _ => B) x) (hq : s.charge ≠ 0)
     (hB : ContDiff ℝ 2 B) (hdiv : ∀ y, (∇ ⬝ B) y = 0) {B₀ L V : ℝ} (hB₀ : 0 < B₀) (hL : 0 < L)
     {t₁ t₂ : Time} (ht : t₁.val ≤ t₂.val) (hV : ‖∂ₜᵥ x t₁‖ = V)
     (h0 : ∀ t : Time, t.val ∈ Set.Icc t₁.val t₂.val → B₀ ≤ ‖B (x t)‖)
@@ -519,7 +519,7 @@ lemma IsTrajectory.abs_magneticMoment_sub_le
     have hA : ‖fieldDerivative B (x t)‖ ≤ B₀ / L := (norm_fieldDerivative_le _ _).trans (h1 t htI)
     have hc := abs_momentCorrection_le (v := ∂ₜᵥ x t) (a := fieldDerivative B (x t))
       (norm_pos_iff.mp hbpos)
-    rw [h.norm_velocity_eq_of_magnetic t t₁, hV] at hc
+    rw [h.norm_velocity_conserved t t₁, hV] at hc
     rw [abs_mul, abs_div, abs_of_pos (pow_pos hm 2), gyroradius, gyrofrequency, abs_div, abs_mul,
       abs_of_pos hm, abs_of_pos hB₀]
     calc _ ≤ s.mass ^ 2 / |s.charge| * (5 / 2 * (V ^ 3 * (B₀ / L) * B₀⁻¹ ^ 3)) := by

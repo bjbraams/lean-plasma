@@ -32,10 +32,10 @@ The guiding center has a separate canonical angular momentum, the moment about t
 - `ClassicalMechanics.IsAxisymmetricScalar`, `ClassicalMechanics.IsAxisymmetricVector` : Fields with
   rotational symmetry.
 - `ClassicalMechanics.ChargedParticle.canonicalAngularMomentum` : The canonical angular momentum.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.canonicalAngularMomentum_eq` : It is constant.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_poloidalFlux_sub_le` : The bound on the
+- `ClassicalMechanics.ChargedParticle.IsSolution.canonicalAngularMomentum_eq` : It is constant.
+- `ClassicalMechanics.ChargedParticle.abs_poloidalFlux_sub_le` : The bound on the
   excursion.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.norm_velocity_le` : The bound on the speed.
+- `ClassicalMechanics.ChargedParticle.IsSolution.norm_velocity_le` : The bound on the speed.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.canonicalAngularMomentum_eq` : The
   canonical angular
   momentum of the guiding center is constant.
@@ -136,12 +136,11 @@ noncomputable def canonicalAngularMomentum (A : Time → Space → EuclideanSpac
     (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   s.mass * axialMoment x v + s.charge * axialMoment x (A t x)
 
-namespace IsTrajectory
+namespace IsSolution
 
 /-- The canonical angular momentum is constant if the potentials have rotational symmetry. -/
 lemma canonicalAngularMomentum_eq (hA : Differentiable ℝ ↿A)
-    (h : s.IsTrajectory (s.lorentzForce (electricFieldOfPotentials φ A)
-      (magneticFieldOfPotential A)) x)
+    (h : s.IsSolution (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) x)
     (hφs : ∀ t, IsAxisymmetricScalar (φ t)) (hAs : ∀ t, IsAxisymmetricVector (A t)) (t t' : Time) :
     s.canonicalAngularMomentum A t (x t) (∂ₜᵥ x t) =
       s.canonicalAngularMomentum A t' (x t') (∂ₜᵥ x t') := by
@@ -179,6 +178,8 @@ lemma canonicalAngularMomentum_eq (hA : Differentiable ℝ ↿A)
 
 -/
 
+end IsSolution
+
 /-- The poloidal flux at the position of the particle differs from `P / q` by at most `m R v / |q|`,
 where `R` is a bound on the distance from the axis and `v` is a bound on the speed. -/
 lemma abs_poloidalFlux_sub_le (hq : s.charge ≠ 0) {Rmax vmax : ℝ} {t : Time}
@@ -198,21 +199,23 @@ lemma abs_poloidalFlux_sub_le (hq : s.charge ≠ 0) {Rmax vmax : ℝ} {t : Time}
     (mul_le_mul hR hv (norm_nonneg _) ((Real.sqrt_nonneg _).trans hR))
   gcongr
 
+namespace IsSolution
+
 /-- In a static electric potential the speed is bounded by the energy if the potential energy has
 the lower bound `U`. -/
 lemma norm_velocity_le {φ : Space → ℝ} {B : MagneticField} (hφ : Differentiable ℝ φ)
-    (h : s.IsTrajectory (s.lorentzForce (fun _ => -∇ φ) B) x) {U : ℝ}
+    (h : s.IsSolution (fun _ => -∇ φ) B x) {U : ℝ}
     (hU : ∀ x, U ≤ s.charge * φ x) (t₀ t : Time) :
     ‖∂ₜᵥ x t‖ ≤ √(2 * (s.kineticEnergy (∂ₜᵥ x t₀) + s.charge * φ (x t₀) - U) / s.mass) := by
   have hm := s.mass_pos
-  have h1 := h.energy_conserved_of_electrostatic hφ t t₀
+  have h1 := h.energy_conserved (fun _ => hφ _) t t₀
   have h2 := hU (x t)
-  rw [energy, energy, kineticEnergy_eq_norm, potentialEnergy, potentialEnergy] at h1
+  rw [energy, energy, kineticEnergy, potentialEnergy, potentialEnergy] at h1
   refine Real.le_sqrt_of_sq_le ?_
   rw [le_div_iff₀ hm]
   linarith
 
-end IsTrajectory
+end IsSolution
 
 /-!
 

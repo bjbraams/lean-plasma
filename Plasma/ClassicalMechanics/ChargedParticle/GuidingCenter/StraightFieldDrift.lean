@@ -44,7 +44,7 @@ are not included.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.derivVec_straight` : The reduced
   equations in a straight
   field have constant parallel velocity and the gradient drift.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.dist_guidingCenter_le` : The distance between the
+- `ClassicalMechanics.ChargedParticle.IsSolution.dist_guidingCenter_le` : The distance between the
   particle and the
   guiding center of the reduced equations.
 
@@ -538,8 +538,8 @@ guiding center `X` obeys the reduced equations and starts at time `t₁` at the 
 particle with the parallel velocity and the magnetic moment of the particle. At each later time
 `t₂` their distance is at most `4 ρ exp((3 / 2) (ρ / L) (V (t₂ - t₁) / L))`, where `ρ` is the
 gyroradius of a particle of speed `V` in the field `B₀`. -/
-lemma IsTrajectory.dist_guidingCenter_le {x : Time → Space} {B₀ L V : ℝ} {t₁ t₂ : Time}
-    (hx : s.IsTrajectory (s.lorentzForce 0 (fun _ y => β y • b)) x)
+lemma IsSolution.dist_guidingCenter_le {x : Time → Space} {B₀ L V : ℝ} {t₁ t₂ : Time}
+    (hx : s.IsSolution 0 (fun _ y => β y • b) x)
     (hX : s.IsGuidingCenterMotion (fun _ _ => 0) (fun _ => A) (fun _ _ => b) (fun _ => β) X u μ θ)
     (hq : s.charge ≠ 0) (hA : Differentiable ℝ A) (hβ : ContDiff ℝ 2 β) (hb : ‖b‖ = 1)
     (hAβ : ∀ y, (∇ ⨯ A) y = β y • b) (hβb : ∀ y, ⟪∇ β y, b⟫_ℝ = 0) (hB₀ : 0 < B₀) (hL : 0 < L)

@@ -36,12 +36,12 @@ The polarization drift depends on the sign of the charge and is proportional to 
 
 - `ClassicalMechanics.ChargedParticle.polarizationDrift` : The polarization drift.
 - `ClassicalMechanics.ChargedParticle.gyrationRemainder` : The velocity of the gyration.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_gyrationRemainder` : The equation for the
+- `ClassicalMechanics.ChargedParticle.IsSolution.deriv_gyrationRemainder` : The equation for the
   gyration.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_norm_gyrationRemainder_sub_le` : The change
+- `ClassicalMechanics.ChargedParticle.IsSolution.abs_norm_gyrationRemainder_sub_le` : The change
   of the magnitude of
   the gyration.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.derivVec_gyrationCenter` : The velocity of the
+- `ClassicalMechanics.ChargedParticle.IsSolution.derivVec_gyrationCenter` : The velocity of the
   center.
 
 ## iii. Table of contents
@@ -99,17 +99,17 @@ variable {s E b B x}
 
 /-- The acceleration of a particle in a uniform magnetic field and a uniform electric field that
 changes with time. -/
-lemma IsTrajectory.acceleration_uniform_fields
-    (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x) (t : Time) :
+lemma IsSolution.acceleration_uniform_fields
+    (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x) (t : Time) :
     ∂ₜ (∂ₜᵥ x) t =
       (s.charge / s.mass) • E t + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
-  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton_second_law, lorentzForce,
+  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.mass_smul_acceleration, lorentzForce,
     cross_smul_right, gyrofrequency]
   module
 
 /-- The velocity along the magnetic field is constant. -/
-lemma IsTrajectory.inner_velocity_direction_eq
-    (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
+lemma IsSolution.inner_velocity_direction_eq
+    (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x)
     (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0) (t t' : Time) : ⟪∂ₜᵥ x t, b⟫_ℝ = ⟪∂ₜᵥ x t', b⟫_ℝ := by
   have hv := h.differentiable_velocity
   refine Time.eq_of_deriv_eq_zero (hv.inner ℝ (differentiable_const b)) (fun t => ?_) t t'
@@ -118,8 +118,8 @@ lemma IsTrajectory.inner_velocity_direction_eq
   simp
 
 /-- The velocity of the gyration is differentiable. -/
-private lemma IsTrajectory.differentiable_gyrationRemainder
-    (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
+private lemma IsSolution.differentiable_gyrationRemainder
+    (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) :
     Differentiable ℝ (s.gyrationRemainder E b B x) :=
   (((h.differentiable_velocity.sub ((h.differentiable_velocity.inner ℝ
@@ -140,8 +140,8 @@ lemma inner_gyrationRemainder_direction (hE : Differentiable ℝ E) (hEb : ∀ t
 
 /-- The velocity of the gyration rotates with the gyrofrequency and changes due to the second
 derivative of the electric field. -/
-lemma IsTrajectory.deriv_gyrationRemainder
-    (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
+lemma IsSolution.deriv_gyrationRemainder
+    (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0)
     (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) (t : Time) :
     ∂ₜ (s.gyrationRemainder E b B x) t =
@@ -218,8 +218,8 @@ private lemma norm_le_add_of_abs_inner_deriv_le {F : Type*} [NormedAddCommGroup 
 
 /-- The magnitude of the gyration changes between the times `t₀` and `t` by at most `|t - t₀|` times
 the bound `M` of `m / (|q| B²) |d²E/dt²|`. -/
-lemma IsTrajectory.abs_norm_gyrationRemainder_sub_le
-    (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
+lemma IsSolution.abs_norm_gyrationRemainder_sub_le
+    (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0)
     (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) {M : ℝ}
     (hM : ∀ t, ‖s.polarizationDrift B (∂ₜ (∂ₜ E) t)‖ ≤ M) (t₀ t : Time) :
@@ -259,8 +259,8 @@ lemma IsTrajectory.abs_norm_gyrationRemainder_sub_le
 /-- The center of the gyration moves with the velocity of the particle along the magnetic field, the
 electric drift and the polarization drift, up to a term proportional to the second derivative of the
 electric field. -/
-lemma IsTrajectory.derivVec_gyrationCenter
-    (h : s.IsTrajectory (s.lorentzForce (fun t _ => E t) (fun _ _ => B • b)) x)
+lemma IsSolution.derivVec_gyrationCenter
+    (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x)
     (hE : Differentiable ℝ E) (hE' : Differentiable ℝ (∂ₜ E)) (hEb : ∀ t, ⟪E t, b⟫_ℝ = 0)
     (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0) (t : Time) :
     ∂ₜᵥ (s.gyrationCenter E b B x) t =

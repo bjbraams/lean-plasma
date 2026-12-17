@@ -128,7 +128,7 @@ lemma isRelativisticTrajectory_of_withLorentzFactor {B : MagneticField}
   have hM := (s.withLorentzFactor c p₀).mass_ne_zero
   have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = ‖s.relativisticVelocity c p₀‖ := by
     rw [← hv]
-    exact h.norm_velocity_eq_of_magnetic t t₀
+    exact (isTrajectory_lorentzForce_iff.mp h).norm_velocity_conserved t t₀
   have hγ (t : Time) :
       s.lorentzFactor c ((s.lorentzFactor c p₀ * s.mass) • ∂ₜᵥ x t) = s.lorentzFactor c p₀ := by
     rw [lorentzFactor_eq_iff, norm_smul, hspeed, ← norm_smul,
