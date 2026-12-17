@@ -69,6 +69,7 @@ lemma plasmaDispersion_def (z : ℂ) :
 lemma plasmaDispersion_zero : plasmaDispersion 0 = I * (√π : ℝ) := by
   simp [plasmaDispersion_def]
 
+/-- The derivative of `exp (-z²)` is `-2 z exp (-z²)`. -/
 private lemma hasDerivAt_exp_neg_sq (z : ℂ) :
     HasDerivAt (fun z : ℂ => exp (-z ^ 2)) (-2 * z * exp (-z ^ 2)) z := by
   have h := ((hasDerivAt_pow 2 z).fun_neg).cexp
@@ -102,19 +103,23 @@ lemma plasmaDispersion_neg (z : ℂ) :
 
 -/
 
+/-- The distance of `z` from a real number is at least the imaginary part of `z`. -/
 private lemma im_le_norm_sub (t : ℝ) (z : ℂ) : z.im ≤ ‖(t : ℂ) - z‖ := by
   have h := abs_im_le_norm ((t : ℂ) - z)
   rw [sub_im, ofReal_im, zero_sub, abs_neg] at h
   exact (le_abs_self _).trans h
 
+/-- A real number is different from a number in the open upper half-plane. -/
 private lemma ofReal_sub_ne_zero {z : ℂ} (hz : 0 < z.im) (t : ℝ) : (t : ℂ) - z ≠ 0 :=
   norm_pos_iff.mp (hz.trans_le (im_le_norm_sub t z))
 
+/-- The Gaussian function `exp (-t²)` with complex values is integrable. -/
 private lemma integrable_gaussian : Integrable fun t : ℝ => exp (-(t : ℂ) ^ 2) := by
   have h := (integrable_exp_neg_mul_sq one_pos).ofReal (𝕜 := ℂ)
   refine h.congr (Eventually.of_forall fun t => ?_)
   simp
 
+/-- The integral of `exp (-t²)` with complex values is `√π`. -/
 private lemma integral_exp_neg_ofReal_sq : ∫ t : ℝ, exp (-(t : ℂ) ^ 2) = (√π : ℝ) := by
   have h := integral_gaussian 1
   rw [div_one] at h
@@ -148,6 +153,7 @@ lemma integral_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
   field_simp
   ring
 
+/-- The function `t exp (-t²) / (t - z)` is integrable for `z` in the open upper half-plane. -/
 private lemma integrable_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
     Integrable fun t : ℝ => t * exp (-(t : ℂ) ^ 2) / (t - z) := by
   refine (integrable_gaussian.add ((integrable_gaussian_div_sub hz).const_mul z)).congr

@@ -88,12 +88,15 @@ structure IsPeriodicVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Species
 
 -/
 
+/-- The partial derivatives of a twice continuously differentiable function are continuously
+differentiable. -/
 private lemma contDiff_deriv {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) (i : Fin 3) :
     ContDiff ℝ 1 (∂[i] φ) := by
   have h : ContDiff ℝ 1 fun x => fderiv ℝ φ x (basis i) :=
     (hφ.fderiv_right (by norm_num)).clm_apply contDiff_const
   exact h
 
+/-- The partial derivatives of a periodic function are periodic. -/
 private lemma deriv_periodic {φ : Space → ℝ} {a : Space} (h : ∀ x, φ (x + a) = φ x) (i : Fin 3)
     (x : Space) : ∂[i] φ (x + a) = ∂[i] φ x := by
   rw [Space.deriv_eq, Space.deriv_eq, ← fderiv_comp_add_right]

@@ -118,6 +118,7 @@ lemma effectiveTrappedFraction_const_mul (σ : Measure α) (B : α → ℝ) (Bma
   have := hc.ne'
   field_simp
 
+/-- The integral of `l / √(1 - l)` from zero to one is `4 / 3`. -/
 private lemma integral_div_sqrt : ∫ l in (0 : ℝ)..1, l / √(1 - l) = 4 / 3 := by
   have h1 := intervalIntegral.integral_comp_sub_left (a := 0) (b := 1)
     (fun l : ℝ => (1 - l) / √l) 1

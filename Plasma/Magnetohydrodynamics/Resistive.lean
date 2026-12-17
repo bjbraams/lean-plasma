@@ -140,10 +140,12 @@ noncomputable def magneticCauchyFlow (𝓕 : FreeSpace) (ρ p : Time → Space �
 lemma isInviscid_lorentzCauchyFlow :
     CauchyFlow.IsInviscid 3 (lorentzCauchyFlow ρ p u B J) p := fun _ _ => rfl
 
+/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
 private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
   hf.comp ((differentiable_const t).prodMk differentiable_id)
 
+/-- A differentiable function of time and position is differentiable in time at a fixed position. -/
 private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (x : Space) :
     Differentiable ℝ fun t => f t x :=

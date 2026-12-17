@@ -254,6 +254,8 @@ lemma cross_curl_apply (v : EuclideanSpace ℝ (Fin 3)) (f : Space → Euclidean
 
 variable {a : Space → ℝ} {f : Space → EuclideanSpace ℝ (Fin 3)}
 
+/-- The product rule for the partial derivatives of a scalar field times a component of a vector
+field. -/
 private lemma deriv_mul_apply (ha : Differentiable ℝ a) (hf : Differentiable ℝ f) (x : Space)
     (i j : Fin 3) : ∂[i] (fun y => a y * f y j) x =
       a x * ∂[i] (fun y => f y j) x + f x j * ∂[i] a x := by

@@ -77,15 +77,19 @@ there are infinitely many such roots. For other functions `f` the sum contains o
 
 variable {f : ℂ → ℂ}
 
+/-- The open upper half-plane is an open set. -/
 private lemma isOpen_im_pos : IsOpen {u : ℂ | 0 < u.im} :=
   isOpen_lt continuous_const continuous_im
 
+/-- The order of the zero of `f - κ` is zero at a point where `f` does not have the value `κ`. -/
 private lemma order_eq_zero {κ u : ℂ} (h : f u ≠ κ) :
     analyticOrderNatAt (fun w => f w - κ) u = 0 := by
   by_contra h1
   exact h (sub_eq_zero.mp
     (apply_eq_zero_of_analyticOrderNatAt_ne_zero (f := fun w => f w - κ) h1))
 
+/-- A sum over a set in which only the term of one element `a` can be different from zero is equal
+to that term. -/
 private lemma finsum_mem_eq_single {g : ℂ → ℕ} {s : Set ℂ} {a : ℂ} (ha : a ∈ s)
     (h : ∀ u ∈ s, u ≠ a → g u = 0) : ∑ᶠ u ∈ s, g u = g a := by
   rw [finsum_eq_single _ a fun u hu => ?_]
@@ -160,6 +164,9 @@ lemma finite_setOf_im_pos_eq (hc : ContinuousOn f {u | 0 ≤ u.im})
 
 -/
 
+/-- Let `p` be a point of the open half-plane. In a small disk about `p` the number of roots of
+`f u = κ`, counted with multiplicity, is for `κ` close to `κ₀` equal to the multiplicity of `p` as a
+root of `f u = κ₀`. -/
 private lemma eventually_interior (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {κ₀ : ℝ} {p : ℂ}
     (hp : 0 < p.im) (hfin : {u : ℂ | 0 < u.im ∧ f u = κ₀}.Finite) :
     ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ κ in 𝓝 κ₀,
@@ -241,9 +248,11 @@ private lemma im_sign {c v : ℂ} {t : ℝ} (hci : c.im ≠ 0) (ht : t ≠ 0)
 /-- The projection of the plane on the closed upper half-plane. -/
 private noncomputable def halfProj (u : ℂ) : ℂ := ⟨u.re, max u.im 0⟩
 
+/-- The projection to the closed upper half-plane does not move the points of the half-plane. -/
 private lemma halfProj_of_nonneg {u : ℂ} (hu : 0 ≤ u.im) : halfProj u = u :=
   Complex.ext rfl (max_eq_left hu)
 
+/-- The projection to the closed upper half-plane does not increase distances. -/
 private lemma norm_halfProj_sub_le (u w : ℂ) : ‖halfProj u - halfProj w‖ ≤ ‖u - w‖ := by
   have h1 : |max u.im 0 - max w.im 0| ≤ |u.im - w.im| := abs_max_sub_max_le_abs _ _ _
   rw [Complex.norm_def, Complex.norm_def]

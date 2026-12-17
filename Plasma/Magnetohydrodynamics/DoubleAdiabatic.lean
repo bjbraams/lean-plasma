@@ -80,6 +80,8 @@ structure IsCarriedField (u B : Time → Space → EuclideanSpace ℝ (Fin 3)) :
   /-- The magnetic field is differentiable in time and space. -/
   differentiable_magneticField : Differentiable ℝ ↿B
 
+/-- The field strength is differentiable in time and in position at a point where the magnetic field
+is not zero. -/
 private lemma differentiableAt_fieldStrength (hB : Differentiable ℝ ↿B) (h0 : B t x ≠ 0) :
     DifferentiableAt ℝ (fun t => ‖B t x‖) t ∧ DifferentiableAt ℝ (fun x => ‖B t x‖) x := by
   have hBt : DifferentiableAt ℝ (fun t => B t x) t :=
@@ -141,6 +143,8 @@ lemma IsCarriedField.convectiveDeriv_norm (h : IsCarriedField u B)
 
 -/
 
+/-- If the products `f g` and `h k` are equal at all times and positions, then their convective
+derivatives according to the product rule are equal. -/
 private lemma convectiveDeriv_congr_mul {f g h k : Time → Space → ℝ}
     (hfg : ∀ t x, f t x * g t x = h t x * k t x) (hf : Differentiable ℝ ↿f)
     (hgt : DifferentiableAt ℝ (fun t => g t x) t) (hgx : DifferentiableAt ℝ (g t) x)

@@ -73,17 +73,19 @@ lemma ofPotentials_electricField_eq (c : SpeedOfLight) (φ : Time → Space → 
     (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
     (ElectromagneticPotential.ofPotentials c φ A).electricField c =
       electricFieldOfPotentials φ A := by
-  unfold ElectromagneticPotential.electricField electricFieldOfPotentials
-  rw [ElectromagneticPotential.ofPotentials_scalarPotential,
+  rw [ElectromagneticPotential.electricField_eq,
+    ElectromagneticPotential.ofPotentials_scalarPotential,
     ElectromagneticPotential.ofPotentials_vectorPotential]
+  rfl
 
 /-- The magnetic field of the electromagnetic potential with the components `φ` and `A`. -/
 lemma ofPotentials_magneticField_eq (c : SpeedOfLight) (φ : Time → Space → ℝ)
     (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
     (ElectromagneticPotential.ofPotentials c φ A).magneticField c =
       magneticFieldOfPotential A := by
-  unfold ElectromagneticPotential.magneticField magneticFieldOfPotential
-  rw [ElectromagneticPotential.ofPotentials_vectorPotential]
+  rw [ElectromagneticPotential.magneticField_eq,
+    ElectromagneticPotential.ofPotentials_vectorPotential]
+  rfl
 
 namespace Species
 

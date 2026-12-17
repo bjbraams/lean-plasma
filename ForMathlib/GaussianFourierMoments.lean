@@ -91,6 +91,8 @@ lemma integrable_mul_exp_neg_mul_sq_of_le {E : Type*} [NormedAddCommGroup E] [No
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
   nlinarith [hC x, Real.exp_pos (-β * x ^ 2)]
 
+/-- The product of a power of `x`, the phase `exp (i a x)` and the Gaussian function `exp (-β x²)`
+is integrable. -/
 private lemma integrable_pow_mul_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) (n : ℕ) :
     Integrable fun x : ℝ => (x : ℂ) ^ n * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ)) := by
   have h := integrable_mul_exp_neg_mul_sq_of_le hβ (C := 1) (N := n)
@@ -132,6 +134,7 @@ lemma integral_cexp_mul_gaussian {β : ℝ} (hβ : 0 < β) (a : ℝ) :
   push_cast
   rw [← h]
 
+/-- The derivative of `exp (i a x) exp (-β x²)` is the function itself times `i a - 2 β x`. -/
 private lemma hasDerivAt_cexp_mul_gaussian (β a x : ℝ) :
     HasDerivAt (fun x : ℝ => exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ))
       ((I * a - 2 * β * x) * (exp (I * a * x) * (Real.exp (-β * x ^ 2) : ℂ))) x := by

@@ -329,6 +329,7 @@ private lemma integrable_cell {Φ : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 
   simp only [fun y => setIntegral_eq_integral_of_forall_compl_eq_zero (μ := volume) (hz y)] at h1
   exact h1.continuousOn.integrableOn_compact isCompact_Icc
 
+/-- The kinetic energy is a continuous function of the velocity. -/
 private lemma continuous_kineticEnergy (s : Species) : Continuous s.kineticEnergy :=
   (continuous_const.mul (continuous_id.inner continuous_id)).div_const 2
 

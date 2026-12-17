@@ -87,6 +87,8 @@ lemma abs_sqrt_sub_sqrt_le {x : ℝ} (hx : x ≠ 0) (y : ℝ) : |√y - √x| �
       rw [h1]
       exact mul_le_mul_of_nonneg_left (by linarith [Real.sqrt_nonneg y]) (abs_nonneg _)
 
+/-- The function `1 / √|x|` is the sum of `x ^ (-1 / 2)` and `(-x) ^ (-1 / 2)`, since this real
+power of a negative number is zero. -/
 private lemma inv_sqrt_abs_eq (x : ℝ) :
     (√|x|)⁻¹ = x ^ (-(1 / 2) : ℝ) + (-x) ^ (-(1 / 2) : ℝ) := by
   have hpos {x : ℝ} (hx : 0 < x) : x ^ (-(1 / 2) : ℝ) = (√x)⁻¹ := by
@@ -211,6 +213,7 @@ lemma hasDerivAt_setIntegral_sqrt_sub {U : ℝ → ℝ} {c d E₀ : ℝ} (hU : C
   rw [ContinuousLinearMap.integral_apply h.1]
   simp
 
+/-- The derivative of `log (y + √(y² - a²))` is `1 / √(y² - a²)` for `y > a`. -/
 private lemma hasDerivAt_log_add_sqrt {a y : ℝ} (ha : 0 < a) (hy : a < y) :
     HasDerivAt (fun y => Real.log (y + √(y ^ 2 - a ^ 2))) (√(y ^ 2 - a ^ 2))⁻¹ y := by
   have h1 : 0 < y ^ 2 - a ^ 2 := by nlinarith
@@ -238,6 +241,8 @@ private lemma integral_inv_sqrt_sq_sub {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     hab.le hc hd ((intervalIntegrable_iff_integrableOn_Ioc_of_le hab.le).mpr hi)]
   simp
 
+/-- The integral of `1 / √(y² - a²)` from `a` to `b` lies between `log (b / a)` and `log (2 b / a)`.
+-/
 private lemma integral_inv_sqrt_sq_sub_bounds {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     Real.log b - Real.log a ≤ ∫ y in Ioc a b, (√(y ^ 2 - a ^ 2))⁻¹ ∧
       ∫ y in Ioc a b, (√(y ^ 2 - a ^ 2))⁻¹ ≤ Real.log (2 * b) - Real.log a := by

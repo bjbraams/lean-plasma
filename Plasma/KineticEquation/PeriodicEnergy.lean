@@ -196,6 +196,7 @@ private noncomputable def totalCurrent (𝓕 : FreeSpace) (s : ι → Species)
     (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   kineticCurrentDensity s f t x + 𝓕.ε₀ • ∂ₜ (fun t => electrostaticField φ t x) t
 
+/-- The current density of the particles is continuously differentiable in position. -/
 private lemma contDiff_kineticCurrentDensity (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time) :
     ContDiff ℝ 1 (kineticCurrentDensity s f t) := by
   refine contDiff_euclidean.mpr fun j => ?_
@@ -205,11 +206,14 @@ private lemma contDiff_kineticCurrentDensity (hf : ∀ i, HasBoundedVelocities (
   simp only [h]
   exact ContDiff.sum fun i _ => contDiff_const.mul ((hf i).contDiff_particleFlux t j)
 
+/-- The time derivative of the electrostatic field is continuously differentiable in position. -/
 private lemma contDiff_displacement (hφ : ContDiff ℝ 3 ↿φ) (t : Time) :
     ContDiff ℝ 1 fun x => ∂ₜ (fun t => electrostaticField φ t x) t :=
   contDiff_at_time (contDiff_uncurry_time_deriv (n := 1)
     (contDiff_electrostaticField (n := 2) hφ)) t
 
+/-- The sum of the current density of the particles and the displacement current is continuously
+differentiable in position. -/
 private lemma contDiff_totalCurrent (hf : ∀ i, HasBoundedVelocities (f i) R)
     (hφ : ContDiff ℝ 3 ↿φ) (t : Time) : ContDiff ℝ 1 (totalCurrent 𝓕 s f φ t) :=
   (contDiff_kineticCurrentDensity hf t).add ((contDiff_displacement hφ t).const_smul _)

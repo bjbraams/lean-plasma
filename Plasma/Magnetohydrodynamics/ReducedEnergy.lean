@@ -61,6 +61,7 @@ open Time Space Electromagnetism MeasureTheory
 
 -/
 
+/-- The product rule for the partial derivatives of two functions of position. -/
 private lemma space_deriv_mul {f g : Space → ℝ} (hf : Differentiable ℝ f)
     (hg : Differentiable ℝ g) (i : Fin 3) (x : Space) :
     ∂[i] (fun x => f x * g x) x = f x * ∂[i] g x + g x * ∂[i] f x := by
@@ -68,6 +69,8 @@ private lemma space_deriv_mul {f g : Space → ℝ} (hf : Differentiable ℝ f)
   rw [fderiv_fun_mul (hf x) (hg x)]
   rfl
 
+/-- The partial derivative of a linear combination of four functions is the linear combination of
+the partial derivatives. -/
 private lemma space_deriv_linear {f₁ f₂ f₃ f₄ : Space → ℝ} (h₁ : Differentiable ℝ f₁)
     (h₂ : Differentiable ℝ f₂) (h₃ : Differentiable ℝ f₃) (h₄ : Differentiable ℝ f₄)
     (c₁ c₂ c₃ c₄ : ℝ) (i : Fin 3) (x : Space) :
@@ -156,6 +159,8 @@ noncomputable def reducedEnergyFlux (t : Time) (x : Space) : EuclideanSpace ℝ 
 
 variable {𝓕 ρ B₀ χ ψ} {η : ℝ}
 
+/-- The perpendicular Laplacian is continuously differentiable `n` times if the function is
+continuously differentiable `n + 2` times. -/
 private lemma contDiff_perpLaplacian {n : ℕ} {f : Time → Space → ℝ}
     (hf : ContDiff ℝ (n + 2 : ℕ) ↿f) : ContDiff ℝ n ↿(fun t x => perpLaplacian (f t) x) :=
   (contDiff_uncurry_space_deriv (contDiff_uncurry_space_deriv hf 0) 0).add
@@ -256,6 +261,7 @@ lemma IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ 
 
 variable {a b : Fin 3 → ℝ}
 
+/-- The perpendicular Laplacian of a periodic function is periodic. -/
 private lemma IsBoxPeriodic.perpLaplacian {f : Space → ℝ} (hf : IsBoxPeriodic a b f) :
     IsBoxPeriodic a b (perpLaplacian f) := fun i x => by
   have h0 := ((hf.space_deriv 0).space_deriv 0) i x
@@ -266,6 +272,8 @@ private lemma IsBoxPeriodic.perpLaplacian {f : Space → ℝ} (hf : IsBoxPeriodi
 noncomputable def reducedEnergy (𝓕 : FreeSpace) (ρ : ℝ) (χ ψ : Time → Space → ℝ) (a b : Fin 3 → ℝ)
     (t : Time) : ℝ := ∫ y in Set.Icc a b, reducedEnergyDensity 𝓕 ρ χ ψ t (pointOfCoord y)
 
+/-- The energy flux of reduced magnetohydrodynamics is periodic if the stream function and the flux
+function are. -/
 private lemma isBoxPeriodic_reducedEnergyFlux (hχp : ∀ t, IsBoxPeriodic a b (χ t))
     (hψp : ∀ t, IsBoxPeriodic a b (ψ t)) (t : Time) :
     IsBoxPeriodic a b (reducedEnergyFlux 𝓕 ρ B₀ χ ψ t) := by
@@ -280,6 +288,8 @@ private lemma isBoxPeriodic_reducedEnergyFlux (hχp : ∀ t, IsBoxPeriodic a b (
     ((hψp t).space_deriv _) i x, ((hχp t).perpLaplacian.space_deriv _) i x,
     (hχJ.space_deriv _) i x]
 
+/-- The energy density of reduced magnetohydrodynamics is continuously differentiable in time and
+position. -/
 private lemma contDiff_reducedEnergyDensity (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ) :
     ContDiff ℝ 1 ↿(reducedEnergyDensity 𝓕 ρ χ ψ) := by
   have h1 {f : Time → Space → ℝ} (hf : ContDiff ℝ 4 ↿f) (i : Fin 3) :
@@ -288,10 +298,13 @@ private lemma contDiff_reducedEnergyDensity (hχ : ContDiff ℝ 4 ↿χ) (hψ : 
   exact ((contDiff_const.mul (((h1 hχ 0).pow 2).add ((h1 hχ 1).pow 2))).div_const 2).add
     ((((h1 hψ 0).pow 2).add ((h1 hψ 1).pow 2)).div_const (2 * 𝓕.μ₀))
 
+/-- The axial current density is twice continuously differentiable in position. -/
 private lemma contDiff_reducedCurrent (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) :
     ContDiff ℝ 2 (reducedCurrent 𝓕 ψ t) :=
   ((contDiff_at_time (contDiff_perpLaplacian (n := 2) hψ) t).div_const _).neg
 
+/-- The components of the energy flux of reduced magnetohydrodynamics are continuously
+differentiable in position. -/
 private lemma contDiff_reducedEnergyFlux (hχ : ContDiff ℝ 4 ↿χ) (hψ : ContDiff ℝ 4 ↿ψ)
     (t : Time) (i : Fin 3) : ContDiff ℝ 1 fun x => reducedEnergyFlux 𝓕 ρ B₀ χ ψ t x i := by
   have hd {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (i : Fin 3) : ContDiff ℝ 1 (∂[i] f) := by

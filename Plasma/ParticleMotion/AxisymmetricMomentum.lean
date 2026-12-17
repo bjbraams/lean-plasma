@@ -97,6 +97,8 @@ lemma abs_axialMoment_le (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
   nlinarith [sq_nonneg (x 0 * v 0 + x 1 * v 1), mul_nonneg (sq_nonneg (x 0)) (sq_nonneg (v 2)),
     mul_nonneg (sq_nonneg (x 1)) (sq_nonneg (v 2))]
 
+/-- The time derivative of the axial moment `x P_y - y P_x` of a momentum along a path, by the
+product rule. -/
 private lemma deriv_axialMoment {x : Time → Space} (hx : Differentiable ℝ x)
     {P : Time → EuclideanSpace ℝ (Fin 3)} (hP : ∀ i, Differentiable ℝ fun t => P t i) (t : Time) :
     ∂ₜ (fun t => axialMoment (x t) (P t)) t =

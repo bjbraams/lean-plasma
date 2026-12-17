@@ -108,6 +108,8 @@ lemma IsIdealMHD.isBarotropicMHD {γ : ℝ} (h : IsIdealMHD 𝓕 γ ρ p u E B J
 
 -/
 
+/-- The product rule for the derivative of the inner product of two vector fields, written in
+components. -/
 private lemma space_deriv_inner {v v' : Space → EuclideanSpace ℝ (Fin 3)}
     (hv : Differentiable ℝ v) (hv' : Differentiable ℝ v') (i : Fin 3) (x : Space) :
     ∂[i] (fun x => ⟪v x, v' x⟫_ℝ) x =

@@ -60,10 +60,11 @@ lemma pointOfCoord_apply (y : Fin 3 → ℝ) (i : Fin 3) : pointOfCoord y i = y 
   fin_cases i <;> simp [pointOfCoord, Fin.sum_univ_three, basis_apply]
 
 /-- The point is a smooth function of its coordinates. -/
-lemma contDiff_pointOfCoord {k : WithTop ℕ∞} : ContDiff ℝ k pointOfCoord := by
-  unfold pointOfCoord
-  fun_prop
+lemma contDiff_pointOfCoord {k : WithTop ℕ∞} : ContDiff ℝ k pointOfCoord :=
+  ContDiff.sum fun _ _ => by fun_prop
 
+/-- A differentiable function on space is differentiable as a function of the coordinates, with the
+same partial derivatives. -/
 private lemma hasFDerivAt_comp_pointOfCoord {g : Space → ℝ} (hg : Differentiable ℝ g)
     (y : Fin 3 → ℝ) : ∃ g' : (Fin 3 → ℝ) →L[ℝ] ℝ, HasFDerivAt (fun y => g (pointOfCoord y)) g' y ∧
       ∀ i, g' (Pi.single i 1) = ∂[i] g (pointOfCoord y) := by

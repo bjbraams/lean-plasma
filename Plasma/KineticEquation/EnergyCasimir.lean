@@ -78,10 +78,12 @@ noncomputable def casimirDensity (G : ℝ → ℝ) (f : ℝ) : ℝ :=
 
 variable {G G' : ℝ → ℝ}
 
+/-- A function with a negative derivative is strictly decreasing. -/
 private lemma strictAnti_of_deriv_neg' (hG : ∀ e, HasDerivAt G (G' e) e) (hG' : ∀ e, G' e < 0) :
     StrictAnti G :=
   strictAnti_of_deriv_neg fun e => (hG e).deriv ▸ hG' e
 
+/-- A function with a negative derivative has all values close to one of its values. -/
 private lemma range_mem_nhds (hG : ∀ e, HasDerivAt G (G' e) e) (hG' : ∀ e, G' e < 0) (e : ℝ) :
     range G ∈ 𝓝 (G e) := by
   have hanti := strictAnti_of_deriv_neg' hG hG'
@@ -112,6 +114,8 @@ lemma hasDerivAt_inverse_distribution (hG : ∀ e, HasDerivAt G (G' e) e) (hG' :
   filter_upwards [range_mem_nhds hG hG' e] with y hy
   exact Function.invFun_eq hy
 
+/-- The inverse of a function with a negative derivative is continuous on the range of the function.
+-/
 private lemma continuousOn_invFun (hG : ∀ e, HasDerivAt G (G' e) e) (hG' : ∀ e, G' e < 0) :
     ContinuousOn (Function.invFun G) (range G) := by
   rintro _ ⟨e, rfl⟩
@@ -202,12 +206,15 @@ private lemma hasDerivAt_integral_line {X : Type*} [TopologicalSpace X] [Measura
 
 -/
 
+/-- The partial derivatives of a twice continuously differentiable function are continuously
+differentiable. -/
 private lemma contDiff_deriv {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) (i : Fin 3) :
     ContDiff ℝ 1 (∂[i] ψ) := by
   have h : ContDiff ℝ 1 fun x => fderiv ℝ ψ x (basis i) :=
     (hψ.fderiv_right (by norm_num)).clm_apply contDiff_const
   exact h
 
+/-- The gradient of a twice continuously differentiable function is continuous. -/
 private lemma continuous_grad {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) : Continuous (∇ ψ) := by
   have h : Continuous fun x => WithLp.toLp 2 fun i => ∂[i] ψ x :=
     (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => (contDiff_deriv hψ i).continuous)
@@ -215,6 +222,7 @@ private lemma continuous_grad {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) : C
   ext i
   simp [Space.grad_apply]
 
+/-- The Laplacian of a twice continuously differentiable function is continuous. -/
 private lemma continuous_laplacian {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) : Continuous (Δ ψ) := by
   have h (i : Fin 3) : Continuous (∂[i] (∂[i] ψ)) := by
     have h1 : Continuous fun x => fderiv ℝ (∂[i] ψ) x (basis i) :=
@@ -226,6 +234,7 @@ private lemma continuous_laplacian {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ
   rw [h2]
   exact continuous_finsetSum _ fun i _ => h i
 
+/-- The divergence of `φ ∇χ` is `∇φ ⬝ ∇χ + φ Δχ`. -/
 private lemma div_smul_grad {φ χ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) (hχ : ContDiff ℝ 2 χ)
     (x : Space) : (∇ ⬝ fun x => φ x • (∇ χ) x) x = ⟪∇ φ x, ∇ χ x⟫_ℝ + φ x * Δ χ x := by
   have h (i : Fin 3) : ∂[i] (fun x => φ x * ∂[i] χ x) x =
@@ -302,9 +311,12 @@ noncomputable def secondVariation (𝓕 : FreeSpace) (s : Species) (G' : ℝ →
 variable {𝓕 : FreeSpace} {s : Species} {φ φe χ : Space → ℝ}
   {g : Space → EuclideanSpace ℝ (Fin 3) → ℝ} {L : Fin 3 → ℝ} {R : ℝ}
 
+/-- The set of the positions in a cell and the velocities in a closed ball is compact. -/
 private lemma isCompact_phaseCell : IsCompact (phaseCell L R) :=
   isCompact_Icc.prod (isCompact_closedBall 0 R)
 
+/-- The energy of a particle in a continuous potential is a continuous function of position and
+velocity. -/
 private lemma continuous_particleEnergy (hφ : Continuous φ) : Continuous (particleEnergy s φ) := by
   have hp : Continuous pointOfCoord := (contDiff_pointOfCoord (k := 0)).continuous
   unfold particleEnergy

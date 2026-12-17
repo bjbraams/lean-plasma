@@ -80,6 +80,7 @@ private structure IsContourShift (p : ℝ → ℝ) : Prop where
   pos : 0 < p Real.pi
   le : ∀ x, |p x| ≤ 1
 
+/-- There is a function with the properties that the construction of the example requires. -/
 private lemma exists_isContourShift : ∃ p, IsContourShift p := by
   let f : ContDiffBump Real.pi := ⟨1, 2, one_pos, one_lt_two⟩
   have hf : ContDiff ℝ ∞ f := f.contDiff
@@ -113,11 +114,14 @@ private noncomputable def contourAngle (p : ℝ → ℝ) (α x : ℝ) : ℝ := x
 
 variable {p : ℝ → ℝ}
 
+/-- The derivative of the angle along the field line with respect to the parameter `x`. -/
 private lemma hasDerivAt_contourAngle (hp : IsContourShift p) (α x : ℝ) :
     HasDerivAt (contourAngle p α) (1 + deriv p x * Real.cos α) x :=
   (hasDerivAt_id' x).fun_add
     ((hp.contDiff.differentiable (by simp) x).hasDerivAt.mul_const _)
 
+/-- The derivative of the angle along the field line with respect to the parameter `x` is positive.
+-/
 private lemma contourAngle_deriv_pos (hp : IsContourShift p) (α x : ℝ) :
     0 < 1 + deriv p x * Real.cos α := by
   have h1 : |deriv p x * Real.cos α| ≤ 1 / 2 := by
@@ -127,12 +131,14 @@ private lemma contourAngle_deriv_pos (hp : IsContourShift p) (α x : ℝ) :
       _ = 1 / 2 := mul_one _
   linarith [(abs_le.mp h1).1]
 
+/-- The angle along the field line increases strictly with the parameter. -/
 private lemma strictMono_contourAngle (hp : IsContourShift p) (α : ℝ) :
     StrictMono (contourAngle p α) :=
   strictMono_of_deriv_pos fun x => by
     rw [(hasDerivAt_contourAngle hp α x).deriv]
     exact contourAngle_deriv_pos hp α x
 
+/-- The angle along the field line takes all real values. -/
 private lemma surjective_contourAngle (hp : IsContourShift p) (α : ℝ) :
     Function.Surjective (contourAngle p α) := by
   have hc : Continuous (contourAngle p α) :=
@@ -156,24 +162,29 @@ private lemma surjective_contourAngle (hp : IsContourShift p) (α : ℝ) :
 private noncomputable def contourParameter (p : ℝ → ℝ) (α ζ : ℝ) : ℝ :=
   Function.invFun (contourAngle p α) ζ
 
+/-- The angle at the parameter that belongs to `ζ` is `ζ`. -/
 private lemma contourAngle_parameter (hp : IsContourShift p) (α ζ : ℝ) :
     contourAngle p α (contourParameter p α ζ) = ζ :=
   Function.invFun_eq (surjective_contourAngle hp α ζ)
 
+/-- The parameter that belongs to the angle at `x` is `x`. -/
 private lemma contourParameter_angle (hp : IsContourShift p) (α x : ℝ) :
     contourParameter p α (contourAngle p α x) = x :=
   (strictMono_contourAngle hp α).injective (contourAngle_parameter hp α _)
 
+/-- Away from the middle of the well the parameter is equal to the angle `ζ`. -/
 private lemma contourParameter_eq (hp : IsContourShift p) (α : ℝ) {ζ : ℝ}
     (hζ : 2 ≤ |ζ - Real.pi|) : contourParameter p α ζ = ζ := by
   have h : contourAngle p α ζ = ζ := by rw [contourAngle, hp.zero ζ hζ]; ring
   nth_rewrite 1 [← h]
   exact contourParameter_angle hp α ζ
 
+/-- The parameter at `ζ` is less than `x` exactly if `ζ` is less than the angle at `x`. -/
 private lemma contourParameter_lt_iff (hp : IsContourShift p) (α : ℝ) {ζ x : ℝ} :
     contourParameter p α ζ < x ↔ ζ < contourAngle p α x := by
   rw [← (strictMono_contourAngle hp α).lt_iff_lt, contourAngle_parameter hp]
 
+/-- The parameter at `ζ` is greater than `x` exactly if `ζ` is greater than the angle at `x`. -/
 private lemma lt_contourParameter_iff (hp : IsContourShift p) (α : ℝ) {ζ x : ℝ} :
     x < contourParameter p α ζ ↔ contourAngle p α x < ζ := by
   rw [← (strictMono_contourAngle hp α).lt_iff_lt, contourAngle_parameter hp]
@@ -262,12 +273,14 @@ private lemma omnigenousField_eq (hp : IsContourShift p) (ι θ : ℝ) {ζ u : �
       push_cast
       rw [one_mul, Real.cos_sub_two_pi]
 
+/-- The field strength of the example lies between one and three. -/
 private lemma omnigenousField_mem (p : ℝ → ℝ) (ι θ ζ : ℝ) :
     omnigenousField p ι θ ζ ∈ Icc 1 3 := by
   rw [omnigenousField]
   generalize contourParameter p _ _ = x
   constructor <;> linarith [Real.neg_one_le_cos x, Real.cos_le_one x]
 
+/-- The field strength of the example is a smooth function of both angles. -/
 private lemma contDiff_omnigenousField (hp : IsContourShift p) (ι : ℝ) :
     ContDiff ℝ ∞ (Function.uncurry (omnigenousField p ι)) := by
   refine contDiff_iff_contDiffAt.mpr fun q₀ => ?_
@@ -291,6 +304,7 @@ private lemma continuous_along_line {f : ℝ → ℝ → ℝ} (hf : Continuous (
     (α ι : ℝ) : Continuous fun ζ => f (α + ι * ζ) ζ :=
   hf.comp (by fun_prop : Continuous fun ζ : ℝ => (α + ι * ζ, ζ))
 
+/-- The field strength of the example has the period `2 π` in both angles. -/
 private lemma omnigenousField_periodic (p : ℝ → ℝ) (ι θ ζ : ℝ) :
     omnigenousField p ι (θ + 2 * Real.pi) ζ = omnigenousField p ι θ ζ ∧
       omnigenousField p ι θ (ζ + 2 * Real.pi) = omnigenousField p ι θ ζ := by
@@ -309,6 +323,7 @@ private lemma omnigenousField_periodic (p : ℝ → ℝ) (ι θ ζ : ℝ) :
 
 -/
 
+/-- For `0 ≤ x < π` the cosine is less than `cos x` between `x` and `2 π - x`. -/
 private lemma cos_lt_of_mem {x y : ℝ} (hx : x ∈ Ico 0 Real.pi) (hy : y ∈ Ioo x (2 * Real.pi - x)) :
     Real.cos y < Real.cos x := by
   rcases le_total y Real.pi with h | h
@@ -316,11 +331,13 @@ private lemma cos_lt_of_mem {x y : ℝ} (hx : x ∈ Ico 0 Real.pi) (hy : y ∈ I
   · rw [← Real.cos_two_pi_sub y]
     exact Real.cos_lt_cos_of_nonneg_of_le_pi hx.1 (by linarith) (by linarith [hy.2])
 
+/-- The angle at the parameter zero is zero. -/
 private lemma contourAngle_zero (hp : IsContourShift p) (α : ℝ) : contourAngle p α 0 = 0 := by
   have hπ := Real.pi_gt_three
   rw [contourAngle, hp.zero 0 (by rw [le_abs]; right; linarith)]
   ring
 
+/-- The angle at the parameter `2 π` is `2 π`. -/
 private lemma contourAngle_two_pi (hp : IsContourShift p) (α : ℝ) :
     contourAngle p α (2 * Real.pi) = 2 * Real.pi := by
   have hπ := Real.pi_gt_three

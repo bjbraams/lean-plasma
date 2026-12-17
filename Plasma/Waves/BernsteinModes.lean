@@ -130,6 +130,8 @@ def IsGyratingResponse (q m : ℝ) (f₀ : ℝ × ℝ → ℝ) (Ω k : ℝ) (ω 
 
 variable {q m n T k : ℝ} {ω φ₁ : ℂ} {f₁ : ℝ × ℝ → ℂ}
 
+/-- The derivative of the Maxwellian with respect to the first velocity component is `-(m / T) v₁`
+times the Maxwellian. -/
 private lemma deriv_maxwellianPlane (hT : T ≠ 0) (v : ℝ × ℝ) :
     deriv (fun u => maxwellianPlane n m T (u, v.2)) v.1 =
       -(m / T) * v.1 * maxwellianPlane n m T v := by
@@ -141,6 +143,7 @@ private lemma deriv_maxwellianPlane (hT : T ≠ 0) (v : ℝ × ℝ) :
   simp only [maxwellianPlane]
   field_simp
 
+/-- The Maxwellian does not change under the gyration. -/
 private lemma maxwellianPlane_gyrate (t : ℝ) (v : ℝ × ℝ) :
     maxwellianPlane n m T (gyrate Ω t v) = maxwellianPlane n m T v := by
   rw [maxwellianPlane, gyrate_sq_add_sq, maxwellianPlane]
@@ -149,6 +152,7 @@ private lemma maxwellianPlane_gyrate (t : ℝ) (v : ℝ × ℝ) :
 private noncomputable def orbitPhase (Ω k : ℝ) (ω : ℂ) (v : ℝ × ℝ) (t : ℝ) : ℂ :=
   exp (I * (k * gyrationDisplacement Ω t v - ω * t))
 
+/-- The derivative of the wave phase along the orbit of a gyrating particle. -/
 private lemma hasDerivAt_orbitPhase (hΩ : Ω ≠ 0) (v : ℝ × ℝ) (t : ℝ) :
     HasDerivAt (orbitPhase Ω k ω v)
       (orbitPhase Ω k ω v t * (I * (k * (gyrate Ω t v).1 - ω))) t := by
@@ -157,12 +161,14 @@ private lemma hasDerivAt_orbitPhase (hΩ : Ω ≠ 0) (v : ℝ × ℝ) (t : ℝ) 
   refine (h1.const_mul I).cexp.congr_deriv ?_
   simp [orbitPhase]
 
+/-- The absolute value of the wave phase along an orbit is `exp (Im ω t)`. -/
 private lemma norm_orbitPhase (v : ℝ × ℝ) (t : ℝ) :
     ‖orbitPhase Ω k ω v t‖ = Real.exp (ω.im * t) := by
   rw [orbitPhase, norm_exp]
   congr 1
   simp
 
+/-- The wave phase along an orbit is integrable over the past if the wave grows. -/
 private lemma integrableOn_orbitPhase (hω : 0 < ω.im) (v : ℝ × ℝ) :
     IntegrableOn (orbitPhase Ω k ω v) (Iic 0) := by
   have hc : Continuous (orbitPhase Ω k ω v) := by
@@ -468,6 +474,8 @@ lemma poisson_gyratingResponse (𝓕 : FreeSpace) (s : Species) (kB : BoltzmannC
 noncomputable def harmonicCoeff (Ω : ℝ) (ω : ℂ) (j : ℤ) : ℂ :=
   (j * Ω) ^ 2 / (ω ^ 2 - (j * Ω) ^ 2)
 
+/-- The coefficient of the harmonic `j` as the mean of the resonant terms for `j` and `-j`, less
+one. -/
 private lemma harmonicCoeff_eq {j : ℤ} (h1 : ω ≠ j * Ω) (h2 : ω ≠ -(j * Ω)) :
     harmonicCoeff Ω ω j = (ω / (ω - j * Ω) + ω / (ω + j * Ω)) / 2 - 1 := by
   have h1' : ω - j * Ω ≠ 0 := sub_ne_zero.mpr h1
@@ -477,6 +485,7 @@ private lemma harmonicCoeff_eq {j : ℤ} (h1 : ω ≠ j * Ω) (h2 : ω ≠ -(j *
   field_simp
   ring
 
+/-- The resonant terms `ω / (ω - j Ω)` are bounded uniformly in `j`. -/
 private lemma exists_norm_le_resonance (hΩ : Ω ≠ 0) (ω : ℂ) :
     ∃ C, ∀ j : ℤ, ‖ω / (ω - j * Ω)‖ ≤ C := by
   have h1 : Tendsto (fun j : ℤ => ‖(j : ℂ) * Ω‖) cofinite atTop := by
@@ -495,6 +504,8 @@ private lemma exists_norm_le_resonance (hΩ : Ω ≠ 0) (ω : ℂ) :
   obtain ⟨C, hC⟩ := h2.bddAbove_range_of_cofinite
   exact ⟨C, fun j => hC ⟨j, rfl⟩⟩
 
+/-- The coefficients of the harmonics are bounded uniformly in `j` if the frequency is not a
+multiple of the gyrofrequency. -/
 private lemma exists_norm_le_harmonicCoeff (hΩ : Ω ≠ 0) (hω : ∀ j : ℤ, ω ≠ j * Ω) :
     ∃ C, ∀ j, ‖harmonicCoeff Ω ω j‖ ≤ C := by
   obtain ⟨C, hC⟩ := exists_norm_le_resonance hΩ ω

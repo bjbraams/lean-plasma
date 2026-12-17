@@ -74,15 +74,20 @@ noncomputable def modifiedScalarPotential (μ : ℝ) (t : Time) (x : Space) : �
 
 variable {s φ A b B}
 
+/-- A twice continuously differentiable function of time and position is twice continuously
+differentiable in position at a fixed time. -/
 private lemma slice {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → Space → M}
     (hf : ContDiff ℝ 2 ↿f) (t : Time) : ContDiff ℝ 2 (f t) :=
   hf.comp (contDiff_const.prodMk contDiff_id)
 
+/-- A twice continuously differentiable function of time and position is differentiable in time at a
+fixed position. -/
 private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : ContDiff ℝ 2 ↿f) (x : Space) :
     Differentiable ℝ fun t => f t x :=
   (hf.differentiable two_ne_zero).comp (differentiable_id.prodMk (differentiable_const x))
 
+/-- The gradient of a twice continuously differentiable function is differentiable. -/
 private lemma differentiable_grad {f : Space → ℝ} (hf : ContDiff ℝ 2 f) :
     Differentiable ℝ (∇ f) := by
   refine differentiable_euclidean.mpr fun i => ?_
@@ -90,6 +95,8 @@ private lemma differentiable_grad {f : Space → ℝ} (hf : ContDiff ℝ 2 f) :
     (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
   exact h1.differentiable one_ne_zero
 
+/-- The modified vector potential is twice continuously differentiable if the vector potential and
+the direction of the field are. -/
 private lemma contDiff_modifiedVectorPotential (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 ↿b)
     (u : ℝ) : ContDiff ℝ 2 ↿(s.modifiedVectorPotential A b u) :=
   hA.add (hb.const_smul _)

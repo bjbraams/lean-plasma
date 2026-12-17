@@ -282,7 +282,7 @@ Before a port:
   or role. None is in the first two contributions.
 - Enter each `[ref: key]` in the upstream bibliography file. The author checks every reference
   and adds the exact location where a header gives only the subject.
-- Keep proofs within 50 lines and give every module a one-line summary below the title. This
-  now holds for all modules.
-- Give the private lemmas a docstring. It is missing for 271 of them.
-- Reduce the use of `change` and `unfold`, which the handbook discourages.
+- Keep proofs within 50 lines, give every module a one-line summary below the title and every
+  declaration a docstring. This now holds for all modules.
+- Reduce the use of `change` and `unfold`, which the handbook discourages. None is left in
+  `Species/`, `ParticleMotion/Basic`, `ParticleMotion/UniformField` and `VectorCalculus/`.

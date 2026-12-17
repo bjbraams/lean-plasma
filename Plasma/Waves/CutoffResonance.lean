@@ -90,6 +90,7 @@ lemma quadratic_iff_finiteRoot_or_resonantRoot (hA : A ≠ 0) (hB : 0 < B)
 
 variable {ι : Type*} {l : Filter ι} {a b c : ι → ℝ}
 
+/-- For `a → 0` the number `b + √(b² - 4 a c)` tends to `2 B`, where `B > 0` is the limit of `b`. -/
 private lemma tendsto_denominator (ha : Tendsto a l (𝓝 0)) (hb : Tendsto b l (𝓝 B))
     (hc : Tendsto c l (𝓝 C)) (hB : 0 < B) :
     Tendsto (fun i => b i + √(b i ^ 2 - 4 * a i * c i)) l (𝓝 (2 * B)) := by

@@ -90,6 +90,7 @@ lemma plasmaDispersion_ofReal_im (x : ℝ) :
 
 -/
 
+/-- The Gaussian function `exp (-x²)` is Lipschitz continuous with the constant one. -/
 private lemma abs_gaussian_sub_le (a b : ℝ) :
     |Real.exp (-a ^ 2) - Real.exp (-b ^ 2)| ≤ |a - b| := by
   have hd (u : ℝ) : HasDerivAt (fun u => Real.exp (-u ^ 2)) (Real.exp (-u ^ 2) * (-(2 * u))) u := by
@@ -107,10 +108,13 @@ private lemma abs_gaussian_sub_le (a b : ℝ) :
 private noncomputable def oddGaussian (x s : ℝ) : ℝ :=
   (Real.exp (-(x + s) ^ 2) - Real.exp (-(x - s) ^ 2)) / s
 
+/-- The Gaussian function `exp (-(x + s)²)` is integrable in `s`. -/
 private lemma integrable_shift (x : ℝ) : Integrable fun s : ℝ => Real.exp (-(x + s) ^ 2) := by
   have h := (integrable_exp_neg_mul_sq one_pos).comp_add_left x
   simpa using h
 
+/-- The difference of `exp (-(x + s)²)` and `exp (-(x - s)²)`, divided by `s`, is integrable for
+`s > 0`. -/
 private lemma integrableOn_oddGaussian (x : ℝ) : IntegrableOn (oddGaussian x) (Ioi 0) := by
   have hm : Measurable (oddGaussian x) := by
     unfold oddGaussian
@@ -132,6 +136,8 @@ private lemma integrableOn_oddGaussian (x : ℝ) : IntegrableOn (oddGaussian x) 
     refine (div_le_self (norm_nonneg _) hs'.le).trans ((norm_sub_le _ _).trans_eq ?_)
     simp [sub_eq_add_neg, abs_of_pos (Real.exp_pos _)]
 
+/-- The integral over the real line is the integral of `h s + h (-s)` over the positive half-line.
+-/
 private lemma integral_eq_integral_Ioi {h : ℝ → ℝ} (hh : Integrable h) :
     ∫ s, h s = ∫ s in Ioi 0, (h s + h (-s)) := by
   rw [integral_add hh.integrableOn hh.comp_neg.integrableOn, integral_comp_neg_Ioi, neg_zero,

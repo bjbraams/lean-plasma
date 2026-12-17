@@ -79,6 +79,7 @@ noncomputable def meanSqrtAddCos (z : ℝ) : ℝ :=
 noncomputable def weightedMeanSqrtAddCos (ε z : ℝ) : ℝ :=
   (2 * π)⁻¹ * ∫ θ in (0 : ℝ)..2 * π, √((1 + ε * Real.cos θ) * (z + Real.cos θ))
 
+/-- The Taylor polynomial of degree three is an upper bound for `√(1 + u)` if `|u| ≤ 1`. -/
 private lemma sqrt_one_add_le {u : ℝ} (h1 : -1 ≤ u) (h2 : u ≤ 1) :
     √(1 + u) ≤ 1 + u / 2 - u ^ 2 / 8 + u ^ 3 / 16 := by
   refine Real.sqrt_le_iff.mpr ⟨?_, ?_⟩
@@ -87,6 +88,8 @@ private lemma sqrt_one_add_le {u : ℝ} (h1 : -1 ≤ u) (h2 : u ≤ 1) :
       mul_nonneg (by positivity) (by nlinarith [sq_nonneg u])
     nlinarith [h3]
 
+/-- A lower bound for `√(1 + u)` if `|u| ≤ 1`, with the Taylor polynomial of degree three and an
+error of fourth order. -/
 private lemma le_sqrt_one_add {u : ℝ} (h1 : -1 ≤ u) (h2 : u ≤ 1) :
     1 + u / 2 - u ^ 2 / 8 + u ^ 3 / 16 - 5 / 16 * u ^ 4 ≤ √(1 + u) := by
   refine Real.le_sqrt_of_sq_le ?_
@@ -123,6 +126,7 @@ private lemma integral_poly_cos (a b c d : ℝ) :
     Real.sin_zero, sub_self, mul_zero, add_zero]
   ring
 
+/-- The factor `√z` can be taken out of `√(z + cos θ)`. -/
 private lemma sqrt_add_cos {z : ℝ} (hz : 1 ≤ z) (θ : ℝ) :
     √(z + Real.cos θ) = √z * √(1 + Real.cos θ / z) := by
   have hz0 : 0 < z := by linarith
@@ -130,6 +134,7 @@ private lemma sqrt_add_cos {z : ℝ} (hz : 1 ≤ z) (θ : ℝ) :
   congr 1
   field_simp
 
+/-- The number `cos θ / z` lies between `-1` and `1` for `z ≥ 1`. -/
 private lemma cos_div_mem {z : ℝ} (hz : 1 ≤ z) (θ : ℝ) :
     -1 ≤ Real.cos θ / z ∧ Real.cos θ / z ≤ 1 := by
   have hz0 : 0 < z := by linarith
@@ -208,6 +213,7 @@ lemma continuous_weightedMeanSqrtAddCos (ε : ℝ) : Continuous (weightedMeanSqr
   continuous_const.mul (intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
     (f := fun z θ => √((1 + ε * Real.cos θ) * (z + Real.cos θ))) (by fun_prop) _ _)
 
+/-- The number `√(1 + ε cos θ)` differs from one by at most `ε`. -/
 private lemma sqrt_weight_mem {ε : ℝ} (h0 : 0 ≤ ε) (h1 : ε ≤ 1) (θ : ℝ) :
     1 - ε ≤ √(1 + ε * Real.cos θ) ∧ √(1 + ε * Real.cos θ) ≤ 1 + ε := by
   have hc1 := mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) h0
@@ -254,6 +260,7 @@ noncomputable def passingExcess (z : ℝ) : ℝ := (meanSqrtAddCos z)⁻¹ - (�
 noncomputable def trappedFractionCoefficient : ℝ :=
   3 / 4 * (2 - ∫ z in Ioi (1 : ℝ), passingExcess z)
 
+/-- The quotient of `1 / √z` and `z ^ n` as a power of `z`. -/
 private lemma inv_sqrt_div_pow {z : ℝ} (hz : 0 < z) (n : ℕ) :
     (√z)⁻¹ / z ^ n = z ^ (-(1 / 2) - n : ℝ) := by
   rw [Real.rpow_sub hz, Real.rpow_neg hz.le, ← Real.sqrt_eq_rpow, Real.rpow_natCast]
@@ -302,23 +309,29 @@ lemma passingExcess_le {z : ℝ} (hz : 1 ≤ z) :
         field_simp
         ring
 
+/-- The integral of `z ^ (-5 / 2)` from one to infinity is `2 / 3`. -/
 private lemma integral_rpow_five : ∫ z in Ioi (1 : ℝ), z ^ (-(5 / 2) : ℝ) = 2 / 3 := by
   rw [integral_Ioi_rpow_of_lt (by norm_num) one_pos]; norm_num
 
+/-- The integral of `z ^ (-9 / 2)` from one to infinity is `2 / 7`. -/
 private lemma integral_rpow_nine : ∫ z in Ioi (1 : ℝ), z ^ (-(9 / 2) : ℝ) = 2 / 7 := by
   rw [integral_Ioi_rpow_of_lt (by norm_num) one_pos]; norm_num
 
+/-- The integral of `z ^ (-3 / 2)` from one to infinity is `2`. -/
 private lemma integral_rpow_three : ∫ z in Ioi (1 : ℝ), z ^ (-(3 / 2) : ℝ) = 2 := by
   rw [integral_Ioi_rpow_of_lt (by norm_num) one_pos]; norm_num
 
+/-- The upper bound for the integrand `passingExcess` is integrable from one to infinity. -/
 private lemma integrableOn_bound : IntegrableOn
     (fun z : ℝ => 8 / 105 * z ^ (-(5 / 2) : ℝ) + 1 / 7 * z ^ (-(9 / 2) : ℝ)) (Ioi 1) :=
   ((integrableOn_Ioi_rpow_of_lt (by norm_num) one_pos).const_mul _).add
     ((integrableOn_Ioi_rpow_of_lt (by norm_num) one_pos).const_mul _)
 
+/-- The integrand `passingExcess` is not negative. -/
 private lemma passingExcess_nonneg {z : ℝ} (hz : 1 ≤ z) : 0 ≤ passingExcess z :=
   le_trans (by positivity) (le_passingExcess hz)
 
+/-- The integrand `passingExcess` is continuous for `z ≥ 1`. -/
 private lemma continuousOn_passingExcess : ContinuousOn passingExcess (Ici 1) :=
   (continuous_meanSqrtAddCos.continuousOn.inv₀ fun _ hz => (meanSqrtAddCos_pos hz).ne').sub
     (Real.continuous_sqrt.continuousOn.inv₀ fun _ hz =>
@@ -333,6 +346,7 @@ lemma integrableOn_passingExcess : IntegrableOn passingExcess (Ioi 1) := by
   rw [Real.norm_eq_abs, abs_of_nonneg (passingExcess_nonneg (le_of_lt hz))]
   exact passingExcess_le (le_of_lt hz)
 
+/-- Bounds for the integral of `passingExcess` from one to infinity. -/
 private lemma integral_passingExcess_mem :
     1 / 24 ≤ ∫ z in Ioi (1 : ℝ), passingExcess z ∧
       ∫ z in Ioi (1 : ℝ), passingExcess z ≤ 8 / 105 * (2 / 3) + 1 / 7 * (2 / 7) := by

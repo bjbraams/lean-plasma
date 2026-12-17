@@ -95,6 +95,8 @@ lemma hasDerivAt_det_fderiv_flow (hΦ : ContDiff ℝ 2 ↿Φ)
   exact h
 
 omit [FiniteDimensional ℝ V] in
+/-- The derivative of the vector field, evaluated along a path of the flow, is continuous in time.
+-/
 private lemma continuous_fderiv_along (hΦ : ContDiff ℝ 2 ↿Φ) (hb : ContDiff ℝ 1 ↿b) (x : V) :
     Continuous fun t => fderiv ℝ (b t) (Φ t x) := by
   have h1 : (fun t => fderiv ℝ (b t) (Φ t x)) =
@@ -110,10 +112,12 @@ private lemma continuous_fderiv_along (hΦ : ContDiff ℝ 2 ↿Φ) (hb : ContDif
     continuous_const
 
 omit [FiniteDimensional ℝ V] in
+/-- The vector field at a fixed time is differentiable in position. -/
 private lemma differentiable_slice (hb : ContDiff ℝ 1 ↿b) (t : ℝ) : Differentiable ℝ (b t) :=
   (hb.differentiable one_ne_zero).comp ((differentiable_const t).prodMk differentiable_id)
 
 omit [FiniteDimensional ℝ V] in
+/-- The derivative of the flow at time zero is the identity. -/
 private lemma fderiv_flow_zero (h0 : ∀ x, Φ 0 x = x) (x : V) :
     fderiv ℝ (Φ 0) x = ContinuousLinearMap.id ℝ V := by
   rw [show Φ 0 = id from funext h0, fderiv_id]

@@ -51,6 +51,7 @@ namespace Complex
 
 -/
 
+/-- The integral of `exp (z cos θ)` over a period is an entire function of `z`. -/
 private lemma differentiable_integral_exp_mul_cos :
     Differentiable ℂ fun z : ℂ => ∫ θ in -Real.pi..Real.pi, exp (z * Real.cos θ) := by
   intro z₀

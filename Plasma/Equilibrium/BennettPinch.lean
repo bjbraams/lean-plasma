@@ -91,8 +91,10 @@ noncomputable def magneticField (r : ℝ) : ℝ := 2 * P.B₀ * (r / P.a) / (1 +
 /-- The current `2 π r B / μ₀` within the radius `r`. -/
 noncomputable def enclosedCurrent (μ₀ r : ℝ) : ℝ := 2 * Real.pi * r * P.magneticField r / μ₀
 
+/-- The number `1 + (r / a)²` is positive. -/
 private lemma one_add_pos (r : ℝ) : 0 < 1 + (r / P.a) ^ 2 := by positivity
 
+/-- The derivative of `1 + (r / a)²` is `2 r / a²`. -/
 private lemma hasDerivAt_one_add (r : ℝ) :
     HasDerivAt (fun r => 1 + (r / P.a) ^ 2) (2 * r / P.a ^ 2) r := by
   refine ((((hasDerivAt_id r).div_const P.a).fun_pow 2).const_add 1).congr_deriv ?_
@@ -177,6 +179,7 @@ private lemma hasDerivAt_primitive (k : ℕ) (r : ℝ) :
   field_simp
   ring
 
+/-- The integral of `(1 + (r / a)²) ^ (-(k + 2))` over a disk of radius `b`. -/
 private lemma integral_profile (k : ℕ) (b : ℝ) :
     ∫ r in (0 : ℝ)..b, 2 * Real.pi * r / (1 + (r / P.a) ^ 2) ^ (k + 2) =
       Real.pi * P.a ^ 2 / (k + 1) * (1 - ((1 + (b / P.a) ^ 2) ^ (k + 1))⁻¹) := by
@@ -187,6 +190,7 @@ private lemma integral_profile (k : ℕ) (b : ℝ) :
       fun r => ?_) _ _
     exact pow_ne_zero _ (P.one_add_pos r).ne'
 
+/-- The integral of `(1 + (r / a)²) ^ (-(k + 2))` over the plane is `π a² / (k + 1)`. -/
 private lemma integral_profile_Ioi (k : ℕ) :
     ∫ r in Ioi (0 : ℝ), 2 * Real.pi * r / (1 + (r / P.a) ^ 2) ^ (k + 2) =
       Real.pi * P.a ^ 2 / (k + 1) := by

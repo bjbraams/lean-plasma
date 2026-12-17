@@ -66,6 +66,7 @@ private noncomputable def yukawaSlope (k r : ℝ) : ℝ := -((1 + k * r) * Real.
 
 variable {k r : ℝ}
 
+/-- The number `(1 + k r) exp (-k r)` lies between zero and one for `k r ≥ 0`. -/
 private lemma one_add_mul_exp_le (hk : 0 ≤ k) (hr : 0 ≤ r) :
     0 ≤ (1 + k * r) * Real.exp (-(k * r)) ∧ (1 + k * r) * Real.exp (-(k * r)) ≤ 1 := by
   have h : 0 ≤ k * r := mul_nonneg hk hr
@@ -73,17 +74,20 @@ private lemma one_add_mul_exp_le (hk : 0 ≤ k) (hr : 0 ≤ r) :
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _), add_comm]
   exact Real.add_one_le_exp _
 
+/-- The function `exp (-k r) / r` is at most `1 / r` in absolute value. -/
 private lemma abs_yukawa_le (hk : 0 ≤ k) (hr : 0 ≤ r) : |yukawa k r| ≤ r⁻¹ := by
   have h : 0 ≤ k * r := mul_nonneg hk hr
   rw [yukawa, abs_div, abs_of_nonneg hr, abs_of_pos (Real.exp_pos _), div_eq_mul_inv]
   exact mul_le_of_le_one_left (inv_nonneg.mpr hr) (Real.exp_le_one_iff.mpr (by linarith))
 
+/-- The derivative of `exp (-k r) / r`, divided by `r`, is at most `1 / r³` in absolute value. -/
 private lemma abs_yukawaSlope_le (hk : 0 ≤ k) (hr : 0 ≤ r) : |yukawaSlope k r| ≤ (r ^ 3)⁻¹ := by
   obtain ⟨h0, h1⟩ := one_add_mul_exp_le hk hr
   rw [yukawaSlope, abs_div, abs_neg, abs_of_nonneg h0, abs_of_nonneg (pow_nonneg hr 3),
     div_eq_mul_inv]
   exact mul_le_of_le_one_left (by positivity) h1
 
+/-- The derivative of `exp (-k r) / r` is `r` times the function `yukawaSlope`. -/
 private lemma hasDerivAt_yukawa (hr : r ≠ 0) :
     HasDerivAt (yukawa k) (r * yukawaSlope k r) r := by
   have h1 : HasDerivAt (fun r => Real.exp (-(k * r))) (Real.exp (-(k * r)) * -(k * 1)) r :=
@@ -102,12 +106,16 @@ private lemma hasDerivAt_yukawa (hr : r ≠ 0) :
 /-- The distance from the origin, regularized by a length `ε`. -/
 private noncomputable def softNorm (ε : ℝ) (x : Space) : ℝ := √(‖x‖ ^ 2 + ε ^ 2)
 
+/-- The softened distance from the origin is at least the distance. -/
 private lemma norm_le_softNorm (ε : ℝ) (x : Space) : ‖x‖ ≤ softNorm ε x :=
   Real.le_sqrt_of_sq_le (le_add_of_nonneg_right (sq_nonneg ε))
 
+/-- The softened distance from the origin is positive for `ε > 0`. -/
 private lemma softNorm_pos {ε : ℝ} (hε : 0 < ε) (x : Space) : 0 < softNorm ε x :=
   Real.sqrt_pos.mpr (by positivity)
 
+/-- The gradient of the screened potential as a function of the softened distance is the position
+times the function `yukawaSlope`. -/
 private lemma hasFDerivAt_yukawa_softNorm {ε : ℝ} (hε : 0 < ε) (x : Space) :
     HasFDerivAt (fun x => yukawa k (softNorm ε x))
       (yukawaSlope k (softNorm ε x) • innerSL ℝ x) x := by
@@ -122,16 +130,21 @@ private lemma hasFDerivAt_yukawa_softNorm {ε : ℝ} (hε : 0 < ε) (x : Space) 
     (1 / (2 * softNorm ε x) * (2 * innerSL ℝ x w)) = _
   field_simp
 
+/-- The screened potential as a function of position is measurable. -/
 private lemma measurable_yukawa_norm : Measurable fun x : Space => yukawa k ‖x‖ := by
   unfold yukawa
   fun_prop
 
+/-- The screened potential is bounded by powers of the distance in a way that makes it a
+distribution. -/
 private lemma isDistBounded_yukawa (hk : 0 ≤ k) :
     IsDistBounded fun x : Space => yukawa k ‖x‖ :=
   (IsDistBounded.inv (d := 3)).mono measurable_yukawa_norm.aestronglyMeasurable fun x => by
     rw [Real.norm_eq_abs, norm_inv, norm_norm]
     exact abs_yukawa_le hk (norm_nonneg x)
 
+/-- The gradient of the screened potential is bounded by powers of the distance in a way that makes
+it a distribution. -/
 private lemma isDistBounded_yukawaSlope (hk : 0 ≤ k) :
     IsDistBounded fun x : Space => yukawaSlope k ‖x‖ • basis.repr x := by
   refine (IsDistBounded.inv_pow_smul_repr_self (d := 3) 3 (by norm_num)).mono ?_ fun x => ?_
@@ -142,6 +155,8 @@ private lemma isDistBounded_yukawaSlope (hk : 0 ≤ k) :
   · rw [norm_smul, norm_smul, Real.norm_eq_abs, norm_pow, norm_inv, norm_norm, inv_pow]
     exact mul_le_mul_of_nonneg_right (abs_yukawaSlope_le hk (norm_nonneg x)) (norm_nonneg _)
 
+/-- Bounds for the softened potential and its derivative in the direction `y`. They do not depend on
+`ε` and are integrable at the origin. -/
 private lemma abs_soft_le (hk : 0 ≤ k) {ε : ℝ} (hε : 0 < ε) {x : Space} (hx : x ≠ 0) (y : Space) :
     |yukawa k (softNorm ε x)| ≤ ‖x‖⁻¹ ∧
       |yukawaSlope k (softNorm ε x) * ⟪x, y⟫_ℝ| ≤ ‖x‖ ^ (-2 : ℤ) * ‖y‖ := by
@@ -248,6 +263,8 @@ private lemma integral_yukawa_by_parts (hk : 0 ≤ k) (η : 𝓢(Space, ℝ)) (y
   simp only [integral_soft_by_parts hk (hε _)]
   exact hV.neg
 
+/-- The gradient of the screened potential as a distribution is given by its gradient away from the
+origin. -/
 private lemma distGrad_yukawa (hk : 0 ≤ k) :
     ∇ᵈ (distOfFunction (fun x : Space => yukawa k ‖x‖) (isDistBounded_yukawa hk)) =
       distOfFunction (fun x : Space => yukawaSlope k ‖x‖ • basis.repr x)
@@ -373,6 +390,8 @@ private lemma integral_inner_yukawaSlope (hk : 0 ≤ k) (η : 𝓢(Space, ℝ)) 
 
 variable {𝓕 : FreeSpace} {Q : ℝ}
 
+/-- The screened potential of a point charge is `Q / (4 π ε₀)` times the function `exp (-k r) / r`.
+-/
 private lemma screenedPotential_eq (r : ℝ) :
     screenedPotential 𝓕 Q k r = Q / (4 * Real.pi * 𝓕.ε₀) * yukawa k r := by
   rw [screenedPotential, yukawa, div_mul_div_comm]

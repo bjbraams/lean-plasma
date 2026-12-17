@@ -70,6 +70,7 @@ namespace IsCylindricalField
 
 variable {B : Space → EuclideanSpace ℝ (Fin 3)} {bφ bZ : ℝ → ℝ} {R φ Z : ℝ}
 
+/-- The components of a cylindrical field are `0`, `b_φ` and `b_Z`. -/
 private lemma components (h : IsCylindricalField B bφ bZ) (hR : 0 < R) (φ Z : ℝ) :
     radialComponent B R φ Z = 0 ∧ azimuthalComponent B R φ Z = bφ R ∧
       axialComponent B R φ Z = bZ R := by

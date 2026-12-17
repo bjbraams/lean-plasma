@@ -64,12 +64,16 @@ noncomputable def virialFlux (𝓕 : FreeSpace) (p : Space → ℝ) (B : Space �
     (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun j => ∑ i, x i * mhdStress 𝓕 (p x) (B x) i j
 
+/-- The components of the total stress are continuously differentiable if the pressure and the
+magnetic field are. -/
 private lemma contDiff_mhdStress (hp : ContDiff ℝ 1 p) (hB : ContDiff ℝ 1 B) (i j : Fin 3) :
     ContDiff ℝ 1 fun x => mhdStress 𝓕 (p x) (B x) i j := by
   have hBi (i : Fin 3) : ContDiff ℝ 1 fun x => B x i := by fun_prop
   simp only [mhdStress, tensionTensor, Matrix.of_apply, inner_eq_three]
   split_ifs <;> fun_prop
 
+/-- The components of the vector `x ⬝ T` are continuously differentiable if the pressure and the
+magnetic field are. -/
 private lemma contDiff_virialFlux (hp : ContDiff ℝ 1 p) (hB : ContDiff ℝ 1 B) (j : Fin 3) :
     ContDiff ℝ 1 fun x => virialFlux 𝓕 p B x j := by
   have hT := contDiff_mhdStress (𝓕 := 𝓕) hp hB

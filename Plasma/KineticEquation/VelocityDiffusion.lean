@@ -94,6 +94,8 @@ lemma entropy_maxwellian_lt (h₁ : 0 < (T₁ : ℝ)) (h : (T₁ : ℝ) < T₂) 
 
 -/
 
+/-- The Maxwellian is the heat kernel about the mean velocity at the time `v_T² / 4`, times the
+density. -/
 private lemma maxwellian_eq_heatKernel (hT : 0 < (T : ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
     s.maxwellian kB T n u v =
       n * TauCeti.heatKernel (s.thermalSpeed kB T ^ 2 / 4) (v - u) := by

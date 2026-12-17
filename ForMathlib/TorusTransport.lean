@@ -77,6 +77,7 @@ private noncomputable def characterHom (k : ℤ × ℤ) : Multiplicative (ℝ ×
     push_cast
     ring
 
+/-- Different pairs of integers give different characters of the torus. -/
 private lemma characterHom_injective : Function.Injective characterHom := by
   intro k l h
   have hd (p : ℝ × ℝ) : HasDerivAt (fun t : ℝ => torusCharacter k (t * p.1) (t * p.2))

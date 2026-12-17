@@ -169,10 +169,12 @@ lemma deriv_guidingCenterLagrangian_moment (t : Time) (x : Space) (u μ : ℝ)
   simpa using ((hasDerivAt_id μ).const_mul (s.mass / s.charge * θ' - B t x)).add_const
     (⟪s.guidingCenterMomentum A b t x u, w⟫_ℝ - s.mass * u ^ 2 / 2 - s.charge * φ t x)
 
+/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
 private lemma differentiable_section {f : Time → Space → ℝ} (hf : Differentiable ℝ ↿f) (t : Time) :
     Differentiable ℝ (f t) :=
   hf.comp ((differentiable_const t).prodMk differentiable_id)
 
+/-- The components of a differentiable vector field are differentiable. -/
 private lemma differentiable_component {f : Time → Space → EuclideanSpace ℝ (Fin 3)}
     (hf : Differentiable ℝ ↿f) (i : Fin 3) : Differentiable ℝ ↿(fun t x => f t x i) :=
   (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hf

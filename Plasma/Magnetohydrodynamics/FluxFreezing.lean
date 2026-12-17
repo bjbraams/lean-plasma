@@ -76,10 +76,13 @@ structure IsFluidMotion (u : Time → Space → EuclideanSpace ℝ (Fin 3)) (X :
 private noncomputable def vecToSpace : EuclideanSpace ℝ (Fin 3) →L[ℝ] Space :=
   ∑ j, (EuclideanSpace.proj (𝕜 := ℝ) j).smulRight (basis j : Space)
 
+/-- The point that belongs to a vector has the same components. -/
 private lemma vecToSpace_apply (w : EuclideanSpace ℝ (Fin 3)) (i : Fin 3) :
     vecToSpace w i = w i := by
   simp [vecToSpace, basis_apply]
 
+/-- The components of the derivative of a map of space in the direction `y` in terms of partial
+derivatives. -/
 private lemma fderiv_component {f : Space → Space} (hf : Differentiable ℝ f) (x y : Space)
     (i : Fin 3) : fderiv ℝ f x y i = ∑ j, y j * ∂[j] (fun x => f x i) x := by
   rw [fderiv_space_components i f hf]
@@ -87,6 +90,8 @@ private lemma fderiv_component {f : Space → Space} (hf : Differentiable ℝ f)
   rw [Space.fderiv_eq_sum_deriv]
   rfl
 
+/-- The trace of the derivative of a map of space is the sum of the partial derivatives of its
+components. -/
 private lemma trace_fderiv_space {f : Space → Space} (hf : Differentiable ℝ f) (x : Space) :
     LinearMap.trace ℝ Space (fderiv ℝ f x : Space →ₗ[ℝ] Space) =
       ∑ i, ∂[i] (fun x => f x i) x := by
@@ -102,11 +107,14 @@ namespace IsFluidMotion
 
 variable {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {X : Time → Space → Space}
 
+/-- A function of time and position is equally often differentiable as a function of a real time
+parameter and the position. -/
 private lemma contDiff_line {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {n : ℕ}
     {f : Time → Space → M} (hf : ContDiff ℝ n ↿f) :
     ContDiff ℝ n ↿(fun r : ℝ => f (r • (1 : Time))) :=
   hf.comp (by fun_prop : ContDiff ℝ n fun p : ℝ × Space => (p.1 • (1 : Time), p.2))
 
+/-- The derivative of a path with respect to a real time parameter is its velocity. -/
 private lemma hasDerivAt_line {f : Time → Space} (hf : Differentiable ℝ f) (r : ℝ) :
     HasDerivAt (fun r : ℝ => f (r • (1 : Time))) (vecToSpace (∂ₜᵥ f (r • (1 : Time)))) r := by
   have hline : HasDerivAt (fun r : ℝ => r • (1 : Time)) (1 : Time) r := by
@@ -116,17 +124,21 @@ private lemma hasDerivAt_line {f : Time → Space} (hf : Differentiable ℝ f) (
   ext i
   rw [vecToSpace_apply, derivVec_space hf, deriv_space hf, Time.deriv_eq]
 
+/-- The path of each element of fluid is differentiable in time. -/
 private lemma differentiable_path (h : IsFluidMotion u X) (a : Space) :
     Differentiable ℝ fun t => X t a :=
   (h.contDiff.differentiable two_ne_zero).comp
     (differentiable_id.prodMk (differentiable_const a))
 
+/-- The position of an element of fluid as a function of a real time parameter satisfies the
+equation of motion with the velocity field. -/
 private lemma flow (h : IsFluidMotion u X) (r : ℝ) (a : Space) :
     HasDerivAt (fun r : ℝ => X (r • (1 : Time)) a)
       (vecToSpace (u (r • (1 : Time)) (X (r • (1 : Time)) a))) r := by
   rw [← h.velocity]
   exact hasDerivAt_line (h.differentiable_path a) r
 
+/-- A time is its numerical value times the unit of time. -/
 private lemma smul_one (t : Time) : t.val • (1 : Time) = t := by
   ext
   simp
@@ -209,6 +221,8 @@ noncomputable def parametricNormal (σ : ℝ × ℝ → Space) (q : ℝ × ℝ) 
 noncomputable def surfaceFlux (B : Space → EuclideanSpace ℝ (Fin 3)) (σ : ℝ × ℝ → Space)
     (K : Set (ℝ × ℝ)) : ℝ := ∫ q in K, ⟪B (σ q), parametricNormal σ q⟫_ℝ
 
+/-- The determinant of the derivative of a map of space is the determinant of the matrix of partial
+derivatives. -/
 private lemma det_fderiv_space {f : Space → Space} (hf : Differentiable ℝ f) (x : Space) :
     (fderiv ℝ f x).det = (Matrix.of fun i j => ∂[j] (fun x => f x i) x).det := by
   classical

@@ -74,10 +74,12 @@ lemma norm_half_mul_gaussian_quarter_le (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
       congr 2
       ring
 
+/-- The function `exp (-s² / 4)` is continuous on the closed half-line. -/
 private lemma continuousOn_gaussian :
     ContinuousOn (fun s : ℝ => exp (-((s : ℂ) ^ 2 / 4))) (Ici 0) :=
   Continuous.continuousOn (by fun_prop)
 
+/-- The function `(s / 2) exp (-s² / 4)` is continuous on the closed half-line. -/
 private lemma continuousOn_moment :
     ContinuousOn (fun s : ℝ => (s : ℂ) / 2 * exp (-((s : ℂ) ^ 2 / 4))) (Ici 0) :=
   Continuous.continuousOn (by fun_prop)

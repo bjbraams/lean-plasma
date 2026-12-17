@@ -71,16 +71,19 @@ noncomputable def VelocityDistribution.heatFluxTensor (f : VelocityDistribution)
 
 namespace HasBoundedVelocities
 
+/-- The moment of a sum of two weights is the sum of the moments. -/
 private lemma integral_add_mul (hf : HasBoundedVelocities f R) (t : Time) (x : Space)
     {g h : EuclideanSpace ℝ (Fin 3) → ℝ} (hg : Continuous g) (hh : Continuous h) :
     ∫ v, (g v + h v) * f t x v = (∫ v, g v * f t x v) + ∫ v, h v * f t x v := by
   simp only [add_mul]
   exact integral_add (hf.integrable_mul hg t x) (hf.integrable_mul hh t x)
 
+/-- A constant factor in the weight is a factor of the moment. -/
 private lemma integral_const_mul_mul (c : ℝ) (g φ : EuclideanSpace ℝ (Fin 3) → ℝ) :
     ∫ v, c * g v * φ v = c * ∫ v, g v * φ v := by
   simp only [mul_assoc, integral_const_mul]
 
+/-- The first moment about the mean velocity is zero. -/
 private lemma integral_central_first (hf : HasBoundedVelocities f R) {t : Time} {x : Space}
     (hn : density (f t x) ≠ 0) (i : Fin 3) :
     ∫ v, (v i - meanVelocity (f t x) i) * f t x v = 0 := by
@@ -250,6 +253,7 @@ lemma integral_lorentzForce_mul_central (hf : HasBoundedVelocities f R) {t : Tim
   simp only [lorentzForce, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, Fin.zero_eta, Fin.mk_one,
     Fin.reduceFinMk, cross_apply_zero, cross_apply_one, cross_apply_two, key]
 
+/-- The derivative of the weight `m (v_i - a_i) (v_j - a_j)` in the direction `w`. -/
 private lemma fderiv_central_weight (a v w : EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
     fderiv ℝ (fun v : EuclideanSpace ℝ (Fin 3) => s.mass * ((v i - a i) * (v j - a j))) v w =
       s.mass * (w i * (v j - a j)) + s.mass * (w j * (v i - a i)) := by

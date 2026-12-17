@@ -76,6 +76,7 @@ namespace HasBoundedVelocities
 variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
   {g : EuclideanSpace ℝ (Fin 3) → ℝ}
 
+/-- The distribution function is zero at velocities outside the ball that contains its support. -/
 private lemma eq_zero_of_notMem (h : HasBoundedVelocities f R) (t : Time) (x : Space)
     {v : EuclideanSpace ℝ (Fin 3)} (hv : v ∉ Metric.closedBall 0 R) : f t x v = 0 :=
   h.eq_zero t x v (by simpa using hv)
@@ -102,16 +103,22 @@ lemma integrable_mul (h : HasBoundedVelocities f R) (hg : Continuous g) (t : Tim
 
 -/
 
+/-- The product of a weight and the distribution function at a fixed position is continuously
+differentiable in time and velocity. -/
 private lemma contDiff_mul_time (h : HasBoundedVelocities f R) (hg : ContDiff ℝ 1 g) (x : Space) :
     ContDiff ℝ 1 fun p : Time × EuclideanSpace ℝ (Fin 3) => g p.2 * f p.1 x p.2 :=
   (hg.comp contDiff_snd).mul
     (h.contDiff.comp (contDiff_fst.prodMk (contDiff_const.prodMk contDiff_snd)))
 
+/-- The product of a weight and the distribution function at a fixed time is continuously
+differentiable in position and velocity. -/
 private lemma contDiff_mul_space (h : HasBoundedVelocities f R) (hg : ContDiff ℝ 1 g) (t : Time) :
     ContDiff ℝ 1 fun p : Space × EuclideanSpace ℝ (Fin 3) => g p.2 * f t p.1 p.2 :=
   (hg.comp contDiff_snd).mul
     (h.contDiff.comp (contDiff_const.prodMk (contDiff_fst.prodMk contDiff_snd)))
 
+/-- The weighted time derivative of the distribution function is the derivative of the product with
+the weight. -/
 private lemma mul_deriv_time (h : HasBoundedVelocities f R) (t : Time) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) :
     g v * ∂ₜ (fun t => f t x v) t = fderiv ℝ (fun t => g v * f t x v) t 1 := by
@@ -121,6 +128,8 @@ private lemma mul_deriv_time (h : HasBoundedVelocities f R) (t : Time) (x : Spac
   rw [fderiv_const_mul hd, Time.deriv_eq]
   rfl
 
+/-- The weighted derivative of the distribution function in the position is the derivative of the
+product with the weight. -/
 private lemma mul_deriv_space (h : HasBoundedVelocities f R) (t : Time) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) (j : Fin 3) :
     g v * ∂[j] (fun x => f t x v) x = fderiv ℝ (fun x => g v * f t x v) x (basis j) := by
@@ -196,6 +205,8 @@ lemma contDiff_lorentzForce_apply (t : Time) (x : Space) (i : Fin 3) :
     Fin.reduceFinMk, cross_apply_zero, cross_apply_one, cross_apply_two] <;>
   fun_prop
 
+/-- The derivative in the direction `w` is the sum of the partial derivatives times the components
+of `w`. -/
 private lemma fderiv_apply_eq_sum {h : EuclideanSpace ℝ (Fin 3) → ℝ}
     (v w : EuclideanSpace ℝ (Fin 3)) :
     fderiv ℝ h v w = ∑ i, w i * fderiv ℝ h v (EuclideanSpace.single i 1) := by
@@ -205,6 +216,8 @@ private lemma fderiv_apply_eq_sum {h : EuclideanSpace ℝ (Fin 3) → ℝ}
   conv_lhs => rw [hw, map_sum]
   simp only [map_smul, smul_eq_mul]
 
+/-- The partial derivatives of a continuously differentiable function of the velocity are
+continuous. -/
 private lemma continuous_fderiv_single {h : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : ContDiff ℝ 1 h)
     (i : Fin 3) : Continuous fun v => fderiv ℝ h v (EuclideanSpace.single i 1) :=
   (hh.continuous_fderiv one_ne_zero).clm_apply continuous_const

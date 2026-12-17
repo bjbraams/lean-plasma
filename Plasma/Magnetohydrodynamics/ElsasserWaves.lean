@@ -87,10 +87,12 @@ structure IsIncompressibleMHD (𝓕 : FreeSpace) (ρ : ℝ) (p : Time → Space 
   /-- The velocity is differentiable in time and space. -/
   differentiable_velocity : Differentiable ℝ ↿u
 
+/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
 private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
   hf.comp ((differentiable_const t).prodMk differentiable_id)
 
+/-- A differentiable function of time and position is differentiable in time at a fixed position. -/
 private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (x : Space) :
     Differentiable ℝ fun t => f t x :=
@@ -218,6 +220,7 @@ lemma deriv_travellingField {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M
   rw [fderiv_vadd, ContinuousLinearMap.comp_id]
   rfl
 
+/-- The translation of the position by `-t c` is differentiable in time and position. -/
 private lemma differentiable_translation (c : EuclideanSpace ℝ (Fin 3)) :
     Differentiable ℝ fun q : Time × Space => -(q.1.val • c) +ᵥ q.2 := by
   have h : (fun q : Time × Space => -(q.1.val • c) +ᵥ q.2) = fun q =>
@@ -290,11 +293,14 @@ lemma elsasserField_alfvenWave (hρ : 0 < ρ) (σ : ℝ) (c : EuclideanSpace ℝ
 
 variable {P : ℝ} {c : EuclideanSpace ℝ (Fin 3)} {b : Space → EuclideanSpace ℝ (Fin 3)}
 
+/-- The time derivative of a field that travels with the velocity `c` is `-(c ⬝ ∇) b`, for each
+component. -/
 private lemma travelling_component (hb : Differentiable ℝ b) (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => travellingField c b t x i) t =
       -∑ j, c j * ∂[j] (fun x => travellingField c b t x i) x :=
   time_deriv_travellingField c (f := fun x => b x i) (by fun_prop) t x
 
+/-- A constant factor can be taken out of the derivative of the travelling field in the position. -/
 private lemma deriv_const_mul_travelling (hb : Differentiable ℝ b) (g : ℝ) (t : Time) (x : Space)
     (i j : Fin 3) : ∂[j] (fun x => g * travellingField c b t x i) x =
       g * ∂[j] (fun x => travellingField c b t x i) x := by
@@ -304,6 +310,7 @@ private lemma deriv_const_mul_travelling (hb : Differentiable ℝ b) (g : ℝ) (
   rw [fderiv_const_mul h1]
   rfl
 
+/-- A constant factor can be taken out of the time derivative of the travelling field. -/
 private lemma time_deriv_const_mul_travelling (hb : Differentiable ℝ b) (g : ℝ) (t : Time)
     (x : Space) (i : Fin 3) : ∂ₜ (fun t => g * travellingField c b t x i) t =
       g * ∂ₜ (fun t => travellingField c b t x i) t := by
@@ -314,6 +321,8 @@ private lemma time_deriv_const_mul_travelling (hb : Differentiable ℝ b) (g : �
   rw [fderiv_const_mul h1]
   rfl
 
+/-- A field without divergence that travels with a constant velocity has no divergence, written as a
+sum of derivatives. -/
 private lemma sum_deriv_travelling (hb : Differentiable ℝ b) (hdiv : ∀ x, (∇ ⬝ b) x = 0) (t : Time)
     (x : Space) : ∑ i, ∂[i] (fun x => travellingField c b t x i) x = 0 := by
   have h (i : Fin 3) : ∂[i] (fun x => travellingField c b t x i) x =
@@ -322,6 +331,7 @@ private lemma sum_deriv_travelling (hb : Differentiable ℝ b) (hdiv : ∀ x, (�
   simp only [h]
   exact hdiv _
 
+/-- An additive constant does not change the derivative. -/
 private lemma deriv_const_add {f : Space → ℝ} (a : ℝ) (x : Space) (j : Fin 3) :
     ∂[j] (fun x => a + f x) x = ∂[j] f x := by
   simp only [Space.deriv_eq, fderiv_const_add]

@@ -322,31 +322,38 @@ private lemma integrable_weight_norm (hE : Module.finrank ℝ E = 3) :
 private noncomputable def regNorm (ε : ℝ) (w : E) : ℝ := √(‖w‖ ^ 2 + ε ^ 2)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The square of the regularized norm is `‖w‖² + ε²`. -/
 private lemma regNorm_sq (ε : ℝ) (w : E) : regNorm ε w ^ 2 = ‖w‖ ^ 2 + ε ^ 2 :=
   Real.sq_sqrt (by positivity)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The regularized norm is positive for `ε > 0`. -/
 private lemma regNorm_pos {ε : ℝ} (hε : 0 < ε) (w : E) : 0 < regNorm ε w :=
   Real.sqrt_pos.mpr (by positivity)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The regularized norm is at least the norm. -/
 private lemma norm_le_regNorm (ε : ℝ) (w : E) : ‖w‖ ≤ regNorm ε w :=
   Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ε])
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The regularized norm is at least `ε`. -/
 private lemma le_regNorm (ε : ℝ) (w : E) : ε ≤ regNorm ε w :=
   Real.le_sqrt_of_sq_le (by nlinarith [sq_nonneg ‖w‖])
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The regularized norm is at most `‖w‖ + ε`. -/
 private lemma regNorm_le {ε : ℝ} (hε : 0 < ε) (w : E) : regNorm ε w ≤ ‖w‖ + ε :=
   Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith [mul_nonneg (norm_nonneg w) hε.le]⟩
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The regularized norm is continuous. -/
 private lemma continuous_regNorm (ε : ℝ) : Continuous (regNorm ε : E → ℝ) := by
   unfold regNorm
   fun_prop
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The gradient of the regularized norm is the vector `w` divided by the regularized norm. -/
 private lemma hasFDerivAt_regNorm {ε : ℝ} (hε : 0 < ε) (w : E) :
     HasFDerivAt (regNorm ε) ((regNorm ε w)⁻¹ • innerSL ℝ w) w := by
   have h := ((HasFDerivAt.norm_sq (hasFDerivAt_id w)).add_const (ε ^ 2)).sqrt
@@ -357,6 +364,7 @@ private lemma hasFDerivAt_regNorm {ε : ℝ} (hε : 0 < ε) (w : E) :
   ring
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The regularized norm tends to the norm for `ε → 0`. -/
 private lemma tendsto_regNorm (w : E) : Tendsto (fun ε => regNorm ε w) (𝓝[>] 0) (𝓝 ‖w‖) := by
   have h : Continuous fun ε : ℝ => regNorm ε w := by
     unfold regNorm
@@ -373,12 +381,16 @@ private lemma tendsto_regNorm (w : E) : Tendsto (fun ε => regNorm ε w) (𝓝[>
 -/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative of the regularized norm in the direction `a` is `⟪w, a⟫` divided by the
+regularized norm. -/
 private lemma fderiv_regNorm {ε : ℝ} (hε : 0 < ε) (w a : E) :
     fderiv ℝ (regNorm ε) w a = ⟪w, a⟫_ℝ * (regNorm ε w)⁻¹ := by
   rw [(hasFDerivAt_regNorm hε w).fderiv]
   simp [mul_comm]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative of `⟪w, a⟫ / N`, where `N` is the regularized norm. This is the second derivative
+of the regularized norm. -/
 private lemma hasFDerivAt_fderiv_regNorm {ε : ℝ} (hε : 0 < ε) (a w : E) :
     HasFDerivAt (fun w => ⟪w, a⟫_ℝ * (regNorm ε w)⁻¹) ((regNorm ε w)⁻¹ • innerSL ℝ a -
       (⟪w, a⟫_ℝ * ((regNorm ε w) ^ 3)⁻¹) • innerSL ℝ w) w := by
@@ -616,6 +628,7 @@ lemma laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E,
 -/
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The gradient of the inverse of the regularized norm `N` is `-w / N³`. -/
 private lemma hasFDerivAt_inv_regNorm {ε : ℝ} (hε : 0 < ε) (w : E) :
     HasFDerivAt (fun w => (regNorm ε w)⁻¹) (-((regNorm ε w) ^ 3)⁻¹ • innerSL ℝ w) w := by
   have hp := (regNorm_pos hε w).ne'
@@ -625,6 +638,8 @@ private lemma hasFDerivAt_inv_regNorm {ε : ℝ} (hε : 0 < ε) (w : E) :
   field_simp
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The derivative of `-⟪w, a⟫ / N³`, where `N` is the regularized norm. This is the second
+derivative of `1 / N`. -/
 private lemma hasFDerivAt_fderiv_inv_regNorm {ε : ℝ} (hε : 0 < ε) (a w : E) :
     HasFDerivAt (fun w => -((regNorm ε w) ^ 3)⁻¹ * ⟪w, a⟫_ℝ)
       ((3 * ((regNorm ε w) ^ 5)⁻¹ * ⟪w, a⟫_ℝ) • innerSL ℝ w -

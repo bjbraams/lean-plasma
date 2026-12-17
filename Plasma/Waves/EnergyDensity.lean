@@ -114,10 +114,14 @@ noncomputable def sourcePower : ℝ := -(star E ⬝ᵥ sourceCurrent 𝓕 k w K 
 /-- The squared length of a complex amplitude. -/
 noncomputable def amplitudeSq (B : Fin 3 → ℂ) : ℝ := (star B ⬝ᵥ B).re
 
+/-- The inner product of a complex amplitude with itself is the sum of the squares of the absolute
+values of its components. -/
 private lemma star_dotProduct_self (B : Fin 3 → ℂ) : star B ⬝ᵥ B = (amplitudeSq B : ℂ) := by
   have h : (star B ⬝ᵥ B).im = 0 := conj_eq_iff_im.mp (star_dotProduct B B).symm
   apply Complex.ext <;> simp [amplitudeSq, h]
 
+/-- The inner product of the electric amplitude with `k ⨯ B` is `-w̄ |B|²`, where `B` is the
+magnetic amplitude according to Faraday's law. -/
 private lemma star_dotProduct_cross (hw : w ≠ 0) :
     star E ⬝ᵥ crossProduct (fun i => (k i : ℂ)) (waveMagneticField k w E) =
       -(starRingEnd ℂ w) * amplitudeSq (waveMagneticField k w E) := by
@@ -171,6 +175,8 @@ lemma isHermitian_deriv (hK : ∀ i j, HasDerivAt (fun w => K w i j) (K' i j) ω
   filter_upwards [hH] with x hx
   exact (hx.apply i j).symm
 
+/-- The square of the magnetic amplitude depends continuously on the frequency and on the electric
+amplitude if the frequency is not zero. -/
 private lemma continuousAt_amplitudeSq {X : Type*} [TopologicalSpace X] {f : X → ℂ}
     {F : X → Fin 3 → ℂ} {x : X} (hf : ContinuousAt f x) (hF : ContinuousAt F x) (h0 : f x ≠ 0) :
     ContinuousAt (fun y => amplitudeSq (waveMagneticField k (f y) (F y))) x := by
@@ -185,6 +191,8 @@ private lemma continuousAt_amplitudeSq {X : Type*} [TopologicalSpace X] {f : X �
   exact continuous_re.continuousAt.comp
     ((((hs (h 0)).mul (h 0)).add ((hs (h 1)).mul (h 1))).add ((hs (h 2)).mul (h 2)))
 
+/-- The derivative of `f F* ⬝ M F` with respect to a real variable on which the factor `f`, the
+vector `F` and the matrix `M` depend. -/
 private lemma hasDerivAt_quadratic {f : ℝ → ℂ} {f' : ℂ} {F : ℝ → Fin 3 → ℂ} {F' : Fin 3 → ℂ}
     {M : ℝ → Matrix (Fin 3) (Fin 3) ℂ} {M' : Matrix (Fin 3) (Fin 3) ℂ} {x : ℝ}
     (hf : HasDerivAt f f' x) (hF : HasDerivAt F F' x)
@@ -203,6 +211,7 @@ private lemma hasDerivAt_quadratic {f : ℝ → ℂ} {f' : ℂ} {F : ℝ → Fin
   simp only [dotProduct, mulVec, Pi.star_apply, Finset.sum_add_distrib, mul_add]
   ring
 
+/-- For a Hermitian matrix `M` the number `F* ⬝ M G + G* ⬝ M F` is real. -/
 private lemma im_quadratic_of_isHermitian {M : Matrix (Fin 3) (Fin 3) ℂ} (hM : M.IsHermitian)
     (F G : Fin 3 → ℂ) : (star F ⬝ᵥ M.mulVec G + star G ⬝ᵥ M.mulVec F).im = 0 := by
   have h : star G ⬝ᵥ M.mulVec F = starRingEnd ℂ (star F ⬝ᵥ M.mulVec G) := by

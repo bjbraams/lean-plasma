@@ -138,6 +138,7 @@ def IsGyrotropicClosure (B : MagneticField) (pPar pPerp : Time → Space → ℝ
 
 variable {B : MagneticField} {pPar pPerp : Time → Space → ℝ} {t : Time} {x : Space}
 
+/-- The squares of the components of the unit vector along the magnetic field have the sum one. -/
 private lemma sum_sq_div (hB : B t x ≠ 0) : B t x 0 * B t x 0 / ‖B t x‖ ^ 2 +
     B t x 1 * B t x 1 / ‖B t x‖ ^ 2 + B t x 2 * B t x 2 / ‖B t x‖ ^ 2 = 1 := by
   have h : ‖B t x‖ ^ 2 ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.mpr hB)
@@ -179,6 +180,7 @@ namespace Species
 variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : Species}
   {E : ElectricField}
 
+/-- The function `p` in a scalar pressure tensor is the pressure, a third of the trace. -/
 private lemma isScalarPressure_eq
     (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s) p) :
     p = fun t x => pressure (f t x) s := by

@@ -128,6 +128,7 @@ noncomputable def energyVariation (𝓕 : FreeSpace) (A v : Space → EuclideanS
 noncomputable def helicityVariation (A v : Space → EuclideanSpace ℝ (Fin 3)) (a b : Fin 3 → ℝ) :
     ℝ := 2 * ∫ y in Set.Icc a b, ⟪v (pointOfCoord y), (∇ ⨯ A) (pointOfCoord y)⟫_ℝ
 
+/-- The curl of `A + s v` is the curl of `A` plus `s` times the curl of `v`. -/
 private lemma curl_add_smul (hA : Differentiable ℝ A) (hv : Differentiable ℝ v) (s : ℝ) :
     (∇ ⨯ fun x => A x + s • v x) = fun x => (∇ ⨯ A) x + s • (∇ ⨯ v) x := by
   have h1 := curl_add A (s • v) hA (hv.const_smul s)
@@ -326,6 +327,7 @@ lemma isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
 
 -/
 
+/-- The first variation of the magnetic energy is linear in the vector potential. -/
 private lemma energyVariation_add_smul (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A)
     (hv : ContDiff ℝ 2 v) (hw : Continuous w) (a b : Fin 3 → ℝ) (s : ℝ) :
     energyVariation 𝓕 (fun x => A x + s • v x) w a b =
@@ -342,6 +344,7 @@ private lemma energyVariation_add_smul (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A
     ((integrableOn_box (hw.inner c2) a b).const_mul s), integral_const_mul]
   ring
 
+/-- The first variation of the helicity is linear in the vector potential. -/
 private lemma helicityVariation_add_smul (hA : ContDiff ℝ 2 A) (hv : ContDiff ℝ 2 v)
     (hw : Continuous w) (a b : Fin 3 → ℝ) (s : ℝ) :
     helicityVariation (fun x => A x + s • v x) w a b =

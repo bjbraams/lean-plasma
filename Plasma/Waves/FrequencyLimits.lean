@@ -71,6 +71,8 @@ noncomputable def electronIonPermittivity (p Ω μ ω : ℝ) : ColdPermittivity 
   L := 1 - p * (1 + μ) / ((ω + Ω) * (ω - μ * Ω))
   P := 1 - p * (1 + μ) / ω ^ 2
 
+/-- The sum of the contributions of the electrons and the ions to a permittivity, over a common
+denominator. -/
 private lemma one_sub_add_div {ω μ W q : ℝ} (hω : ω ≠ 0) (h₁ : ω + W ≠ 0) (h₂ : ω - μ * W ≠ 0) :
     1 - (q / (ω * (ω + W)) + μ * q / (ω * (ω - μ * W))) =
       1 - q * (1 + μ) / ((ω + W) * (ω - μ * W)) := by
@@ -202,6 +204,8 @@ lemma S_electronIon_eq_zero_iff {P μ ω y : ℝ} (hΩ : Ω ≠ 0) (hP : 0 ≤ P
     ring
   rw [← key, mul_eq_zero, or_iff_left (mul_ne_zero h₁' h₂')]
 
+/-- The expression in the formula for the hybrid frequencies tends to `1 + P + √((1 + P)²)` if the
+mass ratio `μ` tends to zero. -/
 private lemma tendsto_hybrid_coefficients (P : ℝ) :
     Tendsto (fun μ : ℝ => 1 + P + P * μ + μ ^ 2 + √((1 + P + P * μ + μ ^ 2) ^ 2 -
       4 * μ * (P + μ * (1 + P)))) (𝓝 0) (𝓝 (1 + P + √((1 + P) ^ 2))) := by

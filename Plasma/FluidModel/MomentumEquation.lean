@@ -53,6 +53,7 @@ variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 
 -/
 
+/-- The mean velocity is the particle flux divided by the density. -/
 private lemma meanVelocity_eq_div (f : VelocityDistribution) (i : Fin 3) :
     meanVelocity f i = particleFlux f i / density f := rfl
 
@@ -106,6 +107,8 @@ private lemma momentumFlux_eq_flux (hf : HasBoundedVelocities f R)
     PiLp.smul_apply, smul_eq_mul]
   ring
 
+/-- The derivative of the momentum flux in position. The part with the mean velocity is
+differentiated by the product rule, and the derivative of the pressure tensor remains. -/
 private lemma deriv_momentumFlux (hf : HasBoundedVelocities f R) (hn : ∀ t x, density (f t x) ≠ 0)
     (t : Time) (x : Space) (i j : Fin 3) :
     ∂[j] (fun x => momentumFlux (f t x) s i j) x =

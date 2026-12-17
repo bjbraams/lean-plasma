@@ -87,6 +87,8 @@ lemma hasPolynomialGrowth_lorentzForce_apply (t : Time) (x : Space) (i : Fin 3) 
     Fin.reduceFinMk, cross_apply_zero, cross_apply_one, cross_apply_two] <;>
   exact key _ _ _ _ _
 
+/-- The derivative in the direction `w` is the sum of the partial derivatives times the components
+of `w`. -/
 private lemma fderiv_apply_eq_sum' {h : EuclideanSpace ℝ (Fin 3) → ℝ}
     (v w : EuclideanSpace ℝ (Fin 3)) :
     fderiv ℝ h v w = ∑ i, w i * fderiv ℝ h v (EuclideanSpace.single i 1) := by
@@ -96,6 +98,7 @@ private lemma fderiv_apply_eq_sum' {h : EuclideanSpace ℝ (Fin 3) → ℝ}
   conv_lhs => rw [hw, map_sum]
   simp only [map_smul, smul_eq_mul]
 
+/-- The derivative in the direction `w`, multiplied by a weight, as a sum over the components. -/
 private lemma mul_fderiv_eq_sum (v w : EuclideanSpace ℝ (Fin 3))
     (h : EuclideanSpace ℝ (Fin 3) → ℝ) : g v * fderiv ℝ h v w =
       ∑ i, g v * w i * fderiv ℝ h v (EuclideanSpace.single i 1) := by
@@ -151,6 +154,8 @@ lemma integral_mul_fderiv_lorentzForce_of_decaying (hf : HasDecayingVelocities f
 
 -/
 
+/-- The kinetic equation multiplied by a weight `g` of the velocity, solved for the collision term.
+-/
 private lemma IsKineticSolution.mul_collision_eq
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (t : Time) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) : g v * C t x v =
@@ -313,6 +318,7 @@ private lemma div_sum_smul (c : ι → ℝ) {g : ι → Space → EuclideanSpace
   simp only [Space.div, h, Finset.mul_sum]
   exact Finset.sum_comm
 
+/-- The time derivative of a finite sum is the sum of the time derivatives. -/
 private lemma deriv_time_sum {g : ι → Time → ℝ} {t : Time}
     (hg : ∀ i, DifferentiableAt ℝ (g i) t) :
     ∂ₜ (fun t => ∑ i, g i t) t = ∑ i, ∂ₜ (g i) t := by

@@ -131,6 +131,7 @@ lemma periodic_y (f : PeriodicPlane) (t x y : ℝ) : f (t, x, y + 2 * Real.pi) =
 
 -/
 
+/-- The derivative of a periodic function is periodic. -/
 private lemma fderiv_periodic {f : ℝ × ℝ × ℝ → ℝ} {a : ℝ × ℝ × ℝ} (h : ∀ q, f (q + a) = f q)
     (q : ℝ × ℝ × ℝ) : fderiv ℝ f (q + a) = fderiv ℝ f q := by
   rw [← fderiv_comp_add_right, funext h]
@@ -288,6 +289,7 @@ lemma integral_eq_swap (t : ℝ) : integral t f =
   exact (hc.continuousOn.integrableOn_compact (isCompact_uIcc.prod isCompact_uIcc)).mono_set
     (Set.prod_mono Set.uIoc_subset_uIcc Set.uIoc_subset_uIcc)
 
+/-- The integral of the derivative with respect to `y` over a period in `y` is zero. -/
 private lemma integral_dy_line (t x : ℝ) :
     ∫ y in (0 : ℝ)..2 * Real.pi, dy f (t, x, y) = 0 := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hasDerivAt_dy f t x y)
@@ -311,6 +313,8 @@ private lemma integral_dy_line (t x : ℝ) :
     rw [h, sub_self]
   simp only [integral_eq_swap, h1, intervalIntegral.integral_zero]
 
+/-- The derivative with respect to a parameter of an integral over a compact interval is the
+integral of the derivative, if the function and its derivative are continuous. -/
 private lemma hasDerivAt_parametric {F : ℝ → ℝ → ℝ} {F' : ℝ → ℝ → ℝ}
     (hF : Continuous (uncurry F)) (hF' : Continuous (uncurry F'))
     (hd : ∀ t x, HasDerivAt (fun t => F t x) (F' t x) t) (a b t : ℝ) :

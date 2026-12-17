@@ -65,6 +65,7 @@ lemma continuous_plasmaDispersionImag : Continuous plasmaDispersionImag := by
   rw [funext plasmaDispersionImag_def]
   fun_prop
 
+/-- The function `t² / (t² + y²)` with the weight `exp (-t²)` is integrable. -/
 private lemma integrable_sq_div (y : ℝ) :
     Integrable fun t : ℝ => t ^ 2 / (t ^ 2 + y ^ 2) * Real.exp (-t ^ 2) := by
   have h : Integrable fun t : ℝ => Real.exp (-t ^ 2) := by
@@ -74,6 +75,8 @@ private lemma integrable_sq_div (y : ℝ) :
   rw [Real.norm_of_nonneg (by positivity)]
   exact div_le_one_of_le₀ (le_add_of_nonneg_right (sq_nonneg y)) (by positivity)
 
+/-- On the positive imaginary axis the number `1 + z Z(z)` at `z = i y` is the integral of
+`t² / (t² + y²)` with the weight `exp (-t²) / √π`. In particular it is real. -/
 private lemma one_add_mul_plasmaDispersion {y : ℝ} (hy : 0 < y) :
     1 + I * y * plasmaDispersion (I * y) =
       (((√π)⁻¹ * ∫ t : ℝ, t ^ 2 / (t ^ 2 + y ^ 2) * Real.exp (-t ^ 2) : ℝ) : ℂ) := by

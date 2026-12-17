@@ -137,10 +137,12 @@ lemma sum_deriv_mhdStress {𝓕 : FreeSpace} {p : Space → ℝ}
     cross_smul_left, PiLp.smul_apply, smul_eq_mul, mul_zero, zero_add,
     inv_mul_cancel_left₀ 𝓕.μ₀_ne_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
+/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
 private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
   hf.comp ((differentiable_const t).prodMk differentiable_id)
 
+/-- A differentiable function of time and position is differentiable in time at a fixed position. -/
 private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (x : Space) :
     Differentiable ℝ fun t => f t x :=

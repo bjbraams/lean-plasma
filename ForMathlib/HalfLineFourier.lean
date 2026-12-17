@@ -64,6 +64,7 @@ frequency `ω`. -/
 
 variable {f : ℝ → ℂ} {A c : ℝ} {ω : ℂ}
 
+/-- The absolute value of `exp (i ω t)` is `exp (-Im ω t)`. -/
 private lemma norm_phase (ω : ℂ) (t : ℝ) : ‖exp (I * ω * t)‖ = Real.exp (-(ω.im * t)) := by
   rw [norm_exp, re_mul_ofReal, I_mul_re, neg_mul]
 

@@ -153,6 +153,7 @@ lemma enstrophy_eq (h : IsModifiedHasegawaMima σ κ φ) (t t' : ℝ) :
 
 -/
 
+/-- Two functions are equal if their doubles are equal. -/
 private lemma eq_of_add_self_eq {f g : PeriodicPlane} (h : f + f = g + g) : f = g := by
   ext q
   have h1 := congrArg (fun f : PeriodicPlane => f q) h

@@ -200,6 +200,7 @@ noncomputable def lorentzian (Δ U v : ℝ) : ℝ := Δ / (Real.pi * ((v - U) ^ 
 
 variable {Δ U : ℝ}
 
+/-- The derivative of a Lorentzian profile with the center `U` and the width `Δ`. -/
 private lemma hasDerivAt_lorentzian (hΔ : 0 < Δ) (U v : ℝ) : HasDerivAt (lorentzian Δ U)
     (-(2 * Δ * (v - U)) / (Real.pi * ((v - U) ^ 2 + Δ ^ 2) ^ 2)) v := by
   have hπ := Real.pi_pos

@@ -54,6 +54,8 @@ noncomputable def besselJZero (x : ℝ) : ℝ := (besselJ 0 x).re
 /-- The Bessel function `J₁` of a real variable. -/
 noncomputable def besselJOne (x : ℝ) : ℝ := (besselJ 1 x).re
 
+/-- The Bessel function `J₀` as a value of the regularized hypergeometric function at `-(x / 2)²`.
+-/
 private lemma besselJZero_eq (x : ℝ) :
     besselJZero x = (regularizedHGFun 0 {((1 : ℝ) : ℂ)} ((-(x / 2) ^ 2 : ℝ) : ℂ)).re := by
   rw [besselJZero, besselJ_def]
@@ -69,6 +71,8 @@ lemma ofReal_besselJZero (x : ℝ) :
   · simp only [ofReal_re]
   · rw [h, ofReal_im]
 
+/-- The Bessel function `J₁` as `x / 2` times a value of the regularized hypergeometric function at
+`-(x / 2)²`. -/
 private lemma besselJOne_eq (x : ℝ) :
     besselJOne x = x / 2 * (regularizedHGFun 0 {((2 : ℝ) : ℂ)} ((-(x / 2) ^ 2 : ℝ) : ℂ)).re := by
   have h : (x : ℂ) / 2 = ((x / 2 : ℝ) : ℂ) := by push_cast; ring
@@ -88,6 +92,7 @@ lemma besselJZero_zero : besselJZero 0 = 1 := by
 lemma besselJOne_zero : besselJOne 0 = 0 := by
   simp [besselJOne, besselJ_zero]
 
+/-- The derivative of `-(x / 2)²` is `-x / 2`. -/
 private lemma hasDerivAt_arg (x : ℝ) : HasDerivAt (fun x : ℝ => -(x / 2) ^ 2) (-(x / 2)) x := by
   refine (((hasDerivAt_id x).div_const 2).fun_pow 2).fun_neg.congr_deriv ?_
   simp only [id, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
@@ -149,6 +154,7 @@ lemma mul_besselJOneSq_sq (x : ℝ) : x * besselJOneSq (x ^ 2) = besselJOne x :=
   rw [besselJOneSq, besselJOne_eq, show x ^ 2 / 4 = (x / 2) ^ 2 by ring]
   ring
 
+/-- The derivative of `-s / 4` is `-1 / 4`. -/
 private lemma hasDerivAt_neg_div_four (s : ℝ) :
     HasDerivAt (fun s : ℝ => -(s / 4)) (-(1 / 4)) s := ((hasDerivAt_id s).div_const 4).fun_neg
 

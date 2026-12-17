@@ -45,16 +45,19 @@ open scoped Real
 
 -/
 
+/-- A real number is different from a number in the open upper half-plane. -/
 private lemma ofReal_ne {z : ℂ} (hz : 0 < z.im) (t : ℝ) : (t : ℂ) - z ≠ 0 := fun h => by
   have h1 := congrArg Complex.im h
   simp only [sub_im, ofReal_im, zero_im] at h1
   linarith
 
+/-- The sum of a real number and a number in the open upper half-plane is not zero. -/
 private lemma ofReal_add_ne {z : ℂ} (hz : 0 < z.im) (t : ℝ) : (t : ℂ) + z ≠ 0 := fun h => by
   have h1 := congrArg Complex.im h
   simp only [add_im, ofReal_im, zero_im] at h1
   linarith
 
+/-- The function `t exp (-t²) / (t - z)` is integrable for `z` in the open upper half-plane. -/
 private lemma integrable_mul_gaussian_div_sub {z : ℂ} (hz : 0 < z.im) :
     Integrable fun t : ℝ => t * exp (-(t : ℂ) ^ 2) / (t - z) := by
   have hg : Integrable fun t : ℝ => exp (-(t : ℂ) ^ 2) := by

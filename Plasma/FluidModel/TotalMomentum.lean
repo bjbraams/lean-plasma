@@ -106,6 +106,7 @@ noncomputable def plasmaStress (ion electron : Species) (e : ℝ) (fi fe : Veloc
 
 -/
 
+/-- The sum of the masses of two species is not zero. -/
 private lemma mass_add_ne_zero (ion electron : Species) : ion.mass + electron.mass ≠ 0 :=
   (add_pos ion.mass_pos electron.mass_pos).ne'
 

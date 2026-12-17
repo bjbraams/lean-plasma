@@ -173,6 +173,8 @@ structure IsReducedMHD (𝓕 : FreeSpace) (ρ η B₀ : ℝ) (χ ψ : Time → S
 noncomputable def wavePhase (k : Fin 3 → ℝ) (ω : ℝ) (t : Time) (x : Space) : ℝ :=
   k 0 * x 0 + k 1 * x 1 + k 2 * x 2 - ω * t.val
 
+/-- The derivative in the position of a function of the phase `k ⬝ x - ω t` is `k_i` times the
+derivative of the function. -/
 private lemma deriv_comp_wavePhase (k : Fin 3 → ℝ) (ω : ℝ) (t : Time) (x : Space) {g : ℝ → ℝ}
     {g' : ℝ} (hg : HasDerivAt g g' (wavePhase k ω t x)) (i : Fin 3) :
     ∂[i] (fun x => g (wavePhase k ω t x)) x = k i * g' := by
@@ -188,6 +190,8 @@ private lemma deriv_comp_wavePhase (k : Fin 3 → ℝ) (ω : ℝ) (t : Time) (x 
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, hd]
   fin_cases i <;> simp [mul_comm]
 
+/-- The time derivative of a function of the phase `k ⬝ x - ω t` is `-ω` times the derivative of the
+function. -/
 private lemma time_deriv_comp_wavePhase (k : Fin 3 → ℝ) (ω : ℝ) (t : Time) (x : Space) {g : ℝ → ℝ}
     {g' : ℝ} (hg : HasDerivAt g g' (wavePhase k ω t x)) :
     ∂ₜ (fun t => g (wavePhase k ω t x)) t = -(ω * g') := by
@@ -209,13 +213,16 @@ lemma contDiff_planeWaveField {n : WithTop ℕ∞} (a : ℝ) (k : Fin 3 → ℝ)
   have h2 : ContDiff ℝ n fun q : Time × Space => ω * q.1.val := contDiff_const.mul (by fun_prop)
   exact contDiff_const.mul (((((h1 0).add (h1 1)).add (h1 2)).sub h2).cos)
 
+/-- The derivative of `a cos θ` is `-a sin θ`. -/
 private lemma hasDerivAt_mul_cos (a θ : ℝ) :
     HasDerivAt (fun θ => a * Real.cos θ) (-(a * Real.sin θ)) θ := by
   simpa using (Real.hasDerivAt_cos θ).const_mul a
 
+/-- The derivative of `a sin θ` is `a cos θ`. -/
 private lemma hasDerivAt_mul_sin (a θ : ℝ) :
     HasDerivAt (fun θ => a * Real.sin θ) (a * Real.cos θ) θ := (Real.hasDerivAt_sin θ).const_mul a
 
+/-- The derivative of the plane wave `a cos (k ⬝ x - ω t)` in the position. -/
 private lemma deriv_planeWaveField (a : ℝ) (k : Fin 3 → ℝ) (ω : ℝ) (t : Time) (x : Space)
     (i : Fin 3) :
     ∂[i] (planeWaveField a k ω t) x = -(k i * a) * Real.sin (wavePhase k ω t x) := by

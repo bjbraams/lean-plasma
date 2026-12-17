@@ -197,6 +197,8 @@ noncomputable def slowSpeedSq (a c h : ℝ) : ℝ := (a + c - √((a + c) ^ 2 - 
 speed and the Alfvén speed and `h` is the square of the phase speed of the shear wave. -/
 noncomputable def fastSpeedSq (a c h : ℝ) : ℝ := (a + c + √((a + c) ^ 2 - 4 * a * h)) / 2
 
+/-- The discriminant `(a + c)² - 4 a h` in the equation for the slow and fast speeds is not negative
+for `h ≤ c` and `a ≥ 0`. -/
 private lemma speed_discriminant_nonneg (ha : 0 ≤ a) (hc : h ≤ c) :
     0 ≤ (a + c) ^ 2 - 4 * a * h := by
   nlinarith [sq_nonneg (a - c), mul_nonneg ha (sub_nonneg.mpr hc)]

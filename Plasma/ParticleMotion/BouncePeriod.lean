@@ -98,6 +98,7 @@ lemma mass_mul_parallelSpeed (hm : 0 < m) (l : ℝ) :
   have h1 : 2 * m * (E - U l) = m ^ 2 * (2 / m * (E - U l)) := by field_simp
   rw [h1, Real.sqrt_mul (sq_nonneg m), Real.sqrt_sq hm.le, parallelSpeed]
 
+/-- The parallel speed is `√(2 / m) √(E - U)`. -/
 private lemma parallelSpeed_eq (hm : 0 < m) (l : ℝ) :
     parallelSpeed m U E l = √(2 / m) * √(E - U l) := Real.sqrt_mul (by positivity) _
 

@@ -82,16 +82,20 @@ variable {m T A kx kz ν Ω : ℝ} {ω : ℂ}
 
 -/
 
+/-- The distance of `ω` from a real number is at least the imaginary part of `ω`. -/
 private lemma im_le_norm_sub (ω : ℂ) (x : ℝ) : ω.im ≤ ‖ω - x‖ := by
   have h := abs_im_le_norm (ω - x)
   simp only [sub_im, ofReal_im, sub_zero] at h
   exact (le_abs_self _).trans h
 
+/-- A number in the open upper half-plane is different from a real number. -/
 private lemma sub_ne_zero_of_im (hω : 0 < ω.im) (x : ℝ) : ω - x ≠ 0 := fun h => by
   have h1 := im_le_norm_sub ω x
   rw [h, norm_zero] at h1
   linarith
 
+/-- The resonant factor in the response is a continuous function of the parallel velocity if the
+wave grows. -/
 private lemma continuous_parallelResonance_integrand (hω : 0 < ω.im) (A kz ν : ℝ) :
     Continuous fun u : ℝ => (ω + (A - 1) * kz * u) / (ω - ν - kz * u) := by
   refine Continuous.div (by fun_prop) (by fun_prop) fun u => ?_
@@ -103,6 +107,8 @@ private lemma continuous_parallelResonance_integrand (hω : 0 < ω.im) (A kz ν 
 private noncomputable def resonanceBound (m T A kz W : ℝ) : ℝ :=
   ∫ u, maxwellianLine m T u * (W + |(A - 1) * kz| * |u|)
 
+/-- The bound for the numerator of the resonant factor is integrable with the weight of the
+Maxwellian. -/
 private lemma integrable_resonanceBound (hm : 0 < m) (hT : 0 < T) (A kz W : ℝ) :
     Integrable fun u => maxwellianLine m T u * (W + |(A - 1) * kz| * |u|) := by
   have h3 := ((integrable_maxwellianLine_mul_linear hm hT 0 (|(A - 1) * kz|)).norm)
@@ -116,6 +122,7 @@ private lemma integrable_resonanceBound (hm : 0 < m) (hT : 0 < T) (A kz W : ℝ)
   simp only [Pi.add_apply]
   ring
 
+/-- The numerator of the resonant factor grows at most linearly with the parallel velocity. -/
 private lemma norm_numerator_le (ω : ℂ) (A kz u : ℝ) :
     ‖ω + (A - 1) * kz * u‖ ≤ ‖ω‖ + |(A - 1) * kz| * |u| := by
   have h1 : ‖((A - 1) * kz * u : ℂ)‖ = |(A - 1) * kz| * |u| := by

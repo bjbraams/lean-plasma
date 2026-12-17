@@ -114,6 +114,7 @@ namespace IsLinearMode
 
 variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ} {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
 
+/-- The phase `exp (-i k v t)` has the absolute value one. -/
 private lemma norm_phase (k v t : ℝ) : ‖exp (-(I * k * v * t))‖ = 1 := by
   have h : -(I * k * v * t : ℂ) = ((-(k * v * t) : ℝ) : ℂ) * I := by push_cast; ring
   rw [h, norm_exp_ofReal_mul_I]
@@ -233,6 +234,7 @@ section Existence
 
 variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ}
 
+/-- The phase `exp (-i k v t)` of a free particle has the absolute value one. -/
 private lemma norm_orbit_phase (k v t : ℝ) : ‖exp (-(I * k * v * t))‖ = 1 := by
   have h : -(I * k * v * t : ℂ) = ((-(k * v * t) : ℝ) : ℂ) * I := by push_cast; ring
   rw [h, norm_exp_ofReal_mul_I]

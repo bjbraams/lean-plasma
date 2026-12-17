@@ -82,6 +82,7 @@ noncomputable def phaseVelocity (s : Species)
     (z : Space × EuclideanSpace ℝ (Fin 3)) : Space × EuclideanSpace ℝ (Fin 3) :=
   (∑ j, z.2 j • basis j, s.mass⁻¹ • F t z.1 z.2)
 
+/-- The flow as a function of a real time parameter satisfies the equations of motion. -/
 private lemma IsPhaseFlow.hasDerivAt (h : s.IsPhaseFlow F Φ)
     (z : Space × EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
     HasDerivAt (fun r : ℝ => Φ (r • (1 : Time)) z)

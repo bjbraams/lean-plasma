@@ -286,6 +286,8 @@ def IsNormalToBox (v : Space → EuclideanSpace ℝ (Fin 3)) (a b : Fin 3 → �
   ∀ i, ∀ y ∈ Set.Icc a b, ∀ j ≠ i, v (pointOfCoord (Function.update y i (a i))) j = 0 ∧
     v (pointOfCoord (Function.update y i (b i))) j = 0
 
+/-- The cross product of a vector along the axis `i` with another vector has no component along that
+axis. -/
 private lemma cross_apply_eq_zero_of_normal {v w : EuclideanSpace ℝ (Fin 3)} {i : Fin 3}
     (hv : ∀ j ≠ i, v j = 0) : (v ⨯ₑ₃ w) i = 0 := by
   fin_cases i
@@ -293,6 +295,8 @@ private lemma cross_apply_eq_zero_of_normal {v w : EuclideanSpace ℝ (Fin 3)} {
   · exact (cross_apply_one _ _).trans (by rw [hv 0 (by decide), hv 2 (by decide)]; ring)
   · exact (cross_apply_two _ _).trans (by rw [hv 0 (by decide), hv 1 (by decide)]; ring)
 
+/-- The cross product of two vectors that are perpendicular to the axis `i` has only a component
+along that axis. -/
 private lemma cross_apply_eq_zero_of_tangent {v w : EuclideanSpace ℝ (Fin 3)} {i j : Fin 3}
     (hv : v i = 0) (hw : w i = 0) (hj : j ≠ i) : (v ⨯ₑ₃ w) j = 0 := by
   have h0 : (v ⨯ₑ₃ w) 0 = v 1 * w 2 - v 2 * w 1 := cross_apply_zero v w

@@ -67,6 +67,7 @@ extends the Cauchy integral `∫ g v / (v - u) dv` from the open half-plane. -/
 @[expose] noncomputable def cauchyExtension (g : ℝ → ℂ) (u : ℂ) : ℂ :=
   2 * π * I * ∫ s : ℝ in Ioi 0, exp (2 * π * I * s * u) * 𝓕 g s
 
+/-- The absolute value of `exp (2 π i s u)` is `exp (-2 π s Im u)`. -/
 private lemma norm_exp_phase (s : ℝ) (u : ℂ) :
     ‖exp (2 * π * I * s * u)‖ = Real.exp (-(2 * π * s * u.im)) := by
   rw [norm_exp]
@@ -75,12 +76,14 @@ private lemma norm_exp_phase (s : ℝ) (u : ℂ) :
   rw [h, re_ofReal_mul, I_mul_re]
   ring
 
+/-- The absolute value of `exp (2 π i s u)` is at most one for `s ≥ 0` and `Im u ≥ 0`. -/
 private lemma norm_exp_phase_le {s : ℝ} (hs : 0 ≤ s) {u : ℂ} (hu : 0 ≤ u.im) :
     ‖exp (2 * π * I * s * u)‖ ≤ 1 := by
   rw [norm_exp_phase, Real.exp_le_one_iff, neg_nonpos]
   have := Real.pi_pos
   positivity
 
+/-- The function `exp (2 π i s u)` is continuous in `s`. -/
 private lemma continuous_phase (u : ℂ) : Continuous fun s : ℝ => exp (2 * π * I * s * u) := by
   fun_prop
 

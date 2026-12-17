@@ -316,6 +316,8 @@ private lemma stiffness_sub_eq (hp : 0 < pPar) (hB : B ≠ 0) :
   field_simp
   ring
 
+/-- The expression that decides on the stability of compressive modes tends to its value for
+perpendicular propagation as `k_z` tends to zero. -/
 private lemma tendsto_stiffness_sub :
     Filter.Tendsto (fun kz => perpStiffness 𝓕 pPar pPerp B kx kz * (3 * pPar) - (kx * pPerp) ^ 2)
       (nhdsWithin 0 {0}ᶜ)

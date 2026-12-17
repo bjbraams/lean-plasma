@@ -50,9 +50,11 @@ open Complex MeasureTheory Filter Topology
 
 -/
 
+/-- A real number is different from a complex number with nonzero imaginary part. -/
 private lemma ofReal_sub_ne_zero {a : ℂ} (ha : a.im ≠ 0) (v : ℝ) : (v : ℂ) - a ≠ 0 := fun h =>
   ha (by simpa using congrArg im h)
 
+/-- The square of `1 / |v - a|` is at most a multiple of `1 / (1 + v²)` if `a` is not real. -/
 private lemma norm_inv_sub_le {a : ℂ} (ha : a.im ≠ 0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ v : ℝ, ‖((v : ℂ) - a)⁻¹‖ ^ 2 ≤ C * (1 + v ^ 2)⁻¹ := by
   have ha2 : 0 < a.im ^ 2 := by positivity
@@ -68,6 +70,7 @@ private lemma norm_inv_sub_le {a : ℂ} (ha : a.im ≠ 0) :
   have h2 : 0 ≤ (1 + 2 * a.re ^ 2) / a.im ^ 2 := by positivity
   nlinarith [sq_nonneg (v - 2 * a.re), mul_nonneg h2 (sq_nonneg (v - a.re))]
 
+/-- The function `1 / (v - a)` is continuous on the real line if `a` is not real. -/
 private lemma continuous_inv_sub {a : ℂ} (ha : a.im ≠ 0) :
     Continuous fun v : ℝ => ((v : ℂ) - a)⁻¹ :=
   Continuous.inv₀ (by fun_prop) (ofReal_sub_ne_zero ha)
@@ -110,6 +113,8 @@ private lemma hasDerivAt_log_mul_sub {a c : ℂ} (hc : 0 < (c * -a).re) (hcre : 
   refine (h.clog_real (Or.inl hre)).congr_deriv ?_
   rw [mul_one, div_mul_eq_div_div, div_self hc0, one_div]
 
+/-- For large `r` the difference of `log (c (r - a))` and `log r` tends to `log c`, for `c` away
+from the negative real axis. -/
 private lemma tendsto_log_mul_sub (a : ℂ) {c : ℂ} (hc : c ∈ slitPlane) :
     Tendsto (fun r : ℝ => log (c * (r - a)) - Real.log r) atTop (𝓝 (log c)) := by
   have h1 : Tendsto (fun r : ℝ => c * (1 - a * ((r⁻¹ : ℝ) : ℂ))) atTop (𝓝 c) := by
@@ -173,6 +178,7 @@ lemma integral_inv_sub_mul_inv_sub {a b : ℂ} (ha : 0 < a.im) (hb : b.im < 0) :
   field_simp
   ring
 
+/-- The function `1 / (v - b)` tends to zero at both ends of the real line. -/
 private lemma tendsto_inv_sub (b : ℂ) :
     Tendsto (fun v : ℝ => ((v : ℂ) - b)⁻¹) atTop (𝓝 0) ∧
       Tendsto (fun v : ℝ => ((v : ℂ) - b)⁻¹) atBot (𝓝 0) := by
@@ -184,6 +190,7 @@ private lemma tendsto_inv_sub (b : ℂ) :
   · exact h.comp (tendsto_norm_atTop_iff_cobounded.mp (by
       simpa using tendsto_abs_atBot_atTop))
 
+/-- The derivative of `1 / (v - b)` along the real line is `-1 / (v - b)²`. -/
 private lemma hasDerivAt_inv_sub {b : ℂ} (hb : b.im ≠ 0) (v : ℝ) :
     HasDerivAt (fun v : ℝ => ((v : ℂ) - b)⁻¹) (-((v : ℂ) - b)⁻¹ ^ 2) v := by
   have h : HasDerivAt (fun v : ℝ => (v : ℂ) - b) 1 v := (hasDerivAt_id v).ofReal_comp.sub_const b
@@ -198,6 +205,8 @@ lemma integral_inv_sub_sq {b : ℂ} (hb : b.im ≠ 0) : ∫ v : ℝ, ((v : ℂ) 
     (tendsto_inv_sub b).1
   rwa [integral_neg, sub_zero, neg_eq_zero] at h
 
+/-- The integral with a double pole at `b` is equal to the integral with two simple poles, divided
+by `a - b`. -/
 private lemma integral_double_pole {a b : ℂ} (ha : a.im ≠ 0) (hb : b.im ≠ 0) (hab : a ≠ b) :
     ∫ v : ℝ, ((v : ℂ) - a)⁻¹ * ((v : ℂ) - b)⁻¹ ^ 2 =
       (∫ v : ℝ, ((v : ℂ) - a)⁻¹ * ((v : ℂ) - b)⁻¹) / (a - b) := by

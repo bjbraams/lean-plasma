@@ -55,6 +55,8 @@ namespace Real
 
 -/
 
+/-- The Fourier integral of the normalized Gaussian function of two variables at the frequency
+`(p, q)` converges and is equal to `exp (-(p² + q²) / (4 β))`. -/
 private lemma gaussian_mul_exp {β : ℝ} (hβ : 0 < β) (p q : ℝ) :
     Integrable (fun v : ℝ × ℝ => ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ) *
         cexp ((p * v.1 + q * v.2 : ℝ) * I)) ∧
@@ -166,6 +168,7 @@ lemma integrable_gaussian_plane {β : ℝ} (hβ : 0 < β) :
   rw [← Real.exp_add]
   ring_nf
 
+/-- The normalized Gaussian function of two variables is integrable. -/
 private lemma integrable_gaussian {β : ℝ} (hβ : 0 < β) :
     Integrable fun v : ℝ × ℝ => ((β / π * rexp (-β * (v.1 ^ 2 + v.2 ^ 2)) : ℝ) : ℂ) := by
   simpa using (gaussian_mul_exp hβ 0 0).1
@@ -189,6 +192,7 @@ private lemma integral_mul_besselJZero {F : ℝ × ℝ → ℂ} (hF : Integrable
         (.of_forall fun p => mul_comm _ _)
     rw [norm_exp_ofReal_mul_I]
 
+/-- The Bessel function `J₀` of a real argument is at most one in absolute value. -/
 private lemma abs_besselJZero_le_one (x : ℝ) : |besselJZero x| ≤ 1 := by
   have h1 := integral_cexp_mul_cos_sub x 0
   have h2 : ‖∫ θ in (0 : ℝ)..2 * π, cexp (x * cos (θ - 0) * I)‖ ≤ 1 * |2 * π - 0| := by

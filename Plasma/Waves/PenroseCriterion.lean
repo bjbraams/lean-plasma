@@ -120,6 +120,7 @@ lemma penroseIntegral_nonpos {w : ℝ} (h : ∀ v, F v ≤ F w) : penroseIntegra
 
 namespace IsSmoothProfile
 
+/-- A smooth profile is differentiable. -/
 private lemma differentiable (hF : IsSmoothProfile F) : Differentiable ℝ F :=
   hF.contDiff.differentiable (by norm_num)
 
@@ -135,6 +136,8 @@ lemma integrable_deriv (hF : IsSmoothProfile F) : Integrable (deriv F) := by
 lemma integrable_ofReal_deriv (hF : IsSmoothProfile F) :
     Integrable fun v => ((deriv F v : ℝ) : ℂ) := hF.integrable_deriv.ofReal
 
+/-- The derivatives up to the third order of `F'` with complex values are the derivatives of `F'`
+with real values. -/
 private lemma iteratedDeriv_ofReal_deriv (hF : IsSmoothProfile F) {j : ℕ} (hj : j ≤ 3) :
     iteratedDeriv j (fun v => ((deriv F v : ℝ) : ℂ)) =
       fun v => ((iteratedDeriv (j + 1) F v : ℝ) : ℂ) := by

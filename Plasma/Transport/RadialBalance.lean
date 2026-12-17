@@ -80,6 +80,8 @@ namespace IsRadialBalance
 
 variable {U G Q : ℝ → ℝ → ℝ}
 
+/-- The integral of the derivative of the flux from the axis to the radius `a` is the flux at `a`,
+since the flux at the axis is zero. -/
 private lemma integral_deriv_flux (h : IsRadialBalance U G Q) (t a : ℝ) :
     ∫ r in (0 : ℝ)..a, deriv (G t) r = G t a := by
   have hG : ContDiff ℝ 1 (G t) := h.contDiff_flux.comp (contDiff_const.prodMk contDiff_id)

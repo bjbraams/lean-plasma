@@ -109,6 +109,7 @@ lemma radialUnit_cross_azimuthalUnit (φ : ℝ) : radialUnit φ ⨯ₑ₃ azimut
 
 variable {R φ Z : ℝ}
 
+/-- The chain rule for a function on space along a curve, in terms of partial derivatives. -/
 private lemma hasDerivAt_comp_curve {f : Space → ℝ} {γ : ℝ → Space} {t : ℝ} {a : Fin 3 → ℝ}
     (hf : DifferentiableAt ℝ f (γ t)) (hγ : HasDerivAt γ (∑ i, a i • (basis i : Space)) t) :
     HasDerivAt (fun t => f (γ t)) (∑ i, a i * ∂[i] f (γ t)) t := by
@@ -195,15 +196,18 @@ noncomputable def azimuthalComponent (v : Space → EuclideanSpace ℝ (Fin 3)) 
 noncomputable def axialComponent (v : Space → EuclideanSpace ℝ (Fin 3)) (R φ Z : ℝ) : ℝ :=
   ⟪axialUnit, v (cylindricalPoint R φ Z)⟫_ℝ
 
+/-- The radial component is `cos φ v_x + sin φ v_y`. -/
 private lemma radialComponent_eq (R φ Z : ℝ) : radialComponent v R φ Z =
     cos φ * v (cylindricalPoint R φ Z) 0 + sin φ * v (cylindricalPoint R φ Z) 1 := by
   simp [radialComponent, inner_eq_three, radialUnit]
 
+/-- The azimuthal component is `cos φ v_y - sin φ v_x`. -/
 private lemma azimuthalComponent_eq (R φ Z : ℝ) : azimuthalComponent v R φ Z =
     cos φ * v (cylindricalPoint R φ Z) 1 - sin φ * v (cylindricalPoint R φ Z) 0 := by
   simp [azimuthalComponent, inner_eq_three, azimuthalUnit]
   ring
 
+/-- The axial component is the third Cartesian component. -/
 private lemma axialComponent_eq (R φ Z : ℝ) : axialComponent v R φ Z =
     v (cylindricalPoint R φ Z) 2 := by
   simp [axialComponent, inner_eq_three, axialUnit]
@@ -275,10 +279,11 @@ lemma curl_cylindrical (hR : R ≠ 0) (hv : DifferentiableAt ℝ v (cylindricalP
 lemma cylindricalPoint_zero (φ Z : ℝ) : cylindricalPoint 0 φ Z = Z • basis 2 := by
   simp [cylindricalPoint]
 
+/-- The point with given cylindrical coordinates depends continuously on the radius. -/
 private lemma continuous_cylindricalPoint_radius (φ Z : ℝ) :
-    Continuous fun R => cylindricalPoint R φ Z := by
-  unfold cylindricalPoint
-  fun_prop
+    Continuous fun R => cylindricalPoint R φ Z :=
+  (((continuous_mul_const _).smul continuous_const).add
+    ((continuous_mul_const _).smul continuous_const)).add continuous_const
 
 /-- A vector field that is continuous on the axis and has radial and azimuthal components that do
 not depend on `φ` is parallel to the axis at the points of the axis. -/

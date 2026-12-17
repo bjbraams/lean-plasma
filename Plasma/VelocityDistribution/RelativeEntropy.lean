@@ -70,6 +70,7 @@ variable {f g : VelocityDistribution}
 noncomputable def relativeEntropy (f g : VelocityDistribution) : ℝ :=
   ∫ v, f v * Real.log (f v / g v)
 
+/-- The relative entropy density `b klFun (a / b)` is `a log (a / b) + b - a`. -/
 private lemma mul_klFun_div {a b : ℝ} (hb : 0 < b) :
     b * klFun (a / b) = a * Real.log (a / b) + b - a := by
   rw [klFun_apply]
@@ -165,6 +166,8 @@ lemma log_maxwellian_div (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
   rw [maxwellian, mul_div_right_comm, Real.log_mul (by positivity) (Real.exp_ne_zero _),
     Real.log_exp, ← sub_eq_add_neg]
 
+/-- A distribution function with finite density and energy has a finite second moment about any
+velocity `u`. -/
 private lemma integrable_norm_sub_sq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) :
     Integrable fun v => ‖v - u‖ ^ 2 * f v := by
   refine (((integrable_sub_mul_sub_mul h0 h2 u 0 0).add
@@ -173,6 +176,8 @@ private lemma integrable_norm_sub_sq (h0 : Integrable f) (h2 : Integrable fun v 
   simp only [Pi.add_apply, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three, PiLp.sub_apply]
   ring
 
+/-- The logarithm of a Maxwellian is integrable with the weight of a distribution function of finite
+density and energy. -/
 private lemma integrable_mul_log_maxwellian (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
     (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) :
     Integrable fun v => f v * Real.log (s.maxwellian kB T n u v / f₀) := by

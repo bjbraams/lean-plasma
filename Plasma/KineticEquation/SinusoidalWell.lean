@@ -130,6 +130,7 @@ private lemma integral_passing (a : ℝ) (hW : 0 < W) {φ : ℝ} (hφ : 0 ≤ φ
     setIntegral_congr_fun measurableSet_Ioo heq, integral_const_mul, hI, zero_add]
   ring
 
+/-- The Abel transform of the distribution function of the trapped electrons. -/
 private lemma abelTransform_trapped (hW : 0 < W) {φ : ℝ} (hφ : 0 ≤ φ) :
     abelTransform (sinusoidalWellTrapped k a W) φ =
       2 * a * √φ - 2 * a * (√(W + φ) - √W) - √2 * k ^ 2 / 2 * φ := by

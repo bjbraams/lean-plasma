@@ -61,6 +61,8 @@ noncomputable def abelTransform (g : ℝ → ℝ) (x : ℝ) : ℝ := ∫ t in 0.
 lemma abelTransform_def (g : ℝ → ℝ) (x : ℝ) :
     abelTransform g x = ∫ t in 0..x, g t / √(x - t) := (rfl)
 
+/-- The derivative of `arcsin ((2 s - a - b) / (b - a))` is `1 / (√(b - s) √(s - a))` for
+`a < s < b`. -/
 private lemma hasDerivAt_arcsin_affine {a b s : ℝ} (hs : s ∈ Ioo a b) :
     HasDerivAt (fun s => Real.arcsin ((2 * s - a - b) / (b - a)))
       (1 / (√(b - s) * √(s - a))) s := by
@@ -104,6 +106,9 @@ lemma integral_one_div_sqrt_mul_sqrt {a b : ℝ} (hab : a < b) :
     neg_div, div_self h, Real.arcsin_neg, Real.arcsin_one]
   ring
 
+/-- For `0 < t < x` the function `g t / (√(s - t) √(x - s))` of `s` is integrable on `(0, x]` with
+the integral `π g t`. The real square root of a negative number is zero, so only `s > t`
+contributes. -/
 private lemma setIntegral_kernel {g : ℝ → ℝ} {x t : ℝ} (ht : t ∈ Ioo 0 x) :
     IntegrableOn (fun s => g t / √(s - t) / √(x - s)) (Ioc 0 x) ∧
       ∫ s in Ioc 0 x, g t / √(s - t) / √(x - s) = Real.pi * g t := by
@@ -195,6 +200,7 @@ lemma eq_of_abelTransform_eq {g₁ g₂ : ℝ → ℝ} (h₁ : Continuous g₁) 
 
 -/
 
+/-- The function `1 / √(x - t)` is integrable on `[0, x]` with the integral `2 √x`. -/
 private lemma integral_one_div_sqrt {x : ℝ} (hx : 0 ≤ x) :
     IntervalIntegrable (fun t => 1 / √(x - t)) volume 0 x ∧
       ∫ t in 0..x, 1 / √(x - t) = 2 * √x := by
@@ -250,6 +256,7 @@ lemma abelTransform_sqrt {x : ℝ} (hx : 0 ≤ x) :
   simp only [one_div, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   ring
 
+/-- The Abel transform of `1 / √(c + t)` is `2 arctan √(x / c)`. -/
 private lemma abelTransform_one_div_sqrt_add {c x : ℝ} (hc : 0 < c) (hx : 0 ≤ x) :
     abelTransform (fun t => 1 / √(c + t)) x = 2 * Real.arctan √(x / c) := by
   have hcont : ContinuousOn (fun t => -(2 * Real.arctan √((x - t) / (c + t)))) (Icc 0 x) := by

@@ -153,6 +153,7 @@ private noncomputable def parallelDefect (x : E) : E →L[ℝ] E :=
   ‖x‖ ^ 2 • ContinuousLinearMap.id ℝ E - (innerSL ℝ x).smulRight x
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The vector `‖x‖² D - ⟪x, D⟫ x`, which is zero if `D` is parallel to `x`. -/
 private lemma parallelDefect_apply (x D : E) :
     parallelDefect x D = ‖x‖ ^ 2 • D - ⟪x, D⟫_ℝ • x := by
   simp [parallelDefect]

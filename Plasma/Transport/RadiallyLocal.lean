@@ -114,11 +114,14 @@ noncomputable def localOperator (f : ℝ × ℝ × ℝ → ℝ) (q : ℝ × ℝ 
 noncomputable def surfaceIntegral (h : ℝ × ℝ × ℝ → ℝ) (r : ℝ) : ℝ :=
   ∫ w in Icc ((0, -m.U) : ℝ × ℝ) (2 * Real.pi, m.U), h (r, w)
 
+/-- A continuous function is integrable over the poloidal angle and the bounded range of parallel
+velocities at each radius. -/
 private lemma integrableOn {h : ℝ × ℝ × ℝ → ℝ} (hh : Continuous h) (r : ℝ) :
     IntegrableOn (fun w : ℝ × ℝ => h (r, w)) (Icc ((0, -m.U) : ℝ × ℝ) (2 * Real.pi, m.U)) :=
   (hh.comp (by fun_prop : Continuous fun w : ℝ × ℝ => (r, w))).continuousOn.integrableOn_compact
     isCompact_Icc
 
+/-- The derivative of a continuously differentiable function in a fixed direction is continuous. -/
 private lemma continuous_partial {h : ℝ × ℝ × ℝ → ℝ} (hh : ContDiff ℝ 1 h) (v : ℝ × ℝ × ℝ) :
     Continuous fun q => fderiv ℝ h q v :=
   (hh.continuous_fderiv one_ne_zero).clm_apply continuous_const
@@ -159,6 +162,7 @@ private lemma surfaceIntegral_divergence {P Q : ℝ × ℝ × ℝ → ℝ} (hP :
   simp only [hper, hend, intervalIntegral.integral_zero, sub_self, zero_add] at h1
   simpa [surfaceIntegral] using h1
 
+/-- The product rule for the derivative in a fixed direction. -/
 private lemma fderiv_mul_apply {h k : ℝ × ℝ × ℝ → ℝ} (hh : ContDiff ℝ 1 h) (hk : ContDiff ℝ 1 k)
     (q v : ℝ × ℝ × ℝ) :
     fderiv ℝ (fun q => h q * k q) q v = h q * fderiv ℝ k q v + k q * fderiv ℝ h q v := by

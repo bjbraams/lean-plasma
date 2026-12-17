@@ -107,17 +107,20 @@ lemma fderiv_coordinateVelocity (hinv : (fderiv ℝ (ψ t) z).IsInvertible) (W :
 
 -/
 
+/-- The derivative of the coordinates with respect to the point at a fixed time. -/
 private lemma slice (hψ : ContDiff ℝ 2 ↿ψ) (t : ℝ) (z : V) :
     HasFDerivAt (ψ t) ((fderiv ℝ ↿ψ (t, z)).comp (.inr ℝ ℝ V)) z :=
   HasFDerivAt.comp (f := fun z => (t, z)) z (hψ.differentiable two_ne_zero (t, z)).hasFDerivAt
     ((hasFDerivAt_const t z).prodMk (hasFDerivAt_id z))
 
+/-- The derivative of the coordinates with respect to time at a fixed point. -/
 private lemma slice_time (hψ : ContDiff ℝ 2 ↿ψ) (t : ℝ) (z : V) :
     HasDerivAt (fun t => ψ t z) (fderiv ℝ ↿ψ (t, z) (1, 0)) t :=
   HasFDerivAt.comp_hasDerivAt (f := fun t : ℝ => (t, z)) t
     (hψ.differentiable two_ne_zero (t, z)).hasFDerivAt
     ((hasDerivAt_id t).prodMk (hasDerivAt_const t z))
 
+/-- The derivative of the coordinates with respect to time and point is differentiable. -/
 private lemma differentiable_fderiv_uncurry (hψ : ContDiff ℝ 2 ↿ψ) :
     Differentiable ℝ (fderiv ℝ ↿ψ) :=
   (hψ.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero

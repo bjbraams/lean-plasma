@@ -117,6 +117,7 @@ private lemma div_sum_smul (c : ι → ℝ) {g : ι → Space → EuclideanSpace
   simp only [Space.div, h, Finset.mul_sum]
   exact Finset.sum_comm
 
+/-- The time derivative of a finite sum is the sum of the time derivatives. -/
 private lemma deriv_time_sum {g : ι → Time → ℝ} {t : Time}
     (hg : ∀ i, DifferentiableAt ℝ (g i) t) :
     ∂ₜ (fun t => ∑ i, g i t) t = ∑ i, ∂ₜ (g i) t := by
@@ -163,6 +164,7 @@ lemma charge_conservation {C : ι → Time → Space → EuclideanSpace ℝ (Fin
 
 -/
 
+/-- The kinetic energy is a continuously differentiable function of the velocity. -/
 private lemma contDiff_kineticEnergy (s : Species) : ContDiff ℝ 1 s.kineticEnergy :=
   (contDiff_const.mul (contDiff_id.inner ℝ contDiff_id)).div_const 2
 

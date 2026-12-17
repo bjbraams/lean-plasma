@@ -96,6 +96,8 @@ lemma integral_prod_mul_gaussianDistribution (hw : ∀ i, w i ≠ 0) (g : Fin 3 
   rw [integral_gaussianReal_eq_integral_smul (hw i)]
   rfl
 
+/-- A product over the three components in which all factors but one are equal to one is that
+factor. -/
 private lemma prod_update_one (i : Fin 3) (g : ℝ → ℝ) (x : Fin 3 → ℝ) :
     ∏ k, (Function.update (fun _ _ => (1 : ℝ)) i g : Fin 3 → ℝ → ℝ) k (x k) = g (x i) := by
   rw [Finset.prod_eq_single i]
@@ -158,6 +160,7 @@ lemma meanVelocity_gaussianDistribution (hw : ∀ i, w i ≠ 0) (hn : n ≠ 0) :
     integral_comp_apply_mul_gaussianDistribution hw i (fun x => x), integral_id_gaussianReal,
     mul_div_cancel_left₀ _ hn]
 
+/-- The first moment of a Gaussian measure about its mean is zero. -/
 private lemma integral_sub_gaussianReal (μ : ℝ) (v : ℝ≥0) :
     ∫ x, (x - μ) ∂(gaussianReal μ v) = 0 := by
   have h : Integrable (fun x : ℝ => x) (gaussianReal μ v) :=
@@ -165,6 +168,7 @@ private lemma integral_sub_gaussianReal (μ : ℝ) (v : ℝ≥0) :
   rw [integral_sub h (integrable_const _), integral_id_gaussianReal]
   simp
 
+/-- The second moment of a Gaussian measure about its mean is the variance. -/
 private lemma integral_sub_sq_gaussianReal (μ : ℝ) (v : ℝ≥0) :
     ∫ x, (x - μ) * (x - μ) ∂(gaussianReal μ v) = v := by
   have h := TauCeti.Probability.centralMoment_id_two_mul_gaussianReal μ v 1

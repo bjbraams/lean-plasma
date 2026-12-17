@@ -209,6 +209,8 @@ noncomputable def reflectVelocity (i : Fin 3) (v : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun j => if j = i then -v j else v j
 
+/-- The reflection of one component of the velocity preserves volume, and applied twice it is the
+identity. -/
 private lemma measurePreserving_reflectVelocity (i : Fin 3) :
     MeasurePreserving (reflectVelocity i) ∧ Function.Involutive (reflectVelocity i) := by
   let e : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) :=

@@ -354,12 +354,18 @@ noncomputable def timeSpaceInclusion :
     Time × Space →L[ℝ] Time × Space × EuclideanSpace ℝ (Fin 3) :=
   (ContinuousLinearMap.fst ℝ Time Space).prod ((ContinuousLinearMap.snd ℝ Time Space).prod 0)
 
+/-- The inclusion maps the pair of a time and a position to the same point with the velocity zero.
+-/
 private lemma incl_apply (p : Time × Space) : timeSpaceInclusion p = (p.1, p.2, 0) := rfl
 
+/-- The inclusion of time and position in the space of time, position and velocity has at most the
+norm one. -/
 private lemma norm_incl_le : ‖timeSpaceInclusion‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun p => by
     simp [incl_apply, Prod.norm_def]
 
+/-- The derivative of the product of a weight and the distribution function with respect to time and
+position at a fixed velocity. -/
 private lemma hasFDerivAt_parameter (h : HasDecayingVelocities f N) (p : Time × Space)
     (v : EuclideanSpace ℝ (Fin 3)) : HasFDerivAt (fun p : Time × Space => g v * f p.1 p.2 v)
       (g v • (fderiv ℝ ↿f (p.1, p.2, v)).comp timeSpaceInclusion) p :=
@@ -367,6 +373,8 @@ private lemma hasFDerivAt_parameter (h : HasDecayingVelocities f N) (p : Time ×
     (h.contDiff.differentiable one_ne_zero _).hasFDerivAt
     (hasFDerivAt_fst.prodMk (hasFDerivAt_snd.prodMk (hasFDerivAt_const v p)))).const_mul (g v)
 
+/-- The derivative with respect to time and position of the weighted distribution function is
+continuous in the velocity. -/
 private lemma continuous_parameter (h : HasDecayingVelocities f N) (hg : HasGrowthDegree g k)
     (p : Time × Space) :
     Continuous fun v => g v • (fderiv ℝ ↿f (p.1, p.2, v)).comp timeSpaceInclusion :=
@@ -374,6 +382,9 @@ private lemma continuous_parameter (h : HasDecayingVelocities f N) (hg : HasGrow
     (by fun_prop : Continuous fun v : EuclideanSpace ℝ (Fin 3) => (p.1, p.2, v))).clm_comp
       continuous_const)
 
+/-- The derivative with respect to time and position of the weighted distribution function is at
+most `C D / (1 + ‖v‖)⁴`, if `C` and `D` are the constants in the bounds for the weight and for the
+derivative of the distribution function. -/
 private lemma norm_parameter_le (hkN : k + 4 ≤ N) {C D : ℝ} {p : Time × Space}
     {v : EuclideanSpace ℝ (Fin 3)} (hC : |g v| ≤ C * (1 + ‖v‖) ^ k)
     (hD : ‖fderiv ℝ ↿f (p.1, p.2, v)‖ ≤ D * ((1 + ‖v‖) ^ N)⁻¹) :
@@ -386,6 +397,8 @@ private lemma norm_parameter_le (hkN : k + 4 ≤ N) {C D : ℝ} {p : Time × Spa
       mul_le_mul_of_nonneg_left norm_incl_le (norm_nonneg _)
     _ ≤ _ := by rwa [mul_one]
 
+/-- The derivative with respect to time and position of the weighted distribution function is
+integrable over the velocities. -/
 private lemma integrable_parameter (h : HasDecayingVelocities f N) (hg : HasGrowthDegree g k)
     (hkN : k + 4 ≤ N) (p : Time × Space) :
     Integrable fun v => g v • (fderiv ℝ ↿f (p.1, p.2, v)).comp timeSpaceInclusion := by
@@ -428,6 +441,8 @@ lemma differentiable_moment_space (h : HasDecayingVelocities f N) (hg : HasGrowt
     (f := fun x => (t, x)) x (h.hasFDerivAt_moment hg hkN (t, x))
     ((hasFDerivAt_const t x).prodMk (hasFDerivAt_id x))).differentiableAt
 
+/-- The weighted time derivative of the distribution function as a component of the derivative with
+respect to time and position. -/
 private lemma mul_deriv_time (h : HasDecayingVelocities f N) (t : Time) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) : g v * ∂ₜ (fun t => f t x v) t =
       (g v • (fderiv ℝ ↿f (t, x, v)).comp timeSpaceInclusion) (1, 0) := by
@@ -438,6 +453,8 @@ private lemma mul_deriv_time (h : HasDecayingVelocities f N) (t : Time) (x : Spa
   rw [Time.deriv_eq, hd.fderiv]
   rfl
 
+/-- The weighted derivative of the distribution function in the position as a component of the
+derivative with respect to time and position. -/
 private lemma mul_deriv_space (h : HasDecayingVelocities f N) (t : Time) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) (j : Fin 3) : g v * ∂[j] (fun x => f t x v) x =
       (g v • (fderiv ℝ ↿f (t, x, v)).comp timeSpaceInclusion) (0, basis j) := by

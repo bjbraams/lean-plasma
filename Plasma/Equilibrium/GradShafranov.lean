@@ -87,6 +87,7 @@ namespace IsAxisymmetricField
 
 variable {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ} {R φ Z : ℝ}
 
+/-- The components of an axisymmetric field are `-ψ_Z / R`, `F / R` and `ψ_R / R`. -/
 private lemma components (h : IsAxisymmetricField B ψ F) (hR : 0 < R) (φ Z : ℝ) :
     radialComponent B R φ Z = -(deriv (ψ R) Z / R) ∧ azimuthalComponent B R φ Z = F R Z / R ∧
       axialComponent B R φ Z = deriv (fun r => ψ r Z) R / R := by
