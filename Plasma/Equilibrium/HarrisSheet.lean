@@ -60,6 +60,7 @@ structure HarrisSheet where
   a : ℝ
   /-- The plasma pressure far from the sheet. -/
   p₀ : ℝ
+  /-- The thickness of the sheet is positive. -/
   a_pos : 0 < a
 
 namespace HarrisSheet

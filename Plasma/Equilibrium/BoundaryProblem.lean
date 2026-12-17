@@ -72,18 +72,25 @@ open Filter InnerProductSpace Matrix Space Topology
 pressure `P(ψ)` and the toroidal field function `G(ψ)`, with the value `ψb` on the boundary. -/
 structure IsFixedBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (ψb : ℝ)
     (ψ : ℝ → ℝ → ℝ) : Prop where
+  /-- The region of the plasma is open. -/
   isOpen : IsOpen Ω
+  /-- The region of the plasma is bounded. -/
   isBounded : Bornology.IsBounded Ω
+  /-- The closure of the region lies in the half-plane `R > 0`. -/
   radius_pos : ∀ x ∈ closure Ω, 0 < x.1
+  /-- The flux function is twice continuously differentiable in the region. -/
   contDiffOn : ContDiffOn ℝ 2 (Function.uncurry ψ) Ω
+  /-- The flux function is continuous on the closure of the region. -/
   continuousOn : ContinuousOn (Function.uncurry ψ) (closure Ω)
   /-- The pressure is differentiable at the values of the flux function in the plasma. -/
   differentiableAt_pressure : ∀ x ∈ Ω, DifferentiableAt ℝ P (ψ x.1 x.2)
   /-- The toroidal field function is differentiable at the values of the flux function in the
   plasma. -/
   differentiableAt_toroidalField : ∀ x ∈ Ω, DifferentiableAt ℝ G (ψ x.1 x.2)
+  /-- The Grad–Shafranov equation `Δ* ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` in the region. -/
   equation : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
     -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
+  /-- The flux function has the value `ψb` on the boundary of the region. -/
   boundary : ∀ x ∈ frontier Ω, ψ x.1 x.2 = ψb
 
 /-- The flux function `ψ` and the region `Ω` of the plasma are a solution of the free-boundary
@@ -91,26 +98,40 @@ problem in the chamber `W` with the density `J` of the external toroidal current
 of `J` in the plasma do not enter. -/
 structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → ℝ → ℝ) (W Ω : Set (ℝ × ℝ)) (ψb : ℝ)
     (ψ : ℝ → ℝ → ℝ) : Prop where
+  /-- The region of the plasma is open. -/
   isOpen : IsOpen Ω
+  /-- The region of the plasma is connected. -/
   isConnected : IsConnected Ω
+  /-- The region of the plasma is bounded. -/
   isBounded : Bornology.IsBounded Ω
+  /-- The closure of the region lies in the half-plane `R > 0`. -/
   radius_pos : ∀ x ∈ closure Ω, 0 < x.1
+  /-- The closure of the region lies in the chamber. -/
   subset_chamber : closure Ω ⊆ W
+  /-- The flux function is continuously differentiable in the half-plane `R > 0`. -/
   contDiffOn : ContDiffOn ℝ 1 (Function.uncurry ψ) {x | 0 < x.1}
+  /-- The flux function is twice continuously differentiable in the plasma. -/
   contDiffOn_plasma : ContDiffOn ℝ 2 (Function.uncurry ψ) Ω
   /-- The pressure is differentiable at the values of the flux function in the plasma. -/
   differentiableAt_pressure : ∀ x ∈ Ω, DifferentiableAt ℝ P (ψ x.1 x.2)
   /-- The toroidal field function is differentiable at the values of the flux function in the
   plasma. -/
   differentiableAt_toroidalField : ∀ x ∈ Ω, DifferentiableAt ℝ G (ψ x.1 x.2)
+  /-- The Grad–Shafranov equation `Δ* ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` in the plasma. -/
   equation_plasma : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
     -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
+  /-- The flux function is twice continuously differentiable outside the plasma. -/
   contDiffOn_vacuum : ContDiffOn ℝ 2 (Function.uncurry ψ) ({x | 0 < x.1} \ closure Ω)
+  /-- The equation `Δ* ψ = -μ₀ R J` with the external current outside the plasma. -/
   equation_vacuum : ∀ x, 0 < x.1 → x ∉ closure Ω →
     gradShafranovOperator ψ x.1 x.2 = -(μ₀ * x.1 * J x.1 x.2)
+  /-- The flux function is greater than `ψb` in the plasma. -/
   lt_of_mem : ∀ x ∈ Ω, ψb < ψ x.1 x.2
+  /-- The flux function has the value `ψb` on the boundary of the plasma. -/
   boundary : ∀ x ∈ frontier Ω, ψ x.1 x.2 = ψb
+  /-- The flux function tends to zero at the axis `R = 0`. -/
   axis : ∀ Z, Tendsto (Function.uncurry ψ) (𝓝[{x | 0 < x.1}] (0, Z)) (𝓝 0)
+  /-- The flux function tends to zero at infinity in the half-plane `R > 0`. -/
   infinity : Tendsto (Function.uncurry ψ) (cocompact (ℝ × ℝ) ⊓ 𝓟 {x | 0 < x.1}) (𝓝 0)
 
 /-- A solution of the free-boundary problem is a solution of the fixed-boundary problem in the
@@ -137,10 +158,14 @@ lemma IsFreeBoundarySolution.isFixedBoundarySolution {μ₀ : ℝ} {P G : ℝ �
 /-- The point `(R, Z)` is an X-point of the flux function. The gradient vanishes and the determinant
 of the second derivatives is negative. -/
 structure IsXPoint (ψ : ℝ → ℝ → ℝ) (R Z : ℝ) : Prop where
+  /-- The derivative with respect to `R` vanishes. -/
   deriv_radius : deriv (fun r => ψ r Z) R = 0
+  /-- The derivative with respect to `Z` vanishes. -/
   deriv_height : deriv (ψ R) Z = 0
+  /-- The determinant `ψ_RR ψ_ZZ - ψ_RZ²` of the second derivatives is negative. -/
   hessian_neg : deriv (fun r => deriv (fun r => ψ r Z) r) R * deriv (deriv (ψ R)) Z -
     deriv (fun r => deriv (ψ r) Z) R ^ 2 < 0
+  /-- The flux function is twice continuously differentiable at the point. -/
   contDiffAt : ContDiffAt ℝ 2 (Function.uncurry ψ) (R, Z)
 
 /-- The plasma is limited. Its boundary touches the wall of the chamber. -/

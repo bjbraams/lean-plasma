@@ -78,9 +78,13 @@ open Time Space InnerProductSpace Electromagnetism MeasureTheory VelocityDistrib
 /-- The function `G` of the energy is zero at `e₀`, and its slope is between `-K` and `-k`, where
 `k` is positive. -/
 structure IsEnergyProfile (G : ℝ → ℝ) (e₀ k K : ℝ) : Prop where
+  /-- The lower bound `k` of the slope is positive. -/
   pos : 0 < k
+  /-- The function is zero at `e₀`. -/
   eq_zero : G e₀ = 0
+  /-- The function decreases at least with the slope `k`. -/
   le_sub : ∀ e e', e ≤ e' → k * (e' - e) ≤ G e - G e'
+  /-- The function decreases at most with the slope `K`. -/
   sub_le : ∀ e e', e ≤ e' → G e - G e' ≤ K * (e' - e)
 
 /-- A linear function of the energy with the slope `-k` satisfies the assumptions. -/

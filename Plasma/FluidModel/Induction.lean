@@ -67,7 +67,9 @@ variable {𝓕 : FreeSpace} {E : ElectricField} {B : MagneticField} {J : Current
 and Ampère's law without the displacement current. -/
 structure IsLowFrequencyEvolution (𝓕 : FreeSpace) (E : ElectricField) (B : MagneticField)
     (J : CurrentDensity) : Prop where
+  /-- Faraday's law `∂B/∂t = -∇ ⨯ E`. -/
   faraday : ∀ t x, ∂ₜ (fun t => B t x) t = -(∇ ⨯ E t) x
+  /-- Ampère's law without the displacement current, `∇ ⨯ B = μ₀ J`. -/
   ampere : ∀ t x, (∇ ⨯ B t) x = 𝓕.μ₀ • J t x
   /-- The electric field is differentiable in time and space. -/
   differentiable_electricField : Differentiable ℝ ↿E

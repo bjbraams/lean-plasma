@@ -68,7 +68,9 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory Velocity
 above `R`. -/
 structure HasBoundedVelocities (f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (R : ℝ) :
     Prop where
+  /-- The distribution function is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 ↿f
+  /-- The distribution function vanishes at speeds above `R`. -/
   eq_zero : ∀ t x v, R < ‖v‖ → f t x v = 0
 
 namespace HasBoundedVelocities

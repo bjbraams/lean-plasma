@@ -134,15 +134,26 @@ The flux function has continuous second derivatives, and the pressure `q(R, Z)` 
 field function `F(R, Z)` are differentiable. -/
 structure IsEquilibriumOn (μ₀ : ℝ) (B : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ)
     (ψ F q : ℝ → ℝ → ℝ) (U : Set (ℝ × ℝ)) : Prop where
+  /-- The set `U` is open. -/
   isOpen : IsOpen U
+  /-- The set `U` lies in the half-plane `R > 0`. -/
   radius_pos : ∀ x ∈ U, 0 < x.1
+  /-- The magnetic field is axisymmetric with the flux function `ψ` and the toroidal field function
+  `F`. -/
   field : IsAxisymmetricField B ψ F
+  /-- The pressure is the function `q(R, Z)` in cylindrical coordinates. -/
   pressure : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = q R Z
+  /-- The flux function is twice continuously differentiable. -/
   contDiff_flux : ContDiff ℝ 2 (Function.uncurry ψ)
+  /-- The toroidal field function is differentiable. -/
   differentiable_toroidal : Differentiable ℝ (Function.uncurry F)
+  /-- The pressure `q(R, Z)` is differentiable. -/
   differentiable_pressure : Differentiable ℝ (Function.uncurry q)
+  /-- The magnetic field is differentiable at the points of `U` in the plane `φ = 0`. -/
   differentiableAt_field : ∀ x ∈ U, DifferentiableAt ℝ B (cylindricalPoint x.1 0 x.2)
+  /-- The pressure is differentiable at the points of `U` in the plane `φ = 0`. -/
   differentiableAt_pressure : ∀ x ∈ U, DifferentiableAt ℝ p (cylindricalPoint x.1 0 x.2)
+  /-- The force balance `(∇ ⨯ B) ⨯ B = μ₀ ∇p` at the points of `U` in the plane `φ = 0`. -/
   balance : ∀ x ∈ U, (∇ ⨯ B) (cylindricalPoint x.1 0 x.2) ⨯ₑ₃ B (cylindricalPoint x.1 0 x.2) =
     μ₀ • (∇ p) (cylindricalPoint x.1 0 x.2)
 

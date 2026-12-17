@@ -72,8 +72,11 @@ variable {M asq : ℝ} {w w' : ℝ → ℝ}
 one, where the square of the sound speed `n w'(n)` is `asq`, to lower densities, and the sound speed
 is not larger there. -/
 structure IsExpansionEnthalpy (asq : ℝ) (w w' : ℝ → ℝ) : Prop where
+  /-- The enthalpy has the derivative `w'` at positive densities. -/
   hasDerivAt : ∀ n, 0 < n → HasDerivAt w (w' n) n
+  /-- The square of the sound speed `n w'(n)` is at most `asq` for densities in `(0, 1]`. -/
   mul_deriv_le : ∀ n ∈ Ioc (0 : ℝ) 1, n * w' n ≤ asq
+  /-- At the density one the square of the sound speed is `asq`. -/
   deriv_one : w' 1 = asq
 
 /-- The enthalpy of an isothermal ion fluid. -/

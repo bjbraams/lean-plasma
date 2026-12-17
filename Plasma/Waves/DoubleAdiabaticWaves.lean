@@ -81,16 +81,26 @@ magnetic field `B` along the third axis and the wavevector `(kx, 0, kz)`. The pe
 pressure tensor contains the change `b / B` of the direction of the field. -/
 structure IsDoubleAdiabaticMode (𝓕 : FreeSpace) (pPar pPerp ρ B kx kz : ℝ) (ω ρ₁ qPar qPerp : ℂ)
     (v b : Fin 3 → ℂ) : Prop where
+  /-- The continuity equation. -/
   mass : ω * ρ₁ = ρ * (kx * v 0 + kz * v 2)
+  /-- The first component of the momentum equation. -/
   momentum_zero : ω * ρ * v 0 = kx * qPerp + kz * (pPar - pPerp) * (b 0 / B) +
     (kx * B * b 2 - kz * B * b 0) / 𝓕.μ₀
+  /-- The second component of the momentum equation. -/
   momentum_one : ω * ρ * v 1 = kz * (pPar - pPerp) * (b 1 / B) - kz * B * b 1 / 𝓕.μ₀
+  /-- The third component of the momentum equation. -/
   momentum_two : ω * ρ * v 2 = kz * qPar + kx * (pPar - pPerp) * (b 0 / B)
+  /-- The equation for the perpendicular pressure. -/
   pressure_perp : ω * qPerp = pPerp * (2 * (kx * v 0 + kz * v 2) - kz * v 2)
+  /-- The equation for the parallel pressure. -/
   pressure_par : ω * qPar = pPar * ((kx * v 0 + kz * v 2) + 2 * (kz * v 2))
+  /-- The first component of the induction equation. -/
   induction_zero : ω * b 0 = -(kz * B * v 0)
+  /-- The second component of the induction equation. -/
   induction_one : ω * b 1 = -(kz * B * v 1)
+  /-- The third component of the induction equation. -/
   induction_two : ω * b 2 = kx * B * v 0
+  /-- The magnetic field has no divergence. -/
   divergence : kx * b 0 + kz * b 2 = 0
 
 /-- The effective tension `B² / μ₀ - (p∥ - p⊥)` of the field lines. -/

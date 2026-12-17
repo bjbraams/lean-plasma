@@ -403,12 +403,19 @@ variable {ν₁ ν₂ : ℝ → ℝ} {A₁ A₂ E W : ℝ} {g : ℝ → ℝ → 
 /-- The collision frequencies `ν₁` of the particles with each other and `ν₂` with heavy particles
 are positive and have the averages that the parallel current contains. -/
 structure IsCollisionFrequency (m T : ℝ) (ν₁ ν₂ : ℝ → ℝ) : Prop where
+  /-- The frequency `ν₁` is measurable. -/
   measurable₁ : Measurable ν₁
+  /-- The frequency `ν₂` is measurable. -/
   measurable₂ : Measurable ν₂
+  /-- The frequency `ν₁` is not negative. -/
   nonneg₁ : ∀ v, 0 < v → 0 ≤ ν₁ v
+  /-- The frequency `ν₂` is positive. -/
   pos₂ : ∀ v, 0 < v → 0 < ν₂ v
+  /-- The frequency `ν₁` is integrable over the Maxwellian distribution of speeds. -/
   integrable : Integrable ν₁ (speedMeasure m T)
+  /-- The function `ν₁ v²` is integrable over the Maxwellian distribution of speeds. -/
   integrable_mul_sq : Integrable (fun v => ν₁ v * v ^ 2) (speedMeasure m T)
+  /-- The function `1 / (ν₁ + ν₂)` is integrable over the Maxwellian distribution of speeds. -/
   integrable_inv : Integrable (fun v => (ν₁ v + ν₂ v)⁻¹) (speedMeasure m T)
 
 /-- The coefficient of `ξ / B` in the first-order distribution function that the gradients
@@ -435,8 +442,10 @@ collisions of the particles with each other conserve the parallel momentum, whic
 velocity `W = ⟨U B⟩`. -/
 structure IsBananaSystem (σ : Measure α) (B : α → ℝ) (Bmax I n m q T : ℝ) (ν₁ ν₂ : ℝ → ℝ)
     (A₁ A₂ E W : ℝ) (g : ℝ → ℝ → ℝ) : Prop where
+  /-- At every speed the passing particles satisfy the bounce-averaged kinetic equation. -/
   kinetic : ∀ v, 0 < v → IsBounceAveragedSolution σ B Bmax (ν₁ v + ν₂ v)
     (gradientDrive I n m q T A₁ A₂ v) (parallelDrive n m q T E W ν₁ v) (g v)
+  /-- The collisions of the particles with each other conserve the parallel momentum. -/
   momentum : parallelMoment σ B Bmax (gradientDrive I n m q T A₁ A₂) ν₁ g =
     n * (∫ v, ν₁ v ∂speedMeasure m T) * W
 

@@ -71,7 +71,9 @@ def IsInsideBox (a b : Fin 3 → ℝ) (x : Space) : Prop := ∀ i, a i < x i ∧
 /-- A variation of the vector potential is a twice continuously differentiable vector field that is
 zero outside of the interior of the box. -/
 structure IsBoxVariation (a b : Fin 3 → ℝ) (v : Space → EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- The variation is twice continuously differentiable. -/
   contDiff : ContDiff ℝ 2 v
+  /-- The variation is zero outside the interior of the box. -/
   eq_zero : ∀ x, ¬IsInsideBox a b x → v x = 0
 
 variable {a b : Fin 3 → ℝ} {A v w : Space → EuclideanSpace ℝ (Fin 3)}

@@ -80,7 +80,9 @@ def IsBarotropicClosure (π : ℝ → ℝ) (n : Time → Space → ℝ)
 in the fluid that moves with velocity `u`. -/
 structure IsAdiabaticClosure (γ : ℝ) (u : Time → Space → EuclideanSpace ℝ (Fin 3))
     (n p : Time → Space → ℝ) (P : Time → Space → Matrix (Fin 3) (Fin 3) ℝ) : Prop where
+  /-- The pressure tensor is `p I`. -/
   isScalarPressure : IsScalarPressure P p
+  /-- The convective derivative of `p / n^γ` vanishes. -/
   convectiveDeriv_eq_zero : ∀ t x, convectiveDeriv u (fun t x => p t x * n t x ^ (-γ)) t x = 0
 
 /-- The closure with Fourier's law of heat conduction. The heat flux is `-κ ∇ T`, where `T = p / n`

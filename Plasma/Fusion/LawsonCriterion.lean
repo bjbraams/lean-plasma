@@ -87,11 +87,17 @@ structure FusionPlasma where
   depositedEnergy : ℝ
   /-- The radiated power density divided by the squared density, at the given temperature. -/
   radiationCoefficient : ℝ
+  /-- The density is positive. -/
   density_pos : 0 < density
+  /-- The temperature is positive. -/
   temperature_pos : 0 < (temperature : ℝ)
+  /-- The confinement time is positive. -/
   confinementTime_pos : 0 < confinementTime
+  /-- The reactivity is not negative. -/
   reactivity_nonneg : 0 ≤ reactivity
+  /-- The energy released per reaction is not negative. -/
   reactionEnergy_nonneg : 0 ≤ reactionEnergy
+  /-- The coefficient of the radiation loss is not negative. -/
   radiationCoefficient_nonneg : 0 ≤ radiationCoefficient
 
 namespace FusionPlasma

@@ -277,8 +277,11 @@ structure ScrewPinch where
   Bz : ℝ → ℝ
   /-- The derivative of the pressure. -/
   p' : ℝ → ℝ
+  /-- The magnetic constant is positive. -/
   μ₀_pos : 0 < μ₀
+  /-- The azimuthal field is continuous for `r > 0`. -/
   continuousOn_Bθ : ContinuousOn Bθ (Set.Ioi 0)
+  /-- The axial field is continuous for `r > 0`. -/
   continuousOn_Bz : ContinuousOn Bz (Set.Ioi 0)
   continuousOn_p' : ContinuousOn p' (Set.Ioi 0)
 

@@ -87,9 +87,13 @@ Vlasov equations and Maxwell's equations with the charge and current of the part
 structure IsVlasovMaxwellSolution (𝓕 : FreeSpace) (s : ι → Species)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField) :
     Prop where
+  /-- Each distribution function satisfies the Vlasov equation with the Lorentz force. -/
   vlasov : ∀ i, (s i).IsVlasovSolution ((s i).lorentzForce E B) (f i)
+  /-- The fields evolve by Maxwell's equations with the current density of the particles. -/
   evolution : IsMaxwellEvolution 𝓕 E B (kineticCurrentDensity s f)
+  /-- Gauss's law `∇ ⬝ E = ρ / ε₀` with the charge density of the particles. -/
   gauss : ∀ t x, (∇ ⬝ E t) x = kineticChargeDensity s f t x / 𝓕.ε₀
+  /-- The magnetic field has no divergence. -/
   div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
 
 /-!

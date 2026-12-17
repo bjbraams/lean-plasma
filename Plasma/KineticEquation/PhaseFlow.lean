@@ -66,10 +66,15 @@ differentiable and bijective. -/
 structure IsPhaseFlow (s : Species)
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (Φ : Time → Space × EuclideanSpace ℝ (Fin 3) → Space × EuclideanSpace ℝ (Fin 3)) : Prop where
+  /-- The flow is twice continuously differentiable in time, position and velocity. -/
   contDiff : ContDiff ℝ 2 ↿Φ
+  /-- At time zero the flow is the identity. -/
   initial : ∀ z, Φ 0 z = z
+  /-- The flow at each time is bijective. -/
   bijective : ∀ t, Function.Bijective (Φ t)
+  /-- The position of each particle follows a trajectory under the force `F`. -/
   trajectory : ∀ z, s.IsTrajectory F fun t => (Φ t z).1
+  /-- The second component of the flow is the velocity of the particle. -/
   velocity : ∀ z t, ∂ₜᵥ (fun t => (Φ t z).1) t = (Φ t z).2
 
 variable {s : Species}

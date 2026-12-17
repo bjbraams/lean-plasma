@@ -62,8 +62,12 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The locally integrable function `h` has the locally integrable weak gradient `G`. -/
 structure HasWeakGradient (h : E → ℝ) (G : E → E) (μ : Measure E) : Prop where
+  /-- The function `h` is locally integrable. -/
   locallyIntegrable : LocallyIntegrable h μ
+  /-- The weak gradient `G` is locally integrable. -/
   locallyIntegrable_gradient : LocallyIntegrable G μ
+  /-- The integration by parts `∫ h ∂_w φ dμ = -∫ φ ⟪G, w⟫ dμ` for every smooth test function `φ`
+  with compact support and every direction `w`. -/
   integral_eq : ∀ φ : E → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ → ∀ w,
     ∫ x, h x * fderiv ℝ φ x w ∂μ = -∫ x, φ x * ⟪G x, w⟫_ℝ ∂μ
 

@@ -63,15 +63,26 @@ equations with the collision terms `Ci` and `Ce`. The densities are equal and do
 Collisions do not create particles and conserve the total momentum. -/
 structure IsIonElectronPlasma (ion electron : Species) (e : ℝ) (E : ElectricField)
     (B : MagneticField) (Ci Ce fi fe : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) : Prop where
+  /-- The elementary charge `e` is not zero. -/
   charge_ne_zero : e ≠ 0
+  /-- The ions have the charge `e`. -/
   charge_ion : ion.charge = e
+  /-- The electrons have the charge `-e`. -/
   charge_electron : electron.charge = -e
+  /-- The ions satisfy the kinetic equation with the Lorentz force and the collision term `Ci`. -/
   kinetic_ion : ion.IsKineticSolution (ion.lorentzForce E B) Ci fi
+  /-- The electrons satisfy the kinetic equation with the Lorentz force and the collision term `Ce`.
+  -/
   kinetic_electron : electron.IsKineticSolution (electron.lorentzForce E B) Ce fe
+  /-- The densities of electrons and ions are equal. -/
   density_eq : ∀ t x, density (fe t x) = density (fi t x)
+  /-- The density does not vanish. -/
   density_ne_zero : ∀ t x, density (fi t x) ≠ 0
+  /-- Collisions do not create or destroy ions. -/
   particles_ion : ∀ t x, ∫ v, Ci t x v = 0
+  /-- Collisions do not create or destroy electrons. -/
   particles_electron : ∀ t x, ∫ v, Ce t x v = 0
+  /-- Collisions conserve the total momentum of ions and electrons. -/
   momentum : ∀ t x i,
     (∫ v, ion.mass * v i * Ci t x v) + ∫ v, electron.mass * v i * Ce t x v = 0
 

@@ -64,7 +64,9 @@ open Time Space InnerProductSpace MeasureTheory Filter Topology
 /-- The function `g` of the velocity is continuously differentiable and, together with its
 derivative, bounded by a multiple of `(1 + |v|)ᵏ`. -/
 structure HasGrowthDegree (g : EuclideanSpace ℝ (Fin 3) → ℝ) (k : ℕ) : Prop where
+  /-- The function is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 g
+  /-- The function and its derivative are bounded by `C (1 + ‖v‖)ᵏ`. -/
   exists_bound : ∃ C, ∀ v, |g v| ≤ C * (1 + ‖v‖) ^ k ∧ ‖fderiv ℝ g v‖ ≤ C * (1 + ‖v‖) ^ k
 
 namespace HasGrowthDegree
@@ -172,7 +174,10 @@ derivative are bounded by a multiple of `(1 + |v|)⁻ᴺ`, uniformly in a neighb
 and position. -/
 structure HasDecayingVelocities (f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (N : ℕ) :
     Prop where
+  /-- The distribution function is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 ↿f
+  /-- Near every time and position, the distribution function and its derivative are bounded by
+  `C (1 + ‖v‖)⁻ᴺ`. -/
   exists_bound : ∀ q : Time × Space, ∃ C, ∀ᶠ p in 𝓝 q, ∀ v : EuclideanSpace ℝ (Fin 3),
     |f p.1 p.2 v| ≤ C * ((1 + ‖v‖) ^ N)⁻¹ ∧
       ‖fderiv ℝ ↿f (p.1, p.2, v)‖ ≤ C * ((1 + ‖v‖) ^ N)⁻¹

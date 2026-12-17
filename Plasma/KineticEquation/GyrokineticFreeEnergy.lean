@@ -85,7 +85,9 @@ structure GyrokineticSpecies where
   gyrofrequency : ℝ
   /-- The distribution of the background in the velocities `(v∥, v⊥)`. -/
   weight : Measure (ℝ × ℝ)
+  /-- The temperature is positive. -/
   temperature_pos : 0 < temperature
+  /-- The distribution of the velocities has a finite total mass. -/
   isFiniteMeasure_weight : IsFiniteMeasure weight
 
 attribute [instance] GyrokineticSpecies.isFiniteMeasure_weight

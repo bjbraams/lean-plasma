@@ -106,8 +106,11 @@ lemma tensor_coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s
 `-i ω m v = q (E + v ⨯ B)` of a cold species in a field with amplitude `E` and a magnetic field `B`
 along the third axis. -/
 structure IsColdVelocity (s : Species) (B ω : ℝ) (E v : Fin 3 → ℂ) : Prop where
+  /-- The first component `-i ω m v₀ = q (E₀ + v₁ B)`. -/
   momentum_zero : -I * ω * s.mass * v 0 = s.charge * (E 0 + v 1 * B)
+  /-- The second component `-i ω m v₁ = q (E₁ - v₀ B)`. -/
   momentum_one : -I * ω * s.mass * v 1 = s.charge * (E 1 - v 0 * B)
+  /-- The third component `-i ω m v₂ = q E₂`. -/
   momentum_two : -I * ω * s.mass * v 2 = s.charge * E 2
 
 /-- The circular components of the velocity. The component `v₀ + i v₁` has a resonance where the

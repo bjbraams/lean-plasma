@@ -68,7 +68,10 @@ and its derivative are bounded by a multiple of `(1 + |v|)ᵏ`, uniformly in a n
 time and position. -/
 structure HasLocalPolynomialGrowth (h : Time × Space × EuclideanSpace ℝ (Fin 3) → ℝ) (k : ℕ) :
     Prop where
+  /-- The function is continuously differentiable. -/
   contDiff : ContDiff ℝ 1 h
+  /-- Near every time and position, the function and its derivative are bounded by `C (1 + ‖v‖)ᵏ`.
+  -/
   exists_bound : ∀ q : Time × Space, ∃ C, ∀ᶠ p in 𝓝 q, ∀ v : EuclideanSpace ℝ (Fin 3),
     |h (p.1, p.2, v)| ≤ C * (1 + ‖v‖) ^ k ∧ ‖fderiv ℝ h (p.1, p.2, v)‖ ≤ C * (1 + ‖v‖) ^ k
 

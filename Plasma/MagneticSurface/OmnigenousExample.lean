@@ -73,11 +73,17 @@ open scoped ContDiff
 /-- A smooth function that is symmetric about `π`, zero at a distance of at least two from `π`, and
 different from zero at `π`, with a derivative of at most one half. -/
 private structure IsContourShift (p : ℝ → ℝ) : Prop where
+  /-- The function is smooth. -/
   contDiff : ContDiff ℝ ∞ p
+  /-- The derivative is at most one half in absolute value. -/
   deriv_le : ∀ x, |deriv p x| ≤ 1 / 2
+  /-- The function is symmetric about `π`. -/
   symm : ∀ x, p (2 * Real.pi - x) = p x
+  /-- The function is zero at a distance of at least two from `π`. -/
   zero : ∀ x, 2 ≤ |x - Real.pi| → p x = 0
+  /-- The function is positive at `π`. -/
   pos : 0 < p Real.pi
+  /-- The function is at most one in absolute value. -/
   le : ∀ x, |p x| ≤ 1
 
 /-- There is a function with the properties that the construction of the example requires. -/

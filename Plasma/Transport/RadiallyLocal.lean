@@ -82,9 +82,13 @@ structure RadialOrbitModel where
   c : ℝ × ℝ × ℝ → ℝ
   /-- The largest parallel velocity. -/
   U : ℝ
+  /-- The bound `U` of the parallel velocity is not negative. -/
   U_nonneg : 0 ≤ U
+  /-- The rate `a` is continuously differentiable. -/
   contDiff_a : ContDiff ℝ 1 a
+  /-- The rate `b` is continuously differentiable. -/
   contDiff_b : ContDiff ℝ 1 b
+  /-- The rate `c` is continuously differentiable. -/
   contDiff_c : ContDiff ℝ 1 c
   /-- The rate of change of the angle is periodic in the angle. -/
   periodic_b : ∀ r u, b (r, 2 * Real.pi, u) = b (r, 0, u)

@@ -92,11 +92,16 @@ collisions, for the speeds from `v₀` to the speed `v_b` of the source. The fun
 continuously differentiable extension beyond this interval. The source injects `S` ions per unit
 volume and time, with the mean value `ξ_b` of `ξ`. -/
 structure IsScatteredBeam (S τ vc β v₀ vb ξb : ℝ) (f : ℝ → ℝ → ℝ) : Prop where
+  /-- The distribution function is twice continuously differentiable. -/
   contDiff : ContDiff ℝ 2 (uncurry f)
+  /-- The kinetic equation with slowing down and pitch-angle scattering for speeds between `v₀` and
+  `v_b`. -/
   kinetic : ∀ v ∈ Ioo v₀ vb, ∀ ξ ∈ Icc (-1 : ℝ) 1,
     1 / v ^ 2 * deriv (fun v => v ^ 2 * -slowingDownRate τ vc v * f v ξ) v +
       beamDeflectionFrequency τ vc β v / 2 * deriv (fun ξ => (1 - ξ ^ 2) * deriv (f v) ξ) ξ = 0
+  /-- The flux of ions to lower speeds at `v_b` is the source rate `S`. -/
   number : -slowingDownRate τ vc vb * scatteredSpeedDensity f vb = S
+  /-- The flux of ions at `v_b`, weighted with `ξ`, is `S ξ_b`. -/
   direction : -slowingDownRate τ vc vb * directedSpeedDensity f vb = S * ξb
 
 /-!

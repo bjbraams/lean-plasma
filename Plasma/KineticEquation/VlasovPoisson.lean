@@ -68,7 +68,9 @@ noncomputable def electrostaticField (φ : Time → Space → ℝ) : ElectricFie
 equations with the electric field `-∇ φ` and Poisson's equation with the charge of the particles. -/
 structure IsVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Species)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) : Prop where
+  /-- Each distribution function satisfies the Vlasov equation with the electric field `-∇ φ`. -/
   vlasov : ∀ i, (s i).IsVlasovSolution ((s i).lorentzForce (electrostaticField φ) 0) (f i)
+  /-- Poisson's equation `-ε₀ Δφ = ρ` with the charge density of the particles. -/
   poisson : ∀ t x, -𝓕.ε₀ * Δ (φ t) x = kineticChargeDensity s f t x
 
 /-- The Vlasov–Poisson system with periods `L j` along the axes and a uniform background of charge
@@ -76,10 +78,16 @@ density `ρ₀`. The mean value of the potential over a cell is zero. -/
 structure IsPeriodicVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Species) (ρ₀ : ℝ)
     (L : Fin 3 → ℝ) (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) :
     Prop where
+  /-- Each distribution function satisfies the Vlasov equation with the electric field `-∇ φ`. -/
   vlasov : ∀ i, (s i).IsVlasovSolution ((s i).lorentzForce (electrostaticField φ) 0) (f i)
+  /-- Poisson's equation `-ε₀ Δφ = ρ + ρ₀` with the charge density of the particles and the
+  background. -/
   poisson : ∀ t x, -𝓕.ε₀ * Δ (φ t) x = kineticChargeDensity s f t x + ρ₀
+  /-- The distribution functions have the period `L j` along the axis `j`. -/
   periodic_distribution : ∀ i t x v j, f i t (x + L j • basis j) v = f i t x v
+  /-- The potential has the period `L j` along the axis `j`. -/
   periodic_potential : ∀ t x j, φ t (x + L j • basis j) = φ t x
+  /-- The mean value of the potential over a cell is zero. -/
   mean_potential : ∀ t, ∫ y in Set.Icc 0 L, φ t (pointOfCoord y) = 0
 
 /-!
@@ -248,9 +256,14 @@ of the particles. -/
 structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → Species)
     (C f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField)
     (B : MagneticField) : Prop where
+  /-- Each distribution function satisfies the kinetic equation with the Lorentz force and its
+  collision term. -/
   kinetic : ∀ i, (s i).IsKineticSolution ((s i).lorentzForce E B) (C i) (f i)
+  /-- The fields evolve by Maxwell's equations with the current density of the particles. -/
   evolution : IsMaxwellEvolution 𝓕 E B (kineticCurrentDensity s f)
+  /-- Gauss's law `∇ ⬝ E = ρ / ε₀` with the charge density of the particles. -/
   gauss : ∀ t x, (∇ ⬝ E t) x = kineticChargeDensity s f t x / 𝓕.ε₀
+  /-- The magnetic field has no divergence. -/
   div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
 
 /-- The model with collision terms equal to zero is the Vlasov–Maxwell system. -/

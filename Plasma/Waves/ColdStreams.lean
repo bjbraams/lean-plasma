@@ -62,8 +62,11 @@ variable {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species) (n : �
 equation, the linearized momentum equation and Gauss's law. The streams have number densities `n i`
 and velocities `U i`, and the equilibrium is neutral. -/
 structure IsColdStreamMode (k : ℝ) (ω : ℂ) (n₁ v₁ : ι → ℂ) (E₁ : ℂ) : Prop where
+  /-- The continuity equation `(ω - k U_i) n₁ᵢ = k n_i v₁ᵢ` of each stream. -/
   continuity : ∀ i, (ω - k * U i) * n₁ i = k * n i * v₁ i
+  /-- The momentum equation `-i (ω - k U_i) v₁ᵢ = (q_i / m_i) E₁` of each stream. -/
   momentum : ∀ i, -I * (ω - k * U i) * v₁ i = (s i).charge / (s i).mass * E₁
+  /-- Gauss's law `i k ε₀ E₁ = Σ q_i n₁ᵢ`. -/
   gauss : I * k * 𝓕.ε₀ * E₁ = ∑ i, (s i).charge * n₁ i
 
 /-!

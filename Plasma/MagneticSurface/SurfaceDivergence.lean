@@ -407,7 +407,9 @@ noncomputable def surfaceJacobian (X : W × ℝ × ℝ → Space) (w : W) (z : W
 
 /-- The position is a periodic function of the two angles. -/
 structure IsPeriodicPosition (X : W × ℝ × ℝ → Space) : Prop where
+  /-- The position has the period `2 π` in the poloidal angle. -/
   poloidal : ∀ p θ ζ, X (p, θ + 2 * Real.pi, ζ) = X (p, θ, ζ)
+  /-- The position has the period `2 π` in the toroidal angle. -/
   toroidal : ∀ p θ ζ, X (p, θ, ζ + 2 * Real.pi) = X (p, θ, ζ)
 
 variable {X : W × ℝ × ℝ → Space}

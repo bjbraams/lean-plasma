@@ -269,7 +269,9 @@ structure CoulombCutoff where
   bMin : ℝ
   /-- The largest impact parameter. -/
   bMax : ℝ
+  /-- The smallest impact parameter is positive. -/
   bMin_pos : 0 < bMin
+  /-- The smallest impact parameter is less than the largest. -/
   bMin_lt_bMax : bMin < bMax
 
 /-- The Coulomb logarithm `log (bMax / bMin)`. -/

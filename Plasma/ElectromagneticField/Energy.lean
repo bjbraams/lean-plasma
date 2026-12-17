@@ -73,7 +73,9 @@ open ElectromagneticPotential
 with the displacement current, for the current density `J`. -/
 structure IsMaxwellEvolution (𝓕 : FreeSpace) (E : ElectricField) (B : MagneticField)
     (J : CurrentDensity) : Prop where
+  /-- Faraday's law `∂B/∂t = -∇ ⨯ E`. -/
   faraday : ∀ t x, ∂ₜ (fun t => B t x) t = -(∇ ⨯ E t) x
+  /-- Ampère's law with the displacement current, `∇ ⨯ B = μ₀ J + μ₀ ε₀ ∂E/∂t`. -/
   ampere : ∀ t x, (∇ ⨯ B t) x = 𝓕.μ₀ • J t x + 𝓕.μ₀ • 𝓕.ε₀ • ∂ₜ (fun t => E t x) t
   /-- The electric field is differentiable in time and space. -/
   differentiable_electricField : Differentiable ℝ ↿E
