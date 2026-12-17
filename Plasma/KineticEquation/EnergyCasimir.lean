@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
+import Plasma.VectorCalculus.CrossProduct
 /-!
 
 # Energy and Casimir functionals at a stationary state
@@ -214,14 +215,6 @@ private lemma contDiff_deriv {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) (i :
     (hψ.fderiv_right (by norm_num)).clm_apply contDiff_const
   exact h
 
-/-- The gradient of a twice continuously differentiable function is continuous. -/
-private lemma continuous_grad {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) : Continuous (∇ ψ) := by
-  have h : Continuous fun x => WithLp.toLp 2 fun i => ∂[i] ψ x :=
-    (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => (contDiff_deriv hψ i).continuous)
-  refine h.congr fun x => ?_
-  ext i
-  simp [Space.grad_apply]
-
 /-- The Laplacian of a twice continuously differentiable function is continuous. -/
 private lemma continuous_laplacian {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ) : Continuous (Δ ψ) := by
   have h (i : Fin 3) : Continuous (∂[i] (∂[i] ψ)) := by
@@ -236,18 +229,9 @@ private lemma continuous_laplacian {ψ : Space → ℝ} (hψ : ContDiff ℝ 2 ψ
 
 /-- The divergence of `φ ∇χ` is `∇φ ⬝ ∇χ + φ Δχ`. -/
 private lemma div_smul_grad {φ χ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) (hχ : ContDiff ℝ 2 χ)
-    (x : Space) : (∇ ⬝ fun x => φ x • (∇ χ) x) x = ⟪∇ φ x, ∇ χ x⟫_ℝ + φ x * Δ χ x := by
-  have h (i : Fin 3) : ∂[i] (fun x => φ x * ∂[i] χ x) x =
-      φ x * ∂[i] (∂[i] χ) x + ∂[i] φ x * ∂[i] χ x := by
-    rw [Space.deriv_eq, fderiv_fun_mul (hφ.differentiable two_ne_zero x)
-      ((contDiff_deriv hχ i).differentiable one_ne_zero x), mul_comm (∂[i] φ x)]
-    rfl
-  rw [PiLp.inner_apply]
-  simp only [laplacian, Space.div, PiLp.smul_apply, Space.grad_apply, smul_eq_mul, h,
-    Finset.sum_add_distrib, ← Finset.mul_sum, RCLike.inner_apply, conj_trivial]
-  rw [add_comm]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => mul_comm _ _
+    (x : Space) : (∇ ⬝ fun x => φ x • (∇ χ) x) x = ⟪∇ φ x, ∇ χ x⟫_ℝ + φ x * Δ χ x :=
+  Space.div_fun_smul φ (∇ χ) (hφ.differentiable two_ne_zero)
+    ((Space.contDiff_grad (n := 1) hχ).differentiable one_ne_zero) x
 
 /-- Green's identity on a cell for periodic functions. -/
 private lemma integral_inner_grad {φ χ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) (hχ : ContDiff ℝ 2 χ)
@@ -265,7 +249,8 @@ private lemma integral_inner_grad {φ χ : Space → ℝ} (hφ : ContDiff ℝ 2 
     rw [pointOfCoord_update y i ((0 : Fin 3 → ℝ) i) (L i), Pi.zero_apply, sub_zero, hφp,
       PiLp.smul_apply, PiLp.smul_apply, Space.grad_apply, Space.grad_apply, hper]
   have h1 : Continuous fun y => ⟪∇ φ (pointOfCoord y), ∇ χ (pointOfCoord y)⟫_ℝ :=
-    ((continuous_grad hφ).comp hp).inner ((continuous_grad hχ).comp hp)
+    ((Space.contDiff_grad (n := 1) hφ).continuous.comp hp).inner
+      ((Space.contDiff_grad (n := 1) hχ).continuous.comp hp)
   have h2 : Continuous fun y => φ (pointOfCoord y) * Δ χ (pointOfCoord y) :=
     (hφ.continuous.comp hp).mul ((continuous_laplacian hχ).comp hp)
   simp only [div_smul_grad hφ hχ] at hzero
@@ -373,8 +358,8 @@ private lemma energyCasimirChange_eq (hφ : ContDiff ℝ 2 φ) (hφe : Continuou
       IntegrableOn f (phaseCell L R) := hf.integrableOn_compact isCompact_phaseCell
   have hBi {f : (Fin 3 → ℝ) → ℝ} (hf : Continuous f) : IntegrableOn f (Icc 0 L) :=
     hf.continuousOn.integrableOn_compact isCompact_Icc
-  have hg1 := (continuous_grad hφ).comp hp
-  have hg2 := (continuous_grad hχ).comp hp
+  have hg1 := (Space.contDiff_grad (n := 1) hφ).continuous.comp hp
+  have hg2 := (Space.contDiff_grad (n := 1) hχ).continuous.comp hp
   have hfield (y : Fin 3 → ℝ) : ‖∇ φ (pointOfCoord y) + σ • ∇ χ (pointOfCoord y)‖ ^ 2 -
       ‖∇ φ (pointOfCoord y)‖ ^ 2 = 2 * σ * ⟪∇ φ (pointOfCoord y), ∇ χ (pointOfCoord y)⟫_ℝ +
         σ ^ 2 * ‖∇ χ (pointOfCoord y)‖ ^ 2 := by

@@ -8,6 +8,7 @@ module
 public import Physlib.Mathematics.Calculus.Divergence
 public import Plasma.ParticleMotion.GuidingCenterLiouville
 import ForMathlib.MixedPartials
+import Plasma.VectorCalculus.BoxEvolution
 import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -162,7 +163,7 @@ lemma norm_gyrophaseAverage_smul_le {E : Type} [NormedAddCommGroup E] [NormedSpa
 
 /-- The average over the gyrophase commutes with derivatives in the other variables. -/
 private lemma fderiv_gyrophaseAverage {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    [FiniteDimensional ℝ M] {f : M → ℝ → ℝ} (hf : ContDiff ℝ 1 ↿f) (p w : M) :
+    {f : M → ℝ → ℝ} (hf : ContDiff ℝ 1 ↿f) (p w : M) :
     fderiv ℝ (fun p => gyrophaseAverage (f p)) p w =
       gyrophaseAverage fun θ => fderiv ℝ (fun p => f p θ) p w := by
   have hpi : (0 : ℝ) ≤ 2 * Real.pi := by positivity
@@ -308,56 +309,6 @@ noncomputable def driftKineticOperator (f : Time → Space → ℝ → ℝ → �
 
 variable {s φ A b B}
 
-/-- The spatial derivatives of a field with continuous second derivatives are continuously
-differentiable in time and space. -/
-private lemma contDiff_space_deriv {g : Time → Space → ℝ} (hg : ContDiff ℝ 2 ↿g) (i : Fin 3) :
-    ContDiff ℝ 1 fun p : Time × Space => ∂[i] (g p.1) p.2 := by
-  have h : (fun p : Time × Space => ∂[i] (g p.1) p.2) =
-      fun p => fderiv ℝ ↿g p (0, Space.basis i) := by
-    funext p
-    exact fderiv_space_eq_fderiv_curry g p.1 p.2 _ (hg.differentiable two_ne_zero)
-  rw [h]
-  exact (hg.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-
-/-- The time derivative of a field with continuous second derivatives is continuously differentiable
-in time and space. -/
-private lemma contDiff_time_deriv {g : Time → Space → EuclideanSpace ℝ (Fin 3)}
-    (hg : ContDiff ℝ 2 ↿g) :
-    ContDiff ℝ 1 fun p : Time × Space => ∂ₜ (fun t => g t p.2) p.1 := by
-  have h : (fun p : Time × Space => ∂ₜ (fun t => g t p.2) p.1) =
-      fun p => fderiv ℝ ↿g p (1, 0) := by
-    funext p
-    exact fderiv_time_eq_fderiv_curry g p.1 1 p.2 (hg.differentiable two_ne_zero)
-  rw [h]
-  exact (hg.fderiv_right (m := 1) (by norm_num)).clm_apply contDiff_const
-
-/-- The curl of a field with continuous second derivatives is continuously differentiable in time
-and space. -/
-private lemma contDiff_curl {g : Time → Space → EuclideanSpace ℝ (Fin 3)} (hg : ContDiff ℝ 2 ↿g) :
-    ContDiff ℝ 1 fun p : Time × Space => (∇ ⨯ g p.1) p.2 := by
-  have h (i j : Fin 3) := contDiff_space_deriv (g := fun t x => g t x j)
-    (contDiff_euclidean.mp hg j) i
-  refine contDiff_euclidean.mpr fun i => ?_
-  fin_cases i
-  · exact (h 1 2).sub (h 2 1)
-  · exact (h 2 0).sub (h 0 2)
-  · exact (h 0 1).sub (h 1 0)
-
-/-- The cross product of continuously differentiable functions is continuously differentiable. -/
-private lemma contDiff_cross {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f g : M → EuclideanSpace ℝ (Fin 3)} (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g) :
-    ContDiff ℝ 1 fun p => f p ⨯ₑ₃ g p := by
-  have hfi := contDiff_euclidean.mp hf
-  have hgi := contDiff_euclidean.mp hg
-  refine contDiff_euclidean.mpr fun i => ?_
-  fin_cases i
-  · simp only [Fin.zero_eta, cross_apply_zero]
-    exact ((hfi 1).mul (hgi 2)).sub ((hfi 2).mul (hgi 1))
-  · simp only [Fin.mk_one, cross_apply_one]
-    exact ((hfi 2).mul (hgi 0)).sub ((hfi 0).mul (hgi 2))
-  · simp only [Fin.reduceFinMk, cross_apply_two]
-    exact ((hfi 0).mul (hgi 1)).sub ((hfi 1).mul (hgi 0))
-
 /-- The modified fields are continuously differentiable functions of the time, the position, the
 parallel velocity and the magnetic moment. -/
 private lemma contDiff_modifiedFields (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
@@ -370,15 +321,16 @@ private lemma contDiff_modifiedFields (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDif
       ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => ∇ (g p.1) p.2.1 := by
     refine contDiff_euclidean.mpr fun i => ?_
     simp only [grad_apply]
-    exact (contDiff_space_deriv hg i).comp hp
+    exact (contDiff_uncurry_space_deriv (n := 1) hg i).comp hp
   constructor
-  · exact ((contDiff_curl hA).comp hp).add ((by fun_prop :
+  · exact ((contDiff_uncurry_space_curl (n := 1) hA).comp hp).add ((by fun_prop :
       ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => s.mass * p.2.2.1 / s.charge).smul
-        ((contDiff_curl hb).comp hp))
-  · exact (((hgrad hφ).neg.sub ((contDiff_time_deriv hA).comp hp)).sub ((by fun_prop :
-      ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => p.2.2.2 / s.charge).smul (hgrad hB))).sub
+        ((contDiff_uncurry_space_curl (n := 1) hb).comp hp))
+  · exact (((hgrad hφ).neg.sub ((contDiff_uncurry_time_deriv (n := 1) hA).comp hp)).sub
+      ((by fun_prop : ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => p.2.2.2 / s.charge).smul
+        (hgrad hB))).sub
         ((by fun_prop : ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ =>
-          s.mass * p.2.2.1 / s.charge).smul ((contDiff_time_deriv hb).comp hp))
+          s.mass * p.2.2.1 / s.charge).smul ((contDiff_uncurry_time_deriv (n := 1) hb).comp hp))
 
 /-- The density and the fluxes of volume are continuously differentiable. -/
 private lemma contDiff_volumeFluxes (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A)
@@ -394,7 +346,7 @@ private lemma contDiff_volumeFluxes (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff 
     (hb.of_le (by norm_num)).comp (by fun_prop :
       ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ => (p.1, p.2.1))
   exact ⟨h3.inner ℝ h1, ((by fun_prop : ContDiff ℝ 1 fun p : Time × Space × ℝ × ℝ =>
-    p.2.2.1).smul h1).add (contDiff_cross h2 h3), contDiff_const.mul (h2.inner ℝ h1)⟩
+    p.2.2.1).smul h1).add (contDiff_fun_cross h2 h3), contDiff_const.mul (h2.inner ℝ h1)⟩
 
 /-!
 

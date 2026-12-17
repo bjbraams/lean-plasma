@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Symmetric
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
@@ -77,11 +78,11 @@ lemma quadratic_sub_eq (hA : A.IsSymmetric) (hx : IsGalerkinSolution A b U x) (h
   ring
 
 /-- The Galerkin solution minimizes the quadratic functional on the subspace. -/
-lemma quadratic_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
+lemma quadratic_le (hA : A.IsPositive)
     (hx : IsGalerkinSolution A b U x) (hy : y ∈ U) :
     ⟪x, A x⟫_ℝ / 2 - ⟪b, x⟫_ℝ ≤ ⟪y, A y⟫_ℝ / 2 - ⟪b, y⟫_ℝ := by
-  have h := hx.quadratic_sub_eq hA hy
-  have := hpos (y - x)
+  have h := hx.quadratic_sub_eq hA.isSymmetric hy
+  have := hA.inner_nonneg_right (y - x)
   linarith
 
 /-- The minimum of the quadratic functional is `-⟪b, x⟫ / 2`. -/
@@ -91,18 +92,18 @@ lemma quadratic_eq (hx : IsGalerkinSolution A b U x) :
   ring
 
 /-- The value `⟪b, x⟫` at the Galerkin solution increases with the subspace. -/
-lemma inner_le (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ) (hUV : U ≤ V)
+lemma inner_le (hA : A.IsPositive) (hUV : U ≤ V)
     (hx : IsGalerkinSolution A b U x) (hy : IsGalerkinSolution A b V y) :
     ⟪b, x⟫_ℝ ≤ ⟪b, y⟫_ℝ := by
-  have h := hy.quadratic_le hA hpos (hUV hx.mem)
+  have h := hy.quadratic_le hA (hUV hx.mem)
   rw [hx.quadratic_eq, hy.quadratic_eq] at h
   linarith
 
 /-- The value `⟪b, x⟫` at a Galerkin solution is a lower bound for the value at an exact
 solution. -/
-lemma inner_le_of_eq (hA : A.IsSymmetric) (hpos : ∀ x, 0 ≤ ⟪x, A x⟫_ℝ)
+lemma inner_le_of_eq (hA : A.IsPositive)
     (hx : IsGalerkinSolution A b U x) (hy : A y = b) : ⟪b, x⟫_ℝ ≤ ⟪b, y⟫_ℝ :=
-  hx.inner_le hA hpos le_top (isGalerkinSolution_top hy)
+  hx.inner_le hA le_top (isGalerkinSolution_top hy)
 
 end IsGalerkinSolution
 

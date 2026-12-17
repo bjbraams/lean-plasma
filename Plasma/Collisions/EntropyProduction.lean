@@ -8,6 +8,7 @@ module
 public import Plasma.Collisions.LandauOperator
 public import Plasma.VelocityDistribution.Maxwellian
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import TauCeti.Analysis.Calculus.Gradient
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -186,11 +187,6 @@ structure IsAdmissibleDensity (f : EuclideanSpace ℝ (Fin 3) → ℝ) : Prop wh
   /-- The logarithmic gradient has at most polynomial growth. -/
   growth : ∃ (k : ℕ) (C : ℝ), ∀ v, ‖gradient (fun v => Real.log (f v)) v‖ ≤ C * (1 + ‖v‖) ^ k
 
-/-- The gradient of a continuously differentiable function is continuous. -/
-lemma continuous_gradient {f : EuclideanSpace ℝ (Fin 3) → ℝ} (hf : ContDiff ℝ 1 f) :
-    Continuous (gradient f) :=
-  (InnerProductSpace.toDual ℝ _).symm.continuous.comp (hf.continuous_fderiv one_ne_zero)
-
 /-- The logarithm of an admissible distribution function is continuously differentiable. -/
 lemma IsAdmissibleDensity.contDiff_log {f : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hf : IsAdmissibleDensity f) : ContDiff ℝ 1 fun v => Real.log (f v) :=
@@ -295,8 +291,8 @@ private lemma norm_landauFlux_le (ha : IsAdmissibleDensity fa) (hb : IsAdmissibl
 private lemma measurable_landauFlux (hfa : ContDiff ℝ 1 fa) (hfb : ContDiff ℝ 1 fb) :
     Measurable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       landauFlux a b fa fb p.1 p.2 := by
-  have h1 := (continuous_gradient hfa).measurable
-  have h2 := (continuous_gradient hfb).measurable
+  have h1 := (hfa.continuous_gradient one_ne_zero).measurable
+  have h2 := (hfb.continuous_gradient one_ne_zero).measurable
   have h3 := hfa.continuous.measurable
   have h4 := hfb.continuous.measurable
   simp only [landauFlux, landauTensor_apply]
@@ -480,8 +476,8 @@ lemma landauCollisionRate_log (ha : IsAdmissibleDensity fa) (hb : IsAdmissibleDe
   obtain ⟨ka, Ca, hCa⟩ := ha.growth
   obtain ⟨kb, Cb, hCb⟩ := hb.growth
   have hone (v : EuclideanSpace ℝ (Fin 3)) : 1 ≤ 1 + ‖v‖ := by linarith [norm_nonneg v]
-  have hga := (continuous_gradient ha.contDiff_log).measurable
-  have hgb := (continuous_gradient hb.contDiff_log).measurable
+  have hga := (ha.contDiff_log.continuous_gradient one_ne_zero).measurable
+  have hgb := (hb.contDiff_log.continuous_gradient one_ne_zero).measurable
   have hma := a.mass_pos
   have hmb := b.mass_pos
   have hbound {C : ℝ} {k : ℕ} (m : ℝ) (hm : 0 < m) {x : EuclideanSpace ℝ (Fin 3)} {r s : ℝ}

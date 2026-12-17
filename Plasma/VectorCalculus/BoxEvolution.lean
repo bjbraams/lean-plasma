@@ -82,14 +82,6 @@ lemma contDiff_uncurry_time_deriv {n : ℕ} {f : Time → Space → M}
   rw [h1]
   exact (hf.fderiv_right (by norm_cast)).clm_apply contDiff_const
 
-/-- The gradient of a scalar field has one derivative less. -/
-lemma contDiff_space_grad {n : ℕ} {f : Space → ℝ} (hf : ContDiff ℝ (n + 1 : ℕ) f) :
-    ContDiff ℝ n (∇ f) := by
-  refine contDiff_euclidean.mpr fun i => ?_
-  have h1 : ContDiff ℝ n fun x => fderiv ℝ f x (basis i) :=
-    (hf.fderiv_right (by norm_cast)).clm_apply contDiff_const
-  exact (funext fun x => Space.grad_apply f x i : (fun x => ∇ f x i) = _) ▸ h1
-
 /-- The curl of a vector field has one derivative less. -/
 lemma contDiff_space_curl {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
     (hf : ContDiff ℝ (n + 1 : ℕ) f) : ContDiff ℝ n (∇ ⨯ f) := by
@@ -100,6 +92,13 @@ lemma contDiff_space_curl {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
   · exact (h1 1 2).sub (h1 2 1)
   · exact (h1 2 0).sub (h1 0 2)
   · exact (h1 0 1).sub (h1 1 0)
+
+/-- The divergence of a vector field has one derivative less. -/
+lemma contDiff_space_div {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
+    (hf : ContDiff ℝ (n + 1 : ℕ) f) : ContDiff ℝ n (∇ ⬝ f) := by
+  have h1 (i : Fin 3) : ContDiff ℝ n (∂[i] fun x => f x i) :=
+    ((contDiff_euclidean.mp hf i).fderiv_right (by norm_cast)).clm_apply contDiff_const
+  exact ContDiff.sum (f := fun i x => ∂[i] (fun x => f x i) x) fun i _ => h1 i
 
 /-- The curl of a vector field that depends on time. -/
 lemma contDiff_uncurry_space_curl {n : ℕ} {f : Time → Space → EuclideanSpace ℝ (Fin 3)}

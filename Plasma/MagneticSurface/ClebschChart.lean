@@ -147,8 +147,8 @@ private lemma inner_grad_factor {B : Space → EuclideanSpace ℝ (Fin 3)} {a b 
     {x : Space} (hdiv : (∇ ⬝ B) x = 0) (ha : ContDiff ℝ 2 a) (hb : ContDiff ℝ 2 b)
     (hl : ContDiff ℝ 1 l) (hB : B =ᶠ[𝓝 x] fun y => l y • (∇ a y ⨯ₑ₃ ∇ b y)) :
     ⟪∇ l x, B x⟫_ℝ = 0 := by
-  have ga := contDiff_space_grad (n := 1) ha
-  have gb := contDiff_space_grad (n := 1) hb
+  have ga := Space.contDiff_grad (n := 1) ha
+  have gb := Space.contDiff_grad (n := 1) hb
   have hc : ContDiff ℝ 1 fun y => ∇ a y ⨯ₑ₃ ∇ b y := contDiff_fun_cross ga gb
   have h1 : (∇ ⬝ fun y => l y • (∇ a y ⨯ₑ₃ ∇ b y)) x = 0 := by
     rw [← hdiv]
@@ -327,7 +327,8 @@ private lemma exists_factor {B : Space → EuclideanSpace ℝ (Fin 3)} (hB : Con
     ∃ l : Space → ℝ, ContDiff ℝ ∞ l ∧ (∀ᶠ x in 𝓝 p, B x = l x • (∇ a x ⨯ₑ₃ ∇ b x)) ∧
       ∀ᶠ x in 𝓝 p, ⟪∇ l x, B x⟫_ℝ = 0 := by
   have hga' (f : Space → ℝ) (hf : ContDiff ℝ ∞ f) : ContDiff ℝ ∞ (∇ f) :=
-    contDiff_infty.mpr fun n => contDiff_space_grad (n := n) (contDiff_infty.mp hf _)
+    contDiff_infty.mpr fun n =>
+      Space.contDiff_grad (n := n) (by exact_mod_cast contDiff_infty.mp hf (n + 1))
   set c : Space → EuclideanSpace ℝ (Fin 3) := fun x => ∇ a x ⨯ₑ₃ ∇ b x with hc
   have hcc : ContDiff ℝ ∞ c := contDiff_fun_cross (hga' a ha) (hga' b hb)
   have hU : IsOpen {x | c x ≠ 0} := isOpen_ne_fun hcc.continuous continuous_const

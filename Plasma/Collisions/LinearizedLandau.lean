@@ -227,7 +227,7 @@ lemma linearizedCollisionForm_self_eq_zero_iff {G : SimpleGraph ι} (hG : G.Conn
     set g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
       fun a v => (1 / (s a).mass) • gradient (h a) v with hg
     have hgc (a : ι) : Continuous (g a) := by
-      have h := continuous_gradient (hh a)
+      have h := (hh a).continuous_gradient one_ne_zero
       simp only [hg]
       fun_prop
     have hpar (a b : ι) (hab : a = b ∨ G.Adj a b) (v w : EuclideanSpace ℝ (Fin 3)) (hvw : v ≠ w) :

@@ -308,7 +308,7 @@ private lemma angleIntegral_eq {f : ℝ × ℝ → ℝ} (hf : Continuous f) :
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
 /-- The derivative of an integral over the angles with respect to a parameter. -/
-private lemma hasDerivAt_angleIntegral [FiniteDimensional ℝ W] {P : W × ℝ × ℝ → ℝ}
+private lemma hasDerivAt_angleIntegral {P : W × ℝ × ℝ → ℝ}
     (hP : ContDiff ℝ 1 P) (p w : W) :
     HasDerivAt (fun s : ℝ => angleIntegral fun θ ζ => P (p + s • w, θ, ζ))
       (angleIntegral fun θ ζ => fderiv ℝ P (p, θ, ζ) (w, 0, 0)) 0 := by

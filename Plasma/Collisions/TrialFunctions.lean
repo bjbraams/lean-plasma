@@ -384,8 +384,8 @@ lemma measurable_collisionDifference {h k : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hh : IsTrialFunction h) (hk : IsTrialFunction k) :
     Measurable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       collisionDifference a b h k p.1 p.2 := by
-  have h1 := (continuous_gradient hh.contDiff).measurable
-  have h2 := (continuous_gradient hk.contDiff).measurable
+  have h1 := (hh.contDiff.continuous_gradient one_ne_zero).measurable
+  have h2 := (hk.contDiff.continuous_gradient one_ne_zero).measurable
   simp only [collisionDifference]
   fun_prop
 

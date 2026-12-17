@@ -561,7 +561,7 @@ private lemma exists_integral_dissipationField_le (c : ι × ι) (e : EuclideanS
     rw [dissipationField, hΨdef]
     simp only [real_inner_smul_left, real_inner_smul_right, inner_landauTensor_left]
     ring
-  have hg (i : ι) := continuous_gradient (h.2 i).contDiff
+  have hg (i : ι) := (h.2 i).contDiff.continuous_gradient one_ne_zero
   have h4 : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       ⟪gradient (h.1 c.1) p.1, Ψ p⟫_ℝ :=
     (((hg c.1).comp continuous_fst).inner hΨ.continuous).integrable_of_hasCompactSupport

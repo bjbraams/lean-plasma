@@ -88,7 +88,7 @@ variable {A A' : Space → EuclideanSpace ℝ (Fin 3)} {χ χ' : Space → ℝ} 
 /-- A gauge transformation does not change the magnetic field. -/
 lemma curl_add_grad (hA : Differentiable ℝ A) (hχ : ContDiff ℝ 2 χ) :
     (∇ ⨯ fun x => A x + ∇ χ x) = ∇ ⨯ A := by
-  have h1 := curl_add A (∇ χ) hA ((contDiff_space_grad (n := 1) hχ).differentiable one_ne_zero)
+  have h1 := curl_add A (∇ χ) hA ((Space.contDiff_grad (n := 1) hχ).differentiable one_ne_zero)
   rw [curl_of_grad_eq_zero χ hχ, add_zero] at h1
   exact h1
 
@@ -116,7 +116,7 @@ lemma magneticHelicity_add_grad (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ
   have hB := (contDiff_space_curl (n := 1) hA).continuous
   rw [← integral_inner_grad_curl hA hχ hab, magneticHelicity, magneticHelicity,
     ← integral_add (integrableOn_box (hA.continuous.inner hB) a b)
-      (integrableOn_box ((contDiff_space_grad (n := 1) hχ).continuous.inner hB) a b),
+      (integrableOn_box ((Space.contDiff_grad (n := 1) hχ).continuous.inner hB) a b),
     curl_add_grad (hA.differentiable two_ne_zero) hχ]
   simp only [inner_add_left]
 
@@ -209,7 +209,7 @@ lemma deriv_inner_vectorPotential_magneticField (hφ : ContDiff ℝ 2 ↿φ) (hA
   have dD : Differentiable ℝ D := time_deriv_differentiable_space hA t
   have dB : Differentiable ℝ B := (contDiff_space_curl (n := 1) hAt).differentiable one_ne_zero
   have dg : Differentiable ℝ (∇ (φ t)) :=
-    (contDiff_space_grad (n := 1) hφt).differentiable one_ne_zero
+    (Space.contDiff_grad (n := 1) hφt).differentiable one_ne_zero
   have dE : Differentiable ℝ E := dg.neg.sub dD
   have dA : Differentiable ℝ (A t) := hAt.differentiable two_ne_zero
   have dφ : Differentiable ℝ (φ t) := hφt.differentiable two_ne_zero
@@ -260,7 +260,7 @@ lemma deriv_magneticHelicity (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 �
   have hφt : ContDiff ℝ 2 (φ t) := contDiff_fixedTime hφ t
   have cB : ContDiff ℝ 1 (magneticFieldOfPotential A t) := contDiff_space_curl (n := 1) hAt
   have cE : ContDiff ℝ 1 (electricFieldOfPotentials φ A t) :=
-    (contDiff_space_grad (n := 1) hφt).neg.sub
+    (Space.contDiff_grad (n := 1) hφt).neg.sub
       (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 1) hA) t)
   have hv : ContDiff ℝ 1 fun x => -(φ t x • magneticFieldOfPotential A t x +
       electricFieldOfPotentials φ A t x ⨯ₑ₃ A t x) :=
@@ -430,7 +430,7 @@ lemma relativeHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hA' : ContDiff �
     curl_add_grad dA hχ, curl_add_grad dA' hχ']
   refine Eq.trans ?_ (integral_add
     (integrableOn_box ((hA.continuous.add hA'.continuous).inner (hB0.sub hB0')) a b)
-      (integrableOn_box ((contDiff_space_grad (n := 1) (hχ.add hχ')).continuous.inner
+      (integrableOn_box ((Space.contDiff_grad (n := 1) (hχ.add hχ')).continuous.inner
         (hB0.sub hB0')) a b))
   congr 1
   funext y

@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import TauCeti.Analysis.Calculus.ParametricFDeriv
 /-!
 
 # Mixed partial derivatives of functions of two real variables
@@ -17,7 +18,7 @@ Partial derivatives of functions of two real variables commute.
 
 ## i. Overview
 
-For a function `f : ℝ → ℝ → ℝ` with continuous second derivatives this file expresses the partial
+For a function `f : ℝ → ℝ → E` with continuous second derivatives this file expresses the partial
 derivatives by the Fréchet derivative of the uncurried function and proves that the mixed partial
 derivatives do not depend on the order of differentiation.
 
@@ -44,7 +45,7 @@ public section
 
 -/
 
-variable {f : ℝ → ℝ → ℝ}
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → ℝ → E}
 
 /-- The partial derivative in the first variable. -/
 lemma hasDerivAt_fst_of_uncurry (hf : Differentiable ℝ (Function.uncurry f)) (x y : ℝ) :
@@ -76,26 +77,8 @@ lemma contDiff_deriv_snd {n : WithTop ℕ∞} (hf : ContDiff ℝ (n + 1) (Functi
   rw [h]
   exact (hf.fderiv_right le_rfl).clm_apply contDiff_const
 
-/-- The mixed partial derivatives of a function with continuous second derivatives are equal. -/
+/-- The mixed partial derivatives of a function with continuous second derivatives are equal. This
+is TauCeti's `deriv_deriv_comm` for a function of two real variables. -/
 lemma deriv_deriv_comm_of_contDiff (hf : ContDiff ℝ 2 (Function.uncurry f)) (x y : ℝ) :
-    deriv (fun x => deriv (f x) y) x = deriv (fun y => deriv (fun x => f x y) x) y := by
-  have hd := hf.differentiable two_ne_zero
-  have hd2 : Differentiable ℝ (fderiv ℝ (Function.uncurry f)) :=
-    (hf.fderiv_right (m := 1) (by norm_num)).differentiable one_ne_zero
-  have hsymm : IsSymmSndFDerivAt ℝ (Function.uncurry f) (x, y) :=
-    hf.contDiffAt.isSymmSndFDerivAt (by simp)
-  have h1 : HasDerivAt (fun x => fderiv ℝ (Function.uncurry f) (x, y))
-      (fderiv ℝ (fderiv ℝ (Function.uncurry f)) (x, y) (1, 0)) x :=
-    (hd2 (x, y)).hasFDerivAt.comp_hasDerivAt (f := fun x => (x, y)) x
-      ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
-  have h2 : HasDerivAt (fun y => fderiv ℝ (Function.uncurry f) (x, y))
-      (fderiv ℝ (fderiv ℝ (Function.uncurry f)) (x, y) (0, 1)) y :=
-    (hd2 (x, y)).hasFDerivAt.comp_hasDerivAt (f := fun y => (x, y)) y
-      ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
-  simp only [fun x y => (hasDerivAt_fst_of_uncurry hd x y).deriv,
-    fun x y => (hasDerivAt_snd_of_uncurry hd x y).deriv]
-  have h3 := (h1.clm_apply (hasDerivAt_const x ((0, 1) : ℝ × ℝ))).deriv
-  have h4 := (h2.clm_apply (hasDerivAt_const y ((1, 0) : ℝ × ℝ))).deriv
-  simp only [map_zero, add_zero] at h3 h4
-  rw [h3, h4]
-  exact hsymm _ _
+    deriv (fun x => deriv (f x) y) x = deriv (fun y => deriv (fun x => f x y) x) y :=
+  deriv_deriv_comm (g := Function.uncurry f) (by simpa using hf.contDiffAt)

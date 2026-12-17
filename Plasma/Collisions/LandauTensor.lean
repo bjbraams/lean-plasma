@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import TauCeti.MeasureTheory.Integral.NormRpow
 /-!
 
 # The tensor of the Landau collision operator
@@ -199,30 +200,12 @@ lemma hasFDerivAt_norm_gradient {g : E} (hg : g ≠ 0) :
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 /-- In dimension at least two the function `1 / |g|` is integrable on each ball around the
-origin. -/
+origin. This is TauCeti's `integrableOn_norm_rpow_ball` with the exponent `-1`. -/
 lemma integrableOn_norm_inv (hE : 2 ≤ Module.finrank ℝ E) (μ : Measure E) [μ.IsAddHaarMeasure]
     (R : ℝ) : IntegrableOn (fun g : E => ‖g‖⁻¹) (ball 0 R) μ := by
-  have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
-  have h1 : (ball (0 : E) R).indicator (fun g : E => ‖g‖⁻¹) =
-      fun g => (Iio R).indicator (fun r => r⁻¹) ‖g‖ := by
-    funext g
-    simp [indicator]
-  rw [← integrable_indicator_iff measurableSet_ball, h1, integrable_fun_norm_addHaar]
-  have h2 : (fun r : ℝ => r ^ (Module.finrank ℝ E - 1) • (Iio R).indicator (fun r => r⁻¹) r) =
-      (Iio R).indicator fun r => r ^ (Module.finrank ℝ E - 1) * r⁻¹ := by
-    funext r
-    by_cases hr : r ∈ Iio R <;> simp [hr]
-  rw [h2, IntegrableOn, integrable_indicator_iff measurableSet_Iio, IntegrableOn,
-    Measure.restrict_restrict measurableSet_Iio]
-  have h3 : IntegrableOn (fun r : ℝ => r ^ (Module.finrank ℝ E - 2)) (Iio R ∩ Ioi 0) := by
-    refine (Continuous.integrableOn_Icc (a := 0) (b := R) (by fun_prop)).mono_set ?_
-    exact fun r hr => ⟨le_of_lt hr.2, le_of_lt hr.1⟩
-  refine h3.congr_fun (fun r hr => ?_) (measurableSet_Iio.inter measurableSet_Ioi)
-  have hr' : r ≠ 0 := ne_of_gt hr.2
-  obtain ⟨n, hn⟩ : ∃ n, Module.finrank ℝ E = n + 2 := ⟨_, (Nat.sub_add_cancel hE).symm⟩
-  simp only [hn, Nat.add_sub_cancel, show n + 2 - 1 = n + 1 by omega]
-  field_simp
-  ring
+  have h2 : (2 : ℝ) ≤ Module.finrank ℝ E := by exact_mod_cast hE
+  exact (TauCeti.integrableOn_norm_rpow_ball (s := -1) (mu := μ) (R := R) (by linarith)).congr_fun
+    (fun g _ => Real.rpow_neg_one ‖g‖) measurableSet_ball
 
 /-- In dimension at least two the tensor is locally integrable. -/
 lemma locallyIntegrable_landauTensor (hE : 2 ≤ Module.finrank ℝ E) (μ : Measure E)

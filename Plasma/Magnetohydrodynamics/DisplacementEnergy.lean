@@ -7,6 +7,7 @@ module
 
 public import Plasma.Magnetohydrodynamics.ForceOperator
 public import Plasma.VectorCalculus.BoxIntegral
+import Plasma.VectorCalculus.BoxEvolution
 public import Plasma.VectorCalculus.CrossProduct
 public import Plasma.VectorCalculus.FieldLineCurvature
 /-!
@@ -75,54 +76,17 @@ variable {𝓕 : FreeSpace} {B J ξ η : Space → EuclideanSpace ℝ (Fin 3)} {
 
 -/
 
-/-- The gradient of a twice continuously differentiable function is continuously differentiable. -/
-private lemma contDiff_grad {f : Space → ℝ} (hf : ContDiff ℝ 2 f) : ContDiff ℝ 1 (∇ f) := by
-  refine contDiff_euclidean.mpr fun i => ?_
-  exact (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
-
-/-- The derivative of a component of a twice continuously differentiable field. -/
-private lemma contDiff_deriv_component {f : Space → EuclideanSpace ℝ (Fin 3)} (hf : ContDiff ℝ 2 f)
-    (i j : Fin 3) : ContDiff ℝ 1 fun x => ∂[i] (fun x => f x j) x := by
-  simp only [Space.deriv_eq]
-  exact ((contDiff_euclidean.mp hf j).fderiv_right (by norm_num)).clm_apply contDiff_const
-
-/-- The curl of a twice continuously differentiable field is continuously differentiable. -/
-private lemma contDiff_curl {f : Space → EuclideanSpace ℝ (Fin 3)} (hf : ContDiff ℝ 2 f) :
-    ContDiff ℝ 1 (∇ ⨯ f) := by
-  have h := contDiff_deriv_component hf
-  refine contDiff_euclidean.mpr fun i => ?_
-  fin_cases i
-  · exact (h 1 2).sub (h 2 1)
-  · exact (h 2 0).sub (h 0 2)
-  · exact (h 0 1).sub (h 1 0)
-
-/-- The divergence of a twice continuously differentiable field is continuously differentiable. -/
-private lemma contDiff_div {f : Space → EuclideanSpace ℝ (Fin 3)} (hf : ContDiff ℝ 2 f) :
-    ContDiff ℝ 1 (∇ ⬝ f) := by
-  have h := contDiff_deriv_component hf
-  exact ContDiff.sum (f := fun i x => ∂[i] (fun x => f x i) x) fun i _ => h i i
-
-/-- The cross product of two continuously differentiable fields. -/
-private lemma contDiff_cross {k : WithTop ℕ∞} {f g : Space → EuclideanSpace ℝ (Fin 3)}
-    (hf : ContDiff ℝ k f) (hg : ContDiff ℝ k g) : ContDiff ℝ k fun x => f x ⨯ₑ₃ g x := by
-  have h1 := contDiff_euclidean.mp hf
-  have h2 := contDiff_euclidean.mp hg
-  refine contDiff_euclidean.mpr fun i => ?_
-  fin_cases i
-  · exact ((h1 1).mul (h2 2)).sub ((h1 2).mul (h2 1))
-  · exact ((h1 2).mul (h2 0)).sub ((h1 0).mul (h2 2))
-  · exact ((h1 0).mul (h2 1)).sub ((h1 1).mul (h2 0))
-
 /-- The change of the magnetic field by a displacement is continuously differentiable. -/
 lemma contDiff_displacementField (hB : ContDiff ℝ 2 B) (hξ : ContDiff ℝ 2 ξ) :
-    ContDiff ℝ 1 (displacementField B ξ) := contDiff_curl (contDiff_cross hξ hB)
+    ContDiff ℝ 1 (displacementField B ξ) := contDiff_space_curl (n := 1) (contDiff_fun_cross hξ hB)
 
 /-- The change of the pressure by a displacement is continuously differentiable. -/
 lemma contDiff_displacementPressure (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) :
     ContDiff ℝ 1 (displacementPressure γ p ξ) := by
   have h1 : ContDiff ℝ 1 ξ := hξ.of_le one_le_two
   have h2 : ContDiff ℝ 1 p := hp.of_le one_le_two
-  exact ((h1.inner ℝ (contDiff_grad hp)).neg).sub ((contDiff_const.mul h2).mul (contDiff_div hξ))
+  exact ((h1.inner ℝ (Space.contDiff_grad (n := 1) hp)).neg).sub ((contDiff_const.mul h2).mul
+    (contDiff_space_div (n := 1) hξ))
 
 /-- The flux `-Q ⨯ (η ⨯ B) / μ₀ - p₁ η` with the changes `Q` and `p₁` of the magnetic field and the
 pressure by the displacement `ξ`. Its divergence is the part of the work of the force of `ξ` on the
@@ -136,8 +100,8 @@ noncomputable def displacementFlux (𝓕 : FreeSpace) (γ : ℝ) (B : Space → 
 /-- The flux is continuously differentiable. -/
 lemma contDiff_displacementFlux (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ)
     (hη : ContDiff ℝ 1 η) : ContDiff ℝ 1 (displacementFlux 𝓕 γ B p ξ η) :=
-  ((contDiff_cross (contDiff_displacementField hB hξ)
-    (contDiff_cross hη (hB.of_le one_le_two))).const_smul (-𝓕.μ₀⁻¹)).add
+  ((contDiff_fun_cross (contDiff_displacementField hB hξ)
+    (contDiff_fun_cross hη (hB.of_le one_le_two))).const_smul (-𝓕.μ₀⁻¹)).add
       ((contDiff_displacementPressure hp hξ).neg.smul hη)
 
 /-- The work of the force of the displacement `ξ` on the displacement `η` is a divergence minus
@@ -197,7 +161,7 @@ private lemma contDiff_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB :
     funext x
     rw [h.ampere, inv_smul_smul₀ 𝓕.μ₀_ne_zero]
   rw [h1]
-  exact (contDiff_curl hB).const_smul 𝓕.μ₀⁻¹
+  exact (contDiff_space_curl (n := 1) hB).const_smul 𝓕.μ₀⁻¹
 
 /-- The current density of an equilibrium has no divergence. -/
 lemma div_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (x : Space) :
@@ -225,8 +189,8 @@ lemma continuous_forceOperator (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDi
     · exact (hd hQ 1 2).sub (hd hQ 2 1)
     · exact (hd hQ 2 0).sub (hd hQ 0 2)
     · exact (hd hQ 0 1).sub (hd hQ 1 0)
-  have h1 := (contDiff_cross hcurl (hB.of_le zero_le_two)).continuous
-  have h2 := (contDiff_cross (contDiff_currentDensity h hB) hQ).continuous
+  have h1 := (contDiff_fun_cross hcurl (hB.of_le zero_le_two)).continuous
+  have h2 := (contDiff_fun_cross (contDiff_currentDensity h hB) hQ).continuous
   have h3 : Continuous (∇ (displacementPressure γ p ξ)) := by
     refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun i => ?_)
     simp only [Space.deriv_eq]
@@ -316,7 +280,7 @@ private lemma contDiff_symmetryFlux (h : IsStaticEquilibrium 𝓕 B J p) (hB : C
     (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) (hη : ContDiff ℝ 2 η) :
     ContDiff ℝ 1 fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ • B x + displacementFlux 𝓕 γ B p ξ η x -
       displacementFlux 𝓕 γ B p η ξ x :=
-  ((((contDiff_currentDensity h hB).inner ℝ (contDiff_cross (hξ.of_le one_le_two)
+  ((((contDiff_currentDensity h hB).inner ℝ (contDiff_fun_cross (hξ.of_le one_le_two)
     (hη.of_le one_le_two))).smul (hB.of_le one_le_two)).add
       (contDiff_displacementFlux hB hp hξ (hη.of_le one_le_two))).sub
         (contDiff_displacementFlux hB hp hη (hξ.of_le one_le_two))
@@ -331,7 +295,7 @@ lemma inner_forceOperator_sub (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDif
   have hξ1 := hξ.of_le one_le_two
   have hη1 := hη.of_le one_le_two
   have hT : ContDiff ℝ 1 fun x => ⟪J x, ξ x ⨯ₑ₃ η x⟫_ℝ :=
-    (contDiff_currentDensity h hB).inner ℝ (contDiff_cross hξ1 hη1)
+    (contDiff_currentDensity h hB).inner ℝ (contDiff_fun_cross hξ1 hη1)
   have hTd := hT.differentiable one_ne_zero
   have hBd := hB.differentiable two_ne_zero
   have hWd := (contDiff_displacementFlux (𝓕 := 𝓕) (γ := γ) hB hp hξ hη1).differentiable one_ne_zero
@@ -455,7 +419,7 @@ lemma fluidEnergyDensity_add_parallel (h : IsStaticEquilibrium 𝓕 B J p) (hB :
   have hBd := hB.differentiable two_ne_zero
   have hξd := hξ.differentiable one_ne_zero
   have hld := hl.differentiable one_ne_zero
-  have hpg := contDiff_grad hp
+  have hpg := Space.contDiff_grad (n := 1) hp
   have hpd := hpg.differentiable one_ne_zero
   have hGd : Differentiable ℝ fun x => ⟪ξ x, ∇ p x⟫_ℝ := hξd.inner ℝ hpd
   have hQ : displacementField B (fun x => ξ x + l x • B x) = displacementField B ξ := by

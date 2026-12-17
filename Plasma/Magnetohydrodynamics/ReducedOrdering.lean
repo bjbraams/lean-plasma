@@ -81,23 +81,18 @@ open Electromagnetism Matrix Space Time
 private lemma d_mul {f g : Space → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
     (i : Fin 3) (x : Space) :
     ∂[i] (fun x => f x * g x) x = f x * ∂[i] g x + g x * ∂[i] f x := by
-  simp only [Space.deriv_eq]
-  rw [fderiv_fun_mul (hf x) (hg x)]
-  rfl
+  rw [show (fun x => f x * g x) = f • g from rfl, Space.deriv_smul (hf x) (hg x), smul_eq_mul,
+    smul_eq_mul, mul_comm (∂[i] f x)]
 
 /-- The partial derivative of a sum. -/
 private lemma d_add {f g : Space → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
-    (i : Fin 3) (x : Space) : ∂[i] (fun x => f x + g x) x = ∂[i] f x + ∂[i] g x := by
-  simp only [Space.deriv_eq]
-  rw [fderiv_fun_add (hf x) (hg x)]
-  rfl
+    (i : Fin 3) (x : Space) : ∂[i] (fun x => f x + g x) x = ∂[i] f x + ∂[i] g x :=
+  congrFun (Space.deriv_add f g hf hg) x
 
 /-- The partial derivative of a difference. -/
 private lemma d_sub {f g : Space → ℝ} (hf : Differentiable ℝ f) (hg : Differentiable ℝ g)
-    (i : Fin 3) (x : Space) : ∂[i] (fun x => f x - g x) x = ∂[i] f x - ∂[i] g x := by
-  simp only [Space.deriv_eq]
-  rw [fderiv_fun_sub (hf x) (hg x)]
-  rfl
+    (i : Fin 3) (x : Space) : ∂[i] (fun x => f x - g x) x = ∂[i] f x - ∂[i] g x :=
+  congrFun (Space.deriv_sub f g hf hg) x
 
 /-- The partial derivative of `-f`. -/
 private lemma d_neg (f : Space → ℝ) (i : Fin 3) (x : Space) :
@@ -108,14 +103,8 @@ private lemma d_neg (f : Space → ℝ) (i : Fin 3) (x : Space) :
 
 /-- The partial derivative of a constant multiple. -/
 private lemma d_const_mul (c : ℝ) {f : Space → ℝ} (hf : Differentiable ℝ f) (i : Fin 3)
-    (x : Space) : ∂[i] (fun x => c * f x) x = c * ∂[i] f x := by
-  simp only [Space.deriv_eq]
-  rw [((hf x).hasFDerivAt.const_mul c).fderiv]
-  rfl
-
-/-- The partial derivative of a constant is zero. -/
-private lemma d_const (c : ℝ) (i : Fin 3) (x : Space) : ∂[i] (fun _ => c) x = 0 := by
-  simp [Space.deriv_eq]
+    (x : Space) : ∂[i] (fun x => c * f x) x = c * ∂[i] f x :=
+  congrFun (Space.deriv_const_smul (u := i) c hf) x
 
 /-- A partial derivative has one order of differentiability less. -/
 private lemma contDiff_d {n : ℕ} {f : Space → ℝ} (hf : ContDiff ℝ (n + 1 : ℕ) f) (i : Fin 3) :
@@ -123,11 +112,6 @@ private lemma contDiff_d {n : ℕ} {f : Space → ℝ} (hf : ContDiff ℝ (n + 1
   have h1 : ∂[i] f = fun x => fderiv ℝ f x (basis i) := funext fun x => Space.deriv_eq i f x
   rw [h1]
   exact (hf.fderiv_right (by norm_cast)).clm_apply contDiff_const
-
-/-- The partial derivatives of a function of the class `C²` commute. -/
-private lemma d_comm {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (i j : Fin 3) (x : Space) :
-    ∂[i] (∂[j] f) x = ∂[j] (∂[i] f) x :=
-  congrFun (Space.deriv_commute (u := i) (v := j) f hf) x
 
 /-!
 
@@ -168,14 +152,14 @@ variable {𝓕 ρ η B₀ χ ψ}
 lemma div_reducedMagneticField {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (x : Space) :
     (∇ ⬝ reducedMagneticField B₀ f) x = 0 := by
   simp only [Space.div, Fin.sum_univ_three, reducedMagneticField, Fin.isValue, Matrix.cons_val]
-  rw [d_neg, d_const, d_comm hf 0 1]
+  rw [d_neg, Space.deriv_const, Space.deriv_commute (u := 0) (v := 1) _ hf]
   ring
 
 /-- The velocity of the model has no divergence. -/
 lemma div_reducedVelocity {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (x : Space) :
     (∇ ⬝ reducedVelocity f) x = 0 := by
   simp only [Space.div, Fin.sum_univ_three, reducedVelocity, Fin.isValue, Matrix.cons_val]
-  rw [d_neg, d_const, d_comm hf 0 1]
+  rw [d_neg, Space.deriv_const, Space.deriv_commute (u := 0) (v := 1) _ hf]
   ring
 
 /-- The current density is `(∂_z ∂_x ψ, ∂_z ∂_y ψ, -Δ⊥ ψ) / μ₀`. -/
@@ -191,11 +175,11 @@ lemma reducedCurrentDensity_eq (t : Time) (x : Space) : reducedCurrentDensity �
   apply ext_three
   · rw [reducedCurrentDensity, PiLp.smul_apply, h0]
     simp only [reducedMagneticField, Fin.isValue, Matrix.cons_val]
-    rw [d_neg, d_const, smul_eq_mul]
+    rw [d_neg, Space.deriv_const, smul_eq_mul]
     ring
   · rw [reducedCurrentDensity, PiLp.smul_apply, h1]
     simp only [reducedMagneticField, Fin.isValue, Matrix.cons_val]
-    rw [d_const, smul_eq_mul, sub_zero]
+    rw [Space.deriv_const, smul_eq_mul, sub_zero]
   · rw [reducedCurrentDensity, PiLp.smul_apply, curl_reducedMagneticField_two, smul_eq_mul]
     simp
 
@@ -252,19 +236,19 @@ lemma curl_reducedElectricField (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff ℝ
       ∂[2] (fun x => reducedElectricField B₀ χ ψ t x 1) x = _
     simp only [reducedElectricField, reducedMagneticField, Fin.isValue, Fin.zero_eta,
       Matrix.cons_val]
-    rw [e _ _ _ (hd 2) hψt, e' _ _ (hd 1), hc, d_comm hχt 1 2]
+    rw [e _ _ _ (hd 2) hψt, e' _ _ (hd 1), hc, Space.deriv_commute (u := 1) (v := 2) _ hχt]
     ring
   · change ∂[2] (fun x => reducedElectricField B₀ χ ψ t x 0) x -
       ∂[0] (fun x => reducedElectricField B₀ χ ψ t x 2) x = _
     simp only [reducedElectricField, reducedMagneticField, Fin.isValue, Fin.mk_one,
       Matrix.cons_val]
-    rw [e _ _ _ (hd 2) hψt, e' _ _ (hd 0), hneg, hc, d_comm hχt 2 0]
+    rw [e _ _ _ (hd 2) hψt, e' _ _ (hd 0), hneg, hc, Space.deriv_commute (u := 2) (v := 0) _ hχt]
     ring
   · change ∂[0] (fun x => reducedElectricField B₀ χ ψ t x 1) x -
       ∂[1] (fun x => reducedElectricField B₀ χ ψ t x 0) x = _
     simp only [reducedElectricField, reducedMagneticField, Fin.isValue, Fin.reduceFinMk,
       Matrix.cons_val]
-    rw [e' _ _ (hd 1), e' _ _ (hd 0), d_comm hχt 0 1]
+    rw [e' _ _ (hd 1), e' _ _ (hd 0), Space.deriv_commute (u := 0) (v := 1) _ hχt]
     simp [Time.deriv_eq]
 
 /-!
@@ -432,12 +416,12 @@ lemma curl_reducedForce_two (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 �
     d_perpLaplacian hχt, d_perpLaplacian hψt 2,
     show perpLaplacian (fun x => ∂ₜ (fun t => χ t x) t) x =
       ∂[0] (∂[0] fun x => ∂ₜ (fun t => χ t x) t) x + ∂[1] (∂[1] fun x => ∂ₜ (fun t => χ t x) t) x
-      from rfl, d_comm (hχt.of_le (by norm_num)) 0 1 x,
-    d_comm (hψt.of_le (by norm_num)) 0 1 x,
-    show ∂[0] (∂[1] (∂[0] (χ t))) x = ∂[1] (∂[0] (∂[0] (χ t))) x from d_comm (cχ 0) 0 1 x,
-    show ∂[1] (∂[0] (∂[1] (χ t))) x = ∂[0] (∂[1] (∂[1] (χ t))) x from d_comm (cχ 1) 1 0 x,
-    show ∂[0] (∂[2] (∂[0] (ψ t))) x = ∂[2] (∂[0] (∂[0] (ψ t))) x from d_comm (cψ 0) 0 2 x,
-    show ∂[1] (∂[2] (∂[1] (ψ t))) x = ∂[2] (∂[1] (∂[1] (ψ t))) x from d_comm (cψ 1) 1 2 x]
+      from rfl, congrFun (Space.deriv_commute (u := 0) (v := 1) _ (hχt.of_le (by norm_num))) x,
+    congrFun (Space.deriv_commute (u := 0) (v := 1) _ (hψt.of_le (by norm_num))) x,
+    congrFun (Space.deriv_commute (u := 0) (v := 1) _ (cχ 0)) x,
+    congrFun (Space.deriv_commute (u := 1) (v := 0) _ (cχ 1)) x,
+    congrFun (Space.deriv_commute (u := 0) (v := 2) _ (cψ 0)) x,
+    congrFun (Space.deriv_commute (u := 1) (v := 2) _ (cψ 1)) x]
   ring
 
 /-- The inertial force has no axial component, and the axial magnetic force is
@@ -456,7 +440,7 @@ lemma reducedForce_two {t : Time} (hψ : ContDiff ℝ 2 (ψ t)) (x : Space) :
     d_mul (hd 1) (hd 1), reducedForce, reducedCurrentDensity_eq]
   have h0 : ∂ₜ (fun _ : Time => (0 : ℝ)) t = 0 := by simp [Time.deriv_eq]
   simp only [PiLp.sub_apply, cross_apply_two, Fin.sum_univ_three, reducedVelocity,
-    reducedMagneticField, Fin.isValue, Matrix.cons_val, h0, d_const]
+    reducedMagneticField, Fin.isValue, Matrix.cons_val, h0, Space.deriv_const]
   have hμ := 𝓕.μ₀_ne_zero
   field_simp
   ring
@@ -569,8 +553,10 @@ lemma reducedOhmResidual_scaled_two (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff
     (x : Space) :
     reducedOhmResidual 𝓕 (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 2 =
       ε ^ 2 * reducedOhmResidual 𝓕 η B₀ χ ψ (ε • t) (axialScaling ε x) 2 := by
-  have hc (t : Time) : Differentiable ℝ (χ t) := (contDiff_fixedTime hχ t).differentiable two_ne_zero
-  have hp (t : Time) : Differentiable ℝ (ψ t) := (contDiff_fixedTime hψ t).differentiable two_ne_zero
+  have hc (t : Time) : Differentiable ℝ (χ t) :=
+    (contDiff_fixedTime hχ t).differentiable two_ne_zero
+  have hp (t : Time) : Differentiable ℝ (ψ t) :=
+    (contDiff_fixedTime hψ t).differentiable two_ne_zero
   have hpt : Differentiable ℝ fun t => ψ t (axialScaling ε x) :=
     (hψ.comp (contDiff_id.prodMk contDiff_const)).differentiable two_ne_zero
   have e (f : Time → Space → ℝ) (t : Time) :

@@ -131,8 +131,8 @@ private lemma integral_inner_flux_perturbation (a b : Species) (kB : BoltzmannCo
             (h p.1 / b.mass) • gradient k p.2)⟫_ℝ := by
   have hXm : Measurable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       (k p.2 / a.mass) • gradient h p.1 - (h p.1 / b.mass) • gradient k p.2 := by
-    have h1 := (continuous_gradient hh.contDiff).measurable
-    have h2 := (continuous_gradient hk.contDiff).measurable
+    have h1 := (hh.contDiff.continuous_gradient one_ne_zero).measurable
+    have h2 := (hk.contDiff.continuous_gradient one_ne_zero).measurable
     have h3 := hh.contDiff.continuous.measurable
     have h4 := hk.contDiff.continuous.measurable
     fun_prop
@@ -175,7 +175,7 @@ lemma sum_landauCollisionRate_perturbation (hn : ∀ a, 0 < n a) (hκ : ∀ a b,
       ε * collisionForm s κ kB hT n u h ψ +
         ε ^ 2 * quadraticCollisionMoment s κ kB n u T h ψ := by
   have hψm (a : ι) : Measurable fun v => (1 / (s a).mass) • gradient (ψ.1 a) v := by
-    have h1 := (continuous_gradient (ψ.2 a).contDiff).measurable
+    have h1 := ((ψ.2 a).contDiff.continuous_gradient one_ne_zero).measurable
     fun_prop
   have hψg (a : ι) : HasPolynomialGrowth fun v => (1 / (s a).mass) • gradient (ψ.1 a) v :=
     (HasPolynomialGrowth.const _).smul (ψ.2 a).gradient_growth

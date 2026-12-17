@@ -196,18 +196,6 @@ to collisions of electrons with ions of charge number `Z`, the second term to co
 electrons. -/
 noncomputable def heatFrictionCoeff (Z : ℝ) : ℝ := 13 / 4 + √2 / Z
 
-/-- Two vectors are equal if their inner products with all vectors agree. -/
-private lemma eq_iff_forall_inner {x y : EuclideanSpace ℝ (Fin 3)} :
-    x = y ↔ ∀ b, ⟪x, b⟫_ℝ = ⟪y, b⟫_ℝ :=
-  ⟨fun h _ => by rw [h], fun h => ext_inner_right ℝ h⟩
-
-/-- The energy `k_B T` in terms of the thermal speed. -/
-private lemma boltzmann_mul_temperature_eq (T : Temperature) :
-    kB * (T : ℝ) = s.mass * s.thermalSpeed kB T ^ 2 / 2 := by
-  have hm := s.mass_pos
-  rw [s.thermalSpeed_sq]
-  field_simp
-
 /-- The product of two trial functions is integrable with a Maxwellian weight. -/
 private lemma integrable_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : ℝ) (j k : ℕ)
     (a b' : EuclideanSpace ℝ (Fin 3)) : Integrable fun v =>
@@ -300,7 +288,7 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
         ((s.thermalSpeed kB T ^ 2 / 2) • A₀) ((s.thermalSpeed kB T ^ 2 / 2) • A₁) := by
   have hm := s.mass_pos
   have hw := s.thermalSpeed_pos kB T hT
-  have hkT := boltzmann_mul_temperature_eq s kB T
+  have hkT := (s.half_mass_mul_thermalSpeed_sq kB T).symm
   have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   have hν : s.lorentzFrictionFrequency kB T C =
       4 * C / (3 * √Real.pi * s.thermalSpeed kB T ^ 3) := rfl
@@ -317,7 +305,7 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
   have hlor := integral_sonineTrial_mul_lorentzOperator s kB (n := n) hT hC
   have hgram := integral_sonineTrial_mul_sonineTrial s kB hT n
   rw [isThirteenMomentSolution_iff_matrix s kB hT hC, Fin.forall_fin_two, IsThirteenMomentBalance,
-    eq_iff_forall_inner, eq_iff_forall_inner]
+    ext_iff_inner_right (𝕜 := ℝ), ext_iff_inner_right (𝕜 := ℝ)]
   refine and_congr (forall_congr' fun b' => ?_) (forall_congr' fun b' => ?_)
   · simp only [Fin.val_zero]
     rw [collisionForm_sonineElement_zero s kB hT, hlor, hlor, e00, e01, (hgram _ b').1,
@@ -382,7 +370,7 @@ lemma integral_thirteenMoment_heatFlux (hT : 0 < (T : ℝ)) (n : ℝ)
   obtain ⟨-, -, -, h2⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₁ e
   have hm := s.mass_pos
   have hw := s.thermalSpeed_pos kB T hT
-  have hkT := boltzmann_mul_temperature_eq s kB T
+  have hkT := (s.half_mass_mul_thermalSpeed_sq kB T).symm
   have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :=
     integrable_sonineTrial_mul_sonineTrial s kB hT n 1 k a e
   have h3 (v : EuclideanSpace ℝ (Fin 3)) : s.maxwellian kB T n 0 v *

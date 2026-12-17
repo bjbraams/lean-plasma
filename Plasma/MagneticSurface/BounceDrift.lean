@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Plasma.MagneticSurface.Quasisymmetry
 public import Plasma.MagneticSurface.StraightFieldLine
 import ForMathlib.InverseSqrtIntegral
+import ForMathlib.MixedPartials
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -283,20 +284,6 @@ private lemma speed_regular (hm : 0 < m) (hμ : 0 < μ) {g : ℝ → ℝ} {c d :
   exact ⟨2 / m * -(μ * g'), by simp [hg', hμ.ne', hm.ne'],
     ((hd.const_mul μ).const_sub E).const_mul _⟩
 
-/-- The partial derivative of a function of two variables with respect to the first. -/
-private lemma hasDerivAt_fst {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Function.uncurry f)) (x y : ℝ) :
-    HasDerivAt (fun x => f x y) (fderiv ℝ (Function.uncurry f) (x, y) (1, 0)) x :=
-  HasFDerivAt.comp_hasDerivAt (f := fun x => (x, y)) x
-    (hf.differentiable one_ne_zero (x, y)).hasFDerivAt
-    ((hasDerivAt_id x).prodMk (hasDerivAt_const x y))
-
-/-- The partial derivative of a function of two variables with respect to the second. -/
-private lemma hasDerivAt_snd {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Function.uncurry f)) (x y : ℝ) :
-    HasDerivAt (f x) (fderiv ℝ (Function.uncurry f) (x, y) (0, 1)) y :=
-  HasFDerivAt.comp_hasDerivAt (f := fun y => (x, y)) y
-    (hf.differentiable one_ne_zero (x, y)).hasFDerivAt
-    ((hasDerivAt_const y x).prodMk (hasDerivAt_id y))
-
 /-- The derivative of the field strength along a field line `θ = α + ι ζ`. -/
 private lemma hasDerivAt_line {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Function.uncurry f)) (α ι ζ : ℝ) :
     HasDerivAt (fun ζ => f (α + ι * ζ) ζ) (ι * deriv (fun θ => f θ ζ) (α + ι * ζ) +
@@ -306,7 +293,8 @@ private lemma hasDerivAt_line {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1 (Fu
     simpa using ((hasDerivAt_id ζ).const_mul ι).const_add α
   refine (HasFDerivAt.comp_hasDerivAt (f := fun ζ => (α + ι * ζ, ζ)) ζ
     (hf.differentiable one_ne_zero (α + ι * ζ, ζ)).hasFDerivAt h1).congr_deriv ?_
-  rw [(hasDerivAt_fst hf _ _).deriv, (hasDerivAt_snd hf _ _).deriv]
+  rw [(hasDerivAt_fst_of_uncurry (hf.differentiable one_ne_zero) _ _).deriv,
+    (hasDerivAt_snd_of_uncurry (hf.differentiable one_ne_zero) _ _).deriv]
   have h2 : ((ι, (1 : ℝ)) : ℝ × ℝ) = ι • ((1 : ℝ), (0 : ℝ)) + ((0 : ℝ), (1 : ℝ)) := by simp
   rw [h2, map_add, map_smul, smul_eq_mul]
 
@@ -318,7 +306,8 @@ private lemma continuous_partials {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1
       fderiv ℝ (Function.uncurry f) (α + ι * ζ, ζ) v :=
     ((hf.continuous_fderiv one_ne_zero).comp (by fun_prop :
       Continuous fun ζ : ℝ => (α + ι * ζ, ζ))).clm_apply continuous_const
-  simp only [(hasDerivAt_fst hf _ _).deriv, (hasDerivAt_snd hf _ _).deriv]
+  simp only [(hasDerivAt_fst_of_uncurry (hf.differentiable one_ne_zero) _ _).deriv,
+    (hasDerivAt_snd_of_uncurry (hf.differentiable one_ne_zero) _ _).deriv]
   exact ⟨h1 _, h1 _⟩
 
 /-- The derivative of the second invariant with respect to the label `α` of the field line. The
@@ -336,7 +325,8 @@ lemma hasDerivAt_lineAction {B : ℝ → ℝ → ℝ} (hB : ContDiff ℝ 1 (Func
     hB.comp (by fun_prop : ContDiff ℝ 1 fun p : ℝ × ℝ => (p.1 + ι * p.2, p.2))
   have hBα (ζ : ℝ) : HasDerivAt (fun α => B (α + ι * ζ) ζ)
       (deriv (fun θ => B θ ζ) (α₀ + ι * ζ)) α₀ := by
-    have h1 := (hasDerivAt_fst hB (α₀ + ι * ζ) ζ).differentiableAt.hasDerivAt
+    have h1 := (hasDerivAt_fst_of_uncurry (hB.differentiable one_ne_zero) (α₀ + ι * ζ)
+      ζ).differentiableAt.hasDerivAt
     exact HasDerivAt.comp_add_const α₀ (ι * ζ) h1
   have hBc : Continuous fun ζ => B (α₀ + ι * ζ) ζ :=
     hB.continuous.comp (by fun_prop : Continuous fun ζ : ℝ => (α₀ + ι * ζ, ζ))

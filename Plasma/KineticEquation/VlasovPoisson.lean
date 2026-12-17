@@ -123,14 +123,10 @@ lemma integral_laplacian_eq_zero_of_periodic {φ : Space → ℝ} (hφ : ContDif
 /-- The divergence of `φ ∇φ` is `|∇φ|²` at a point where the Laplacian of `φ` vanishes. -/
 private lemma div_smul_grad_of_laplacian_eq_zero {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) {x : Space}
     (hΔ : Δ φ x = 0) : (∇ ⬝ fun x => φ x • (∇ φ) x) x = ∑ i, ∂[i] φ x ^ 2 := by
-  have h (i : Fin 3) : ∂[i] (fun x => φ x * ∂[i] φ x) x =
-      φ x * ∂[i] (∂[i] φ) x + ∂[i] φ x ^ 2 := by
-    rw [Space.deriv_eq, fderiv_fun_mul (hφ.differentiable two_ne_zero x)
-      ((contDiff_deriv hφ i).differentiable one_ne_zero x), sq]
-    rfl
-  simp only [laplacian, Space.div, Space.grad_apply] at hΔ
-  simp only [Space.div, PiLp.smul_apply, Space.grad_apply, smul_eq_mul, h,
-    Finset.sum_add_distrib, ← Finset.mul_sum, hΔ, mul_zero, zero_add]
+  rw [div_fun_smul φ (∇ φ) (hφ.differentiable two_ne_zero)
+    ((Space.contDiff_grad (n := 1) hφ).differentiable one_ne_zero) x,
+    show (∇ ⬝ ∇ φ) x = Δ φ x from rfl, hΔ, mul_zero, add_zero, PiLp.inner_apply]
+  simp [Space.grad_apply, sq]
 
 /-- The derivative of a function in space is zero if all partial derivatives are zero. -/
 private lemma fderiv_eq_zero_of_deriv_eq_zero {φ : Space → ℝ} {x : Space}

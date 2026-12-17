@@ -175,18 +175,6 @@ lemma contDiff_electrostaticField {n : ℕ} {φ : Time → Space → ℝ}
   rw [h]
   exact (contDiff_uncurry_space_deriv hφ j).neg
 
-/-- The divergence of a field of the form `φ G`. -/
-private lemma div_smul_field {φ : Space → ℝ} {G : Space → EuclideanSpace ℝ (Fin 3)}
-    (hφ : Differentiable ℝ φ) (hG : ∀ j, Differentiable ℝ fun x => G x j) (x : Space) :
-    (∇ ⬝ fun x => φ x • G x) x = ⟪∇ φ x, G x⟫_ℝ + φ x * (∇ ⬝ G) x := by
-  have h (j : Fin 3) : ∂[j] (fun x => φ x * G x j) x =
-      φ x * ∂[j] (fun x => G x j) x + G x j * ∂[j] φ x := by
-    rw [Space.deriv_eq, fderiv_fun_mul (hφ x) (hG j x)]
-    rfl
-  simp only [Space.div, PiLp.smul_apply, smul_eq_mul, h, PiLp.inner_apply, Space.grad_apply,
-    Fin.sum_univ_three, RCLike.inner_apply, conj_trivial]
-  ring
-
 namespace IsPeriodicVlasovPoissonSolution
 
 variable {ρ₀ : ℝ} {φ : Time → Space → ℝ}
@@ -332,8 +320,8 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
     (fun x => φ t x • totalCurrent 𝓕 s f φ t x)
     (differentiable_euclidean.mpr fun j => (contDiff_energyFlux hf t j).differentiable one_ne_zero)
     ((hφt.smul hcur).differentiable one_ne_zero)) x
-  rw [Pi.add_apply, div_sum_energyFlux hf, div_smul_field (hφt.differentiable one_ne_zero)
-    (fun j => (contDiff_euclidean.mp hcur j).differentiable one_ne_zero),
+  rw [Pi.add_apply, div_sum_energyFlux hf, div_fun_smul _ _ (hφt.differentiable one_ne_zero)
+    (hcur.differentiable one_ne_zero),
     h.div_totalCurrent hf hφ, mul_zero, add_zero] at hadd
   have hbal (i : ι) := (h.vlasov i).isKineticSolution.energy_balance (hf i) t x
   simp only [mul_zero, integral_zero, add_zero] at hbal

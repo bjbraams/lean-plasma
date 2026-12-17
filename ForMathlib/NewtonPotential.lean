@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
@@ -123,20 +124,6 @@ lemma integrable_kernel_smul (hK : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹
   calc ‖K w‖ * ‖f (x - w)‖ ≤ ‖K w‖ * (C * (1 + ‖x‖) ^ k * ((1 + ‖w‖) ^ k)⁻¹) := by
         gcongr; exact hb x w
     _ = _ := by ring
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Directional derivatives of a Schwartz function commute. -/
-lemma lineDerivOp_comm (f : 𝓢(E, F)) (a b : E) : ∂_{a} (∂_{b} f) = ∂_{b} (∂_{a} f) := by
-  have h (a b x : E) : (∂_{a} (∂_{b} f)) x = fderiv ℝ (fderiv ℝ f) x a b := by
-    have h1 : ((∂_{b} f : 𝓢(E, F)) : E → F) = fun y => fderiv ℝ f y b := funext fun y =>
-      lineDerivOp_apply_eq_fderiv b f y
-    have h2 : DifferentiableAt ℝ (fderiv ℝ f) x :=
-      ((fderivCLM ℝ E F f).hasFDerivAt x).differentiableAt
-    rw [lineDerivOp_apply_eq_fderiv, h1, (h2.hasFDerivAt.clm_apply (hasFDerivAt_const b x)).fderiv]
-    simp
-  ext x
-  rw [h, h]
-  exact ((f.smooth 2).contDiffAt.isSymmSndFDerivAt (by simp)).eq a b
 
 /-- The derivative of `kernelIntegral` falls on the Schwartz function. -/
 lemma hasFDerivAt_kernelIntegral (hK : Integrable (fun w => ((1 + ‖w‖) ^ k)⁻¹ * K w) μ)

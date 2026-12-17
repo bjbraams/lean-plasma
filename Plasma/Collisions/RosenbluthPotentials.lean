@@ -9,6 +9,7 @@ public import ForMathlib.NewtonPotential
 public import Plasma.Collisions.LandauOperator
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 import Mathlib.MeasureTheory.Integral.Prod
+import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 /-!
 
 # Rosenbluth potentials

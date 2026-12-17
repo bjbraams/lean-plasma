@@ -220,7 +220,7 @@ private lemma integral_prod_landauTensor (f g : 𝓢(EuclideanSpace ℝ (Fin 3),
     ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
       f p.1 * ⟪e, landauTensor (p.1 - p.2) (gradient g p.2)⟫_ℝ ∂(volume.prod volume) =
         2 * ∫ v, f v * rosenbluthH (∂_{e} g : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) v := by
-  have hgrad : Continuous (gradient g) := continuous_gradient (g.smooth 1)
+  have hgrad : Continuous (gradient g) := (g.smooth 1).continuous_gradient one_ne_zero
   have hint : Integrable (fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       f p.1 * ⟪e, landauTensor (p.1 - p.2) (gradient g p.2)⟫_ℝ) (volume.prod volume) := by
     refine ((integrable_prod_inv_norm f (fderivCLM ℝ _ ℝ g)).const_mul ‖e‖).mono' ?_

@@ -53,32 +53,22 @@ variable {H V E : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H] [FiniteDimen
   [SecondCountableTopology V] [NormedAddCommGroup E] [NormedSpace ℝ E]
   {μ : Measure V} [IsFiniteMeasureOnCompacts μ]
 
+omit [FiniteDimensional ℝ H] [SecondCountableTopology V] in
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` in a compact set is
-differentiable in the parameter `p`. -/
+differentiable in the parameter `p`. This is Mathlib's `hasFDerivAt_integral_of_contDiffOn` with the
+derivative written as a partial derivative of `F`. -/
 lemma hasFDerivAt_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1 F) {K : Set V}
     (hK : IsCompact K) (p₀ : H) :
     HasFDerivAt (fun p => ∫ v in K, F (p, v) ∂μ)
       (∫ v in K, (fderiv ℝ F (p₀, v)).comp (ContinuousLinearMap.inl ℝ H V) ∂μ) p₀ := by
-  have : ProperSpace H := FiniteDimensional.proper ℝ H
-  set F' : H → V → H →L[ℝ] E :=
-    fun p v => (fderiv ℝ F (p, v)).comp (ContinuousLinearMap.inl ℝ H V)
-  have hder (p : H) (v : V) : HasFDerivAt (fun p => F (p, v)) (F' p v) p :=
-    HasFDerivAt.comp (f := fun p => (p, v)) p
-      (hF.differentiable one_ne_zero (p, v)).hasFDerivAt
-      ((hasFDerivAt_id p).prodMk (hasFDerivAt_const v p))
-  have hcont : Continuous fun q : H × V => F' q.1 q.2 :=
-    (hF.continuous_fderiv one_ne_zero).clm_comp continuous_const
-  obtain ⟨C, hC⟩ := ((isCompact_closedBall p₀ 1).prod hK).exists_bound_of_continuousOn
-    hcont.continuousOn
-  have hFc (p : H) : Continuous fun v => F (p, v) := hF.continuous.comp (by fun_prop)
-  have hmem : ∀ᵐ v ∂μ.restrict K, v ∈ K := ae_restrict_mem hK.measurableSet
-  refine hasFDerivAt_integral_of_dominated_of_fderiv_le (F' := F')
-    (bound := fun _ => C) (Metric.closedBall_mem_nhds p₀ one_pos)
-    (Filter.Eventually.of_forall fun p => (hFc p).aestronglyMeasurable)
-    ((hFc p₀).continuousOn.integrableOn_compact hK)
-    (hcont.comp (by fun_prop : Continuous fun v : V => (p₀, v))).aestronglyMeasurable
-    (hmem.mono fun v hv p hp => hC (p, v) ⟨hp, hv⟩) (integrableOn_const hK.measure_lt_top.ne)
-    (Filter.Eventually.of_forall fun v p _ => hder p v)
+  have h := hasFDerivAt_integral_of_contDiffOn (𝕜 := ℝ) (μ := μ) (f := fun p v => F (p, v))
+    (x₀ := p₀) Filter.univ_mem hK hK.measure_lt_top.ne subset_rfl hF.contDiffOn
+  refine h.congr_fderiv (integral_congr_ae (Filter.Eventually.of_forall fun v => ?_))
+  have hd : HasFDerivAt (fun p => F (p, v))
+      ((fderiv ℝ F (p₀, v)).comp (ContinuousLinearMap.inl ℝ H V)) p₀ :=
+    HasFDerivAt.comp (f := fun p => (p, v)) p₀ (hF.differentiable one_ne_zero (p₀, v)).hasFDerivAt
+      ((hasFDerivAt_id p₀).prodMk (hasFDerivAt_const v p₀))
+  exact hd.fderiv
 
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` in a compact set is
 continuously differentiable in the parameter `p`. -/
@@ -93,6 +83,7 @@ lemma contDiff_setIntegral_of_contDiff {F : H × V → E} (hF : ContDiff ℝ 1 F
     ((hF.continuous_fderiv one_ne_zero).clm_comp continuous_const) hK
   rwa [Measure.restrict_restrict hK.measurableSet, inter_self] at h
 
+omit [FiniteDimensional ℝ H] [SecondCountableTopology V] in
 /-- The integral of a continuously differentiable function `F (p, v)` over `v` is differentiable in
 the parameter `p` if `F (p, v)` vanishes for all `v` outside a compact set that does not depend on
 `p`. -/
@@ -151,6 +142,7 @@ lemma integrable_fderiv_parameter_apply {F : H × V → E} (hF : ContDiff ℝ 1 
   rw [h]
   simp
 
+omit [FiniteDimensional ℝ H] [SecondCountableTopology V] in
 /-- Under the hypotheses of `hasFDerivAt_integral_of_contDiff_of_isCompact` the derivative of the
 integral in a given direction is the integral of the derivative in that direction. -/
 lemma fderiv_integral_apply_of_contDiff_of_isCompact {F : H × V → E} (hF : ContDiff ℝ 1 F)

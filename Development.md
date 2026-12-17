@@ -8,7 +8,7 @@ B12 are the mathematical developments in its
 
 ## 1. Status
 
-*As of 16 December 2026.*
+*As of 17 December 2026.*
 
 | Targets | Number | State |
 |---|---|---|
@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 276 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 277 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -286,3 +286,10 @@ Before a port:
   declaration and structure field a docstring. This now holds for all modules.
 - Reduce the use of `change` and `unfold`, which the handbook discourages. None is left in
   `Species/`, `ParticleMotion/Basic`, `ParticleMotion/UniformField` and `VectorCalculus/`.
+- Prefer lemmas of Mathlib, TauCeti and Physlib to local copies. A review of 17 December 2026
+  replaced some twenty local proofs this way, among them the parametric integral, the mixed partial
+  derivatives, the gradient, the partial derivative rules of `Space` and the integrability of
+  `1 / |x|`. Open items are the weak gradient (TauCeti `HasWeakFDerivOn`), the Laplacian at a
+  maximum (TauCeti `laplacian_nonpos_of_isLocalMax`, which needs a bridge to `Space.laplacian`),
+  `pointOfCoord` (Physlib `Space.equivPi`), the complete elliptic integrals and the Lorentzian and
+  Gaussian line shapes (Mathlib `cauchyPDFReal`, `gaussianPDFReal`).

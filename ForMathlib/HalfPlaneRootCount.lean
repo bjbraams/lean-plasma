@@ -12,6 +12,7 @@ import ForMathlib.HalfPlaneRealValues
 import ForMathlib.QuantitativeZero
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex
+import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Topology.Algebra.Module.Cardinality
 import TauCeti.Analysis.Complex.Conformal.Rouche
@@ -61,6 +62,7 @@ is no root for large `κ`.
 public section
 
 open Complex Filter Topology Set Metric Bornology
+open UpperHalfPlane (isOpen_upperHalfPlaneSet)
 
 /-!
 
@@ -76,10 +78,6 @@ there are infinitely many such roots. For other functions `f` the sum contains o
   ∑ᶠ u ∈ {u : ℂ | 0 < u.im}, analyticOrderNatAt (fun w => f w - κ) u
 
 variable {f : ℂ → ℂ}
-
-/-- The open upper half-plane is an open set. -/
-private lemma isOpen_im_pos : IsOpen {u : ℂ | 0 < u.im} :=
-  isOpen_lt continuous_const continuous_im
 
 /-- The order of the zero of `f - κ` is zero at a point where `f` does not have the value `κ`. -/
 private lemma order_eq_zero {κ u : ℂ} (h : f u ≠ κ) :
@@ -145,7 +143,7 @@ lemma finite_setOf_im_pos_eq (hc : ContinuousOn f {u | 0 ≤ u.im})
       (hfreq.and_eventually (nhdsWithin_le_nhds (ball_mem_nhds z hδ))).exists
     exact hball u hub hu hfu
   · -- An accumulation point in the open half-plane.
-    have han := hd.analyticOnNhd isOpen_im_pos
+    have han := hd.analyticOnNhd isOpen_upperHalfPlaneSet
     have heq : EqOn f (fun _ => κ) {u | 0 < u.im} :=
       han.eqOn_of_preconnected_of_frequently_eq analyticOnNhd_const
         (convex_halfSpace_im_gt 0).isPreconnected hzi (hfreq.mono fun _ hu => hu.2)
@@ -172,9 +170,9 @@ private lemma eventually_interior (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {
     ∀ᶠ r in 𝓝[>] (0 : ℝ), ∀ᶠ κ in 𝓝 κ₀,
       ∑ᶠ u ∈ ball p r ∩ {u | 0 < u.im}, analyticOrderNatAt (fun w => f w - (κ : ℝ)) u =
         analyticOrderNatAt (fun w => f w - κ₀) p := by
-  have han := hd.analyticOnNhd isOpen_im_pos
+  have han := hd.analyticOnNhd isOpen_upperHalfPlaneSet
   have hnhds : {u : ℂ | 0 < u.im} ∩ ({u : ℂ | 0 < u.im ∧ f u = κ₀} \ {p})ᶜ ∈ 𝓝 p :=
-    inter_mem (isOpen_im_pos.mem_nhds hp)
+    inter_mem (isOpen_upperHalfPlaneSet.mem_nhds hp)
       ((hfin.subset sdiff_subset).isClosed.isOpen_compl.mem_nhds (by simp))
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hnhds
   filter_upwards [Ioo_mem_nhdsGT hδ] with r hr
@@ -396,9 +394,10 @@ private lemma eventually_boundary (hd : DifferentiableOn ℂ f {u | 0 < u.im}) {
   · obtain ⟨z, hzb, hzi, hfz⟩ := exists_root_near_boundary hx hball hr0 hr hκ hpos
     rw [finsum_mem_eq_single (show z ∈ ball (x : ℂ) r ∩ {u | 0 < u.im} from ⟨hzb, hzi⟩)
       fun u hu huz => ?_]
-    · refine analyticOrderNatAt_eq_one (hd.analyticOnNhd isOpen_im_pos z hzi) (by positivity) hic
-        hfz ?_
-      filter_upwards [isOpen_ball.mem_nhds (hsub hzb), isOpen_im_pos.mem_nhds hzi] with w hw hwi
+    · refine analyticOrderNatAt_eq_one (hd.analyticOnNhd isOpen_upperHalfPlaneSet z hzi)
+        (by positivity) hic hfz ?_
+      filter_upwards [isOpen_ball.mem_nhds (hsub hzb), isOpen_upperHalfPlaneSet.mem_nhds hzi]
+        with w hw hwi
       exact hball w hw z (hsub hzb) (le_of_lt hwi) hzi.le
     · exact order_eq_zero fun hfu => huz (eq_of_norm_sub_sub_le hic
         (hball u (hsub hu.1) z (hsub hzb) (le_of_lt hu.2) hzi.le) (hfu.trans hfz.symm))
@@ -719,7 +718,7 @@ lemma halfPlaneRootCount_eq_zero_iff (hd : DifferentiableOn ℂ f {u | 0 < u.im}
   constructor
   · intro h u hu hfu
     have han : AnalyticAt ℂ (fun w => f w - κ) u :=
-      (hd.analyticOnNhd isOpen_im_pos u hu).sub analyticAt_const
+      (hd.analyticOnNhd isOpen_upperHalfPlaneSet u hu).sub analyticAt_const
     have hsupp : ({u : ℂ | 0 < u.im} ∩
         Function.support (analyticOrderNatAt fun w => f w - κ)).Finite := by
       refine hfin.subset fun w hw => ⟨hw.1, ?_⟩
@@ -737,7 +736,7 @@ lemma halfPlaneRootCount_eq_zero_iff (hd : DifferentiableOn ℂ f {u | 0 < u.im}
     · -- A function that is constant near `u` has infinitely many roots.
       have h1 := analyticOrderAt_eq_top.mp h0
       have h2 : {w : ℂ | 0 < w.im ∧ f w = κ} ∈ 𝓝 u := by
-        filter_upwards [h1, isOpen_im_pos.mem_nhds hu] with w hw hwi
+        filter_upwards [h1, isOpen_upperHalfPlaneSet.mem_nhds hu] with w hw hwi
         exact ⟨hwi, sub_eq_zero.mp hw⟩
       exact infinite_of_mem_nhds u h2 hfin
   · exact fun h => finsum_mem_eq_zero_of_forall_eq_zero fun u hu => order_eq_zero (h u hu)

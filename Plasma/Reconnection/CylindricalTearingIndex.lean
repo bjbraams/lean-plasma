@@ -131,19 +131,15 @@ lemma abs_outerIntegrated_sub_le {F F' W W' ψ ψ' ψ'' : ℝ → ℝ} {m r₁ r
 -/
 
 /-- A function with the derivative zero in an interval is constant there. -/
-private lemma exists_const_of_deriv_zero {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
-    (hf : ∀ r ∈ Ioo a b, HasDerivAt f 0 r) : ∃ c, ∀ r ∈ Ioo a b, f r = c := by
-  refine ⟨f ((a + b) / 2), fun r hr => ?_⟩
-  have h := (convex_Ioo a b).norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
-    (fun x hx => (hf x hx).hasDerivWithinAt) (fun x _ => by simp)
-    (⟨by linarith, by linarith⟩ : (a + b) / 2 ∈ Ioo a b) hr
-  rw [zero_mul, norm_le_zero_iff, sub_eq_zero] at h
-  exact h
+private lemma exists_const_of_deriv_zero {f : ℝ → ℝ} {a b : ℝ}
+    (hf : ∀ r ∈ Ioo a b, HasDerivAt f 0 r) : ∃ c, ∀ r ∈ Ioo a b, f r = c :=
+  isOpen_Ioo.exists_is_const_of_deriv_eq_zero isPreconnected_Ioo
+    (fun r hr => (hf r hr).differentiableAt.differentiableWithinAt) fun r hr => (hf r hr).deriv
 
 /-- In a region with constant current density the solutions of the outer equation are combinations
 of `(r / ρ)^m` and `(ρ / r)^m`. -/
 lemma exists_powers_of_euler {ψ ψ' ψ'' : ℝ → ℝ} {m : ℕ} (hm : m ≠ 0) {a b ρ : ℝ} (ha : 0 ≤ a)
-    (hab : a < b) (hρ : 0 < ρ) (hψ : ∀ r ∈ Ioo a b, HasDerivAt ψ (ψ' r) r)
+    (hρ : 0 < ρ) (hψ : ∀ r ∈ Ioo a b, HasDerivAt ψ (ψ' r) r)
     (hψ' : ∀ r ∈ Ioo a b, HasDerivAt ψ' (ψ'' r) r)
     (h : ∀ r ∈ Ioo a b, ψ'' r + ψ' r / r - (m : ℝ) ^ 2 * ψ r / r ^ 2 = 0) :
     ∃ A C : ℝ, ∀ r ∈ Ioo a b, ψ r = A * (r / ρ) ^ m + C * (ρ / r) ^ m ∧
@@ -161,7 +157,7 @@ lemma exists_powers_of_euler {ψ ψ' ψ'' : ℝ → ℝ} {m : ℕ} (hm : m ≠ 0
     rw [← sub_eq_zero, ← h1]
     field_simp
   -- The two first integrals.
-  obtain ⟨c₁, hc₁⟩ := exists_const_of_deriv_zero hab
+  obtain ⟨c₁, hc₁⟩ := exists_const_of_deriv_zero
     (f := fun r => (r * ψ' r + m * ψ r) / r ^ m) fun r hr => by
       have hr0 : 0 < r := ha.trans_lt hr.1
       refine ((((hasDerivAt_id' r).fun_mul (hψ' r hr)).fun_add
@@ -174,7 +170,7 @@ lemma exists_powers_of_euler {ψ ψ' ψ'' : ℝ → ℝ} {m : ℕ} (hm : m ≠ 0
       rw [h2]
       field_simp
       ring
-  obtain ⟨c₂, hc₂⟩ := exists_const_of_deriv_zero hab
+  obtain ⟨c₂, hc₂⟩ := exists_const_of_deriv_zero
     (f := fun r => (r * ψ' r - m * ψ r) * r ^ m) fun r hr => by
       have hr0 : 0 < r := ha.trans_lt hr.1
       refine ((((hasDerivAt_id' r).fun_mul (hψ' r hr)).fun_sub
@@ -371,11 +367,11 @@ namespace IsSteppedOuterSolution
 /-- In an interval without current gradient and without the resonant surface the outer solution is a
 combination of two powers. -/
 private lemma exists_powers (h : IsSteppedOuterSolution β m r₀ rs b ψ ψ' ψ'') (hβ : β ≠ 0)
-    (hm : m ≠ 0) (h₀ : 0 < r₀) (h₁ : r₀ < rs) {x y ρ : ℝ} (hx : 0 ≤ x) (hxy : x < y) (hρ : 0 < ρ)
+    (hm : m ≠ 0) (h₀ : 0 < r₀) (h₁ : r₀ < rs) {x y ρ : ℝ} (hx : 0 ≤ x) (hρ : 0 < ρ)
     (hsub : Ioo x y ⊆ Ioo 0 r₀ ∪ Ioo r₀ rs ∪ Ioo rs b) (hne : rs ∉ Ioo x y) :
     ∃ A C : ℝ, ∀ r ∈ Ioo x y, ψ r = A * (r / ρ) ^ m + C * (ρ / r) ^ m ∧
       ψ' r = m / r * (A * (r / ρ) ^ m - C * (ρ / r) ^ m) :=
-  exists_powers_of_euler hm hx hxy hρ (fun r hr => h.hasDerivAt r (hsub hr))
+  exists_powers_of_euler hm hx hρ (fun r hr => h.hasDerivAt r (hsub hr))
     (fun r hr => h.hasDerivAt' r (hsub hr)) fun r hr =>
       (mul_eq_zero.mp (h.outer r (hsub hr))).resolve_left
         (steppedWaveNumber_ne_zero hβ (Nat.cast_ne_zero.mpr hm) h₀ h₁ fun e => hne (e ▸ hr))
@@ -387,9 +383,9 @@ private lemma exists_powers_middle (h : IsSteppedOuterSolution β m r₀ rs b ψ
     ∃ C : ℝ, ∀ r ∈ Ioo r₀ rs,
       ψ r = (m * (1 - (r₀ / rs) ^ 2) - 1) * C * (r / r₀) ^ m + C * (r₀ / r) ^ m ∧
         ψ' r = m / r * ((m * (1 - (r₀ / rs) ^ 2) - 1) * C * (r / r₀) ^ m - C * (r₀ / r) ^ m) := by
-  obtain ⟨A₁, C₁, e₁⟩ := h.exists_powers hβ hm h₀ h₁ le_rfl h₀ h₀
+  obtain ⟨A₁, C₁, e₁⟩ := h.exists_powers hβ hm h₀ h₁ le_rfl h₀
     (fun r hr => Or.inl (Or.inl hr)) fun hr => hr.2.not_gt h₁
-  obtain ⟨A₂, C₂, e₂⟩ := h.exists_powers hβ hm h₀ h₁ h₀.le h₁ h₀
+  obtain ⟨A₂, C₂, e₂⟩ := h.exists_powers hβ hm h₀ h₁ h₀.le h₀
     (fun r hr => Or.inl (Or.inr hr)) fun hr => hr.2.false
   obtain ⟨K, hK⟩ := h.bounded
   obtain rfl : C₁ = 0 := coeff_eq_zero_of_bounded hm h₀ fun r hr => (e₁ r hr).1 ▸ hK r hr
@@ -421,7 +417,7 @@ private lemma exists_powers_outside (h : IsSteppedOuterSolution β m r₀ rs b �
       ψ' r = m / r * (A * (r / b) ^ m - -A * (b / r) ^ m) := by
   have hs : 0 < rs := h₀.trans h₁
   have hb : 0 < b := hs.trans h₂
-  obtain ⟨A, C, e⟩ := h.exists_powers hβ hm h₀ h₁ hs.le h₂ hb (fun r hr => Or.inr hr)
+  obtain ⟨A, C, e⟩ := h.exists_powers hβ hm h₀ h₁ hs.le hb (fun r hr => Or.inr hr)
     fun hr => hr.1.false
   have q := (tendsto_of_eq_powers hb nhdsWithin_le_nhds h.wall
     (mem_of_superset (Ioo_mem_nhdsLT h₂) e)).1

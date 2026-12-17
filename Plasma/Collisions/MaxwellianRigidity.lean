@@ -205,7 +205,7 @@ lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGra
   set g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
     fun a v => (1 / (s a).mass) • gradient (fun v => Real.log (f a v)) v with hg
   have hgc (a : ι) : Continuous (g a) := by
-    have h := continuous_gradient (hlog a)
+    have h := (hlog a).continuous_gradient one_ne_zero
     simp only [hg]
     fun_prop
   have hpar (a b : ι) (hab : a = b ∨ G.Adj a b) (v w : EuclideanSpace ℝ (Fin 3)) (hvw : v ≠ w) :

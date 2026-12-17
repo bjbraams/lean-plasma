@@ -66,9 +66,8 @@ open Time Space Electromagnetism MeasureTheory
 private lemma space_deriv_mul {f g : Space → ℝ} (hf : Differentiable ℝ f)
     (hg : Differentiable ℝ g) (i : Fin 3) (x : Space) :
     ∂[i] (fun x => f x * g x) x = f x * ∂[i] g x + g x * ∂[i] f x := by
-  simp only [Space.deriv_eq]
-  rw [fderiv_fun_mul (hf x) (hg x)]
-  rfl
+  rw [show (fun x => f x * g x) = f • g from rfl, Space.deriv_smul (hf x) (hg x), smul_eq_mul,
+    smul_eq_mul, mul_comm (∂[i] f x)]
 
 /-- The partial derivative of a linear combination of four functions is the linear combination of
 the partial derivatives. -/
@@ -81,13 +80,6 @@ private lemma space_deriv_linear {f₁ f₂ f₃ f₄ : Space → ℝ} (h₁ : D
     ((h₃ x).hasFDerivAt.const_mul c₃)).fun_add ((h₄ x).hasFDerivAt.const_mul c₄)
   simp only [Space.deriv_eq, h.fderiv]
   rfl
-
-/-- The partial derivatives of a twice continuously differentiable function are differentiable. -/
-private lemma differentiable_space_deriv {f : Space → ℝ} (hf : ContDiff ℝ 2 f) (i : Fin 3) :
-    Differentiable ℝ (∂[i] f) := by
-  have h1 : ContDiff ℝ 1 fun x => fderiv ℝ f x (basis i) :=
-    (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
-  exact h1.differentiable one_ne_zero
 
 /-- The divergence of a vector field of the form of the energy flux of reduced magnetohydrodynamics,
 for arbitrary functions in the place of the stream function, the flux function, their time
@@ -109,10 +101,10 @@ private lemma div_energyFlux {χ Φ ψ Ψ w J : Space → ℝ} (hχ : ContDiff �
   have dψ : Differentiable ℝ ψ := hψ.differentiable two_ne_zero
   have dΨ : Differentiable ℝ Ψ := hΨ.differentiable two_ne_zero
   have dJ : Differentiable ℝ J := hJ.differentiable two_ne_zero
-  have ddΦ := differentiable_space_deriv hΦ
-  have ddψ := differentiable_space_deriv hψ
-  have ddw := differentiable_space_deriv hw
-  have ddχJ := differentiable_space_deriv hχJ
+  have ddΦ := Space.deriv_differentiable hΦ
+  have ddψ := Space.deriv_differentiable hψ
+  have ddw := Space.deriv_differentiable hw
+  have ddχJ := Space.deriv_differentiable hχJ
   have h0 := space_deriv_linear (dχ.fun_mul (ddΦ 0)) (dΨ.fun_mul (ddψ 0))
     ((dχ.fun_mul dχ).fun_mul (ddw 1)) (dψ.fun_mul (ddχJ 1)) ρ c (ρ / 2) 1 0 x
   have h1 := space_deriv_linear (dχ.fun_mul (ddΦ 1)) (dΨ.fun_mul (ddψ 1))
