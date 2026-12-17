@@ -51,8 +51,6 @@ fast as `exp (λ t)`. The existence of the solutions is an assumption.
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Filter Topology
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {M W : V →L[ℝ] V →L[ℝ] ℝ}

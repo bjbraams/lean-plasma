@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Magnetohydrodynamics.MagneticHelicity
+public import Plasma.FluidDynamics.Magnetohydrodynamics.MagneticHelicity
 import Mathlib.Analysis.Calculus.LagrangeMultipliers
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
@@ -33,11 +33,12 @@ only constraint, is Taylor's hypothesis.
 
 ## ii. Key results
 
-- `Plasma.magneticEnergy_add`, `Plasma.magneticHelicity_add` : The expansions of the energy and the
-  helicity.
-- `Plasma.IsRelaxationCritical` : The critical points of the energy at fixed helicity.
-- `Plasma.isRelaxationCritical_iff` : The critical points satisfy `∇ ⨯ B = λ B`.
-- `Plasma.isRelaxationCritical_of_minimal` : Fields with the lowest energy are critical points.
+- `FluidDynamics.magneticEnergy_add`, `FluidDynamics.magneticHelicity_add` : The expansions of the
+  energy and the helicity.
+- `FluidDynamics.IsRelaxationCritical` : The critical points of the energy at fixed helicity.
+- `FluidDynamics.isRelaxationCritical_iff` : The critical points satisfy `∇ ⨯ B = λ B`.
+- `FluidDynamics.isRelaxationCritical_of_minimal` : Fields with the lowest energy are critical
+  points.
 
 ## iii. Table of contents
 
@@ -55,7 +56,7 @@ only constraint, is Taylor's hypothesis.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
 
 open TimeAndSpace
 
@@ -449,4 +450,4 @@ lemma isRelaxationCritical_of_minimal (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A)
   rw [(mul_eq_zero.mp h3).resolve_right hw0, hm]
   rfl
 
-end Plasma
+end FluidDynamics

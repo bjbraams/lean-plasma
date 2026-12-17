@@ -3,10 +3,15 @@
 *Of 17 December 2026. The decisions of Section 2 were approved as proposed.*
 
 Progress: steps 1 (charged-particle mechanics, with the pendulum integral), 2 (space and time)
-and 3 (electromagnetism) of Section 5 are done. In step 3 the definition `screenedPotential` and
+3 (electromagnetism)
+and 4 (fluid dynamics) of Section 5 are done. In step 3 the definition `screenedPotential` and
 its radial equation moved from `Electrostatics/DebyeShielding` to
 `Electromagnetism/PointParticle/ScreenedPotential/Basic`, and `ScreenedPointCharge` became
-`ScreenedPotential/Distribution`.
+`ScreenedPotential/Distribution`. In step 4 `ConvectiveDerivative` kept `convectiveDeriv` for a
+velocity field alone, with the general rules in the new `FluidDynamics/FluidFlow/AdiabaticLaw`;
+`IsTangentToBox` moved to `SpaceAndTime/Space/Integrals/Box`; and `ForceOperator`,
+`DisplacementEnergy`, `EnergyPrinciple` and `InstabilityGrowth` stay in
+`Plasma/Magnetohydrodynamics/` until the static equilibrium of `Equilibrium/Basic` has a place in `FluidDynamics`.
 
 ## 1. Principles
 

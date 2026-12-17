@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Magnetohydrodynamics.DisplacementEnergy
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
+public import Plasma.SpaceAndTime.Space.Integrals.Box
 public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
@@ -32,9 +33,9 @@ the density alone, for example when its entropy is uniform.
 
 ## ii. Key results
 
-- `Plasma.IsBarotropicMHD` : The equations of an ideal plasma with a pressure `π(ρ)`.
-- `Plasma.IsBarotropicMHD.deriv_inner_velocity_magneticField` : The local balance.
-- `Plasma.IsBarotropicMHD.crossHelicity_eq` : The conservation of the cross helicity.
+- `FluidDynamics.IsBarotropicMHD` : The equations of an ideal plasma with a pressure `π(ρ)`.
+- `FluidDynamics.IsBarotropicMHD.deriv_inner_velocity_magneticField` : The local balance.
+- `FluidDynamics.IsBarotropicMHD.crossHelicity_eq` : The conservation of the cross helicity.
 
 ## iii. Table of contents
 
@@ -51,7 +52,9 @@ the density alone, for example when its entropy is uniform.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
+
+open Plasma
 
 open TimeAndSpace
 
@@ -90,13 +93,13 @@ variable {𝓕 : FreeSpace} {π w : ℝ → ℝ} {ρ p : Time → Space → ℝ}
   {J : CurrentDensity}
 
 /-- An ideal plasma whose pressure is a function of the density. -/
-lemma IsIdealMHD.isBarotropicMHD {γ : ℝ} (h : IsIdealMHD 𝓕 γ ρ p u E B J)
+lemma IsIdealMHD.isBarotropicMHD {γ : ℝ} (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
     (hp : ∀ t x, p t x = π (ρ t x)) : IsBarotropicMHD 𝓕 π ρ u E B J where
   lowFrequency := h.lowFrequency
   div_magneticField := h.div_magneticField
   continuity := h.continuity
   momentum t x i := by
-    rw [h.momentum t x i, funext (hp t)]
+    rw [h.momentum_apply t x i, funext (hp t)]
   ohm := h.ohm
   differentiable_density := h.differentiable_density
   differentiable_pressure := by
@@ -249,4 +252,4 @@ lemma IsBarotropicMHD.crossHelicity_eq (h : IsBarotropicMHD 𝓕 π ρ u E B J)
     (hwall _ i (huw t i y hy).1 (hBw t i y hy).1).trans
       (hwall _ i (huw t i y hy).2 (hBw t i y hy).2).symm
 
-end Plasma
+end FluidDynamics

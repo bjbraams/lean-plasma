@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Plasma.Equilibrium.Basic
-public import Plasma.Magnetohydrodynamics.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime

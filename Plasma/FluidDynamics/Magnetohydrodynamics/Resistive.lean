@@ -7,7 +7,7 @@ module
 
 public import Physlib.FluidDynamics.CauchyFlow.Inviscid
 public import Physlib.FluidDynamics.CauchyFlow.Momentum
-public import Plasma.Magnetohydrodynamics.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
@@ -35,14 +35,14 @@ resistivity appears as internal energy.
 
 ## ii. Key results
 
-- `Plasma.IsResistiveMHD` : The equations of resistive magnetohydrodynamics.
-- `Plasma.isResistiveMHD_zero_iff` : The ideal case.
-- `Plasma.IsResistiveMHD.convectiveCauchyMomentumEquation_lorentz` : The fluid as an inviscid Cauchy
-  flow with the magnetic body force.
-- `Plasma.IsResistiveMHD.convectiveCauchyMomentumEquation_stress` : The fluid as a Cauchy flow with
-  the magnetic stress.
-- `Plasma.IsResistiveMHD.internalEnergy_balance` : The balance of internal energy.
-- `Plasma.IsResistiveMHD.energy_conservation` : The conservation of energy.
+- `FluidDynamics.IsResistiveMHD` : The equations of resistive magnetohydrodynamics.
+- `FluidDynamics.isResistiveMHD_zero_iff` : The ideal case.
+- `FluidDynamics.IsResistiveMHD.convectiveCauchyMomentumEquation_lorentz` : The fluid as an inviscid
+  Cauchy flow with the magnetic body force.
+- `FluidDynamics.IsResistiveMHD.convectiveCauchyMomentumEquation_stress` : The fluid as a Cauchy
+  flow with the magnetic stress.
+- `FluidDynamics.IsResistiveMHD.internalEnergy_balance` : The balance of internal energy.
+- `FluidDynamics.IsResistiveMHD.energy_conservation` : The conservation of energy.
 
 ## iii. Table of contents
 
@@ -58,13 +58,15 @@ resistivity appears as internal energy.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
+
+open Plasma
 
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 
-open Time Space InnerProductSpace Electromagnetism Matrix FluidDynamics
+open Time Space InnerProductSpace Electromagnetism Matrix
 
 /-!
 
@@ -72,32 +74,33 @@ open Time Space InnerProductSpace Electromagnetism Matrix FluidDynamics
 
 -/
 
-/-- The equations of magnetohydrodynamics with the resistivity `η` for the mass density `ρ`, the
-pressure `p` and the velocity `u` of a fluid with the adiabatic exponent `γ` in the fields `E` and
-`B` with the current density `J`. -/
-structure IsResistiveMHD (𝓕 : FreeSpace) (γ η : ℝ) (ρ p : Time → Space → ℝ)
-    (u : Time → Space → EuclideanSpace ℝ (Fin 3)) (E : ElectricField) (B : MagneticField)
-    (J : CurrentDensity) : Prop where
+/-- The equations of magnetohydrodynamics with the resistivity `η` for a fluid with the mass
+density `ρ` and the velocity `u` of `fluid`, the pressure `p` and the adiabatic exponent `γ`, in the
+fields `E` and `B` with the current density `J`. -/
+structure IsResistiveMHD (𝓕 : FreeSpace) (γ η : ℝ) (fluid : FluidFlow 3) (p : Time → Space → ℝ)
+    (E : ElectricField) (B : MagneticField) (J : CurrentDensity) : Prop where
   /-- Faraday's law and Ampère's law without the displacement current. -/
   lowFrequency : IsLowFrequencyEvolution 𝓕 E B J
   /-- The magnetic field has no divergence. -/
   div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
-  /-- The continuity equation. -/
-  continuity : ∀ t x, ∂ₜ (fun t => ρ t x) t + (∇ ⬝ fun x => ρ t x • u t x) x = 0
-  /-- The equation of motion. -/
-  momentum : ∀ t x i, ρ t x * convectiveDeriv u (fun t x => u t x i) t x =
-    (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x
+  /-- The continuity equation `∂ρ/∂t + ∇ ⬝ (ρ u) = 0`. -/
+  continuity : ∀ t x, FluidFlow.continuityResidual 3 fluid t x = 0
+  /-- The equation of motion `ρ Du/Dt = J ⨯ B - ∇p`. -/
+  momentum : ∀ t x, fluid.rho t x • FluidFlow.materialAcceleration 3 fluid t x =
+    J t x ⨯ₑ₃ B t x - ∇ (p t) x
   /-- Ohm's law in the frame of the fluid. -/
-  ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = η • J t x
-  /-- The equation for the pressure with the heat that is produced by the current. -/
-  pressure : ∀ t x, convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x =
-    (γ - 1) * (η * ⟪J t x, J t x⟫_ℝ)
+  ohm : ∀ t x, E t x + fluid.velocity t x ⨯ₑ₃ B t x = η • J t x
+  /-- The equation for the pressure with the heat that is produced by the current,
+  `Dp/Dt + γ p ∇ ⬝ u = (γ - 1) η J²`. -/
+  pressure : ∀ t x,
+    FluidFlow.materialDerivative 3 fluid p t x + γ * p t x * (∇ ⬝ fluid.velocity t) x =
+      (γ - 1) * (η * ⟪J t x, J t x⟫_ℝ)
   /-- The mass density is differentiable in time and space. -/
-  differentiable_density : Differentiable ℝ ↿ρ
+  differentiable_density : Differentiable ℝ ↿fluid.rho
   /-- The pressure is differentiable in time and space. -/
   differentiable_pressure : Differentiable ℝ ↿p
   /-- The velocity is differentiable in time and space. -/
-  differentiable_velocity : Differentiable ℝ ↿u
+  differentiable_velocity : Differentiable ℝ ↿fluid.velocity
 
 variable {𝓕 : FreeSpace} {γ η : ℝ} {ρ p : Time → Space → ℝ}
   {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
@@ -105,7 +108,7 @@ variable {𝓕 : FreeSpace} {γ η : ℝ} {ρ p : Time → Space → ℝ}
 
 /-- Resistive magnetohydrodynamics without resistivity is ideal magnetohydrodynamics. -/
 lemma isResistiveMHD_zero_iff :
-    IsResistiveMHD 𝓕 γ 0 ρ p u E B J ↔ IsIdealMHD 𝓕 γ ρ p u E B J := by
+    IsResistiveMHD 𝓕 γ 0 ⟨ρ, u⟩ p E B J ↔ IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J := by
   constructor
   · intro h
     exact ⟨h.lowFrequency, h.div_magneticField, h.continuity, h.momentum,
@@ -145,24 +148,34 @@ noncomputable def magneticCauchyFlow (𝓕 : FreeSpace) (ρ p : Time → Space �
 lemma isInviscid_lorentzCauchyFlow :
     CauchyFlow.IsInviscid 3 (lorentzCauchyFlow ρ p u B J) p := fun _ _ => rfl
 
-/-- The components of the material acceleration are convective derivatives. -/
-lemma materialAcceleration_apply (hu : Differentiable ℝ ↿u) (t : Time) (x : Space) (i : Fin 3) :
-    FluidFlow.materialAcceleration 3 ⟨ρ, u⟩ t x i =
-      convectiveDeriv u (fun t x => u t x i) t x := by
-  simp only [FluidFlow.materialAcceleration, FluidFlow.convectiveTerm, convectiveDeriv,
-    PiLp.add_apply, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
-  rw [Time.deriv_euclid (differentiable_fixedPosition hu x)]
-  simp only [Space.deriv_euclid (differentiable_fixedTime hu t)]
-
 namespace IsResistiveMHD
 
+/-- The continuity equation in components. -/
+lemma continuity_apply (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
+    ∂ₜ (fun t => ρ t x) t + (∇ ⬝ fun x => ρ t x • u t x) x = 0 :=
+  h.continuity t x
+
+/-- The equation of motion in components, `ρ Du_i/Dt = (J ⨯ B)_i - ∂p/∂x_i`. -/
+lemma momentum_apply (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space)
+    (i : Fin 3) :
+    ρ t x * convectiveDeriv u (fun t x => u t x i) t x = (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x := by
+  have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) (h.momentum t x)
+  simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply] at h1
+  rwa [materialAcceleration_apply h.differentiable_velocity] at h1
+
+/-- The equation for the pressure with the convective derivative. -/
+lemma pressure_apply (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
+    convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x = (γ - 1) * (η * ⟪J t x, J t x⟫_ℝ) := by
+  have h1 := h.pressure t x
+  rwa [materialDerivative_eq_convectiveDeriv] at h1
+
 /-- The fluid with the magnetic body force satisfies the continuity equation of a Cauchy flow. -/
-lemma classicalContinuityEquation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) :
+lemma classicalContinuityEquation (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) :
     FluidFlow.ClassicalContinuityEquation 3 (lorentzCauchyFlow ρ p u B J).toFluidFlow :=
   fun t x _ _ => h.continuity t x
 
 /-- The fluid with the magnetic body force satisfies the momentum equation of a Cauchy flow. -/
-lemma convectiveCauchyMomentumEquation_lorentz (h : IsResistiveMHD 𝓕 γ η ρ p u E B J)
+lemma convectiveCauchyMomentumEquation_lorentz (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J)
     (hρ : ∀ t x, ρ t x ≠ 0) :
     CauchyFlow.ConvectiveCauchyMomentumEquation 3 (lorentzCauchyFlow ρ p u B J) := by
   have hu := h.differentiable_velocity
@@ -172,11 +185,11 @@ lemma convectiveCauchyMomentumEquation_lorentz (h : IsResistiveMHD 𝓕 γ η ρ
     isInviscid_lorentzCauchyFlow]
   simp only [lorentzCauchyFlow, smul_inv_smul₀ (hρ t x), PiLp.smul_apply, PiLp.add_apply,
     smul_eq_mul, Pi.neg_apply, PiLp.neg_apply, grad_apply,
-    materialAcceleration_apply hu, h.momentum]
+    materialAcceleration_apply hu, h.momentum_apply]
   ring
 
 /-- The fluid with the magnetic stress satisfies the momentum equation of a Cauchy flow. -/
-lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) :
+lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) :
     CauchyFlow.ConvectiveCauchyMomentumEquation 3 (magneticCauchyFlow 𝓕 ρ p u B) := by
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
@@ -187,7 +200,7 @@ lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ρ 
       -∂[j] (fun x => mhdStress 𝓕 (p t x) (B t x) i j) x := by
     simp only [Matrix.neg_apply, Space.deriv_eq, fderiv_fun_neg, _root_.neg_apply]
   simp only [magneticCauchyFlow, smul_zero, add_zero, PiLp.smul_apply, smul_eq_mul,
-    materialAcceleration_apply hu, h.momentum, matrixDiv_apply, h1, Finset.sum_neg_distrib]
+    materialAcceleration_apply hu, h.momentum_apply, matrixDiv_apply, h1, Finset.sum_neg_distrib]
   rw [sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
       (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
   ring
@@ -200,7 +213,7 @@ lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ρ 
 
 /-- The work done by the electric field on the current is the sum of the heat produced by the
 resistivity and the work done by the magnetic force on the fluid. -/
-lemma inner_current_electricField (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Time) (x : Space) :
+lemma inner_current_electricField (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
     ⟪J t x, E t x⟫_ℝ = η * ⟪J t x, J t x⟫_ℝ + ⟪u t x, J t x ⨯ₑ₃ B t x⟫_ℝ := by
   have h1 : E t x = η • J t x - u t x ⨯ₑ₃ B t x := eq_sub_of_add_eq (h.ohm t x)
   rw [h1, inner_sub_right, real_inner_smul_right]
@@ -209,7 +222,7 @@ lemma inner_current_electricField (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (
 
 /-- The balance of kinetic energy. The fluid gains kinetic energy by the work of the magnetic force
 and of the pressure gradient. -/
-lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Time) (x : Space) :
+lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
     ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2)) t +
         ∑ j, ∂[j] (fun x => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) * u t x j) x =
       ⟪u t x, J t x ⨯ₑ₃ B t x⟫_ℝ - ∑ j, u t x j * ∂[j] (p t) x := by
@@ -225,14 +238,14 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Ti
     exact ((hux x).inner ℝ (hux x)).const_mul _
   rw [deriv_time_mul_add_sum_deriv (w := fun t x => ⟪u t x, u t x⟫_ℝ / 2)
     (differentiable_fixedPosition hρ x t) (differentiable_fixedTime hρ t x) hwt hwx (hux x)
-    (h.continuity t x)]
+    (h.continuity_apply t x)]
   have h1 : ∂ₜ (fun t => ⟪u t x, u t x⟫_ℝ / 2) t = ∑ j, u t x j * ∂ₜ (fun t => u t x j) t := by
     simp only [div_eq_inv_mul]
     rw [Time.deriv_eq, fderiv_const_mul ((hut t).inner ℝ (hut t)), _root_.smul_apply,
       ← Time.deriv_eq, Time.deriv_inner (hut t) (hut t)]
     simp only [inner_eq_three, Time.deriv_euclid hut, Fin.sum_univ_three, smul_eq_mul]
     ring
-  have h2 := h.momentum t x
+  have h2 := h.momentum_apply t x
   simp only [convectiveDeriv, Fin.sum_univ_three] at h2
   simp only [convectiveDeriv, h1, deriv_inner_self_div_two (hux x)]
   simp only [inner_eq_three, Fin.sum_univ_three]
@@ -240,7 +253,7 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Ti
 
 /-- The balance of the internal energy `p / (γ - 1)`. The fluid is heated by the current at the rate
 `η J²`, and it gives internal energy to the motion by expansion. -/
-lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1) (t : Time)
+lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (hγ : γ ≠ 1) (t : Time)
     (x : Space) :
     ∂ₜ (fun t => p t x / (γ - 1)) t + (∇ ⬝ fun x => (γ / (γ - 1) * p t x) • u t x) x =
       η * ⟪J t x, J t x⟫_ℝ + ∑ j, u t x j * ∂[j] (p t) x := by
@@ -256,14 +269,14 @@ lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ :
     rw [Space.deriv_eq, fderiv_const_mul hpx, _root_.smul_apply, ← Space.deriv_eq, smul_eq_mul]
   rw [h1, div_smul_velocity (n := fun t x => γ / (γ - 1) * p t x) (hpx.const_mul _)
     (differentiable_fixedTime hu t x)]
-  have h3 := h.pressure t x
+  have h3 := h.pressure_apply t x
   simp only [convectiveDeriv, Fin.sum_univ_three] at h3
   simp only [h2, Fin.sum_univ_three]
   field_simp
   linear_combination h3
 
 /-- The balance of the magnetic energy `B² / (2 μ₀)`. -/
-lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Time) (x : Space) :
+lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
     ∂ₜ (fun t => (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ) t + (∇ ⬝ poyntingVector 𝓕 E B t) x =
       -⟪J t x, E t x⟫_ℝ := by
   have hE := h.lowFrequency.differentiable_electricField
@@ -290,7 +303,7 @@ lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : T
 /-- The conservation of energy. The energy density is the sum of the kinetic, the internal and the
 magnetic energy, and the flux is the sum of the fluxes of kinetic energy and enthalpy and the
 Poynting vector. The resistivity does not change the total energy. -/
-lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ ≠ 1) (t : Time)
+lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (hγ : γ ≠ 1) (t : Time)
     (x : Space) :
     ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) + p t x / (γ - 1) +
         (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ) t +
@@ -349,4 +362,4 @@ lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ
 
 end IsResistiveMHD
 
-end Plasma
+end FluidDynamics

@@ -5,8 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Magnetohydrodynamics.DisplacementEnergy
-public import Plasma.Magnetohydrodynamics.Resistive
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
+public import Plasma.SpaceAndTime.Space.Integrals.Box
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Resistive
 public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
@@ -43,14 +44,16 @@ potentials.
 
 ## ii. Key results
 
-- `Plasma.magneticHelicity` : The helicity.
-- `Plasma.magneticHelicity_add_grad` : The effect of a gauge transformation.
-- `Plasma.magneticHelicity_gauge_invariant` : The helicity of a tangent field is gauge invariant.
-- `Plasma.magneticHelicity_add_grad_of_increment` : Gauge functions with a period.
-- `Plasma.deriv_magneticHelicity` : The helicity balance with the flux through the faces.
-- `Plasma.IsResistiveMHD.deriv_magneticHelicity` : The decay of the helicity due to resistivity.
-- `Plasma.IsIdealMHD.magneticHelicity_eq` : The conservation of helicity.
-- `Plasma.relativeHelicity_gauge_invariant` : The relative helicity is gauge invariant.
+- `FluidDynamics.magneticHelicity` : The helicity.
+- `FluidDynamics.magneticHelicity_add_grad` : The effect of a gauge transformation.
+- `FluidDynamics.magneticHelicity_gauge_invariant` : The helicity of a tangent field is gauge
+  invariant.
+- `FluidDynamics.magneticHelicity_add_grad_of_increment` : Gauge functions with a period.
+- `FluidDynamics.deriv_magneticHelicity` : The helicity balance with the flux through the faces.
+- `FluidDynamics.IsResistiveMHD.deriv_magneticHelicity` : The decay of the helicity due to
+  resistivity.
+- `FluidDynamics.IsIdealMHD.magneticHelicity_eq` : The conservation of helicity.
+- `FluidDynamics.relativeHelicity_gauge_invariant` : The relative helicity is gauge invariant.
 
 ## iii. Table of contents
 
@@ -68,7 +71,7 @@ potentials.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
 
 open TimeAndSpace
 
@@ -145,11 +148,6 @@ lemma boxFlux_eq_zero {v : Space → EuclideanSpace ℝ (Fin 3)} (hab : a ≤ b)
     rwa [Fin.update_insertNth] at h1
   · have h1 := (hv i _ (key i (a i) ⟨le_rfl, hab i⟩ z hz)).2
     rwa [Fin.update_insertNth] at h1
-
-/-- The product of a function and a tangent field is tangent. -/
-lemma IsTangentToBox.smul {v : Space → EuclideanSpace ℝ (Fin 3)} (hv : IsTangentToBox v a b)
-    (χ : Space → ℝ) : IsTangentToBox (fun x => χ x • v x) a b := fun i y hy => by
-  simp only [PiLp.smul_apply, (hv i y hy).1, (hv i y hy).2, smul_zero, and_self]
 
 /-- The helicity of a magnetic field that is tangent to the faces is gauge invariant. -/
 lemma magneticHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ) (hab : a ≤ b)
@@ -347,7 +345,8 @@ variable {𝓕 : FreeSpace} {γ η : ℝ} {ρ p : Time → Space → ℝ}
 /-- The helicity of a resistive plasma with perfectly conducting walls changes at the rate
 `-2 ∫ η J ⬝ B`. -/
 lemma IsResistiveMHD.deriv_magneticHelicity
-    (h : IsResistiveMHD 𝓕 γ η ρ p u (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) J)
+    (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p (electricFieldOfPotentials φ A)
+      (magneticFieldOfPotential A) J)
     (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b) (t : Time)
     (hE : IsNormalToBox (electricFieldOfPotentials φ A t) a b)
     (hB : IsTangentToBox (magneticFieldOfPotential A t) a b) :
@@ -363,7 +362,7 @@ lemma IsResistiveMHD.deriv_magneticHelicity
 /-- The helicity of an ideal plasma is constant if the velocity and the magnetic field are tangent
 to the walls. -/
 theorem IsIdealMHD.magneticHelicity_eq
-    (h : IsIdealMHD 𝓕 γ ρ p u (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) J)
+    (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) J)
     (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b)
     (hu : ∀ t, IsTangentToBox (u t) a b)
     (hB : ∀ t, IsTangentToBox (magneticFieldOfPotential A t) a b) (t t' : Time) :
@@ -442,4 +441,4 @@ lemma relativeHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hA' : ContDiff �
   congr 1
   abel
 
-end Plasma
+end FluidDynamics

@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Plasma.Magnetohydrodynamics.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
+import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import ForMathlib.FlowCarriedField
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
@@ -29,14 +30,14 @@ for which the integral converges is therefore constant.
 
 ## ii. Key results
 
-- `Plasma.IsFluidMotion` : The motion of the elements of a fluid.
-- `Plasma.IsFluidMotion.det_pos` : The motion preserves orientation.
-- `Plasma.IsIdealMHD.cauchy_formula` : The magnetic field at a moving element of fluid.
-- `Plasma.surfaceFlux` : The flux through a surface with parameters.
-- `Plasma.IsIdealMHD.integrableOn_parametricNormal_iff` : The flux integral converges at all times
-  if it converges initially.
-- `Plasma.IsIdealMHD.surfaceFlux_eq` : The flux through a surface that moves with the fluid is
-  constant.
+- `FluidDynamics.IsFluidMotion` : The motion of the elements of a fluid.
+- `FluidDynamics.IsFluidMotion.det_pos` : The motion preserves orientation.
+- `FluidDynamics.IsIdealMHD.cauchy_formula` : The magnetic field at a moving element of fluid.
+- `FluidDynamics.surfaceFlux` : The flux through a surface with parameters.
+- `FluidDynamics.IsIdealMHD.integrableOn_parametricNormal_iff` : The flux integral converges at all
+  times if it converges initially.
+- `FluidDynamics.IsIdealMHD.surfaceFlux_eq` : The flux through a surface that moves with the fluid
+  is constant.
 
 ## iii. Table of contents
 
@@ -52,11 +53,9 @@ for which the integral converges is therefore constant.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
 
 open TimeAndSpace
-
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
@@ -172,7 +171,7 @@ variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
 
 /-- Cauchy's formula `B(t, X) det DX = (DX) B₀` for the magnetic field at a moving element of
 fluid. -/
-lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
+lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (hX : IsFluidMotion u X)
     (hu : ContDiff ℝ 1 ↿u) (t : Time) (a : Space) (i : Fin 3) :
     (fderiv ℝ (X t) a).det * B t (X t a) i = ∑ j, B 0 a j * ∂[j] (fun a => X t a i) a := by
   have hB := h.lowFrequency.differentiable_magneticField
@@ -192,7 +191,8 @@ lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFl
     ext i
     have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
       (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
-    have h1 := ChargedParticle.deriv_field_path (hX.differentiable_path a) hBi (r • (1 : Time))
+    have h1 := ClassicalMechanics.ChargedParticle.deriv_field_path (hX.differentiable_path a) hBi
+      (r • (1 : Time))
     have h2 := h.convectiveDeriv_magneticField (r • (1 : Time)) (X (r • (1 : Time)) a) i
     rw [hX.velocity] at h1
     rw [vecToSpace_apply, derivVec_space hBX, trace_fderiv_space (hslice r)]
@@ -241,8 +241,9 @@ private lemma det_fderiv_space {f : Space → Space} (hf : Differentiable ℝ f)
   simp [basis_apply]
 
 /-- The flux through an element of a surface that moves with the fluid does not change. -/
-lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
-    (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ) (t : Time) (q : ℝ × ℝ) :
+lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
+    (hX : IsFluidMotion u X) (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ)
+    (t : Time) (q : ℝ × ℝ) :
     ⟪B t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ =
       ⟪B 0 (σ q), parametricNormal σ q⟫_ℝ := by
   have hXt : Differentiable ℝ (X t) := (hX.contDiff.differentiable two_ne_zero).comp
@@ -263,7 +264,7 @@ lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ρ p u E B J)
 
 /-- If the flux through the initial surface is given by a convergent integral, then so is the flux
 through the surface at every other time. -/
-lemma IsIdealMHD.integrableOn_parametricNormal_iff (h : IsIdealMHD 𝓕 γ ρ p u E B J)
+lemma IsIdealMHD.integrableOn_parametricNormal_iff (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
     (hX : IsFluidMotion u X) (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ)
     (K : Set (ℝ × ℝ)) (t : Time) :
     IntegrableOn (fun q => ⟪B t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ) K ↔
@@ -275,10 +276,10 @@ constant. The surface is given by its initial position `σ` and may have self-in
 integral converges at all times if it converges initially, by
 `IsIdealMHD.integrableOn_parametricNormal_iff`. If it does not converge, then both sides are zero by
 convention. -/
-theorem IsIdealMHD.surfaceFlux_eq (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFluidMotion u X)
+theorem IsIdealMHD.surfaceFlux_eq (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (hX : IsFluidMotion u X)
     (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ) (K : Set (ℝ × ℝ))
     (t : Time) :
     surfaceFlux (B t) (fun q => X t (σ q)) K = surfaceFlux (B 0) σ K := by
   simp only [surfaceFlux, h.inner_parametricNormal_eq hX hu hσ]
 
-end Plasma
+end FluidDynamics

@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Magnetohydrodynamics.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
+import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
@@ -35,12 +36,12 @@ ideal gas.
 
 ## ii. Key results
 
-- `Plasma.IsIncompressibleMHD` : The equations for an incompressible ideal fluid.
-- `Plasma.elsasserField` : The Elsässer fields.
-- `Plasma.IsIncompressibleMHD.elsasser_equation` : The equations for the Elsässer fields.
-- `Plasma.isIncompressibleMHD_alfvenWave` : The travelling wave of any amplitude.
-- `Plasma.elsasserField_alfvenWave` : One of the Elsässer fields of the wave is constant.
-- `Plasma.isIdealMHD_alfvenWave` : The wave in an ideal gas.
+- `FluidDynamics.IsIncompressibleMHD` : The equations for an incompressible ideal fluid.
+- `FluidDynamics.elsasserField` : The Elsässer fields.
+- `FluidDynamics.IsIncompressibleMHD.elsasser_equation` : The equations for the Elsässer fields.
+- `FluidDynamics.isIncompressibleMHD_alfvenWave` : The travelling wave of any amplitude.
+- `FluidDynamics.elsasserField_alfvenWave` : One of the Elsässer fields of the wave is constant.
+- `FluidDynamics.isIdealMHD_alfvenWave` : The wave in an ideal gas.
 
 ## iii. Table of contents
 
@@ -57,7 +58,9 @@ ideal gas.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
+
+open Plasma
 
 open TimeAndSpace
 
@@ -434,7 +437,7 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
 wave is also a solution for an ideal gas with any adiabatic exponent. -/
 lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
     (hdiv : ∀ x, (∇ ⬝ b) x = 0) {K : ℝ} (hK : ∀ x, ⟪b x, b x⟫_ℝ = K) (γ : ℝ) :
-    IsIdealMHD 𝓕 γ (fun _ _ => ρ) (alfvenWavePressure 𝓕 ρ P c b) (alfvenWaveVelocity σ c b)
+    IsIdealMHD 𝓕 γ ⟨fun _ _ => ρ, alfvenWaveVelocity σ c b⟩ (alfvenWavePressure 𝓕 ρ P c b)
       (fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x))
       (alfvenWaveField 𝓕 ρ c b) (fun t => 𝓕.μ₀⁻¹ • ∇ ⨯ alfvenWaveField 𝓕 ρ c b t) := by
   have h := isIncompressibleMHD_alfvenWave (𝓕 := 𝓕) (P := P) (c := c) hρ hσ hb hdiv
@@ -445,8 +448,8 @@ lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiab
   have hud (t : Time) : Differentiable ℝ (alfvenWaveVelocity σ c b t) :=
     ((differentiable_fixedTime (differentiable_travellingField c hb) t).fun_const_smul
       _).const_add _
-  refine ⟨h.lowFrequency, h.div_magneticField, fun t x => ?_, h.momentum, h.ohm, fun t x => ?_,
-    differentiable_const ρ, h.differentiable_pressure, h.differentiable_velocity⟩
+  refine IsIdealMHD.of_apply h.lowFrequency h.div_magneticField (fun t x => ?_) h.momentum h.ohm
+    (fun t x => ?_) (differentiable_const ρ) h.differentiable_pressure h.differentiable_velocity
   · have h1 := congrFun (div_smul _ ρ (hud t)) x
     rw [Pi.smul_apply, h.div_velocity, smul_zero] at h1
     have h2 : ∂ₜ (fun _ : Time => ρ) t = 0 := by simp [Time.deriv_eq]
@@ -455,4 +458,4 @@ lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiab
   · rw [h.div_velocity, mul_zero, add_zero, hp]
     simp [convectiveDeriv, Time.deriv_eq, Space.deriv_eq]
 
-end Plasma
+end FluidDynamics

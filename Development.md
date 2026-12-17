@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 286 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 287 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -288,6 +288,19 @@ and `TimeAndSpace` of Physlib. The third step moved the energy and momentum of t
 potential of a point charge, with its equation as a distribution, to
 `Electromagnetism/PointParticle/ScreenedPotential/` (namespace `Electromagnetism`). The Debye
 shielding of a plasma stays in `Electrostatics/` and uses it.
+
+The fourth step built the fluid models on `FluidDynamics.FluidFlow` of Physlib. The rules of the
+material derivative, the equation of continuity in convective form and the adiabatic law are in
+`FluidDynamics/FluidFlow/AdiabaticLaw` for a `FluidFlow 3`; `Plasma.convectiveDeriv` remains as the
+convective derivative of a velocity field alone and equals the material derivative of Physlib.
+`IsIdealMHD` and `IsResistiveMHD` take a `FluidFlow 3` and state the equation of motion with the
+material acceleration, with lemmas for the equations in components. They and the modules on the
+dynamics of magnetohydrodynamics (flux freezing, cross and magnetic helicity, Elsässer waves, the
+relaxed state) are in `FluidDynamics/Magnetohydrodynamics/` under the namespace `FluidDynamics`.
+The force operator, the displacement energy, the energy principle and the growth of instabilities
+stay in `Magnetohydrodynamics/`, because they are built on `Plasma.IsStaticEquilibrium` of
+`Equilibrium/Basic`. Before a port, the convective derivatives inside the proofs of the moved
+modules are to be written as material derivatives.
 
 General lemmas left for a separate pull request to core Physlib are that a function of `Time` with
 zero derivative is constant, and the chain rule for a function on `Space` along a path.

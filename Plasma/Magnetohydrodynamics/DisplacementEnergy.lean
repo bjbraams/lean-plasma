@@ -68,8 +68,6 @@ namespace Plasma
 
 open TimeAndSpace
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Electromagnetism InnerProductSpace Matrix MeasureTheory Space
 
 variable {𝓕 : FreeSpace} {B J ξ η : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {γ : ℝ}
@@ -149,12 +147,6 @@ lemma inner_forceOperator (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hξ :
   simp only [inner_eq_three, PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, PiLp.smul_apply,
     Pi.neg_apply, smul_eq_mul, cross_apply_zero, cross_apply_one, cross_apply_two]
   ring
-
-/-- A vector field is tangent to the faces of the box with the corners `a` and `b`. The points of
-the faces are obtained from the points `y` of the box by a change of one coordinate. -/
-def IsTangentToBox (v : Space → EuclideanSpace ℝ (Fin 3)) (a b : Fin 3 → ℝ) : Prop :=
-  ∀ i, ∀ y ∈ Set.Icc a b, v (pointOfCoord (Function.update y i (a i))) i = 0 ∧
-    v (pointOfCoord (Function.update y i (b i))) i = 0
 
 namespace IsStaticEquilibrium
 

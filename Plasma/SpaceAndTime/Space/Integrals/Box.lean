@@ -32,6 +32,7 @@ fields that are tangential at the faces.
 
 - A. Points and coordinates
 - B. The integral of a divergence
+- C. Fields tangent to the faces
 
 ## iv. References
 
@@ -140,5 +141,23 @@ lemma pointOfCoord_update (y : Fin 3 → ℝ) (i : Fin 3) (c d : ℝ) :
     simp
   · have h0 : (basis i : Space) j = 0 := by rw [basis_apply, ite_eq_right (Ne.symm hj)]
     simpa [hj] using Or.inr h0
+
+/-!
+
+## C. Fields tangent to the faces
+
+-/
+
+/-- A vector field is tangent to the faces of the box with the corners `a` and `b`. The points of
+the faces are obtained from the points `y` of the box by a change of one coordinate. -/
+def IsTangentToBox (v : Space → EuclideanSpace ℝ (Fin 3)) (a b : Fin 3 → ℝ) : Prop :=
+  ∀ i, ∀ y ∈ Set.Icc a b, v (pointOfCoord (Function.update y i (a i))) i = 0 ∧
+    v (pointOfCoord (Function.update y i (b i))) i = 0
+
+/-- The product of a function and a tangent field is tangent. -/
+lemma IsTangentToBox.smul {a b : Fin 3 → ℝ} {v : Space → EuclideanSpace ℝ (Fin 3)}
+    (hv : IsTangentToBox v a b)
+    (χ : Space → ℝ) : IsTangentToBox (fun x => χ x • v x) a b := fun i y hy => by
+  simp only [PiLp.smul_apply, (hv i y hy).1, (hv i y hy).2, smul_zero, and_self]
 
 end Space

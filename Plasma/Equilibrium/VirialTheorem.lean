@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Equilibrium.Basic
-public import Plasma.Magnetohydrodynamics.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 public import Plasma.SpaceAndTime.Space.Integrals.Box
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
@@ -48,6 +48,8 @@ magnetic force.
 @[expose] public section
 
 namespace Plasma
+
+open FluidDynamics
 
 open Electromagnetism.ThreeDimension
 
