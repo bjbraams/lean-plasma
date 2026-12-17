@@ -177,6 +177,7 @@ public import Plasma.ParticleMotion.BananaOrbit
 public import Plasma.ParticleMotion.BoozerGuidingCenter
 public import Plasma.ParticleMotion.GuidingCenterFlux
 public import Plasma.ParticleMotion.OrbitResonance
+public import Plasma.ParticleMotion.Relativistic.FourVelocity
 public import Plasma.ParticleMotion.Relativistic.LongitudinalBoost
 public import Plasma.ParticleMotion.Relativistic.Momentum
 public import Plasma.ParticleMotion.Relativistic.RadiatedPower

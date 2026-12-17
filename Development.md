@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 287 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 288 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -123,7 +123,11 @@ These results cover their targets under assumptions that could be weakened.
    are formalized in `Plasma/ParticleMotion/Relativistic/`. The decay of the Lorentz factor
    is given for every velocity along the field, and the motion exists for every initial momentum.
    `RunawayElectrons.lean` and `RelativisticResonance.lean` are linked to the general definitions
-   by lemmas. RELKIN.4 can come later, after asking the maintainers where worldlines belong.
+   by lemmas. `FourVelocity.lean` links the momentum to Physlib's `Lorentz.Velocity`
+   through `ofSpatialPart (p / (m c))` and gives the equation of motion under the Lorentz force
+   in covariant component form. This is a first part of RELKIN.4, which also needs a worldline
+   in `SpaceTime` and Physlib's field-strength tensor. The rest can come later, after asking the
+   maintainers where worldlines belong.
 4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
    near-identity transformation that this needs would also supply the remainders in DK.2.
 5. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
