@@ -28,6 +28,8 @@ induction equation, and the product rules for a scalar field times a vector fiel
 - `Space.cross_cross_eq` : The expansion of a double cross product.
 - `Space.inner_cross_cross` : The inner product of two cross products.
 - `Space.norm_cross_le` : The norm of a cross product is at most the product of the norms.
+- `Space.cross_cross_of_norm_eq_one` : Twice the cross product with a unit vector reverses the
+  perpendicular part.
 - `Space.hasDerivAt_cross` : The product rule for functions of a real variable.
 - `Space.div_cross` : The identity `∇ ⬝ (f ⨯ g) = g ⬝ (∇ ⨯ f) - f ⬝ (∇ ⨯ g)`.
 - `Space.curl_cross_apply` : The components of the curl of a cross product.
@@ -104,6 +106,16 @@ lemma cross_sub_left : (u - v) ⨯ₑ₃ w = u ⨯ₑ₃ w - v ⨯ₑ₃ w := by
   apply ext_three <;>
   simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.sub_apply] <;> ring
 
+/-- The cross product is additive in its second argument. -/
+lemma cross_add_right : u ⨯ₑ₃ (v + w) = u ⨯ₑ₃ v + u ⨯ₑ₃ w := by
+  apply ext_three <;>
+  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.add_apply] <;> ring
+
+/-- The cross product of a difference in the second argument. -/
+lemma cross_sub_right : u ⨯ₑ₃ (v - w) = u ⨯ₑ₃ v - u ⨯ₑ₃ w := by
+  apply ext_three <;>
+  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.sub_apply] <;> ring
+
 /-- A scalar factor of the first argument moves out of the cross product. -/
 lemma cross_smul_left : (a • v) ⨯ₑ₃ w = a • (v ⨯ₑ₃ w) := by
   apply ext_three <;>
@@ -154,6 +166,23 @@ lemma norm_cross_le (v w : EuclideanSpace ℝ (Fin 3)) : ‖v ⨯ₑ₃ w‖ ≤
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
   nlinarith [mul_self_nonneg ⟪v, w⟫_ℝ]
 
+/-- The cross product with a unit vector `b` has the length of the part of `x` perpendicular to
+`b`. -/
+lemma norm_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
+    (x : EuclideanSpace ℝ (Fin 3)) : ‖x ⨯ₑ₃ b‖ = ‖x - ⟪x, b⟫_ℝ • b‖ := by
+  have hbb : ⟪b, b⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hb, one_pow]
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq, inner_cross_cross]
+  simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right, hbb,
+    real_inner_comm b x]
+  ring
+
+/-- Twice the cross product with a unit vector `b` reverses the part of `x` perpendicular to `b`:
+`(x ⨯ b) ⨯ b = ⟪x, b⟫ b - x`. -/
+lemma cross_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
+    (x : EuclideanSpace ℝ (Fin 3)) : (x ⨯ₑ₃ b) ⨯ₑ₃ b = ⟪x, b⟫_ℝ • b - x := by
+  rw [cross_cross_eq, real_inner_self_eq_norm_sq, hb, one_pow, one_smul]
+
 /-- The product rule for the cross product of two functions of a real variable. -/
 lemma hasDerivAt_cross {u w : ℝ → EuclideanSpace ℝ (Fin 3)} {u' w' : EuclideanSpace ℝ (Fin 3)}
     {t : ℝ} (hu : HasDerivAt u u' t) (hw : HasDerivAt w w' t) :
@@ -192,19 +221,25 @@ lemma differentiable_fun_cross {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 -/
 
+/-- The partial derivatives of the component `f_j g_k - f_k g_j` of a cross product, by the product
+rule. -/
+private lemma deriv_mul_sub_mul {f g : Space → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
+    (hg : Differentiable ℝ g) (x : Space) (i j k : Fin 3) :
+    ∂[i] (fun y => f y j * g y k - f y k * g y j) x =
+      f x j * ∂[i] (fun y => g y k) x + g x k * ∂[i] (fun y => f y j) x -
+      (f x k * ∂[i] (fun y => g y j) x + g x j * ∂[i] (fun y => f y k) x) := by
+  have hfi (i : Fin 3) : DifferentiableAt ℝ (fun y => f y i) x := by fun_prop
+  have hgi (i : Fin 3) : DifferentiableAt ℝ (fun y => g y i) x := by fun_prop
+  simp only [Space.deriv_eq]
+  rw [fderiv_fun_sub ((hfi j).fun_mul (hgi k)) ((hfi k).fun_mul (hgi j)),
+    fderiv_fun_mul (hfi j) (hgi k), fderiv_fun_mul (hfi k) (hgi j)]
+  simp
+
 /-- The divergence of the cross product of two differentiable vector fields. -/
 lemma div_cross (f g : Space → EuclideanSpace ℝ (Fin 3)) (hf : Differentiable ℝ f)
     (hg : Differentiable ℝ g) (x : Space) :
     (∇ ⬝ fun y => f y ⨯ₑ₃ g y) x = ⟪g x, (∇ ⨯ f) x⟫_ℝ - ⟪f x, (∇ ⨯ g) x⟫_ℝ := by
-  have hfi (i : Fin 3) : DifferentiableAt ℝ (fun y => f y i) x := by fun_prop
-  have hgi (i : Fin 3) : DifferentiableAt ℝ (fun y => g y i) x := by fun_prop
-  have key (i j k : Fin 3) : ∂[i] (fun y => f y j * g y k - f y k * g y j) x =
-      f x j * ∂[i] (fun y => g y k) x + g x k * ∂[i] (fun y => f y j) x -
-      (f x k * ∂[i] (fun y => g y j) x + g x j * ∂[i] (fun y => f y k) x) := by
-    simp only [Space.deriv_eq]
-    rw [fderiv_fun_sub ((hfi j).fun_mul (hgi k)) ((hfi k).fun_mul (hgi j)),
-      fderiv_fun_mul (hfi j) (hgi k), fderiv_fun_mul (hfi k) (hgi j)]
-    simp
+  have key := deriv_mul_sub_mul hf hg x
   simp only [div, curl, Fin.sum_univ_three, inner_eq_three, cross_apply_zero, cross_apply_one,
     cross_apply_two, key]
   simp only [Fin.isValue, zero_add, Fin.reduceAdd]
@@ -223,15 +258,7 @@ lemma curl_cross_apply {f g : Space → EuclideanSpace ℝ (Fin 3)} (hf : Differ
     (∇ ⨯ fun y => f y ⨯ₑ₃ g y) x i =
       f x i * (∇ ⬝ g) x - g x i * (∇ ⬝ f) x + ∑ j, g x j * ∂[j] (fun y => f y i) x -
         ∑ j, f x j * ∂[j] (fun y => g y i) x := by
-  have hfi (i : Fin 3) : DifferentiableAt ℝ (fun y => f y i) x := by fun_prop
-  have hgi (i : Fin 3) : DifferentiableAt ℝ (fun y => g y i) x := by fun_prop
-  have key (i j k : Fin 3) : ∂[i] (fun y => f y j * g y k - f y k * g y j) x =
-      f x j * ∂[i] (fun y => g y k) x + g x k * ∂[i] (fun y => f y j) x -
-      (f x k * ∂[i] (fun y => g y j) x + g x j * ∂[i] (fun y => f y k) x) := by
-    simp only [Space.deriv_eq]
-    rw [fderiv_fun_sub ((hfi j).fun_mul (hgi k)) ((hfi k).fun_mul (hgi j)),
-      fderiv_fun_mul (hfi j) (hgi k), fderiv_fun_mul (hfi k) (hgi j)]
-    simp
+  have key := deriv_mul_sub_mul hf hg x
   fin_cases i <;>
   simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, div, curl, Fin.sum_univ_three,
     cross_apply_zero, cross_apply_one, cross_apply_two, key, Fin.isValue, Fin.reduceAdd] <;>
@@ -264,14 +291,6 @@ private lemma deriv_mul_apply (ha : Differentiable ℝ a) (hf : Differentiable �
   rw [fderiv_fun_mul (ha x) hfj]
   simp
 
-/-- The divergence of the product of a scalar field and a vector field. -/
-lemma div_fun_smul (a : Space → ℝ) (f : Space → EuclideanSpace ℝ (Fin 3))
-    (ha : Differentiable ℝ a) (hf : Differentiable ℝ f) (x : Space) :
-    (∇ ⬝ fun y => a y • f y) x = ⟪∇ a x, f x⟫_ℝ + a x * (∇ ⬝ f) x := by
-  simp only [div, Fin.sum_univ_three, PiLp.smul_apply, smul_eq_mul, deriv_mul_apply ha hf,
-    inner_eq_three, grad_apply]
-  ring
-
 /-- The divergence at a point of the product of a scalar field and a vector field that are
 differentiable at this point. -/
 lemma div_fun_smul_of_differentiableAt {a : Space → ℝ} {f : Space → EuclideanSpace ℝ (Fin 3)}
@@ -285,6 +304,12 @@ lemma div_fun_smul_of_differentiableAt {a : Space → ℝ} {f : Space → Euclid
     ring
   simp only [div, Fin.sum_univ_three, PiLp.smul_apply, smul_eq_mul, h, inner_eq_three, grad_apply]
   ring
+
+/-- The divergence of the product of a scalar field and a vector field. -/
+lemma div_fun_smul (a : Space → ℝ) (f : Space → EuclideanSpace ℝ (Fin 3))
+    (ha : Differentiable ℝ a) (hf : Differentiable ℝ f) (x : Space) :
+    (∇ ⬝ fun y => a y • f y) x = ⟪∇ a x, f x⟫_ℝ + a x * (∇ ⬝ f) x :=
+  div_fun_smul_of_differentiableAt (ha x) (hf x)
 
 /-- The curl of the product of a scalar field and a vector field. -/
 lemma curl_fun_smul (ha : Differentiable ℝ a) (hf : Differentiable ℝ f) (x : Space) :

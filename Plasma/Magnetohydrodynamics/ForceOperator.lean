@@ -10,6 +10,7 @@ public import Plasma.Equilibrium.Basic
 public import Plasma.Magnetohydrodynamics.Basic
 import Plasma.ParticleMotion.UniformField
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The force operator of ideal magnetohydrodynamics
@@ -154,7 +155,7 @@ lemma deriv_displacementField {ξ : Time → Space → EuclideanSpace ℝ (Fin 3
     · exact (congrArg (ContDiff ℝ 2) (funext fun q => cross_apply_two _ _)).mpr
         (((hξi 0).mul (hBi 1)).sub ((hξi 1).mul (hBi 0)))
   have hξt (x : Space) : Differentiable ℝ fun t => ξ t x :=
-    (hξ.differentiable two_ne_zero).comp (differentiable_id.prodMk (differentiable_const x))
+    differentiable_fixedPosition (hξ.differentiable two_ne_zero) x
   simp only [displacementField]
   rw [time_deriv_curl_commute (fun t x => ξ t x ⨯ₑ₃ B x) t x hcross]
   simp only [Time.deriv_cross_const (hξt _)]

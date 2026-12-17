@@ -8,6 +8,7 @@ module
 public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.VectorCalculus.BoxEvolution
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The cross helicity
@@ -162,9 +163,9 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
     ∂ₜ (fun t => ⟪u t x, B t x⟫_ℝ) t =
       (∇ ⬝ fun x => -(⟪u t x, B t x⟫_ℝ • u t x +
         (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x)) x := by
-  have dρ : Differentiable ℝ (ρ t) := (contDiff_at_time hρ t).differentiable one_ne_zero
-  have du : Differentiable ℝ (u t) := (contDiff_at_time hu t).differentiable one_ne_zero
-  have dB : Differentiable ℝ (B t) := (contDiff_at_time hB t).differentiable one_ne_zero
+  have dρ : Differentiable ℝ (ρ t) := (contDiff_fixedTime hρ t).differentiable one_ne_zero
+  have du : Differentiable ℝ (u t) := (contDiff_fixedTime hu t).differentiable one_ne_zero
+  have dB : Differentiable ℝ (B t) := (contDiff_fixedTime hB t).differentiable one_ne_zero
   have dw (x : Space) : DifferentiableAt ℝ w (ρ t x) :=
     (hw.differentiableOn one_ne_zero).differentiableAt (Ioi_mem_nhds (hρ0 t x))
   have dwρ : Differentiable ℝ fun x => w (ρ t x) := fun x => (dw x).comp x (dρ x)
@@ -229,10 +230,10 @@ lemma IsBarotropicMHD.crossHelicity_eq (h : IsBarotropicMHD 𝓕 π ρ u E B J)
     crossHelicity (u t) (B t) a b = crossHelicity (u t') (B t') a b := by
   have h1 : ContDiff ℝ 1 ↿(fun t x => ⟪u t x, B t x⟫_ℝ) := hu.inner ℝ hB
   refine Time.eq_of_deriv_eq_zero (deriv_integral_box h1 a b).1 (fun t => ?_) t t'
-  have cu := contDiff_at_time hu t
-  have cB := contDiff_at_time hB t
+  have cu := contDiff_fixedTime hu t
+  have cB := contDiff_fixedTime hB t
   have cw : ContDiff ℝ 1 fun x => w (ρ t x) :=
-    hw.comp_contDiff (contDiff_at_time hρ t) (hρ0 t)
+    hw.comp_contDiff (contDiff_fixedTime hρ t) (hρ0 t)
   have hv : ContDiff ℝ 1 fun x => -(⟪u t x, B t x⟫_ℝ • u t x +
       (w (ρ t x) - ⟪u t x, u t x⟫_ℝ / 2) • B t x) :=
     (((cu.inner ℝ cB).smul cu).add ((cw.sub ((cu.inner ℝ cu).div_const 2)).smul cB)).neg

@@ -40,6 +40,8 @@ of the particle from the gyrocenter is the gyroradius.
 - `Plasma.Species.IsTrajectory.eq_uniformFieldPosition` : Every solution is the explicit one.
 - `Plasma.Species.uniformFieldVelocity_add_gyroperiod` : Without a constant force the velocity is
   periodic with the gyroperiod.
+- `Plasma.Species.uniformFieldDisplacement_add_gyroperiod` : Without a constant force the
+  displacement in one gyroperiod is along the magnetic field.
 - `Plasma.Species.IsTrajectory.eq_of_field_free` : The motion without a magnetic field.
 
 ## iii. Table of contents
@@ -126,27 +128,12 @@ variable (s b B) in
 noncomputable def gyrocenter (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : Space :=
   (s.gyrofrequency B)⁻¹ • (v ⨯ₑ₃ b) +ᵥ x
 
-/-- The cross product with a unit vector `b` has the magnitude of the part perpendicular to `b`. -/
-lemma norm_cross_direction (hb : ‖b‖ = 1) (v : EuclideanSpace ℝ (Fin 3)) :
-    ‖v ⨯ₑ₃ b‖ = ‖v - ⟪v, b⟫_ℝ • b‖ := by
-  have hbb : ⟪b, b⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hb, one_pow]
-  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
-    ← real_inner_self_eq_norm_sq, inner_cross_cross]
-  simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right, hbb,
-    real_inner_comm b v]
-  ring
-
 /-- The distance from a particle to its gyrocenter is the gyroradius formed with the part of the
 velocity perpendicular to the magnetic field. -/
 lemma norm_gyrocenter_vsub (hb : ‖b‖ = 1) (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
     ‖s.gyrocenter b B x v -ᵥ x‖ = s.gyroradius B ‖v - ⟪v, b⟫_ℝ • b‖ := by
-  rw [gyrocenter, vadd_vsub, norm_smul, norm_inv, Real.norm_eq_abs, norm_cross_direction hb,
+  rw [gyrocenter, vadd_vsub, norm_smul, norm_inv, Real.norm_eq_abs, norm_cross_of_norm_eq_one hb,
     gyroradius, inv_mul_eq_div]
-
-/-- Twice the cross product with a unit vector `b` reverses the part perpendicular to `b`. -/
-lemma cross_direction_cross_direction (hb : ‖b‖ = 1) (v : EuclideanSpace ℝ (Fin 3)) :
-    (v ⨯ₑ₃ b) ⨯ₑ₃ b = ⟪v, b⟫_ℝ • b - v := by
-  rw [cross_cross_eq, real_inner_self_eq_norm_sq, hb, one_pow, one_smul]
 
 /-- The velocity of the gyrocenter is the sum of the parallel velocity of the particle and the drift
 velocity. -/
@@ -156,7 +143,8 @@ lemma IsTrajectory.derivVec_gyrocenter (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) 
       ⟪∂ₜᵥ x t, b⟫_ℝ • b + s.driftVelocity G b B := by
   have hΩ := s.gyrofrequency_ne_zero hq hB
   have hv := h.differentiable_velocity
-  have hc : Differentiable ℝ fun t => ∂ₜᵥ x t ⨯ₑ₃ b := differentiable_cross_const hv b
+  have hc : Differentiable ℝ fun t => ∂ₜᵥ x t ⨯ₑ₃ b :=
+    differentiable_fun_cross hv (differentiable_const b)
   have hs : Differentiable ℝ fun t => (s.gyrofrequency B)⁻¹ • (∂ₜᵥ x t ⨯ₑ₃ b) :=
     hc.fun_const_smul _
   have hds : ∂ₜ (fun t => (s.gyrofrequency B)⁻¹ • (∂ₜᵥ x t ⨯ₑ₃ b)) t =
@@ -164,7 +152,7 @@ lemma IsTrajectory.derivVec_gyrocenter (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) 
     (deriv_smul _ _ hc).trans (congrArg _ (deriv_cross_const hv b t))
   refine (derivVec_vadd hs h.differentiable_position t).trans ?_
   rw [hds, h.acceleration_uniformField, cross_add_left, cross_smul_left,
-    cross_smul_left, cross_direction_cross_direction hb, smul_add, smul_smul, smul_smul,
+    cross_smul_left, cross_cross_of_norm_eq_one hb, smul_add, smul_smul, smul_smul,
     inv_mul_cancel₀ hΩ, one_smul, driftVelocity]
   have hcoef : (s.gyrofrequency B)⁻¹ * s.mass⁻¹ = (s.charge * B)⁻¹ := by
     rw [← mul_inv, mul_comm, mass_mul_gyrofrequency]
@@ -216,7 +204,7 @@ lemma gyrofrequency_smul_driftVelocity_cross (hb : ‖b‖ = 1) (hq : s.charge �
   have hcoef : s.gyrofrequency B * (s.charge * B)⁻¹ = s.mass⁻¹ := by
     rw [gyrofrequency]
     field_simp
-  rw [driftVelocity, cross_smul_left, cross_direction_cross_direction hb, smul_smul, hcoef,
+  rw [driftVelocity, cross_smul_left, cross_cross_of_norm_eq_one hb, smul_smul, hcoef,
     smul_sub, smul_smul, inv_mul_eq_div]
 
 /-- The explicit velocity satisfies Newton's equation `dv/dt = G / m + Ω v ⨯ b`. -/
@@ -234,7 +222,7 @@ lemma hasDerivAt_uniformFieldVelocity (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (
     ((hphase.cos.smul_const w).add (hphase.sin.smul_const (w ⨯ₑ₃ b)))
   refine hd.congr_deriv ?_
   have hwb : (w ⨯ₑ₃ b) ⨯ₑ₃ b = -w := by
-    rw [cross_direction_cross_direction hb, hw, inner_gyrationVelocity_direction hb, zero_smul,
+    rw [cross_cross_of_norm_eq_one hb, hw, inner_gyrationVelocity_direction hb, zero_smul,
       zero_sub]
   rw [uniformFieldVelocity, ← hΩ, ← hw, cross_add_left, cross_add_left, cross_add_left,
     cross_smul_left, cross_smul_left, cross_smul_left, hwb, cross_self_eq_zero, smul_zero,
@@ -407,6 +395,26 @@ lemma uniformFieldVelocity_add_gyroperiod (hq : s.charge ≠ 0) (hB : B ≠ 0) (
   rcases gyrofrequency_mul_gyroperiod hq hB with h | h
   · rw [h, Real.cos_add_two_pi, Real.sin_add_two_pi]
   · rw [h, ← sub_eq_add_neg, Real.cos_sub_two_pi, Real.sin_sub_two_pi]
+
+/-- The displacement in one gyroperiod is along the magnetic field if there is no other force. -/
+lemma uniformFieldDisplacement_add_gyroperiod (hq : s.charge ≠ 0) (hB : B ≠ 0)
+    (v₀ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
+    s.uniformFieldDisplacement 0 b B v₀ (t + s.gyroperiod B) =
+      s.uniformFieldDisplacement 0 b B v₀ t + (⟪v₀, b⟫_ℝ * s.gyroperiod B) • b := by
+  have hdrift : s.driftVelocity 0 b B = 0 := by simp [driftVelocity]
+  have htrig : Real.cos (s.gyrofrequency B * (t + s.gyroperiod B)) =
+        Real.cos (s.gyrofrequency B * t) ∧
+      Real.sin (s.gyrofrequency B * (t + s.gyroperiod B)) =
+        Real.sin (s.gyrofrequency B * t) := by
+    rw [mul_add]
+    rcases s.gyrofrequency_mul_gyroperiod hq hB with h | h
+    · rw [h, Real.cos_add_two_pi, Real.sin_add_two_pi]
+      exact ⟨rfl, rfl⟩
+    · rw [h, ← sub_eq_add_neg, Real.cos_sub_two_pi, Real.sin_sub_two_pi]
+      exact ⟨rfl, rfl⟩
+  simp only [uniformFieldDisplacement, hdrift, htrig.1, htrig.2, inner_zero_left, zero_div,
+    zero_mul, add_zero, smul_zero]
+  module
 
 /-!
 

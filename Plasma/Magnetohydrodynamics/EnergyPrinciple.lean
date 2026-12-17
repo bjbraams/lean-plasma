@@ -10,6 +10,7 @@ public import Plasma.VectorCalculus.BoxEvolution
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The energy principle for a plasma in a box
@@ -198,7 +199,7 @@ lemma boxInertia_exchange (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (hab : a ≤ b) (hBw : IsTangentToBox B a b) (hξ : ContDiff ℝ 3 ↿ξ) (s t : Time) :
     boxInertia ρ a b (ξ t) (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) s) =
       boxInertia ρ a b (ξ s) (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) t) := by
-  have h2 (t : Time) : ContDiff ℝ 2 (ξ t) := (contDiff_at_time hξ t).of_le (by norm_num)
+  have h2 (t : Time) : ContDiff ℝ 2 (ξ t) := (contDiff_fixedTime hξ t).of_le (by norm_num)
   rw [h.inertia_eq, h.inertia_eq]
   exact heq.integral_box_forceOperator_symm hB hp (h2 s) (h2 t) hab hBw (h.tangent s) (h.tangent t)
 
@@ -252,9 +253,9 @@ lemma energy_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (heq : IsStatic
       boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩)
         (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) ⟨t⟩) := by
     have e1 := hasDerivAt_boxInertia (a := a) (b := b) hρ
-      (hconst (contDiff_at_time h1 ⟨t⟩)) h3 t
+      (hconst (contDiff_fixedTime h1 ⟨t⟩)) h3 t
     have e2 := hasDerivAt_boxInertia (a := a) (b := b) hρ h1
-      (hconst (contDiff_at_time h3 ⟨t⟩)) t
+      (hconst (contDiff_fixedTime h3 ⟨t⟩)) t
     have e3 : (fun s : ℝ => boxInertia ρ a b (ξ ⟨t⟩)
         (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) ⟨s⟩)) = fun s : ℝ => boxInertia ρ a b (ξ ⟨s⟩)
           (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) ⟨t⟩) :=
@@ -342,9 +343,9 @@ lemma exponential_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
       rate * boxInertia ρ a b (ξ ⟨0⟩) (ξ ⟨0⟩) := by
     simp only [boxInertia, h0, inner_smul_right, ← integral_const_mul]
     exact integral_congr_ae (Filter.Eventually.of_forall fun y => by ring)
-  have hcξ (t : ℝ) : Continuous (ξ ⟨t⟩) := (contDiff_at_time hξ ⟨t⟩).continuous
+  have hcξ (t : ℝ) : Continuous (ξ ⟨t⟩) := (contDiff_fixedTime hξ ⟨t⟩).continuous
   have hcξ' (t : ℝ) : Continuous fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩ :=
-    (contDiff_at_time (contDiff_uncurry_time_deriv (n := 2) hξ) ⟨t⟩).continuous
+    (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 2) hξ) ⟨t⟩).continuous
   have hexp (c t : ℝ) : HasDerivAt (fun t => Real.exp (-(c * t))) (-c * Real.exp (-(c * t))) t :=
     (((hasDerivAt_id' t).const_mul c).fun_neg.exp).congr_deriv (by ring)
   have h1 {t : ℝ} (ht : 0 ≤ t) : 0 ≤ boxInertia ρ a b (ξ ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) -

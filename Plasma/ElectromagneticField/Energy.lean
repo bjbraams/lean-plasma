@@ -9,6 +9,7 @@ public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import Plasma.ParticleMotion.Basic
 public import Plasma.VectorCalculus.CrossProduct
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The energy of the electromagnetic field
@@ -151,11 +152,11 @@ theorem IsMaxwellEvolution.poynting (h : IsMaxwellEvolution 𝓕 E B J) (t : Tim
   have hE := h.differentiable_electricField
   have hB := h.differentiable_magneticField
   have hEt : Differentiable ℝ fun t => E t x :=
-    hE.comp (differentiable_id.prodMk (differentiable_const _))
+    differentiable_fixedPosition hE _
   have hBt : Differentiable ℝ fun t => B t x :=
-    hB.comp (differentiable_id.prodMk (differentiable_const _))
-  have hEx : Differentiable ℝ (E t) := hE.comp ((differentiable_const _).prodMk differentiable_id)
-  have hBx : Differentiable ℝ (B t) := hB.comp ((differentiable_const _).prodMk differentiable_id)
+    differentiable_fixedPosition hB _
+  have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE _
+  have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB _
   have hμ := 𝓕.μ₀_ne_zero
   have hS : (∇ ⬝ poyntingVector 𝓕 E B t) x =
       ⟪B t x, 𝓕.μ₀⁻¹ • (∇ ⨯ E t) x⟫_ℝ - ⟪E t x, 𝓕.μ₀⁻¹ • (∇ ⨯ B t) x⟫_ℝ := by
@@ -183,7 +184,7 @@ lemma IsMaxwellEvolution.div_magneticField_eq (h : IsMaxwellEvolution 𝓕 E B J
     (∇ ⬝ B t) x = (∇ ⬝ B t') x := by
   refine Time.eq_of_deriv_eq_zero (f := fun t => (∇ ⬝ B t) x)
     (div_differentiable_time B hB x) (fun t => ?_) t t'
-  have hEx : ContDiff ℝ 2 (E t) := hE.comp (contDiff_const.prodMk contDiff_id)
+  have hEx : ContDiff ℝ 2 (E t) := contDiff_fixedTime hE _
   have hcurl : (fun x => ∂ₜ (fun t => B t x) t) = (-1 : ℝ) • ∇ ⨯ E t := by
     funext x
     rw [h.faraday, Pi.smul_apply, neg_one_smul]
@@ -202,7 +203,7 @@ lemma IsMaxwellEvolution.gauss_of_gauss_at_time (h : IsMaxwellEvolution 𝓕 E B
   have hε := 𝓕.ε₀_ne_zero
   have hdE := div_differentiable_time E hE x
   have hderiv (t : Time) : ∂ₜ (fun t => (∇ ⬝ E t) x) t = 𝓕.ε₀⁻¹ * ∂ₜ (fun t => ρ t x) t := by
-    have hBx : ContDiff ℝ 2 (B t) := hB.comp (contDiff_const.prodMk contDiff_id)
+    have hBx : ContDiff ℝ 2 (B t) := contDiff_fixedTime hB _
     have hcB := (curl_contDiff (n := 1) (B t) hBx).differentiable one_ne_zero
     have hfield : (fun x => ∂ₜ (fun t => E t x) t) =
         (𝓕.μ₀ * 𝓕.ε₀)⁻¹ • (∇ ⨯ B t) + (-𝓕.ε₀⁻¹) • J t := by

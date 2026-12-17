@@ -8,6 +8,7 @@ module
 public import Plasma.Magnetohydrodynamics.Reduced
 public import Plasma.VectorCalculus.BoxEvolution
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The energy of reduced magnetohydrodynamics
@@ -224,13 +225,13 @@ lemma IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ 
   set Ψ : Space → ℝ := fun x => ∂ₜ (fun t => ψ t x) t with hΨ
   set w : Space → ℝ := perpLaplacian (χ t) with hw
   set J : Space → ℝ := reducedCurrent 𝓕 ψ t with hJ
-  have hχt : ContDiff ℝ 4 (χ t) := contDiff_at_time hχ t
-  have hψt : ContDiff ℝ 4 (ψ t) := contDiff_at_time hψ t
-  have hΦc : ContDiff ℝ 3 Φ := contDiff_at_time (contDiff_uncurry_time_deriv (n := 3) hχ) t
-  have hΨc : ContDiff ℝ 3 Ψ := contDiff_at_time (contDiff_uncurry_time_deriv (n := 3) hψ) t
-  have hwc : ContDiff ℝ 2 w := contDiff_at_time (contDiff_perpLaplacian (n := 2) hχ) t
+  have hχt : ContDiff ℝ 4 (χ t) := contDiff_fixedTime hχ t
+  have hψt : ContDiff ℝ 4 (ψ t) := contDiff_fixedTime hψ t
+  have hΦc : ContDiff ℝ 3 Φ := contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 3) hχ) t
+  have hΨc : ContDiff ℝ 3 Ψ := contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 3) hψ) t
+  have hwc : ContDiff ℝ 2 w := contDiff_fixedTime (contDiff_perpLaplacian (n := 2) hχ) t
   have hJc : ContDiff ℝ 2 J :=
-    ((contDiff_at_time (contDiff_perpLaplacian (n := 2) hψ) t).div_const _).neg
+    ((contDiff_fixedTime (contDiff_perpLaplacian (n := 2) hψ) t).div_const _).neg
   have hdiv := div_energyFlux (hχt.of_le (by norm_num)) (hΦc.of_le (by norm_num))
     (hψt.of_le (by norm_num)) (hΨc.of_le (by norm_num)) hwc hJc ρ 𝓕.μ₀⁻¹ B₀ x
   -- The equations of motion.
@@ -301,7 +302,7 @@ private lemma contDiff_reducedEnergyDensity (hχ : ContDiff ℝ 4 ↿χ) (hψ : 
 /-- The axial current density is twice continuously differentiable in position. -/
 private lemma contDiff_reducedCurrent (hψ : ContDiff ℝ 4 ↿ψ) (t : Time) :
     ContDiff ℝ 2 (reducedCurrent 𝓕 ψ t) :=
-  ((contDiff_at_time (contDiff_perpLaplacian (n := 2) hψ) t).div_const _).neg
+  ((contDiff_fixedTime (contDiff_perpLaplacian (n := 2) hψ) t).div_const _).neg
 
 /-- The components of the energy flux of reduced magnetohydrodynamics are continuously
 differentiable in position. -/
@@ -312,14 +313,14 @@ private lemma contDiff_reducedEnergyFlux (hχ : ContDiff ℝ 4 ↿χ) (hψ : Con
       (hf.fderiv_right (by norm_num)).clm_apply contDiff_const
     exact h1
   have hJ := contDiff_reducedCurrent (𝓕 := 𝓕) hψ t
-  have hχt := contDiff_at_time hχ t
-  have hψt := contDiff_at_time hψ t
+  have hχt := contDiff_fixedTime hχ t
+  have hψt := contDiff_fixedTime hψ t
   have hw : ContDiff ℝ 2 (perpLaplacian (χ t)) :=
-    contDiff_at_time (contDiff_perpLaplacian (n := 2) hχ) t
+    contDiff_fixedTime (contDiff_perpLaplacian (n := 2) hχ) t
   have hΦ : ContDiff ℝ 3 fun x => ∂ₜ (fun t => χ t x) t :=
-    contDiff_at_time (contDiff_uncurry_time_deriv (n := 3) hχ) t
+    contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 3) hχ) t
   have hΨ : ContDiff ℝ 3 fun x => ∂ₜ (fun t => ψ t x) t :=
-    contDiff_at_time (contDiff_uncurry_time_deriv (n := 3) hψ) t
+    contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 3) hψ) t
   have hχJ : ContDiff ℝ 2 fun x => χ t x * reducedCurrent 𝓕 ψ t x :=
     (hχt.of_le (by norm_num)).mul hJ
   have kχ : ContDiff ℝ 1 (χ t) := hχt.of_le (by norm_num)

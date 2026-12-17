@@ -9,6 +9,7 @@ public import Plasma.VectorCalculus.BoxIntegral
 public import Plasma.VectorCalculus.CrossProduct
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 import ForMathlib.ParametricIntegral
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Time-dependent fields in a box
@@ -80,10 +81,6 @@ lemma contDiff_uncurry_time_deriv {n : ℕ} {f : Time → Space → M}
     exact fderiv_time_eq_fderiv_curry f p.1 1 p.2 hd
   rw [h1]
   exact (hf.fderiv_right (by norm_cast)).clm_apply contDiff_const
-
-/-- A function of time and position at a fixed time. -/
-lemma contDiff_at_time {n : WithTop ℕ∞} {f : Time → Space → M} (hf : ContDiff ℝ n ↿f) (t : Time) :
-    ContDiff ℝ n (f t) := hf.comp (contDiff_const.prodMk contDiff_id)
 
 /-- The gradient of a scalar field has one derivative less. -/
 lemma contDiff_space_grad {n : ℕ} {f : Space → ℝ} (hf : ContDiff ℝ (n + 1 : ℕ) f) :

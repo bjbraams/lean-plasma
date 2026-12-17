@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Plasma.Magnetohydrodynamics.Basic
 import ForMathlib.FlowCarriedField
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The magnetic field carried by a perfectly conducting fluid
@@ -173,7 +174,7 @@ lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFl
   have hB := h.lowFrequency.differentiable_magneticField
   have hud := hu.differentiable one_ne_zero
   have hslice (r : ℝ) : Differentiable ℝ fun x => vecToSpace (u (r • (1 : Time)) x) :=
-    vecToSpace.differentiable.comp (hud.comp ((differentiable_const _).prodMk differentiable_id))
+    vecToSpace.differentiable.comp (differentiable_fixedTime hud _)
   have hF (r : ℝ) : HasDerivAt (fun r : ℝ => vecToSpace (B (r • (1 : Time)) (X (r • (1 : Time)) a)))
       (fderiv ℝ (fun x => vecToSpace (u (r • (1 : Time)) x)) (X (r • (1 : Time)) a)
         (vecToSpace (B (r • (1 : Time)) (X (r • (1 : Time)) a))) -

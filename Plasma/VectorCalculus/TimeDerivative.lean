@@ -61,12 +61,13 @@ lemma eq_of_deriv_eq_zero {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] 
   simp
 
 /-- A function of time given by a function of its real coordinate has the derivative of that
-function. -/
+function. This is Physlib's `Time.deriv_comp_toRealCLE_of_hasDerivAt`, stated with `t.val`. -/
 lemma deriv_comp_val {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {γ : ℝ → M} {t : Time}
     {v : M} (h : HasDerivAt γ v t.val) : ∂ₜ (fun t => γ t.val) t = v :=
   deriv_comp_toRealCLE_of_hasDerivAt γ t v h
 
-/-- The derivative with respect to a real time coordinate of a differentiable function of time. -/
+/-- The derivative with respect to a real time coordinate of a differentiable function of time. This
+is Physlib's `Time.hasDerivAt_comp_toRealCLE_symm`, stated with the time `⟨τ⟩`. -/
 lemma hasDerivAt_mk {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → M}
     (hf : Differentiable ℝ f) (t : ℝ) : HasDerivAt (fun τ : ℝ => f ⟨τ⟩) (∂ₜ f ⟨t⟩) t :=
   hasDerivAt_comp_toRealCLE_symm f t (hf _)
@@ -82,16 +83,6 @@ lemma deriv_inner {M : Type} [NormedAddCommGroup M] [InnerProductSpace ℝ M] {f
     {t : Time} (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
     ∂ₜ (fun t => ⟪f t, g t⟫_ℝ) t = ⟪∂ₜ f t, g t⟫_ℝ + ⟪f t, ∂ₜ g t⟫_ℝ :=
   (fderiv_inner_apply ℝ hf hg 1).trans (add_comm _ _)
-
-/-- The cross product of a differentiable function of time with a constant vector is
-differentiable. -/
-lemma differentiable_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
-    (c : EuclideanSpace ℝ (Fin 3)) : Differentiable ℝ fun t => f t ⨯ₑ₃ c := by
-  apply Time.differentiable_euclid
-  intro i
-  fin_cases i <;>
-  simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Space.cross_apply_zero,
-    Space.cross_apply_one, Space.cross_apply_two] <;> fun_prop
 
 /-- The time derivative of the cross product with a constant vector. -/
 lemma deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
@@ -119,7 +110,7 @@ lemma deriv_comp_path {d : ℕ} {x : Time → Space d} {f : Space d → ℝ} {t 
   simp only [smul_eq_mul, derivVec_space hx, deriv_space hx]
 
 /-- The velocity of a trajectory displaced by a time-dependent vector. -/
-lemma derivVec_vadd {w : Time → EuclideanSpace ℝ (Fin 3)} {x : Time → Space}
+lemma derivVec_vadd {d : ℕ} {w : Time → EuclideanSpace ℝ (Fin d)} {x : Time → Space d}
     (hw : Differentiable ℝ w) (hx : Differentiable ℝ x) (t : Time) :
     ∂ₜᵥ (fun t => w t +ᵥ x t) t = ∂ₜ w t + ∂ₜᵥ x t := by
   have hs : Differentiable ℝ fun s => x s -ᵥ x t := (Space.vsub_differentiable _).comp hx

@@ -8,6 +8,7 @@ module
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.VectorCalculus.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The double-adiabatic equations
@@ -85,9 +86,9 @@ is not zero. -/
 private lemma differentiableAt_fieldStrength (hB : Differentiable ℝ ↿B) (h0 : B t x ≠ 0) :
     DifferentiableAt ℝ (fun t => ‖B t x‖) t ∧ DifferentiableAt ℝ (fun x => ‖B t x‖) x := by
   have hBt : DifferentiableAt ℝ (fun t => B t x) t :=
-    (hB.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hB x) t
   have hBx : DifferentiableAt ℝ (B t) x :=
-    (hB.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hB t) x
   exact ⟨hBt.norm ℝ h0, hBx.norm ℝ h0⟩
 
 /-- The strength of a field that is carried by the fluid changes at the rate `B (σ - ∇ ⬝ u)`. -/
@@ -98,9 +99,9 @@ lemma IsCarriedField.convectiveDeriv_norm (h : IsCarriedField u B)
   have hBi (i : Fin 3) : Differentiable ℝ ↿(fun t x => B t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
   have hBit (i : Fin 3) : DifferentiableAt ℝ (fun t => B t x i) t :=
-    ((hBi i).comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition (hBi i) x) t
   have hBix (i : Fin 3) : DifferentiableAt ℝ (fun x => B t x i) x :=
-    ((hBi i).comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime (hBi i) t) x
   obtain ⟨hnt, hnx⟩ := differentiableAt_fieldStrength hB h0
   have hn0 : ‖B t x‖ ≠ 0 := norm_ne_zero_iff.mpr h0
   have h1 : convectiveDeriv u (fun t x => ‖B t x‖ * ‖B t x‖) t x =
@@ -153,9 +154,9 @@ private lemma convectiveDeriv_congr_mul {f g h k : Time → Space → ℝ}
     f t x * convectiveDeriv u g t x + g t x * convectiveDeriv u f t x =
       h t x * convectiveDeriv u k t x + k t x * convectiveDeriv u h t x := by
   have hft : DifferentiableAt ℝ (fun t => f t x) t :=
-    (hf.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hf x) t
   have hfx : DifferentiableAt ℝ (f t) x :=
-    (hf.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hf t) x
   rw [← convectiveDeriv_mul hft hfx hgt hgx, ← convectiveDeriv_mul hht hhx hkt hkx]
   simp only [hfg]
 
@@ -173,15 +174,15 @@ lemma perpendicularInvariant_iff (hp : Differentiable ℝ ↿pPerp) :
       convectiveDeriv u pPerp t x +
         pPerp t x * (2 * (∇ ⬝ u t) x - fieldStretching u B t x) = 0 := by
   have hnt : DifferentiableAt ℝ (fun t => n t x) t :=
-    (hn.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hn x) t
   have hnx : DifferentiableAt ℝ (n t) x :=
-    (hn.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hn t) x
   have hux : DifferentiableAt ℝ (u t) x :=
-    (hu.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hu t) x
   have hpt : DifferentiableAt ℝ (fun t => pPerp t x) t :=
-    (hp.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hp x) t
   have hpx : DifferentiableAt ℝ (pPerp t) x :=
-    (hp.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hp t) x
   obtain ⟨hbt, hbx⟩ := differentiableAt_fieldStrength hB (hB0 t x)
   have hb0 (t : Time) (x : Space) : ‖B t x‖ ≠ 0 := norm_ne_zero_iff.mpr (hB0 t x)
   have hnb := convectiveDeriv_mul (u := u) (h := fun t x => ‖B t x‖) hnt hnx hbt hbx
@@ -215,15 +216,15 @@ lemma parallelInvariant_iff (hp : Differentiable ℝ ↿pPar) :
       convectiveDeriv u pPar t x +
         pPar t x * ((∇ ⬝ u t) x + 2 * fieldStretching u B t x) = 0 := by
   have hnt : DifferentiableAt ℝ (fun t => n t x) t :=
-    (hn.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hn x) t
   have hnx : DifferentiableAt ℝ (n t) x :=
-    (hn.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hn t) x
   have hux : DifferentiableAt ℝ (u t) x :=
-    (hu.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hu t) x
   have hpt : DifferentiableAt ℝ (fun t => pPar t x) t :=
-    (hp.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hp x) t
   have hpx : DifferentiableAt ℝ (pPar t) x :=
-    (hp.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hp t) x
   obtain ⟨hbt, hbx⟩ := differentiableAt_fieldStrength hB (hB0 t x)
   have hb0 : ‖B t x‖ ≠ 0 := norm_ne_zero_iff.mpr (hB0 t x)
   have h1 (t : Time) (x : Space) : n t x ^ 3 ≠ 0 := pow_ne_zero 3 (hn0 t x)
@@ -282,13 +283,13 @@ lemma doubleAdiabatic_internalEnergy (hperp : Differentiable ℝ ↿pPerp)
       (pPerp t x + pPar t x / 2) * (∇ ⬝ u t) x + pPerp t x * (∇ ⬝ u t) x +
         (pPar t x - pPerp t x) * fieldStretching u B t x = 0 := by
   have h1t : DifferentiableAt ℝ (fun t => pPerp t x) t :=
-    (hperp.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hperp x) t
   have h1x : DifferentiableAt ℝ (pPerp t) x :=
-    (hperp.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hperp t) x
   have h2t : DifferentiableAt ℝ (fun t => pPar t x) t :=
-    (hpar.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hpar x) t
   have h2x : DifferentiableAt ℝ (pPar t) x :=
-    (hpar.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hpar t) x
   have h3 : convectiveDeriv u (fun t x => pPerp t x + pPar t x / 2) t x =
       convectiveDeriv u pPerp t x + convectiveDeriv u pPar t x / 2 := by
     simp only [convectiveDeriv, Time.deriv_eq, Space.deriv_eq, Fin.sum_univ_three, div_eq_mul_inv]

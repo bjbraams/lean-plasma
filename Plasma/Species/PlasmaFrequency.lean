@@ -27,7 +27,7 @@ species of number density `n` and proves the relations between them.
 - `Plasma.Species.debyeLength` : The Debye length.
 - `Plasma.Species.inertialLength` : The inertial length `c / ω_p`.
 - `Plasma.Species.debyeLength_mul_plasmaFrequency` : The product of the Debye length and the plasma
-  frequency is the root mean square thermal speed.
+  frequency is the root mean square `√(k_B T / m)` of one velocity component.
 
 ## iii. Table of contents
 

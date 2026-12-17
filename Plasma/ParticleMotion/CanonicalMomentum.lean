@@ -9,6 +9,7 @@ public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Plasma.ParticleMotion.Basic
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The canonical momentum of a charged particle
@@ -151,7 +152,7 @@ lemma IsTrajectory.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
   have hAx : Differentiable ℝ fun t => A t (x t) i :=
     hAi.comp (differentiable_id.prodMk h.differentiable_position)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
-    hA.comp (differentiable_id.prodMk (differentiable_const _))
+    differentiable_fixedPosition hA _
   have hnewton := congrArg (fun w => w i) (h.newton_second_law t)
   simp only [lorentzForce, electricFieldOfPotentials, magneticFieldOfPotential, PiLp.smul_apply,
     PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul] at hnewton

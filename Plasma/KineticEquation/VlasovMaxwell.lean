@@ -7,6 +7,7 @@ module
 
 public import Plasma.ElectromagneticField.Momentum
 public import Plasma.KineticEquation.MomentEquations
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The Vlasov–Maxwell system
@@ -182,11 +183,11 @@ lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution �
   have hE := h.evolution.differentiable_electricField
   have hB := h.evolution.differentiable_magneticField
   have hEt : DifferentiableAt ℝ (fun t => E t x) t :=
-    (hE.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hE x) t
   have hBt : DifferentiableAt ℝ (fun t => B t x) t :=
-    (hB.comp (differentiable_id.prodMk (differentiable_const x))) t
-  have hEx : Differentiable ℝ (E t) := hE.comp ((differentiable_const t).prodMk differentiable_id)
-  have hBx : Differentiable ℝ (B t) := hB.comp ((differentiable_const t).prodMk differentiable_id)
+    (differentiable_fixedPosition hB x) t
+  have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE t
+  have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB t
   have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i)) t :=
     (hf i).differentiable_moment_time (contDiff_kineticEnergy (s i)) x t
   have hW : DifferentiableAt ℝ (fun t => fieldEnergyDensity 𝓕 E B t x) t :=

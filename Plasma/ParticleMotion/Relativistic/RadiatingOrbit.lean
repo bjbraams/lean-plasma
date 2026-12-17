@@ -89,7 +89,7 @@ lemma magneticReactionForce_of_perpendicular (hb : ‖b‖ = 1) {p₁ : Euclidea
     field_simp
   rw [magneticReactionForce, ← s.lorentzFactor_eq_γ, norm_cross_uniform_sq hb, hv, zero_smul,
     sub_zero, h1]
-  rw [cross_smul_right, cross_smul_right, cross_smul_left, cross_direction_cross_direction hb,
+  rw [cross_smul_right, cross_smul_right, cross_smul_left, cross_cross_of_norm_eq_one hb,
     hv, zero_smul, zero_sub, relativisticVelocity, radiativeDecayTime]
   simp only [smul_smul, ← neg_smul, ← sub_smul]
   congr 1
@@ -171,7 +171,7 @@ lemma lorentzFactor_radiatingMomentum (hb : ‖b‖ = 1) {p₀ : EuclideanSpace 
   have hc := 𝓕.c.pos
   have hn : 0 < ‖p₀‖ := norm_pos_iff.mpr hp₀
   have hcross : ‖p₀ ⨯ₑ₃ b‖ ^ 2 = ‖p₀‖ ^ 2 := by
-    rw [norm_cross_direction hb, hp, zero_smul, sub_zero]
+    rw [norm_cross_of_norm_eq_one hb, hp, zero_smul, sub_zero]
   have hs := Real.sinh_pos_iff.mpr ht
   have hrot (θ : ℝ) : ‖Real.cos θ • p₀ + Real.sin θ • (p₀ ⨯ₑ₃ b)‖ ^ 2 = ‖p₀‖ ^ 2 := by
     rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right,
@@ -194,7 +194,7 @@ lemma hasDerivAt_radiatingMomentum (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB 
   have hs := Real.sinh_pos_iff.mpr ht
   have hch := Real.cosh_pos (s.decayPhase 𝓕 B p₀ t)
   have hpb : (p₀ ⨯ₑ₃ b) ⨯ₑ₃ b = -p₀ := by
-    rw [cross_direction_cross_direction hb, hp, zero_smul, zero_sub]
+    rw [cross_cross_of_norm_eq_one hb, hp, zero_smul, zero_sub]
   have hy : HasDerivAt (s.decayPhase 𝓕 B p₀) (1 / s.radiativeDecayTime 𝓕 B) t :=
     ((hasDerivAt_id t).div_const _).add_const _
   have hθ : HasDerivAt (s.decayAngle 𝓕 B p₀) (s.gyrofrequency B *

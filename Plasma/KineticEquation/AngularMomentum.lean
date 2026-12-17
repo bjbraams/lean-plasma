@@ -7,6 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Space.Origin
 public import Plasma.KineticEquation.VlasovMaxwell
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The balance of angular momentum
@@ -151,11 +152,11 @@ lemma IsVlasovMaxwellSolution.angularMomentum_conservation
       ∑ j, ∂[j] (fun x =>
         (chartEuclidean 3 x ⨯ₑ₃ stressColumn (totalStress 𝓕 s f E B t x) j) i) x := by
   have hEt : Differentiable ℝ fun t => E t x :=
-    hE.comp (differentiable_id.prodMk (differentiable_const x))
+    differentiable_fixedPosition hE x
   have hBt : Differentiable ℝ fun t => B t x :=
-    hB.comp (differentiable_id.prodMk (differentiable_const x))
-  have hEx : Differentiable ℝ (E t) := hE.comp ((differentiable_const t).prodMk differentiable_id)
-  have hBx : Differentiable ℝ (B t) := hB.comp ((differentiable_const t).prodMk differentiable_id)
+    differentiable_fixedPosition hB x
+  have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE t
+  have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB t
   have hK (i : Fin 3) : DifferentiableAt ℝ
       (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t :=
     DifferentiableAt.fun_sum fun a _ =>

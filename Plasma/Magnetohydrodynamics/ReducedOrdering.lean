@@ -7,6 +7,7 @@ module
 
 public import Plasma.Magnetohydrodynamics.Reduced
 public import Plasma.VectorCalculus.BoxEvolution
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Reduced magnetohydrodynamics as a limit of resistive magnetohydrodynamics
@@ -229,11 +230,11 @@ lemma reducedOhmResidual_perp (t : Time) (x : Space) :
 lemma curl_reducedElectricField (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff ℝ 2 ↿ψ) (t : Time)
     (x : Space) (i : Fin 3) : (∇ ⨯ reducedElectricField B₀ χ ψ t) x i =
       -∂ₜ (fun t => reducedMagneticField B₀ (ψ t) x i) t := by
-  have hχt : ContDiff ℝ 2 (χ t) := contDiff_at_time hχ t
+  have hχt : ContDiff ℝ 2 (χ t) := contDiff_fixedTime hχ t
   have hd (i : Fin 3) : Differentiable ℝ (∂[i] (χ t)) :=
     (contDiff_d (n := 1) hχt i).differentiable one_ne_zero
   have hψt : Differentiable ℝ fun x => ∂ₜ (fun t => ψ t x) t :=
-    (contDiff_at_time (contDiff_uncurry_time_deriv (n := 1) hψ) t).differentiable one_ne_zero
+    (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 1) hψ) t).differentiable one_ne_zero
   have hc (j : Fin 3) : ∂ₜ (fun t => ∂[j] (ψ t) x) t = ∂[j] (fun x => ∂ₜ (fun t => ψ t x) t) x :=
     time_deriv_comm_space_deriv hψ t x
   have hneg (f : Time → ℝ) : ∂ₜ (fun t => -f t) t = -∂ₜ f t := by
@@ -360,14 +361,14 @@ private lemma d_zero_reducedForce_one (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDi
     𝓕.μ₀⁻¹ * (-(B₀ * ∂[0] (∂[2] (∂[0] (ψ t))) x) -
       (∂[1] (ψ t) x * ∂[0] (perpLaplacian (ψ t)) x +
         perpLaplacian (ψ t) x * ∂[0] (∂[1] (ψ t)) x)) := by
-  have hχt : ContDiff ℝ 3 (χ t) := contDiff_at_time hχ t
-  have hψt : ContDiff ℝ 3 (ψ t) := contDiff_at_time hψ t
+  have hχt : ContDiff ℝ 3 (χ t) := contDiff_fixedTime hχ t
+  have hψt : ContDiff ℝ 3 (ψ t) := contDiff_fixedTime hψ t
   have dχ1 := differentiable_d (hχt.of_le (by norm_num))
   have dψ1 := differentiable_d (hψt.of_le (by norm_num))
   have dχ2 := differentiable_d_d hχt
   have dψ2 := differentiable_d_d hψt
   have dL := differentiable_perpLaplacian hψt
-  have dΦ := differentiable_d (contDiff_at_time (contDiff_uncurry_time_deriv (n := 2) hχ) t)
+  have dΦ := differentiable_d (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 2) hχ) t)
   rw [funext fun x => (reducedForce_perp (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ψ := ψ)
     (hχ.of_le (by norm_num)) t x).2]
   have m1 := (dχ1 0).fun_mul (dχ2 0 1)
@@ -390,14 +391,14 @@ private lemma d_one_reducedForce_zero (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDi
     𝓕.μ₀⁻¹ * (B₀ * ∂[1] (∂[2] (∂[1] (ψ t))) x -
       (∂[0] (ψ t) x * ∂[1] (perpLaplacian (ψ t)) x +
         perpLaplacian (ψ t) x * ∂[1] (∂[0] (ψ t)) x)) := by
-  have hχt : ContDiff ℝ 3 (χ t) := contDiff_at_time hχ t
-  have hψt : ContDiff ℝ 3 (ψ t) := contDiff_at_time hψ t
+  have hχt : ContDiff ℝ 3 (χ t) := contDiff_fixedTime hχ t
+  have hψt : ContDiff ℝ 3 (ψ t) := contDiff_fixedTime hψ t
   have dχ1 := differentiable_d (hχt.of_le (by norm_num))
   have dψ1 := differentiable_d (hψt.of_le (by norm_num))
   have dχ2 := differentiable_d_d hχt
   have dψ2 := differentiable_d_d hψt
   have dL := differentiable_perpLaplacian hψt
-  have dΦ := differentiable_d (contDiff_at_time (contDiff_uncurry_time_deriv (n := 2) hχ) t)
+  have dΦ := differentiable_d (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 2) hχ) t)
   rw [funext fun x => (reducedForce_perp (𝓕 := 𝓕) (ρ := ρ) (B₀ := B₀) (ψ := ψ)
     (hχ.of_le (by norm_num)) t x).1]
   have m1 := (dχ1 1).fun_mul (dχ2 1 0)
@@ -419,8 +420,8 @@ lemma curl_reducedForce_two (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDiff ℝ 3 �
         poissonBracket (χ t) (perpLaplacian (χ t)) x) -
         (B₀ * ∂[2] (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x -
           poissonBracket (ψ t) (fun x => -(perpLaplacian (ψ t) x / 𝓕.μ₀)) x) := by
-  have hχt := contDiff_at_time hχ t
-  have hψt := contDiff_at_time hψ t
+  have hχt := contDiff_fixedTime hχ t
+  have hψt := contDiff_fixedTime hψ t
   have cχ (i : Fin 3) : ContDiff ℝ 2 (∂[i] (χ t)) := contDiff_d (n := 2) hχt i
   have cψ (i : Fin 3) : ContDiff ℝ 2 (∂[i] (ψ t)) := contDiff_d (n := 2) hψt i
   change ∂[0] (fun x => reducedForce 𝓕 ρ B₀ χ ψ t x 1) x -
@@ -568,14 +569,14 @@ lemma reducedOhmResidual_scaled_two (hχ : ContDiff ℝ 2 ↿χ) (hψ : ContDiff
     (x : Space) :
     reducedOhmResidual 𝓕 (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 2 =
       ε ^ 2 * reducedOhmResidual 𝓕 η B₀ χ ψ (ε • t) (axialScaling ε x) 2 := by
-  have hc (t : Time) : Differentiable ℝ (χ t) := (contDiff_at_time hχ t).differentiable two_ne_zero
-  have hp (t : Time) : Differentiable ℝ (ψ t) := (contDiff_at_time hψ t).differentiable two_ne_zero
+  have hc (t : Time) : Differentiable ℝ (χ t) := (contDiff_fixedTime hχ t).differentiable two_ne_zero
+  have hp (t : Time) : Differentiable ℝ (ψ t) := (contDiff_fixedTime hψ t).differentiable two_ne_zero
   have hpt : Differentiable ℝ fun t => ψ t (axialScaling ε x) :=
     (hψ.comp (contDiff_id.prodMk contDiff_const)).differentiable two_ne_zero
   have e (f : Time → Space → ℝ) (t : Time) :
       scaledPerturbation ε f t = fun x => ε * f (ε • t) (axialScaling ε x) := rfl
   rw [reducedOhmResidual_two, reducedOhmResidual_two, e, e,
-    perpLaplacian_scaled ε (contDiff_at_time hψ _), poissonBracket, (d_scaled ε (hc _) x).1,
+    perpLaplacian_scaled ε (contDiff_fixedTime hψ _), poissonBracket, (d_scaled ε (hc _) x).1,
     (d_scaled ε (hc _) x).2.1, (d_scaled ε (hc _) x).2.2, (d_scaled ε (hp _) x).1,
     (d_scaled ε (hp _) x).2.1,
     show ∂ₜ (fun t => scaledPerturbation ε ψ t x) t = _ from dt_scaled ε hpt t, poissonBracket]
@@ -587,7 +588,7 @@ lemma reducedOhmResidual_scaled_perp (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x 
         ε ^ 3 * reducedOhmResidual 𝓕 η B₀ χ ψ (ε • t) (axialScaling ε x) 0 ∧
       reducedOhmResidual 𝓕 (ε * η) B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 1 =
         ε ^ 3 * reducedOhmResidual 𝓕 η B₀ χ ψ (ε • t) (axialScaling ε x) 1 := by
-  have hψt := contDiff_at_time hψ (ε • t)
+  have hψt := contDiff_fixedTime hψ (ε • t)
   have hp : Differentiable ℝ (ψ (ε • t)) := hψt.differentiable two_ne_zero
   have hd (i : Fin 3) : Differentiable ℝ (∂[i] (ψ (ε • t))) :=
     (contDiff_d (n := 1) hψt i).differentiable one_ne_zero
@@ -602,7 +603,7 @@ lemma reducedOhmResidual_scaled_perp (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x 
 lemma reducedForce_scaled_two (hψ : ContDiff ℝ 2 ↿ψ) (t : Time) (x : Space) :
     reducedForce 𝓕 ρ B₀ (scaledPerturbation ε χ) (scaledPerturbation ε ψ) t x 2 =
       ε ^ 3 * reducedForce 𝓕 ρ B₀ χ ψ (ε • t) (axialScaling ε x) 2 := by
-  have hψt := contDiff_at_time hψ (ε • t)
+  have hψt := contDiff_fixedTime hψ (ε • t)
   have hp : Differentiable ℝ (ψ (ε • t)) := hψt.differentiable two_ne_zero
   have hs : ContDiff ℝ 2 (scaledPerturbation ε ψ t) := by
     have h2 : ContDiff ℝ 2 (axialScaling ε) := by
@@ -644,8 +645,8 @@ private lemma reducedVorticity_scaled (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDi
   have hψ2 : ContDiff ℝ 2 ↿ψ := hψ.of_le (by norm_num)
   have e (f : Time → Space → ℝ) (t : Time) :
       scaledPerturbation ε f t = fun x => ε * f (ε • t) (axialScaling ε x) := rfl
-  have hχt := contDiff_at_time hχ (ε • t)
-  have hψt := contDiff_at_time hψ (ε • t)
+  have hχt := contDiff_fixedTime hχ (ε • t)
+  have hψt := contDiff_fixedTime hψ (ε • t)
   have c1 := hχt.differentiable (by norm_num)
   have p1 := hψt.differentiable (by norm_num)
   have c2 := (perpLaplacian_contDiff hχt).differentiable one_ne_zero
@@ -660,10 +661,10 @@ private lemma reducedVorticity_scaled (hχ : ContDiff ℝ 3 ↿χ) (hψ : ContDi
     exact (s 0).add (s 1)
   have hLχ (t : Time) : perpLaplacian (scaledPerturbation ε χ t) =
       fun x => ε * perpLaplacian (χ (ε • t)) (axialScaling ε x) :=
-    perpLaplacian_scaled ε (contDiff_at_time hχ2 _)
+    perpLaplacian_scaled ε (contDiff_fixedTime hχ2 _)
   have hJ : (fun x => -(perpLaplacian (scaledPerturbation ε ψ t) x / 𝓕.μ₀)) =
       fun x => ε * -(perpLaplacian (ψ (ε • t)) (axialScaling ε x) / 𝓕.μ₀) := by
-    rw [e, perpLaplacian_scaled ε (contDiff_at_time hψ2 _)]
+    rw [e, perpLaplacian_scaled ε (contDiff_fixedTime hψ2 _)]
     funext x
     ring
   rw [hJ, funext fun t => congrFun (hLχ t) x, hLχ, dt_scaled ε ht t, e, e, poissonBracket,

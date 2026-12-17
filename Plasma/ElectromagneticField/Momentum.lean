@@ -7,6 +7,7 @@ module
 
 public import Plasma.ElectromagneticField.Energy
 import PhyslibAlpha.Electromagnetism.BoxChargeConservation
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The momentum of the electromagnetic field
@@ -63,7 +64,7 @@ lemma IsMaxwellEvolution.charge_conservation (h : IsMaxwellEvolution 𝓕 E B J)
     (hE : ContDiff ℝ 2 ↿E) (hB : ContDiff ℝ 2 ↿B)
     (hG : ∀ t x, (∇ ⬝ E t) x = ρ t x / 𝓕.ε₀) (t : Time) (x : Space) :
     ∂ₜ (fun t => ρ t x) t + (∇ ⬝ J t) x = 0 := by
-  have hBx (t : Time) : ContDiff ℝ 2 (B t) := hB.comp (contDiff_const.prodMk contDiff_id)
+  have hBx (t : Time) : ContDiff ℝ 2 (B t) := contDiff_fixedTime hB _
   exact Electromagnetism.ThreeDimension.continuity_of_gauss_ampere 𝓕 hE hBx hG h.ampere t x
 
 /-!
@@ -159,11 +160,11 @@ lemma IsMaxwellEvolution.momentum_balance (h : IsMaxwellEvolution 𝓕 E B J) {t
   have hμ := 𝓕.μ₀_ne_zero
   have hε := 𝓕.ε₀_ne_zero
   have hEt : Differentiable ℝ fun t => E t x :=
-    hE.comp (differentiable_id.prodMk (differentiable_const x))
+    differentiable_fixedPosition hE x
   have hBt : Differentiable ℝ fun t => B t x :=
-    hB.comp (differentiable_id.prodMk (differentiable_const x))
-  have hEx : Differentiable ℝ (E t) := hE.comp ((differentiable_const t).prodMk differentiable_id)
-  have hBx : Differentiable ℝ (B t) := hB.comp ((differentiable_const t).prodMk differentiable_id)
+    differentiable_fixedPosition hB x
+  have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE t
+  have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB t
   have hEi (i : Fin 3) : DifferentiableAt ℝ (fun t => E t x i) t := by fun_prop
   have hBi (i : Fin 3) : DifferentiableAt ℝ (fun t => B t x i) t := by fun_prop
   have hcross (a b : Fin 3) : ∂ₜ (fun t => 𝓕.ε₀ * (E t x a * B t x b - E t x b * B t x a)) t =

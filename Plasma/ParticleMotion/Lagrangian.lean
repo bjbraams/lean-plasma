@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.ParticleMotion.CanonicalMomentum
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The Lagrangian of a charged particle
@@ -95,10 +96,10 @@ lemma deriv_lagrangian_position (hφ : Differentiable ℝ ↿φ) (hA : Different
     ∂[i] (fun x => s.lagrangian φ A t x v) x =
       s.charge * (∑ j, v j * ∂[i] (fun x => A t x j) x - ∂[i] (φ t) x) := by
   have hφx : DifferentiableAt ℝ (φ t) x :=
-    (hφ.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hφ t) x
   have hAj (j : Fin 3) : DifferentiableAt ℝ (fun x => A t x j) x :=
     ((EuclideanSpace.proj (𝕜 := ℝ) j).differentiable.comp
-      (hA.comp ((differentiable_const t).prodMk differentiable_id))) x
+      (differentiable_fixedTime hA t)) x
   have hL : (fun x => s.lagrangian φ A t x v) = fun x => s.kineticEnergy v +
       s.charge * (A t x 0 * v 0 + A t x 1 * v 1 + A t x 2 * v 2) - s.charge * φ t x := by
     funext x
@@ -130,7 +131,7 @@ private lemma deriv_canonicalMomentum_path (hA : Differentiable ℝ ↿A) (hx : 
   have hAx : Differentiable ℝ fun t => A t (x t) i :=
     hAi.comp (differentiable_id.prodMk hx)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
-    hA.comp (differentiable_id.prodMk (differentiable_const _))
+    differentiable_fixedPosition hA _
   have h : s.IsTrajectory (fun t _ _ => s.mass • ∂ₜ (∂ₜᵥ x) t) x := ⟨hx, hv, fun _ => rfl⟩
   simp only [canonicalMomentum, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Time.deriv_eq, fderiv_fun_add ((hvi t).const_mul _) ((hAx t).const_mul _),
@@ -171,8 +172,8 @@ lemma magneticFieldOfPotential_gauge (hA : Differentiable ℝ ↿A) (hχ : ContD
     magneticFieldOfPotential (fun t x => A t x + ∇ (χ t) x) = magneticFieldOfPotential A := by
   funext t x
   have hAx : Differentiable ℝ (A t) :=
-    hA.comp ((differentiable_const t).prodMk differentiable_id)
-  have hχx : ContDiff ℝ 2 (χ t) := hχ.comp (contDiff_const.prodMk contDiff_id)
+    differentiable_fixedTime hA t
+  have hχx : ContDiff ℝ 2 (χ t) := contDiff_fixedTime hχ _
   have hg : Differentiable ℝ (∇ (χ t)) := by
     refine differentiable_euclidean.mpr fun i => ?_
     have h1 : ContDiff ℝ 1 fun x => fderiv ℝ (χ t) x (basis i) :=
@@ -190,9 +191,9 @@ lemma electricFieldOfPotentials_gauge (hφ : Differentiable ℝ ↿φ) (hA : Dif
       (fun t x => A t x + ∇ (χ t) x) = electricFieldOfPotentials φ A := by
   funext t x
   have hφx : DifferentiableAt ℝ (φ t) x :=
-    (hφ.comp ((differentiable_const t).prodMk differentiable_id)) x
+    (differentiable_fixedTime hφ t) x
   have hAt : DifferentiableAt ℝ (fun t => A t x) t :=
-    (hA.comp (differentiable_id.prodMk (differentiable_const x))) t
+    (differentiable_fixedPosition hA x) t
   have hχt := time_deriv_differentiable_space hχ t
   have hgi (i : Fin 3) := space_deriv_differentiable_time (i := i) hχ x
   have hg : DifferentiableAt ℝ (fun t => ∇ (χ t) x) t :=

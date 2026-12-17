@@ -283,6 +283,7 @@ structure ScrewPinch where
   continuousOn_Bθ : ContinuousOn Bθ (Set.Ioi 0)
   /-- The axial field is continuous for `r > 0`. -/
   continuousOn_Bz : ContinuousOn Bz (Set.Ioi 0)
+  /-- The derivative of the pressure is continuous for `r > 0`. -/
   continuousOn_p' : ContinuousOn p' (Set.Ioi 0)
 
 namespace ScrewPinch

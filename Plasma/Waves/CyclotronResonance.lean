@@ -85,27 +85,6 @@ variable {s : Species} {b v₀ k : EuclideanSpace ℝ (Fin 3)} {B ω : ℝ}
 
 -/
 
-/-- The displacement in one gyroperiod is along the magnetic field if there is no other force. -/
-lemma uniformFieldDisplacement_add_gyroperiod (hq : s.charge ≠ 0) (hB : B ≠ 0)
-    (v₀ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
-    s.uniformFieldDisplacement 0 b B v₀ (t + s.gyroperiod B) =
-      s.uniformFieldDisplacement 0 b B v₀ t + (⟪v₀, b⟫_ℝ * s.gyroperiod B) • b := by
-  have hdrift : s.driftVelocity 0 b B = 0 := by simp [driftVelocity]
-  have htrig : Real.cos (s.gyrofrequency B * (t + s.gyroperiod B)) =
-        Real.cos (s.gyrofrequency B * t) ∧
-      Real.sin (s.gyrofrequency B * (t + s.gyroperiod B)) =
-        Real.sin (s.gyrofrequency B * t) := by
-    rw [mul_add]
-    rcases s.gyrofrequency_mul_gyroperiod hq hB with h | h
-    · rw [h, Real.cos_add_two_pi, Real.sin_add_two_pi]
-      exact ⟨rfl, rfl⟩
-    · rw [h, ← sub_eq_add_neg, Real.cos_sub_two_pi, Real.sin_sub_two_pi]
-      exact ⟨rfl, rfl⟩
-  simp only [uniformFieldDisplacement, hdrift, htrig.1, htrig.2, inner_zero_left, zero_div,
-    zero_mul,
-    add_zero, smul_zero]
-  module
-
 variable (s b B v₀ k ω) in
 /-- The phase `k ⬝ (x(t) - x(0)) - ω t` of a wave along the orbit of a particle with the initial
 velocity `v₀` in the uniform magnetic field `B b`. -/

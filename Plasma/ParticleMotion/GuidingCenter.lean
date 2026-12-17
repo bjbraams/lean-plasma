@@ -221,9 +221,9 @@ private lemma deriv_guidingCenterMomentum (hA : Differentiable ℝ ↿A) (hb : D
   have hbX : DifferentiableAt ℝ (fun t => b t (X t) i) t :=
     (hbi.comp (differentiable_id.prodMk hX)) t
   have hAt : Differentiable ℝ fun t' => A t' (X t) :=
-    hA.comp (differentiable_id.prodMk (differentiable_const _))
+    differentiable_fixedPosition hA _
   have hbt : Differentiable ℝ fun t' => b t' (X t) :=
-    hb.comp (differentiable_id.prodMk (differentiable_const _))
+    differentiable_fixedPosition hb _
   have h1 : (fun t => s.guidingCenterMomentum A b t (X t) (u t) i) =
       fun t => s.charge * A t (X t) i + s.mass * (u t * b t (X t) i) := by
     funext t

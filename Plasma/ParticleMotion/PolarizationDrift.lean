@@ -119,7 +119,7 @@ private lemma IsTrajectory.differentiable_gyrationRemainder
     Differentiable ℝ (s.gyrationRemainder E b B x) :=
   (((h.differentiable_velocity.sub ((h.differentiable_velocity.inner ℝ
     (differentiable_const b)).smul_const b)).sub
-      ((differentiable_cross_const hE b).const_smul B⁻¹)).sub
+      ((differentiable_fun_cross hE (differentiable_const b)).const_smul B⁻¹)).sub
         (hE'.const_smul (s.mass / (s.charge * B ^ 2))))
 
 /-- The velocity of the gyration is perpendicular to the magnetic field. -/
@@ -144,7 +144,8 @@ lemma IsTrajectory.deriv_gyrationRemainder
         s.polarizationDrift B (∂ₜ (∂ₜ E) t) := by
   have hm := s.mass_ne_zero
   have hv := h.differentiable_velocity
-  have hc : Differentiable ℝ fun t => E t ⨯ₑ₃ b := differentiable_cross_const hE b
+  have hc : Differentiable ℝ fun t => E t ⨯ₑ₃ b :=
+    differentiable_fun_cross hE (differentiable_const b)
   set c := ⟪∂ₜᵥ x 0, b⟫_ℝ
   have hw : s.gyrationRemainder E b B x = fun t => ∂ₜᵥ x t - c • b - B⁻¹ • (E t ⨯ₑ₃ b) -
       (s.mass / (s.charge * B ^ 2)) • ∂ₜ E t := by
@@ -160,7 +161,7 @@ lemma IsTrajectory.deriv_gyrationRemainder
   have hbb : b ⨯ₑ₃ b = 0 := Space.cross_self_eq_zero b
   rw [hd, h.acceleration_uniform_fields, hw, polarizationDrift]
   simp only [cross_sub_left, cross_smul_left, hbb, smul_zero, sub_zero,
-    cross_direction_cross_direction hb, hEb, zero_smul, zero_sub, smul_sub, smul_neg, smul_smul]
+    cross_cross_of_norm_eq_one hb, hEb, zero_smul, zero_sub, smul_sub, smul_neg, smul_smul]
   have h1 : s.gyrofrequency B * B⁻¹ = s.charge / s.mass := by
     rw [gyrofrequency]
     field_simp
@@ -262,13 +263,13 @@ lemma IsTrajectory.derivVec_gyrationCenter
         (s.gyrofrequency B)⁻¹ • (s.polarizationDrift B (∂ₜ (∂ₜ E) t) ⨯ₑ₃ b) := by
   have hΩ := s.gyrofrequency_ne_zero hq hB
   have hw := h.differentiable_gyrationRemainder hE hE'
-  have hc := differentiable_cross_const hw b
+  have hc := differentiable_fun_cross hw (differentiable_const b)
   have hds : ∂ₜ (fun t => (s.gyrofrequency B)⁻¹ • (s.gyrationRemainder E b B x t ⨯ₑ₃ b)) t =
       (s.gyrofrequency B)⁻¹ • (∂ₜ (s.gyrationRemainder E b B x) t ⨯ₑ₃ b) :=
     (Time.deriv_smul _ _ hc).trans (congrArg _ (deriv_cross_const hw b t))
   refine (derivVec_vadd (hc.fun_const_smul _) h.differentiable_position t).trans ?_
   rw [hds, h.deriv_gyrationRemainder hE hE' hEb hb hq hB, cross_sub_left, cross_smul_left,
-    cross_direction_cross_direction hb, inner_gyrationRemainder_direction hE hEb hb, zero_smul,
+    cross_cross_of_norm_eq_one hb, inner_gyrationRemainder_direction hE hEb hb, zero_smul,
     zero_sub, smul_sub, smul_smul, inv_mul_cancel₀ hΩ, one_smul, gyrationRemainder]
   abel
 

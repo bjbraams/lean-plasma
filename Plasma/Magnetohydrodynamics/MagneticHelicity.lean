@@ -10,6 +10,7 @@ public import Plasma.Magnetohydrodynamics.Resistive
 public import Plasma.ParticleMotion.CanonicalMomentum
 public import Plasma.VectorCalculus.BoxEvolution
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The magnetic helicity
@@ -203,8 +204,8 @@ lemma deriv_inner_vectorPotential_magneticField (hφ : ContDiff ℝ 2 ↿φ) (hA
   set B : Space → EuclideanSpace ℝ (Fin 3) := magneticFieldOfPotential A t with hB
   set E : Space → EuclideanSpace ℝ (Fin 3) := electricFieldOfPotentials φ A t with hE
   set D : Space → EuclideanSpace ℝ (Fin 3) := fun x => ∂ₜ (fun t => A t x) t with hD
-  have hAt : ContDiff ℝ 2 (A t) := contDiff_at_time hA t
-  have hφt : ContDiff ℝ 2 (φ t) := contDiff_at_time hφ t
+  have hAt : ContDiff ℝ 2 (A t) := contDiff_fixedTime hA t
+  have hφt : ContDiff ℝ 2 (φ t) := contDiff_fixedTime hφ t
   have dD : Differentiable ℝ D := time_deriv_differentiable_space hA t
   have dB : Differentiable ℝ B := (contDiff_space_curl (n := 1) hAt).differentiable one_ne_zero
   have dg : Differentiable ℝ (∇ (φ t)) :=
@@ -255,12 +256,12 @@ lemma deriv_magneticHelicity (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 �
         electricFieldOfPotentials φ A t x ⨯ₑ₃ A t x)) a b -
           2 * ∫ y in Set.Icc a b, ⟪electricFieldOfPotentials φ A t (pointOfCoord y),
             magneticFieldOfPotential A t (pointOfCoord y)⟫_ℝ := by
-  have hAt : ContDiff ℝ 2 (A t) := contDiff_at_time hA t
-  have hφt : ContDiff ℝ 2 (φ t) := contDiff_at_time hφ t
+  have hAt : ContDiff ℝ 2 (A t) := contDiff_fixedTime hA t
+  have hφt : ContDiff ℝ 2 (φ t) := contDiff_fixedTime hφ t
   have cB : ContDiff ℝ 1 (magneticFieldOfPotential A t) := contDiff_space_curl (n := 1) hAt
   have cE : ContDiff ℝ 1 (electricFieldOfPotentials φ A t) :=
     (contDiff_space_grad (n := 1) hφt).neg.sub
-      (contDiff_at_time (contDiff_uncurry_time_deriv (n := 1) hA) t)
+      (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 1) hA) t)
   have hv : ContDiff ℝ 1 fun x => -(φ t x • magneticFieldOfPotential A t x +
       electricFieldOfPotentials φ A t x ⨯ₑ₃ A t x) :=
     (((hφt.of_le one_le_two).smul cB).add

@@ -152,7 +152,7 @@ of `B²` and the square of the velocity perpendicular to the field. -/
 lemma norm_cross_uniform_sq {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) (B : ℝ)
     (v : EuclideanSpace ℝ (Fin 3)) :
     ‖v ⨯ₑ₃ (B • b)‖ ^ 2 = B ^ 2 * ‖v - ⟪v, b⟫_ℝ • b‖ ^ 2 := by
-  rw [cross_smul_right, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, norm_cross_direction hb]
+  rw [cross_smul_right, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, norm_cross_of_norm_eq_one hb]
 
 /-- The power radiated in a uniform magnetic field `B b` is `K B² γ² ‖v_⊥‖²`, where `v_⊥` is the
 velocity perpendicular to the field. -/

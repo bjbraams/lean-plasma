@@ -492,7 +492,7 @@ private lemma magneticMoment_smul_direction (hb : ‖b‖ = 1) {x : Space} (hβ 
     (v : EuclideanSpace ℝ (Fin 3)) : s.magneticMoment (fun y => β y • b) x v =
       s.mass * ‖v - ⟪v, b⟫_ℝ • b‖ ^ 2 / (2 * β x) := by
   have hn : ‖β x • b‖ = β x := by rw [norm_smul, hb, mul_one, Real.norm_of_nonneg hβ.le]
-  rw [magneticMoment, hn, smul_smul, inv_mul_cancel₀ hβ.ne', one_smul, norm_cross_direction hb]
+  rw [magneticMoment, hn, smul_smul, inv_mul_cancel₀ hβ.ne', one_smul, norm_cross_of_norm_eq_one hb]
 
 /-- The velocity of the guiding center in a straight field in terms of the initial position `x₀`
 and velocity `v₀` of the particle. The magnetic moment of the guiding center is that of the

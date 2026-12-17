@@ -9,6 +9,7 @@ public import Plasma.KineticEquation.VlasovPoisson
 public import Plasma.VectorCalculus.BoxEvolution
 import ForMathlib.ParametricIntegral
 import Plasma.KineticEquation.Casimir
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Conservation of energy in a periodic plasma
@@ -87,7 +88,7 @@ private lemma contDiff_energyFlux (hf : ∀ i, HasBoundedVelocities (f i) R) (t 
       ∑ i, ∫ v, (s i).kineticEnergy v * v j * f i t x v := by
     simp [energyFlux]
   simp only [h]
-  exact ContDiff.sum fun i _ => contDiff_at_time ((hf i).contDiff_moment
+  exact ContDiff.sum fun i _ => contDiff_fixedTime ((hf i).contDiff_moment
     (g := fun v => (s i).kineticEnergy v * v j)
       ((contDiff_kineticEnergy' (s i)).mul (by fun_prop))) t
 
@@ -129,9 +130,9 @@ private lemma cellEnergy_eq_of_local (hf : ∀ i, HasBoundedVelocities (f i) R)
   have h1 (t : Time) : cellEnergy 𝓕 s f E B L t = ∫ y in Set.Icc 0 L,
       (∑ i, kineticEnergyDensity (f i t (pointOfCoord y)) (s i) +
         fieldEnergyDensity 𝓕 E B t (pointOfCoord y)) := by
-    rw [cellEnergy, integral_add (integrableOn_box (contDiff_at_time hK t).continuous 0 L)
-      (integrableOn_box (contDiff_at_time hW t).continuous 0 L), integral_finsetSum]
-    exact fun i _ => integrableOn_box (contDiff_at_time
+    rw [cellEnergy, integral_add (integrableOn_box (contDiff_fixedTime hK t).continuous 0 L)
+      (integrableOn_box (contDiff_fixedTime hW t).continuous 0 L), integral_finsetSum]
+    exact fun i _ => integrableOn_box (contDiff_fixedTime
       ((hf i).contDiff_moment (contDiff_kineticEnergy' (s i))) t).continuous 0 L
   rw [h1, h1]
   refine integral_box_eq_of_continuity (Γ := Q) (hK.add hW) hQ h hL (fun t i y _ => ?_) t t'
@@ -153,7 +154,7 @@ lemma IsVlasovMaxwellSolution.cellEnergy_eq (h : IsVlasovMaxwellSolution 𝓕 s 
     (Q := fun t x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) (fun t j => ?_)
     (fun t i x => ?_) (fun t x => h.energy_conservation hf t x) t t'
   · have hS : ContDiff ℝ 1 (poyntingVector 𝓕 E B t) :=
-      (contDiff_fun_cross (contDiff_at_time hE t) (contDiff_at_time hB t)).const_smul _
+      (contDiff_fun_cross (contDiff_fixedTime hE t) (contDiff_fixedTime hB t)).const_smul _
     exact (contDiff_energyFlux hf t j).add (contDiff_euclidean.mp hS j)
   · simp only [poyntingVector, hfp _ t i x, hEp t i x, hBp t i x]
 
@@ -209,7 +210,7 @@ private lemma contDiff_kineticCurrentDensity (hf : ∀ i, HasBoundedVelocities (
 /-- The time derivative of the electrostatic field is continuously differentiable in position. -/
 private lemma contDiff_displacement (hφ : ContDiff ℝ 3 ↿φ) (t : Time) :
     ContDiff ℝ 1 fun x => ∂ₜ (fun t => electrostaticField φ t x) t :=
-  contDiff_at_time (contDiff_uncurry_time_deriv (n := 1)
+  contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 1)
     (contDiff_electrostaticField (n := 2) hφ)) t
 
 /-- The sum of the current density of the particles and the displacement current is continuously
@@ -302,7 +303,7 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
       (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + φ t x •
         (kineticCurrentDensity s f t x + 𝓕.ε₀ • ∂ₜ (fun t => electrostaticField φ t x) t)) x =
           0 := by
-  have hφt : ContDiff ℝ 1 (φ t) := (contDiff_at_time hφ t).of_le (by norm_num)
+  have hφt : ContDiff ℝ 1 (φ t) := (contDiff_fixedTime hφ t).of_le (by norm_num)
   have hEt : DifferentiableAt ℝ (fun t => electrostaticField φ t x) t :=
     (((contDiff_electrostaticField (n := 2) hφ).differentiable two_ne_zero).comp
       (differentiable_id.prodMk (differentiable_const x))) t
@@ -373,7 +374,7 @@ lemma cellEnergy_eq (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
     ((contDiff_electrostaticField (n := 2) hφ).of_le (by norm_num)) contDiff_const hL
     (fun t j => ?_) (fun t i x => ?_) (fun t x => h.energy_conservation hf hφ t x) t t'
   · exact (contDiff_energyFlux hf t j).add (contDiff_euclidean.mp
-      (((contDiff_at_time hφ t).of_le (by norm_num)).smul
+      (((contDiff_fixedTime hφ t).of_le (by norm_num)).smul
         (contDiff_totalCurrent (𝓕 := 𝓕) (s := s) hf hφ t)) j)
   · have h1 : φ t (x + (L i - (0 : Fin 3 → ℝ) i) • basis i) = φ t x := by
       simpa using h.periodic_potential t x i

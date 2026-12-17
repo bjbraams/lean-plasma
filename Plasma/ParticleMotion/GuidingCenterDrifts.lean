@@ -8,6 +8,7 @@ module
 public import Plasma.ParticleMotion.GuidingCenterLiouville
 public import Plasma.ParticleMotion.UniformField
 public import Plasma.VectorCalculus.FieldLineCurvature
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # The drifts of a guiding center
@@ -152,7 +153,7 @@ lemma IsGuidingCenterMotion.velocity_eq_drift (h : s.IsGuidingCenterMotion φ A 
         s.driftVelocity (s.guidingCenterForce φ A b B t (X t) (u t) (μ t)) (b t (X t))
           (B t (X t)) := by
   have hbx : DifferentiableAt ℝ (b t) (X t) :=
-    (hb.comp ((differentiable_const t).prodMk differentiable_id)) _
+    (differentiable_fixedTime hb t) _
   have h1 := (h.volumeDensity_smul_velocity hq hφ hA hb hB (hunit _) hpar).1
   rw [guidingCenterSpaceFlux_eq hq hbx hunit hAB hB0] at h1
   rw [← inv_smul_smul₀ hpar (∂ₜᵥ X t), h1, smul_add, smul_smul, smul_smul, mul_left_comm,
