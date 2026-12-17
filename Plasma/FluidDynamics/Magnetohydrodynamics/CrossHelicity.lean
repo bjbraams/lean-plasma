@@ -66,27 +66,28 @@ open Time Space Electromagnetism MeasureTheory Matrix InnerProductSpace
 
 -/
 
-/-- The equations of ideal magnetohydrodynamics for a plasma with the pressure `π(ρ)`. -/
-structure IsBarotropicMHD (𝓕 : FreeSpace) (π : ℝ → ℝ) (ρ : Time → Space → ℝ)
-    (u : Time → Space → EuclideanSpace ℝ (Fin 3)) (E : ElectricField) (B : MagneticField)
-    (J : CurrentDensity) : Prop where
+/-- The equations of ideal magnetohydrodynamics for a fluid with the mass density `ρ` and the
+velocity `u` of `fluid` and the pressure `π(ρ)`, in the fields `E` and `B` with the current density
+`J`. -/
+structure IsBarotropicMHD (𝓕 : FreeSpace) (π : ℝ → ℝ) (fluid : FluidFlow 3) (E : ElectricField)
+    (B : MagneticField) (J : CurrentDensity) : Prop where
   /-- Faraday's law and Ampère's law without the displacement current. -/
   lowFrequency : IsLowFrequencyEvolution 𝓕 E B J
   /-- The magnetic field has no divergence. -/
   div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
-  /-- The continuity equation. -/
-  continuity : ∀ t x, ∂ₜ (fun t => ρ t x) t + (∇ ⬝ fun x => ρ t x • u t x) x = 0
-  /-- The equation of motion. -/
-  momentum : ∀ t x i, ρ t x * convectiveDeriv u (fun t x => u t x i) t x =
-    (J t x ⨯ₑ₃ B t x) i - ∂[i] (fun x => π (ρ t x)) x
+  /-- The continuity equation `∂ρ/∂t + ∇ ⬝ (ρ u) = 0`. -/
+  continuity : ∀ t x, FluidFlow.continuityResidual 3 fluid t x = 0
+  /-- The equation of motion `ρ Du/Dt = J ⨯ B - ∇π(ρ)`. -/
+  momentum : ∀ t x, fluid.rho t x • FluidFlow.materialAcceleration 3 fluid t x =
+    J t x ⨯ₑ₃ B t x - ∇ (fun x => π (fluid.rho t x)) x
   /-- The electric field vanishes in the frame of the fluid. -/
-  ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0
+  ohm : ∀ t x, E t x + fluid.velocity t x ⨯ₑ₃ B t x = 0
   /-- The mass density is differentiable in time and space. -/
-  differentiable_density : Differentiable ℝ ↿ρ
+  differentiable_density : Differentiable ℝ ↿fluid.rho
   /-- The pressure is differentiable in time and space. -/
-  differentiable_pressure : Differentiable ℝ ↿(fun t x => π (ρ t x))
+  differentiable_pressure : Differentiable ℝ ↿(fun t x => π (fluid.rho t x))
   /-- The velocity is differentiable in time and space. -/
-  differentiable_velocity : Differentiable ℝ ↿u
+  differentiable_velocity : Differentiable ℝ ↿fluid.velocity
 
 variable {𝓕 : FreeSpace} {π w : ℝ → ℝ} {ρ p : Time → Space → ℝ}
   {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
@@ -94,12 +95,12 @@ variable {𝓕 : FreeSpace} {π w : ℝ → ℝ} {ρ p : Time → Space → ℝ}
 
 /-- An ideal plasma whose pressure is a function of the density. -/
 lemma IsIdealMHD.isBarotropicMHD {γ : ℝ} (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
-    (hp : ∀ t x, p t x = π (ρ t x)) : IsBarotropicMHD 𝓕 π ρ u E B J where
+    (hp : ∀ t x, p t x = π (ρ t x)) : IsBarotropicMHD 𝓕 π ⟨ρ, u⟩ E B J where
   lowFrequency := h.lowFrequency
   div_magneticField := h.div_magneticField
   continuity := h.continuity
-  momentum t x i := by
-    rw [h.momentum_apply t x i, funext (hp t)]
+  momentum t x := by
+    rw [h.momentum t x, funext (hp t)]
   ohm := h.ohm
   differentiable_density := h.differentiable_density
   differentiable_pressure := by
@@ -161,7 +162,7 @@ private lemma div_neg_smul_add_smul {a c : Space → ℝ} {v v' : Space → Eucl
     add_comm (a x * _)]
 
 /-- The local balance of the cross helicity. The function `w` is the enthalpy per unit mass. -/
-lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD 𝓕 π ρ u E B J)
+lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD 𝓕 π ⟨ρ, u⟩ E B J)
     (hw : ContDiffOn ℝ 1 w (Set.Ioi 0)) (hπ : ∀ r > 0, HasDerivAt π (r * _root_.deriv w r) r)
     (hρ0 : ∀ t x, 0 < ρ t x) (hρ : ContDiff ℝ 1 ↿ρ) (hu : ContDiff ℝ 1 ↿u) (hB : ContDiff ℝ 1 ↿B)
     (t : Time) (x : Space) :
@@ -198,8 +199,10 @@ lemma IsBarotropicMHD.deriv_inner_velocity_magneticField (h : IsBarotropicMHD �
     ring
   have hut (i : Fin 3) : ∂ₜ (fun t => u t x) t i = (ρ t x)⁻¹ * (J t x ⨯ₑ₃ B t x) i -
       ∂[i] (fun x => w (ρ t x)) x - ∑ j, u t x j * ∂[j] (fun y => u t y i) x := by
-    have h1 := h.momentum t x i
-    rw [space_deriv_pressure (dw x) (hπ _ (hρ0 t x)) (dρ x), convectiveDeriv,
+    have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) (h.momentum t x)
+    simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply] at h1
+    rw [FluidFlow.materialAcceleration_apply h.differentiable_velocity,
+      FluidFlow.materialDerivative_apply, space_deriv_pressure (dw x) (hπ _ (hρ0 t x)) (dρ x),
       Time.deriv_euclid dut] at h1
     have h2 := (hρ0 t x).ne'
     field_simp
@@ -227,7 +230,7 @@ noncomputable def crossHelicity (u B : Space → EuclideanSpace ℝ (Fin 3)) (a 
 
 /-- The cross helicity is constant if the velocity and the magnetic field are tangent to the
 walls. -/
-lemma IsBarotropicMHD.crossHelicity_eq (h : IsBarotropicMHD 𝓕 π ρ u E B J)
+lemma IsBarotropicMHD.crossHelicity_eq (h : IsBarotropicMHD 𝓕 π ⟨ρ, u⟩ E B J)
     (hw : ContDiffOn ℝ 1 w (Set.Ioi 0)) (hπ : ∀ r > 0, HasDerivAt π (r * _root_.deriv w r) r)
     (hρ0 : ∀ t x, 0 < ρ t x) (hρ : ContDiff ℝ 1 ↿ρ) (hu : ContDiff ℝ 1 ↿u) (hB : ContDiff ℝ 1 ↿B)
     {a b : Fin 3 → ℝ} (hab : a ≤ b) (huw : ∀ t, IsTangentToBox (u t) a b)

@@ -8,7 +8,9 @@ and 4 (fluid dynamics) of Section 5 are done. In step 3 the definition `screened
 its radial equation moved from `Electrostatics/DebyeShielding` to
 `Electromagnetism/PointParticle/ScreenedPotential/Basic`, and `ScreenedPointCharge` became
 `ScreenedPotential/Distribution`. In step 4 `ConvectiveDerivative` kept `convectiveDeriv` for a
-velocity field alone, with the general rules in the new `FluidDynamics/FluidFlow/AdiabaticLaw`;
+velocity field alone, with the general rules in the new `FluidDynamics/FluidFlow/MaterialDerivative`
+and `FluidDynamics/FluidFlow/AdiabaticLaw`, and the modules in `FluidDynamics/Magnetohydrodynamics/`
+were then written with material derivatives only;
 `IsTangentToBox` moved to `SpaceAndTime/Space/Integrals/Box`; and `ForceOperator`,
 `DisplacementEnergy`, `EnergyPrinciple` and `InstabilityGrowth` stay in
 `Plasma/Magnetohydrodynamics/` until the static equilibrium of `Equilibrium/Basic` has a place in `FluidDynamics`.

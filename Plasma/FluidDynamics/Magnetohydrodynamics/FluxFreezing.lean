@@ -193,7 +193,8 @@ lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (hX
       (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
     have h1 := ClassicalMechanics.ChargedParticle.deriv_field_path (hX.differentiable_path a) hBi
       (r • (1 : Time))
-    have h2 := h.convectiveDeriv_magneticField (r • (1 : Time)) (X (r • (1 : Time)) a) i
+    have h2 := h.materialDerivative_magneticField (r • (1 : Time)) (X (r • (1 : Time)) a) i
+    rw [FluidFlow.materialDerivative_apply] at h2
     rw [hX.velocity] at h1
     rw [vecToSpace_apply, derivVec_space hBX, trace_fderiv_space (hslice r)]
     simp only [sub_apply, smul_apply, fderiv_component (hslice r), vecToSpace_apply]

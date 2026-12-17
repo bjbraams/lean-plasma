@@ -7,7 +7,7 @@ module
 
 public import Plasma.Electromagnetism.ThreeDimension.Momentum
 public import Physlib.FluidDynamics.FluidFlow.Momentum
-public import Plasma.FluidModel.ConvectiveDerivative
+public import Plasma.FluidDynamics.FluidFlow.AdiabaticLaw
 public import Plasma.FluidModel.Induction
 public import Plasma.SpaceAndTime.Space.FieldLineCurvature
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
@@ -24,8 +24,8 @@ Ideal magnetohydrodynamics describes a plasma as a perfectly conducting fluid wi
 `FluidDynamics.FluidFlow 3` of Physlib. The fluid obeys the continuity equation, the equation of
 motion `ρ Du/Dt = J ⨯ B - ∇p` with the material acceleration `Du/Dt` and the adiabatic law. Ohm's
 law is `E + u ⨯ B = 0`, and the fields obey Faraday's law and Ampère's law without the displacement
-current. The equations are also given in components, with the convective derivative
-`Plasma.convectiveDeriv`, and a solution can be built from the equations in components.
+current. The equations are also given in components, with the material derivative of Physlib,
+and a solution can be built from the equations in components.
 
 The magnetic force is the sum of the tension `(B ⬝ ∇) B / μ₀` along the field lines and minus the
 gradient of the magnetic pressure `B² / (2 μ₀)`. The total force is the divergence of a symmetric
@@ -41,9 +41,9 @@ fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ �
   components.
 - `FluidDynamics.mhdStress` : The stress of the fluid and the magnetic field.
 - `FluidDynamics.IsIdealMHD.momentum_conservation` : The conservation of momentum.
-- `FluidDynamics.IsIdealMHD.convectiveDeriv_magneticField` : The evolution of the magnetic field
+- `FluidDynamics.IsIdealMHD.materialDerivative_magneticField` : The evolution of the magnetic field
   along the motion of the fluid.
-- `FluidDynamics.IsIdealMHD.convectiveDeriv_magneticField_div_density` : The field `B / ρ` is
+- `FluidDynamics.IsIdealMHD.materialDerivative_magneticField_div_density` : The field `B / ρ` is
   carried by the fluid.
 
 ## iii. Table of contents
@@ -74,18 +74,6 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 ## A. The equations
 
 -/
-
-/-- The components of the material acceleration of Physlib are convective derivatives of the
-components of the velocity. -/
-lemma materialAcceleration_apply {ρ : Time → Space → ℝ}
-    {u : Time → Space → EuclideanSpace ℝ (Fin 3)} (hu : Differentiable ℝ ↿u) (t : Time)
-    (x : Space) (i : Fin 3) :
-    FluidFlow.materialAcceleration 3 ⟨ρ, u⟩ t x i =
-      convectiveDeriv u (fun t x => u t x i) t x := by
-  simp only [FluidFlow.materialAcceleration, FluidFlow.convectiveTerm, convectiveDeriv,
-    PiLp.add_apply, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
-  rw [Time.deriv_euclid (differentiable_fixedPosition hu x)]
-  simp only [Space.deriv_euclid (differentiable_fixedTime hu t)]
 
 /-- The equations of ideal magnetohydrodynamics for a fluid with the mass density `ρ` and the
 velocity `u` of `fluid`, the pressure `p` and the adiabatic exponent `γ`, in the fields `E` and
@@ -126,24 +114,19 @@ lemma continuity_apply (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (
 
 /-- The equation of motion in components, `ρ Du_i/Dt = (J ⨯ B)_i - ∂p/∂x_i`. -/
 lemma momentum_apply (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) (i : Fin 3) :
-    ρ t x * convectiveDeriv u (fun t x => u t x i) t x = (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x := by
+    ρ t x * FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => u t x i) t x =
+      (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x := by
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) (h.momentum t x)
   simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply] at h1
-  rwa [materialAcceleration_apply h.differentiable_velocity] at h1
-
-/-- The adiabatic law with the convective derivative. -/
-lemma adiabatic_apply (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
-    convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x = 0 := by
-  have h1 := h.adiabatic t x
-  rwa [materialDerivative_eq_convectiveDeriv] at h1
+  rwa [FluidFlow.materialAcceleration_apply h.differentiable_velocity] at h1
 
 /-- The equations of ideal magnetohydrodynamics from the equations in components. -/
 lemma of_apply (hlow : IsLowFrequencyEvolution 𝓕 E B J) (hdiv : ∀ t x, (∇ ⬝ B t) x = 0)
     (hc : ∀ t x, ∂ₜ (fun t => ρ t x) t + (∇ ⬝ fun x => ρ t x • u t x) x = 0)
-    (hm : ∀ t x i, ρ t x * convectiveDeriv u (fun t x => u t x i) t x =
+    (hm : ∀ t x i, ρ t x * FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => u t x i) t x =
       (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x)
     (hohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0)
-    (ha : ∀ t x, convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x = 0)
+    (ha : ∀ t x, FluidFlow.materialDerivative 3 ⟨ρ, u⟩ p t x + γ * p t x * (∇ ⬝ u t) x = 0)
     (hρ : Differentiable ℝ ↿ρ) (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u) :
     IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J where
   lowFrequency := hlow
@@ -152,12 +135,10 @@ lemma of_apply (hlow : IsLowFrequencyEvolution 𝓕 E B J) (hdiv : ∀ t x, (∇
   momentum t x := by
     ext i
     simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply]
-    rw [materialAcceleration_apply hu]
+    rw [FluidFlow.materialAcceleration_apply hu]
     exact hm t x i
   ohm := hohm
-  adiabatic t x := by
-    rw [materialDerivative_eq_convectiveDeriv]
-    exact ha t x
+  adiabatic := ha
   differentiable_density := hρ
   differentiable_pressure := hp
   differentiable_velocity := hu
@@ -229,10 +210,11 @@ lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Ti
   have hB := h.lowFrequency.differentiable_magneticField
   have hui : Differentiable ℝ ↿(fun t x => u t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hu
-  rw [deriv_time_mul_add_sum_deriv (differentiable_fixedPosition hρ x t)
-    (differentiable_fixedTime hρ t x) (w := fun t x => u t x i)
-    (differentiable_fixedPosition hui x t) (differentiable_fixedTime hui t x)
-    (differentiable_fixedTime hu t x) (h.continuity_apply t x), h.momentum_apply,
+  rw [FluidFlow.deriv_rho_mul_add_sum_deriv (fluid := ⟨ρ, u⟩)
+    (differentiable_fixedPosition hρ x t) (differentiable_fixedTime hρ t x)
+    (w := fun t x => u t x i) (differentiable_fixedPosition hui x t)
+    (differentiable_fixedTime hui t x) (differentiable_fixedTime hu t x) (h.continuity t x),
+    h.momentum_apply,
     sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
       (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
   ring
@@ -245,9 +227,9 @@ lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Ti
 
 /-- The rate of change of the magnetic field along the motion of the fluid,
 `dB/dt = (B ⬝ ∇) u - B (∇ ⬝ u)`. -/
-lemma convectiveDeriv_magneticField (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (x : Space)
-    (i : Fin 3) :
-    convectiveDeriv u (fun t x => B t x i) t x =
+lemma materialDerivative_magneticField (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time)
+    (x : Space) (i : Fin 3) :
+    FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => B t x i) t x =
       ∑ j, B t x j * ∂[j] (fun x => u t x i) x - B t x i * (∇ ⬝ u t) x := by
   have hu := h.differentiable_velocity
   have hB := h.lowFrequency.differentiable_magneticField
@@ -256,14 +238,14 @@ lemma convectiveDeriv_magneticField (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
     (h.lowFrequency.ideal_induction hut (h.ohm t) x)
   simp only [curl_cross_apply hut hBt, h.div_magneticField, mul_zero, zero_sub] at h1
-  rw [convectiveDeriv, Time.deriv_euclid (differentiable_fixedPosition hB x), h1]
+  rw [FluidFlow.materialDerivative_apply, Time.deriv_euclid (differentiable_fixedPosition hB x), h1]
   ring
 
 /-- The quotient of the magnetic field and the mass density changes along the motion of the fluid
 like a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ ∇u`. -/
-lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) {t : Time}
-    {x : Space} (hρ0 : ρ t x ≠ 0) (i : Fin 3) :
-    convectiveDeriv u (fun t x => B t x i * (ρ t x)⁻¹) t x =
+lemma materialDerivative_magneticField_div_density (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
+    {t : Time} {x : Space} (hρ0 : ρ t x ≠ 0) (i : Fin 3) :
+    FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => B t x i * (ρ t x)⁻¹) t x =
       ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x := by
   have hρ := h.differentiable_density
   have hu := h.differentiable_velocity
@@ -272,11 +254,12 @@ lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ⟨ρ, u
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
   have hρt := differentiable_fixedPosition hρ x t
   have hρx := differentiable_fixedTime hρ t x
-  rw [convectiveDeriv_mul (h := fun t x => (ρ t x)⁻¹) (differentiable_fixedPosition hBi x t)
-    (differentiable_fixedTime hBi t x) (hρt.fun_inv hρ0) (hρx.fun_inv hρ0),
-    convectiveDeriv_comp (hasDerivAt_inv hρ0) hρt hρx,
-    convectiveDeriv_density hρx (differentiable_fixedTime hu t x) (h.continuity_apply t x),
-    h.convectiveDeriv_magneticField]
+  rw [FluidFlow.materialDerivative_mul (h := fun t x => (ρ t x)⁻¹)
+    (differentiable_fixedPosition hBi x t) (differentiable_fixedTime hBi t x) (hρt.fun_inv hρ0)
+    (hρx.fun_inv hρ0), FluidFlow.materialDerivative_comp (hasDerivAt_inv hρ0) hρt hρx,
+    FluidFlow.materialDerivative_rho (fluid := ⟨ρ, u⟩) hρx (differentiable_fixedTime hu t x)
+      (h.continuity t x),
+    h.materialDerivative_magneticField]
   have h2 : ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x =
       (ρ t x)⁻¹ * ∑ j, B t x j * ∂[j] (fun x => u t x i) x := by
     rw [Finset.mul_sum]

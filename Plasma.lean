@@ -84,6 +84,7 @@ public import Plasma.Exhaust.FluxTube
 public import Plasma.Exhaust.ParallelConduction
 public import Plasma.Exhaust.TwoPointModel
 public import Plasma.FluidDynamics.FluidFlow.AdiabaticLaw
+public import Plasma.FluidDynamics.FluidFlow.MaterialDerivative
 public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 public import Plasma.FluidDynamics.Magnetohydrodynamics.CrossHelicity
 public import Plasma.FluidDynamics.Magnetohydrodynamics.ElsasserWaves

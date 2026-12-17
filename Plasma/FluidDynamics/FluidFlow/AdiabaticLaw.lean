@@ -8,18 +8,19 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Physlib.FluidDynamics.FluidFlow.Continuity
 public import Physlib.FluidDynamics.FluidFlow.Kinematics
+public import Plasma.FluidDynamics.FluidFlow.MaterialDerivative
 /-!
 
-# The material derivative and the adiabatic law
+# The equation of continuity and the adiabatic law
 
-Rules for the material derivative, continuity in convective form and the adiabatic law.
+Continuity in convective form, the balance of a quantity carried by the fluid and the adiabatic law.
 
 ## i. Overview
 
 The rate of change of a quantity `g` seen by an observer who moves with a fluid of velocity `u`
-is the material derivative `D_t g = ∂g/∂t + u ⬝ ∇ g`. It obeys the product rule and the chain rule
-of ordinary derivatives. For a fluid that satisfies the equation of continuity
-`∂ρ/∂t + ∇ ⬝ (ρ u) = 0`, the material derivative of the density is `-ρ ∇ ⬝ u`, and the
+is the material derivative `D_t g = ∂g/∂t + u ⬝ ∇ g`. Its rules are in
+`Plasma.FluidDynamics.FluidFlow.MaterialDerivative`. For a fluid that satisfies the equation of
+continuity `∂ρ/∂t + ∇ ⬝ (ρ u) = 0`, the material derivative of the density is `-ρ ∇ ⬝ u`, and the
 conservative form `∂(ρ w)/∂t + ∇ ⬝ (ρ w u)` of the balance of a quantity with the amount `w` per
 unit mass is `ρ D_t w`.
 
@@ -32,10 +33,6 @@ All statements are pointwise and assume the differentiability that they need at 
 
 ## ii. Key results
 
-- `FluidDynamics.FluidFlow.materialDerivative_apply` : The material derivative as a sum over the
-  coordinates.
-- `FluidDynamics.FluidFlow.materialDerivative_mul`,
-  `FluidDynamics.FluidFlow.materialDerivative_comp` : The product rule and the chain rule.
 - `FluidDynamics.FluidFlow.materialDerivative_rho` : The equation of continuity in convective form.
 - `FluidDynamics.FluidFlow.deriv_rho_mul_add_sum_deriv` : The balance of a quantity carried by the
   fluid.
@@ -44,9 +41,8 @@ All statements are pointwise and assume the differentiability that they need at 
 
 ## iii. Table of contents
 
-- A. The material derivative
-- B. The equation of continuity
-- C. The adiabatic law
+- A. The equation of continuity
+- B. The adiabatic law
 
 ## iv. References
 
@@ -62,63 +58,11 @@ namespace FluidFlow
 
 open Time Space InnerProductSpace
 
-/-!
-
-## A. The material derivative
-
--/
-
-variable (fluid : FluidFlow 3) {g h : Time → Space → ℝ} {t : Time} {x : Space}
-
-/-- The material derivative `∂g/∂t + ∑ u_j ∂g/∂x_j` written as a sum over the coordinates. -/
-lemma materialDerivative_apply (g : Time → Space → ℝ) (t : Time) (x : Space) :
-    materialDerivative 3 fluid g t x =
-      ∂ₜ (fun t => g t x) t + ∑ j, fluid.velocity t x j * ∂[j] (g t) x := by
-  rw [materialDerivative, PiLp.inner_apply]
-  congr 1
-  refine Finset.sum_congr rfl fun j _ => ?_
-  rw [Space.grad_apply]
-  exact mul_comm _ _
-
-variable {fluid}
-
-/-- The product rule for the material derivative. -/
-lemma materialDerivative_mul (hgt : DifferentiableAt ℝ (fun t => g t x) t)
-    (hgx : DifferentiableAt ℝ (g t) x) (hht : DifferentiableAt ℝ (fun t => h t x) t)
-    (hhx : DifferentiableAt ℝ (h t) x) :
-    materialDerivative 3 fluid (fun t x => g t x * h t x) t x =
-      g t x * materialDerivative 3 fluid h t x + h t x * materialDerivative 3 fluid g t x := by
-  have h1 : ∂ₜ (fun t => g t x * h t x) t =
-      g t x * ∂ₜ (fun t => h t x) t + h t x * ∂ₜ (fun t => g t x) t := by
-    simp only [Time.deriv_eq]
-    rw [fderiv_fun_mul hgt hht]
-    rfl
-  have h2 (j : Fin 3) : ∂[j] (fun x => g t x * h t x) x =
-      g t x * ∂[j] (h t) x + h t x * ∂[j] (g t) x := by
-    simp only [Space.deriv_eq]
-    rw [fderiv_fun_mul hgx hhx]
-    rfl
-  simp only [materialDerivative_apply, h1, h2, Fin.sum_univ_three]
-  ring
-
-/-- The chain rule for the material derivative. -/
-lemma materialDerivative_comp {φ : ℝ → ℝ} {φ' : ℝ} (hφ : HasDerivAt φ φ' (g t x))
-    (hgt : DifferentiableAt ℝ (fun t => g t x) t) (hgx : DifferentiableAt ℝ (g t) x) :
-    materialDerivative 3 fluid (fun t x => φ (g t x)) t x =
-      φ' * materialDerivative 3 fluid g t x := by
-  have h1 : ∂ₜ (fun t => φ (g t x)) t = φ' * ∂ₜ (fun t => g t x) t := by
-    simp only [Time.deriv_eq]
-    exact congrArg (fun A => A 1)
-      (hφ.comp_hasFDerivAt (f := fun t => g t x) t hgt.hasFDerivAt).fderiv
-  have h2 (j : Fin 3) : ∂[j] (fun x => φ (g t x)) x = φ' * ∂[j] (g t) x := by
-    simp only [Space.deriv_eq]
-    exact congrArg (fun A => A (basis j)) (hφ.comp_hasFDerivAt x hgx.hasFDerivAt).fderiv
-  simp only [materialDerivative_apply, h1, h2, Fin.sum_univ_three]
-  ring
+variable {fluid : FluidFlow 3} {t : Time} {x : Space}
 
 /-!
 
-## B. The equation of continuity
+## A. The equation of continuity
 
 -/
 
@@ -174,7 +118,7 @@ lemma deriv_rho_mul_add_sum_deriv {w : Time → Space → ℝ}
 
 /-!
 
-## C. The adiabatic law
+## B. The adiabatic law
 
 -/
 

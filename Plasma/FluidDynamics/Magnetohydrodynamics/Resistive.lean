@@ -158,16 +158,11 @@ lemma continuity_apply (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : 
 /-- The equation of motion in components, `ρ Du_i/Dt = (J ⨯ B)_i - ∂p/∂x_i`. -/
 lemma momentum_apply (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space)
     (i : Fin 3) :
-    ρ t x * convectiveDeriv u (fun t x => u t x i) t x = (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x := by
+    ρ t x * FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => u t x i) t x =
+      (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x := by
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) (h.momentum t x)
   simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply] at h1
-  rwa [materialAcceleration_apply h.differentiable_velocity] at h1
-
-/-- The equation for the pressure with the convective derivative. -/
-lemma pressure_apply (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
-    convectiveDeriv u p t x + γ * p t x * (∇ ⬝ u t) x = (γ - 1) * (η * ⟪J t x, J t x⟫_ℝ) := by
-  have h1 := h.pressure t x
-  rwa [materialDerivative_eq_convectiveDeriv] at h1
+  rwa [FluidFlow.materialAcceleration_apply h.differentiable_velocity] at h1
 
 /-- The fluid with the magnetic body force satisfies the continuity equation of a Cauchy flow. -/
 lemma classicalContinuityEquation (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) :
@@ -185,7 +180,7 @@ lemma convectiveCauchyMomentumEquation_lorentz (h : IsResistiveMHD 𝓕 γ η �
     isInviscid_lorentzCauchyFlow]
   simp only [lorentzCauchyFlow, smul_inv_smul₀ (hρ t x), PiLp.smul_apply, PiLp.add_apply,
     smul_eq_mul, Pi.neg_apply, PiLp.neg_apply, grad_apply,
-    materialAcceleration_apply hu, h.momentum_apply]
+    FluidFlow.materialAcceleration_apply hu, h.momentum_apply]
   ring
 
 /-- The fluid with the magnetic stress satisfies the momentum equation of a Cauchy flow. -/
@@ -200,7 +195,8 @@ lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ⟨
       -∂[j] (fun x => mhdStress 𝓕 (p t x) (B t x) i j) x := by
     simp only [Matrix.neg_apply, Space.deriv_eq, fderiv_fun_neg, _root_.neg_apply]
   simp only [magneticCauchyFlow, smul_zero, add_zero, PiLp.smul_apply, smul_eq_mul,
-    materialAcceleration_apply hu, h.momentum_apply, matrixDiv_apply, h1, Finset.sum_neg_distrib]
+    FluidFlow.materialAcceleration_apply hu, h.momentum_apply, matrixDiv_apply, h1,
+    Finset.sum_neg_distrib]
   rw [sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
       (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
   ring
@@ -236,9 +232,9 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) 
   have hwx : DifferentiableAt ℝ (fun x => ⟪u t x, u t x⟫_ℝ / 2) x := by
     simp only [div_eq_inv_mul]
     exact ((hux x).inner ℝ (hux x)).const_mul _
-  rw [deriv_time_mul_add_sum_deriv (w := fun t x => ⟪u t x, u t x⟫_ℝ / 2)
-    (differentiable_fixedPosition hρ x t) (differentiable_fixedTime hρ t x) hwt hwx (hux x)
-    (h.continuity_apply t x)]
+  rw [FluidFlow.deriv_rho_mul_add_sum_deriv (fluid := ⟨ρ, u⟩)
+    (w := fun t x => ⟪u t x, u t x⟫_ℝ / 2) (differentiable_fixedPosition hρ x t)
+    (differentiable_fixedTime hρ t x) hwt hwx (hux x) (h.continuity t x)]
   have h1 : ∂ₜ (fun t => ⟪u t x, u t x⟫_ℝ / 2) t = ∑ j, u t x j * ∂ₜ (fun t => u t x j) t := by
     simp only [div_eq_inv_mul]
     rw [Time.deriv_eq, fderiv_const_mul ((hut t).inner ℝ (hut t)), _root_.smul_apply,
@@ -246,8 +242,8 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J) 
     simp only [inner_eq_three, Time.deriv_euclid hut, Fin.sum_univ_three, smul_eq_mul]
     ring
   have h2 := h.momentum_apply t x
-  simp only [convectiveDeriv, Fin.sum_univ_three] at h2
-  simp only [convectiveDeriv, h1, deriv_inner_self_div_two (hux x)]
+  simp only [FluidFlow.materialDerivative_apply, Fin.sum_univ_three] at h2
+  simp only [FluidFlow.materialDerivative_apply, h1, deriv_inner_self_div_two (hux x)]
   simp only [inner_eq_three, Fin.sum_univ_three]
   linear_combination u t x 0 * h2 0 + u t x 1 * h2 1 + u t x 2 * h2 2
 
@@ -267,10 +263,10 @@ lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p E B J)
     rw [Time.deriv_eq, fderiv_const_mul hpt, _root_.smul_apply, ← Time.deriv_eq, smul_eq_mul]
   have h2 (j : Fin 3) : ∂[j] (fun x => γ / (γ - 1) * p t x) x = γ / (γ - 1) * ∂[j] (p t) x := by
     rw [Space.deriv_eq, fderiv_const_mul hpx, _root_.smul_apply, ← Space.deriv_eq, smul_eq_mul]
-  rw [h1, div_smul_velocity (n := fun t x => γ / (γ - 1) * p t x) (hpx.const_mul _)
-    (differentiable_fixedTime hu t x)]
-  have h3 := h.pressure_apply t x
-  simp only [convectiveDeriv, Fin.sum_univ_three] at h3
+  rw [h1, FluidFlow.div_smul_velocity (fluid := ⟨ρ, u⟩) (n := fun t x => γ / (γ - 1) * p t x)
+    (hpx.const_mul _) (differentiable_fixedTime hu t x)]
+  have h3 := h.pressure t x
+  simp only [FluidFlow.materialDerivative_apply, Fin.sum_univ_three] at h3
   simp only [h2, Fin.sum_univ_three]
   field_simp
   linear_combination h3

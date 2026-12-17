@@ -85,9 +85,11 @@ structure IsIncompressibleMHD (𝓕 : FreeSpace) (ρ : ℝ) (p : Time → Space 
   div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
   /-- The velocity has no divergence. -/
   div_velocity : ∀ t x, (∇ ⬝ u t) x = 0
-  /-- The equation of motion. -/
-  momentum : ∀ t x i, ρ * convectiveDeriv u (fun t x => u t x i) t x =
-    (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x
+  /-- The equation of motion `ρ Du_i/Dt = (J ⨯ B)_i - ∂p/∂x_i`, with the material derivative of
+  the flow with the density `ρ` and the velocity `u`. -/
+  momentum : ∀ t x i,
+    ρ * FluidFlow.materialDerivative 3 ⟨fun _ _ => ρ, u⟩ (fun t x => u t x i) t x =
+      (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x
   /-- The electric field vanishes in the frame of the fluid. -/
   ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0
   /-- The pressure is differentiable in time and space. -/
@@ -140,11 +142,12 @@ private lemma differentiableAt_inner_self_div_two {B : Space → EuclideanSpace 
   simp only [div_eq_inv_mul]
   exact (hB.inner ℝ hB).const_mul _
 
-/-- Each Elsässer field is carried by the other one. Both are accelerated by the gradient of the
-total pressure `p + B² / (2 μ₀)`. -/
+/-- Each Elsässer field is carried by the other one: the material derivative of `z±` along the flow
+with the velocity `z∓` is minus the gradient of the total pressure `p + B² / (2 μ₀)` divided by the
+density. -/
 lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u E B J) (hρ : 0 < ρ)
     (hσ : σ ^ 2 = 1) (t : Time) (x : Space) (i : Fin 3) :
-    convectiveDeriv (fun t x => elsasserField 𝓕 ρ (-σ) (u t x) (B t x))
+    FluidFlow.materialDerivative 3 ⟨fun _ _ => ρ, fun t x => elsasserField 𝓕 ρ (-σ) (u t x) (B t x)⟩
         (fun t x => elsasserField 𝓕 ρ σ (u t x) (B t x) i) t x =
       -(ρ⁻¹ * ∂[i] (fun x => p t x + 𝓕.μ₀⁻¹ * (⟪B t x, B t x⟫_ℝ / 2)) x) := by
   have hp := h.differentiable_pressure
@@ -174,12 +177,12 @@ lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u
     (h.lowFrequency.ideal_induction hux (h.ohm t) x)
   simp only [curl_cross_apply hux hBx, h.div_magneticField, h.div_velocity, mul_zero, sub_zero,
     zero_add, ← Time.deriv_euclid hBt] at hind
-  simp only [convectiveDeriv, Fin.sum_univ_three] at hmom hind hlor
+  simp only [FluidFlow.materialDerivative_apply, Fin.sum_univ_three] at hmom hind hlor
   have hz (τ : ℝ) (t : Time) (x : Space) (j : Fin 3) :
       elsasserField 𝓕 ρ τ (u t x) (B t x) j = u t x j + τ * a * B t x j := by
     rw [ha, ← div_eq_mul_inv]
     rfl
-  rw [convectiveDeriv]
+  rw [FluidFlow.materialDerivative_apply]
   simp only [hz, h1, h2, h3, Fin.sum_univ_three]
   have h4 : ρ * ρ⁻¹ = 1 := mul_inv_cancel₀ hρ.ne'
   have h5 : 𝓕.μ₀ * 𝓕.μ₀⁻¹ = 1 := mul_inv_cancel₀ hμ.ne'
@@ -424,8 +427,8 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
       rw [← time_deriv_const_mul_travelling hb]
       simp only [Time.deriv_eq, fderiv_const_add]
     rw [deriv_alfvenWavePressure hb]
-    simp only [convectiveDeriv, hu, hB, htime, deriv_const_add, deriv_const_mul_travelling hb,
-      travelling_component hb, Fin.sum_univ_three] at hlor ⊢
+    simp only [FluidFlow.materialDerivative_apply, hu, hB, htime, deriv_const_add,
+      deriv_const_mul_travelling hb, travelling_component hb, Fin.sum_univ_three] at hlor ⊢
     have hμ' : 𝓕.μ₀ * 𝓕.μ₀⁻¹ = 1 := mul_inv_cancel₀ hμ.ne'
     set w := travellingField c b t
     set S := w x 0 * ∂[0] (fun x => w x i) x + w x 1 * ∂[1] (fun x => w x i) x +
@@ -456,6 +459,6 @@ lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiab
     rw [h2, zero_add]
     exact h1
   · rw [h.div_velocity, mul_zero, add_zero, hp]
-    simp [convectiveDeriv, Time.deriv_eq, Space.deriv_eq]
+    simp [FluidFlow.materialDerivative_apply, Time.deriv_eq, Space.deriv_eq]
 
 end FluidDynamics
