@@ -54,8 +54,10 @@ momentum perpendicular to the field.
 * J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, section 12.2, equations
   (12.38) and (12.39) on page 585 for the gyrofrequency, and page 586 for the gyroradius. Gaussian
   units are used there. [ref: jackson_1999]
-* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 46, for the relativistic
-  gyroradius in Gaussian units. [ref: beresnyak_2023]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023,
+  [page 46](https://www.nrl.navy.mil/Portals/38/PDF%20Files/NRL_Plasma_Formulary_2023.pdf#page=47),
+  which is page 47 of the PDF, for the relativistic gyroradius in Gaussian units.
+  [ref: beresnyak_2023]
 -/
 
 @[expose] public section

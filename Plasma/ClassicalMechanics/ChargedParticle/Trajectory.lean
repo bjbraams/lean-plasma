@@ -37,7 +37,7 @@ equation of motion of `ChargedParticle.IsSolution`.
 ## iv. References
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 3.1,
-  equations (3.1.1) and (3.1.2), for the motion in a magnetic field.
+  equations (3.1.1) and (3.1.2) on page 23, for the motion in a magnetic field.
   [ref: gurnett_bhattacharjee_2017]
 -/
 

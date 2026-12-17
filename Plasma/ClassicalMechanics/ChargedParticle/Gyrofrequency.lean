@@ -44,10 +44,12 @@ motion in the module `UniformMagneticField` of this directory.
 ## iv. References
 
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 2.4,
-  equation (2.4.3), for the signed frequency, and section 3.1 for the radius.
-  [ref: gurnett_bhattacharjee_2017]
-* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 28, for the
-  gyrofrequency and the gyroradius in Gaussian units. [ref: beresnyak_2023]
+  equation (2.4.3) on page 12, for the signed frequency, and section 3.1, equations (3.1.4) and
+  (3.1.5) on page 23, for the radius and the frequency. [ref: gurnett_bhattacharjee_2017]
+* A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023,
+  [page 28](https://www.nrl.navy.mil/Portals/38/PDF%20Files/NRL_Plasma_Formulary_2023.pdf#page=29),
+  which is page 29 of the PDF, for the gyrofrequency and the gyroradius in Gaussian units.
+  [ref: beresnyak_2023]
 -/
 
 @[expose] public section

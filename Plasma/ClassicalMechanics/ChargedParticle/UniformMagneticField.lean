@@ -63,8 +63,11 @@ velocity and the drift velocity, and the distance of the particle from it is the
 
 ## iv. References
 
-* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on particle
-  motion in uniform fields. [ref: gurnett_bhattacharjee_2017]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 3.1,
+  pages 22 to 25, for the helical motion in a uniform magnetic field, and section 3.2, pages 25 to
+  30, for the motion in uniform electric and magnetic fields: equation (3.2.8) on page 26 for the
+  E × B drift, equation (3.2.9) on page 26 for the gyration in the drifting frame, and equation
+  (3.2.11) on page 30 for the drift under a general force. [ref: gurnett_bhattacharjee_2017]
 -/
 
 @[expose] public section
