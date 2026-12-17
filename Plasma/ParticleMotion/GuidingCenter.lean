@@ -7,6 +7,7 @@ module
 
 public import Plasma.ParticleMotion.Lagrangian
 public import Plasma.ParticleMotion.UniformField
+import Plasma.VectorCalculus.FixedTime
 import Plasma.VectorCalculus.TimeDerivative
 /-!
 
@@ -169,11 +170,6 @@ lemma deriv_guidingCenterLagrangian_moment (t : Time) (x : Space) (u μ : ℝ)
   simpa using ((hasDerivAt_id μ).const_mul (s.mass / s.charge * θ' - B t x)).add_const
     (⟪s.guidingCenterMomentum A b t x u, w⟫_ℝ - s.mass * u ^ 2 / 2 - s.charge * φ t x)
 
-/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
-private lemma differentiable_section {f : Time → Space → ℝ} (hf : Differentiable ℝ ↿f) (t : Time) :
-    Differentiable ℝ (f t) :=
-  hf.comp ((differentiable_const t).prodMk differentiable_id)
-
 /-- The components of a differentiable vector field are differentiable. -/
 private lemma differentiable_component {f : Time → Space → EuclideanSpace ℝ (Fin 3)}
     (hf : Differentiable ℝ ↿f) (i : Fin 3) : Differentiable ℝ ↿(fun t x => f t x i) :=
@@ -187,10 +183,10 @@ lemma deriv_guidingCenterLagrangian_position (hφ : Differentiable ℝ ↿φ) (h
       s.charge * ∑ j, w j * ∂[i] (fun x => A t x j) x +
         s.mass * u * ∑ j, w j * ∂[i] (fun x => b t x j) x -
           μ * ∂[i] (B t) x - s.charge * ∂[i] (φ t) x := by
-  have hφx := (differentiable_section hφ t x).hasFDerivAt
-  have hBx := (differentiable_section hB t x).hasFDerivAt
-  have hAj (j : Fin 3) := (differentiable_section (differentiable_component hA j) t x).hasFDerivAt
-  have hbj (j : Fin 3) := (differentiable_section (differentiable_component hb j) t x).hasFDerivAt
+  have hφx := (differentiable_fixedTime hφ t x).hasFDerivAt
+  have hBx := (differentiable_fixedTime hB t x).hasFDerivAt
+  have hAj (j : Fin 3) := (differentiable_fixedTime (differentiable_component hA j) t x).hasFDerivAt
+  have hbj (j : Fin 3) := (differentiable_fixedTime (differentiable_component hb j) t x).hasFDerivAt
   have hL : (fun y => s.guidingCenterLagrangian φ A b B t y u μ w θ') = fun y =>
       s.charge * (A t y 0 * w 0 + A t y 1 * w 1 + A t y 2 * w 2) +
         s.mass * u * (b t y 0 * w 0 + b t y 1 * w 1 + b t y 2 * w 2) +

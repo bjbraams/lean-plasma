@@ -10,6 +10,7 @@ public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.Induction
 public import Plasma.ParticleMotion.CanonicalMomentum
 public import Plasma.VectorCalculus.FieldLineCurvature
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Ideal magnetohydrodynamics
@@ -137,17 +138,6 @@ lemma sum_deriv_mhdStress {𝓕 : FreeSpace} {p : Space → ℝ}
     cross_smul_left, PiLp.smul_apply, smul_eq_mul, mul_zero, zero_add,
     inv_mul_cancel_left₀ 𝓕.μ₀_ne_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
-private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
-  hf.comp ((differentiable_const t).prodMk differentiable_id)
-
-/-- A differentiable function of time and position is differentiable in time at a fixed position. -/
-private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (x : Space) :
-    Differentiable ℝ fun t => f t x :=
-  hf.comp (differentiable_id.prodMk (differentiable_const x))
-
 namespace IsIdealMHD
 
 variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
@@ -165,10 +155,11 @@ lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ρ p u E B J) (t : Time) (x 
   have hB := h.lowFrequency.differentiable_magneticField
   have hui : Differentiable ℝ ↿(fun t x => u t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hu
-  rw [deriv_time_mul_add_sum_deriv (differentiable_at_point hρ x t) (differentiable_at_time hρ t x)
-    (w := fun t x => u t x i) (differentiable_at_point hui x t) (differentiable_at_time hui t x)
-    (differentiable_at_time hu t x) (h.continuity t x), h.momentum,
-    sum_deriv_mhdStress (differentiable_at_time hp t) (differentiable_at_time hB t)
+  rw [deriv_time_mul_add_sum_deriv (differentiable_fixedPosition hρ x t)
+    (differentiable_fixedTime hρ t x) (w := fun t x => u t x i)
+    (differentiable_fixedPosition hui x t) (differentiable_fixedTime hui t x)
+    (differentiable_fixedTime hu t x) (h.continuity t x), h.momentum,
+    sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
       (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
   ring
 
@@ -186,12 +177,12 @@ lemma convectiveDeriv_magneticField (h : IsIdealMHD 𝓕 γ ρ p u E B J) (t : T
       ∑ j, B t x j * ∂[j] (fun x => u t x i) x - B t x i * (∇ ⬝ u t) x := by
   have hu := h.differentiable_velocity
   have hB := h.lowFrequency.differentiable_magneticField
-  have hut := differentiable_at_time hu t
-  have hBt := differentiable_at_time hB t
+  have hut := differentiable_fixedTime hu t
+  have hBt := differentiable_fixedTime hB t
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
     (h.lowFrequency.ideal_induction hut (h.ohm t) x)
   simp only [curl_cross_apply hut hBt, h.div_magneticField, mul_zero, zero_sub] at h1
-  rw [convectiveDeriv, Time.deriv_euclid (differentiable_at_point hB x), h1]
+  rw [convectiveDeriv, Time.deriv_euclid (differentiable_fixedPosition hB x), h1]
   ring
 
 /-- The quotient of the magnetic field and the mass density changes along the motion of the fluid
@@ -205,12 +196,12 @@ lemma convectiveDeriv_magneticField_div_density (h : IsIdealMHD 𝓕 γ ρ p u E
   have hB := h.lowFrequency.differentiable_magneticField
   have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
-  have hρt := differentiable_at_point hρ x t
-  have hρx := differentiable_at_time hρ t x
-  rw [convectiveDeriv_mul (h := fun t x => (ρ t x)⁻¹) (differentiable_at_point hBi x t)
-    (differentiable_at_time hBi t x) (hρt.fun_inv hρ0) (hρx.fun_inv hρ0),
+  have hρt := differentiable_fixedPosition hρ x t
+  have hρx := differentiable_fixedTime hρ t x
+  rw [convectiveDeriv_mul (h := fun t x => (ρ t x)⁻¹) (differentiable_fixedPosition hBi x t)
+    (differentiable_fixedTime hBi t x) (hρt.fun_inv hρ0) (hρx.fun_inv hρ0),
     convectiveDeriv_comp (hasDerivAt_inv hρ0) hρt hρx,
-    convectiveDeriv_density hρx (differentiable_at_time hu t x) (h.continuity t x),
+    convectiveDeriv_density hρx (differentiable_fixedTime hu t x) (h.continuity t x),
     h.convectiveDeriv_magneticField]
   have h2 : ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x =
       (ρ t x)⁻¹ * ∑ j, B t x j * ∂[j] (fun x => u t x i) x := by

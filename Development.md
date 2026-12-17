@@ -284,5 +284,6 @@ Before a port:
   and adds the exact location where a header gives only the subject.
 - Keep proofs within 50 lines, give every module a one-line summary below the title and every
   declaration a docstring. This now holds for all modules.
+- Give the fields of structures a docstring. About 150 fields in 30 modules have none.
 - Reduce the use of `change` and `unfold`, which the handbook discourages. None is left in
   `Species/`, `ParticleMotion/Basic`, `ParticleMotion/UniformField` and `VectorCalculus/`.

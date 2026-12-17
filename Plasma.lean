@@ -239,6 +239,7 @@ public import Plasma.VectorCalculus.BoxIntegral
 public import Plasma.VectorCalculus.CrossProduct
 public import Plasma.VectorCalculus.Cylindrical
 public import Plasma.VectorCalculus.FieldLineCurvature
+public import Plasma.VectorCalculus.FixedTime
 public import Plasma.VectorCalculus.TimeDerivative
 public import Plasma.VelocityDistribution.Gaussian
 public import Plasma.VelocityDistribution.Maxwellian

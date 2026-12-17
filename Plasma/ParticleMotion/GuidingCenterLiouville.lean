@@ -7,6 +7,7 @@ module
 
 public import Plasma.ParticleMotion.GuidingCenter
 import Plasma.VectorCalculus.CrossProduct
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Conservation of phase space volume by guiding centers
@@ -74,19 +75,6 @@ noncomputable def modifiedScalarPotential (μ : ℝ) (t : Time) (x : Space) : �
 
 variable {s φ A b B}
 
-/-- A twice continuously differentiable function of time and position is twice continuously
-differentiable in position at a fixed time. -/
-private lemma slice {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → Space → M}
-    (hf : ContDiff ℝ 2 ↿f) (t : Time) : ContDiff ℝ 2 (f t) :=
-  hf.comp (contDiff_const.prodMk contDiff_id)
-
-/-- A twice continuously differentiable function of time and position is differentiable in time at a
-fixed position. -/
-private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : ContDiff ℝ 2 ↿f) (x : Space) :
-    Differentiable ℝ fun t => f t x :=
-  (hf.differentiable two_ne_zero).comp (differentiable_id.prodMk (differentiable_const x))
-
 /-- The gradient of a twice continuously differentiable function is differentiable. -/
 private lemma differentiable_grad {f : Space → ℝ} (hf : ContDiff ℝ 2 f) :
     Differentiable ℝ (∇ f) := by
@@ -105,8 +93,8 @@ private lemma contDiff_modifiedVectorPotential (hA : ContDiff ℝ 2 ↿A) (hb : 
 lemma modifiedMagneticField_eq_curl (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 ↿b) (t : Time)
     (x : Space) (u : ℝ) :
     s.modifiedMagneticField A b t x u = (∇ ⨯ s.modifiedVectorPotential A b u t) x := by
-  have hAt := (slice hA t).differentiable two_ne_zero
-  have hbt := (slice hb t).differentiable two_ne_zero
+  have hAt := (contDiff_fixedTime hA t).differentiable two_ne_zero
+  have hbt := (contDiff_fixedTime hb t).differentiable two_ne_zero
   have h : s.modifiedVectorPotential A b u t = A t + (s.mass * u / s.charge) • b t := rfl
   rw [h, curl_add _ _ hAt (hbt.const_smul _), curl_smul _ _ hbt]
   rfl
@@ -116,15 +104,15 @@ lemma modifiedElectricField_eq (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2
     (hb : ContDiff ℝ 2 ↿b) (hB : ContDiff ℝ 2 ↿B) (t : Time) (x : Space) (u μ : ℝ) :
     s.modifiedElectricField φ A b B t x u μ = -∇ (s.modifiedScalarPotential φ B μ t) x -
       ∂ₜ (fun t => s.modifiedVectorPotential A b u t x) t := by
-  have hφt := (slice hφ t).differentiable two_ne_zero
-  have hBt := (slice hB t).differentiable two_ne_zero
+  have hφt := (contDiff_fixedTime hφ t).differentiable two_ne_zero
+  have hBt := (contDiff_fixedTime hB t).differentiable two_ne_zero
   have h1 : s.modifiedScalarPotential φ B μ t = φ t + (μ / s.charge) • B t := rfl
   have h2 : ∂ₜ (fun t => s.modifiedVectorPotential A b u t x) t =
       ∂ₜ (fun t => A t x) t + (s.mass * u / s.charge) • ∂ₜ (fun t => b t x) t := by
     simp only [modifiedVectorPotential, Time.deriv_eq]
-    rw [fderiv_fun_add (differentiable_at_point hA x t)
-      ((differentiable_at_point hb x t).fun_const_smul _),
-      fderiv_fun_const_smul (differentiable_at_point hb x t)]
+    rw [fderiv_fun_add (differentiable_fixedPosition (hA.differentiable two_ne_zero) x t)
+      ((differentiable_fixedPosition (hb.differentiable two_ne_zero) x t).fun_const_smul _),
+      fderiv_fun_const_smul (differentiable_fixedPosition (hb.differentiable two_ne_zero) x t)]
     rfl
   rw [h1, grad_add _ _ hφt (hBt.const_smul _), grad_smul _ _ hBt, h2, modifiedElectricField,
     electricFieldOfPotentials]
@@ -135,7 +123,8 @@ lemma modifiedElectricField_eq (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2
 lemma div_modifiedMagneticField (hA : ContDiff ℝ 2 ↿A) (hb : ContDiff ℝ 2 ↿b) (t : Time)
     (x : Space) (u : ℝ) : (∇ ⬝ fun x => s.modifiedMagneticField A b t x u) x = 0 := by
   simp only [modifiedMagneticField_eq_curl hA hb]
-  exact congrFun (div_of_curl_eq_zero _ (slice (contDiff_modifiedVectorPotential hA hb u) t)) x
+  exact congrFun
+    (div_of_curl_eq_zero _ (contDiff_fixedTime (contDiff_modifiedVectorPotential hA hb u) t)) x
 
 /-- The modified fields satisfy Faraday's law `∂B*/∂t = -∇ ⨯ E*` at a fixed parallel velocity and
 magnetic moment. -/
@@ -147,13 +136,13 @@ lemma curl_modifiedElectricField (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ
   have hΦ : ContDiff ℝ 2 ↿(s.modifiedScalarPotential φ B μ) := hφ.add (contDiff_const.mul hB)
   simp only [modifiedMagneticField_eq_curl hA hb, modifiedElectricField_eq hφ hA hb hB]
   rw [time_deriv_curl_commute _ _ _ hP]
-  have hg := differentiable_grad (slice hΦ t)
+  have hg := differentiable_grad (contDiff_fixedTime hΦ t)
   have h1 : (fun x => -∇ (s.modifiedScalarPotential φ B μ t) x -
       ∂ₜ (fun t => s.modifiedVectorPotential A b u t x) t) =
         -∇ (s.modifiedScalarPotential φ B μ t) -
           fun x => ∂ₜ (fun t => s.modifiedVectorPotential A b u t x) t := rfl
   rw [h1, curl_sub _ _ hg.neg (time_deriv_differentiable_space hP t), curl_neg _ hg,
-    curl_of_grad_eq_zero _ (slice hΦ t), neg_zero, zero_sub, Pi.neg_apply, neg_neg]
+    curl_of_grad_eq_zero _ (contDiff_fixedTime hΦ t), neg_zero, zero_sub, Pi.neg_apply, neg_neg]
 
 /-!
 
@@ -212,7 +201,7 @@ private lemma differentiable_modifiedMagneticField (hA : ContDiff ℝ 2 ↿A) (h
       (∂[j] fun x => s.modifiedVectorPotential A b u t x k) := by
     have h1 : ContDiff ℝ 1 fun x =>
         fderiv ℝ (fun x => s.modifiedVectorPotential A b u t x k) x (basis j) :=
-      ((contDiff_euclidean.mp (slice hP t) k).fderiv_right (by norm_num)).clm_apply
+      ((contDiff_euclidean.mp (contDiff_fixedTime hP t) k).fderiv_right (by norm_num)).clm_apply
         contDiff_const
     exact h1.differentiable one_ne_zero
   simp only [modifiedMagneticField_eq_curl hA hb]
@@ -249,19 +238,21 @@ theorem guidingCenter_liouville (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿�
       _root_.deriv (fun u => s.guidingCenterVelocityFlux φ A b B μ t x u) u = 0 := by
   have hP := contDiff_modifiedVectorPotential (s := s) hA hb u
   have hΦ : ContDiff ℝ 2 ↿(s.modifiedScalarPotential φ B μ) := hφ.add (contDiff_const.mul hB)
-  have hbx := (slice hb t).differentiable two_ne_zero
+  have hbx := (contDiff_fixedTime hb t).differentiable two_ne_zero
   have hBt : Differentiable ℝ fun t => s.modifiedMagneticField A b t x u := by
     simp only [modifiedMagneticField_eq_curl hA hb]
     exact curl_differentiable_time _ hP x
   have hBx := differentiable_modifiedMagneticField (s := s) hA hb t u
   have hEx : Differentiable ℝ fun x => s.modifiedElectricField φ A b B t x u μ := by
     simp only [modifiedElectricField_eq hφ hA hb hB]
-    exact (differentiable_grad (slice hΦ t)).neg.sub (time_deriv_differentiable_space hP t)
+    exact (differentiable_grad (contDiff_fixedTime hΦ t)).neg.sub
+      (time_deriv_differentiable_space hP t)
   -- The rate of change of the density of volume.
   have h1 : ∂ₜ (fun t => s.guidingCenterVolumeDensity A b t x u) t =
       -⟪b t x, (∇ ⨯ fun x => s.modifiedElectricField φ A b B t x u μ) x⟫_ℝ +
         ⟪∂ₜ (fun t => b t x) t, s.modifiedMagneticField A b t x u⟫_ℝ := by
-    have h := fderiv_inner_apply ℝ (differentiable_at_point hb x t) (hBt t) 1
+    have h := fderiv_inner_apply ℝ
+      (differentiable_fixedPosition (hb.differentiable two_ne_zero) x t) (hBt t) 1
     rw [← inner_neg_right, ← curl_modifiedElectricField hφ hA hb hB]
     exact h
   -- The divergence of the flux in space.

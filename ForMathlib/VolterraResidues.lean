@@ -39,11 +39,10 @@ the case for a smooth kernel with `K 0 = 0`.
 
 ## iii. Table of contents
 
-- A. Preliminaries
-- B. The Fourier integral of a solution
-- C. Decay in the absence of zeros
-- D. Continuations with poles
-- E. The residues at the zeros
+- A. The Fourier integral of a solution
+- B. Decay in the absence of zeros
+- C. Continuations with poles
+- D. The residues at the zeros
 
 ## iv. References
 
@@ -54,17 +53,11 @@ public section
 
 open Complex MeasureTheory Filter Topology Set
 
-/-!
-
-## A. Preliminaries
-
--/
-
 variable {K : ℝ → ℂ} {B c γ ρ C : ℝ}
 
 /-!
 
-## B. The Fourier integral of a solution
+## A. The Fourier integral of a solution
 
 -/
 
@@ -161,7 +154,7 @@ private lemma div_sq_le_half {x : ℝ} (C : ℝ) (h : |C| * 2 + 1 ≤ |x|) : C /
 
 /-!
 
-## C. Decay in the absence of zeros
+## B. Decay in the absence of zeros
 
 -/
 
@@ -220,7 +213,7 @@ lemma exists_norm_le_of_volterra_of_ne_one (hKc : ContinuousOn K (Ici 0))
 
 /-!
 
-## D. Continuations with poles
+## C. Continuations with poles
 
 -/
 
@@ -493,7 +486,7 @@ lemma exists_norm_sub_sum_le_of_continuation {f : ℝ → ℂ} {A : ℝ} {H : �
 
 /-!
 
-## E. The residues at the zeros
+## D. The residues at the zeros
 
 -/
 

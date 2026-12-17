@@ -280,8 +280,7 @@ private lemma integral_le_of_le {f g : PeriodicPlane} {t : ℝ}
 /-- The pointwise bound for the rate of change. -/
 private lemma rate_le {M K σ ε χ w z D a b c d f g R₀ R₁ R₂ : ℝ} (hσ : 0 < σ) (hD : D ≤ K)
     (ha : |a| ≤ M) (hb : |b| ≤ M) (hc : |c| ≤ M) (hd : |d| ≤ M) (hf : |f| ≤ M) (hg : |g| ≤ M)
-      (h₀ : |R₀| ≤ M)
-    (h₁ : |R₁| ≤ M) (h₂ : |R₂| ≤ M) :
+    (h₀ : |R₀| ≤ M) (h₁ : |R₁| ≤ M) (h₂ : |R₂| ≤ M) :
     D * (σ * (χ * χ) + w * w + z * z) - 2 * (χ * w * a + χ * z * b + w * w * c + w * z * d +
         z * w * f + z * z * g) - 2 * ε * (χ * R₀ + w * R₁ + z * R₂) ≤
       (K + (5 * M + 1) * (1 + σ⁻¹)) * (σ * (χ * χ) + w * w + z * z) + 3 * M ^ 2 * ε ^ 2 := by
@@ -362,8 +361,7 @@ private lemma le_exp_mul_of_deriv_le {y y' : ℝ → ℝ} {L s T : ℝ} (hL : 0 
 `0 ≤ t ≤ T`, the difference of the solutions satisfies `E(t) ≤ exp (C t) (E(0) + C ε² t)` on this
 interval. -/
 lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ : IsHasegawaMima σ κ Φ)
-    (T : ℝ) {K : ℝ}
-    (hK : 0 ≤ K) :
+    (T : ℝ) {K : ℝ} (hK : 0 ≤ K) :
     ∃ C, 0 ≤ C ∧ ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
         ∀ t ∈ Icc 0 T, comparisonEnergy σ ε φ u v Φ t ≤

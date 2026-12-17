@@ -9,6 +9,7 @@ public import Physlib.FluidDynamics.CauchyFlow.Inviscid
 public import Physlib.FluidDynamics.CauchyFlow.Momentum
 public import Plasma.Magnetohydrodynamics.Basic
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Resistive magnetohydrodynamics
@@ -140,25 +141,14 @@ noncomputable def magneticCauchyFlow (𝓕 : FreeSpace) (ρ p : Time → Space �
 lemma isInviscid_lorentzCauchyFlow :
     CauchyFlow.IsInviscid 3 (lorentzCauchyFlow ρ p u B J) p := fun _ _ => rfl
 
-/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
-private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
-  hf.comp ((differentiable_const t).prodMk differentiable_id)
-
-/-- A differentiable function of time and position is differentiable in time at a fixed position. -/
-private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (x : Space) :
-    Differentiable ℝ fun t => f t x :=
-  hf.comp (differentiable_id.prodMk (differentiable_const x))
-
 /-- The components of the material acceleration are convective derivatives. -/
 lemma materialAcceleration_apply (hu : Differentiable ℝ ↿u) (t : Time) (x : Space) (i : Fin 3) :
     FluidFlow.materialAcceleration 3 ⟨ρ, u⟩ t x i =
       convectiveDeriv u (fun t x => u t x i) t x := by
   simp only [FluidFlow.materialAcceleration, FluidFlow.convectiveTerm, convectiveDeriv,
     PiLp.add_apply, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
-  rw [Time.deriv_euclid (differentiable_at_point hu x)]
-  simp only [Space.deriv_euclid (differentiable_at_time hu t)]
+  rw [Time.deriv_euclid (differentiable_fixedPosition hu x)]
+  simp only [Space.deriv_euclid (differentiable_fixedTime hu t)]
 
 namespace IsResistiveMHD
 
@@ -194,7 +184,7 @@ lemma convectiveCauchyMomentumEquation_stress (h : IsResistiveMHD 𝓕 γ η ρ 
     simp only [Matrix.neg_apply, Space.deriv_eq, fderiv_fun_neg, _root_.neg_apply]
   simp only [magneticCauchyFlow, smul_zero, add_zero, PiLp.smul_apply, smul_eq_mul,
     materialAcceleration_apply hu, h.momentum, matrixDiv_apply, h1, Finset.sum_neg_distrib]
-  rw [sum_deriv_mhdStress (differentiable_at_time hp t) (differentiable_at_time hB t)
+  rw [sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
       (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
   ring
 
@@ -221,8 +211,8 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Ti
       ⟪u t x, J t x ⨯ₑ₃ B t x⟫_ℝ - ∑ j, u t x j * ∂[j] (p t) x := by
   have hρ := h.differentiable_density
   have hu := h.differentiable_velocity
-  have hut := differentiable_at_point hu x
-  have hux := differentiable_at_time hu t
+  have hut := differentiable_fixedPosition hu x
+  have hux := differentiable_fixedTime hu t
   have hwt : DifferentiableAt ℝ (fun t => ⟪u t x, u t x⟫_ℝ / 2) t := by
     simp only [div_eq_inv_mul]
     exact ((hut t).inner ℝ (hut t)).const_mul _
@@ -230,7 +220,7 @@ lemma kineticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : Ti
     simp only [div_eq_inv_mul]
     exact ((hux x).inner ℝ (hux x)).const_mul _
   rw [deriv_time_mul_add_sum_deriv (w := fun t x => ⟪u t x, u t x⟫_ℝ / 2)
-    (differentiable_at_point hρ x t) (differentiable_at_time hρ t x) hwt hwx (hux x)
+    (differentiable_fixedPosition hρ x t) (differentiable_fixedTime hρ t x) hwt hwx (hux x)
     (h.continuity t x)]
   have h1 : ∂ₜ (fun t => ⟪u t x, u t x⟫_ℝ / 2) t = ∑ j, u t x j * ∂ₜ (fun t => u t x j) t := by
     simp only [div_eq_inv_mul]
@@ -253,15 +243,15 @@ lemma internalEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ :
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
   have hγ' : γ - 1 ≠ 0 := sub_ne_zero.mpr hγ
-  have hpt := differentiable_at_point hp x t
-  have hpx := differentiable_at_time hp t x
+  have hpt := differentiable_fixedPosition hp x t
+  have hpx := differentiable_fixedTime hp t x
   have h1 : ∂ₜ (fun t => p t x / (γ - 1)) t = (γ - 1)⁻¹ * ∂ₜ (fun t => p t x) t := by
     simp only [div_eq_inv_mul]
     rw [Time.deriv_eq, fderiv_const_mul hpt, _root_.smul_apply, ← Time.deriv_eq, smul_eq_mul]
   have h2 (j : Fin 3) : ∂[j] (fun x => γ / (γ - 1) * p t x) x = γ / (γ - 1) * ∂[j] (p t) x := by
     rw [Space.deriv_eq, fderiv_const_mul hpx, _root_.smul_apply, ← Space.deriv_eq, smul_eq_mul]
   rw [h1, div_smul_velocity (n := fun t x => γ / (γ - 1) * p t x) (hpx.const_mul _)
-    (differentiable_at_time hu t x)]
+    (differentiable_fixedTime hu t x)]
   have h3 := h.pressure t x
   simp only [convectiveDeriv, Fin.sum_univ_three] at h3
   simp only [h2, Fin.sum_univ_three]
@@ -274,9 +264,9 @@ lemma magneticEnergy_balance (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (t : T
       -⟪J t x, E t x⟫_ℝ := by
   have hE := h.lowFrequency.differentiable_electricField
   have hB := h.lowFrequency.differentiable_magneticField
-  have hBt := differentiable_at_point hB x
-  have hBx := differentiable_at_time hB t
-  have hEx := differentiable_at_time hE t
+  have hBt := differentiable_fixedPosition hB x
+  have hBx := differentiable_fixedTime hB t
+  have hEx := differentiable_fixedTime hE t
   have hμ := 𝓕.μ₀_ne_zero
   have h1 : ∂ₜ (fun t => (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ) t =
       𝓕.μ₀⁻¹ * ⟪B t x, ∂ₜ (fun t => B t x) t⟫_ℝ := by
@@ -307,17 +297,18 @@ lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ
   have hu := h.differentiable_velocity
   have hE := h.lowFrequency.differentiable_electricField
   have hB := h.lowFrequency.differentiable_magneticField
-  have hρt := differentiable_at_point hρ x
-  have hρx := differentiable_at_time hρ t
-  have hpt := differentiable_at_point hp x
-  have hpx := differentiable_at_time hp t
-  have hut := differentiable_at_point hu x
-  have hux := differentiable_at_time hu t
-  have hBt := differentiable_at_point hB x
+  have hρt := differentiable_fixedPosition hρ x
+  have hρx := differentiable_fixedTime hρ t
+  have hpt := differentiable_fixedPosition hp x
+  have hpx := differentiable_fixedTime hp t
+  have hut := differentiable_fixedPosition hu x
+  have hux := differentiable_fixedTime hu t
+  have hBt := differentiable_fixedPosition hB x
   have hk (x : Space) : Differentiable ℝ fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) := by
     simp only [div_eq_inv_mul]
-    exact fun t => (differentiable_at_point hρ x t).fun_mul
-      (((differentiable_at_point hu x t).inner ℝ (differentiable_at_point hu x t)).const_mul _)
+    have hux := differentiable_fixedPosition hu x
+    exact fun t => (differentiable_fixedPosition hρ x t).fun_mul
+      (((hux t).inner ℝ (hux t)).const_mul _)
   have hkx : Differentiable ℝ fun x => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) := by
     simp only [div_eq_inv_mul]
     exact fun x => (hρx x).fun_mul (((hux x).inner ℝ (hux x)).const_mul _)
@@ -327,7 +318,7 @@ lemma energy_conservation (h : IsResistiveMHD 𝓕 γ η ρ p u E B J) (hγ : γ
   have hm : Differentiable ℝ fun t => (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ := fun t =>
     ((hBt t).inner ℝ (hBt t)).const_mul _
   have hS : Differentiable ℝ (poyntingVector 𝓕 E B t) :=
-    (differentiable_fun_cross (differentiable_at_time hE t) (differentiable_at_time hB t)
+    (differentiable_fun_cross (differentiable_fixedTime hE t) (differentiable_fixedTime hB t)
       ).fun_const_smul _
   have h1 : ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2) + p t x / (γ - 1) +
       (2 * 𝓕.μ₀)⁻¹ * ⟪B t x, B t x⟫_ℝ) t = ∂ₜ (fun t => ρ t x * (⟪u t x, u t x⟫_ℝ / 2)) t +

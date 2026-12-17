@@ -110,14 +110,14 @@ noncomputable def fieldKernel (𝓕 : FreeSpace) (s : Species) (f₀ : ℝ → �
 
 -/
 
-namespace IsLinearMode
-
-variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ} {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
-
 /-- The phase `exp (-i k v t)` has the absolute value one. -/
 private lemma norm_phase (k v t : ℝ) : ‖exp (-(I * k * v * t))‖ = 1 := by
   have h : -(I * k * v * t : ℂ) = ((-(k * v * t) : ℝ) : ℂ) * I := by push_cast; ring
   rw [h, norm_exp_ofReal_mul_I]
+
+namespace IsLinearMode
+
+variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ} {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
 
 /-- The distribution function in terms of the field. The perturbation moves with free particles, and
 the field adds contributions from all earlier times. -/
@@ -234,17 +234,12 @@ section Existence
 
 variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ}
 
-/-- The phase `exp (-i k v t)` of a free particle has the absolute value one. -/
-private lemma norm_orbit_phase (k v t : ℝ) : ‖exp (-(I * k * v * t))‖ = 1 := by
-  have h : -(I * k * v * t : ℂ) = ((-(k * v * t) : ℝ) : ℂ) * I := by push_cast; ring
-  rw [h, norm_exp_ofReal_mul_I]
-
 /-- The density of free particles is a continuous and bounded function of the time. -/
 private lemma continuous_free_density (k : ℝ) {h : ℝ → ℂ} (hh : Integrable h) :
     (Continuous fun t : ℝ => ∫ v : ℝ, exp (-(I * k * v * t)) * h v) ∧
       ∀ t : ℝ, ‖∫ v : ℝ, exp (-(I * k * v * t)) * h v‖ ≤ ∫ v, ‖h v‖ := by
   have hb (t v : ℝ) : ‖exp (-(I * k * v * t)) * h v‖ ≤ ‖h v‖ := by
-    rw [norm_mul, norm_orbit_phase, one_mul]
+    rw [norm_mul, norm_phase, one_mul]
   refine ⟨continuous_of_dominated (bound := fun v => ‖h v‖) (fun t => ?_)
     (fun t => Eventually.of_forall (hb t)) hh.norm (Eventually.of_forall fun v => by fun_prop),
     fun t => norm_integral_le_of_norm_le hh.norm (Eventually.of_forall (hb t))⟩

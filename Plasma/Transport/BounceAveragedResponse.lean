@@ -131,9 +131,13 @@ lemma pitchAngleOperator_eq {ν b ξ : ℝ} {h : ℝ → ℝ} (hb : 0 < b) (h0 :
 positive bound `Bmin` and `Bmax`. -/
 structure IsSurfaceFieldStrength {α : Type*} [MeasurableSpace α] (B : α → ℝ) (Bmin Bmax : ℝ) :
     Prop where
+  /-- The field strength is measurable. -/
   measurable : Measurable B
+  /-- The lower bound is positive. -/
   pos : 0 < Bmin
+  /-- The field strength is at least `Bmin`. -/
   lower : ∀ x, Bmin ≤ B x
+  /-- The field strength is at most `Bmax`. -/
   upper : ∀ x, B x ≤ Bmax
 
 /-- Passing particles have `1 - λ B > 0` everywhere. -/
@@ -275,11 +279,16 @@ along the magnetic field, `λ → 0`, and it vanishes at the boundary of the tra
 `λ → 1 / B_max`. -/
 structure IsBounceAveragedSolution (σ : Measure α) (B : α → ℝ) (Bmax ν K S : ℝ) (g : ℝ → ℝ) :
     Prop where
+  /-- The function `g` is differentiable for the passing particles. -/
   differentiableAt : ∀ l ∈ Ioo 0 (1 / Bmax), DifferentiableAt ℝ g l
+  /-- The derivative of `g` is differentiable for the passing particles. -/
   differentiableAt_deriv : ∀ l ∈ Ioo 0 (1 / Bmax), DifferentiableAt ℝ (deriv g) l
+  /-- The averaged kinetic equation `⟨(B / ξ) C(K ξ / B + g)⟩ + S = 0`. -/
   average : ∀ l ∈ Ioo 0 (1 / Bmax), ∫ x, B x / √(1 - l * B x) *
     pitchAngleOperator ν (B x) (fun l => K * √(1 - l * B x) / B x + g l) l ∂σ + S = 0
+  /-- The flux `λ g'(λ)` in the pitch-angle variable vanishes as `λ → 0`. -/
   regular : Tendsto (fun l => l * deriv g l) (𝓝[>] 0) (𝓝 0)
+  /-- The function `g` tends to zero at the boundary `λ = 1 / B_max` of the trapped region. -/
   boundary : Tendsto g (𝓝[<] (1 / Bmax)) (𝓝 0)
 
 /-- The function `-(k / 2) ∫_λ^(1/B_max) ds / ⟨√(1 - s B)⟩` of the passing particles, continued by

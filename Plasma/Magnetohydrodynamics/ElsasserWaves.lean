@@ -8,6 +8,7 @@ module
 public import Plasma.Magnetohydrodynamics.Basic
 import Plasma.ParticleMotion.UniformField
 import Plasma.VectorCalculus.TimeDerivative
+import Plasma.VectorCalculus.FixedTime
 /-!
 
 # Alfvén waves of any amplitude
@@ -87,17 +88,6 @@ structure IsIncompressibleMHD (𝓕 : FreeSpace) (ρ : ℝ) (p : Time → Space 
   /-- The velocity is differentiable in time and space. -/
   differentiable_velocity : Differentiable ℝ ↿u
 
-/-- A differentiable function of time and position is differentiable in position at a fixed time. -/
-private lemma differentiable_at_time {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (t : Time) : Differentiable ℝ (f t) :=
-  hf.comp ((differentiable_const t).prodMk differentiable_id)
-
-/-- A differentiable function of time and position is differentiable in time at a fixed position. -/
-private lemma differentiable_at_point {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    {f : Time → Space → M} (hf : Differentiable ℝ ↿f) (x : Space) :
-    Differentiable ℝ fun t => f t x :=
-  hf.comp (differentiable_id.prodMk (differentiable_const x))
-
 /-- The magnetic force is the sum of the tension and minus the gradient of the magnetic
 pressure. -/
 private lemma lorentz_eq {𝓕 : FreeSpace} {B J : Space → EuclideanSpace ℝ (Fin 3)}
@@ -157,10 +147,10 @@ lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u
   set a := (√(𝓕.μ₀ * ρ))⁻¹ with ha
   have ha2 : a ^ 2 = 𝓕.μ₀⁻¹ * ρ⁻¹ := by
     rw [ha, inv_pow, Real.sq_sqrt (mul_pos hμ hρ).le, mul_inv]
-  have hut := differentiable_at_point hu x
-  have hux := differentiable_at_time hu t
-  have hBt := differentiable_at_point hB x
-  have hBx := differentiable_at_time hB t
+  have hut := differentiable_fixedPosition hu x
+  have hux := differentiable_fixedTime hu t
+  have hBt := differentiable_fixedPosition hB x
+  have hBx := differentiable_fixedTime hB t
   have huit : DifferentiableAt ℝ (fun t => u t x i) t :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiableAt.comp t (hut t)
   have hBit : DifferentiableAt ℝ (fun t => B t x i) t :=
@@ -169,7 +159,7 @@ lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u
   have hBix : DifferentiableAt ℝ (fun x => B t x i) x := by fun_prop
   have h1 := time_deriv_add_const_mul huit hBit (σ * a)
   have h2 (j : Fin 3) := deriv_add_const_mul huix hBix (σ * a) j
-  have h3 := deriv_add_const_mul (differentiable_at_time hp t x)
+  have h3 := deriv_add_const_mul (differentiable_fixedTime hp t x)
     (differentiableAt_inner_self_div_two (hBx x)) 𝓕.μ₀⁻¹ i
   have hmom := h.momentum t x i
   have hlor := lorentz_eq (𝓕 := 𝓕) hBx (h.lowFrequency.ampere t x) i
@@ -242,7 +232,8 @@ lemma time_deriv_travellingField (c : EuclideanSpace ℝ (Fin 3)) {f : Space →
     ∂ₜ (fun t => travellingField c f t x) t = -∑ j, c j * ∂[j] (travellingField c f t) x := by
   have hw : Differentiable ℝ fun t : Time => -(t.val • c) := by fun_prop
   have hX : Differentiable ℝ fun t : Time => -(t.val • c) +ᵥ x :=
-    differentiable_at_point (f := fun t x => -(t.val • c) +ᵥ x) (differentiable_translation c) x
+    differentiable_fixedPosition (f := fun t x => -(t.val • c) +ᵥ x)
+      (differentiable_translation c) x
   have h1 := Species.deriv_field_path hX (f := fun _ => f) (hf.comp differentiable_snd) t
   have h2 : ∂ₜᵥ (fun t : Time => -(t.val • c) +ᵥ x) t = -c := by
     rw [derivVec_vadd hw (differentiable_const x)]
@@ -304,7 +295,7 @@ private lemma travelling_component (hb : Differentiable ℝ b) (t : Time) (x : S
 private lemma deriv_const_mul_travelling (hb : Differentiable ℝ b) (g : ℝ) (t : Time) (x : Space)
     (i j : Fin 3) : ∂[j] (fun x => g * travellingField c b t x i) x =
       g * ∂[j] (fun x => travellingField c b t x i) x := by
-  have h := differentiable_at_time (differentiable_travellingField c hb) t
+  have h := differentiable_fixedTime (differentiable_travellingField c hb) t
   have h1 : DifferentiableAt ℝ (fun x => travellingField c b t x i) x := by fun_prop
   simp only [Space.deriv_eq]
   rw [fderiv_const_mul h1]
@@ -316,7 +307,7 @@ private lemma time_deriv_const_mul_travelling (hb : Differentiable ℝ b) (g : �
       g * ∂ₜ (fun t => travellingField c b t x i) t := by
   have h1 : DifferentiableAt ℝ (fun t => travellingField c b t x i) t :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiableAt.comp t
-      (differentiable_at_point (differentiable_travellingField c hb) x t)
+      (differentiable_fixedPosition (differentiable_travellingField c hb) x t)
   simp only [Time.deriv_eq]
   rw [fderiv_const_mul h1]
   rfl
@@ -374,7 +365,7 @@ private lemma deriv_alfvenWavePressure (hb : Differentiable ℝ b) (t : Time) (x
     (i : Fin 3) : ∂[i] (alfvenWavePressure 𝓕 ρ P c b t) x = -(𝓕.μ₀⁻¹ * ∂[i] (fun x =>
       ⟪alfvenWaveField 𝓕 ρ c b t x, alfvenWaveField 𝓕 ρ c b t x⟫_ℝ / 2) x) := by
   have hq := differentiableAt_inner_self_div_two
-    (differentiable_at_time (differentiable_alfvenWaveField (𝓕 := 𝓕) (ρ := ρ) (c := c) hb) t x)
+    (differentiable_fixedTime (differentiable_alfvenWaveField (𝓕 := 𝓕) (ρ := ρ) (c := c) hb) t x)
   have h1 := ((hq.hasFDerivAt.const_mul 𝓕.μ₀⁻¹).const_sub P).fderiv
   simp only [Space.deriv_eq]
   exact congrArg (fun L => L (basis i)) h1
@@ -392,8 +383,8 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
   set g := √(𝓕.μ₀ * ρ)
   have hB' := differentiable_alfvenWaveField (𝓕 := 𝓕) (ρ := ρ) (c := c) hb
   have hu' := differentiable_alfvenWaveVelocity (σ := σ) (c := c) hb
-  have hBd := differentiable_at_time hB'
-  have hud := differentiable_at_time hu'
+  have hBd := differentiable_fixedTime hB'
+  have hud := differentiable_fixedTime hu'
   have hB (i : Fin 3) (t : Time) (x : Space) :
       alfvenWaveField 𝓕 ρ c b t x i = g * travellingField c b t x i := rfl
   have hu (i : Fin 3) (t : Time) (x : Space) :
@@ -415,7 +406,7 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
       congrFun (curl_neg _ (differentiable_fun_cross (hud t) (hBd t))) x
     rw [hc, neg_neg]
     ext i
-    rw [← Time.deriv_euclid (differentiable_at_point hB' x), curl_cross_apply (hud t) (hBd t),
+    rw [← Time.deriv_euclid (differentiable_fixedPosition hB' x), curl_cross_apply (hud t) (hBd t),
       hdB, hdu]
     simp only [hB, hu, deriv_const_add, deriv_const_mul_travelling hb,
       time_deriv_const_mul_travelling hb, travelling_component hb, Fin.sum_univ_three]
@@ -448,7 +439,8 @@ lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiab
     rw [alfvenWavePressure, alfvenWaveField, real_inner_smul_left, real_inner_smul_right,
       travellingField, hK, ← mul_assoc, Real.mul_self_sqrt (mul_pos 𝓕.μ₀_pos hρ).le]
   have hud (t : Time) : Differentiable ℝ (alfvenWaveVelocity σ c b t) :=
-    ((differentiable_at_time (differentiable_travellingField c hb) t).fun_const_smul _).const_add _
+    ((differentiable_fixedTime (differentiable_travellingField c hb) t).fun_const_smul
+      _).const_add _
   refine ⟨h.lowFrequency, h.div_magneticField, fun t x => ?_, h.momentum, h.ohm, fun t x => ?_,
     differentiable_const ρ, h.differentiable_pressure, h.differentiable_velocity⟩
   · have h1 := congrFun (div_smul _ ρ (hud t)) x

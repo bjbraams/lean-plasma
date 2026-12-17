@@ -271,8 +271,9 @@ section ThreeDimensional
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- The kernel `‖w‖⁻¹` is integrable with a weight. -/
-private lemma integrable_weight_inv_norm (hE : Module.finrank ℝ E = 3) :
+/-- The kernel `‖w‖⁻¹` is integrable with the weight `(1 + ‖w‖)⁻⁵`. This is the condition for the
+results on `kernelIntegral`. -/
+lemma integrable_weight_mul_inv_norm (hE : Module.finrank ℝ E = 3) :
     Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * ‖w‖⁻¹ := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   rw [integrable_fun_norm_addHaar volume (f := fun r => ((1 + r) ^ 5)⁻¹ * r⁻¹), hE]
@@ -306,8 +307,9 @@ private lemma integrable_weight_of_le (hE : Module.finrank ℝ E = 3) {K : E →
       have : 1 + ‖w‖ ≠ 0 := by positivity
       field_simp
 
-/-- The kernel `‖w‖` is integrable with a weight. -/
-private lemma integrable_weight_norm (hE : Module.finrank ℝ E = 3) :
+/-- The kernel `‖w‖` is integrable with the weight `(1 + ‖w‖)⁻⁵`. This is the condition for the
+results on `kernelIntegral`. -/
+lemma integrable_weight_mul_norm (hE : Module.finrank ℝ E = 3) :
     Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * ‖w‖ :=
   integrable_weight_of_le hE continuous_norm.aestronglyMeasurable (C := 1)
     fun w => by rw [abs_norm]; linarith
@@ -551,7 +553,7 @@ private lemma tendsto_kernelIntegral_regNormHessian (hE : Module.finrank ℝ E =
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have hbd : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * (2 * (‖a‖ * ‖b‖) * ‖w‖⁻¹) := by
     simpa only [mul_left_comm] using
-      (integrable_weight_inv_norm hE).const_mul (2 * (‖a‖ * ‖b‖))
+      (integrable_weight_mul_inv_norm hE).const_mul (2 * (‖a‖ * ‖b‖))
   have h0 : ∀ᵐ w : E, w ≠ 0 := compl_mem_ae_iff.mpr (measure_singleton 0)
   refine tendsto_kernelIntegral hbd ?_ ?_ (h0.mono fun w hw => tendsto_regNormHessian a b hw) f x
   · filter_upwards [self_mem_nhdsWithin] with ε hε
@@ -571,7 +573,7 @@ lemma fderiv_fderiv_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : �
     fderiv ℝ (fderiv ℝ (kernelIntegral volume (fun w => ‖w‖) f)) x a b =
       kernelIntegral volume
         (fun w => ‖w‖⁻¹ * (⟪a, b⟫_ℝ - ⟪w, a⟫_ℝ * ⟪w, b⟫_ℝ / ‖w‖ ^ 2)) f x := by
-  rw [fderiv_fderiv_kernelIntegral (integrable_weight_norm hE)]
+  rw [fderiv_fderiv_kernelIntegral (integrable_weight_mul_norm hE)]
   refine tendsto_nhds_unique (tendsto_kernelIntegral_regNorm hE (∂_{a} (∂_{b} f)) x)
     ((tendsto_kernelIntegral_regNormHessian hE f x a b).congr' ?_)
   filter_upwards [self_mem_nhdsWithin] with ε hε
@@ -582,8 +584,8 @@ lemma laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E,
     Δ (kernelIntegral volume (fun w => ‖w‖) f) x =
       2 * kernelIntegral volume (fun w => ‖w‖⁻¹) f x := by
   set b := stdOrthonormalBasis ℝ E with hb
-  rw [laplacian_kernelIntegral (integrable_weight_norm hE) b]
-  simp only [← fderiv_fderiv_kernelIntegral (integrable_weight_norm hE),
+  rw [laplacian_kernelIntegral (integrable_weight_mul_norm hE) b]
+  simp only [← fderiv_fderiv_kernelIntegral (integrable_weight_mul_norm hE),
     fderiv_fderiv_kernelIntegral_norm hE]
   have hle (i : Fin (Module.finrank ℝ E)) (w : E) :
       |‖w‖⁻¹ * (⟪b i, b i⟫_ℝ - ⟪w, b i⟫_ℝ * ⟪w, b i⟫_ℝ / ‖w‖ ^ 2)| ≤ |‖w‖⁻¹| := by
@@ -600,7 +602,7 @@ lemma laplacian_kernelIntegral_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E,
     exact ⟨by linarith [div_le_one_of_le₀ h1 (by positivity)], by linarith⟩
   have hint (i : Fin (Module.finrank ℝ E)) : Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ *
       (‖w‖⁻¹ * (⟪b i, b i⟫_ℝ - ⟪w, b i⟫_ℝ * ⟪w, b i⟫_ℝ / ‖w‖ ^ 2)) := by
-    refine (integrable_weight_inv_norm hE).mono
+    refine (integrable_weight_mul_inv_norm hE).mono
       (by fun_prop : Measurable _).aestronglyMeasurable (Eventually.of_forall fun w => ?_)
     rw [norm_mul, norm_mul _ ‖w‖⁻¹]
     exact mul_le_mul_of_nonneg_left (hle i w) (norm_nonneg _)
@@ -873,7 +875,7 @@ private lemma tendsto_kernelIntegral_inv_regNorm (hE : Module.finrank ℝ E = 3)
       (𝓝 (kernelIntegral volume (fun w => ‖w‖⁻¹) f x)) := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (R := ℝ) (by omega)
   have h0 : ∀ᵐ w : E, w ≠ 0 := compl_mem_ae_iff.mpr (measure_singleton 0)
-  refine tendsto_kernelIntegral (integrable_weight_inv_norm hE) ?_ ?_
+  refine tendsto_kernelIntegral (integrable_weight_mul_inv_norm hE) ?_ ?_
     (h0.mono fun w hw => (tendsto_regNorm w).inv₀ (norm_ne_zero_iff.mpr hw)) f x
   · filter_upwards [self_mem_nhdsWithin] with ε hε
     simpa using (continuous_inv_regNorm_pow hε 1).aestronglyMeasurable
@@ -912,7 +914,7 @@ private lemma tendsto_integral_regNorm_one_mul (hE : Module.finrank ℝ E = 3) (
 /-- The Newton potential satisfies the Poisson equation. -/
 lemma laplacian_kernelIntegral_inv_norm (hE : Module.finrank ℝ E = 3) (f : 𝓢(E, ℝ)) (x : E) :
     Δ (kernelIntegral volume (fun w => ‖w‖⁻¹) f) x = -(4 * Real.pi) * f x := by
-  rw [laplacian_kernelIntegral (integrable_weight_inv_norm hE) (stdOrthonormalBasis ℝ E)]
+  rw [laplacian_kernelIntegral (integrable_weight_mul_inv_norm hE) (stdOrthonormalBasis ℝ E)]
   have h := tendsto_nhds_unique
     (tendsto_finsetSum _ fun i _ => tendsto_kernelIntegral_inv_regNorm hE
       (∂_{stdOrthonormalBasis ℝ E i} (∂_{stdOrthonormalBasis ℝ E i} f)) x)
@@ -921,16 +923,6 @@ lemma laplacian_kernelIntegral_inv_norm (hE : Module.finrank ℝ E = 3) (f : �
       exact (sum_kernelIntegral_inv_regNorm hE hε f x).symm))
   rw [h]
   ring
-
-/-- The kernel `‖w‖⁻¹` satisfies the condition for the results on `kernelIntegral`. -/
-lemma integrable_weight_mul_inv_norm (hE : Module.finrank ℝ E = 3) :
-    Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * ‖w‖⁻¹ :=
-  integrable_weight_inv_norm hE
-
-/-- The kernel `‖w‖` satisfies the condition for the results on `kernelIntegral`. -/
-lemma integrable_weight_mul_norm (hE : Module.finrank ℝ E = 3) :
-    Integrable fun w : E => ((1 + ‖w‖) ^ 5)⁻¹ * ‖w‖ :=
-  integrable_weight_norm hE
 
 end ThreeDimensional
 

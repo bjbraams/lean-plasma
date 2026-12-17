@@ -66,9 +66,12 @@ variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
 the linearized equations of continuity and momentum and Gauss's law, for a species of density `n`
 and temperature `T` with adiabatic index `γ` and a fixed neutralizing background. -/
 structure IsLangmuirMode (T : Temperature) (γ n k : ℝ) (ω n₁ v₁ E₁ : ℂ) : Prop where
+  /-- The continuity equation `ω n₁ = k n v₁`. -/
   continuity : ω * n₁ = k * n * v₁
+  /-- The momentum equation `-i ω m n v₁ = q n E₁ - i k γ k_B T n₁`. -/
   momentum : -I * ω * (s.mass * n * v₁) =
     s.charge * n * E₁ - I * k * (γ * ((kB * T : ℝ) : ℂ) * n₁)
+  /-- Gauss's law `i k ε₀ E₁ = q n₁`. -/
   gauss : I * k * 𝓕.ε₀ * E₁ = s.charge * n₁
 
 variable {𝓕 kB s} {T Te Ti : Temperature} {γ γe γi n k : ℝ} {ω : ℂ}
@@ -136,10 +139,14 @@ and `φ` of the potential satisfy the linearized equations of ion sound. The ion
 `s` of density `n`. The electrons have the opposite charge and are in equilibrium at temperature
 `Te` in the potential. -/
 structure IsIonSoundMode (Te Ti : Temperature) (γi n k : ℝ) (ω ni vi ne φ : ℂ) : Prop where
+  /-- The ion continuity equation `ω nᵢ = k n vᵢ`. -/
   continuity : ω * ni = k * n * vi
+  /-- The ion momentum equation `ω m n vᵢ = k (q n φ + γᵢ k_B Tᵢ nᵢ)`. -/
   momentum : ω * (s.mass * n * vi) =
     k * (s.charge * n * φ + γi * ((kB * Ti : ℝ) : ℂ) * ni)
+  /-- The Boltzmann relation of the electrons, `k_B Tₑ nₑ = n q φ`. -/
   electrons : ((kB * Te : ℝ) : ℂ) * ne = n * s.charge * φ
+  /-- Poisson's equation `ε₀ k² φ = q (nᵢ - nₑ)`. -/
   poisson : 𝓕.ε₀ * k ^ 2 * φ = s.charge * (ni - ne)
 
 variable (𝓕 kB s) in
@@ -227,9 +234,12 @@ quasineutral plasma. The pressure of the electrons responds with the adiabatic i
 inertia is neglected. -/
 structure IsQuasineutralSoundMode (Te Ti : Temperature) (γe γi n k : ℝ) (ω n₁ vi φ : ℂ) :
     Prop where
+  /-- The ion continuity equation `ω n₁ = k n vᵢ`. -/
   continuity : ω * n₁ = k * n * vi
+  /-- The ion momentum equation `ω m n vᵢ = k (q n φ + γᵢ k_B Tᵢ n₁)`. -/
   momentum : ω * (s.mass * n * vi) =
     k * (s.charge * n * φ + γi * ((kB * Ti : ℝ) : ℂ) * n₁)
+  /-- The electron pressure balances the electric force, `γₑ k_B Tₑ n₁ = n q φ`. -/
   electrons : γe * ((kB * Te : ℝ) : ℂ) * n₁ = n * s.charge * φ
 
 /-- The dispersion relation of ion sound in a quasineutral plasma is

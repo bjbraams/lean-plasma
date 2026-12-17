@@ -42,8 +42,8 @@ is no root for large `κ`.
 - `finite_setOf_im_pos_eq` : The set of the roots is finite.
 - `halfPlaneRootCount_add_card` : The formula for the number of roots.
 - `halfPlaneRootCount_eq_zero_iff` : The number is zero if and only if there is no root.
-
 - `eventually_halfPlaneRootCount_eq_add_card` : The local variation of the number of roots.
+
 ## iii. Table of contents
 
 - A. Values near the boundary
