@@ -31,6 +31,10 @@ by `p = γ m v`, where `γ` is the Lorentz factor `1 / √(1 - ‖v‖² / c²)`
 The kinetic energy changes at the rate `⟪dp/dt, v⟫` for every motion, as in nonrelativistic
 mechanics.
 
+The declarations extend the structure `ClassicalMechanics.ChargedParticle` of
+`PhyslibAlpha/ClassicalMechanics/ChargedParticle`, which holds the nonrelativistic mechanics of the
+particle, and they are in its namespace.
+
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.lorentzFactor` : The Lorentz factor as a function of the
@@ -67,9 +71,6 @@ mechanics.
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
-
 
 open Time InnerProductSpace
 
@@ -306,20 +307,20 @@ lemma deriv_lorentzFactor {t : Time} (hp : DifferentiableAt ℝ p t) :
 
 /-- The rate of change `⟪dp/dt, v⟫ / (m c²)` of the Lorentz factor for a momentum that depends on a
 real variable. -/
-lemma hasDerivAt_lorentzFactor {q : ℝ → EuclideanSpace ℝ (Fin 3)} {q' : EuclideanSpace ℝ (Fin 3)}
-    {t : ℝ} (hq : HasDerivAt q q' t) :
-    HasDerivAt (fun t => s.lorentzFactor c (q t))
-      (⟪q', s.relativisticVelocity c (q t)⟫_ℝ / (s.mass * c ^ 2)) t := by
+lemma hasDerivAt_lorentzFactor {p : ℝ → EuclideanSpace ℝ (Fin 3)} {p' : EuclideanSpace ℝ (Fin 3)}
+    {t : ℝ} (hp : HasDerivAt p p' t) :
+    HasDerivAt (fun t => s.lorentzFactor c (p t))
+      (⟪p', s.relativisticVelocity c (p t)⟫_ℝ / (s.mass * c ^ 2)) t := by
   have hm := s.mass_pos
   have hc := c.pos
-  have hg := s.lorentzFactor_pos c (q t)
-  have h1 : HasDerivAt (fun t => ‖q t‖ ^ 2) (2 * ⟪q t, q'⟫_ℝ) t := hq.norm_sq
-  have h2 : HasDerivAt (fun t => 1 + ‖q t‖ ^ 2 / (s.mass * c) ^ 2)
-      (2 * ⟪q t, q'⟫_ℝ / (s.mass * c) ^ 2) t := (h1.div_const _).const_add 1
+  have hg := s.lorentzFactor_pos c (p t)
+  have h1 : HasDerivAt (fun t => ‖p t‖ ^ 2) (2 * ⟪p t, p'⟫_ℝ) t := hp.norm_sq
+  have h2 : HasDerivAt (fun t => 1 + ‖p t‖ ^ 2 / (s.mass * c) ^ 2)
+      (2 * ⟪p t, p'⟫_ℝ / (s.mass * c) ^ 2) t := (h1.div_const _).const_add 1
   have hd := h2.sqrt (by positivity)
   refine hd.congr_deriv ?_
-  change _ / (2 * s.lorentzFactor c (q t)) = _
-  rw [relativisticVelocity, real_inner_smul_right, real_inner_comm q']
+  change _ / (2 * s.lorentzFactor c (p t)) = _
+  rw [relativisticVelocity, real_inner_smul_right, real_inner_comm p']
   field_simp
 
 /-- The relativistic kinetic energy is a differentiable function of time if the momentum is. -/

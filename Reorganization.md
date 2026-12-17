@@ -93,7 +93,7 @@ Namespace `ClassicalMechanics.ChargedParticle`, upstream `PhyslibAlpha/Classical
 |---|---|---|
 | `ParticleMotion/Relativistic/Momentum` | `Relativity/Special/ChargedParticle/Momentum` | already `LorentzGroup.Boosts`, `SpeedOfLight`; `ProperTime` |
 | `ParticleMotion/Relativistic/Trajectory` | `Relativity/Special/ChargedParticle/EquationOfMotion` | `Momentum`, `lorentzForce` |
-| `ParticleMotion/Relativistic/LongitudinalBoost` | `Relativity/Special/ChargedParticle/LongitudinalBoost` | `LorentzGroup.Boosts` |
+| `ParticleMotion/Relativistic/LongitudinalBoost` | `Relativity/Special/ChargedParticle/BoostedMomentum` | `LorentzGroup.Boosts` |
 | `ParticleMotion/Relativistic/UniformMagneticField` | `Relativity/Special/ChargedParticle/UniformMagneticField` | `Gyrofrequency` |
 | `ParticleMotion/Relativistic/RadiatedPower` | `Electromagnetism/PointParticle/Radiation/Power` | already `FreeSpace` |
 | `ParticleMotion/Relativistic/RadiationReaction` | `Electromagnetism/PointParticle/Radiation/Reaction` | `Radiation/Power` |

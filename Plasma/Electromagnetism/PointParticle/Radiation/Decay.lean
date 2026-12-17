@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Plasma.Relativity.Special.ChargedParticle.LongitudinalBoost
+public import Plasma.Relativity.Special.ChargedParticle.BoostedMomentum
 public import Plasma.Electromagnetism.PointParticle.Radiation.Reaction
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
@@ -377,7 +377,7 @@ private lemma IsRelativisticTrajectoryOn.γ_bounds (hb : ‖b‖ = 1)
       LorentzGroup.γ (w / 𝓕.c) ≤ s.lorentzFactor 𝓕.c (p 0) := by
   rw [h.velocity_eq 0 (by simp)] at hv
   have hw : |w| < 𝓕.c := hv ▸ abs_inner_relativisticVelocity_lt hb (p 0)
-  exact ⟨γ_pos hw, γ_sq_mul_one_sub hw, hv ▸ γ_le_lorentzFactor hb (p 0)⟩
+  exact ⟨LorentzGroup.γ_pos (SpeedOfLight.abs_div_lt_one hw), LorentzGroup.γ_sq_mul_one_sub (SpeedOfLight.abs_div_lt_one hw), hv ▸ γ_le_lorentzFactor hb (p 0)⟩
 
 /-- The ratio `γ / Γ`, the Lorentz factor in the frame that moves along the magnetic field with the
 particle, for the solution of the equation of motion. -/

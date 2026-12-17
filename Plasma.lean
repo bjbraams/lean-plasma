@@ -196,9 +196,10 @@ public import Plasma.Reconnection.ResistiveLayer
 public import Plasma.Reconnection.RutherfordIsland
 public import Plasma.Reconnection.SweetParker
 public import Plasma.Reconnection.TearingIndex
+public import Plasma.Relativity.Special.ChargedParticle.BoostedMomentum
+public import Plasma.Relativity.Special.ChargedParticle.Energy
 public import Plasma.Relativity.Special.ChargedParticle.EquationOfMotion
 public import Plasma.Relativity.Special.ChargedParticle.FourVelocity
-public import Plasma.Relativity.Special.ChargedParticle.LongitudinalBoost
 public import Plasma.Relativity.Special.ChargedParticle.Momentum
 public import Plasma.Relativity.Special.ChargedParticle.UniformMagneticField
 public import Plasma.Sheath.BohmCriterion

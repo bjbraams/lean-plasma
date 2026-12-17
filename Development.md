@@ -174,9 +174,12 @@ The maintainers want particle motion in a field under classical mechanics (Secti
 particles therefore come in several steps.
 
 1. The particle, its momentum, the Lorentz force, the equation of motion and the energy laws. This
-   is submitted and awaits review (Section 8).
-2. Nonrelativistic gyration in a uniform field, GYRO.1 to GYRO.5.
-3. Relativistic momentum, energy and gyration, RELKIN.1 to RELKIN.3.
+   was merged on 2026-12-17 as Physlib PR #2379.
+2. Relativistic kinematics: the momentum, the equation of motion, the energy `γ m c² + q φ(x)`,
+   the boosted momentum and the four-velocity, in `PhyslibAlpha/Relativity/Special/ChargedParticle/`.
+   This is prepared on the branch `relativistic-kinematics` of the Physlib fork.
+3. Nonrelativistic and relativistic gyration in a uniform field, GYRO.1 to GYRO.5 and the gyration
+   part of RELKIN.1 to RELKIN.3.
 4. Radiated power and radiation reaction in a uniform magnetic field, RADN.1 to RADN.3.
 
 Learn from the review of the first step before preparing the others in final form.

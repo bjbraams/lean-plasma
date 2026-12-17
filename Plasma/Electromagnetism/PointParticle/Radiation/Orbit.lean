@@ -39,9 +39,9 @@ equation of motion in the laboratory frame.
   across the field.
 - `ClassicalMechanics.ChargedParticle.hasDerivAt_radiatingMomentum` : It satisfies the equation of
   motion.
-- `ClassicalMechanics.ChargedParticle.radiatingForce_longitudinalBoost` : The force in the
+- `ClassicalMechanics.ChargedParticle.radiatingForce_boostedMomentum` : The force in the
   laboratory frame.
-- `ClassicalMechanics.ChargedParticle.hasDerivAt_longitudinalBoost` : From a motion across the field
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_boostedMomentum` : From a motion across the field
   one obtains a motion with a velocity along the field.
 - `ClassicalMechanics.ChargedParticle.exists_radiating_trajectory` : The motion exists for every
   initial position and momentum.
@@ -233,15 +233,15 @@ lemma hasDerivAt_radiatingMomentum (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB 
 /-- The force on a particle with the velocity `w` along the field. Its transverse part is the force
 that belongs to the transverse momentum `q`, divided by `Γ`. Its part along the field is
 `-m w (γ(q)² - 1) / τ`. -/
-lemma radiatingForce_longitudinalBoost (hb : ‖b‖ = 1) {w : ℝ} (hw : |w| < 𝓕.c)
+lemma radiatingForce_boostedMomentum (hb : ‖b‖ = 1) {w : ℝ} (hw : |w| < 𝓕.c)
     {q : EuclideanSpace ℝ (Fin 3)} (hqb : ⟪q, b⟫_ℝ = 0) (t : Time) (x : Space) :
-    s.radiatingForce 𝓕 b B t x (s.relativisticVelocity 𝓕.c (s.longitudinalBoost 𝓕.c b w q)) =
+    s.radiatingForce 𝓕 b B t x (s.relativisticVelocity 𝓕.c (s.boostedMomentum 𝓕.c b w q)) =
       (LorentzGroup.γ (w / 𝓕.c))⁻¹ •
           s.radiatingForce 𝓕 b B t x (s.relativisticVelocity 𝓕.c q) -
         (s.mass * w * ((s.lorentzFactor 𝓕.c q ^ 2 - 1) / s.radiativeDecayTime 𝓕 B)) • b := by
   have hc := 𝓕.c.pos
   have hm := s.mass_pos
-  have hΓ := γ_pos hw
+  have hΓ := LorentzGroup.γ_pos (SpeedOfLight.abs_div_lt_one hw)
   have hub : ⟪s.relativisticVelocity 𝓕.c q, b⟫_ℝ = 0 := by
     rw [relativisticVelocity, real_inner_smul_left, hqb, mul_zero]
   have hcross : (w • b + (LorentzGroup.γ (w / 𝓕.c))⁻¹ • s.relativisticVelocity 𝓕.c q) ⨯ₑ₃
@@ -263,8 +263,8 @@ lemma radiatingForce_longitudinalBoost (hb : ‖b‖ = 1) {w : ℝ} (hw : |w| < 
     rw [radiativeDecayTime]
     field_simp
   rw [hk, radiatingForce, radiatingForce, magneticReactionForce, magneticReactionForce,
-    ← s.lorentzFactor_eq_γ, ← s.lorentzFactor_eq_γ, lorentzFactor_longitudinalBoost hb hw hqb,
-    relativisticVelocity_longitudinalBoost hb hw hqb, lorentzForce, lorentzForce, hcross, hn, hn',
+    ← s.lorentzFactor_eq_γ, ← s.lorentzFactor_eq_γ, lorentzFactor_boostedMomentum hb hw hqb,
+    relativisticVelocity_boostedMomentum hb hw hqb, lorentzForce, lorentzForce, hcross, hn, hn',
     cross_smul_left]
   simp only [Pi.zero_apply, zero_add]
   module
@@ -272,18 +272,18 @@ lemma radiatingForce_longitudinalBoost (hb : ‖b‖ = 1) {w : ℝ} (hw : |w| < 
 /-- Let the momentum `q` be a solution of the equation of motion that is perpendicular to the
 magnetic field. The momentum with the velocity `w` along the field and the transverse part `q` at
 the time `t / Γ` is then also a solution. -/
-lemma hasDerivAt_longitudinalBoost (hb : ‖b‖ = 1) {w : ℝ} (hw : |w| < 𝓕.c)
+lemma hasDerivAt_boostedMomentum (hb : ‖b‖ = 1) {w : ℝ} (hw : |w| < 𝓕.c)
     {q : ℝ → EuclideanSpace ℝ (Fin 3)} (hqb : ∀ t, ⟪q t, b⟫_ℝ = 0) {t : ℝ} (t' : Time) (x : Space)
     (hd : HasDerivAt q (s.radiatingForce 𝓕 b B t' x
       (s.relativisticVelocity 𝓕.c (q (t / LorentzGroup.γ (w / 𝓕.c)))))
         (t / LorentzGroup.γ (w / 𝓕.c))) :
-    HasDerivAt (fun t => s.longitudinalBoost 𝓕.c b w (q (t / LorentzGroup.γ (w / 𝓕.c))))
+    HasDerivAt (fun t => s.boostedMomentum 𝓕.c b w (q (t / LorentzGroup.γ (w / 𝓕.c))))
       (s.radiatingForce 𝓕 b B t' x (s.relativisticVelocity 𝓕.c
-        (s.longitudinalBoost 𝓕.c b w (q (t / LorentzGroup.γ (w / 𝓕.c)))))) t := by
+        (s.boostedMomentum 𝓕.c b w (q (t / LorentzGroup.γ (w / 𝓕.c)))))) t := by
   have hc := 𝓕.c.pos
   have hm := s.mass_pos
-  have hΓ := γ_pos hw
-  rw [radiatingForce_longitudinalBoost hb hw (hqb _)]
+  have hΓ := LorentzGroup.γ_pos (SpeedOfLight.abs_div_lt_one hw)
+  rw [radiatingForce_boostedMomentum hb hw (hqb _)]
   set Γ := LorentzGroup.γ (w / 𝓕.c) with hΓdef
   have hline : HasDerivAt (fun t : ℝ => t / Γ) (1 / Γ) t := (hasDerivAt_id t).div_const Γ
   have hq := hd.scomp t hline
@@ -358,23 +358,23 @@ lemma exists_radiating_trajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB :
     ∃ x p, s.IsRelativisticTrajectoryOn 𝓕.c (s.radiatingForce 𝓕 b B) {t | 0 ≤ t.val} x p ∧
       x 0 = x₀ ∧ p 0 = p₀ := by
   have hw := abs_inner_relativisticVelocity_lt (s := s) (c := 𝓕.c) hb p₀
-  have hp₀ := longitudinalBoost_eq (s := s) (c := 𝓕.c) hb p₀
+  have hp₀ := boostedMomentum_eq (s := s) (c := 𝓕.c) hb p₀
   set w := ⟪s.relativisticVelocity 𝓕.c p₀, b⟫_ℝ
   set q₀ := p₀ - ⟪p₀, b⟫_ℝ • b with hq₀def
   have hqb : ⟪q₀, b⟫_ℝ = 0 := by
     rw [hq₀def, inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq, hb]
     ring
-  have hΓ := γ_pos hw
+  have hΓ := LorentzGroup.γ_pos (SpeedOfLight.abs_div_lt_one hw)
   rcases eq_or_ne q₀ 0 with h0 | h0
   · obtain ⟨x, p, h, hx, hp⟩ := exists_trajectory_of_hasDerivAt (s := s) (𝓕 := 𝓕) (b := b) (B := B)
-      x₀ (P := fun _ => s.longitudinalBoost 𝓕.c b w 0) isOpen_univ (fun t _ => Set.mem_univ t)
+      x₀ (P := fun _ => s.boostedMomentum 𝓕.c b w 0) isOpen_univ (fun t _ => Set.mem_univ t)
       fun t _ t' x => by
-        refine hasDerivAt_longitudinalBoost hb hw (q := fun _ => 0) (by simp) t' x ?_
+        refine hasDerivAt_boostedMomentum hb hw (q := fun _ => 0) (by simp) t' x ?_
         refine (hasDerivAt_const _ _).congr_deriv ?_
         simp [relativisticVelocity, radiatingForce, lorentzForce, magneticReactionForce]
     exact ⟨x, p, h, hx, hp.trans (h0 ▸ hp₀)⟩
   · obtain ⟨x, p, h, hx, hp⟩ := exists_trajectory_of_hasDerivAt (s := s) (𝓕 := 𝓕) (b := b) (B := B)
-      x₀ (P := fun t => s.longitudinalBoost 𝓕.c b w
+      x₀ (P := fun t => s.boostedMomentum 𝓕.c b w
         (s.radiatingMomentum 𝓕 b B q₀ (t / LorentzGroup.γ (w / 𝓕.c))))
       (S := {t | 0 < s.decayPhase 𝓕 B q₀ (t / LorentzGroup.γ (w / 𝓕.c))})
       (by
@@ -382,7 +382,7 @@ lemma exists_radiating_trajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB :
         unfold decayPhase
         fun_prop)
       (fun t ht => decayPhase_pos hq hB h0 (div_nonneg ht hΓ.le))
-      fun t ht t' x => hasDerivAt_longitudinalBoost hb hw (inner_radiatingMomentum hqb) t' x
+      fun t ht t' x => hasDerivAt_boostedMomentum hb hw (inner_radiatingMomentum hqb) t' x
         (hasDerivAt_radiatingMomentum hb hq hB h0 hqb ht t' x)
     refine ⟨x, p, h, hx, hp.trans ?_⟩
     rw [zero_div, radiatingMomentum_zero h0, hp₀]

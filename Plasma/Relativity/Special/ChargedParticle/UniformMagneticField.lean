@@ -61,9 +61,6 @@ momentum perpendicular to the field.
 
 namespace ClassicalMechanics
 
-open Plasma
-
-
 open Time Space InnerProductSpace Electromagnetism Matrix
 
 namespace ChargedParticle
@@ -101,7 +98,7 @@ constant `γ m`. -/
 lemma IsRelativisticTrajectory.momentum_eq_smul_of_magnetic {B : MagneticField}
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t₀ t : Time) :
     p t = (s.lorentzFactor c (p t₀) * s.mass) • ∂ₜᵥ x t := by
-  rw [h.velocity_eq, h.lorentzFactor_conserved_of_magnetic t₀ t,
+  rw [h.velocity_eq, h.lorentzFactor_conserved t₀ t,
     lorentzFactor_mul_mass_smul_relativisticVelocity]
 
 /-- A relativistic trajectory in a magnetic field without an electric field is a nonrelativistic

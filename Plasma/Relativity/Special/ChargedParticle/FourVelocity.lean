@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
 public import Plasma.Relativity.Special.ChargedParticle.Momentum
 public import Plasma.SpaceAndTime.Space.CrossProductIdentities
+import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!
 
 # The four-velocity of a particle with a given momentum
@@ -24,12 +25,16 @@ velocity in the frame is `c` times the spatial part divided by the time componen
 four-velocity arises from exactly one momentum.
 
 For a momentum that depends on the time `t` of the frame, the four-velocity changes at the rate
-`(⟪dp/dt, v⟫ / (m c²), (dp/dt) / (m c))`. When `dp/dt` is the Lorentz force `q (E + v ⨯ B)`, the
-rate of change with respect to the proper time `τ`, with `dτ/dt = 1 / γ`, is
-`du/dτ = (q / (m c)) (⟪E, u_s⟫, u₀ E + c u_s ⨯ B)`. Here `u₀` and `u_s` are the time component
-and the spatial part of `u`. The right-hand side depends linearly on `u` alone. It is the
-component form of the covariant equation of motion `m dU^μ/dτ = q F^μ_ν U^ν` for the
-four-velocity `U = c u` with the dimension of a velocity, in SI units.
+`(⟪dp/dt, v⟫ / (m c²), (dp/dt) / (m c))`. The proper time `τ` of the particle satisfies
+`dτ/dt = 1 / γ`. Let `dp/dt` be the Lorentz force `q (E + v ⨯ B)`. Then the rate of change with
+respect to the proper time is `du/dτ = (q / (m c)) (⟪E, u_s⟫, u₀ E + c u_s ⨯ B)`. Here `u₀` and
+`u_s` are the time component and the spatial part of `u`. The right-hand side depends linearly on
+`u` alone. It is the component form of the covariant equation of motion `m dU^μ/dτ = q F^μ_ν U^ν`
+for the four-velocity `U = c u` with the dimension of a velocity, in SI units.
+
+The declarations extend the structure `ClassicalMechanics.ChargedParticle` of
+`PhyslibAlpha/ClassicalMechanics/ChargedParticle`, which holds the nonrelativistic mechanics of the
+particle, and they are in its namespace.
 
 ## ii. Key results
 
@@ -61,8 +66,6 @@ four-velocity `U = c u` with the dimension of a velocity, in SI units.
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
 
 open InnerProductSpace Matrix
 
@@ -135,42 +138,42 @@ lemma fourVelocity_injective : Function.Injective (s.fourVelocity c) := fun p p'
 
 -/
 
-/-- For a momentum `q` that depends on the time of the frame, the four-velocity changes at the
+/-- For a momentum `p` that depends on the time of the frame, the four-velocity changes at the
 rate `(⟪dq/dt, v⟫ / (m c²), (dq/dt) / (m c))`, where `v` is the velocity. -/
-lemma hasDerivAt_fourVelocity {q : ℝ → EuclideanSpace ℝ (Fin 3)} {q' : EuclideanSpace ℝ (Fin 3)}
-    {t : ℝ} (hq : HasDerivAt q q' t) :
-    HasDerivAt (fun t => (s.fourVelocity c (q t)).1)
+lemma hasDerivAt_fourVelocity {p : ℝ → EuclideanSpace ℝ (Fin 3)} {p' : EuclideanSpace ℝ (Fin 3)}
+    {t : ℝ} (hp : HasDerivAt p p' t) :
+    HasDerivAt (fun t => (s.fourVelocity c (p t)).1)
       (Lorentz.Vector.ofTemporalComponent
-          (⟪q', s.relativisticVelocity c (q t)⟫_ℝ / (s.mass * c ^ 2)) +
-        Lorentz.Vector.ofSpatialComponent ((s.mass * c)⁻¹ • q')) t := by
+          (⟪p', s.relativisticVelocity c (p t)⟫_ℝ / (s.mass * c ^ 2)) +
+        Lorentz.Vector.ofSpatialComponent ((s.mass * c)⁻¹ • p')) t := by
   have hm := s.mass_ne_zero
   have hc := c.pos.ne'
-  have hg := s.lorentzFactor_ne_zero c (q t)
+  have hg := s.lorentzFactor_ne_zero c (p t)
   refine (Lorentz.Velocity.hasDerivAt_ofSpatialPart
-    (hq.const_smul (s.mass * c)⁻¹)).congr_deriv ?_
+    (HasDerivAt.const_smul (s.mass * c)⁻¹ hp)).congr_deriv ?_
   rw [Pi.smul_apply, sqrt_one_add_norm_sq_eq_lorentzFactor, relativisticVelocity,
-    real_inner_smul_left, real_inner_smul_right, real_inner_smul_right, real_inner_comm q']
+    real_inner_smul_left, real_inner_smul_right, real_inner_smul_right, real_inner_comm p']
   congr 2
   field_simp
 
-/-- The equation of motion under the Lorentz force in covariant form. If the momentum `q` changes
+/-- The equation of motion under the Lorentz force in covariant form. If the momentum `p` changes
 at the rate `q (e + v ⨯ b)`, with the velocity `v` and the values `e` and `b` of the electric and
 magnetic field at the particle, then the four-velocity `u` changes at the rate `1 / γ` times
 `(q / (m c)) (⟪e, u_s⟫, u₀ e + c u_s ⨯ b)`. The factor `1 / γ` is `dτ/dt` for the proper time `τ`,
 so the second factor is `du/dτ`, and it depends on the four-velocity alone. -/
-lemma hasDerivAt_fourVelocity_lorentzForce {q : ℝ → EuclideanSpace ℝ (Fin 3)}
+lemma hasDerivAt_fourVelocity_lorentzForce {p : ℝ → EuclideanSpace ℝ (Fin 3)}
     {e b : EuclideanSpace ℝ (Fin 3)} {t : ℝ}
-    (hq : HasDerivAt q (s.charge • (e + s.relativisticVelocity c (q t) ⨯ₑ₃ b)) t) :
-    HasDerivAt (fun t => (s.fourVelocity c (q t)).1)
-      ((s.fourVelocity c (q t)).1.timeComponent⁻¹ • (s.charge / (s.mass * c)) •
-        (Lorentz.Vector.ofTemporalComponent ⟪e, (s.fourVelocity c (q t)).1.spatialPart⟫_ℝ +
-          Lorentz.Vector.ofSpatialComponent ((s.fourVelocity c (q t)).1.timeComponent • e +
-            (c : ℝ) • (s.fourVelocity c (q t)).1.spatialPart ⨯ₑ₃ b))) t := by
+    (hp : HasDerivAt p (s.charge • (e + s.relativisticVelocity c (p t) ⨯ₑ₃ b)) t) :
+    HasDerivAt (fun t => (s.fourVelocity c (p t)).1)
+      ((s.fourVelocity c (p t)).1.timeComponent⁻¹ • (s.charge / (s.mass * c)) •
+        (Lorentz.Vector.ofTemporalComponent ⟪e, (s.fourVelocity c (p t)).1.spatialPart⟫_ℝ +
+          Lorentz.Vector.ofSpatialComponent ((s.fourVelocity c (p t)).1.timeComponent • e +
+            (c : ℝ) • (s.fourVelocity c (p t)).1.spatialPart ⨯ₑ₃ b))) t := by
   have hm := s.mass_ne_zero
   have hc := c.pos.ne'
-  have hg := s.lorentzFactor_ne_zero c (q t)
+  have hg := s.lorentzFactor_ne_zero c (p t)
   rw [timeComponent_fourVelocity, spatialPart_fourVelocity]
-  refine (s.hasDerivAt_fourVelocity c hq).congr_deriv ?_
+  refine (s.hasDerivAt_fourVelocity c hp).congr_deriv ?_
   have hlin (a x : ℝ) (w : EuclideanSpace ℝ (Fin 3)) :
       a • (Lorentz.Vector.ofTemporalComponent x + Lorentz.Vector.ofSpatialComponent w :
         Lorentz.Vector 3) =
