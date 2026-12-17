@@ -23,10 +23,10 @@ fields that are tangential at the faces.
 
 ## ii. Key results
 
-- `Plasma.pointOfCoord` : The point with given coordinates.
-- `Plasma.boxFlux` : The flux through the faces of a box.
-- `Plasma.integral_box_div_eq_boxFlux` : The divergence theorem for a box.
-- `Plasma.integral_box_div_eq_zero` : The integral of a divergence is zero if fluxes cancel.
+- `Space.pointOfCoord` : The point with given coordinates.
+- `Space.boxFlux` : The flux through the faces of a box.
+- `Space.integral_box_div_eq_boxFlux` : The divergence theorem for a box.
+- `Space.integral_box_div_eq_zero` : The integral of a divergence is zero if fluxes cancel.
 
 ## iii. Table of contents
 
@@ -41,7 +41,7 @@ fields that are tangential at the faces.
 
 @[expose] public section
 
-namespace Plasma
+namespace Space
 
 open Space MeasureTheory
 
@@ -141,4 +141,4 @@ lemma pointOfCoord_update (y : Fin 3 → ℝ) (i : Fin 3) (c d : ℝ) :
   · have h0 : (basis i : Space) j = 0 := by rw [basis_apply, ite_eq_right (Ne.symm hj)]
     simpa [hj] using Or.inr h0
 
-end Plasma
+end Space

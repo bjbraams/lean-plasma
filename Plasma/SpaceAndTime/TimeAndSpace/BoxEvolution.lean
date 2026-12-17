@@ -5,11 +5,11 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.BoxIntegral
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.Integrals.Box
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 import ForMathlib.ParametricIntegral
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Time-dependent fields in a box
@@ -27,10 +27,10 @@ For periodic functions with the sides of the box as periods the flux through opp
 
 ## ii. Key results
 
-- `Plasma.deriv_integral_box` : The time derivative of an integral over a box.
-- `Plasma.deriv_integral_box_of_balance` : The integral form of a local balance.
-- `Plasma.IsBoxPeriodic` : Periodic functions.
-- `Plasma.integral_box_div_eq_zero_of_periodic` : The integral of the divergence of a periodic
+- `TimeAndSpace.deriv_integral_box` : The time derivative of an integral over a box.
+- `TimeAndSpace.deriv_integral_box_of_balance` : The integral form of a local balance.
+- `TimeAndSpace.IsBoxPeriodic` : Periodic functions.
+- `TimeAndSpace.integral_box_div_eq_zero_of_periodic` : The integral of the divergence of a periodic
   field.
 
 ## iii. Table of contents
@@ -48,7 +48,7 @@ The results are standard calculus.
 
 open MeasureTheory
 
-namespace Plasma
+namespace TimeAndSpace
 
 open Time Space Matrix
 
@@ -207,4 +207,4 @@ lemma integral_box_div_eq_zero_of_periodic {v : Space → EuclideanSpace ℝ (Fi
   refine integral_box_div_eq_zero hv hab fun i y _ => ?_
   rw [pointOfCoord_update y i (a i) (b i), hp i]
 
-end Plasma
+end TimeAndSpace

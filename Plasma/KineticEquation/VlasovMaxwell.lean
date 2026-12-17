@@ -7,7 +7,7 @@ module
 
 public import Plasma.ElectromagneticField.Momentum
 public import Plasma.KineticEquation.MomentEquations
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The Vlasov–Maxwell system
@@ -54,6 +54,8 @@ fluid equations.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

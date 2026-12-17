@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Curl
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 
@@ -28,12 +28,12 @@ azimuthal components on the axis.
 
 ## ii. Key results
 
-- `Plasma.cylindricalPoint` : The point with given cylindrical coordinates.
-- `Plasma.radialUnit`, `Plasma.azimuthalUnit`, `Plasma.axialUnit` : The frame.
-- `Plasma.grad_cylindrical` : The gradient.
-- `Plasma.div_cylindrical` : The divergence.
-- `Plasma.curl_cylindrical` : The curl.
-- `Plasma.inner_axis_eq_zero_of_axisymmetric` : Regularity on the axis.
+- `Space.cylindricalPoint` : The point with given cylindrical coordinates.
+- `Space.radialUnit`, `Space.azimuthalUnit`, `Space.axialUnit` : The frame.
+- `Space.grad_cylindrical` : The gradient.
+- `Space.div_cylindrical` : The divergence.
+- `Space.curl_cylindrical` : The curl.
+- `Space.inner_axis_eq_zero_of_axisymmetric` : Regularity on the axis.
 
 ## iii. Table of contents
 
@@ -51,7 +51,7 @@ azimuthal components on the axis.
 
 @[expose] public section
 
-namespace Plasma
+namespace Space
 
 open Space InnerProductSpace Matrix Real
 
@@ -164,9 +164,9 @@ lemma hasDerivAt_cylindricalPoint_axial {f : Space → ℝ}
 lemma grad_cylindrical {f : Space → ℝ} (hR : R ≠ 0)
     (hf : DifferentiableAt ℝ f (cylindricalPoint R φ Z)) :
     (∇ f) (cylindricalPoint R φ Z) =
-      deriv (fun R => f (cylindricalPoint R φ Z)) R • radialUnit φ +
-        (1 / R * deriv (fun φ => f (cylindricalPoint R φ Z)) φ) • azimuthalUnit φ +
-          deriv (fun Z => f (cylindricalPoint R φ Z)) Z • axialUnit := by
+      _root_.deriv (fun R => f (cylindricalPoint R φ Z)) R • radialUnit φ +
+        (1 / R * _root_.deriv (fun φ => f (cylindricalPoint R φ Z)) φ) • azimuthalUnit φ +
+          _root_.deriv (fun Z => f (cylindricalPoint R φ Z)) Z • axialUnit := by
   have h := sin_sq_add_cos_sq φ
   rw [(hasDerivAt_cylindricalPoint_radius hf).deriv, (hasDerivAt_cylindricalPoint_azimuth hf).deriv,
     (hasDerivAt_cylindricalPoint_axial hf).deriv, ← mul_assoc, one_div, inv_mul_cancel₀ hR, one_mul]
@@ -216,9 +216,9 @@ private lemma axialComponent_eq (R φ Z : ℝ) : axialComponent v R φ Z =
 `∇ ⬝ v = ∂v_R/∂R + v_R / R + (1/R) ∂v_φ/∂φ + ∂v_Z/∂Z`. -/
 lemma div_cylindrical (hR : R ≠ 0) (hv : DifferentiableAt ℝ v (cylindricalPoint R φ Z)) :
     (∇ ⬝ v) (cylindricalPoint R φ Z) =
-      deriv (fun R => radialComponent v R φ Z) R + radialComponent v R φ Z / R +
-        1 / R * deriv (fun φ => azimuthalComponent v R φ Z) φ +
-          deriv (fun Z => axialComponent v R φ Z) Z := by
+      _root_.deriv (fun R => radialComponent v R φ Z) R + radialComponent v R φ Z / R +
+        1 / R * _root_.deriv (fun φ => azimuthalComponent v R φ Z) φ +
+          _root_.deriv (fun Z => axialComponent v R φ Z) Z := by
   have h := sin_sq_add_cos_sq φ
   have hi (i : Fin 3) : DifferentiableAt ℝ (fun x => v x i) (cylindricalPoint R φ Z) := by
     fun_prop
@@ -238,12 +238,12 @@ lemma div_cylindrical (hR : R ≠ 0) (hv : DifferentiableAt ℝ v (cylindricalPo
 `∂v_φ/∂R + v_φ / R - (1/R) ∂v_R/∂φ` along `e_Z`. -/
 lemma curl_cylindrical (hR : R ≠ 0) (hv : DifferentiableAt ℝ v (cylindricalPoint R φ Z)) :
     (∇ ⨯ v) (cylindricalPoint R φ Z) =
-      (1 / R * deriv (fun φ => axialComponent v R φ Z) φ -
-          deriv (fun Z => azimuthalComponent v R φ Z) Z) • radialUnit φ +
-        (deriv (fun Z => radialComponent v R φ Z) Z -
-          deriv (fun R => axialComponent v R φ Z) R) • azimuthalUnit φ +
-        (deriv (fun R => azimuthalComponent v R φ Z) R + azimuthalComponent v R φ Z / R -
-          1 / R * deriv (fun φ => radialComponent v R φ Z) φ) • axialUnit := by
+      (1 / R * _root_.deriv (fun φ => axialComponent v R φ Z) φ -
+          _root_.deriv (fun Z => azimuthalComponent v R φ Z) Z) • radialUnit φ +
+        (_root_.deriv (fun Z => radialComponent v R φ Z) Z -
+          _root_.deriv (fun R => axialComponent v R φ Z) R) • azimuthalUnit φ +
+        (_root_.deriv (fun R => azimuthalComponent v R φ Z) R + azimuthalComponent v R φ Z / R -
+          1 / R * _root_.deriv (fun φ => radialComponent v R φ Z) φ) • axialUnit := by
   have h := sin_sq_add_cos_sq φ
   have hi (i : Fin 3) : DifferentiableAt ℝ (fun x => v x i) (cylindricalPoint R φ Z) := by
     fun_prop
@@ -321,4 +321,4 @@ lemma deriv_axis_eq_zero_of_axisymmetric {f : Space → ℝ} (hf : Differentiabl
   simp at h1 h2
   constructor <;> linarith
 
-end Plasma
+end Space

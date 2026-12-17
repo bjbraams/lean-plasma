@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 public import Plasma.Species.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace

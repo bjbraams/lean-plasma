@@ -7,7 +7,7 @@ module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # Charged particle motion in a uniform magnetic field
@@ -72,8 +72,6 @@ of the particle from the gyrocenter is the gyroradius.
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

@@ -8,8 +8,8 @@ module
 public import Physlib.FluidDynamics.CauchyFlow.Inviscid
 public import Physlib.FluidDynamics.CauchyFlow.Momentum
 public import Plasma.Magnetohydrodynamics.Basic
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Resistive magnetohydrodynamics
@@ -59,6 +59,8 @@ resistivity appears as internal energy.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix FluidDynamics
 

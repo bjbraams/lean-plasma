@@ -9,8 +9,8 @@ public import Plasma.ElectromagneticField.Momentum
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.Induction
 public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
-public import Plasma.VectorCalculus.FieldLineCurvature
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.Space.FieldLineCurvature
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Ideal magnetohydrodynamics
@@ -55,6 +55,8 @@ fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ �
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

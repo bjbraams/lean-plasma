@@ -45,8 +45,6 @@ in a tokamak.
 
 namespace ClassicalMechanics
 
-open Plasma
-
 namespace ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism

@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.Ballooning
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

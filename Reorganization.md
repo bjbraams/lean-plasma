@@ -2,7 +2,8 @@
 
 *Of 17 December 2026. The decisions of Section 2 were approved as proposed.*
 
-Progress: step 1 of Section 5 (charged-particle mechanics, with the pendulum integral) is done.
+Progress: steps 1 (charged-particle mechanics, with the pendulum integral) and 2 (space and time)
+of Section 5 are done.
 
 ## 1. Principles
 

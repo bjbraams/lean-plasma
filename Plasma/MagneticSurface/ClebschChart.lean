@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
-import Plasma.VectorCalculus.BoxEvolution
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
 import TauCeti.Analysis.ODE.Straightening
 /-!
@@ -49,6 +49,8 @@ The result is local. It gives no statement on surfaces or on the global structur
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Filter InnerProductSpace Matrix Space Topology
 open scoped ContDiff

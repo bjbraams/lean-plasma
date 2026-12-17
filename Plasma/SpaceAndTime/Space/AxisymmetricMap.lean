@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 /-!
 

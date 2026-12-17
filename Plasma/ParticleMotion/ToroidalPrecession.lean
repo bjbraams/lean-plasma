@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.ParticleMotion.BananaOrbit
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 

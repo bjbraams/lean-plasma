@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The Lagrangian of a charged particle
@@ -52,7 +52,7 @@ affect the equation of motion.
 
 namespace ClassicalMechanics
 
-open Plasma
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

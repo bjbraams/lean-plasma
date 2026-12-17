@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The canonical angular momentum in an axisymmetric field
@@ -56,8 +56,6 @@ The guiding center has a separate canonical angular momentum, the moment about t
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

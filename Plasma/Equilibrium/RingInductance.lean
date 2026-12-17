@@ -6,14 +6,14 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Equilibrium.HoopForce
-public import Plasma.VectorCalculus.Cylindrical
+public import Plasma.SpaceAndTime.Space.Cylindrical
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Plasma.VectorCalculus.CrossProduct
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The self-inductance of a thin ring
@@ -90,12 +90,12 @@ noncomputable def ringIntegral (ε : ℝ) : ℝ :=
 radii `R₁`, `R₂` and the heights `Z₁`, `Z₂`. The line elements are `R₁ e_φ dφ` and `R₂ e_φ dφ'`. -/
 noncomputable def circleMutualInductance (μ₀ R₁ Z₁ R₂ Z₂ : ℝ) : ℝ :=
   μ₀ / (4 * π) * ∫ φ in (0 : ℝ)..2 * π, ∫ φ' in (0 : ℝ)..2 * π,
-    ⟪R₁ • azimuthalUnit φ, R₂ • azimuthalUnit φ'⟫_ℝ /
-      dist (cylindricalPoint R₁ φ Z₁) (cylindricalPoint R₂ φ' Z₂)
+    ⟪R₁ • Space.azimuthalUnit φ, R₂ • Space.azimuthalUnit φ'⟫_ℝ /
+      dist (Space.cylindricalPoint R₁ φ Z₁) (Space.cylindricalPoint R₂ φ' Z₂)
 
 /-- The distance of two points in cylindrical coordinates. -/
 lemma dist_cylindricalPoint (R₁ φ Z₁ R₂ φ' Z₂ : ℝ) :
-    dist (cylindricalPoint R₁ φ Z₁) (cylindricalPoint R₂ φ' Z₂) =
+    dist (Space.cylindricalPoint R₁ φ Z₁) (Space.cylindricalPoint R₂ φ' Z₂) =
       √((R₁ - R₂) ^ 2 + (Z₁ - Z₂) ^ 2 + 4 * (R₁ * R₂) * sin ((φ' - φ) / 2) ^ 2) := by
   have h1 : 2 * sin ((φ' - φ) / 2) ^ 2 = 1 - (cos φ' * cos φ + sin φ' * sin φ) := by
     rw [← cos_sub]
@@ -104,7 +104,7 @@ lemma dist_cylindricalPoint (R₁ φ Z₁ R₂ φ' Z₂ : ℝ) :
     linarith [sin_sq_add_cos_sq ((φ' - φ) / 2)]
   rw [dist_eq_norm, Space.norm_eq, Fin.sum_univ_three]
   congr 1
-  simp [cylindricalPoint, Space.basis_apply]
+  simp [Space.cylindricalPoint, Space.basis_apply]
   linear_combination (-(2 * (R₁ * R₂))) * h1 + R₁ ^ 2 * sin_sq_add_cos_sq φ +
     R₂ ^ 2 * sin_sq_add_cos_sq φ'
 
@@ -150,12 +150,13 @@ lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h�
   have hper : Function.Periodic g (2 * π) := fun θ => by simp only [hg, cos_add_two_pi, hsq]
   have heven (θ : ℝ) : g (-θ) = g θ := by simp only [hg, cos_neg, neg_div, sin_neg, neg_sq]
   -- The integrand depends on the difference of the angles only.
-  have h3 (φ φ' : ℝ) : ⟪R₁ • azimuthalUnit φ, R₂ • azimuthalUnit φ'⟫_ℝ /
-      dist (cylindricalPoint R₁ φ Z₁) (cylindricalPoint R₂ φ' Z₂) =
+  have h3 (φ φ' : ℝ) : ⟪R₁ • Space.azimuthalUnit φ, R₂ • Space.azimuthalUnit φ'⟫_ℝ /
+      dist (Space.cylindricalPoint R₁ φ Z₁) (Space.cylindricalPoint R₂ φ' Z₂) =
         √(R₁ * R₂) * g (φ' - φ) := by
-    have e1 : ⟪R₁ • azimuthalUnit φ, R₂ • azimuthalUnit φ'⟫_ℝ = R₁ * R₂ * cos (φ' - φ) := by
+    have e1 : ⟪R₁ • Space.azimuthalUnit φ, R₂ • Space.azimuthalUnit φ'⟫_ℝ =
+        R₁ * R₂ * cos (φ' - φ) := by
       rw [real_inner_smul_left, real_inner_smul_right, Space.inner_eq_three, cos_sub]
-      simp [azimuthalUnit]
+      simp [Space.azimuthalUnit]
       ring
     have e2 : (R₁ - R₂) ^ 2 + (Z₁ - Z₂) ^ 2 + 4 * (R₁ * R₂) * sin ((φ' - φ) / 2) ^ 2 =
         R₁ * R₂ * ((d / √(R₁ * R₂)) ^ 2 + 4 * sin ((φ' - φ) / 2) ^ 2) := by

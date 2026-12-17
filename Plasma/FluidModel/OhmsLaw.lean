@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.SpaceAndTime.Space.CrossProduct
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The generalized Ohm's law

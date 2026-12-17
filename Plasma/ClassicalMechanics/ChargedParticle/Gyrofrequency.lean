@@ -52,8 +52,6 @@ motion in `Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField`.
 
 namespace ClassicalMechanics
 
-open Plasma
-
 namespace ChargedParticle
 
 variable (s : ChargedParticle)

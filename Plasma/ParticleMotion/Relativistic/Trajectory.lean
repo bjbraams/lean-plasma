@@ -7,7 +7,7 @@ module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 public import Plasma.ParticleMotion.Relativistic.Momentum
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # Relativistic motion of a charged particle

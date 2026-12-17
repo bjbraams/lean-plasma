@@ -7,8 +7,8 @@ module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
 public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
-public import Plasma.VectorCalculus.FieldLineCurvature
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.Space.FieldLineCurvature
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The drifts of a guiding center
@@ -34,7 +34,7 @@ is at most `r < 1`, then the usual drift formula has a relative error of at most
 
 ## ii. Key results
 
-- `Plasma.curl_direction_eq` : The curl of the field direction in terms of the curvature.
+- `Space.curl_direction_eq` : The curl of the field direction in terms of the curvature.
 - `ClassicalMechanics.ChargedParticle.guidingCenterForce` : The force that causes the drift.
 - `ClassicalMechanics.ChargedParticle.driftVelocity_guidingCenterForce` : The sum of the drifts.
 - `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.velocity_eq_drift` : The velocity of a
@@ -60,7 +60,7 @@ is at most `r < 1`, then the usual drift formula has a relative error of at most
 
 namespace ClassicalMechanics
 
-open Plasma
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

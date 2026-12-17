@@ -22,11 +22,11 @@ same holds for continuous differentiability of any order.
 
 ## ii. Key results
 
-- `Plasma.differentiable_fixedTime` : A differentiable field is differentiable in the position
+- `TimeAndSpace.differentiable_fixedTime` : A differentiable field is differentiable in the position
   at a fixed time.
-- `Plasma.differentiable_fixedPosition` : A differentiable field is differentiable in the time at
-  a fixed position.
-- `Plasma.contDiff_fixedTime` : A field that is `n` times continuously differentiable is so in
+- `TimeAndSpace.differentiable_fixedPosition` : A differentiable field is differentiable in the time
+  at a fixed position.
+- `TimeAndSpace.contDiff_fixedTime` : A field that is `n` times continuously differentiable is so in
   the position at a fixed time.
 
 ## iii. Table of contents
@@ -40,7 +40,7 @@ same holds for continuous differentiability of any order.
 
 @[expose] public section
 
-namespace Plasma
+namespace TimeAndSpace
 
 variable {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → Space → M}
 
@@ -65,4 +65,4 @@ lemma contDiff_fixedTime {n : WithTop ℕ∞} (hf : ContDiff ℝ n ↿f) (t : Ti
     ContDiff ℝ n (f t) :=
   hf.comp (contDiff_const.prodMk contDiff_id)
 
-end Plasma
+end TimeAndSpace

@@ -8,7 +8,7 @@ module
 public import Plasma.Species.Basic
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The kinetic equation

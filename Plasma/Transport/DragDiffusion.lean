@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Topology.Order.LeftRightNhds
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Order.Filter.AtTopBot.Field
 /-!
 

@@ -6,10 +6,10 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.KineticEquation.VlasovPoisson
-public import Plasma.VectorCalculus.BoxEvolution
+public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 import ForMathlib.ParametricIntegral
 import Plasma.KineticEquation.Casimir
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Conservation of energy in a periodic plasma
@@ -52,6 +52,8 @@ equation of continuity and Poisson's equation. A uniform background charge does 
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 public import Plasma.Collisions.CoulombScattering
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 /-!

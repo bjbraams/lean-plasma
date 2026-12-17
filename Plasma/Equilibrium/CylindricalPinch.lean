@@ -7,7 +7,7 @@ module
 
 public import ForMathlib.BesselJ
 public import Plasma.Equilibrium.Basic
-public import Plasma.VectorCalculus.Cylindrical
+public import Plasma.SpaceAndTime.Space.Cylindrical
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 

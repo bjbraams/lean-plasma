@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 public import Plasma.ClassicalMechanics.ChargedParticle.TrajectoryCurve
 public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -71,8 +71,6 @@ magnetic moment in the reduced guiding-center equations.
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

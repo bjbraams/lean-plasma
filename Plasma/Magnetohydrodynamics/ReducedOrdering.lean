@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.Reduced
-public import Plasma.VectorCalculus.BoxEvolution
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Reduced magnetohydrodynamics as a limit of resistive magnetohydrodynamics
@@ -68,6 +68,8 @@ model. The module does not compare solutions of the two systems.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

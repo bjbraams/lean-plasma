@@ -11,7 +11,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
-import Plasma.VectorCalculus.BoxEvolution
+import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 /-!
 
 # The resistive layer of the tearing mode

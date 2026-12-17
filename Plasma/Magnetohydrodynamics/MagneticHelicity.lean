@@ -8,9 +8,9 @@ module
 public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.Magnetohydrodynamics.Resistive
 public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
-public import Plasma.VectorCalculus.BoxEvolution
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The magnetic helicity
@@ -69,6 +69,8 @@ potentials.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

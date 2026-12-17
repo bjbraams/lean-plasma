@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.DisplacementEnergy
-public import Plasma.VectorCalculus.BoxEvolution
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The cross helicity
@@ -52,6 +52,8 @@ the density alone, for example when its entropy is uniform.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space Electromagnetism MeasureTheory Matrix InnerProductSpace
 

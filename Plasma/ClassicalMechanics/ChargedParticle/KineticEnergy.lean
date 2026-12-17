@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.EquationOfMotion
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The kinetic energy of a charged particle

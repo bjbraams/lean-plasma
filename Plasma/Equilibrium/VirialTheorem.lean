@@ -7,7 +7,7 @@ module
 
 public import Plasma.Equilibrium.Basic
 public import Plasma.Magnetohydrodynamics.Basic
-public import Plasma.VectorCalculus.BoxIntegral
+public import Plasma.SpaceAndTime.Space.Integrals.Box
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 

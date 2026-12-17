@@ -67,6 +67,8 @@ equilibrium, the estimates remain true, but the deviation cannot be small.
 
 namespace Plasma
 
+open TimeAndSpace
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism MeasureTheory VelocityDistribution Set

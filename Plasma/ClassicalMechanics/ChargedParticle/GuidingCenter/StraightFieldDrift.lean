@@ -10,7 +10,7 @@ public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.ODE.Gronwall
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The accuracy of the gradient drift in a straight magnetic field
@@ -66,8 +66,6 @@ are not included.
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

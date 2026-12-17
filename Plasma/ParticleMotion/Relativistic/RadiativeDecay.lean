@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Plasma.ParticleMotion.Relativistic.LongitudinalBoost
 public import Plasma.ParticleMotion.Relativistic.RadiationReaction
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The decay of the energy by radiation in a uniform magnetic field

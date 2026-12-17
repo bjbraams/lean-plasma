@@ -8,7 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Plasma.Magnetohydrodynamics.Basic
 import ForMathlib.FlowCarriedField
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The magnetic field carried by a perfectly conducting fluid
@@ -53,6 +53,8 @@ for which the integral converges is therefore constant.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

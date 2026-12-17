@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
-import Plasma.VectorCalculus.CrossProduct
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Conservation of phase space volume by guiding centers
@@ -54,7 +54,7 @@ vector field `b`. It expresses that `B*` and `E*` are the fields of the modified
 
 namespace ClassicalMechanics
 
-open Plasma
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

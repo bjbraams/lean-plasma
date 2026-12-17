@@ -7,7 +7,7 @@ module
 
 public import Plasma.ElectromagneticField.Energy
 import PhyslibAlpha.Electromagnetism.BoxChargeConservation
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The momentum of the electromagnetic field
@@ -46,6 +46,8 @@ law with the displacement current.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

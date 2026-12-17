@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The motion of a particle as a curve in a vector space

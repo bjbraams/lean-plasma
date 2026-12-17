@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.FluidModel.ConvectiveDerivative
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The double-adiabatic equations
@@ -52,6 +52,8 @@ work of the anisotropic pressure.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space InnerProductSpace Matrix
 

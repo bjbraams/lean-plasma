@@ -8,7 +8,7 @@ module
 public import Plasma.KineticEquation.DecayingVelocities
 public import Plasma.KineticEquation.VlasovMaxwell
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Moment equations and conservation laws for decaying distribution functions
@@ -59,6 +59,8 @@ moments then exist as a consequence of the decay of `f`.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

@@ -42,8 +42,6 @@ in the average.
 
 namespace ClassicalMechanics
 
-open Plasma
-
 open Complex InnerProductSpace MeasureTheory
 
 /-!

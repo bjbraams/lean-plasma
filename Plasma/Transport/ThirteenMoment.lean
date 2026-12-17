@@ -7,7 +7,7 @@ module
 
 public import Plasma.Collisions.SonineMatrix
 public import Plasma.Transport.LorentzConductivity
-public import Plasma.VectorCalculus.AxisymmetricMap
+public import Plasma.SpaceAndTime.Space.AxisymmetricMap
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Real.Pi.Bounds

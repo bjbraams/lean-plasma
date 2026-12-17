@@ -8,7 +8,7 @@ module
 public import ForMathlib.SoninePolynomial
 public import Plasma.Collisions.PitchAngleScattering
 public import Plasma.Collisions.TrialFunctions
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma

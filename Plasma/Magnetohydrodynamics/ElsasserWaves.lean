@@ -7,8 +7,8 @@ module
 
 public import Plasma.Magnetohydrodynamics.Basic
 import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Alfvén waves of any amplitude
@@ -58,6 +58,8 @@ ideal gas.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

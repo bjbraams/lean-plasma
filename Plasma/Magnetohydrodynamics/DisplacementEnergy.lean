@@ -6,10 +6,10 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.ForceOperator
-public import Plasma.VectorCalculus.BoxIntegral
-import Plasma.VectorCalculus.BoxEvolution
-public import Plasma.VectorCalculus.CrossProduct
-public import Plasma.VectorCalculus.FieldLineCurvature
+public import Plasma.SpaceAndTime.Space.Integrals.Box
+import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
+public import Plasma.SpaceAndTime.Space.FieldLineCurvature
 /-!
 
 # The potential energy of a displacement
@@ -65,6 +65,8 @@ The first three terms are nonnegative.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

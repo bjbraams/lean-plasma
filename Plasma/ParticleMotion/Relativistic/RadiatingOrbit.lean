@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
 public import Plasma.ParticleMotion.Relativistic.RadiativeDecay
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The orbit of a radiating particle in a uniform magnetic field

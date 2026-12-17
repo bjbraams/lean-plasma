@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 public import Plasma.ParticleMotion.Relativistic.Trajectory
 public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 /-!

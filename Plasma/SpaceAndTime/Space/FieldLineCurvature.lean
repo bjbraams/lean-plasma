@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The curvature of field lines
@@ -23,10 +23,10 @@ displacements of a conducting fluid.
 
 ## ii. Key results
 
-- `Plasma.fieldLineCurvature` : The curvature of the field lines.
-- `Plasma.curl_cross_self_apply` : The vector `(∇ ⨯ v) ⨯ v` for any vector field.
-- `Plasma.fieldLineCurvature_eq` : The curvature in terms of the curl of the direction.
-- `Plasma.inner_fieldLineCurvature` : The curvature in terms of the field `B`.
+- `Space.fieldLineCurvature` : The curvature of the field lines.
+- `Space.curl_cross_self_apply` : The vector `(∇ ⨯ v) ⨯ v` for any vector field.
+- `Space.fieldLineCurvature_eq` : The curvature in terms of the curl of the direction.
+- `Space.inner_fieldLineCurvature` : The curvature in terms of the field `B`.
 
 ## iii. Table of contents
 
@@ -40,7 +40,7 @@ displacements of a conducting fluid.
 
 @[expose] public section
 
-namespace Plasma
+namespace Space
 
 open Space InnerProductSpace Matrix
 
@@ -125,4 +125,4 @@ lemma curl_direction_eq {b : Space → EuclideanSpace ℝ (Fin 3)} {x : Space}
     real_inner_self_eq_norm_sq, hunit, real_inner_comm]
   module
 
-end Plasma
+end Space

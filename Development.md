@@ -158,7 +158,7 @@ have to be brought into the form described in Section 8.
    `TauCeti.Probability.Distributions.Gaussian.Moments`, which has to be replaced.
 3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
    `Plasma/ElectromagneticField/Energy.lean` and its prerequisites in
-   `Plasma/VectorCalculus/`. Physlib
+   `Plasma/SpaceAndTime/`. Physlib
    [pull request 2237](https://github.com/leanprover-community/physlib/pull/2237), open on
    15 December 2026, proposes Poynting's theorem and the conservation of magnetic
    helicity. Await its outcome and offer only what it lacks.
@@ -282,13 +282,16 @@ stated with `IsSolution`. The pendulum integral is in
 `Electromagnetism/Kinematics/ElectricField` holds a lemma of current Physlib that the pinned
 version lacks, and is deleted when the pin moves.
 
+The second step moved `VectorCalculus/` to `SpaceAndTime/`, in the namespaces `Space`, `Time`
+and `TimeAndSpace` of Physlib.
+
 General lemmas left for a separate pull request to core Physlib are that a function of `Time` with
 zero derivative is constant, and the chain rule for a function on `Space` along a path.
 
 Before a port:
 
 - Use the lemmas `Time.deriv_inner`, `Space.div_cross` and `Space.div_fun_smul` of current
-  Physlib. The copies in `Plasma/VectorCalculus/` have the same form and are then deleted. The
+  Physlib. The copies in `Plasma/SpaceAndTime/` have the same form and are then deleted. The
   rest of that directory belongs in the Physlib files on `Time` and `Space`.
 - Register the `theorem`s. There are 20 in `Plasma/`, each a result with an established name
   or role. None is in the first two contributions.
@@ -297,7 +300,7 @@ Before a port:
 - Keep proofs within 50 lines, give every module a one-line summary below the title and every
   declaration and structure field a docstring. This now holds for all modules.
 - Reduce the use of `change` and `unfold`, which the handbook discourages. None is left in
-  `Species/`, `ClassicalMechanics/ChargedParticle/` and `VectorCalculus/`.
+  `Species/`, `ClassicalMechanics/ChargedParticle/` and `SpaceAndTime/`.
 - Prefer lemmas of Mathlib, TauCeti and Physlib to local copies. A review of 17 December 2026
   replaced some twenty local proofs this way, among them the parametric integral, the mixed partial
   derivatives, the gradient, the partial derivative rules of `Space` and the integrability of

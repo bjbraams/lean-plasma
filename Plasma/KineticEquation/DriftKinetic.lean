@@ -8,7 +8,7 @@ module
 public import Physlib.Mathematics.Calculus.Divergence
 public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
 import ForMathlib.MixedPartials
-import Plasma.VectorCalculus.BoxEvolution
+import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -81,6 +81,8 @@ difference between solutions of the averaged and the truncated equations.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

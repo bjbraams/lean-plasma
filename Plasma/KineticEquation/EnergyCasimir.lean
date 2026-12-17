@@ -8,12 +8,12 @@ module
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import Plasma.Species.Basic
-public import Plasma.VectorCalculus.BoxIntegral
+public import Plasma.SpaceAndTime.Space.Integrals.Box
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
-import Plasma.VectorCalculus.CrossProduct
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Energy and Casimir functionals at a stationary state

@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.KineticEquation.MomentEquations
-public import Plasma.VectorCalculus.BoxIntegral
+public import Plasma.SpaceAndTime.Space.Integrals.Box
 import ForMathlib.ParametricIntegral
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # Conserved integrals of functions of the distribution function

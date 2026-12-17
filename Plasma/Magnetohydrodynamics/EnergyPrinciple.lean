@@ -6,11 +6,11 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.DisplacementEnergy
-public import Plasma.VectorCalculus.BoxEvolution
+public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The energy principle for a plasma in a box
@@ -68,6 +68,8 @@ derivatives of the displacement, and the argument is given here directly for the
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

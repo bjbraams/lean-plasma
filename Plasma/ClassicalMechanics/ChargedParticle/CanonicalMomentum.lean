@@ -8,8 +8,8 @@ module
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The canonical momentum of a charged particle
@@ -51,7 +51,7 @@ surface.
 
 namespace ClassicalMechanics
 
-open Plasma
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

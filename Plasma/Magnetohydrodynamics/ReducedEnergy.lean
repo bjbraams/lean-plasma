@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.Reduced
-public import Plasma.VectorCalculus.BoxEvolution
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The energy of reduced magnetohydrodynamics
@@ -53,6 +53,8 @@ the box.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space Electromagnetism MeasureTheory
 
@@ -255,7 +257,8 @@ lemma IsReducedMHD.deriv_reducedEnergyDensity (h : IsReducedMHD 𝓕 ρ η B₀ 
 variable {a b : Fin 3 → ℝ}
 
 /-- The perpendicular Laplacian of a periodic function is periodic. -/
-private lemma IsBoxPeriodic.perpLaplacian {f : Space → ℝ} (hf : IsBoxPeriodic a b f) :
+private lemma _root_.TimeAndSpace.IsBoxPeriodic.perpLaplacian {f : Space → ℝ}
+    (hf : IsBoxPeriodic a b f) :
     IsBoxPeriodic a b (perpLaplacian f) := fun i x => by
   have h0 := ((hf.space_deriv 0).space_deriv 0) i x
   have h1 := ((hf.space_deriv 1).space_deriv 1) i x

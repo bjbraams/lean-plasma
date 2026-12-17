@@ -7,8 +7,8 @@ module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.Lagrangian
 public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
-import Plasma.VectorCalculus.FixedTime
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The motion of the guiding center
@@ -69,7 +69,7 @@ approximates the motion of the particle.
 
 namespace ClassicalMechanics
 
-open Plasma
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

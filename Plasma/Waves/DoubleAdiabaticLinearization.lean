@@ -11,7 +11,7 @@ public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Curl
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Plasma.VectorCalculus.CrossProduct
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The linearization of the double-adiabatic equations

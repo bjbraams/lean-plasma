@@ -7,7 +7,7 @@ module
 
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
 public import Plasma.ClassicalMechanics.ChargedParticle.TrajectoryCurve
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The charged particle as a Newtonian system

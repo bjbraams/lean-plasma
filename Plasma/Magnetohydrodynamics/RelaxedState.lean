@@ -57,6 +57,8 @@ only constraint, is Taylor's hypothesis.
 
 namespace Plasma
 
+open TimeAndSpace
+
 open Time Space Electromagnetism MeasureTheory Matrix InnerProductSpace
 
 /-!

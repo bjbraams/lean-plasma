@@ -7,7 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Space.Origin
 public import Plasma.KineticEquation.VlasovMaxwell
-import Plasma.VectorCalculus.FixedTime
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The balance of angular momentum
@@ -43,6 +43,8 @@ This applies to the total momentum of particles and fields in the Vlasov–Maxwe
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 

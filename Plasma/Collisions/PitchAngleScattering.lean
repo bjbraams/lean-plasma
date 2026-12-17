@@ -6,14 +6,14 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
-public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.OpenPos
-import Plasma.VectorCalculus.AxisymmetricMap
+import Plasma.SpaceAndTime.Space.AxisymmetricMap
 /-!
 
 # Pitch-angle scattering in the Lorentz model

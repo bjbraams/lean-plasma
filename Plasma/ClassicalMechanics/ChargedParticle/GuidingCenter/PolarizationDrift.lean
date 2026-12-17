@@ -8,7 +8,7 @@ module
 public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Plasma.VectorCalculus.TimeDerivative
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
 # The polarization drift
@@ -60,8 +60,6 @@ The polarization drift depends on the sign of the charge and is proportional to 
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

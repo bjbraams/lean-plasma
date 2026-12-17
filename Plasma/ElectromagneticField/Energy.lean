@@ -7,9 +7,9 @@ module
 
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
-public import Plasma.VectorCalculus.CrossProduct
-import Plasma.VectorCalculus.TimeDerivative
-import Plasma.VectorCalculus.FixedTime
+public import Plasma.SpaceAndTime.Space.CrossProductIdentities
+import Plasma.SpaceAndTime.Time.DerivativeIdentities
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # The energy of the electromagnetic field
@@ -60,6 +60,8 @@ electric field if charge is conserved.
 @[expose] public section
 
 namespace Plasma
+
+open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

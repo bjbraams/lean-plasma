@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Equilibrium.Basic
-public import Plasma.VectorCalculus.Cylindrical
+public import Plasma.SpaceAndTime.Space.Cylindrical
 import ForMathlib.MixedPartials
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
