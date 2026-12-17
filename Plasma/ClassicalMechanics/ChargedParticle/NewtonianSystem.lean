@@ -28,8 +28,8 @@ and no internal forces.
 
 - `ClassicalMechanics.laboratoryFrame` : The frame at rest with the standard axes of space.
 - `ClassicalMechanics.ChargedParticle.IsTrajectory.particle` : A trajectory as a point particle.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.mass_smul_acceleration` : Newton's second law for
-  the point particle.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.mass_smul_deriv_derivVec` : Newton's second law
+  for the point particle.
 - `ClassicalMechanics.ChargedParticle.IsTrajectory.newtonianSystem` : A trajectory as a Newtonian
   system.
 
@@ -128,7 +128,7 @@ lemma particle_acceleration (h : s.IsTrajectory F x) (t : ℝ) :
   exact (h.hasDerivAt_toLaboratoryFrame_velocity t).deriv
 
 /-- Newton's second law for the point particle, with the force `F` at its position and velocity. -/
-lemma mass_smul_acceleration (h : s.IsTrajectory F x) (t : ℝ) :
+lemma mass_smul_deriv_derivVec (h : s.IsTrajectory F x) (t : ℝ) :
     s.mass • h.particle.acceleration t = toLaboratoryFrame (F ⟨t⟩ (x ⟨t⟩) (∂ₜᵥ x ⟨t⟩)) := by
   rw [particle_acceleration, ← map_smul, h.newton_second_law]
 
@@ -159,7 +159,7 @@ noncomputable def newtonianSystem (h : s.IsTrajectory F x) : NewtonianSystem 3 w
       Fintype.card_le_one_iff.mp (by rw [Multiset.card_coe, Multiset.card_singleton]) _ _
     subst hp
     funext t
-    exact (netForce_zero_singleton _ t).trans (h.mass_smul_acceleration t).symm
+    exact (netForce_zero_singleton _ t).trans (h.mass_smul_deriv_derivVec t).symm
   newton_third_law := rfl
 
 end IsTrajectory

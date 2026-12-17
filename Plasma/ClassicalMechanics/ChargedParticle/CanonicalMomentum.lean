@@ -156,7 +156,7 @@ lemma IsSolution.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
     hAi.comp (differentiable_id.prodMk h.differentiable_position)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
     differentiable_fixedPosition hA _
-  have hnewton := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w i) (h.mass_smul_acceleration t)
+  have hnewton := congrArg (fun w : EuclideanSpace ℝ (Fin 3) => w i) (h.mass_smul_deriv_derivVec t)
   simp only [lorentzForce, electricFieldOfPotentials, magneticFieldOfPotential, PiLp.smul_apply,
     PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul] at hnewton
   have hgrad : (∇ (φ t) (x t)) i = ∂[i] (φ t) (x t) := rfl

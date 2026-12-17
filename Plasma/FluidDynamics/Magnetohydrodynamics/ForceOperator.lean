@@ -165,7 +165,7 @@ lemma deriv_displacementField {ξ : Time → Space → EuclideanSpace ℝ (Fin 3
     differentiable_fixedPosition (hξ.differentiable two_ne_zero) x
   simp only [displacementField]
   rw [time_deriv_curl_commute (fun t x => ξ t x ⨯ₑ₃ B x) t x hcross]
-  simp only [Time.deriv_cross_const (hξt _)]
+  simp only [Space.time_deriv_cross_const (hξt _)]
 
 /-- The change of the pressure satisfies the linearized adiabatic law for the velocity `∂ξ/∂t`. -/
 lemma deriv_displacementPressure {ξ : Time → Space → EuclideanSpace ℝ (Fin 3)}

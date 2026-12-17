@@ -28,9 +28,10 @@ induction equation, and the product rules for a scalar field times a vector fiel
 - `Space.cross_cross_eq` : The expansion of a double cross product.
 - `Space.inner_cross_cross` : The inner product of two cross products.
 - `Space.norm_cross_le` : The norm of a cross product is at most the product of the norms.
-- `Space.cross_cross_of_norm_eq_one` : Twice the cross product with a unit vector reverses the
-  perpendicular part.
+- `Space.cross_cross_of_norm_eq_one` : Taking the cross product with a unit vector twice reverses
+  the perpendicular part.
 - `Space.hasDerivAt_cross` : The product rule for functions of a real variable.
+- `Space.time_deriv_cross_const` : The time derivative of a cross product with a constant vector.
 - `Space.div_cross` : The identity `∇ ⬝ (f ⨯ g) = g ⬝ (∇ ⨯ f) - f ⬝ (∇ ⨯ g)`.
 - `Space.curl_cross_apply` : The components of the curl of a cross product.
 - `Space.div_fun_smul`, `Space.curl_fun_smul` : The divergence and the curl of a scalar field times
@@ -94,61 +95,52 @@ lemma ext_three {v w : EuclideanSpace ℝ (Fin 3)} (h0 : v 0 = w 0) (h1 : v 1 = 
 
 ## B. Algebraic identities
 
+The identities follow from those of Mathlib for the cross product `⨯₃` on `Fin 3 → ℝ`.
+
 -/
 
 /-- The cross product is additive in its first argument. -/
 lemma cross_add_left : (u + v) ⨯ₑ₃ w = u ⨯ₑ₃ w + v ⨯ₑ₃ w := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.add_apply] <;> ring
+  simp [map_add, LinearMap.add_apply]
 
 /-- The cross product of a difference in the first argument. -/
 lemma cross_sub_left : (u - v) ⨯ₑ₃ w = u ⨯ₑ₃ w - v ⨯ₑ₃ w := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.sub_apply] <;> ring
+  simp [map_sub, LinearMap.sub_apply]
 
 /-- The cross product is additive in its second argument. -/
 lemma cross_add_right : u ⨯ₑ₃ (v + w) = u ⨯ₑ₃ v + u ⨯ₑ₃ w := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.add_apply] <;> ring
+  simp [map_add]
 
 /-- The cross product of a difference in the second argument. -/
 lemma cross_sub_right : u ⨯ₑ₃ (v - w) = u ⨯ₑ₃ v - u ⨯ₑ₃ w := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.sub_apply] <;> ring
+  simp [map_sub]
 
 /-- A scalar factor of the first argument moves out of the cross product. -/
 lemma cross_smul_left : (a • v) ⨯ₑ₃ w = a • (v ⨯ₑ₃ w) := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.smul_apply, smul_eq_mul] <;>
-  ring
+  simp [map_smul, LinearMap.smul_apply]
 
 /-- A scalar factor of the second argument moves out of the cross product. -/
 lemma cross_smul_right : v ⨯ₑ₃ (a • w) = a • (v ⨯ₑ₃ w) := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.smul_apply, smul_eq_mul] <;>
-  ring
+  simp [map_smul]
 
 /-- The cross product changes sign when its arguments are interchanged. -/
 lemma cross_anticomm : v ⨯ₑ₃ w = -(w ⨯ₑ₃ v) := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.neg_apply] <;> ring
+  beta_reduce
+  rw [← _root_.cross_anticomm (WithLp.equiv 2 _ v) (WithLp.equiv 2 _ w)]
+  simp only [WithLp.equiv_symm_apply, WithLp.toLp_neg, neg_neg]
 
 /-- The cross product of a vector with itself vanishes. -/
 lemma cross_self_eq_zero : v ⨯ₑ₃ v = 0 := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.zero_apply] <;> ring
+  simp
 
 /-- The expansion of a double cross product. -/
 lemma cross_cross_eq : (u ⨯ₑ₃ v) ⨯ₑ₃ w = ⟪u, w⟫_ℝ • v - ⟪v, w⟫_ℝ • u := by
-  apply ext_three <;>
-  simp only [cross_apply_zero, cross_apply_one, cross_apply_two, PiLp.sub_apply, PiLp.smul_apply,
-    smul_eq_mul, inner_eq_three] <;> ring
+  simp [cross_cross_eq_smul_sub_smul, EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
 
 /-- The inner product of two cross products. -/
 lemma inner_cross_cross (x : EuclideanSpace ℝ (Fin 3)) :
     ⟪u ⨯ₑ₃ v, w ⨯ₑ₃ x⟫_ℝ = ⟪u, w⟫_ℝ * ⟪v, x⟫_ℝ - ⟪u, x⟫_ℝ * ⟪v, w⟫_ℝ := by
-  simp only [inner_eq_three, cross_apply_zero, cross_apply_one, cross_apply_two]
-  ring
+  simp [EuclideanSpace.inner_eq_star_dotProduct, cross_dot_cross, dotProduct_comm]
 
 /-- The cross product is perpendicular to its first argument. -/
 lemma inner_cross_left_self : ⟪v ⨯ₑ₃ w, v⟫_ℝ = 0 := by
@@ -177,8 +169,8 @@ lemma norm_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ =
     real_inner_comm b x]
   ring
 
-/-- Twice the cross product with a unit vector `b` reverses the part of `x` perpendicular to `b`:
-`(x ⨯ b) ⨯ b = ⟪x, b⟫ b - x`. -/
+/-- Taking the cross product with a unit vector `b` twice reverses the part of `x` perpendicular to
+`b`: `(x ⨯ₑ₃ b) ⨯ₑ₃ b = ⟪x, b⟫_ℝ • b - x`. -/
 lemma cross_cross_of_norm_eq_one {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1)
     (x : EuclideanSpace ℝ (Fin 3)) : (x ⨯ₑ₃ b) ⨯ₑ₃ b = ⟪x, b⟫_ℝ • b - x := by
   rw [cross_cross_eq, real_inner_self_eq_norm_sq, hb, one_pow, one_smul]
@@ -214,6 +206,18 @@ lemma differentiable_fun_cross {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, cross_apply_zero, cross_apply_one,
     cross_apply_two] <;>
   fun_prop
+
+open Time in
+/-- The time derivative of the cross product with a constant vector `c` on the right. This is the
+companion of `Space.time_deriv_cross_commute`. -/
+lemma time_deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
+    (c : EuclideanSpace ℝ (Fin 3)) (t : Time) :
+    ∂ₜ (fun t => f t ⨯ₑ₃ c) t = ∂ₜ f t ⨯ₑ₃ c := by
+  have hneg : (fun t => f t ⨯ₑ₃ c) = -fun t => c ⨯ₑ₃ f t := by
+    funext t
+    exact cross_anticomm _ _
+  rw [hneg, Time.deriv_neg, ← time_deriv_cross_commute hf]
+  exact (cross_anticomm _ _).symm
 
 /-!
 

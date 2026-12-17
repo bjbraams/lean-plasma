@@ -25,7 +25,6 @@ the velocity `∂ₜᵥ` of a path that is displaced by a time-dependent vector.
 
 - `Time.eq_of_deriv_eq_zero` : A function of time with vanishing derivative is constant.
 - `Time.deriv_inner` : The product rule for the inner product.
-- `Time.deriv_cross_const` : The time derivative of a cross product with a constant vector.
 - `Time.deriv_comp_path` : The rate of change of a function of position along a path.
 - `Time.derivVec_vadd` : The velocity of a displaced path.
 
@@ -60,8 +59,9 @@ lemma eq_of_deriv_eq_zero {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] 
   rw [y.eq_one_smul, map_smul, ← Time.deriv_eq, h]
   simp
 
-/-- A function of time given by a function of its real coordinate has the derivative of that
-function. This is Physlib's `Time.deriv_comp_toRealCLE_of_hasDerivAt`, stated with `t.val`. -/
+/-- The time derivative of `t ↦ γ (t.val)` is the ordinary derivative of `γ`. The statement uses
+`t.val`, so that it rewrites the derivative of a function written with `t.val`, which
+`Time.deriv_comp_toRealCLE_of_hasDerivAt` does not. -/
 lemma deriv_comp_val {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {γ : ℝ → M} {t : Time}
     {v : M} (h : HasDerivAt γ v t.val) : ∂ₜ (fun t => γ t.val) t = v :=
   deriv_comp_toRealCLE_of_hasDerivAt γ t v h
@@ -83,16 +83,6 @@ lemma deriv_inner {M : Type} [NormedAddCommGroup M] [InnerProductSpace ℝ M] {f
     {t : Time} (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
     ∂ₜ (fun t => ⟪f t, g t⟫_ℝ) t = ⟪∂ₜ f t, g t⟫_ℝ + ⟪f t, ∂ₜ g t⟫_ℝ :=
   (fderiv_inner_apply ℝ hf hg 1).trans (add_comm _ _)
-
-/-- The time derivative of the cross product with a constant vector. -/
-lemma deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Differentiable ℝ f)
-    (c : EuclideanSpace ℝ (Fin 3)) (t : Time) :
-    ∂ₜ (fun t => f t ⨯ₑ₃ c) t = ∂ₜ f t ⨯ₑ₃ c := by
-  have hneg : (fun t => f t ⨯ₑ₃ c) = -fun t => c ⨯ₑ₃ f t := by
-    funext t
-    exact Space.cross_anticomm _ _
-  rw [hneg, Time.deriv_neg, ← Space.time_deriv_cross_commute hf]
-  exact (Space.cross_anticomm _ _).symm
 
 /-!
 

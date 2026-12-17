@@ -100,7 +100,7 @@ lemma IsSolution.acceleration_uniform_fields
     (h : s.IsSolution (fun t _ => E t) (fun _ _ => B • b) x) (t : Time) :
     ∂ₜ (∂ₜᵥ x) t =
       (s.charge / s.mass) • E t + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
-  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.mass_smul_acceleration, lorentzForce,
+  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.mass_smul_deriv_derivVec, lorentzForce,
     cross_smul_right, gyrofrequency]
   module
 
@@ -159,7 +159,8 @@ lemma IsSolution.deriv_gyrationRemainder
       ((hc t).hasFDerivAt.fun_const_smul B⁻¹)).fun_sub
         ((hE' t).hasFDerivAt.fun_const_smul (s.mass / (s.charge * B ^ 2)))).fderiv
     rw [hw, Time.deriv_eq, h1]
-    simp only [_root_.sub_apply, _root_.smul_apply, ← Time.deriv_eq, deriv_cross_const hE]
+    simp only [_root_.sub_apply, _root_.smul_apply, ← Time.deriv_eq,
+      Space.time_deriv_cross_const hE]
   have hbb : b ⨯ₑ₃ b = 0 := Space.cross_self_eq_zero b
   rw [hd, h.acceleration_uniform_fields, hw, polarizationDrift]
   simp only [cross_sub_left, cross_smul_left, hbb, smul_zero, sub_zero,
@@ -268,7 +269,7 @@ lemma IsSolution.derivVec_gyrationCenter
   have hc := differentiable_fun_cross hw (differentiable_const b)
   have hds : ∂ₜ (fun t => (s.gyrofrequency B)⁻¹ • (s.gyrationRemainder E b B x t ⨯ₑ₃ b)) t =
       (s.gyrofrequency B)⁻¹ • (∂ₜ (s.gyrationRemainder E b B x) t ⨯ₑ₃ b) :=
-    (Time.deriv_smul _ _ hc).trans (congrArg _ (deriv_cross_const hw b t))
+    (Time.deriv_smul _ _ hc).trans (congrArg _ (Space.time_deriv_cross_const hw b t))
   refine (derivVec_vadd (hc.fun_const_smul _) h.differentiable_position t).trans ?_
   rw [hds, h.deriv_gyrationRemainder hE hE' hEb hb hq hB, cross_sub_left, cross_smul_left,
     cross_cross_of_norm_eq_one hb, inner_gyrationRemainder_direction hE hEb hb, zero_smul,

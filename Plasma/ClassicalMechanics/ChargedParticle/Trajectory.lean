@@ -79,7 +79,7 @@ structure IsTrajectory (S : ChargedParticle)
 
 /-- Along a solution of the equation of motion the product of the mass and the acceleration is the
 Lorentz force. -/
-lemma IsSolution.mass_smul_acceleration (h : S.IsSolution E B x) (t : Time) :
+lemma IsSolution.mass_smul_deriv_derivVec (h : S.IsSolution E B x) (t : Time) :
     S.mass • ∂ₜ (∂ₜᵥ x) t = S.lorentzForce E B t (x t) (∂ₜᵥ x t) := by
   rw [← h.equationOfMotion, S.deriv_momentum h.differentiable_velocity]
 
@@ -89,7 +89,7 @@ lemma isTrajectory_lorentzForce_iff :
     S.IsTrajectory (S.lorentzForce E B) x ↔ S.IsSolution E B x :=
   ⟨fun h => ⟨h.differentiable_position, h.differentiable_velocity, fun t => by
       rw [S.deriv_momentum h.differentiable_velocity, h.newton_second_law]⟩,
-    fun h => ⟨h.differentiable_position, h.differentiable_velocity, h.mass_smul_acceleration⟩⟩
+    fun h => ⟨h.differentiable_position, h.differentiable_velocity, h.mass_smul_deriv_derivVec⟩⟩
 
 /-- A solution of the equation of motion is a trajectory under the Lorentz force. -/
 lemma IsSolution.isTrajectory (h : S.IsSolution E B x) : S.IsTrajectory (S.lorentzForce E B) x :=

@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Plasma.Species.Basic
 /-!
 
-# The gyrofrequency of a plasma species
+# The gyrofrequency of a charged particle
 
 The frequency, the period and the radius of the gyration in a magnetic field.
 
@@ -24,12 +24,14 @@ use its absolute value.
 The velocity rotates through the angle `-Ω t` about the fixed direction. Positive particles
 therefore rotate clockwise when the field points towards the observer. This module defines the
 quantities and proves their algebraic properties. The rotation is derived from the equation of
-motion in `Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField`.
+motion in the module `UniformMagneticField` of this directory.
 
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.gyrofrequency` : The signed gyrofrequency `q B / m`.
 - `ClassicalMechanics.ChargedParticle.gyroperiod` : The period `2 π / |Ω|`.
+- `ClassicalMechanics.ChargedParticle.gyrofrequency_mul_gyroperiod` : The phase advances by `± 2 π`
+  in one period.
 - `ClassicalMechanics.ChargedParticle.gyroradius` : The radius `v / |Ω|` of the orbit at
   perpendicular speed `v`.
 
@@ -62,8 +64,8 @@ variable (s : ChargedParticle)
 
 -/
 
-/-- The gyrofrequency or cyclotron frequency `q B / m` of a species in a magnetic field with the
-component `B` along a fixed direction. It has the sign of the charge when `B` is positive. -/
+/-- The gyrofrequency or cyclotron frequency `q B / m` of the particle `s` in a magnetic field with
+the component `B` along a fixed direction. It has the sign of the charge when `B` is positive. -/
 noncomputable def gyrofrequency (B : ℝ) : ℝ := s.charge * B / s.mass
 
 /-- The gyrofrequency is `q B / m`. -/
@@ -89,11 +91,11 @@ lemma gyrofrequency_ne_zero {B : ℝ} (hq : s.charge ≠ 0) (hB : B ≠ 0) :
     s.gyrofrequency B ≠ 0 :=
   div_ne_zero (mul_ne_zero hq hB) s.mass_ne_zero
 
-/-- The gyrofrequency of a positive charge is positive if `B` is positive. -/
+/-- The gyrofrequency of a positive charge is positive if the field component `B` is positive. -/
 lemma gyrofrequency_pos {B : ℝ} (hq : 0 < s.charge) (hB : 0 < B) : 0 < s.gyrofrequency B :=
   div_pos (mul_pos hq hB) s.mass_pos
 
-/-- The gyrofrequency of a negative charge is negative if `B` is positive. -/
+/-- The gyrofrequency of a negative charge is negative if the field component `B` is positive. -/
 lemma gyrofrequency_neg_of_charge_neg {B : ℝ} (hq : s.charge < 0) (hB : 0 < B) :
     s.gyrofrequency B < 0 :=
   div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hq hB) s.mass_pos
@@ -112,9 +114,27 @@ lemma mass_mul_gyrofrequency (B : ℝ) : s.mass * s.gyrofrequency B = s.charge *
 is zero there is no rotation, and the value is zero by convention. -/
 noncomputable def gyroperiod (B : ℝ) : ℝ := 2 * Real.pi / |s.gyrofrequency B|
 
+/-- The gyroperiod is `2 π / |Ω|`. -/
+lemma gyroperiod_eq (B : ℝ) : s.gyroperiod B = 2 * Real.pi / |s.gyrofrequency B| := rfl
+
 /-- The gyroperiod of a charged particle in a nonzero magnetic field is positive. -/
 lemma gyroperiod_pos {B : ℝ} (hq : s.charge ≠ 0) (hB : B ≠ 0) : 0 < s.gyroperiod B :=
   div_pos (by positivity) (abs_pos.mpr (s.gyrofrequency_ne_zero hq hB))
+
+/-- In one gyroperiod the phase `Ω t` advances by `2 π` or `-2 π`, depending on the sign of `q B`.
+-/
+lemma gyrofrequency_mul_gyroperiod {B : ℝ} (hq : s.charge ≠ 0) (hB : B ≠ 0) :
+    s.gyrofrequency B * s.gyroperiod B = 2 * Real.pi ∨
+      s.gyrofrequency B * s.gyroperiod B = -(2 * Real.pi) := by
+  have hΩ := s.gyrofrequency_ne_zero hq hB
+  rw [gyroperiod_eq]
+  rcases abs_choice (s.gyrofrequency B) with h | h
+  · left
+    rw [h]
+    field_simp
+  · right
+    rw [h]
+    field_simp
 
 /-!
 

@@ -84,7 +84,7 @@ lemma ChargedParticle.IsSolution.hasDerivAt_velocityCurve {s : ChargedParticle} 
     HasDerivAt (fun τ : ℝ => ∂ₜᵥ x ⟨τ⟩)
       ((s.charge / s.mass) • (∂ₜᵥ x ⟨t⟩ ⨯ₑ₃ B (x ⟨t⟩))) t := by
   refine (hasDerivAt_mk h.differentiable_velocity t).congr_deriv ?_
-  have h1 := h.mass_smul_acceleration ⟨t⟩
+  have h1 := h.mass_smul_deriv_derivVec ⟨t⟩
   simp only [lorentzForce, Pi.zero_apply, zero_add] at h1
   rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) ⟨t⟩), h1, smul_smul, inv_mul_eq_div]
 

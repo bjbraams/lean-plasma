@@ -27,23 +27,24 @@ momentum perpendicular to the field.
 
 ## ii. Key results
 
-- `ClassicalMechanics.ChargedParticle.withLorentzFactor` : The species with the mass `γ m` and the
-  same charge.
-- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isTrajectory_withLorentzFactor` : A
-  relativistic trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
-- `ClassicalMechanics.ChargedParticle.isRelativisticTrajectory_of_withLorentzFactor` : The converse.
-- `ClassicalMechanics.ChargedParticle.gyrofrequency_withLorentzFactor` : The gyrofrequency is
+- `ClassicalMechanics.ChargedParticle.withRelativisticMass` : The particle with the mass `γ m` and
+  the same charge.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isTrajectory_withRelativisticMass` :
+  A relativistic trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
+- `ClassicalMechanics.ChargedParticle.isRelativisticTrajectory_of_withRelativisticMass` : The
+  converse.
+- `ClassicalMechanics.ChargedParticle.gyrofrequency_withRelativisticMass` : The gyrofrequency is
   `Ω / γ`.
-- `ClassicalMechanics.ChargedParticle.gyroradius_withLorentzFactor` : The gyroradius in terms of the
-  momentum.
+- `ClassicalMechanics.ChargedParticle.gyroradius_withRelativisticMass` : The gyroradius in terms of
+  the momentum.
 - `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.eq_uniformFieldPosition` : The
   position as a function of time.
-- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.momentum_eq_uniformField` : The
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.momentum_eq_cos_sin` : The
   momentum as a function of time.
 
 ## iii. Table of contents
 
-- A. The species with the mass `γ m`
+- A. The particle with the mass `γ m`
 - B. Trajectories in a magnetic field
 - C. The gyrofrequency, the period and the gyroradius
 - D. The explicit solution in a uniform magnetic field
@@ -69,21 +70,32 @@ variable (s : ChargedParticle) (c : SpeedOfLight)
 
 /-!
 
-## A. The species with the mass `γ m`
+## A. The particle with the mass `γ m`
 
 -/
 
-/-- The species with the mass `γ m` and the charge of the species `s`, where `γ` is the Lorentz
-factor at the momentum `p₀` and `m` the rest mass. -/
-noncomputable def withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) : ChargedParticle where
+/-- The particle with the relativistic mass `γ m` and the charge of the particle `s`, where `γ` is
+the Lorentz factor at the momentum `p₀` and `m` the rest mass. In a magnetic field `γ` is constant,
+and the relativistic motion is the nonrelativistic motion of this particle. -/
+noncomputable def withRelativisticMass (p₀ : EuclideanSpace ℝ (Fin 3)) : ChargedParticle where
   mass := s.lorentzFactor c p₀ * s.mass
   charge := s.charge
   mass_pos := mul_pos (s.lorentzFactor_pos c p₀) s.mass_pos
 
+/-- The mass of the particle with the relativistic mass is `γ m`. -/
+@[simp]
+lemma withRelativisticMass_mass (p₀ : EuclideanSpace ℝ (Fin 3)) :
+    (s.withRelativisticMass c p₀).mass = s.lorentzFactor c p₀ * s.mass := rfl
+
+/-- The particle with the relativistic mass has the charge of the particle `s`. -/
+@[simp]
+lemma withRelativisticMass_charge (p₀ : EuclideanSpace ℝ (Fin 3)) :
+    (s.withRelativisticMass c p₀).charge = s.charge := rfl
+
 /-- The Lorentz force depends on the charge but not on the mass. -/
 @[simp]
-lemma lorentzForce_withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) (E : ElectricField)
-    (B : MagneticField) : (s.withLorentzFactor c p₀).lorentzForce E B = s.lorentzForce E B := rfl
+lemma lorentzForce_withRelativisticMass (p₀ : EuclideanSpace ℝ (Fin 3)) (E : ElectricField)
+    (B : MagneticField) : (s.withRelativisticMass c p₀).lorentzForce E B = s.lorentzForce E B := rfl
 
 /-!
 
@@ -93,9 +105,9 @@ lemma lorentzForce_withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) (E : El
 
 variable {s c} {x : Time → Space} {p : Time → EuclideanSpace ℝ (Fin 3)}
 
-/-- The momentum along a relativistic trajectory in a magnetic field is the velocity times the
-constant `γ m`. -/
-lemma IsRelativisticTrajectory.momentum_eq_smul_of_magnetic {B : MagneticField}
+/-- The momentum along a relativistic trajectory in a magnetic field without an electric field is
+the velocity times the constant `γ m`. -/
+lemma IsRelativisticTrajectory.momentum_eq_smul_derivVec {B : MagneticField}
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t₀ t : Time) :
     p t = (s.lorentzFactor c (p t₀) * s.mass) • ∂ₜᵥ x t := by
   rw [h.velocity_eq, h.lorentzFactor_conserved t₀ t,
@@ -103,13 +115,13 @@ lemma IsRelativisticTrajectory.momentum_eq_smul_of_magnetic {B : MagneticField}
 
 /-- A relativistic trajectory in a magnetic field without an electric field is a nonrelativistic
 trajectory of a particle with the mass `γ m`. -/
-lemma IsRelativisticTrajectory.isTrajectory_withLorentzFactor {B : MagneticField}
+lemma IsRelativisticTrajectory.isTrajectory_withRelativisticMass {B : MagneticField}
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t₀ : Time) :
-    (s.withLorentzFactor c (p t₀)).IsTrajectory (s.lorentzForce 0 B) x := by
-  have hM := (s.withLorentzFactor c (p t₀)).mass_ne_zero
-  have hv : ∂ₜᵥ x = fun t => (s.withLorentzFactor c (p t₀)).mass⁻¹ • p t := by
+    (s.withRelativisticMass c (p t₀)).IsTrajectory (s.lorentzForce 0 B) x := by
+  have hM := (s.withRelativisticMass c (p t₀)).mass_ne_zero
+  have hv : ∂ₜᵥ x = fun t => (s.withRelativisticMass c (p t₀)).mass⁻¹ • p t := by
     funext t
-    exact (eq_inv_smul_iff₀ hM).mpr (h.momentum_eq_smul_of_magnetic t₀ t).symm
+    exact (eq_inv_smul_iff₀ hM).mpr (h.momentum_eq_smul_derivVec t₀ t).symm
   refine ⟨h.differentiable_position, ?_, fun t => ?_⟩
   · rw [hv]
     exact h.differentiable_momentum.fun_const_smul _
@@ -120,13 +132,13 @@ lemma IsRelativisticTrajectory.isTrajectory_withLorentzFactor {B : MagneticField
 /-- A nonrelativistic trajectory in a magnetic field of a particle with the mass `γ m` is a
 relativistic trajectory, if `γ` is the Lorentz factor at a momentum `p₀` and the velocity at one
 time is that of a particle with the momentum `p₀`. -/
-lemma isRelativisticTrajectory_of_withLorentzFactor {B : MagneticField}
+lemma isRelativisticTrajectory_of_withRelativisticMass {B : MagneticField}
     {p₀ : EuclideanSpace ℝ (Fin 3)} {t₀ : Time}
-    (h : (s.withLorentzFactor c p₀).IsTrajectory (s.lorentzForce 0 B) x)
+    (h : (s.withRelativisticMass c p₀).IsTrajectory (s.lorentzForce 0 B) x)
     (hv : ∂ₜᵥ x t₀ = s.relativisticVelocity c p₀) :
     s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x
       fun t => (s.lorentzFactor c p₀ * s.mass) • ∂ₜᵥ x t := by
-  have hM := (s.withLorentzFactor c p₀).mass_ne_zero
+  have hM := (s.withRelativisticMass c p₀).mass_ne_zero
   have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = ‖s.relativisticVelocity c p₀‖ := by
     rw [← hv]
     exact (isTrajectory_lorentzForce_iff.mp h).norm_velocity_conserved t t₀
@@ -149,31 +161,31 @@ lemma isRelativisticTrajectory_of_withLorentzFactor {B : MagneticField}
 
 /-- The gyrofrequency of a relativistic particle is `Ω / γ`, where `Ω = q B / m` is formed with the
 rest mass. -/
-lemma gyrofrequency_withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
-    (s.withLorentzFactor c p₀).gyrofrequency B = s.gyrofrequency B / s.lorentzFactor c p₀ := by
-  simp only [gyrofrequency, withLorentzFactor]
-  rw [div_div, mul_comm s.mass]
+lemma gyrofrequency_withRelativisticMass (p₀ : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
+    (s.withRelativisticMass c p₀).gyrofrequency B = s.gyrofrequency B / s.lorentzFactor c p₀ := by
+  rw [gyrofrequency_eq, gyrofrequency_eq, withRelativisticMass_mass, withRelativisticMass_charge,
+    div_div, mul_comm s.mass]
 
 /-- The gyroperiod of a relativistic particle is larger by the factor `γ` than that formed with the
 rest mass. -/
-lemma gyroperiod_withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
-    (s.withLorentzFactor c p₀).gyroperiod B = s.lorentzFactor c p₀ * s.gyroperiod B := by
-  rw [gyroperiod, gyroperiod, gyrofrequency_withLorentzFactor, abs_div,
+lemma gyroperiod_withRelativisticMass (p₀ : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
+    (s.withRelativisticMass c p₀).gyroperiod B = s.lorentzFactor c p₀ * s.gyroperiod B := by
+  rw [gyroperiod_eq, gyroperiod_eq, gyrofrequency_withRelativisticMass, abs_div,
     abs_of_pos (s.lorentzFactor_pos c p₀), div_div_eq_mul_div, mul_comm, mul_div_assoc]
 
 /-- The gyroradius of a relativistic particle with the momentum `p₀` is `‖p_⊥‖ / (|q| |B|)`, where
 `p_⊥` is the part of the momentum perpendicular to the direction `b` of the magnetic field. -/
-lemma gyroradius_withLorentzFactor (p₀ b : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
-    (s.withLorentzFactor c p₀).gyroradius B
+lemma gyroradius_withRelativisticMass (p₀ b : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
+    (s.withRelativisticMass c p₀).gyroradius B
         ‖s.relativisticVelocity c p₀ - ⟪s.relativisticVelocity c p₀, b⟫_ℝ • b‖ =
       ‖p₀ - ⟪p₀, b⟫_ℝ • b‖ / (|s.charge| * |B|) := by
-  have hM := (s.withLorentzFactor c p₀).mass_pos
-  have hp : p₀ - ⟪p₀, b⟫_ℝ • b = (s.withLorentzFactor c p₀).mass •
+  have hM := (s.withRelativisticMass c p₀).mass_pos
+  have hp : p₀ - ⟪p₀, b⟫_ℝ • b = (s.withRelativisticMass c p₀).mass •
       (s.relativisticVelocity c p₀ - ⟪s.relativisticVelocity c p₀, b⟫_ℝ • b) := by
     rw [smul_sub, smul_smul, ← real_inner_smul_left]
-    simp only [withLorentzFactor, lorentzFactor_mul_mass_smul_relativisticVelocity]
-  rw [gyroradius_eq_mass_mul_div, hp, norm_smul, Real.norm_of_nonneg hM.le]
-  rfl
+    rw [withRelativisticMass_mass, lorentzFactor_mul_mass_smul_relativisticVelocity]
+  rw [gyroradius_eq_mass_mul_div, hp, norm_smul, Real.norm_of_nonneg hM.le,
+    withRelativisticMass_charge]
 
 /-!
 
@@ -183,21 +195,14 @@ lemma gyroradius_withLorentzFactor (p₀ b : EuclideanSpace ℝ (Fin 3)) (B : �
 
 variable {b : EuclideanSpace ℝ (Fin 3)} {B : ℝ}
 
-/-- The Lorentz force in a uniform magnetic field `B b` without an electric field. -/
-lemma lorentzForce_uniformMagnetic (s : ChargedParticle) (b : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
-    s.lorentzForce 0 (fun _ _ => B • b) = s.uniformFieldForce 0 b B := by
-  have h := s.lorentzForce_uniform b B 0
-  rw [smul_zero] at h
-  exact h
-
 /-- Every relativistic trajectory in a uniform magnetic field is the helix of a nonrelativistic
 particle with the mass `γ m`, determined by the position and the momentum at time zero. -/
 lemma IsRelativisticTrajectory.eq_uniformFieldPosition (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
     (hB : B ≠ 0) (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 fun _ _ => B • b) x p) :
-    x = (s.withLorentzFactor c (p 0)).uniformFieldPosition 0 b B (x 0)
+    x = (s.withRelativisticMass c (p 0)).uniformFieldPosition 0 b B (x 0)
       (s.relativisticVelocity c (p 0)) := by
-  have h1 := h.isTrajectory_withLorentzFactor 0
-  rw [← lorentzForce_withLorentzFactor s c (p 0), lorentzForce_uniformMagnetic] at h1
+  have h1 := h.isTrajectory_withRelativisticMass 0
+  rw [← lorentzForce_withRelativisticMass s c (p 0), lorentzForce_zero_eq_uniformFieldForce] at h1
   rw [← h.velocity_eq]
   exact h1.eq_uniformFieldPosition hb hq hB
 
@@ -206,20 +211,20 @@ field, for every position `x₀` and momentum `p₀` at time zero. -/
 lemma uniformFieldPosition_isRelativisticTrajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
     (hB : B ≠ 0) (x₀ : Space) (p₀ : EuclideanSpace ℝ (Fin 3)) :
     s.IsRelativisticTrajectory c (s.lorentzForce 0 fun _ _ => B • b)
-      ((s.withLorentzFactor c p₀).uniformFieldPosition 0 b B x₀ (s.relativisticVelocity c p₀))
-      fun t => (s.lorentzFactor c p₀ * s.mass) • (s.withLorentzFactor c p₀).uniformFieldVelocity
+      ((s.withRelativisticMass c p₀).uniformFieldPosition 0 b B x₀ (s.relativisticVelocity c p₀))
+      fun t => (s.lorentzFactor c p₀ * s.mass) • (s.withRelativisticMass c p₀).uniformFieldVelocity
         0 b B (s.relativisticVelocity c p₀) t.val := by
-  have hvel := derivVec_uniformFieldPosition (s := s.withLorentzFactor c p₀) (G := 0) (b := b)
+  have hvel := derivVec_uniformFieldPosition (s := s.withRelativisticMass c p₀) (G := 0) (b := b)
     hq hB x₀ (s.relativisticVelocity c p₀)
-  have h := uniformFieldPosition_isTrajectory (s := s.withLorentzFactor c p₀) (G := 0) hb hq hB x₀
-    (s.relativisticVelocity c p₀)
-  rw [← lorentzForce_uniformMagnetic, lorentzForce_withLorentzFactor] at h
-  have h1 := isRelativisticTrajectory_of_withLorentzFactor (t₀ := 0) h (by simp [hvel])
+  have h := uniformFieldPosition_isTrajectory (s := s.withRelativisticMass c p₀) (G := 0) hb hq hB
+    x₀ (s.relativisticVelocity c p₀)
+  rw [← lorentzForce_zero_eq_uniformFieldForce, lorentzForce_withRelativisticMass] at h
+  have h1 := isRelativisticTrajectory_of_withRelativisticMass (t₀ := 0) h (by simp [hvel])
   simpa only [hvel] using h1
 
 /-- In a uniform magnetic field the part of the momentum along the field is constant, and the
 perpendicular part rotates about the field through the angle `-Ω t / γ`. -/
-lemma IsRelativisticTrajectory.momentum_eq_uniformField (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
+lemma IsRelativisticTrajectory.momentum_eq_cos_sin (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
     (hB : B ≠ 0) (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 fun _ _ => B • b) x p)
     (t : Time) :
     p t = ⟪p 0, b⟫_ℝ • b +
@@ -228,24 +233,23 @@ lemma IsRelativisticTrajectory.momentum_eq_uniformField (hb : ‖b‖ = 1) (hq :
   set M := s.lorentzFactor c (p 0) * s.mass
   set v₀ := s.relativisticVelocity c (p 0) with hv₀
   have hp : p 0 = M • v₀ := (s.lorentzFactor_mul_mass_smul_relativisticVelocity c (p 0)).symm
-  have hv : ∂ₜᵥ x t = (s.withLorentzFactor c (p 0)).uniformFieldVelocity 0 b B v₀ t.val := by
+  have hv : ∂ₜᵥ x t = (s.withRelativisticMass c (p 0)).uniformFieldVelocity 0 b B v₀ t.val := by
     have hx := h.eq_uniformFieldPosition hb hq hB
-    have hd := derivVec_uniformFieldPosition (s := s.withLorentzFactor c (p 0)) (G := 0) (b := b)
+    have hd := derivVec_uniformFieldPosition (s := s.withRelativisticMass c (p 0)) (G := 0) (b := b)
       hq hB (x 0) v₀
     rw [← hx] at hd
     exact congrFun hd t
-  have hdrift : (s.withLorentzFactor c (p 0)).driftVelocity 0 b B = 0 := by
-    rw [← zero_smul ℝ (0 : EuclideanSpace ℝ (Fin 3)), driftVelocity, cross_smul_left, zero_smul,
-      smul_zero, zero_smul]
-  rw [h.momentum_eq_smul_of_magnetic 0 t, hv, uniformFieldVelocity, gyrationVelocity, hdrift,
-    gyrofrequency_withLorentzFactor, sub_zero, add_zero, inner_zero_left, zero_div, zero_mul,
-    add_zero, cross_sub_left, cross_smul_left, cross_self_eq_zero, smul_zero, sub_zero]
+  rw [h.momentum_eq_smul_derivVec 0 t, hv, uniformFieldVelocity, gyrationVelocity,
+    driftVelocity_zero, gyrofrequency_withRelativisticMass, sub_zero, add_zero, inner_zero_left,
+    zero_div, zero_mul, add_zero, cross_sub_left, cross_smul_left, cross_self_eq_zero, smul_zero,
+    sub_zero]
   have h1 : ⟪p 0, b⟫_ℝ = M * ⟪v₀, b⟫_ℝ := by
     rw [← real_inner_smul_left, ← hp]
   have h2 : p 0 ⨯ₑ₃ b = M • (v₀ ⨯ₑ₃ b) := by
     rw [← cross_smul_left, ← hp]
-  rw [h1, h2]
-  nth_rewrite 5 [hp]
+  have h3 : p 0 - (M * ⟪v₀, b⟫_ℝ) • b = M • (v₀ - ⟪v₀, b⟫_ℝ • b) := by
+    rw [smul_sub, smul_smul, ← hp]
+  rw [h1, h2, h3]
   module
 
 end ChargedParticle
