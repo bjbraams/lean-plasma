@@ -6,6 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Electromagnetism.ThreeDimension.Energy
+public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
+import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Static equilibrium of a conducting fluid
@@ -20,6 +22,12 @@ magnetic field has no divergence. The pressure is constant along the magnetic fi
 current. The balance of forces holds in the region of the plasma. Currents outside this region, for
 example in coils, contribute to the magnetic field and need no force balance here.
 
+Static equilibria are the solutions of ideal magnetohydrodynamics in which the fluid is at rest.
+If the fluid is at rest at all times, the fields and the pressure at each time are a static
+equilibrium. Conversely a static equilibrium, with any differentiable density and without electric
+field, is a solution of ideal magnetohydrodynamics that does not depend on time, for every
+adiabatic exponent.
+
 ## ii. Key results
 
 - `FluidDynamics.IsStaticEquilibriumOn` : The static equilibrium of a plasma in a region.
@@ -28,10 +36,15 @@ example in coils, contribute to the magnetic field and need no force balance her
   the field.
 - `FluidDynamics.IsStaticEquilibriumOn.inner_currentDensity_grad` : The pressure is constant along
   the current.
+- `FluidDynamics.IsIdealMHD.isStaticEquilibrium` : A solution of ideal magnetohydrodynamics with the
+  fluid at rest is a static equilibrium at each time.
+- `FluidDynamics.IsStaticEquilibrium.isIdealMHD` : A static equilibrium is a solution of ideal
+  magnetohydrodynamics.
 
 ## iii. Table of contents
 
 - A. The equations of equilibrium
+- B. Equilibria as solutions of ideal magnetohydrodynamics
 
 ## iv. References
 
@@ -42,7 +55,7 @@ example in coils, contribute to the magnetic field and need no force balance her
 
 namespace FluidDynamics
 
-open Space InnerProductSpace Electromagnetism Matrix
+open Time Space InnerProductSpace Electromagnetism Matrix TimeAndSpace
 
 /-!
 
@@ -102,5 +115,54 @@ lemma curl_cross_eq (h : IsStaticEquilibriumOn 𝓕 B J p Ω) {x : Space} (hx : 
   rw [h.ampere, cross_smul_left, h.force_balance x hx]
 
 end IsStaticEquilibriumOn
+
+/-!
+
+## B. Equilibria as solutions of ideal magnetohydrodynamics
+
+-/
+
+variable {𝓕 : FreeSpace}
+
+/-- If a solution of ideal magnetohydrodynamics has the fluid at rest at all times, then the
+magnetic field, the current density and the pressure at each time `t` are a static equilibrium. -/
+lemma IsIdealMHD.isStaticEquilibrium {γ : ℝ} {ρ p : Time → Space → ℝ} {E : ElectricField}
+    {B : MagneticField} {J : CurrentDensity} (h : IsIdealMHD 𝓕 γ ⟨ρ, fun _ _ => 0⟩ p E B J)
+    (t : Time) : IsStaticEquilibrium 𝓕 (B t) (J t) (p t) where
+  isOpen := isOpen_univ
+  differentiable_magneticField :=
+    differentiable_fixedTime h.lowFrequency.differentiable_magneticField t
+  differentiableAt_pressure x _ := differentiable_fixedTime h.differentiable_pressure t x
+  div_eq_zero := h.div_magneticField t
+  ampere := h.lowFrequency.ampere t
+  force_balance x _ := by
+    have h1 := h.momentum t x
+    rw [FluidFlow.materialAcceleration_rest, smul_zero] at h1
+    exact sub_eq_zero.mp h1.symm
+
+/-- A static equilibrium of a plasma that fills all of space is a solution of ideal
+magnetohydrodynamics that does not depend on time, with the fluid at rest, any differentiable
+density `ρ`, no electric field and any adiabatic exponent `γ`. -/
+lemma IsStaticEquilibrium.isIdealMHD {B J : Space → EuclideanSpace ℝ (Fin 3)} {p ρ : Space → ℝ}
+    (h : IsStaticEquilibrium 𝓕 B J p) (hρ : Differentiable ℝ ρ) (γ : ℝ) :
+    IsIdealMHD 𝓕 γ ⟨fun _ => ρ, fun _ _ => 0⟩ (fun _ => p) (fun _ _ => 0) (fun _ => B)
+      (fun _ => J) where
+  lowFrequency :=
+    { faraday t x := by simp [Time.deriv_eq]
+      ampere _ := h.ampere
+      differentiable_electricField := differentiable_const _
+      differentiable_magneticField := h.differentiable_magneticField.comp differentiable_snd }
+  div_magneticField _ := h.div_eq_zero
+  continuity t x := by simp [FluidFlow.continuityResidual, Time.deriv_eq]
+  momentum t x := by
+    rw [FluidFlow.materialAcceleration_rest, smul_zero, h.force_balance x (Set.mem_univ x),
+      sub_self]
+  ohm t x := by simp
+  adiabatic t x := by simp [FluidFlow.materialDerivative, Time.deriv_eq]
+  differentiable_density := hρ.comp differentiable_snd
+  differentiable_pressure := by
+    have hp : Differentiable ℝ p := fun x => h.differentiableAt_pressure x (Set.mem_univ x)
+    exact hp.comp differentiable_snd
+  differentiable_velocity := differentiable_const _
 
 end FluidDynamics

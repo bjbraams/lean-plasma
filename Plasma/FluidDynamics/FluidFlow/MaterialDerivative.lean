@@ -35,6 +35,7 @@ All statements are pointwise and assume the differentiability that they need at 
   `FluidDynamics.FluidFlow.materialDerivative_comp` : The product rule and the chain rule.
 - `FluidDynamics.FluidFlow.materialAcceleration_apply` : The components of the material
   acceleration are material derivatives.
+- `FluidDynamics.FluidFlow.materialAcceleration_rest` : A fluid at rest has no acceleration.
 
 ## iii. Table of contents
 
@@ -126,6 +127,12 @@ lemma materialAcceleration_apply (hu : Differentiable ℝ ↿fluid.velocity) (t 
     WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Time.deriv_euclid (differentiable_fixedPosition hu x)]
   simp only [Space.deriv_euclid (differentiable_fixedTime hu t)]
+
+/-- The material acceleration of a fluid at rest vanishes. -/
+@[simp]
+lemma materialAcceleration_rest (ρ : Time → Space → ℝ) (t : Time) (x : Space) :
+    materialAcceleration 3 ⟨ρ, fun _ _ => 0⟩ t x = 0 := by
+  simp [materialAcceleration, convectiveTerm, Time.deriv_eq]
 
 end FluidFlow
 
