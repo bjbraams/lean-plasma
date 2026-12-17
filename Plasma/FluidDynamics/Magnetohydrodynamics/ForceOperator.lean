@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Plasma.Equilibrium.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
@@ -34,13 +34,14 @@ the form is a hypothesis of this statement.
 
 ## ii. Key results
 
-- `Plasma.displacementField`, `Plasma.displacementPressure` : The changes of the magnetic field and
-  the pressure.
-- `Plasma.forceOperator` : The force operator.
-- `Plasma.IsStaticEquilibrium.hasDerivAt_force` : The operator is the linearization of the force.
-- `Plasma.deriv_displacementField`, `Plasma.deriv_displacementPressure` : The linearized induction
-  equation and the linearized adiabatic law.
-- `Plasma.hasDerivAt_displacementEnergy` : The conservation of energy.
+- `FluidDynamics.displacementField`, `FluidDynamics.displacementPressure` : The changes of the
+  magnetic field and the pressure.
+- `FluidDynamics.forceOperator` : The force operator.
+- `FluidDynamics.IsStaticEquilibrium.hasDerivAt_force` : The operator is the linearization of the
+  force.
+- `FluidDynamics.deriv_displacementField`, `FluidDynamics.deriv_displacementPressure` : The
+  linearized induction equation and the linearized adiabatic law.
+- `FluidDynamics.hasDerivAt_displacementEnergy` : The conservation of energy.
 
 ## iii. Table of contents
 
@@ -58,7 +59,9 @@ the form is a hypothesis of this statement.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
+
+open Plasma
 
 open TimeAndSpace
 
@@ -204,4 +207,4 @@ lemma hasDerivAt_displacementEnergy {V : Type*} [NormedAddCommGroup V] [NormedSp
   rw [hM (ξ' t) (ξ'' t), heq, hW (ξ' t) (ξ t)]
   ring
 
-end Plasma
+end FluidDynamics

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Equilibrium.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 public import Plasma.SpaceAndTime.Space.Integrals.Box
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -30,9 +30,10 @@ magnetic force.
 ## ii. Key results
 
 - `Plasma.virialFlux` : The vector `x ⬝ T`.
-- `Plasma.IsStaticEquilibrium.div_virialFlux` : Its divergence.
-- `Plasma.IsStaticEquilibrium.integral_box_virial` : The virial theorem for a box.
-- `Plasma.IsStaticEquilibrium.eq_zero_of_tendsto_boxFlux` : A self-confined equilibrium is trivial.
+- `FluidDynamics.IsStaticEquilibrium.div_virialFlux` : Its divergence.
+- `FluidDynamics.IsStaticEquilibrium.integral_box_virial` : The virial theorem for a box.
+- `FluidDynamics.IsStaticEquilibrium.eq_zero_of_tendsto_boxFlux` : A self-confined equilibrium is
+  trivial.
 
 ## iii. Table of contents
 
@@ -84,10 +85,9 @@ private lemma contDiff_virialFlux (hp : ContDiff ℝ 1 p) (hB : ContDiff ℝ 1 B
   simp only [virialFlux, Fin.sum_univ_three]
   fun_prop
 
-namespace IsStaticEquilibrium
-
 /-- In a static equilibrium the divergence of `x ⬝ T` is `3 p + B² / (2 μ₀)`. -/
-lemma div_virialFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
+lemma _root_.FluidDynamics.IsStaticEquilibrium.div_virialFlux
+    (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
     (hB : ContDiff ℝ 1 B) (x : Space) :
     (∇ ⬝ virialFlux 𝓕 p B) x = 3 * p x + ⟪B x, B x⟫_ℝ / (2 * 𝓕.μ₀) := by
   have hT (i j : Fin 3) : DifferentiableAt ℝ (fun x => mhdStress 𝓕 (p x) (B x) i j) x :=
@@ -113,7 +113,8 @@ lemma div_virialFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p
     Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.trace, Matrix.diag_apply]
 
 /-- The virial theorem for a box. -/
-theorem integral_box_virial (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
+theorem _root_.FluidDynamics.IsStaticEquilibrium.integral_box_virial
+    (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
     (hB : ContDiff ℝ 1 B) {a b : Fin 3 → ℝ} (hab : a ≤ b) :
     ∫ y in Set.Icc a b, (3 * p (pointOfCoord y) +
       ⟪B (pointOfCoord y), B (pointOfCoord y)⟫_ℝ / (2 * 𝓕.μ₀)) =
@@ -148,7 +149,8 @@ private lemma eq_zero_of_integral_box_eq_zero {g : (Fin 3 → ℝ) → ℝ} (hco
 
 /-- An equilibrium in all of space with nonnegative pressure is trivial if the flux of `x ⬝ T`
 through the surface of large cubes tends to zero. -/
-lemma eq_zero_of_tendsto_boxFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
+lemma _root_.FluidDynamics.IsStaticEquilibrium.eq_zero_of_tendsto_boxFlux
+    (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
     (hB : ContDiff ℝ 1 B) (hp0 : ∀ x, 0 ≤ p x)
     (hlim : Tendsto (fun R : ℝ => boxFlux (virialFlux 𝓕 p B) (fun _ => -R) fun _ => R) atTop
       (𝓝 0)) (x : Space) : p x = 0 ∧ B x = 0 := by
@@ -190,7 +192,5 @@ lemma eq_zero_of_tendsto_boxFlux (h : IsStaticEquilibrium 𝓕 B J p) (hp : Cont
   have h5 : ⟪B x, B x⟫_ℝ / (2 * 𝓕.μ₀) = 0 := by linarith
   rw [div_eq_zero_iff, or_iff_left (by positivity)] at h5
   exact inner_self_eq_zero.mp h5
-
-end IsStaticEquilibrium
 
 end Plasma

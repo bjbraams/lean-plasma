@@ -69,7 +69,6 @@ public import Plasma.Electromagnetism.PointParticle.ScreenedPotential.Distributi
 public import Plasma.Electromagnetism.ThreeDimension.Energy
 public import Plasma.Electromagnetism.ThreeDimension.Momentum
 public import Plasma.Electrostatics.DebyeShielding
-public import Plasma.Equilibrium.Basic
 public import Plasma.Equilibrium.BennettPinch
 public import Plasma.Equilibrium.BoundaryProblem
 public import Plasma.Equilibrium.CylindricalPinch
@@ -91,11 +90,16 @@ public import Plasma.FluidDynamics.FluidFlow.AdiabaticLaw
 public import Plasma.FluidDynamics.FluidFlow.MaterialDerivative
 public import Plasma.FluidDynamics.Magnetohydrodynamics.Basic
 public import Plasma.FluidDynamics.Magnetohydrodynamics.CrossHelicity
+public import Plasma.FluidDynamics.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.FluidDynamics.Magnetohydrodynamics.ElsasserWaves
+public import Plasma.FluidDynamics.Magnetohydrodynamics.EnergyPrinciple
 public import Plasma.FluidDynamics.Magnetohydrodynamics.FluxFreezing
+public import Plasma.FluidDynamics.Magnetohydrodynamics.ForceOperator
+public import Plasma.FluidDynamics.Magnetohydrodynamics.InstabilityGrowth
 public import Plasma.FluidDynamics.Magnetohydrodynamics.MagneticHelicity
 public import Plasma.FluidDynamics.Magnetohydrodynamics.RelaxedState
 public import Plasma.FluidDynamics.Magnetohydrodynamics.Resistive
+public import Plasma.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Plasma.FluidModel.Closures
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.Induction
@@ -165,12 +169,8 @@ public import Plasma.Magnetohydrodynamics.Ballooning
 public import Plasma.Magnetohydrodynamics.BallooningEquation
 public import Plasma.Magnetohydrodynamics.BallooningStability
 public import Plasma.Magnetohydrodynamics.BallooningTransform
-public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.Magnetohydrodynamics.DoubleAdiabatic
-public import Plasma.Magnetohydrodynamics.EnergyPrinciple
 public import Plasma.Magnetohydrodynamics.ExternalKink
-public import Plasma.Magnetohydrodynamics.ForceOperator
-public import Plasma.Magnetohydrodynamics.InstabilityGrowth
 public import Plasma.Magnetohydrodynamics.KinkOrdering
 public import Plasma.Magnetohydrodynamics.NewcombEnergy
 public import Plasma.Magnetohydrodynamics.Reduced

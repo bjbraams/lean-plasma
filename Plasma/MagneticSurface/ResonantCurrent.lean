@@ -39,7 +39,7 @@ example, with `I` small compared to `G`.
 
 ## ii. Key results
 
-- `Plasma.IsStaticEquilibriumOn.parallelCurrent_boozer` : The equation for `σ`.
+- `FluidDynamics.IsStaticEquilibriumOn.parallelCurrent_boozer` : The equation for `σ`.
 - `Plasma.hasDerivAt_parallelCurrent_harmonic` : The current for one harmonic.
 - `Plasma.not_exists_parallelCurrent_of_resonance` : The resonant surface.
 
@@ -59,6 +59,8 @@ example, with `I` small compared to `G`.
 
 namespace Plasma
 
+open FluidDynamics
+
 open InnerProductSpace Matrix Space
 
 /-!
@@ -71,7 +73,8 @@ variable {𝓕 : Electromagnetism.FreeSpace} {B J : Space → EuclideanSpace ℝ
   {Ω : Set Space}
 
 /-- The divergence of the perpendicular current is the derivative of `1 / B²` along `B ⨯ ∇p`. -/
-lemma IsStaticEquilibriumOn.div_perpendicularCurrent (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
+lemma _root_.FluidDynamics.IsStaticEquilibriumOn.div_perpendicularCurrent
+    (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) {x : Space} (hx : x ∈ Ω) (hB0 : B x ≠ 0) :
     (∇ ⬝ perpendicularCurrent B p) x = ⟪B x ⨯ₑ₃ ∇ p x, ∇ (fun x => (‖B x‖ ^ 2)⁻¹) x⟫_ℝ := by
   have hBd := hB.differentiable two_ne_zero
@@ -92,7 +95,8 @@ lemma IsStaticEquilibriumOn.div_perpendicularCurrent (h : IsStaticEquilibriumOn 
 /-- The equation for the ratio `σ` of the parallel current and the field at a point where the field
 has the Boozer form. The numbers `wθ`, `wζ` and `sθ`, `sζ` are the derivatives of `1 / B²` and of
 `σ` with respect to the angles. -/
-lemma IsStaticEquilibriumOn.parallelCurrent_boozer (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
+lemma _root_.FluidDynamics.IsStaticEquilibriumOn.parallelCurrent_boozer
+    (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) {x : Space} (hx : x ∈ Ω) (hB0 : B x ≠ 0)
     {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} {ι β I G p' wΦ wθ wζ sΦ sθ sζ : ℝ}
     (hJ : inverseJacobian gΦ gθ gζ ≠ 0) (hs : B x = straightField ι gΦ gθ gζ)
@@ -118,7 +122,8 @@ lemma IsStaticEquilibriumOn.parallelCurrent_boozer (h : IsStaticEquilibriumOn �
 noncomputable def harmonicCurrentSource (M N : ℤ) (p' w₁ I G θ ζ : ℝ) : ℝ :=
   p' * w₁ * (M * G + N * I) * Real.sin (M * θ - N * ζ)
 
-/-- The source is that of the equation `Plasma.IsStaticEquilibriumOn.parallelCurrent_boozer`. -/
+/-- The source is that of the equation
+`FluidDynamics.IsStaticEquilibriumOn.parallelCurrent_boozer`. -/
 lemma harmonicCurrentSource_eq (M N : ℤ) (p' w₀ w₁ I G θ ζ : ℝ) :
     -(p' * (G * deriv (fun θ => w₀ + w₁ * Real.cos (M * θ - N * ζ)) θ -
       I * deriv (fun ζ => w₀ + w₁ * Real.cos (M * θ - N * ζ)) ζ)) =

@@ -22,12 +22,12 @@ example in coils, contribute to the magnetic field and need no force balance her
 
 ## ii. Key results
 
-- `Plasma.IsStaticEquilibriumOn` : The static equilibrium of a plasma in a region.
-- `Plasma.IsStaticEquilibrium` : The static equilibrium of a plasma that fills all of space.
-- `Plasma.IsStaticEquilibriumOn.inner_magneticField_grad` : The pressure is constant along the
-  field.
-- `Plasma.IsStaticEquilibriumOn.inner_currentDensity_grad` : The pressure is constant along the
-  current.
+- `FluidDynamics.IsStaticEquilibriumOn` : The static equilibrium of a plasma in a region.
+- `FluidDynamics.IsStaticEquilibrium` : The static equilibrium of a plasma that fills all of space.
+- `FluidDynamics.IsStaticEquilibriumOn.inner_magneticField_grad` : The pressure is constant along
+  the field.
+- `FluidDynamics.IsStaticEquilibriumOn.inner_currentDensity_grad` : The pressure is constant along
+  the current.
 
 ## iii. Table of contents
 
@@ -40,7 +40,7 @@ example in coils, contribute to the magnetic field and need no force balance her
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
 
 open Space InnerProductSpace Electromagnetism Matrix
 
@@ -103,4 +103,4 @@ lemma curl_cross_eq (h : IsStaticEquilibriumOn 𝓕 B J p Ω) {x : Space} (hx : 
 
 end IsStaticEquilibriumOn
 
-end Plasma
+end FluidDynamics

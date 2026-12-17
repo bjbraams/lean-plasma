@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Magnetohydrodynamics.DisplacementEnergy
+public import Plasma.FluidDynamics.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.MeanValue
@@ -40,14 +40,14 @@ derivatives of the displacement, and the argument is given here directly for the
 
 ## ii. Key results
 
-- `Plasma.IsLinearizedMotion` : Solutions of the linearized equation of motion.
-- `Plasma.IsLinearizedMotion.energy_eq` : The conservation of energy.
-- `Plasma.IsLinearizedMotion.quadratic_growth` : Growth of a solution that starts at rest.
-- `Plasma.IsLinearizedMotion.exponential_growth` : Exponential growth.
-- `Plasma.exists_rate_of_displacementPotential_neg` : The growth rate of a displacement with
+- `FluidDynamics.IsLinearizedMotion` : Solutions of the linearized equation of motion.
+- `FluidDynamics.IsLinearizedMotion.energy_eq` : The conservation of energy.
+- `FluidDynamics.IsLinearizedMotion.quadratic_growth` : Growth of a solution that starts at rest.
+- `FluidDynamics.IsLinearizedMotion.exponential_growth` : Exponential growth.
+- `FluidDynamics.exists_rate_of_displacementPotential_neg` : The growth rate of a displacement with
   negative energy.
-- `Plasma.instability_of_displacementPotential_neg` : A displacement with negative energy makes the
-  equilibrium unstable.
+- `FluidDynamics.instability_of_displacementPotential_neg` : A displacement with negative energy
+  makes the equilibrium unstable.
 
 ## iii. Table of contents
 
@@ -67,7 +67,9 @@ derivatives of the displacement, and the argument is given here directly for the
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
+
+open Plasma
 
 open TimeAndSpace
 
@@ -417,4 +419,4 @@ theorem instability_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
   rintro ξ h hξ rfl h0 t ht
   exact h.exponential_growth heq hB hp hab hBw hρ (fun x => (hρ0 x).le) hξ h0 h2 ht
 
-end Plasma
+end FluidDynamics

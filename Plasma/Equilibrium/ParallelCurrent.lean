@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Equilibrium.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 /-!
 
 # The parallel current in a static equilibrium
@@ -27,9 +27,9 @@ current.
 ## ii. Key results
 
 - `Plasma.perpendicularCurrent`, `Plasma.parallelCurrentRatio` : The two parts of the current.
-- `Plasma.IsStaticEquilibriumOn.currentDensity_eq_add` : The decomposition of the current.
-- `Plasma.IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio` : The equation for the parallel
-  current.
+- `FluidDynamics.IsStaticEquilibriumOn.currentDensity_eq_add` : The decomposition of the current.
+- `FluidDynamics.IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio` : The equation for the
+  parallel current.
 
 ## iii. Table of contents
 
@@ -45,6 +45,8 @@ current.
 @[expose] public section
 
 namespace Plasma
+
+open FluidDynamics
 
 open Space InnerProductSpace Electromagnetism Matrix
 
@@ -66,7 +68,8 @@ noncomputable def parallelCurrentRatio (B J : Space → EuclideanSpace ℝ (Fin 
   ⟪J x, B x⟫_ℝ / ‖B x‖ ^ 2
 
 /-- The current is the sum of the perpendicular current and the parallel current `σ B`. -/
-lemma IsStaticEquilibriumOn.currentDensity_eq_add (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
+lemma _root_.FluidDynamics.IsStaticEquilibriumOn.currentDensity_eq_add
+    (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
     {x : Space} (hx : x ∈ Ω) (hB : B x ≠ 0) : J x = perpendicularCurrent B p x +
       parallelCurrentRatio B J x • B x := by
   have hB2 : ‖B x‖ ^ 2 ≠ 0 := by simpa using hB
@@ -84,7 +87,7 @@ lemma IsStaticEquilibriumOn.currentDensity_eq_add (h : IsStaticEquilibriumOn �
 
 /-- The derivative of `σ = J ⬝ B / B²` along the magnetic field is the opposite of the divergence of
 the perpendicular current, at each point of the plasma where the magnetic field is not zero. -/
-lemma IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio
+lemma _root_.FluidDynamics.IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio
     (h : IsStaticEquilibriumOn 𝓕 B J p Ω) (hB' : ContDiff ℝ 2 B) {x : Space} (hx : x ∈ Ω)
     (hB0 : B x ≠ 0) :
     ⟪B x, ∇ (parallelCurrentRatio B J) x⟫_ℝ = -(∇ ⬝ perpendicularCurrent B p) x := by

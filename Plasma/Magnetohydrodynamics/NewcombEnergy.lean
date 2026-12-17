@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Equilibrium.CylindricalPinch
-public import Plasma.Magnetohydrodynamics.DisplacementEnergy
+public import Plasma.FluidDynamics.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.Magnetohydrodynamics.SuydamCriterion
 /-!
 
@@ -67,6 +67,8 @@ given functions `u`, `v` and `w` is not discussed. The components that minimize 
 @[expose] public section
 
 namespace Plasma
+
+open FluidDynamics
 
 open Electromagnetism InnerProductSpace Matrix MeasureTheory Space Topology
 open Real (sin cos)

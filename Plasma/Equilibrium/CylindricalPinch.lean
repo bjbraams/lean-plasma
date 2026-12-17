@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import ForMathlib.BesselJ
-public import Plasma.Equilibrium.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Plasma.SpaceAndTime.Space.Cylindrical
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
@@ -52,6 +52,8 @@ field and the magnetic force vanishes.
 @[expose] public section
 
 namespace Plasma
+
+open FluidDynamics
 
 open Electromagnetism Filter InnerProductSpace Matrix Space Topology
 

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.Equilibrium.Basic
+public import Plasma.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Plasma.SpaceAndTime.Space.Cylindrical
 import ForMathlib.MixedPartials
 import Mathlib.Analysis.SpecialFunctions.Sqrt

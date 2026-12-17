@@ -306,9 +306,11 @@ convective derivative of a velocity field alone and equals the material derivati
 material acceleration, with lemmas for the equations in components. They and the modules on the
 dynamics of magnetohydrodynamics (flux freezing, cross and magnetic helicity, Elsässer waves, the
 relaxed state) are in `FluidDynamics/Magnetohydrodynamics/` under the namespace `FluidDynamics`.
-The force operator, the displacement energy, the energy principle and the growth of instabilities
-stay in `Magnetohydrodynamics/`, because they are built on `Plasma.IsStaticEquilibrium` of
-`Equilibrium/Basic`. The moved modules use only the material derivative of Physlib.
+The static equilibrium `FluidDynamics.IsStaticEquilibriumOn` moved there from `Equilibrium/Basic`
+as `StaticEquilibrium`, followed by the force operator, the displacement energy, the energy
+principle and the growth of instabilities. Lemmas about the equilibrium in other modules, such as
+the virial theorem, are declared in its namespace. The moved modules use only the material
+derivative of Physlib.
 `IsBarotropicMHD` in `CrossHelicity` also takes a `FluidFlow 3`, and `IsIncompressibleMHD` in
 `ElsasserWaves` states its equation of motion with the material derivative of the flow with the
 uniform density. The modules outside `FluidDynamics/` still use `Plasma.convectiveDeriv`.

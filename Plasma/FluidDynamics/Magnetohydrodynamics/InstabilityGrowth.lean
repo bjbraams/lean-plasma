@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.MeanValue
-import Plasma.Magnetohydrodynamics.ForceOperator
+import Plasma.FluidDynamics.Magnetohydrodynamics.ForceOperator
 /-!
 
 # Growth of unstable displacements
@@ -29,10 +29,10 @@ fast as `exp (λ t)`. The existence of the solutions is an assumption.
 
 ## ii. Key results
 
-- `Plasma.quadratic_growth_of_energy_neg` : Growth of a solution with negative energy.
-- `Plasma.tendsto_inertia_of_energy_neg` : Such a solution is unbounded.
-- `Plasma.exponential_growth_of_trial` : Exponential growth for a trial displacement with negative
-  potential energy.
+- `FluidDynamics.quadratic_growth_of_energy_neg` : Growth of a solution with negative energy.
+- `FluidDynamics.tendsto_inertia_of_energy_neg` : Such a solution is unbounded.
+- `FluidDynamics.exponential_growth_of_trial` : Exponential growth for a trial displacement with
+  negative potential energy.
 
 ## iii. Table of contents
 
@@ -49,7 +49,9 @@ fast as `exp (λ t)`. The existence of the solutions is an assumption.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
+
+open Plasma
 
 open Filter Topology
 
@@ -197,4 +199,4 @@ lemma exponential_growth_of_trial (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ 
     _ = M (ξ t) (ξ t) := by
         rw [mul_assoc, ← Real.exp_add, neg_mul, neg_add_cancel, Real.exp_zero, mul_one]
 
-end Plasma
+end FluidDynamics

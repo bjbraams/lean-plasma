@@ -14,9 +14,10 @@ its radial equation moved from `Electrostatics/DebyeShielding` to
 velocity field alone, with the general rules in the new `FluidDynamics/FluidFlow/MaterialDerivative`
 and `FluidDynamics/FluidFlow/AdiabaticLaw`, and the modules in `FluidDynamics/Magnetohydrodynamics/`
 were then written with material derivatives only;
-`IsTangentToBox` moved to `SpaceAndTime/Space/Integrals/Box`; and `ForceOperator`,
-`DisplacementEnergy`, `EnergyPrinciple` and `InstabilityGrowth` stay in
-`Plasma/Magnetohydrodynamics/` until the static equilibrium of `Equilibrium/Basic` has a place in `FluidDynamics`.
+and `IsTangentToBox` moved to `SpaceAndTime/Space/Integrals/Box`. Afterwards `Equilibrium/Basic`
+became `FluidDynamics/Magnetohydrodynamics/StaticEquilibrium`, and `ForceOperator`,
+`DisplacementEnergy`, `EnergyPrinciple` and `InstabilityGrowth` followed it to
+`FluidDynamics/Magnetohydrodynamics/`.
 
 ## 1. Principles
 
