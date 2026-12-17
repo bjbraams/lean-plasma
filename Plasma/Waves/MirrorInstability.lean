@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import ForMathlib.PlasmaDispersionImaginary
-public import Plasma.Species.PlasmaBeta
+public import Plasma.Equilibrium.PlasmaBeta
 public import Plasma.Waves.DoubleAdiabaticWaves
 public import Plasma.Waves.InductiveResponse
 import ForMathlib.GaussianFourierMoments

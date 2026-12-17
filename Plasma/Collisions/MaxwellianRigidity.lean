@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Plasma.Collisions.EntropyProduction
-public import Plasma.Species.ThermalEnergy
+public import Plasma.Species.ThermalSpeed
 import ForMathlib.ParallelIncrementsFamily
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Measure.OpenPos
@@ -163,13 +163,13 @@ private lemma exists_eq_maxwellian (s : Species) (kB : BoltzmannConstant)
     (p : EuclideanSpace ℝ (Fin 3))
     (hf : ∀ v, f v = K * Real.exp (⟪s.mass • p, v⟫_ℝ + s.mass * c / 2 * ‖v‖ ^ 2)) :
     ∃ n : ℝ, 0 < n ∧
-      f = s.maxwellian kB (temperatureOfEnergy kB (-1 / c) hW.le) n ((-1 / c) • p) := by
-  set T := temperatureOfEnergy kB (-1 / c) hW.le with hT
+      f = s.maxwellian kB (Temperature.ofEnergy kB (-1 / c) hW.le) n ((-1 / c) • p) := by
+  set T := Temperature.ofEnergy kB (-1 / c) hW.le with hT
   set u := (-1 / c) • p with hu
-  have hvt := s.thermalSpeed_pos kB T (temperatureOfEnergy_pos kB hW)
+  have hvt := s.thermalSpeed_pos kB T (Temperature.ofEnergy_pos kB hW)
   have hm := s.mass_pos
   have hvt2 : s.thermalSpeed kB T ^ 2 = 2 * (-1 / c) / s.mass := by
-    rw [hT, Species.thermalSpeed_temperatureOfEnergy_sq]
+    rw [hT, Species.thermalSpeed_ofEnergy_sq]
   refine ⟨K * Real.exp (‖u‖ ^ 2 / s.thermalSpeed kB T ^ 2) *
     (√Real.pi * s.thermalSpeed kB T) ^ 3, by positivity, ?_⟩
   funext v
@@ -238,7 +238,7 @@ lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGra
     have : 0 ≤ (s a₀).mass * c / 2 := by positivity
     linarith
   have hW : 0 < -1 / c := div_pos_of_neg_of_neg (by norm_num) hc
-  exact ⟨temperatureOfEnergy kB (-1 / c) hW.le, (-1 / c) • p, temperatureOfEnergy_pos kB hW,
+  exact ⟨Temperature.ofEnergy kB (-1 / c) hW.le, (-1 / c) • p, Temperature.ofEnergy_pos kB hW,
     fun a => exists_eq_maxwellian (s a) kB (hpos a 0) hc hW p (hexp a)⟩
 
 /-- If collisions of a species with itself produce no entropy, then the distribution function is a

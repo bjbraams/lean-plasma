@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.Thermodynamics.Temperature.Basic
+public import Plasma.Thermodynamics.Temperature.OfEnergy
 public import Plasma.Species.Gyrofrequency
 /-!
 
@@ -26,12 +27,15 @@ an explicit argument, as elsewhere in Physlib.
 - `Plasma.Species.rmsVelocityComponent` : The root mean square `√(k_B T / m)` of one component of
   the velocity.
 - `Plasma.Species.thermalGyroradius` : The gyroradius at the thermal speed.
+- `Plasma.Species.thermalSpeed_ofEnergy_sq` : The squared thermal speed at the temperature of an
+  energy `W` is `2 W / m`.
 
 ## iii. Table of contents
 
 - A. The thermal speed
 - B. The convention without the factor two
 - C. The thermal gyroradius
+- D. The thermal speed in energy units
 
 ## iv. References
 
@@ -108,6 +112,17 @@ lemma thermalGyroradius_sq (B : ℝ) :
     s.thermalGyroradius kB T B ^ 2 = 2 * s.mass * (kB * T) / (s.charge * B) ^ 2 := by
   rw [thermalGyroradius, gyroradius, div_pow, sq_abs, thermalSpeed_sq, gyrofrequency]
   field_simp [s.mass_ne_zero]
+
+/-!
+
+## D. The thermal speed in energy units
+
+-/
+
+/-- The squared thermal speed at the temperature of the energy `W` is `2 W / m`. -/
+lemma thermalSpeed_ofEnergy_sq {W : ℝ} (hW : 0 ≤ W) :
+    s.thermalSpeed kB (Temperature.ofEnergy kB W hW) ^ 2 = 2 * W / s.mass := by
+  rw [thermalSpeed_sq, mul_assoc, Temperature.kB_mul_ofEnergy]
 
 end Species
 

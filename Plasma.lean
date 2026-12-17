@@ -48,6 +48,7 @@ public import Plasma.Equilibrium.HarrisSheet
 public import Plasma.Equilibrium.HoopForce
 public import Plasma.Equilibrium.KineticHarrisSheet
 public import Plasma.Equilibrium.ParallelCurrent
+public import Plasma.Equilibrium.PlasmaBeta
 public import Plasma.Equilibrium.RingInductance
 public import Plasma.Equilibrium.ShafranovShift
 public import Plasma.Equilibrium.VirialTheorem
@@ -196,10 +197,9 @@ public import Plasma.Sheath.SheathProfile
 public import Plasma.Sheath.WarmFluidEntry
 public import Plasma.Species.Basic
 public import Plasma.Species.Gyrofrequency
-public import Plasma.Species.PlasmaBeta
 public import Plasma.Species.PlasmaFrequency
-public import Plasma.Species.ThermalEnergy
 public import Plasma.Species.ThermalSpeed
+public import Plasma.Thermodynamics.Temperature.OfEnergy
 public import Plasma.Transport.AmbipolarField
 public import Plasma.Transport.BananaCurrent
 public import Plasma.Transport.BananaDiffusion
@@ -233,6 +233,7 @@ public import Plasma.Transport.TrappedFraction
 public import Plasma.Transport.ViscosityCoefficients
 public import Plasma.Transport.WarePinch
 public import Plasma.Transport.WaveHeating
+public import Plasma.Units.WithDim.Energy
 public import Plasma.VectorCalculus.AxisymmetricMap
 public import Plasma.VectorCalculus.BoxEvolution
 public import Plasma.VectorCalculus.BoxIntegral

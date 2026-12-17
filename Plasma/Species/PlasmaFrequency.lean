@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
+public import Plasma.Equilibrium.PlasmaBeta
 public import Plasma.Species.ThermalSpeed
 /-!
 
@@ -28,12 +29,15 @@ species of number density `n` and proves the relations between them.
 - `Plasma.Species.inertialLength` : The inertial length `c / ω_p`.
 - `Plasma.Species.debyeLength_mul_plasmaFrequency` : The product of the Debye length and the plasma
   frequency is the root mean square `√(k_B T / m)` of one velocity component.
+- `Plasma.Species.thermalGyroradius_div_inertialLength_sq` : The squared ratio of the thermal
+  gyroradius to the inertial length is the plasma beta.
 
 ## iii. Table of contents
 
 - A. The plasma frequency
 - B. The Debye length
 - C. The inertial length
+- D. The ratio of the gyroradius to the inertial length
 
 ## iv. References
 
@@ -113,6 +117,24 @@ lemma inertialLength_sq (hn : 0 ≤ n) :
     s.inertialLength 𝓕 n ^ 2 = s.mass / (𝓕.μ₀ * (n * s.charge ^ 2)) := by
   rw [inertialLength, div_pow, plasmaFrequency_sq _ _ hn, FreeSpace.c_sq, one_div,
     div_div_eq_mul_div, inv_mul_eq_div, mul_div_mul_left _ _ 𝓕.ε₀_ne_zero, div_div]
+
+/-!
+
+## D. The ratio of the gyroradius to the inertial length
+
+-/
+
+/-- The squared ratio of the thermal gyroradius to the inertial length is the plasma beta formed
+with the pressure `n k_B T` of the species. -/
+lemma thermalGyroradius_div_inertialLength_sq {B : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) :
+    (s.thermalGyroradius kB T B / s.inertialLength 𝓕 n) ^ 2 =
+      plasmaBeta 𝓕 (n * (kB * T)) B := by
+  have hμ := 𝓕.μ₀_ne_zero
+  have hm := s.mass_ne_zero
+  rw [div_pow, thermalGyroradius_sq, inertialLength_sq _ _ hn.le, plasmaBeta]
+  rcases eq_or_ne B 0 with rfl | hB
+  · simp
+  · field_simp
 
 end Species
 
