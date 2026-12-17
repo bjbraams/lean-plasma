@@ -34,12 +34,16 @@ inside and outside a magnetic island.
 
 ## ii. Key results
 
-- `Plasma.pendulumIntegral` : The integral.
-- `Plasma.integral_mul_inv_sqrt_pendulum` : The substitution for a trapped particle.
-- `Plasma.pendulumIntegral_of_lt_one`, `Plasma.pendulumIntegral_of_one_lt` : The values in terms of
+- `ClassicalMechanics.SimplePendulum.pendulumIntegral` : The integral.
+- `ClassicalMechanics.SimplePendulum.integral_mul_inv_sqrt_pendulum` : The substitution for a
+  trapped particle.
+- `ClassicalMechanics.SimplePendulum.pendulumIntegral_of_lt_one`,
+  `ClassicalMechanics.SimplePendulum.pendulumIntegral_of_one_lt` : The values in terms of
   complete elliptic integrals.
-- `Plasma.tendsto_pendulumIntegral_zero` : The limit of small oscillations.
-- `Plasma.tendsto_pendulumIntegral_sub_log_left`, `Plasma.tendsto_pendulumIntegral_sub_log_right` :
+- `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_zero` : The limit of small
+  oscillations.
+- `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_sub_log_left`,
+  `ClassicalMechanics.SimplePendulum.tendsto_pendulumIntegral_sub_log_right` :
   The asymptotic form near `k = 1`.
 
 ## iii. Table of contents
@@ -56,7 +60,9 @@ inside and outside a magnetic island.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+namespace SimplePendulum
 
 open MeasureTheory Set Filter Topology Real
 
@@ -398,4 +404,6 @@ lemma tendsto_pendulumIntegral_sub_log_right :
   rw [pendulumIntegral_of_one_lt hk, Function.comp_apply]
   field_simp
 
-end Plasma
+end SimplePendulum
+
+end ClassicalMechanics

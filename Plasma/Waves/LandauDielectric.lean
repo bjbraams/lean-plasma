@@ -51,6 +51,8 @@ with the entire function `Z`, describes Landau damping.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Complex MeasureTheory
 
 namespace Species

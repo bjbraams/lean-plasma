@@ -53,6 +53,8 @@ drift in the `y` direction with the velocity `T / (e B L)`. A wave with the wave
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Space InnerProductSpace Matrix
 
 /-!

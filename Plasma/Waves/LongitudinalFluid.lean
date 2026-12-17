@@ -52,6 +52,8 @@ damped only if the ions are much colder than the electrons and much heavier.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Complex
 
 variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)

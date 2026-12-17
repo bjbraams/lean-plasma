@@ -5,11 +5,13 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.Species.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Plasma.ParticleMotion.Basic
+public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 /-!
 
 # Velocity moments of a distribution function
@@ -61,6 +63,8 @@ separate into a part due to the mean flow and a part due to the pressure.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open MeasureTheory InnerProductSpace
 
@@ -202,7 +206,7 @@ lemma kineticEnergyDensity_eq_trace (h0 : Integrable f)
     mul_div_right_comm, ← integral_const_mul]
   congr 1
   funext v
-  rw [Species.kineticEnergy, Space.inner_eq_three]
+  rw [ChargedParticle.kineticEnergy, ← real_inner_self_eq_norm_sq, Space.inner_eq_three]
   ring
 
 /-- The kinetic energy density is the sum of the energy `m n |u|² / 2` of the mean flow and the
@@ -211,7 +215,8 @@ lemma kineticEnergyDensity_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v
     (hn : density f ≠ 0) :
     kineticEnergyDensity f s =
       density f * s.kineticEnergy (meanVelocity f) + 3 / 2 * pressure f s := by
-  rw [kineticEnergyDensity_eq_trace s h0 h2, pressure, Species.kineticEnergy, Space.inner_eq_three,
+  rw [kineticEnergyDensity_eq_trace s h0 h2, pressure, ChargedParticle.kineticEnergy,
+    ← real_inner_self_eq_norm_sq, Space.inner_eq_three,
     Matrix.trace_fin_three, Matrix.trace_fin_three, momentumFlux_eq s h0 h2 hn,
     momentumFlux_eq s h0 h2 hn, momentumFlux_eq s h0 h2 hn]
   ring
@@ -366,8 +371,8 @@ lemma energyFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * 
         (∑ j, s.mass * u j * ((v i - u i) * (v j - u j) * f v)) +
         (∑ j, s.mass * u i * u j * ((v j - u j) * f v)) +
         s.kineticEnergy u * ((v i - u i) * f v) + s.kineticEnergy u * u i * f v := by
-    simp only [Species.kineticEnergy, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three,
-      PiLp.sub_apply, Space.inner_eq_three]
+    simp only [ChargedParticle.kineticEnergy, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three,
+      PiLp.sub_apply]
     ring
   have hA := (h3 i).const_mul (s.mass / 2)
   have hB := hw.const_mul (s.mass / 2 * u i)

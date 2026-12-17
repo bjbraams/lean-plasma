@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Plasma.ParticleMotion.PendulumIntegral
+public import Plasma.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
 public import Plasma.Reconnection.MagneticIsland
 import ForMathlib.MixedPartials
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -82,6 +82,8 @@ time,
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics.SimplePendulum
 
 open MeasureTheory Set Filter Topology
 

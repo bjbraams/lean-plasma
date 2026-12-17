@@ -55,6 +55,8 @@ for the acceleration by the magnetic force.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix
 
 namespace Species

@@ -55,6 +55,8 @@ those of the fluid equilibrium.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism InnerProductSpace Matrix Space Species Time VelocityDistribution
 
 namespace HarrisSheet
@@ -110,7 +112,8 @@ lemma harrisDistribution_eq (hT : 0 < (T : ℝ)) (hV : s.charge * V * H.B₀ * H
   have hkin : s.kineticEnergy v = s.mass * (v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2) / 2 := by
     have h1 : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
       rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
-    rw [kineticEnergy, ← h1, ← real_inner_self_eq_norm_sq]
+    rw [kineticEnergy, ← h1]
+    ring
   rw [harrisDistribution, maxwellian, norm_sub_drift_sq, s.thermalSpeed_sq, harrisDensity,
     div_eq_mul_inv, div_eq_mul_inv n₀ (Real.cosh _ ^ 2), hexp,
     mul_assoc _ (Real.exp (-(s.mass * _ / _))), ← Real.exp_add, hkin, sheetMomentum]

@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.Lagrangian
-public import Plasma.ParticleMotion.UniformField
+public import Plasma.ClassicalMechanics.ChargedParticle.Lagrangian
+public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Plasma.VectorCalculus.FixedTime
 import Plasma.VectorCalculus.TimeDerivative
 /-!
@@ -36,15 +36,19 @@ approximates the motion of the particle.
 
 ## ii. Key results
 
-- `Plasma.Species.guidingCenterLagrangian` : The Lagrangian.
-- `Plasma.Species.IsGuidingCenterMotion` : The Euler–Lagrange equations.
-- `Plasma.Species.isGuidingCenterMotion_iff` : The equations of motion before they are solved for
+- `ClassicalMechanics.ChargedParticle.guidingCenterLagrangian` : The Lagrangian.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion` : The Euler–Lagrange equations.
+- `ClassicalMechanics.ChargedParticle.isGuidingCenterMotion_iff` : The equations of motion before
+  they are solved for
   the velocity.
-- `Plasma.guidingCenter_solve` : The solution for the velocity and the parallel acceleration.
-- `Plasma.Species.IsGuidingCenterMotion.velocity_eq` : The velocity of the guiding center.
-- `Plasma.Species.IsGuidingCenterMotion.magneticMoment_eq` : The magnetic moment is constant.
-- `Plasma.Species.IsGuidingCenterMotion.energy_eq` : The energy is constant.
-- `Plasma.Species.gyrophaseVelocity_iff` : The sign of the gyrophase.
+- `ClassicalMechanics.guidingCenter_solve` : The solution for the velocity and the parallel
+  acceleration.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.velocity_eq` : The velocity of the
+  guiding center.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.magneticMoment_eq` : The magnetic moment
+  is constant.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.energy_eq` : The energy is constant.
+- `ClassicalMechanics.ChargedParticle.gyrophaseVelocity_iff` : The sign of the gyrophase.
 
 ## iii. Table of contents
 
@@ -63,13 +67,16 @@ approximates the motion of the particle.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
+variable (s : ChargedParticle) (φ : Time → Space → ℝ)
+  (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
   (B : Time → Space → ℝ)
 
 /-!
@@ -322,7 +329,7 @@ lemma isGuidingCenterMotion_iff (hq : s.charge ≠ 0) (hφ : Differentiable ℝ 
     · rw [deriv_guidingCenterLagrangian_moment]
       exact (hmom t).mpr (h3 t)
 
-end Species
+end ChargedParticle
 
 /-!
 
@@ -360,9 +367,10 @@ lemma guidingCenter_solve {m q u u' : ℝ} (hq : q ≠ 0) {b E B w : EuclideanSp
       rw [real_inner_smul_right, inner_add_right, real_inner_smul_right, h2, add_zero]
       field_simp
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {φ : Time → Space → ℝ} {A b : Time → Space → EuclideanSpace ℝ (Fin 3)}
+variable {s : ChargedParticle} {φ : Time → Space → ℝ}
+  {A b : Time → Space → EuclideanSpace ℝ (Fin 3)}
   {B : Time → Space → ℝ} {X : Time → Space} {u μ θ : Time → ℝ}
 
 namespace IsGuidingCenterMotion
@@ -497,6 +505,6 @@ lemma gyrophaseVelocity_iff {e₁ e₂ b : EuclideanSpace ℝ (Fin 3)} (h₁ : �
   · rintro rfl
     exact h6
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

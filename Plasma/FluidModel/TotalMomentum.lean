@@ -48,6 +48,8 @@ It is retained here.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 namespace SingleFluid
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution

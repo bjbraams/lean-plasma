@@ -64,6 +64,8 @@ stationary state is used, so that all integrals are finite.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Space MeasureTheory Electromagnetism Filter Topology InnerProductSpace Set
 
 /-!

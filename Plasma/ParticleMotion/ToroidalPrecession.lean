@@ -79,6 +79,8 @@ terms of the order `ε`.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.SimplePendulum
+
 open MeasureTheory Set Filter Topology Real
 
 /-!

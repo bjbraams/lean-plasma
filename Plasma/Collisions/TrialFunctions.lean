@@ -56,6 +56,8 @@ functions, and `Q(h, k) = 0` if one of the arguments is a collision invariant.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Filter
 
 /-!

@@ -7,7 +7,7 @@ module
 
 public import Physlib.Thermodynamics.Temperature.Basic
 public import Plasma.Thermodynamics.Temperature.OfEnergy
-public import Plasma.Species.Gyrofrequency
+public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 /-!
 
 # The thermal speed of a plasma species
@@ -49,6 +49,8 @@ an explicit argument, as elsewhere in Physlib.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 namespace Species
 

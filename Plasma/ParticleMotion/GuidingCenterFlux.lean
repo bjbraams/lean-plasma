@@ -7,7 +7,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Plasma.DriftWaves.DiamagneticFlow
-public import Plasma.ParticleMotion.GuidingCenterDrifts
+public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Drifts
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Measure.Prod
 /-!
@@ -62,6 +62,8 @@ the parallel velocity. The direction of the magnetic field does not depend on ti
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 

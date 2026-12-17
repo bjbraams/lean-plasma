@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 278 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 285 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -270,6 +270,17 @@ corrections were made. It was submitted on 16 December 2026 as Physlib
 and awaits review. The second contribution is to be the gyrofrequency together with the orbits in a
 uniform field.
 
+The local code is being reorganized by Physlib area, as set out in
+[Reorganization.md](Reorganization.md). The first step is done: the six files of the pull request
+are in `Plasma/ClassicalMechanics/ChargedParticle/` with their names, `Plasma.Species` is an
+abbreviation of `ClassicalMechanics.ChargedParticle`, and the mechanics of a charged particle,
+including the guiding-center theory, is in that directory under the namespace
+`ClassicalMechanics.ChargedParticle`. `IsTrajectory` stays for a general force, with
+`isTrajectory_lorentzForce_iff` as the link to `IsSolution`. The pendulum integral is in
+`ClassicalMechanics/Pendulum/SimplePendulum/PeriodIntegral`. The file
+`Electromagnetism/Kinematics/ElectricField` holds a lemma of current Physlib that the pinned
+version lacks, and is deleted when the pin moves.
+
 General lemmas left for a separate pull request to core Physlib are that a function of `Time` with
 zero derivative is constant, and the chain rule for a function on `Space` along a path.
 
@@ -285,7 +296,7 @@ Before a port:
 - Keep proofs within 50 lines, give every module a one-line summary below the title and every
   declaration and structure field a docstring. This now holds for all modules.
 - Reduce the use of `change` and `unfold`, which the handbook discourages. None is left in
-  `Species/`, `ParticleMotion/Basic`, `ParticleMotion/UniformField` and `VectorCalculus/`.
+  `Species/`, `ClassicalMechanics/ChargedParticle/` and `VectorCalculus/`.
 - Prefer lemmas of Mathlib, TauCeti and Physlib to local copies. A review of 17 December 2026
   replaced some twenty local proofs this way, among them the parametric integral, the mixed partial
   derivatives, the gradient, the partial derivative rules of `Space` and the integrability of

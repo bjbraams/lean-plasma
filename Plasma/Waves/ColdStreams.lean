@@ -48,6 +48,8 @@ exactly when `0 < a < W`. This is the two-stream instability.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Complex
 
 /-!

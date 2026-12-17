@@ -54,6 +54,8 @@ given point.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 
 variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : Species}

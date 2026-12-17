@@ -40,6 +40,8 @@ the densities and the reactivity, which is an integral over the relative velocit
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open MeasureTheory ProbabilityTheory InnerProductSpace VelocityDistribution
 open scoped NNReal
 

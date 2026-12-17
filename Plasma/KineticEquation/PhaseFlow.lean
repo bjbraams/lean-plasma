@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Plasma.VectorCalculus.CrossProduct
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Plasma.KineticEquation.Basic
 import ForMathlib.VolumePreservingFlow
@@ -49,6 +50,8 @@ conserved.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 

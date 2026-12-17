@@ -66,6 +66,8 @@ The first three terms are nonnegative.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism InnerProductSpace Matrix MeasureTheory Space
 
 variable {𝓕 : FreeSpace} {B J ξ η : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {γ : ℝ}

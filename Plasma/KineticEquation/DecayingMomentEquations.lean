@@ -60,6 +60,8 @@ moments then exist as a consequence of the decay of `f`.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 
 namespace Species
@@ -276,7 +278,7 @@ lemma IsKineticSolution.energy_balance_of_decaying
         s.mass * (s.charge * (E t x 0 * (v 0 * f t x v) + E t x 1 * (v 1 * f t x v) +
           E t x 2 * (v 2 * f t x v))) := by
     rw [(hasFDerivAt_kineticEnergy v).fderiv, _root_.smul_apply, innerSL_apply_apply,
-      real_inner_comm, inner_lorentzForce_self, inner_eq_three, smul_eq_mul]
+      real_inner_comm, inner_lorentzForce_velocity, inner_eq_three, smul_eq_mul]
     ring
   have hv (j : Fin 3) : Integrable fun v => E t x j * (v j * f t x v) :=
     (hf.integrable_mul (HasGrowthDegree.apply j) (by omega) t x).const_mul _

@@ -67,6 +67,8 @@ equilibrium, the estimates remain true, but the deviation cannot be small.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism MeasureTheory VelocityDistribution Set
 
 /-!
@@ -335,7 +337,7 @@ private lemma integrable_cell {Φ : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 
 
 /-- The kinetic energy is a continuous function of the velocity. -/
 private lemma continuous_kineticEnergy (s : Species) : Continuous s.kineticEnergy :=
-  (continuous_const.mul (continuous_id.inner continuous_id)).div_const 2
+  continuous_const.mul (continuous_norm.pow 2)
 
 /-- The equilibrium distribution is zero above a certain speed. -/
 private lemma energyDistribution_eq_zero (s : Species) {G : ℝ → ℝ} {e₀ k K : ℝ}

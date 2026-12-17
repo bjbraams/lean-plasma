@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.GuidingCenter
+public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
 import Plasma.VectorCalculus.TimeDerivative
 /-!
 
@@ -29,12 +29,15 @@ The guiding center has a separate canonical angular momentum, the moment about t
 
 ## ii. Key results
 
-- `Plasma.IsAxisymmetricScalar`, `Plasma.IsAxisymmetricVector` : Fields with rotational symmetry.
-- `Plasma.Species.canonicalAngularMomentum` : The canonical angular momentum.
-- `Plasma.Species.IsTrajectory.canonicalAngularMomentum_eq` : It is constant.
-- `Plasma.Species.IsTrajectory.abs_poloidalFlux_sub_le` : The bound on the excursion.
-- `Plasma.Species.IsTrajectory.norm_velocity_le` : The bound on the speed.
-- `Plasma.Species.IsGuidingCenterMotion.canonicalAngularMomentum_eq` : The canonical angular
+- `ClassicalMechanics.IsAxisymmetricScalar`, `ClassicalMechanics.IsAxisymmetricVector` : Fields with
+  rotational symmetry.
+- `ClassicalMechanics.ChargedParticle.canonicalAngularMomentum` : The canonical angular momentum.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.canonicalAngularMomentum_eq` : It is constant.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_poloidalFlux_sub_le` : The bound on the
+  excursion.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.norm_velocity_le` : The bound on the speed.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.canonicalAngularMomentum_eq` : The
+  canonical angular
   momentum of the guiding center is constant.
 
 ## iii. Table of contents
@@ -52,7 +55,9 @@ The guiding center has a separate canonical angular momentum, the moment about t
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
@@ -120,9 +125,9 @@ private lemma deriv_axialMoment {x : Time → Space} (hx : Differentiable ℝ x)
 
 -/
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {φ : Time → Space → ℝ} {A : Time → Space → EuclideanSpace ℝ (Fin 3)}
+variable {s : ChargedParticle} {φ : Time → Space → ℝ} {A : Time → Space → EuclideanSpace ℝ (Fin 3)}
   {x : Time → Space}
 
 variable (s) in
@@ -202,7 +207,7 @@ lemma norm_velocity_le {φ : Space → ℝ} {B : MagneticField} (hφ : Different
   have hm := s.mass_pos
   have h1 := h.energy_conserved_of_electrostatic hφ t t₀
   have h2 := hU (x t)
-  rw [energy, energy, kineticEnergy_eq_norm] at h1
+  rw [energy, energy, kineticEnergy_eq_norm, potentialEnergy, potentialEnergy] at h1
   refine Real.le_sqrt_of_sq_le ?_
   rw [le_div_iff₀ hm]
   linarith
@@ -256,6 +261,6 @@ lemma IsGuidingCenterMotion.canonicalAngularMomentum_eq
   linear_combination s.charge * (∂ₜᵥ X t 0 * h0 + ∂ₜᵥ X t 1 * h1 + ∂ₜᵥ X t 2 * h2 - h3) +
     s.mass * u t * (∂ₜᵥ X t 0 * k0 + ∂ₜᵥ X t 1 * k1 + ∂ₜᵥ X t 2 * k2) - μ t * h4
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

@@ -46,6 +46,8 @@ distribution for the temperature `T` and the reduced mass `m = m_a m_b / (m_a + 
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open MeasureTheory ProbabilityTheory InnerProductSpace VelocityDistribution
 open scoped NNReal
 

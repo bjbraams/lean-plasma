@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Plasma.ParticleMotion.UniformField
+public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 /-!
@@ -57,6 +57,8 @@ gyration is zero.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Matrix
 

@@ -57,6 +57,8 @@ The geometry is a plane sheet. The same linearization in a cylinder has further 
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Space Real
 
 /-!

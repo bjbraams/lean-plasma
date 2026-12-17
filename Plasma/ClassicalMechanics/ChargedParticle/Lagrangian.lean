@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.CanonicalMomentum
+public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import Plasma.VectorCalculus.FixedTime
 /-!
 
@@ -25,12 +26,15 @@ affect the equation of motion.
 
 ## ii. Key results
 
-- `Plasma.Species.lagrangian` : The Lagrangian.
-- `Plasma.Species.isTrajectory_iff_eulerLagrange` : Newton's equation with the Lorentz force is
+- `ClassicalMechanics.ChargedParticle.lagrangian` : The Lagrangian.
+- `ClassicalMechanics.ChargedParticle.isTrajectory_iff_eulerLagrange` : Newton's equation with the
+  Lorentz force is
   equivalent to the Euler–Lagrange equations.
-- `Plasma.magneticFieldOfPotential_gauge`, `Plasma.electricFieldOfPotentials_gauge` : The fields do
+- `ClassicalMechanics.magneticFieldOfPotential_gauge`,
+  `ClassicalMechanics.electricFieldOfPotentials_gauge` : The fields do
   not depend on the gauge.
-- `Plasma.Species.IsTrajectory.lagrangian_gauge` : The change of the Lagrangian under a gauge
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.lagrangian_gauge` : The change of the Lagrangian
+  under a gauge
   transformation is a total time derivative.
 
 ## iii. Table of contents
@@ -46,14 +50,16 @@ affect the equation of motion.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-variable {s : Species} {x : Time → Space} {φ χ : Time → Space → ℝ}
+variable {s : ChargedParticle} {x : Time → Space} {φ χ : Time → Space → ℝ}
   {A : Time → Space → EuclideanSpace ℝ (Fin 3)}
 
-namespace Species
+namespace ChargedParticle
 
 /-!
 
@@ -80,7 +86,7 @@ lemma fderiv_lagrangian_velocity (t : Time) (x : Space) (v w : EuclideanSpace �
   have hL : s.lagrangian φ A t x = fun v =>
       s.mass / 2 * ⟪v, v⟫_ℝ + s.charge * ⟪A t x, v⟫_ℝ - s.charge * φ t x := by
     funext v
-    rw [lagrangian, kineticEnergy]
+    rw [lagrangian, kineticEnergy, ← real_inner_self_eq_norm_sq]
     ring
   rw [hL]
   refine (congrArg (fun L => L w) h).trans ?_
@@ -158,7 +164,7 @@ lemma isTrajectory_iff_eulerLagrange (hφ : Differentiable ℝ ↿φ) (hA : Diff
     PiLp.add_apply, PiLp.sub_apply, PiLp.neg_apply, cross_curl_apply, smul_eq_mul, hgrad]
   linear_combination hi
 
-end Species
+end ChargedParticle
 
 /-!
 
@@ -215,13 +221,14 @@ lemma electricFieldOfPotentials_gauge (hφ : Differentiable ℝ ↿φ) (hA : Dif
   ring
 
 /-- A gauge transformation adds to the Lagrangian the derivative of `q χ` along the trajectory. -/
-lemma Species.IsTrajectory.lagrangian_gauge
+lemma ChargedParticle.IsTrajectory.lagrangian_gauge
     {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (h : s.IsTrajectory F x) (hχ : Differentiable ℝ ↿χ) (t : Time) :
     s.lagrangian (fun t x => φ t x - ∂ₜ (fun t => χ t x) t) (fun t x => A t x + ∇ (χ t) x)
       t (x t) (∂ₜᵥ x t) = s.lagrangian φ A t (x t) (∂ₜᵥ x t) +
         s.charge * ∂ₜ (fun t => χ t (x t)) t := by
-  rw [h.deriv_field hχ, Species.lagrangian, Species.lagrangian, inner_add_left, grad_inner_eq]
+  rw [h.deriv_field hχ, ChargedParticle.lagrangian, ChargedParticle.lagrangian, inner_add_left,
+    grad_inner_eq]
   ring
 
-end Plasma
+end ClassicalMechanics

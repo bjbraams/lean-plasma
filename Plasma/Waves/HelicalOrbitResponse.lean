@@ -69,6 +69,8 @@ The velocity is written as `((v_x, v_y), v_z)`.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Complex Filter MeasureTheory Set Topology
 
 /-!

@@ -46,6 +46,8 @@ gyroresonance `Y² = 1`.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism
 
 /-!

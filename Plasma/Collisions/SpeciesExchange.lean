@@ -60,6 +60,8 @@ The exchange of energy stops when the temperatures are equal.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Laplacian LineDeriv SchwartzMap Filter Topology
 
 /-!

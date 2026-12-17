@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import ForMathlib.BesselJIntegral
-public import Plasma.ParticleMotion.UniformField
+public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 
@@ -25,8 +25,8 @@ in the average.
 
 ## ii. Key results
 
-- `Plasma.gyroaverage` : The mean over a circle perpendicular to the magnetic field.
-- `Plasma.gyroaverage_planeWave` : The gyroaverage of a plane wave.
+- `ClassicalMechanics.gyroaverage` : The mean over a circle perpendicular to the magnetic field.
+- `ClassicalMechanics.gyroaverage_planeWave` : The gyroaverage of a plane wave.
 
 ## iii. Table of contents
 
@@ -40,7 +40,9 @@ in the average.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Complex InnerProductSpace MeasureTheory
 
@@ -88,4 +90,4 @@ lemma gyroaverage_planeWave (e₁ e₂ k X : EuclideanSpace ℝ (Fin 3)) (ρ : �
   rw [intervalIntegral.integral_mul_const, Real.integral_cexp_mul_cos_sub]
   field_simp
 
-end Plasma
+end ClassicalMechanics

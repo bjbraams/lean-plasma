@@ -57,6 +57,8 @@ harmonics of the gyrofrequency. The weights are the Fourier coefficients `Y_j(b)
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Complex Electromagnetism Filter MeasureTheory Set Topology
 
 variable {Ω kx kz q m n T Tperp Tpar : ℝ} {ω E₁ : ℂ} {f₁ : (ℝ × ℝ) × ℝ → ℂ}

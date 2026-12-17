@@ -5,8 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Plasma.VectorCalculus.CrossProduct
 public import Plasma.ParticleMotion.Relativistic.Trajectory
-public import Plasma.ParticleMotion.UniformField
+public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 /-!
 
 # Relativistic gyration
@@ -56,6 +57,8 @@ momentum perpendicular to the field.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.AdiabaticMoment
-public import Plasma.ParticleMotion.GuidingCenter
+public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.AdiabaticMoment
+public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.ODE.Gronwall
@@ -41,9 +41,11 @@ are not included.
 
 ## ii. Key results
 
-- `Plasma.Species.IsGuidingCenterMotion.derivVec_straight` : The reduced equations in a straight
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.derivVec_straight` : The reduced
+  equations in a straight
   field have constant parallel velocity and the gradient drift.
-- `Plasma.Species.IsTrajectory.dist_guidingCenter_le` : The distance between the particle and the
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.dist_guidingCenter_le` : The distance between the
+  particle and the
   guiding center of the reduced equations.
 
 ## iii. Table of contents
@@ -63,7 +65,9 @@ are not included.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
@@ -403,9 +407,9 @@ private lemma norm_position_sub_le {y v Y : ℝ → EuclideanSpace ℝ (Fin 3)}
 
 -/
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {β : Space → ℝ} {b : EuclideanSpace ℝ (Fin 3)}
+variable {s : ChargedParticle} {β : Space → ℝ} {b : EuclideanSpace ℝ (Fin 3)}
   {A : Space → EuclideanSpace ℝ (Fin 3)} {X : Time → Space} {u μ θ : Time → ℝ}
 
 /-- The reduced guiding-center equations in the static magnetic field `β(x) b` with constant unit
@@ -585,6 +589,6 @@ lemma IsTrajectory.dist_guidingCenter_le {x : Time → Space} {B₀ L V : ℝ} {
   · rw [spaceOfVector_positionCurve]
     exact (congrArg Space.basis.repr hX0).trans (basis_repr_gyrocenter _ _ _)
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

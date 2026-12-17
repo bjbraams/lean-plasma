@@ -55,6 +55,8 @@ values of the radial electric field, and the plasma can rotate freely.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace Matrix Space
 
 /-!

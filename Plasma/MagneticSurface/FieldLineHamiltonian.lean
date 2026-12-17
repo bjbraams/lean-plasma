@@ -58,6 +58,8 @@ islands.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Space InnerProductSpace Matrix MeasureTheory
 
 /-!

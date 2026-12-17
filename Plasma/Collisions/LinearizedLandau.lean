@@ -60,6 +60,8 @@ and the total energy are conserved.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Filter Topology
 
 /-!
@@ -199,7 +201,7 @@ lemma gradient_collisionInvariant (x : (ι → ℝ) × EuclideanSpace ℝ (Fin 3
   ext w
   simp only [smul_add, add_apply, smul_apply, coe_innerSL_apply, smul_eq_mul, nsmul_eq_mul,
     Nat.cast_ofNat, map_add, map_smul, toDual_apply_apply, add_right_inj, mul_eq_mul_left_iff,
-    Species.mass_ne_zero, or_false]
+    ChargedParticle.mass_ne_zero, or_false]
   ring
 
 /-- Let the interactions of the species, including those of each species with itself, form a

@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.GuidingCenterLiouville
-public import Plasma.ParticleMotion.UniformField
+public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
+public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 public import Plasma.VectorCalculus.FieldLineCurvature
 import Plasma.VectorCalculus.FixedTime
 /-!
@@ -35,10 +35,12 @@ is at most `r < 1`, then the usual drift formula has a relative error of at most
 ## ii. Key results
 
 - `Plasma.curl_direction_eq` : The curl of the field direction in terms of the curvature.
-- `Plasma.Species.guidingCenterForce` : The force that causes the drift.
-- `Plasma.Species.driftVelocity_guidingCenterForce` : The sum of the drifts.
-- `Plasma.Species.IsGuidingCenterMotion.velocity_eq_drift` : The velocity of a guiding center.
-- `Plasma.Species.IsGuidingCenterMotion.norm_velocity_sub_drift_le` : The accuracy of the
+- `ClassicalMechanics.ChargedParticle.guidingCenterForce` : The force that causes the drift.
+- `ClassicalMechanics.ChargedParticle.driftVelocity_guidingCenterForce` : The sum of the drifts.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.velocity_eq_drift` : The velocity of a
+  guiding center.
+- `ClassicalMechanics.ChargedParticle.IsGuidingCenterMotion.norm_velocity_sub_drift_le` : The
+  accuracy of the
   usual drift formula.
 
 ## iii. Table of contents
@@ -56,13 +58,16 @@ is at most `r < 1`, then the usual drift formula has a relative error of at most
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
+variable (s : ChargedParticle) (φ : Time → Space → ℝ)
+  (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
   (B : Time → Space → ℝ)
 
 /-!
@@ -200,6 +205,6 @@ lemma IsGuidingCenterMotion.norm_velocity_sub_drift_le
   rw [Real.norm_eq_abs, abs_div, abs_neg, abs_of_pos (hpos.trans_le hε1)]
   exact div_le_div₀ ((abs_nonneg ε).trans hsmall) hsmall hpos hε1
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

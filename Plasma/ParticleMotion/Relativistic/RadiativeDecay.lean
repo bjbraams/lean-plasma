@@ -69,6 +69,8 @@ exists.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix Filter Topology
 
 namespace Species
@@ -103,7 +105,7 @@ lemma inner_radiatingForce (t : Time) (x : Space) (p₀ : EuclideanSpace ℝ (Fi
     ⟪s.radiatingForce 𝓕 b B t x (s.relativisticVelocity 𝓕.c p₀), s.relativisticVelocity 𝓕.c p₀⟫_ℝ =
       -(s.radiationCoefficient 𝓕 * (s.lorentzFactor 𝓕.c p₀ ^ 2 *
         ‖s.relativisticVelocity 𝓕.c p₀ ⨯ₑ₃ (B • b)‖ ^ 2)) := by
-  rw [radiatingForce, inner_add_left, inner_lorentzForce_self,
+  rw [radiatingForce, inner_add_left, inner_lorentzForce_velocity,
     inner_magneticReactionForce_relativisticVelocity]
   simp
 

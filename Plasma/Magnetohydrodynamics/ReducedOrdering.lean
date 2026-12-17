@@ -69,6 +69,8 @@ model. The module does not compare solutions of the two systems.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Matrix Space Time
 
 /-!

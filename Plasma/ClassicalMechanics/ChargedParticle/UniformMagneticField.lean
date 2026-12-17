@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.Basic
-public import Plasma.Species.Gyrofrequency
+public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
+public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 import Plasma.VectorCalculus.TimeDerivative
 /-!
 
@@ -31,18 +31,26 @@ of the particle from the gyrocenter is the gyroradius.
 
 ## ii. Key results
 
-- `Plasma.Species.uniformFieldForce` : The constant force together with the magnetic force.
-- `Plasma.Species.driftVelocity` : The drift velocity.
-- `Plasma.Species.IsTrajectory.derivVec_gyrocenter` : The velocity of the gyrocenter.
-- `Plasma.Species.norm_gyrocenter_vsub` : The distance from the particle to the gyrocenter.
-- `Plasma.Species.uniformFieldPosition_isTrajectory` : The explicit solution satisfies Newton's
+- `ClassicalMechanics.ChargedParticle.uniformFieldForce` : The constant force together with the
+  magnetic force.
+- `ClassicalMechanics.ChargedParticle.driftVelocity` : The drift velocity.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.derivVec_gyrocenter` : The velocity of the
+  gyrocenter.
+- `ClassicalMechanics.ChargedParticle.norm_gyrocenter_vsub` : The distance from the particle to the
+  gyrocenter.
+- `ClassicalMechanics.ChargedParticle.uniformFieldPosition_isTrajectory` : The explicit solution
+  satisfies Newton's
   equation.
-- `Plasma.Species.IsTrajectory.eq_uniformFieldPosition` : Every solution is the explicit one.
-- `Plasma.Species.uniformFieldVelocity_add_gyroperiod` : Without a constant force the velocity is
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.eq_uniformFieldPosition` : Every solution is the
+  explicit one.
+- `ClassicalMechanics.ChargedParticle.uniformFieldVelocity_add_gyroperiod` : Without a constant
+  force the velocity is
   periodic with the gyroperiod.
-- `Plasma.Species.uniformFieldDisplacement_add_gyroperiod` : Without a constant force the
+- `ClassicalMechanics.ChargedParticle.uniformFieldDisplacement_add_gyroperiod` : Without a constant
+  force the
   displacement in one gyroperiod is along the magnetic field.
-- `Plasma.Species.IsTrajectory.eq_of_field_free` : The motion without a magnetic field.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.eq_of_field_free` : The motion without a magnetic
+  field.
 
 ## iii. Table of contents
 
@@ -63,13 +71,15 @@ of the particle from the gyrocenter is the gyroradius.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (G b : EuclideanSpace ℝ (Fin 3)) (B : ℝ)
+variable (s : ChargedParticle) (G b : EuclideanSpace ℝ (Fin 3)) (B : ℝ)
 
 /-!
 
@@ -455,6 +465,6 @@ lemma IsTrajectory.eq_of_field_free (h : s.IsTrajectory (s.uniformFieldForce G b
   · rw [hderiv, deriv_comp_val (hvel t.val), smul_inv_smul₀ s.mass_ne_zero, uniformFieldForce,
       mul_zero, zero_smul, add_zero]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

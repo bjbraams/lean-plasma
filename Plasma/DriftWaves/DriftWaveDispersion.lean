@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.DriftWaves.DiamagneticFlow
-public import Plasma.Species.Gyrofrequency
+public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
@@ -53,6 +53,8 @@ where `ρ = √(T / m) / |Ω|` is the gyroradius of the ions for the temperature
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 /-!
 

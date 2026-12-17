@@ -56,6 +56,8 @@ electrons are accelerated exactly if their momentum exceeds the critical momentu
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Set
 
 /-!

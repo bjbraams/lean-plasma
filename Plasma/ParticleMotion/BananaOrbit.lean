@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.BouncePeriod
-public import Plasma.ParticleMotion.PendulumIntegral
+public import Plasma.ClassicalMechanics.ChargedParticle.BouncePeriod
+public import Plasma.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
 public import Plasma.ParticleMotion.TokamakOrbit
 /-!
 
@@ -65,6 +65,10 @@ for the bounce frequency `ω_b = 2 π / τ_b` and the full width `Δ_b`.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics.SimplePendulum
+
+open ClassicalMechanics
 
 open MeasureTheory Set Filter Topology Real
 

@@ -53,6 +53,8 @@ collisions give no heat, the species is adiabatic with `γ = 5/3`.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 
 /-!

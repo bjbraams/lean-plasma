@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Magnetohydrodynamics.Basic
-import Plasma.ParticleMotion.UniformField
+import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Plasma.VectorCalculus.TimeDerivative
 import Plasma.VectorCalculus.FixedTime
 /-!
@@ -58,6 +58,8 @@ ideal gas.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
@@ -234,7 +236,7 @@ lemma time_deriv_travellingField (c : EuclideanSpace ℝ (Fin 3)) {f : Space →
   have hX : Differentiable ℝ fun t : Time => -(t.val • c) +ᵥ x :=
     differentiable_fixedPosition (f := fun t x => -(t.val • c) +ᵥ x)
       (differentiable_translation c) x
-  have h1 := Species.deriv_field_path hX (f := fun _ => f) (hf.comp differentiable_snd) t
+  have h1 := ChargedParticle.deriv_field_path hX (f := fun _ => f) (hf.comp differentiable_snd) t
   have h2 : ∂ₜᵥ (fun t : Time => -(t.val • c) +ᵥ x) t = -c := by
     rw [derivVec_vadd hw (differentiable_const x)]
     have h3 : ∂ₜ (fun t : Time => -(t.val • c)) t = -c := by

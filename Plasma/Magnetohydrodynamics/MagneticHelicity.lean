@@ -7,7 +7,7 @@ module
 
 public import Plasma.Magnetohydrodynamics.DisplacementEnergy
 public import Plasma.Magnetohydrodynamics.Resistive
-public import Plasma.ParticleMotion.CanonicalMomentum
+public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 public import Plasma.VectorCalculus.BoxEvolution
 import Plasma.VectorCalculus.TimeDerivative
 import Plasma.VectorCalculus.FixedTime
@@ -69,6 +69,8 @@ potentials.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space Electromagnetism MeasureTheory Matrix InnerProductSpace
 

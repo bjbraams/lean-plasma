@@ -72,6 +72,8 @@ the first matrix element for heavy particles is then `√2 / Z`.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Filter Matrix Space
 
 /-!

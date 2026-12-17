@@ -54,6 +54,8 @@ wave has no nonlinear term, so the amplitude is arbitrary.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open PeriodicPlane
 
 /-!

@@ -51,6 +51,8 @@ species of number density `n` and proves the relations between them.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism
 
 namespace Species
@@ -80,7 +82,7 @@ lemma plasmaFrequency_pos (hq : s.charge ≠ 0) (hn : 0 < n) : 0 < s.plasmaFrequ
 /-- The plasma frequency does not depend on the sign of the charge. -/
 @[simp]
 lemma plasmaFrequency_chargeConjugate (n : ℝ) :
-    s.chargeConjugate.plasmaFrequency 𝓕 n = s.plasmaFrequency 𝓕 n := by
+    plasmaFrequency s.chargeConjugate 𝓕 n = s.plasmaFrequency 𝓕 n := by
   simp [plasmaFrequency]
 
 /-!

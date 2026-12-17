@@ -69,6 +69,8 @@ derivatives of the displacement, and the argument is given here directly for the
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism InnerProductSpace Matrix MeasureTheory Space Time
 
 /-!

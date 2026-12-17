@@ -51,6 +51,8 @@ has no unstable electrostatic waves that propagate across the magnetic field.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Complex Filter Set Topology
 
 variable {κ b Ω : ℝ}

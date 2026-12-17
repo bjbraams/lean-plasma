@@ -62,6 +62,8 @@ mechanics.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time InnerProductSpace
 
 namespace Species

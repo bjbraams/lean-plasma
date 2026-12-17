@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import Plasma.ParticleMotion.Relativistic.Momentum
-public import Plasma.Species.Gyrofrequency
+public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -66,6 +66,8 @@ mass with the energy is then the only cause of the width of the resonance.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace
 

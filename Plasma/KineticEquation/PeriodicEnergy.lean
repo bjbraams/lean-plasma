@@ -67,7 +67,7 @@ variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
 
 /-- The kinetic energy is a smooth function of the velocity. -/
 private lemma contDiff_kineticEnergy' (s : Species) : ContDiff ℝ 1 s.kineticEnergy :=
-  (contDiff_const.mul (contDiff_id.inner ℝ contDiff_id)).div_const 2
+  contDiff_const.mul (contDiff_norm_sq ℝ)
 
 /-- A moment is a continuously differentiable function of time and position. -/
 lemma HasBoundedVelocities.contDiff_moment {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}

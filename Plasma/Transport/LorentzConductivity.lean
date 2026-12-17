@@ -65,6 +65,8 @@ electrons the factor is smaller. For `Z = 1` the numerical solution of Spitzer a
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory
 
 /-!

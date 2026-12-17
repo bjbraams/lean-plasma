@@ -50,6 +50,8 @@ terms are zero.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 
 variable {ι : Type} [Fintype ι]

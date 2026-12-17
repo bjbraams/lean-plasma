@@ -51,6 +51,8 @@ general, and the average over the orbit does not make the drift itself zero.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Set MeasureTheory
 
 /-!

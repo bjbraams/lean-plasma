@@ -50,6 +50,8 @@ For electrons over fixed ions the element `S` vanishes at the upper hybrid frequ
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Complex Matrix
 
 /-!
@@ -121,7 +123,7 @@ lemma IsColdVelocity.circular {s : Species} {B ω : ℝ} {E v : Fin 3 → ℂ}
       (ω + s.gyrofrequency B) * (v 0 - I * v 1) = I * (s.charge / s.mass) * (E 0 - I * E 1) := by
   have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
   have hg : (s.gyrofrequency B : ℂ) = s.charge * B / s.mass := by
-    rw [Species.gyrofrequency]
+    rw [ChargedParticle.gyrofrequency]
     push_cast
     rfl
   have h0 := h.momentum_zero

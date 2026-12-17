@@ -54,6 +54,8 @@ The potential is a sum of finitely many plane waves in the quadratic form consid
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open MeasureTheory Filter Topology
 
 /-!

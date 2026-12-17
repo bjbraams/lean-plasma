@@ -53,6 +53,8 @@ derivatives are the moments of the derivatives.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace MeasureTheory Filter Topology
 
 /-!
@@ -156,7 +158,7 @@ lemma kineticEnergy (s : Species) : HasGrowthDegree s.kineticEnergy 2 := by
   have he : s.kineticEnergy = fun v => s.mass / 2 * (v 0 * v 0) + s.mass / 2 * (v 1 * v 1) +
       s.mass / 2 * (v 2 * v 2) := by
     funext v
-    rw [Species.kineticEnergy, inner_eq_three]
+    rw [ChargedParticle.kineticEnergy, ← real_inner_self_eq_norm_sq, inner_eq_three]
     ring
   rw [he]
   exact ((h 0).add (h 1)).add (h 2)

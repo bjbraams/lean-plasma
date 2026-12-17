@@ -55,6 +55,8 @@ a plane wave at real frequency therefore either propagates or is evanescent.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Complex
 
 /-!

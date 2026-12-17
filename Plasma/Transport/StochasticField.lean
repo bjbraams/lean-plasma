@@ -47,6 +47,8 @@ from one field line to another, are neglected.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open MeasureTheory ProbabilityTheory VelocityDistribution
 
 /-!

@@ -68,6 +68,8 @@ derivative of the integrand has an integrable bound.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Filter Topology
 
 variable (a b : Species) (κ : ℝ) {fa fb : EuclideanSpace ℝ (Fin 3) → ℝ}

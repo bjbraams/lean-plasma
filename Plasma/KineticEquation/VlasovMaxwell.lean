@@ -55,6 +55,8 @@ fluid equations.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
@@ -171,7 +173,7 @@ lemma charge_conservation {C : ι → Time → Space → EuclideanSpace ℝ (Fin
 
 /-- The kinetic energy is a continuously differentiable function of the velocity. -/
 private lemma contDiff_kineticEnergy (s : Species) : ContDiff ℝ 1 s.kineticEnergy :=
-  (contDiff_const.mul (contDiff_id.inner ℝ contDiff_id)).div_const 2
+  contDiff_const.mul (contDiff_norm_sq ℝ)
 
 /-- The conservation of energy in the Vlasov–Maxwell system. The sum of the kinetic energy density
 of all species and the energy density of the fields changes only by the divergence of the total

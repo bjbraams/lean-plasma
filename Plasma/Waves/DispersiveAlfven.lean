@@ -78,6 +78,8 @@ of warm ions are not included.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Complex Electromagnetism
 
 /-!

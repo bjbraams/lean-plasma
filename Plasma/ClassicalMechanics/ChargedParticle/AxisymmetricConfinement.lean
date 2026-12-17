@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.AxisymmetricMomentum
+public import Plasma.ClassicalMechanics.ChargedParticle.AxisymmetricMomentum
 /-!
 
 # Confinement of orbits in an axisymmetric field
@@ -26,9 +26,10 @@ in a tokamak.
 
 ## ii. Key results
 
-- `Plasma.Species.abs_poloidalFlux_sub_initial_le` : The change of `ψ` on an orbit.
-- `Plasma.Species.mem_chamber_of_flux_gap` : The orbit stays in the chamber.
-- `Plasma.Species.dist_wall_of_flux_gap` : The distance to the wall.
+- `ClassicalMechanics.ChargedParticle.abs_poloidalFlux_sub_initial_le` : The change of `ψ` on an
+  orbit.
+- `ClassicalMechanics.ChargedParticle.mem_chamber_of_flux_gap` : The orbit stays in the chamber.
+- `ClassicalMechanics.ChargedParticle.dist_wall_of_flux_gap` : The distance to the wall.
 
 ## iii. Table of contents
 
@@ -42,13 +43,15 @@ in a tokamak.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-namespace Species
+open Plasma
+
+namespace ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism
 
-variable (s : Species) {φ : Time → Space → ℝ} {A : Space → EuclideanSpace ℝ (Fin 3)}
+variable (s : ChargedParticle) {φ : Time → Space → ℝ} {A : Space → EuclideanSpace ℝ (Fin 3)}
   {x : Time → Space} {Rmax vmax : ℝ}
 
 /-!
@@ -124,6 +127,6 @@ lemma dist_wall_of_flux_gap (hq : s.charge ≠ 0) (hA : Differentiable ℝ A)
   rw [div_le_iff₀ hL]
   linarith
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

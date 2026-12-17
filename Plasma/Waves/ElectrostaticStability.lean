@@ -54,6 +54,8 @@ There is no such wave if `F` has a single maximum. For two streams with Lorentzi
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Complex Electromagnetism MeasureTheory Set
 
 /-!

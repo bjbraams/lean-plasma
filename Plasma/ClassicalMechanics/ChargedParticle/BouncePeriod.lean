@@ -42,12 +42,14 @@ of the well with the second derivative `-k` contributes `√(m / k) log (1 / (Um
 
 ## ii. Key results
 
-- `Plasma.effectivePotential` : The effective potential `μ B + q φ`.
-- `Plasma.bouncePeriod`, `Plasma.bounceAction` : The bounce period and the bounce action.
-- `Plasma.sub_eq_setIntegral_inv_speed` : The time of the motion between the turning points.
-- `Plasma.integrableOn_inv_parallelSpeed` : The bounce period is finite.
-- `Plasma.hasDerivAt_bounceAction` : The derivative of the action is the period.
-- `Plasma.tendsto_bouncePeriod_div_log` : The divergence of the period at a separatrix.
+- `ClassicalMechanics.effectivePotential` : The effective potential `μ B + q φ`.
+- `ClassicalMechanics.bouncePeriod`, `ClassicalMechanics.bounceAction` : The bounce period and the
+  bounce action.
+- `ClassicalMechanics.sub_eq_setIntegral_inv_speed` : The time of the motion between the turning
+  points.
+- `ClassicalMechanics.integrableOn_inv_parallelSpeed` : The bounce period is finite.
+- `ClassicalMechanics.hasDerivAt_bounceAction` : The derivative of the action is the period.
+- `ClassicalMechanics.tendsto_bouncePeriod_div_log` : The divergence of the period at a separatrix.
 
 ## iii. Table of contents
 
@@ -64,7 +66,7 @@ of the well with the second derivative `-k` contributes `√(m / k) log (1 / (Um
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
 open MeasureTheory Set Filter Topology
 
@@ -342,4 +344,4 @@ lemma not_integrableOn_inv_parallelSpeed {Umax k : ℝ} (hm : 0 < m) (hcd : c < 
   exact (intervalIntegrable_iff_integrableOn_Icc_of_le hL.le).mp (by
     simpa [add_comm] using h2.comp_add_right c)
 
-end Plasma
+end ClassicalMechanics

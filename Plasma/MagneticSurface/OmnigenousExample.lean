@@ -61,6 +61,8 @@ everywhere, so this construction has no analytic version.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Set MeasureTheory Filter Topology
 open scoped ContDiff
 

@@ -82,6 +82,8 @@ distribution of energies the temperature gradient also contributes to the growth
 
 namespace Plasma
 
+open ClassicalMechanics
+
 open Complex MeasureTheory
 
 /-!

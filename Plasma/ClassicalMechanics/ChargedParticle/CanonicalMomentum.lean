@@ -7,7 +7,7 @@ module
 
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
-public import Plasma.ParticleMotion.Basic
+public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 import Plasma.VectorCalculus.TimeDerivative
 import Plasma.VectorCalculus.FixedTime
 /-!
@@ -28,10 +28,12 @@ surface.
 
 ## ii. Key results
 
-- `Plasma.Species.canonicalMomentum` : The canonical momentum.
-- `Plasma.Species.IsTrajectory.deriv_canonicalMomentum` : The rate of change of the canonical
+- `ClassicalMechanics.ChargedParticle.canonicalMomentum` : The canonical momentum.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_canonicalMomentum` : The rate of change of
+  the canonical
   momentum.
-- `Plasma.Species.IsTrajectory.canonicalMomentum_eq_of_symmetric` : A component of the canonical
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.canonicalMomentum_eq_of_symmetric` : A component
+  of the canonical
   momentum is constant if the potentials do not depend on the corresponding coordinate.
 
 ## iii. Table of contents
@@ -47,7 +49,9 @@ surface.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
@@ -59,13 +63,13 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 
 /-- The electric field `-∇ φ - ∂A/∂t` of the scalar potential `φ` and the vector potential `A`. This
 is the electric field of the electromagnetic potential of Physlib with these components, see
-`Plasma.ofPotentials_electricField_eq`. The speed of light does not occur in it. -/
+`ClassicalMechanics.ofPotentials_electricField_eq`. The speed of light does not occur in it. -/
 noncomputable def electricFieldOfPotentials (φ : Time → Space → ℝ)
     (A : Time → Space → EuclideanSpace ℝ (Fin 3)) : ElectricField :=
   fun t x => -(∇ (φ t) x) - ∂ₜ (fun t => A t x) t
 
 /-- The magnetic field `∇ ⨯ A` of the vector potential `A`, see
-`Plasma.ofPotentials_magneticField_eq`. -/
+`ClassicalMechanics.ofPotentials_magneticField_eq`. -/
 noncomputable def magneticFieldOfPotential (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
     MagneticField := fun t x => (∇ ⨯ (A t)) x
 
@@ -88,9 +92,9 @@ lemma ofPotentials_magneticField_eq (c : SpeedOfLight) (φ : Time → Space → 
     ElectromagneticPotential.ofPotentials_vectorPotential]
   rfl
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {x : Time → Space} {φ : Time → Space → ℝ}
+variable {s : ChargedParticle} {x : Time → Space} {φ : Time → Space → ℝ}
   {A : Time → Space → EuclideanSpace ℝ (Fin 3)}
 
 /-!
@@ -181,6 +185,6 @@ lemma IsTrajectory.canonicalMomentum_eq_of_symmetric (hA : Differentiable ℝ �
   · rw [h.deriv_canonicalMomentum hA]
     simp [hAi, hφi]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

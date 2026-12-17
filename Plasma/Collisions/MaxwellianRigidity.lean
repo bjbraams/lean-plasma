@@ -59,6 +59,8 @@ not stationary.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Filter Topology
 
 /-!

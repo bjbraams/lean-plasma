@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.GuidingCenter
+public import Plasma.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
 import Plasma.VectorCalculus.CrossProduct
 import Plasma.VectorCalculus.FixedTime
 /-!
@@ -29,11 +29,13 @@ vector field `b`. It expresses that `B*` and `E*` are the fields of the modified
 
 ## ii. Key results
 
-- `Plasma.Species.modifiedVectorPotential`, `Plasma.Species.modifiedScalarPotential` : The modified
+- `ClassicalMechanics.ChargedParticle.modifiedVectorPotential`,
+  `ClassicalMechanics.ChargedParticle.modifiedScalarPotential` : The modified
   potentials.
-- `Plasma.Species.div_modifiedMagneticField`, `Plasma.Species.curl_modifiedElectricField` : The
+- `ClassicalMechanics.ChargedParticle.div_modifiedMagneticField`,
+  `ClassicalMechanics.ChargedParticle.curl_modifiedElectricField` : The
   modified fields satisfy the homogeneous Maxwell equations.
-- `Plasma.Species.guidingCenter_liouville` : Liouville's theorem.
+- `ClassicalMechanics.ChargedParticle.guidingCenter_liouville` : Liouville's theorem.
 
 ## iii. Table of contents
 
@@ -50,13 +52,16 @@ vector field `b`. It expresses that `B*` and `E*` are the fields of the modified
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
+variable (s : ChargedParticle) (φ : Time → Space → ℝ)
+  (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
   (B : Time → Space → ℝ)
 
 /-!
@@ -268,6 +273,6 @@ theorem guidingCenter_liouville (hq : s.charge ≠ 0) (hφ : ContDiff ℝ 2 ↿�
   rw [h1, h2, deriv_guidingCenterVelocityFlux hq]
   ring
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

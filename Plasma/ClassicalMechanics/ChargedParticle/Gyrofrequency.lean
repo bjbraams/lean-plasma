@@ -24,13 +24,14 @@ use its absolute value.
 The velocity rotates through the angle `-Ω t` about the fixed direction. Positive particles
 therefore rotate clockwise when the field points towards the observer. This module defines the
 quantities and proves their algebraic properties. The rotation is derived from the equation of
-motion in `Plasma.ParticleMotion.UniformField`.
+motion in `Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField`.
 
 ## ii. Key results
 
-- `Plasma.Species.gyrofrequency` : The signed gyrofrequency `q B / m`.
-- `Plasma.Species.gyroperiod` : The period `2 π / |Ω|`.
-- `Plasma.Species.gyroradius` : The radius `v / |Ω|` of the orbit at perpendicular speed `v`.
+- `ClassicalMechanics.ChargedParticle.gyrofrequency` : The signed gyrofrequency `q B / m`.
+- `ClassicalMechanics.ChargedParticle.gyroperiod` : The period `2 π / |Ω|`.
+- `ClassicalMechanics.ChargedParticle.gyroradius` : The radius `v / |Ω|` of the orbit at
+  perpendicular speed `v`.
 
 ## iii. Table of contents
 
@@ -49,11 +50,13 @@ motion in `Plasma.ParticleMotion.UniformField`.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-namespace Species
+open Plasma
 
-variable (s : Species)
+namespace ChargedParticle
+
+variable (s : ChargedParticle)
 
 /-!
 
@@ -136,6 +139,6 @@ lemma gyroradius_eq_mass_mul_div (B v : ℝ) :
   rw [gyroradius, gyrofrequency_eq, abs_div, abs_mul, abs_of_pos s.mass_pos, div_div_eq_mul_div,
     mul_comm v]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

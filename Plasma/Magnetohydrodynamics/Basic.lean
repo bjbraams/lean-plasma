@@ -8,7 +8,7 @@ module
 public import Plasma.ElectromagneticField.Momentum
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.Induction
-public import Plasma.ParticleMotion.CanonicalMomentum
+public import Plasma.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 public import Plasma.VectorCalculus.FieldLineCurvature
 import Plasma.VectorCalculus.FixedTime
 /-!
@@ -55,6 +55,8 @@ fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ �
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

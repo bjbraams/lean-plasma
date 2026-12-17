@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
-public import Plasma.ParticleMotion.Basic
+public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 public import Plasma.VectorCalculus.CrossProduct
 import Plasma.VectorCalculus.TimeDerivative
 import Plasma.VectorCalculus.FixedTime
@@ -60,6 +60,8 @@ electric field if charge is conserved.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix ContDiff
 open ElectromagneticPotential

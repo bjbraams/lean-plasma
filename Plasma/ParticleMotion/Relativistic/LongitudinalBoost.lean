@@ -44,6 +44,8 @@ Lorentz factor that belongs to `q`, and the transverse velocity is smaller by th
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace
 
 namespace Species

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.Basic
+public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 public import Plasma.ParticleMotion.Relativistic.Momentum
 import Plasma.VectorCalculus.TimeDerivative
 /-!
@@ -57,6 +57,8 @@ and the speed are constant. In a magnetic field and a static electric potential 
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism
 
@@ -146,7 +148,7 @@ lemma deriv_kineticEnergy (h : s.IsRelativisticTrajectory c F x p) (t : Time) :
 lemma deriv_kineticEnergy_lorentzForce
     (h : s.IsRelativisticTrajectory c (s.lorentzForce E B) x p) (t : Time) :
     ∂ₜ (fun t => s.relativisticKineticEnergy c (p t)) t = s.charge * ⟪E t (x t), ∂ₜᵥ x t⟫_ℝ := by
-  rw [h.deriv_kineticEnergy, inner_lorentzForce_self]
+  rw [h.deriv_kineticEnergy, inner_lorentzForce_velocity]
 
 /-!
 

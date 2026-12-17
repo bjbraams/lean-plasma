@@ -56,6 +56,8 @@ The closure of the form and the self-adjoint operator that it defines are not co
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Filter InnerProductSpace MeasureTheory Topology
 open scoped ContDiff Convolution
 

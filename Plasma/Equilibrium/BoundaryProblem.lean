@@ -60,6 +60,8 @@ not a coordinate near an X-point.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Filter InnerProductSpace Matrix Space Topology
 
 /-!

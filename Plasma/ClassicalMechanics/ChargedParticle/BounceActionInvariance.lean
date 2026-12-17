@@ -7,7 +7,7 @@ module
 
 public import ForMathlib.PlaneRotationAverage
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Plasma.ParticleMotion.BouncePeriod
+public import Plasma.ClassicalMechanics.ChargedParticle.BouncePeriod
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -45,14 +45,16 @@ well. It is verified here for quadratic wells with variable center, depth and fr
 
 ## ii. Key results
 
-- `Plasma.WellCoordinate` : A family of potential wells with a regular coordinate.
-- `Plasma.IsSlowWellMotion` : The equation of motion in a slowly varying well.
-- `Plasma.WellCoordinate.action` : The bounce action.
-- `Plasma.WellCoordinate.exists_abs_action_sub_le` : The change of the action of a confined
+- `ClassicalMechanics.WellCoordinate` : A family of potential wells with a regular coordinate.
+- `ClassicalMechanics.IsSlowWellMotion` : The equation of motion in a slowly varying well.
+- `ClassicalMechanics.WellCoordinate.action` : The bounce action.
+- `ClassicalMechanics.WellCoordinate.exists_abs_action_sub_le` : The change of the action of a
+  confined
   particle.
-- `Plasma.WellCoordinate.exists_action_invariance` : Confinement and invariance of the action over
+- `ClassicalMechanics.WellCoordinate.exists_action_invariance` : Confinement and invariance of the
+  action over
   times of the order of `1 / ε`.
-- `Plasma.quadraticWellCoordinate` : The coordinate of a quadratic well.
+- `ClassicalMechanics.quadraticWellCoordinate` : The coordinate of a quadratic well.
 
 ## iii. Table of contents
 
@@ -71,7 +73,7 @@ well. It is verified here for quadratic wells with variable center, depth and fr
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
 open MeasureTheory Set Filter Topology
 
@@ -279,10 +281,7 @@ private lemma exists_coordinate {x : ℝ → ℝ} {ε t₀ v₀ z₀ : ℝ} (hx 
     rw [← h5, h3]
   have h1' : HasDerivAt ζ _ t₀ := h1
   have hlt : ∀ᶠ t in 𝓝 t₀, |ζ t| < Z :=
-    h1'.continuousAt.abs.eventually_lt_const (by
-      change |ζ t₀| < Z
-      rw [hζ0]
-      exact hz₀)
+    h1'.continuousAt.abs.eventually_lt_const (show |ζ t₀| < Z by rwa [hζ0])
   have heq : ∀ᶠ t in 𝓝 t₀, w.coordinate (ε * t) (x t) = ζ t := by
     filter_upwards [hpos, hlt] with t h2 h3
     rw [h2, w.coordinate_position h3]
@@ -607,4 +606,4 @@ noncomputable def quadraticWellCoordinate (U₀ c k : ℝ → ℝ) (hc : ContDif
     ring
   differentiable_potential r := by fun_prop
 
-end Plasma
+end ClassicalMechanics

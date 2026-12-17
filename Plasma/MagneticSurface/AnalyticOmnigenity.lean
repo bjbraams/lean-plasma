@@ -80,6 +80,8 @@ sufficient.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Set MeasureTheory Filter Topology
 open scoped ContDiff
 

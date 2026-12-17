@@ -60,6 +60,8 @@ space.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace
 
 /-!

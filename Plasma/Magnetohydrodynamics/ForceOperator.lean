@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Plasma.Equilibrium.Basic
 public import Plasma.Magnetohydrodynamics.Basic
-import Plasma.ParticleMotion.UniformField
+import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Plasma.VectorCalculus.TimeDerivative
 import Plasma.VectorCalculus.FixedTime
 /-!
@@ -59,6 +59,8 @@ the form is a hypothesis of this statement.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

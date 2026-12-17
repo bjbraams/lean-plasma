@@ -5,8 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Plasma.Species.Basic
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
-public import Plasma.ParticleMotion.Basic
+public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 import Plasma.VectorCalculus.TimeDerivative
 /-!
 
@@ -39,7 +40,8 @@ different values at velocities with equal energy.
 ## ii. Key results
 
 - `Plasma.Species.kineticDeriv` : The left side of the kinetic equation.
-- `Plasma.Species.IsTrajectory.deriv_comp_phaseSpace` : It is the rate of change along a trajectory.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_comp_phaseSpace` : It is the rate of change
+  along a trajectory.
 - `Plasma.Species.IsVlasovSolution` : Solutions of the kinetic equation without collisions.
 - `Plasma.Species.IsVlasovSolution.eq_on_trajectory` : They are constant on trajectories.
 - `Plasma.Species.IsVlasovSolution.comp` : Functions of solutions are solutions.
@@ -68,6 +70,8 @@ different values at velocities with equal energy.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
@@ -124,7 +128,8 @@ variable {s}
 
 /-- The left side of the kinetic equation is the rate of change along the trajectory of a
 particle. -/
-lemma IsTrajectory.deriv_comp_phaseSpace {x : Time → Space} (h : s.IsTrajectory F x)
+lemma _root_.ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_comp_phaseSpace
+    {x : Time → Space} (h : s.IsTrajectory F x)
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M} (hf : Differentiable ℝ ↿f) (t : Time) :
     ∂ₜ (fun t => f t (x t) (∂ₜᵥ x t)) t = s.kineticDeriv F f t (x t) (∂ₜᵥ x t) := by
   have hx := h.differentiable_position
@@ -225,7 +230,7 @@ lemma hasFDerivAt_kineticEnergy (v : EuclideanSpace ℝ (Fin 3)) :
     ((hasFDerivAt_id v).inner ℝ (hasFDerivAt_id v)).const_mul _
   have hE : s.kineticEnergy = fun v => s.mass / 2 * ⟪v, v⟫_ℝ := by
     funext v
-    rw [kineticEnergy]
+    rw [kineticEnergy, ← real_inner_self_eq_norm_sq]
     ring
   rw [hE]
   refine h.congr_fderiv (ContinuousLinearMap.ext fun w => ?_)
@@ -249,14 +254,14 @@ lemma isVlasovSolution_energy {φ : Space → ℝ} (hφ : Differentiable ℝ φ)
   refine ⟨fun t x v => ?_, differentiable_energy hφ⟩
   have ht : ∂ₜ (fun t => s.energy φ x v) t = 0 := by simp [energy, Time.deriv_eq]
   have hx (j : Fin 3) : ∂[j] (fun x => s.energy φ x v) x = s.charge * ∂[j] φ x := by
-    simp only [energy, Space.deriv_eq]
+    simp only [energy, potentialEnergy, Space.deriv_eq]
     rw [fderiv_const_add, fderiv_const_mul (hφ x)]
     simp
   have hv : fderiv ℝ (s.energy φ x) v = s.mass • innerSL ℝ v :=
     ((hasFDerivAt_kineticEnergy v).add_const (s.charge * φ x)).fderiv
   have hsum : ∑ j, v j * ∂[j] φ x = ⟪v, ∇ φ x⟫_ℝ := (inner_grad_eq φ v x).symm
   rw [kineticDeriv, ht, hv, _root_.smul_apply, innerSL_apply_apply, real_inner_comm,
-    inner_lorentzForce_self]
+    inner_lorentzForce_velocity]
   simp only [hx, smul_eq_mul, inner_neg_right, inv_mul_cancel_left₀ s.mass_ne_zero,
     mul_left_comm _ s.charge, ← Finset.mul_sum, hsum, real_inner_comm v]
   ring

@@ -5,8 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.TrajectoryCurve
-public import Plasma.Species.Gyrofrequency
+public import Plasma.VectorCalculus.CrossProduct
+public import Plasma.ClassicalMechanics.ChargedParticle.TrajectoryCurve
+public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.MeanValue
 /-!
@@ -40,13 +41,15 @@ magnetic moment in the reduced guiding-center equations.
 
 ## ii. Key results
 
-- `Plasma.Species.magneticMoment` : The magnetic moment `m |v ⨯ b|² / (2 |B|)`.
-- `Plasma.momentCorrection` : The correction, before multiplication by `m² / q`.
-- `Plasma.Species.correctedMagneticMoment` : The corrected moment.
-- `Plasma.abs_momentCorrection_le` : A bound for the correction.
-- `Plasma.Species.IsTrajectory.abs_correctedMagneticMoment_sub_le` : The corrected moment varies
+- `ClassicalMechanics.ChargedParticle.magneticMoment` : The magnetic moment `m |v ⨯ b|² / (2 |B|)`.
+- `ClassicalMechanics.momentCorrection` : The correction, before multiplication by `m² / q`.
+- `ClassicalMechanics.ChargedParticle.correctedMagneticMoment` : The corrected moment.
+- `ClassicalMechanics.abs_momentCorrection_le` : A bound for the correction.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_correctedMagneticMoment_sub_le` : The
+  corrected moment varies
   slowly along a solution of the Lorentz equation.
-- `Plasma.Species.IsTrajectory.abs_magneticMoment_sub_le` : The variation of the moment itself.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_magneticMoment_sub_le` : The variation of the
+  moment itself.
 
 ## iii. Table of contents
 
@@ -67,7 +70,9 @@ magnetic moment in the reduced guiding-center equations.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
@@ -378,9 +383,9 @@ private lemma hasDerivAt_position {x : Time → Space} (hx : Differentiable ℝ 
   refine (ι.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_positionCurve hx t)).congr_of_eventuallyEq ?_
   exact Filter.Eventually.of_forall fun τ => (basis_repr_symm_positionCurve x τ).symm
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species)
+variable (s : ChargedParticle)
 
 /-- The magnetic moment `m |v ⨯ b|² / (2 |B|)` of a particle with velocity `v` at the position `x`,
 where `b = B / |B|` is the direction of the field. -/
@@ -529,6 +534,6 @@ lemma IsTrajectory.abs_magneticMoment_sub_le
   rw [abs_le]
   constructor <;> linarith [h4.1, h4.2, h5.1, h5.2, h6.1, h6.2]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

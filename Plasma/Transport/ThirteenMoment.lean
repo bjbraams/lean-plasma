@@ -88,6 +88,8 @@ gradients are small, and the viscosity is not included.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Filter Matrix Space Topology
 
 variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} (hT : 0 < (T : ℝ))

@@ -55,6 +55,8 @@ This module finds the permittivity in three limits.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Electromagnetism Filter Topology
 
 /-!
@@ -95,7 +97,7 @@ lemma coldPermittivity_electronIon (𝓕 : FreeSpace) {e i : Species} {ne ni B �
   have hmi := i.mass_ne_zero
   have hε := 𝓕.ε₀_ne_zero
   have hg : i.gyrofrequency B = -μ * e.gyrofrequency B := by
-    rw [Species.gyrofrequency, Species.gyrofrequency, hμ]
+    rw [ChargedParticle.gyrofrequency, ChargedParticle.gyrofrequency, hμ]
     field_simp
   have hp : i.plasmaFrequency 𝓕 ni ^ 2 = μ * e.plasmaFrequency 𝓕 ne ^ 2 := by
     rw [Species.plasmaFrequency_sq _ _ hni, Species.plasmaFrequency_sq _ _ hne, hμ]

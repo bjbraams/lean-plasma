@@ -54,6 +54,8 @@ for which the integral converges is therefore constant.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
 /-!
@@ -188,7 +190,7 @@ lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ρ p u E B J) (hX : IsFl
     ext i
     have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
       (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
-    have h1 := Species.deriv_field_path (hX.differentiable_path a) hBi (r • (1 : Time))
+    have h1 := ChargedParticle.deriv_field_path (hX.differentiable_path a) hBi (r • (1 : Time))
     have h2 := h.convectiveDeriv_magneticField (r • (1 : Time)) (X (r • (1 : Time)) a) i
     rw [hX.velocity] at h1
     rw [vecToSpace_apply, derivVec_space hBX, trace_fderiv_space (hslice r)]

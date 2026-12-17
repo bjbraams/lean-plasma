@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.ClassicalMechanics.PointParticle.NewtonianSystem.Basic
-public import Plasma.ParticleMotion.TrajectoryCurve
+public import Plasma.ClassicalMechanics.ChargedParticle.TrajectoryCurve
 import Plasma.VectorCalculus.TimeDerivative
 /-!
 
@@ -26,10 +26,12 @@ and no internal forces.
 
 ## ii. Key results
 
-- `Plasma.laboratoryFrame` : The frame at rest with the standard axes of space.
-- `Plasma.Species.IsTrajectory.particle` : A trajectory as a point particle.
-- `Plasma.Species.IsTrajectory.mass_smul_acceleration` : Newton's second law for the point particle.
-- `Plasma.Species.IsTrajectory.newtonianSystem` : A trajectory as a Newtonian system.
+- `ClassicalMechanics.laboratoryFrame` : The frame at rest with the standard axes of space.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.particle` : A trajectory as a point particle.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.mass_smul_acceleration` : Newton's second law for
+  the point particle.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.newtonianSystem` : A trajectory as a Newtonian
+  system.
 
 ## iii. Table of contents
 
@@ -44,7 +46,7 @@ and no internal forces.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
 open Time Space ClassicalMechanics ReferenceFrame PointParticle
 open scoped Classical
@@ -77,9 +79,9 @@ lemma laboratoryFrame_orthonormal : laboratoryFrame.Orthonormal := fun _ => by
 noncomputable def toLaboratoryFrame : EuclideanSpace ℝ (Fin 3) ≃L[ℝ] laboratoryFrame.Vector :=
   (Vector.contDispEquiv 0).symm
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {x : Time → Space}
+variable {s : ChargedParticle} {x : Time → Space}
   {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
 
 namespace IsTrajectory
@@ -162,6 +164,6 @@ noncomputable def newtonianSystem (h : s.IsTrajectory F x) : NewtonianSystem 3 w
 
 end IsTrajectory
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

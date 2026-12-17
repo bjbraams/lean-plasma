@@ -56,6 +56,8 @@ integral and the integration by parts. A Maxwellian does not satisfy this hypoth
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
 
 /-!
@@ -417,14 +419,13 @@ lemma IsKineticSolution.energy_balance (h : s.IsKineticSolution (s.lorentzForce 
     (hf : HasBoundedVelocities f R) (t : Time) (x : Space) :
     ∂ₜ (fun t => kineticEnergyDensity (f t x) s) t + (∇ ⬝ fun x => energyFlux (f t x) s) x =
       s.charge * ⟪E t x, particleFlux (f t x)⟫_ℝ + ∫ v, s.kineticEnergy v * C t x v := by
-  have hg : ContDiff ℝ 1 s.kineticEnergy :=
-    ((contDiff_const.mul (contDiff_id.inner ℝ contDiff_id)).div_const 2)
+  have hg : ContDiff ℝ 1 s.kineticEnergy := contDiff_const.mul (contDiff_norm_sq ℝ)
   have hfd (v : EuclideanSpace ℝ (Fin 3)) :
       fderiv ℝ s.kineticEnergy v (s.lorentzForce E B t x v) * f t x v =
         s.mass * (s.charge * (E t x 0 * (v 0 * f t x v) + E t x 1 * (v 1 * f t x v) +
           E t x 2 * (v 2 * f t x v))) := by
     rw [(hasFDerivAt_kineticEnergy v).fderiv, _root_.smul_apply, innerSL_apply_apply,
-      real_inner_comm, inner_lorentzForce_self, inner_eq_three, smul_eq_mul]
+      real_inner_comm, inner_lorentzForce_velocity, inner_eq_three, smul_eq_mul]
     ring
   have hv (j : Fin 3) : Integrable fun v => E t x j * (v j * f t x v) :=
     (hf.integrable_mul (by fun_prop) t x).const_mul _

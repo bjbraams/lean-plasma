@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.UniformField
+public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Plasma.VectorCalculus.TimeDerivative
@@ -34,12 +34,15 @@ The polarization drift depends on the sign of the charge and is proportional to 
 
 ## ii. Key results
 
-- `Plasma.Species.polarizationDrift` : The polarization drift.
-- `Plasma.Species.gyrationRemainder` : The velocity of the gyration.
-- `Plasma.Species.IsTrajectory.deriv_gyrationRemainder` : The equation for the gyration.
-- `Plasma.Species.IsTrajectory.abs_norm_gyrationRemainder_sub_le` : The change of the magnitude of
+- `ClassicalMechanics.ChargedParticle.polarizationDrift` : The polarization drift.
+- `ClassicalMechanics.ChargedParticle.gyrationRemainder` : The velocity of the gyration.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_gyrationRemainder` : The equation for the
+  gyration.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.abs_norm_gyrationRemainder_sub_le` : The change
+  of the magnitude of
   the gyration.
-- `Plasma.Species.IsTrajectory.derivVec_gyrationCenter` : The velocity of the center.
+- `ClassicalMechanics.ChargedParticle.IsTrajectory.derivVec_gyrationCenter` : The velocity of the
+  center.
 
 ## iii. Table of contents
 
@@ -56,13 +59,15 @@ The polarization drift depends on the sign of the charge and is proportional to 
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
+
+open Plasma
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (E : Time → EuclideanSpace ℝ (Fin 3)) (b : EuclideanSpace ℝ (Fin 3))
+variable (s : ChargedParticle) (E : Time → EuclideanSpace ℝ (Fin 3)) (b : EuclideanSpace ℝ (Fin 3))
   (B : ℝ) (x : Time → Space)
 
 /-!
@@ -273,6 +278,6 @@ lemma IsTrajectory.derivVec_gyrationCenter
     zero_sub, smul_sub, smul_smul, inv_mul_cancel₀ hΩ, one_smul, gyrationRemainder]
   abel
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

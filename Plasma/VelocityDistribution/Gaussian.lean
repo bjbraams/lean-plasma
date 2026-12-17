@@ -48,6 +48,8 @@ This module computes the moments of a Gaussian velocity distribution once for al
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open MeasureTheory ProbabilityTheory InnerProductSpace VelocityDistribution
 open scoped NNReal
 

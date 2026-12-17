@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import ForMathlib.BesselWeight
-public import Plasma.Species.Gyrofrequency
+public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 public import Plasma.Species.PlasmaFrequency
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
@@ -62,6 +62,8 @@ integrated over it, and velocities `v` are pairs `(v_x, v_y)`.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Complex Electromagnetism Filter MeasureTheory Set Topology
 
@@ -453,7 +455,7 @@ lemma poisson_gyratingResponse (𝓕 : FreeSpace) (s : Species) (kB : BoltzmannC
   have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
   have hε := 𝓕.ε₀_pos
   have hΩ : s.gyrofrequency B ≠ 0 := by
-    rw [Species.gyrofrequency]
+    rw [ChargedParticle.gyrofrequency]
     exact div_ne_zero (mul_ne_zero hq hB) s.mass_ne_zero
   have hl : k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 =
       k ^ 2 * (𝓕.ε₀ * (kB * T)) / (n * s.charge ^ 2) := by
@@ -592,7 +594,7 @@ lemma tendsto_bernsteinDielectric_cold (𝓕 : FreeSpace) (s : Species) (kB : Bo
   have hε := 𝓕.ε₀_pos
   have hm := s.mass_pos
   have hΩ : s.gyrofrequency B ≠ 0 := by
-    rw [Species.gyrofrequency]
+    rw [ChargedParticle.gyrofrequency]
     exact div_ne_zero (mul_ne_zero hq hB) s.mass_ne_zero
   have hb : Tendsto (fun k : ℝ => k ^ 2 * (kB * T) / (s.mass * s.gyrofrequency B ^ 2)) (𝓝[≠] 0)
       (𝓝[>] 0) := by

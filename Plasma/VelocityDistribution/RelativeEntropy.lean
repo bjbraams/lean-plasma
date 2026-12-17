@@ -53,6 +53,8 @@ Wherever `f` vanishes the product `f log f` is zero.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open MeasureTheory InformationTheory
 
 namespace VelocityDistribution

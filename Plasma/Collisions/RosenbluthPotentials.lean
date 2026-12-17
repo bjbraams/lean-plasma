@@ -64,6 +64,8 @@ derivatives faster than any power of the speed.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Laplacian LineDeriv SchwartzMap
 
 /-!

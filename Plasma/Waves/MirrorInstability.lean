@@ -72,6 +72,8 @@ the magnetic field. The coupling to other polarizations is not included.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Complex Electromagnetism Filter MeasureTheory Set Topology
 
 variable {m T A kx kz ν Ω : ℝ} {ω : ℂ}

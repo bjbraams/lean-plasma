@@ -70,6 +70,8 @@ trace.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open InnerProductSpace MeasureTheory Laplacian LineDeriv SchwartzMap Filter Topology
 open TauCeti.Real
 

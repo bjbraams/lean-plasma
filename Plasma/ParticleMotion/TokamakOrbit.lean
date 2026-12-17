@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Plasma.ParticleMotion.MagneticMirror
+public import Plasma.ClassicalMechanics.ChargedParticle.MagneticMirror
 /-!
 
 # Passing and trapped orbits in a tokamak
@@ -31,9 +31,9 @@ The drift across the surfaces is left out here.
 
 - `Plasma.tokamakField` : The field strength along a field line.
 - `Plasma.tokamakField_le` : Its maximum.
-- `Plasma.MirrorOrbit.tokamak_trapped` : Trapped orbits.
-- `Plasma.MirrorOrbit.tokamak_passing` : Passing orbits.
-- `Plasma.MirrorOrbit.tokamak_marginal` : Marginal orbits.
+- `ClassicalMechanics.MirrorOrbit.tokamak_trapped` : Trapped orbits.
+- `ClassicalMechanics.MirrorOrbit.tokamak_passing` : Passing orbits.
+- `ClassicalMechanics.MirrorOrbit.tokamak_marginal` : Marginal orbits.
 
 ## iii. Table of contents
 
@@ -49,6 +49,8 @@ The drift across the surfaces is left out here.
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics
 
 open Set
 

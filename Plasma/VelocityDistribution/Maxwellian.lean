@@ -57,6 +57,8 @@ function does not exist as a function.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open VelocityDistribution ProbabilityTheory InnerProductSpace
 open scoped NNReal
 

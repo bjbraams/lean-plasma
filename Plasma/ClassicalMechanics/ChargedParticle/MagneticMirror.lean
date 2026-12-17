@@ -30,11 +30,11 @@ only at the ends of the well, and the particle does not turn back between them.
 
 ## ii. Key results
 
-- `Plasma.MirrorOrbit` : The motion of a particle along a field line.
-- `Plasma.MirrorOrbit.mem_Ioo_of_lt` : Trapping.
-- `Plasma.MirrorOrbit.exists_notMem_Icc_of_lt` : Escape.
-- `Plasma.MirrorOrbit.trapped_iff` : The criterion in terms of the pitch angle.
-- `Plasma.MirrorOrbit.velocity_ne_zero_of_eq` : The marginal case.
+- `ClassicalMechanics.MirrorOrbit` : The motion of a particle along a field line.
+- `ClassicalMechanics.MirrorOrbit.mem_Ioo_of_lt` : Trapping.
+- `ClassicalMechanics.MirrorOrbit.exists_notMem_Icc_of_lt` : Escape.
+- `ClassicalMechanics.MirrorOrbit.trapped_iff` : The criterion in terms of the pitch angle.
+- `ClassicalMechanics.MirrorOrbit.velocity_ne_zero_of_eq` : The marginal case.
 
 ## iii. Table of contents
 
@@ -49,7 +49,7 @@ only at the ends of the well, and the particle does not turn back between them.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
 open Set
 
@@ -245,4 +245,4 @@ lemma velocity_eq_zero_of_eq (hm : m ≠ 0) (hℰ : ℰ = μ * Bmax) {t : ℝ}
 
 end MirrorOrbit
 
-end Plasma
+end ClassicalMechanics

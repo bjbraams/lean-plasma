@@ -53,6 +53,8 @@ uniform or distribution functions that increase with energy in some range.
 
 namespace Plasma
 
+open ClassicalMechanics ClassicalMechanics.ChargedParticle
+
 open Space MeasureTheory Electromagnetism
 
 /-!
