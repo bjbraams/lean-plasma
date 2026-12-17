@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
-public import Plasma.ParticleMotion.Relativistic.UniformMagneticField
+public import Plasma.Relativity.Special.ChargedParticle.UniformMagneticField
 /-!
 
 # The power radiated in a magnetic field
@@ -30,12 +30,13 @@ radiation.
 
 ## ii. Key results
 
-- `Plasma.Species.radiatedPower` : The radiated power according to the Liénard formula.
-- `Plasma.Species.radiationCoefficient` : The coefficient `q⁴ / (6 π ε₀ m² c³)`.
-- `Plasma.Species.IsRelativisticTrajectory.radiatedPower_of_magnetic` : The power radiated along a
-  trajectory in a magnetic field.
-- `Plasma.Species.IsRelativisticTrajectory.radiatedPower_of_uniformMagnetic` : The power radiated in
-  a uniform magnetic field.
+- `ClassicalMechanics.ChargedParticle.radiatedPower` : The radiated power according to the Liénard
+  formula.
+- `ClassicalMechanics.ChargedParticle.radiationCoefficient` : The coefficient `q⁴ / (6 π ε₀ m² c³)`.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.radiatedPower_of_magnetic` : The
+  power radiated along a trajectory in a magnetic field.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.radiatedPower_of_uniformMagnetic` :
+  The power radiated in a uniform magnetic field.
 
 ## iii. Table of contents
 
@@ -52,15 +53,16 @@ radiation.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (𝓕 : FreeSpace)
+variable (s : ChargedParticle) (𝓕 : FreeSpace)
 
 /-!
 
@@ -167,6 +169,6 @@ lemma IsRelativisticTrajectory.radiatedPower_of_uniformMagnetic {b : EuclideanSp
   rw [h.radiatedPower_of_magnetic, norm_cross_uniform_sq hb]
   ring
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

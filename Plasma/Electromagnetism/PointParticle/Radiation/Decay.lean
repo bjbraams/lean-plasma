@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Plasma.ParticleMotion.Relativistic.LongitudinalBoost
-public import Plasma.ParticleMotion.Relativistic.RadiationReaction
+public import Plasma.Relativity.Special.ChargedParticle.LongitudinalBoost
+public import Plasma.Electromagnetism.PointParticle.Radiation.Reaction
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
@@ -32,23 +32,23 @@ If `w = 0`, then `γ = coth (t / τ + C)`. For large times `γ - 1` decays as `e
 perpendicular energy does in nonrelativistic mechanics.
 
 The solution becomes infinite at the time `-C Γ τ` in the past. The results are therefore stated for
-`t ≥ 0`. The module `Plasma.ParticleMotion.Relativistic.RadiatingOrbit` shows that the motion
+`t ≥ 0`. The module `Plasma.Electromagnetism.PointParticle.Radiation.Orbit` shows that the motion
 exists.
 
 ## ii. Key results
 
-- `Plasma.Species.radiatingForce` : The sum of the magnetic force and the reaction force.
-- `Plasma.Species.radiativeDecayTime` : The decay time `m / (K B²)`.
-- `Plasma.Species.IsRelativisticTrajectoryOn.deriv_kineticEnergy_radiating` : The particle loses
+- `ChargedParticle.radiatingForce` : The sum of the magnetic force and the reaction force.
+- `ChargedParticle.radiativeDecayTime` : The decay time `m / (K B²)`.
+- `ChargedParticle.IsRelativisticTrajectoryOn.deriv_kineticEnergy_radiating` : The particle loses
   kinetic energy at the rate of the radiated power.
-- `Plasma.Species.IsRelativisticTrajectoryOn.inner_velocity_conserved` : The velocity along the
+- `ChargedParticle.IsRelativisticTrajectoryOn.inner_velocity_conserved` : The velocity along the
   field is constant.
-- `Plasma.Species.IsRelativisticTrajectoryOn.deriv_lorentzFactor_radiating` : The equation
+- `ChargedParticle.IsRelativisticTrajectoryOn.deriv_lorentzFactor_radiating` : The equation
   `dγ/dt = -(γ² / Γ² - 1) / τ`.
-- `Plasma.Species.IsRelativisticTrajectoryOn.lorentzFactor_eq_coth` : The solution
+- `ChargedParticle.IsRelativisticTrajectoryOn.lorentzFactor_eq_coth` : The solution
   `γ = Γ coth (t / (Γ τ) + C)`.
-- `Plasma.Species.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_mul_exp` : The final decay.
-- `Plasma.Species.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_one_mul_exp` : Without
+- `ChargedParticle.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_mul_exp` : The final decay.
+- `ChargedParticle.IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_one_mul_exp` : Without
   velocity along the field the final decay is that of nonrelativistic mechanics.
 
 ## iii. Table of contents
@@ -67,15 +67,16 @@ exists.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time Space InnerProductSpace Electromagnetism Matrix Filter Topology
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (𝓕 : FreeSpace) (b : EuclideanSpace ℝ (Fin 3)) (B : ℝ)
+variable (s : ChargedParticle) (𝓕 : FreeSpace) (b : EuclideanSpace ℝ (Fin 3)) (B : ℝ)
 
 /-!
 
@@ -489,6 +490,6 @@ lemma IsRelativisticTrajectoryOn.tendsto_lorentzFactor_sub_one_mul_exp (hb : ‖
       (𝓝 (2 * ((s.lorentzFactor 𝓕.c (p 0) - 1) / (s.lorentzFactor 𝓕.c (p 0) + 1)))) := by
   simpa using h.tendsto_lorentzFactor_sub_mul_exp hb hq hB hv
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.Relativity.Special.ChargedParticle.Momentum
 /-!
 
 # The motion along a direction and the motion across it
@@ -23,10 +23,12 @@ Lorentz factor that belongs to `q`, and the transverse velocity is smaller by th
 
 ## ii. Key results
 
-- `Plasma.Species.longitudinalBoost` : The momentum in the laboratory frame.
-- `Plasma.Species.lorentzFactor_longitudinalBoost` : The Lorentz factor is a product.
-- `Plasma.Species.relativisticVelocity_longitudinalBoost` : The velocity in the laboratory frame.
-- `Plasma.Species.longitudinalBoost_eq` : Every momentum has this form.
+- `ClassicalMechanics.ChargedParticle.longitudinalBoost` : The momentum in the laboratory frame.
+- `ClassicalMechanics.ChargedParticle.lorentzFactor_longitudinalBoost` : The Lorentz factor is a
+  product.
+- `ClassicalMechanics.ChargedParticle.relativisticVelocity_longitudinalBoost` : The velocity in the
+  laboratory frame.
+- `ClassicalMechanics.ChargedParticle.longitudinalBoost_eq` : Every momentum has this form.
 
 ## iii. Table of contents
 
@@ -42,15 +44,16 @@ Lorentz factor that belongs to `q`, and the transverse velocity is smaller by th
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open InnerProductSpace
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {c : SpeedOfLight} {b : EuclideanSpace ℝ (Fin 3)} {w : ℝ}
+variable {s : ChargedParticle} {c : SpeedOfLight} {b : EuclideanSpace ℝ (Fin 3)} {w : ℝ}
 
 /-!
 
@@ -177,6 +180,6 @@ lemma longitudinalBoost_eq (hb : ‖b‖ = 1) (p : EuclideanSpace ℝ (Fin 3)) :
     ring
   rw [longitudinalBoost, ← lorentzFactor_eq_mul hb, h, add_sub_cancel]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

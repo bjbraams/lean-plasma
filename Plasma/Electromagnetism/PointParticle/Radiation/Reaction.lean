@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.ParticleMotion.Relativistic.RadiatedPower
+public import Plasma.Electromagnetism.PointParticle.Radiation.Power
 /-!
 
 # The radiation reaction in a magnetic field
@@ -31,11 +31,14 @@ for the acceleration by the magnetic force.
 
 ## ii. Key results
 
-- `Plasma.Species.landauLifshitzForce` : The Landau–Lifshitz force for a given external force.
-- `Plasma.Species.magneticReactionForce` : The force in a uniform static magnetic field.
-- `Plasma.Species.landauLifshitzForce_magnetic` : The second is the special case of the first.
-- `Plasma.Species.inner_magneticReactionForce` : The power of the reaction force is the negative of
-  the radiated power.
+- `ClassicalMechanics.ChargedParticle.landauLifshitzForce` : The Landau–Lifshitz force for a given
+  external force.
+- `ClassicalMechanics.ChargedParticle.magneticReactionForce` : The force in a uniform static
+  magnetic field.
+- `ClassicalMechanics.ChargedParticle.landauLifshitzForce_magnetic` : The second is the special case
+  of the first.
+- `ClassicalMechanics.ChargedParticle.inner_magneticReactionForce` : The power of the reaction force
+  is the negative of the radiated power.
 
 ## iii. Table of contents
 
@@ -53,15 +56,16 @@ for the acceleration by the magnetic force.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (𝓕 : FreeSpace)
+variable (s : ChargedParticle) (𝓕 : FreeSpace)
 
 /-!
 
@@ -157,6 +161,6 @@ lemma inner_magneticReactionForce (p₀ B : EuclideanSpace ℝ (Fin 3)) :
           (s.relativisticVelocity 𝓕.c p₀ ⨯ₑ₃ B)) := by
   rw [inner_magneticReactionForce_relativisticVelocity, radiatedPower_magnetic]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

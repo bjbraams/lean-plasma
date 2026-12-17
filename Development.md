@@ -120,7 +120,10 @@ These results cover their targets under assumptions that could be weakened.
    the physics in their definitions and hypotheses needs a reading by the author against the
    cited sources.
 3. **Relativistic motion and radiation.** RELKIN.1 to RELKIN.3 and RADN.1 to RADN.3
-   are formalized in `Plasma/ParticleMotion/Relativistic/`. The decay of the Lorentz factor
+   are formalized. The motion is in `Plasma/Relativity/Special/ChargedParticle/`, as Joseph
+   Tooby-Smith advised on 2026-12-17, and the radiation in
+   `Plasma/Electromagnetism/PointParticle/Radiation/`, both in the namespace
+   `ClassicalMechanics.ChargedParticle` of the particle. The decay of the Lorentz factor
    is given for every velocity along the field, and the motion exists for every initial momentum.
    `RunawayElectrons.lean` and `RelativisticResonance.lean` are linked to the general definitions
    by lemmas. `FourVelocity.lean` links the momentum to Physlib's `Lorentz.Velocity`

@@ -33,14 +33,20 @@ mechanics.
 
 ## ii. Key results
 
-- `Plasma.Species.lorentzFactor` : The Lorentz factor as a function of the momentum.
-- `Plasma.Species.relativisticVelocity` : The velocity as a function of the momentum.
-- `Plasma.Species.norm_relativisticVelocity_lt` : The speed is less than the speed of light.
-- `Plasma.Species.lorentzFactor_eq_γ` : The Lorentz factor agrees with that of Physlib.
-- `Plasma.Species.relativisticVelocity_eq_iff` : The relation between momentum and velocity is one
-  to one for speeds less than the speed of light.
-- `Plasma.Species.relativisticKineticEnergy` : The kinetic energy as a function of the momentum.
-- `Plasma.Species.deriv_relativisticKineticEnergy` : The rate of change of the kinetic energy.
+- `ClassicalMechanics.ChargedParticle.lorentzFactor` : The Lorentz factor as a function of the
+  momentum.
+- `ClassicalMechanics.ChargedParticle.relativisticVelocity` : The velocity as a function of the
+  momentum.
+- `ClassicalMechanics.ChargedParticle.norm_relativisticVelocity_lt` : The speed is less than the
+  speed of light.
+- `ClassicalMechanics.ChargedParticle.lorentzFactor_eq_γ` : The Lorentz factor agrees with that of
+  Physlib.
+- `ClassicalMechanics.ChargedParticle.relativisticVelocity_eq_iff` : The relation between momentum
+  and velocity is one to one for speeds less than the speed of light.
+- `ClassicalMechanics.ChargedParticle.relativisticKineticEnergy` : The kinetic energy as a function
+  of the momentum.
+- `ClassicalMechanics.ChargedParticle.deriv_relativisticKineticEnergy` : The rate of change of the
+  kinetic energy.
 
 ## iii. Table of contents
 
@@ -60,15 +66,16 @@ mechanics.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time InnerProductSpace
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (c : SpeedOfLight)
+variable (s : ChargedParticle) (c : SpeedOfLight)
 
 /-!
 
@@ -331,6 +338,6 @@ lemma deriv_relativisticKineticEnergy (hp : Differentiable ℝ p) (t : Time) :
   rw [Time.deriv_mul_const _ _ ((hg t).sub_const 1), Time.deriv_eq, fderiv_sub_const,
     ← Time.deriv_eq, deriv_lorentzFactor (hp t), div_mul_cancel₀ _ hne]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

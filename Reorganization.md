@@ -2,9 +2,12 @@
 
 *Of 17 December 2026. The decisions of Section 2 were approved as proposed.*
 
-Progress: steps 1 (charged-particle mechanics, with the pendulum integral), 2 (space and time)
-3 (electromagnetism)
-and 4 (fluid dynamics) of Section 5 are done. In step 3 the definition `screenedPotential` and
+Progress: steps 1 (charged-particle mechanics, with the pendulum integral), 2 (space and time),
+3 (electromagnetism), 4 (fluid dynamics) and 5 (relativistic motion and radiation) of Section 5
+are done. In step 5 the modules kept their declarations and moved to the namespace
+`ClassicalMechanics.ChargedParticle`; `FourVelocity` joined the relativistic motion. The placement
+of the relativistic motion in `Relativity/Special/ChargedParticle/` was confirmed by Joseph
+Tooby-Smith on 2026-12-17. The placement of the radiation has not been discussed upstream. In step 3 the definition `screenedPotential` and
 its radial equation moved from `Electrostatics/DebyeShielding` to
 `Electromagnetism/PointParticle/ScreenedPotential/Basic`, and `ScreenedPointCharge` became
 `ScreenedPotential/Distribution`. In step 4 `ConvectiveDerivative` kept `convectiveDeriv` for a

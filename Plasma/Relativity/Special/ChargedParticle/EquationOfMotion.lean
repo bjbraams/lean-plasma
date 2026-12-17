@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
-public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.Relativity.Special.ChargedParticle.Momentum
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
 
@@ -29,15 +29,15 @@ and the speed are constant. In a magnetic field and a static electric potential 
 
 ## ii. Key results
 
-- `Plasma.Species.IsRelativisticTrajectory` : Solutions of the relativistic equation of motion.
-- `Plasma.Species.IsRelativisticTrajectoryOn` : Solutions at the times in a given set.
-- `Plasma.Species.IsRelativisticTrajectory.norm_velocity_lt` : The speed is less than the speed of
+- `ChargedParticle.IsRelativisticTrajectory` : Solutions of the relativistic equation of motion.
+- `ChargedParticle.IsRelativisticTrajectoryOn` : Solutions at the times in a given set.
+- `ChargedParticle.IsRelativisticTrajectory.norm_velocity_lt` : The speed is less than the speed of
   light.
-- `Plasma.Species.IsRelativisticTrajectory.deriv_kineticEnergy` : The kinetic energy changes at the
+- `ChargedParticle.IsRelativisticTrajectory.deriv_kineticEnergy` : The kinetic energy changes at the
   rate given by the power of the force.
-- `Plasma.Species.IsRelativisticTrajectory.lorentzFactor_conserved_of_magnetic` : The Lorentz factor
-  is constant in a magnetic field without an electric field.
-- `Plasma.Species.IsRelativisticTrajectory.energy_conserved_of_electrostatic` : The energy is
+- `ChargedParticle.IsRelativisticTrajectory.lorentzFactor_conserved_of_magnetic` : The Lorentz
+  factor is constant in a magnetic field without an electric field.
+- `ChargedParticle.IsRelativisticTrajectory.energy_conserved_of_electrostatic` : The energy is
   constant in a magnetic field and a static electric potential.
 
 ## iii. Table of contents
@@ -56,13 +56,14 @@ and the speed are constant. In a magnetic field and a static electric potential 
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time Space InnerProductSpace Electromagnetism
 
-namespace Species
+namespace ChargedParticle
 
 /-!
 
@@ -73,7 +74,7 @@ namespace Species
 /-- The position `x` and the momentum `p` are a relativistic trajectory of a particle of species `s`
 under the force `F t x v`, which may depend on time, position and velocity. The velocity is that
 of a particle with the momentum `p`, and the rate of change of the momentum is the force. -/
-structure IsRelativisticTrajectory (s : Species) (c : SpeedOfLight)
+structure IsRelativisticTrajectory (s : ChargedParticle) (c : SpeedOfLight)
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : Time → Space) (p : Time → EuclideanSpace ℝ (Fin 3)) : Prop where
   /-- The position is a differentiable function of time. -/
@@ -88,7 +89,7 @@ structure IsRelativisticTrajectory (s : Species) (c : SpeedOfLight)
 /-- The position `x` and the momentum `p` are a relativistic trajectory of a particle of species `s`
 under the force `F t x v` at the times in the set `I`. This is needed for motion that cannot be
 continued to all times. -/
-structure IsRelativisticTrajectoryOn (s : Species) (c : SpeedOfLight)
+structure IsRelativisticTrajectoryOn (s : ChargedParticle) (c : SpeedOfLight)
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (I : Set Time)
     (x : Time → Space) (p : Time → EuclideanSpace ℝ (Fin 3)) : Prop where
   /-- The position is a differentiable function of time. -/
@@ -101,7 +102,7 @@ structure IsRelativisticTrajectoryOn (s : Species) (c : SpeedOfLight)
   newton_second_law : ∀ t ∈ I, ∂ₜ p t = F t (x t) (∂ₜᵥ x t)
 
 /-- A relativistic trajectory is a relativistic trajectory at all times. -/
-lemma isRelativisticTrajectoryOn_univ {s : Species} {c : SpeedOfLight}
+lemma isRelativisticTrajectoryOn_univ {s : ChargedParticle} {c : SpeedOfLight}
     {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     {x : Time → Space} {p : Time → EuclideanSpace ℝ (Fin 3)} :
     s.IsRelativisticTrajectoryOn c F Set.univ x p ↔ s.IsRelativisticTrajectory c F x p :=
@@ -111,13 +112,14 @@ lemma isRelativisticTrajectoryOn_univ {s : Species} {c : SpeedOfLight}
 
 /-- The total energy `(γ - 1) m c² + q φ(x)`, without the rest energy, of a particle of species `s`
 with the position `x` and the momentum `p` in the static electric potential `φ`. -/
-noncomputable def relativisticEnergy (s : Species) (c : SpeedOfLight) (φ : Space → ℝ) (x : Space)
-    (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+noncomputable def relativisticEnergy (s : ChargedParticle) (c : SpeedOfLight) (φ : Space → ℝ)
+    (x : Space) (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   s.relativisticKineticEnergy c p + s.charge * φ x
 
 namespace IsRelativisticTrajectory
 
-variable {s : Species} {c : SpeedOfLight} {x : Time → Space} {p : Time → EuclideanSpace ℝ (Fin 3)}
+variable {s : ChargedParticle} {c : SpeedOfLight} {x : Time → Space}
+  {p : Time → EuclideanSpace ℝ (Fin 3)}
   {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
   {E : ElectricField} {B : MagneticField}
 
@@ -217,6 +219,6 @@ lemma energy_conserved_of_electrostatic {φ : Space → ℝ} (hφ : ∀ t, Diffe
 
 end IsRelativisticTrajectory
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.SpaceAndTime.Space.CrossProductIdentities
-public import Plasma.ParticleMotion.Relativistic.Trajectory
+public import Plasma.Relativity.Special.ChargedParticle.EquationOfMotion
 public import Plasma.ClassicalMechanics.ChargedParticle.UniformMagneticField
 /-!
 
@@ -27,16 +27,19 @@ momentum perpendicular to the field.
 
 ## ii. Key results
 
-- `Plasma.Species.withLorentzFactor` : The species with the mass `γ m` and the same charge.
-- `Plasma.Species.IsRelativisticTrajectory.isTrajectory_withLorentzFactor` : A relativistic
-  trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
-- `Plasma.Species.isRelativisticTrajectory_of_withLorentzFactor` : The converse.
-- `Plasma.Species.gyrofrequency_withLorentzFactor` : The gyrofrequency is `Ω / γ`.
-- `Plasma.Species.gyroradius_withLorentzFactor` : The gyroradius in terms of the momentum.
-- `Plasma.Species.IsRelativisticTrajectory.eq_uniformFieldPosition` : The position as a function of
-  time.
-- `Plasma.Species.IsRelativisticTrajectory.momentum_eq_uniformField` : The momentum as a function of
-  time.
+- `ClassicalMechanics.ChargedParticle.withLorentzFactor` : The species with the mass `γ m` and the
+  same charge.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isTrajectory_withLorentzFactor` : A
+  relativistic trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
+- `ClassicalMechanics.ChargedParticle.isRelativisticTrajectory_of_withLorentzFactor` : The converse.
+- `ClassicalMechanics.ChargedParticle.gyrofrequency_withLorentzFactor` : The gyrofrequency is
+  `Ω / γ`.
+- `ClassicalMechanics.ChargedParticle.gyroradius_withLorentzFactor` : The gyroradius in terms of the
+  momentum.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.eq_uniformFieldPosition` : The
+  position as a function of time.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.momentum_eq_uniformField` : The
+  momentum as a function of time.
 
 ## iii. Table of contents
 
@@ -56,15 +59,16 @@ momentum perpendicular to the field.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable (s : Species) (c : SpeedOfLight)
+variable (s : ChargedParticle) (c : SpeedOfLight)
 
 /-!
 
@@ -74,7 +78,7 @@ variable (s : Species) (c : SpeedOfLight)
 
 /-- The species with the mass `γ m` and the charge of the species `s`, where `γ` is the Lorentz
 factor at the momentum `p₀` and `m` the rest mass. -/
-noncomputable def withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) : Species where
+noncomputable def withLorentzFactor (p₀ : EuclideanSpace ℝ (Fin 3)) : ChargedParticle where
   mass := s.lorentzFactor c p₀ * s.mass
   charge := s.charge
   mass_pos := mul_pos (s.lorentzFactor_pos c p₀) s.mass_pos
@@ -183,7 +187,7 @@ lemma gyroradius_withLorentzFactor (p₀ b : EuclideanSpace ℝ (Fin 3)) (B : �
 variable {b : EuclideanSpace ℝ (Fin 3)} {B : ℝ}
 
 /-- The Lorentz force in a uniform magnetic field `B b` without an electric field. -/
-lemma lorentzForce_uniformMagnetic (s : Species) (b : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
+lemma lorentzForce_uniformMagnetic (s : ChargedParticle) (b : EuclideanSpace ℝ (Fin 3)) (B : ℝ) :
     s.lorentzForce 0 (fun _ _ => B • b) = s.uniformFieldForce 0 b B := by
   have h := s.lorentzForce_uniform b B 0
   rw [smul_zero] at h
@@ -247,6 +251,6 @@ lemma IsRelativisticTrajectory.momentum_eq_uniformField (hb : ‖b‖ = 1) (hq :
   nth_rewrite 5 [hp]
   module
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

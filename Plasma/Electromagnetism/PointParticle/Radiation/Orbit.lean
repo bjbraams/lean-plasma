@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
-public import Plasma.ParticleMotion.Relativistic.RadiativeDecay
+public import Plasma.Electromagnetism.PointParticle.Radiation.Decay
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Plasma.SpaceAndTime.Time.DerivativeIdentities
 /-!
@@ -35,13 +35,16 @@ equation of motion in the laboratory frame.
 
 ## ii. Key results
 
-- `Plasma.Species.radiatingMomentum` : The momentum of a particle that moves across the field.
-- `Plasma.Species.hasDerivAt_radiatingMomentum` : It satisfies the equation of motion.
-- `Plasma.Species.radiatingForce_longitudinalBoost` : The force in the laboratory frame.
-- `Plasma.Species.hasDerivAt_longitudinalBoost` : From a motion across the field one obtains a
-  motion with a velocity along the field.
-- `Plasma.Species.exists_radiating_trajectory` : The motion exists for every initial position and
-  momentum.
+- `ClassicalMechanics.ChargedParticle.radiatingMomentum` : The momentum of a particle that moves
+  across the field.
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_radiatingMomentum` : It satisfies the equation of
+  motion.
+- `ClassicalMechanics.ChargedParticle.radiatingForce_longitudinalBoost` : The force in the
+  laboratory frame.
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_longitudinalBoost` : From a motion across the field
+  one obtains a motion with a velocity along the field.
+- `ClassicalMechanics.ChargedParticle.exists_radiating_trajectory` : The motion exists for every
+  initial position and momentum.
 
 ## iii. Table of contents
 
@@ -58,15 +61,16 @@ equation of motion in the laboratory frame.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+open Plasma
+
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ChargedParticle
 
-variable {s : Species} {𝓕 : FreeSpace} {b : EuclideanSpace ℝ (Fin 3)} {B : ℝ}
+variable {s : ChargedParticle} {𝓕 : FreeSpace} {b : EuclideanSpace ℝ (Fin 3)} {B : ℝ}
 
 /-!
 
@@ -383,6 +387,6 @@ lemma exists_radiating_trajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB :
     refine ⟨x, p, h, hx, hp.trans ?_⟩
     rw [zero_div, radiatingMomentum_zero h0, hp₀]
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

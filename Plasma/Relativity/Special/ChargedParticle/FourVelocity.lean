@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
-public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.Relativity.Special.ChargedParticle.Momentum
 public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
@@ -33,15 +33,18 @@ four-velocity `U = c u` with the dimension of a velocity, in SI units.
 
 ## ii. Key results
 
-- `Plasma.Species.fourVelocity` : The four-velocity of a particle with a given momentum.
-- `Plasma.Species.timeComponent_fourVelocity` : Its time component is the Lorentz factor.
-- `Plasma.Species.relativisticVelocity_eq_fourVelocity` : The velocity in terms of the
-  four-velocity.
-- `Plasma.Species.fourVelocity_mass_mul_smul_spatialPart` : Every four-velocity is that of a
+- `ClassicalMechanics.ChargedParticle.fourVelocity` : The four-velocity of a particle with a given
   momentum.
-- `Plasma.Species.hasDerivAt_fourVelocity` : The rate of change of the four-velocity.
-- `Plasma.Species.hasDerivAt_fourVelocity_lorentzForce` : The equation of motion under the Lorentz
-  force in covariant form.
+- `ClassicalMechanics.ChargedParticle.timeComponent_fourVelocity` : Its time component is the
+  Lorentz factor.
+- `ClassicalMechanics.ChargedParticle.relativisticVelocity_eq_fourVelocity` : The velocity in terms
+  of the four-velocity.
+- `ClassicalMechanics.ChargedParticle.fourVelocity_mass_mul_smul_spatialPart` : Every four-velocity
+  is that of a momentum.
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_fourVelocity` : The rate of change of the
+  four-velocity.
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_fourVelocity_lorentzForce` : The equation of motion
+  under the Lorentz force in covariant form.
 
 ## iii. Table of contents
 
@@ -57,13 +60,15 @@ four-velocity `U = c u` with the dimension of a velocity, in SI units.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle InnerProductSpace Matrix
+open Plasma
 
-namespace Species
+open InnerProductSpace Matrix
 
-variable (s : Species) (c : SpeedOfLight)
+namespace ChargedParticle
+
+variable (s : ChargedParticle) (c : SpeedOfLight)
 
 /-!
 
@@ -179,6 +184,6 @@ lemma hasDerivAt_fourVelocity_lorentzForce {q : ℝ → EuclideanSpace ℝ (Fin 
   · simp only [relativisticVelocity, Space.cross_smul_left]
     match_scalars <;> field_simp
 
-end Species
+end ChargedParticle
 
-end Plasma
+end ClassicalMechanics

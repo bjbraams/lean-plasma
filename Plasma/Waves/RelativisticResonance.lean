@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.Real.Sqrt
-public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.Relativity.Special.ChargedParticle.Momentum
 public import Plasma.ClassicalMechanics.ChargedParticle.Gyrofrequency
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
-public import Plasma.ParticleMotion.Relativistic.Momentum
+public import Plasma.Relativity.Special.ChargedParticle.Momentum
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
 /-!
@@ -134,7 +134,7 @@ lemma norm_relativisticVelocity_eq (s : Species) (c : SpeedOfLight) (p : Euclide
   have h : √(s.mass ^ 2 * c ^ 2 + ‖p‖ ^ 2) = s.lorentzFactor c p * (s.mass * c) := by
     rw [Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity), mul_pow, s.lorentzFactor_sq]
     field_simp
-  rw [relativisticSpeed, h, Species.relativisticVelocity, norm_smul, norm_inv,
+  rw [relativisticSpeed, h, ChargedParticle.relativisticVelocity, norm_smul, norm_inv,
     Real.norm_of_nonneg (by positivity)]
   field_simp
 
