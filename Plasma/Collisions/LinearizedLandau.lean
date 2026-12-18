@@ -60,7 +60,7 @@ and the total energy are conserved.
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

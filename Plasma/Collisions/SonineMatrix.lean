@@ -72,7 +72,7 @@ the first matrix element for heavy particles is then `√2 / Z`.
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

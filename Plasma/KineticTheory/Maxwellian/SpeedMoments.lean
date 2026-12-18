@@ -13,22 +13,24 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 # Moments of the speed in a Maxwellian
 
-The mean of a power of the speed in a Maxwellian.
+The moments of the speed in a Maxwellian.
 
 ## i. Overview
 
-The mean of a power of the speed relative to the mean velocity is needed for collision rates,
-fluxes to a wall and diffusion in stochastic magnetic fields. For a Maxwellian with thermal speed
-`v_T = √(2 k_B T / m)` the integral over velocity space separates into an integral over the unit
-sphere and a radial integral, which is a Gamma function. The moment of order `p` is
-`n v_T ^ p Γ((p + 3) / 2) / Γ(3 / 2)`.
+The moment `∫ |v - u|^p f dv` of a power of the speed relative to the mean velocity `u` is `n`
+times the mean of `|v - u|^p`, where `n` is the number density. These moments are needed for
+collision rates, fluxes to a wall and diffusion in stochastic magnetic fields. For a Maxwellian
+with thermal speed `v_T = √(2 k_B T / m)` the integral over velocity space separates into an
+integral over the unit sphere and a radial integral, which is a Gamma function. The moment of
+order `p` is `n v_T ^ p Γ((p + 3) / 2) / Γ(3 / 2)`.
 
 ## ii. Key results
 
 - `Plasma.KineticTheory.integral_norm_pow_mul_maxwellian` : The moment of any order.
 - `Plasma.KineticTheory.integral_norm_pow_add_two_mul_maxwellian` : The recurrence between
   orders `p` and `p + 2`.
-- `Plasma.KineticTheory.integral_norm_mul_maxwellian` : The mean speed `2 v_T / √π`.
+- `Plasma.KineticTheory.integral_norm_mul_maxwellian` : The first moment `2 n v_T / √π`, so the
+  mean speed is `2 v_T / √π`.
 
 ## iii. Table of contents
 
@@ -49,7 +51,7 @@ namespace Plasma
 
 namespace KineticTheory
 
-open MeasureTheory Module
+open MeasureTheory Module VelocityDistribution
 open scoped Real
 
 variable {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
@@ -108,12 +110,13 @@ lemma integral_norm_pow_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
         (fun w => c / (√π * a) ^ 3 * (‖w‖ ^ p * Real.exp (-(‖w‖ ^ 2 / a ^ 2)))) u]
     congr 1
     funext v
-    rw [maxwellian, ← ha]
+    rw [maxwellian_apply, ← ha]
     ring
   have hnorm : 1 / (√π * a) ^ 3 * (3 / 2 * V * a ^ 3 * Real.Gamma (3 / 2)) = 1 := by
     have h := key 1 0
     have hd : ∫ v, ‖v - u‖ ^ 0 * maxwellian m kB T 1 u v = 1 := by
-      simpa [VelocityDistribution.density] using density_maxwellian hm kB (n := 1) (u := u) hT
+      simpa [integral_eq_density (maxwellian m kB T 1 u)] using
+        density_maxwellian hm kB (n := 1) (u := u) hT
     rw [hd] at h
     simpa using h.symm
   have hΓ : Real.Gamma (3 / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by norm_num)).ne'

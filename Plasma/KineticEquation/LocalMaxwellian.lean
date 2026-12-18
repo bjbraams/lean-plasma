@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.KineticEquation.DecayingVelocities
-public import Plasma.KineticTheory.Maxwellian.Basic
+public import Plasma.KineticTheory.Maxwellian.BiMaxwellian
 /-!
 
 # The decay of local Maxwellians
@@ -358,13 +358,13 @@ lemma hasDecayingVelocities_biMaxwellian {Tperp Tpar : Time → Space → Temper
     HasDecayingVelocities
       (fun t x => biMaxwellian s.mass kB (Tperp t x) (Tpar t x) (n t x) (u t x)) N := by
   refine hasDecayingVelocities_gaussianDistribution hn hu (fun i => ?_)
-    (fun t x => biMaxwellian_variance_ne_zero s.mass_pos kB (hperp t x) (hpar t x)) N
+    (fun t x => velocityVariance_biMaxwellian_ne_zero s.mass_pos kB (hperp t x) (hpar t x)) N
   have h1 := (contDiff_const (c := (kB : ℝ))).mul hTperp |>.div_const s.mass
   have h2 := (contDiff_const (c := (kB : ℝ))).mul hTpar |>.div_const s.mass
   fin_cases i
-  · simpa [velocityVariance_coe s.mass_pos] using h1
-  · simpa [velocityVariance_coe s.mass_pos] using h1
-  · simpa [velocityVariance_coe s.mass_pos] using h2
+  · simpa [coe_velocityVariance s.mass_pos] using h1
+  · simpa [coe_velocityVariance s.mass_pos] using h1
+  · simpa [coe_velocityVariance s.mass_pos] using h2
 
 /-- A local Maxwellian decays faster than every power of the velocity if its density, its mean
 velocity and its temperature are continuously differentiable functions of time and position and the

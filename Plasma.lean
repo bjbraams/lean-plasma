@@ -148,10 +148,12 @@ public import Plasma.KineticEquation.VelocityDiffusion
 public import Plasma.KineticEquation.VlasovMaxwell
 public import Plasma.KineticEquation.VlasovPoisson
 public import Plasma.KineticTheory.Maxwellian.Basic
-public import Plasma.KineticTheory.Maxwellian.CanonicalEnsemble
+public import Plasma.KineticTheory.Maxwellian.BiMaxwellian
+public import Plasma.KineticTheory.Maxwellian.VelocityEnsemble
 public import Plasma.KineticTheory.Maxwellian.RelativeVelocity
 public import Plasma.KineticTheory.Maxwellian.SpeedMoments
 public import Plasma.KineticTheory.ThermalSpeed
+public import Plasma.KineticTheory.VelocityDistribution.Basic
 public import Plasma.KineticTheory.VelocityDistribution.Gaussian
 public import Plasma.KineticTheory.VelocityDistribution.Moments
 public import Plasma.KineticTheory.VelocityDistribution.RelativeEntropy

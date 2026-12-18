@@ -70,7 +70,7 @@ trace.
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

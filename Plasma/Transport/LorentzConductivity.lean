@@ -66,7 +66,7 @@ electrons the factor is smaller. For `Z = 1` the numerical solution of Spitzer a
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -236,7 +236,7 @@ lemma integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
   simp only [hfun]
   rw [integral_const_mul, h, lorentzConductivity]
   have hm := s.mass_ne_zero
-  have hv2 := half_mass_mul_thermalSpeed_sq s.mass_pos kB T
+  have hv2 := mass_mul_thermalSpeed_sq_div_two s.mass_pos kB T
   have hpi : √Real.pi ≠ 0 := by positivity
   rw [← hv2]
   have hvt := (thermalSpeed_pos s.mass_pos kB T hT).ne'
@@ -326,7 +326,7 @@ lemma integral_friction_lorentz (hT : 0 < (T : ℝ)) (n C : ℝ) (u e : Euclidea
     ring
   simp only [hfun]
   rw [integral_const_mul, h, lorentzFrictionFrequency,
-    ← half_mass_mul_thermalSpeed_sq s.mass_pos kB T]
+    ← mass_mul_thermalSpeed_sq_div_two s.mass_pos kB T]
   have hm := s.mass_ne_zero
   have hpi : √Real.pi ≠ 0 := by positivity
   have hvt := (thermalSpeed_pos s.mass_pos kB T hT).ne'

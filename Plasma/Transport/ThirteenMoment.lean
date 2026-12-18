@@ -89,7 +89,7 @@ gradients are small, and the viscosity is not included.
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -293,7 +293,7 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
         ((thermalSpeed s.mass kB T ^ 2 / 2) • A₀) ((thermalSpeed s.mass kB T ^ 2 / 2) • A₁) := by
   have hm := s.mass_pos
   have hw := thermalSpeed_pos s.mass_pos kB T hT
-  have hkT := (half_mass_mul_thermalSpeed_sq s.mass_pos kB T).symm
+  have hkT := (mass_mul_thermalSpeed_sq_div_two s.mass_pos kB T).symm
   have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   have hν : s.lorentzFrictionFrequency kB T C =
       4 * C / (3 * √Real.pi * thermalSpeed s.mass kB T ^ 3) := rfl
@@ -375,7 +375,7 @@ lemma integral_thirteenMoment_heatFlux (hT : 0 < (T : ℝ)) (n : ℝ)
   obtain ⟨-, -, -, h2⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₁ e
   have hm := s.mass_pos
   have hw := thermalSpeed_pos s.mass_pos kB T hT
-  have hkT := (half_mass_mul_thermalSpeed_sq s.mass_pos kB T).symm
+  have hkT := (mass_mul_thermalSpeed_sq_div_two s.mass_pos kB T).symm
   have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :=
     integrable_sonineTrial_mul_sonineTrial s kB hT n 1 k a e
   have h3 (v : EuclideanSpace ℝ (Fin 3)) : maxwellian s.mass kB T n 0 v *

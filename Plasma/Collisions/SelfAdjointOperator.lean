@@ -76,7 +76,7 @@ the only self-adjoint extension. The collision coefficients `κ_ab` are constant
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open Filter InnerProductSpace MeasureTheory Topology
 open scoped ContDiff ENNReal

@@ -60,7 +60,7 @@ The exchange of energy stops when the temperatures are equal.
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

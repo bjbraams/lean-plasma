@@ -56,7 +56,7 @@ functions, and `Q(h, k) = 0` if one of the arguments is a collision invariant.
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 

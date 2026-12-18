@@ -27,7 +27,7 @@ The mass `m` is a real number. The definitions make sense for every `m`, and the
 ## ii. Key results
 
 - `Plasma.KineticTheory.thermalSpeed` : The thermal speed `√(2 k_B T / m)`.
-- `Plasma.KineticTheory.half_mass_mul_thermalSpeed_sq` : The kinetic energy at the thermal speed
+- `Plasma.KineticTheory.mass_mul_thermalSpeed_sq_div_two` : The kinetic energy at the thermal speed
   is `k_B T`.
 - `Plasma.KineticTheory.rmsVelocityComponent` : The root mean square `√(k_B T / m)` of one
   component of the velocity.
@@ -62,7 +62,8 @@ variable (m : ℝ) (hm : 0 < m) (kB : BoltzmannConstant) (T : Temperature)
 
 -/
 
-/-- The thermal speed `√(2 k_B T / m)` of particles of mass `m` at the temperature `T`. -/
+/-- The thermal speed `v_T = √(2 k_B T / m)` of particles of mass `m` at the temperature `T`. It
+is the most probable speed in a Maxwellian distribution. -/
 noncomputable def thermalSpeed : ℝ := √(2 * kB * T / m)
 
 /-- The thermal speed is not negative. -/
@@ -81,8 +82,9 @@ lemma thermalSpeed_sq : thermalSpeed m kB T ^ 2 = 2 * kB * T / m :=
 lemma thermalSpeed_pos (hT : 0 < (T : ℝ)) : 0 < thermalSpeed m kB T :=
   Real.sqrt_pos.mpr (div_pos (mul_pos (mul_pos two_pos kB.val_pos) hT) hm)
 
-/-- The kinetic energy at the thermal speed is `k_B T`. -/
-lemma half_mass_mul_thermalSpeed_sq : m * thermalSpeed m kB T ^ 2 / 2 = kB * T := by
+/-- The kinetic energy `m v_T² / 2` of a particle of mass `m` at the thermal speed `v_T` is
+`k_B T`. -/
+lemma mass_mul_thermalSpeed_sq_div_two : m * thermalSpeed m kB T ^ 2 / 2 = kB * T := by
   rw [thermalSpeed_sq hm]
   field_simp [hm.ne']
 

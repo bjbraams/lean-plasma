@@ -10,7 +10,7 @@ public import Plasma.KineticTheory.Maxwellian.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-!
 
-# The Maxwellian as a canonical distribution
+# The canonical ensemble of the velocity of one particle
 
 The Maxwellian is the canonical distribution of the velocity of one particle.
 
@@ -48,6 +48,8 @@ assume `0 < m`.
 * D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 2.1,
   equation (2.1.1) on page 4 for the Maxwellian velocity distribution and equation (2.1.2) on
   page 5 for its normalization. [ref: gurnett_bhattacharjee_2017]
+* L. D. Landau and E. M. Lifshitz, Statistical Physics, Part 1, third edition, section 29, The
+  Maxwellian distribution, for its derivation from the Gibbs distribution. [ref: landau_statphys1]
 -/
 
 @[expose] public section
@@ -56,7 +58,7 @@ namespace Plasma
 
 namespace KineticTheory
 
-open MeasureTheory Real
+open MeasureTheory Real VelocityDistribution
 
 variable (m : ℝ) (hm : 0 < m) (kB : BoltzmannConstant) (T : Temperature)
 
@@ -68,7 +70,8 @@ variable (m : ℝ) (hm : 0 < m) (kB : BoltzmannConstant) (T : Temperature)
 
 /-- The canonical ensemble of the velocity `v` of one particle of mass `m`, with the energy
 `m |v - u|² / 2` in the frame that moves with the velocity `u`. The measure is the volume in
-velocity space, and there are three degrees of freedom. The mass `m` is a real number. -/
+velocity space, and there are three degrees of freedom. Its Gibbs factor is the Maxwellian, so
+this ensemble links the kinetic theory of gases to Physlib's canonical ensemble. -/
 noncomputable def velocityEnsemble (u : EuclideanSpace ℝ (Fin 3)) :
     CanonicalEnsemble (EuclideanSpace ℝ (Fin 3)) where
   energy v := m / 2 * ‖v - u‖ ^ 2
@@ -138,7 +141,7 @@ the canonical ensemble of the velocity in the frame that moves with `u`. -/
 lemma maxwellian_eq_mul_probability (hT : 0 < (T : ℝ)) (n : ℝ) (u v : EuclideanSpace ℝ (Fin 3)) :
     maxwellian m kB T n u v = n * (velocityEnsemble m u).probability kB T v := by
   rw [CanonicalEnsemble.probability, mathematicalPartitionFunction_velocityEnsemble hm kB hT,
-    exp_neg_β_mul_energy_velocityEnsemble hm kB hT, maxwellian]
+    exp_neg_β_mul_energy_velocityEnsemble hm kB hT, maxwellian_apply]
   rw [neg_mul, one_div, inv_mul_eq_div]
   ring
 

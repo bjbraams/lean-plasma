@@ -159,12 +159,14 @@ of a species, and plasma modules pass `s.mass`.
 |---|---|---|
 | `Species/ThermalSpeed` (thermal speed) | `KineticTheory/ThermalSpeed` | `Temperature`, `BoltzmannConstant` |
 | `Species/ThermalSpeed` (thermal gyroradius) | `Species/ThermalGyroradius` | stays, needs the charge |
-| `VelocityDistribution/Moments` | `KineticTheory/VelocityDistribution/Moments` | none |
+| `VelocityDistribution/Moments` (type, density, mean velocity) | `KineticTheory/VelocityDistribution/Basic` | none |
+| `VelocityDistribution/Moments` | `KineticTheory/VelocityDistribution/Moments` | `VelocityDistribution/Basic` |
 | `VelocityDistribution/Gaussian` | `KineticTheory/VelocityDistribution/Gaussian` | Mathlib `gaussianReal` |
 | `VelocityDistribution/RelativeEntropy` | `KineticTheory/VelocityDistribution/RelativeEntropy` | Mathlib `klFun` |
 | `VelocityDistribution/SonineMoments` | `KineticTheory/VelocityDistribution/SonineMoments` | none |
 | `VelocityDistribution/Maxwellian` | `KineticTheory/Maxwellian/Basic` | `Gaussian` |
-| new | `KineticTheory/Maxwellian/CanonicalEnsemble` | `CanonicalEnsemble` |
+| `VelocityDistribution/Maxwellian` (bi-Maxwellian) | `KineticTheory/Maxwellian/BiMaxwellian` | `Maxwellian/Basic` |
+| new | `KineticTheory/Maxwellian/VelocityEnsemble` | `CanonicalEnsemble` |
 | `VelocityDistribution/RelativeVelocity` | `KineticTheory/Maxwellian/RelativeVelocity` | `Maxwellian/Basic` |
 | `VelocityDistribution/SpeedMoments` | `KineticTheory/Maxwellian/SpeedMoments` | `Maxwellian/Basic` |
 

@@ -52,7 +52,7 @@ thermal speeds of the ions and the electrons it has the form `(v³ + v_c³) / (�
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open InnerProductSpace MeasureTheory
 

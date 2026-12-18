@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 292 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 294 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -164,7 +164,7 @@ have to be brought into the form described in Section 8.
 2. **The Maxwellian.** MOM.1, MOM.2 and MAXW.1 to MAXW.4, with CONV.3. The modules are in
    `Plasma/KineticTheory/`, namespace `Plasma.KineticTheory`, and take a plain mass `m : ℝ`
    instead of a species. They depend only on Mathlib and Physlib.
-   `Maxwellian/CanonicalEnsemble.lean` shows that the Maxwellian is `n` times the probability
+   `Maxwellian/VelocityEnsemble.lean` shows that the Maxwellian is `n` times the probability
    density of Physlib's canonical ensemble for the velocity of one particle. On 18 December 2026
    the placement was asked on Zulip, with `PhyslibAlpha/KineticTheory/` beside
    `StatisticalMechanics` as the proposal; until an answer comes the work proceeds on that

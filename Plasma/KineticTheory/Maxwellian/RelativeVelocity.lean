@@ -232,7 +232,7 @@ lemma velocityVariance_add (T : Temperature) :
   have ha := hm₁.ne'
   have hb := hm₂.ne'
   have hab := (add_pos hm₁ hm₂).ne'
-  rw [velocityVariance_coe hm₁, velocityVariance_coe hm₂, reducedMass]
+  rw [coe_velocityVariance hm₁, coe_velocityVariance hm₂, reducedMass]
   field_simp
   ring
 

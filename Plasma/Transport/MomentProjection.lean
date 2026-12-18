@@ -84,7 +84,7 @@ There is no magnetic field in this module. The streaming terms enter through the
 
 namespace Plasma
 
-open KineticTheory
+open KineticTheory KineticTheory.VelocityDistribution
 
 open InnerProductSpace MeasureTheory Filter Topology
 
