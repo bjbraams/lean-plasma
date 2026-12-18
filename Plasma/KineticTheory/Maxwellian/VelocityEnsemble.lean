@@ -49,7 +49,8 @@ assume `0 < m`.
   equation (2.1.1) on page 4 for the Maxwellian velocity distribution and equation (2.1.2) on
   page 5 for its normalization. [ref: gurnett_bhattacharjee_2017]
 * L. D. Landau and E. M. Lifshitz, Statistical Physics, Part 1, third edition, section 29, The
-  Maxwellian distribution, for its derivation from the Gibbs distribution. [ref: landau_statphys1]
+  Maxwellian distribution, pages 82 to 86, for its derivation from the Gibbs distribution.
+  [ref: landau_statphys1]
 -/
 
 @[expose] public section
