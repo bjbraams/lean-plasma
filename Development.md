@@ -165,10 +165,13 @@ have to be brought into the form described in Section 8.
    `Plasma/KineticTheory/`, namespace `Plasma.KineticTheory`, and take a plain mass `m : ℝ`
    instead of a species. They depend only on Mathlib and Physlib.
    `Maxwellian/VelocityEnsemble.lean` shows that the Maxwellian is `n` times the probability
-   density of Physlib's canonical ensemble for the velocity of one particle. On 18 December 2026
-   the placement was asked on Zulip, with `PhyslibAlpha/KineticTheory/` beside
-   `StatisticalMechanics` as the proposal; until an answer comes the work proceeds on that
-   basis.
+   density of Physlib's canonical ensemble for the velocity of one particle. The maintainers
+   affirmed on Zulip the placement in `PhyslibAlpha/KineticTheory/`, beside
+   `StatisticalMechanics`. The submission is split in two. The velocity distributions and their
+   moments are Physlib
+   [pull request 2403](https://github.com/leanprover-community/physlib/pull/2403), of
+   18 December 2026. The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed
+   moments follow once it is merged.
 3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
    `Plasma/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
    `Plasma/SpaceAndTime/`. Physlib
