@@ -10,6 +10,7 @@ public import Plasma.SpaceAndTime.TimeAndSpace.BoxEvolution
 import ForMathlib.ParametricIntegral
 import Plasma.KineticEquation.Casimir
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Conservation of energy in a periodic plasma

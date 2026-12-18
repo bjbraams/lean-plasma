@@ -8,6 +8,7 @@ module
 public import Plasma.KineticEquation.MomentEquations
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Distribution functions that decay at large velocities

@@ -7,6 +7,7 @@ module
 
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.PressureEquation
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Closures of the fluid equations

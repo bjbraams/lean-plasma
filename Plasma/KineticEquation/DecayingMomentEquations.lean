@@ -9,6 +9,7 @@ public import Plasma.KineticEquation.DecayingVelocities
 public import Plasma.KineticEquation.VlasovMaxwell
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Moment equations and conservation laws for decaying distribution functions

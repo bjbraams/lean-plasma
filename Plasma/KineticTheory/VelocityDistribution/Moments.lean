@@ -5,11 +5,12 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.SpaceAndTime.Space.CrossProductIdentities
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.MeasureTheory.Group.Integral
+import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!
 
 # Velocity moments of a distribution function
@@ -212,7 +213,7 @@ lemma kineticEnergyDensity_eq_trace (h0 : Integrable f)
     mul_div_right_comm, ← integral_const_mul]
   congr 1
   funext v
-  rw [← real_inner_self_eq_norm_sq, Space.inner_eq_three]
+  rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
   ring
 
 /-- The kinetic energy density is the sum of the energy `m n |u|² / 2` of the mean flow and the
@@ -222,7 +223,7 @@ lemma kineticEnergyDensity_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v
     kineticEnergyDensity f m =
       density f * (1 / 2 * m * ‖meanVelocity f‖ ^ 2) + 3 / 2 * pressure f m := by
   rw [kineticEnergyDensity_eq_trace m h0 h2, pressure,
-    ← real_inner_self_eq_norm_sq, Space.inner_eq_three,
+    EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three,
     Matrix.trace_fin_three, Matrix.trace_fin_three, momentumFlux_eq m h0 h2 hn,
     momentumFlux_eq m h0 h2 hn, momentumFlux_eq m h0 h2 hn]
   ring

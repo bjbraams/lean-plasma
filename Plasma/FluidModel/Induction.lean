@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Electromagnetism.ThreeDimension.Energy
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The induction equation

@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 public import Plasma.Collisions.TrialFunctions
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 import Plasma.KineticTheory.VelocityDistribution.RelativeEntropy
 /-!
 

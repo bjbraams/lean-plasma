@@ -38,18 +38,19 @@ sphere and a radial integral, which is a Gamma function. The moment of order `p`
 
 ## iv. References
 
-* S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, third edition, on
-  mean values in a Maxwellian gas. [ref: chapman_cowling_1970]
+* S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, third edition,
+  section 4.11, pages 70 to 72, for the mean speed and the mean square speed of a Maxwellian gas.
+  [ref: chapman_cowling_1970]
 -/
 
 @[expose] public section
 
 namespace Plasma
 
+namespace KineticTheory
+
 open MeasureTheory Module
 open scoped Real
-
-namespace KineticTheory
 
 variable {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
   {u : EuclideanSpace ℝ (Fin 3)}

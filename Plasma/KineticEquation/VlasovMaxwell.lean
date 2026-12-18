@@ -8,6 +8,7 @@ module
 public import Plasma.Electromagnetism.ThreeDimension.Momentum
 public import Plasma.KineticEquation.MomentEquations
 import Plasma.SpaceAndTime.TimeAndSpace.FixedTime
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The Vlasov–Maxwell system

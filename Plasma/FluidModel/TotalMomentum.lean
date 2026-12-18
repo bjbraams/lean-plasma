@@ -8,6 +8,7 @@ module
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.FluidModel.MomentumEquation
 public import Plasma.FluidModel.OhmsLaw
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The momentum equation of a plasma as a single fluid

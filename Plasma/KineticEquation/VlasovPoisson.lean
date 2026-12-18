@@ -8,6 +8,7 @@ module
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 public import Plasma.KineticEquation.VlasovMaxwell
 public import Plasma.SpaceAndTime.Space.Integrals.Box
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The Vlasov–Poisson system and kinetic models with collisions

@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.FluidModel.MomentumEquation
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The equations for the pressure tensor and the internal energy

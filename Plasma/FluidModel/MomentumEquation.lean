@@ -7,6 +7,7 @@ module
 
 public import Plasma.FluidModel.ConvectiveDerivative
 public import Plasma.KineticEquation.MomentEquations
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The momentum equation of a species

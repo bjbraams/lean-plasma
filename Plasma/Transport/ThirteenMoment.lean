@@ -11,6 +11,7 @@ public import Plasma.SpaceAndTime.Space.AxisymmetricMap
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Real.Pi.Bounds
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Electron transport in the thirteen-moment approximation

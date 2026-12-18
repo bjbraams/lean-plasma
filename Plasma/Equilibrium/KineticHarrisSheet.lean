@@ -9,6 +9,7 @@ public import Plasma.Equilibrium.HarrisSheet
 public import Plasma.KineticEquation.VlasovMaxwell
 public import Plasma.KineticTheory.Maxwellian.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # The kinetic Harris sheet

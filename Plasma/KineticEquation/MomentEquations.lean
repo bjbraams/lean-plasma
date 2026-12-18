@@ -9,6 +9,7 @@ public import Plasma.KineticEquation.Basic
 public import Plasma.KineticTheory.VelocityDistribution.Moments
 import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+import Plasma.SpaceAndTime.Space.CrossProductIdentities
 /-!
 
 # Fluid equations from the kinetic equation
