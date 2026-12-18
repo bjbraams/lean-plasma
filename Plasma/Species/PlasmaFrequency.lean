@@ -7,7 +7,7 @@ module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import Plasma.Equilibrium.PlasmaBeta
-public import Plasma.Species.ThermalSpeed
+public import Plasma.Species.ThermalGyroradius
 /-!
 
 # The plasma frequency and the characteristic lengths of a plasma
@@ -50,6 +50,8 @@ species of number density `n` and proves the relations between them.
 @[expose] public section
 
 namespace Plasma
+
+open KineticTheory
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -98,7 +100,7 @@ noncomputable def debyeLength (n : ℝ) : ℝ := √(𝓕.ε₀ * (kB * T) / (n 
 /-- The Debye length times the plasma frequency is the root mean square `√(k_B T / m)` of one
 component of the velocity. -/
 lemma debyeLength_mul_plasmaFrequency (hq : s.charge ≠ 0) (hn : 0 < n) :
-    s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n = s.rmsVelocityComponent kB T := by
+    s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n = rmsVelocityComponent s.mass kB T := by
   have hT : 0 ≤ (kB : ℝ) * T := mul_nonneg kB.val_nonneg T.val.2
   have hε := 𝓕.ε₀_pos
   rw [debyeLength, plasmaFrequency, rmsVelocityComponent, ← Real.sqrt_mul (by positivity)]

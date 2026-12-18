@@ -88,6 +88,8 @@ gradients are small, and the viscosity is not included.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Filter Matrix Space Topology
@@ -116,20 +118,20 @@ def IsThirteenMomentSolution (n κ C : ℝ) (B X G : EuclideanSpace ℝ (Fin 3))
   ∀ j : Fin 2, ∀ b : EuclideanSpace ℝ (Fin 3),
     collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0 h
         (sonineElement s kB T j b) +
-      (∫ v, s.maxwellian kB T n 0 v *
+      (∫ v, maxwellian s.mass kB T n 0 v *
         (sonineTrial s kB T j b v * lorentzOperator (fun r => C / r ^ 3) (h.1 ()) v)) -
-      (∫ v, s.maxwellian kB T n 0 v *
+      (∫ v, maxwellian s.mass kB T n 0 v *
         (sonineTrial s kB T j b v * (s.charge / s.mass * ⟪gradient (h.1 ()) v, v ⨯ₑ₃ B⟫_ℝ))) =
-    ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b v *
-      ((⟪X, v⟫_ℝ + (‖v‖ ^ 2 / s.thermalSpeed kB T ^ 2 - 5 / 2) * ⟪G, v⟫_ℝ) / (kB * T)))
+    ∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b v *
+      ((⟪X, v⟫_ℝ + (‖v‖ ^ 2 / thermalSpeed s.mass kB T ^ 2 - 5 / 2) * ⟪G, v⟫_ℝ) / (kB * T)))
 
 /-- The trial functions are twice continuously differentiable. -/
 private lemma contDiff_sonineTrial (j : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :
     ContDiff ℝ 2 (sonineTrial s kB T j a) := by
   have h1 : ContDiff ℝ 2 fun v : EuclideanSpace ℝ (Fin 3) =>
-      ‖v‖ ^ 2 / s.thermalSpeed kB T ^ 2 := (contDiff_id.norm_sq ℝ).div_const _
+      ‖v‖ ^ 2 / thermalSpeed s.mass kB T ^ 2 := (contDiff_id.norm_sq ℝ).div_const _
   have h2 : ContDiff ℝ 2 fun v : EuclideanSpace ℝ (Fin 3) =>
-      (soninePolynomial (3 / 2) j).eval (‖v‖ ^ 2 / s.thermalSpeed kB T ^ 2) := by
+      (soninePolynomial (3 / 2) j).eval (‖v‖ ^ 2 / thermalSpeed s.mass kB T ^ 2) := by
     have h3 := ((soninePolynomial (3 / 2) j).contDiff_aeval (𝕜 := ℝ) 2).comp h1
     simp only [Polynomial.coe_aeval_eq_eval] at h3
     exact h3
@@ -163,11 +165,11 @@ private lemma lorentzOperator_add (ν : ℝ → ℝ) {h k : EuclideanSpace ℝ (
 /-- The matrix elements of the Lorentz operator for a sum of two trial functions. -/
 private lemma integral_mul_lorentz_thirteenMomentTrial (hT : 0 < (T : ℝ)) (hC : C ≠ 0)
     (A₀ A₁ : EuclideanSpace ℝ (Fin 3)) (j : ℕ) (b' : EuclideanSpace ℝ (Fin 3)) :
-    ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+    ∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v *
         lorentzOperator (fun r => C / r ^ 3) ((thirteenMomentTrial s kB T A₀ A₁).1 ()) v) =
-      (∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+      (∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v *
         lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T 0 A₀) v)) +
-      ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+      ∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v *
         lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T 1 A₁) v) := by
   rw [← integral_add (integrable_sonineTrial_mul_lorentzOperator s kB hT hC n j 0 A₀ b')
     (integrable_sonineTrial_mul_lorentzOperator s kB hT hC n j 1 A₁ b')]
@@ -201,7 +203,7 @@ noncomputable def heatFrictionCoeff (Z : ℝ) : ℝ := 13 / 4 + √2 / Z
 /-- The product of two trial functions is integrable with a Maxwellian weight. -/
 private lemma integrable_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : ℝ) (j k : ℕ)
     (a b' : EuclideanSpace ℝ (Fin 3)) : Integrable fun v =>
-      s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v * sonineTrial s kB T k a v) := by
+      maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v * sonineTrial s kB T k a v) := by
   have h1 := (isTrialFunction_sonineTrial s kB (T := T) j b').mul
     (isTrialFunction_sonineTrial s kB (T := T) k a)
   exact integrable_maxwellian_mul s kB n 0 hT h1.contDiff.continuous.measurable h1.growth
@@ -209,11 +211,11 @@ private lemma integrable_sonineTrial_mul_sonineTrial (hT : 0 < (T : ℝ)) (n : �
 /-- The projection of a combination of the first two trial functions on a trial function. -/
 private lemma integral_sonineTrial_mul_add (hT : 0 < (T : ℝ)) (n : ℝ) (j : ℕ) (c₀ c₁ : ℝ)
     (a₀ a₁ b' : EuclideanSpace ℝ (Fin 3)) :
-    ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+    ∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v *
         (c₀ * sonineTrial s kB T 0 a₀ v + c₁ * sonineTrial s kB T 1 a₁ v)) =
-      c₀ * (∫ v, s.maxwellian kB T n 0 v *
+      c₀ * (∫ v, maxwellian s.mass kB T n 0 v *
           (sonineTrial s kB T j b' v * sonineTrial s kB T 0 a₀ v)) +
-        c₁ * ∫ v, s.maxwellian kB T n 0 v *
+        c₁ * ∫ v, maxwellian s.mass kB T n 0 v *
           (sonineTrial s kB T j b' v * sonineTrial s kB T 1 a₁ v) := by
   have hi := integrable_sonineTrial_mul_sonineTrial s kB hT n j
   rw [← integral_const_mul, ← integral_const_mul,
@@ -255,20 +257,20 @@ private lemma isThirteenMomentSolution_iff_matrix (hC : C ≠ 0)
       ∀ j : Fin 2, ∀ b' : EuclideanSpace ℝ (Fin 3),
         collisionForm (fun _ : Unit => s) (fun _ _ => κ) kB hT (fun _ => n) 0
             (sonineElement s kB T 1 A₁) (sonineElement s kB T j b') +
-          ((∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+          ((∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v *
             lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T 0 A₀) v)) +
-          ∫ v, s.maxwellian kB T n 0 v * (sonineTrial s kB T j b' v *
+          ∫ v, maxwellian s.mass kB T n 0 v * (sonineTrial s kB T j b' v *
             lorentzOperator (fun r => C / r ^ 3) (sonineTrial s kB T 1 A₁) v)) -
-          (s.charge / s.mass * (∫ v, s.maxwellian kB T n 0 v *
+          (s.charge / s.mass * (∫ v, maxwellian s.mass kB T n 0 v *
             (sonineTrial s kB T j b' v * sonineTrial s kB T 0 (B ⨯ₑ₃ A₀) v)) +
-          s.charge / s.mass * ∫ v, s.maxwellian kB T n 0 v *
+          s.charge / s.mass * ∫ v, maxwellian s.mass kB T n 0 v *
             (sonineTrial s kB T j b' v * sonineTrial s kB T 1 (B ⨯ₑ₃ A₁) v)) =
-        (kB * (T : ℝ))⁻¹ * (∫ v, s.maxwellian kB T n 0 v *
+        (kB * (T : ℝ))⁻¹ * (∫ v, maxwellian s.mass kB T n 0 v *
             (sonineTrial s kB T j b' v * sonineTrial s kB T 0 X v)) +
-          -(kB * (T : ℝ))⁻¹ * ∫ v, s.maxwellian kB T n 0 v *
+          -(kB * (T : ℝ))⁻¹ * ∫ v, maxwellian s.mass kB T n 0 v *
             (sonineTrial s kB T j b' v * sonineTrial s kB T 1 G v) := by
   have hS (v : EuclideanSpace ℝ (Fin 3)) :
-      (⟪X, v⟫_ℝ + (‖v‖ ^ 2 / s.thermalSpeed kB T ^ 2 - 5 / 2) * ⟪G, v⟫_ℝ) / (kB * T) =
+      (⟪X, v⟫_ℝ + (‖v‖ ^ 2 / thermalSpeed s.mass kB T ^ 2 - 5 / 2) * ⟪G, v⟫_ℝ) / (kB * T) =
         (kB * (T : ℝ))⁻¹ * sonineTrial s kB T 0 X v +
           -(kB * (T : ℝ))⁻¹ * sonineTrial s kB T 1 G v := by
     rw [sonineTrial_zero, sonineTrial_one]
@@ -287,13 +289,13 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
         (s.charge * B₀ / (s.mass * s.lorentzFrictionFrequency kB T C)) b
         (-(s.mass * s.lorentzFrictionFrequency kB T C)⁻¹ • X)
         ((5 / 2 * (s.mass * s.lorentzFrictionFrequency kB T C)⁻¹) • G)
-        ((s.thermalSpeed kB T ^ 2 / 2) • A₀) ((s.thermalSpeed kB T ^ 2 / 2) • A₁) := by
+        ((thermalSpeed s.mass kB T ^ 2 / 2) • A₀) ((thermalSpeed s.mass kB T ^ 2 / 2) • A₁) := by
   have hm := s.mass_pos
-  have hw := s.thermalSpeed_pos kB T hT
-  have hkT := (s.half_mass_mul_thermalSpeed_sq kB T).symm
+  have hw := thermalSpeed_pos s.mass_pos kB T hT
+  have hkT := (half_mass_mul_thermalSpeed_sq s.mass_pos kB T).symm
   have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   have hν : s.lorentzFrictionFrequency kB T C =
-      4 * C / (3 * √Real.pi * s.thermalSpeed kB T ^ 3) := rfl
+      4 * C / (3 * √Real.pi * thermalSpeed s.mass kB T ^ 3) := rfl
   have hν0 : s.lorentzFrictionFrequency kB T C ≠ 0 := by
     rw [hν]
     positivity
@@ -345,16 +347,16 @@ lemma isThirteenMomentSolution_iff (hn : 0 < n) (hC : C ≠ 0) {Z : ℝ} (hZ : 0
 /-- The vector `U` is the mean velocity of the electrons. -/
 lemma integral_thirteenMoment_velocity (hT : 0 < (T : ℝ)) (n : ℝ)
     (e A₀ A₁ : EuclideanSpace ℝ (Fin 3)) :
-    ∫ v, s.maxwellian kB T n 0 v * (⟪e, v⟫_ℝ * (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
-      n * ⟪e, (s.thermalSpeed kB T ^ 2 / 2) • A₀⟫_ℝ := by
+    ∫ v, maxwellian s.mass kB T n 0 v * (⟪e, v⟫_ℝ * (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
+      n * ⟪e, (thermalSpeed s.mass kB T ^ 2 / 2) • A₀⟫_ℝ := by
   obtain ⟨h1, -, -, -⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₀ e
   obtain ⟨-, h2, -, -⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₁ e
   have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :=
     integrable_sonineTrial_mul_sonineTrial s kB hT n 0 k a e
-  have h3 (v : EuclideanSpace ℝ (Fin 3)) : s.maxwellian kB T n 0 v *
+  have h3 (v : EuclideanSpace ℝ (Fin 3)) : maxwellian s.mass kB T n 0 v *
       (⟪e, v⟫_ℝ * (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
-      s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 e v * sonineTrial s kB T 0 A₀ v) +
-        s.maxwellian kB T n 0 v * (sonineTrial s kB T 0 e v * sonineTrial s kB T 1 A₁ v) := by
+      maxwellian s.mass kB T n 0 v * (sonineTrial s kB T 0 e v * sonineTrial s kB T 0 A₀ v) +
+        maxwellian s.mass kB T n 0 v * (sonineTrial s kB T 0 e v * sonineTrial s kB T 1 A₁ v) := by
     rw [← mul_add, ← mul_add, sonineTrial_zero _ _ e]
     rfl
   simp only [h3]
@@ -365,22 +367,22 @@ lemma integral_thirteenMoment_velocity (hT : 0 < (T : ℝ)) (n : ℝ)
 `p = n k_B T`. -/
 lemma integral_thirteenMoment_heatFlux (hT : 0 < (T : ℝ)) (n : ℝ)
     (e A₀ A₁ : EuclideanSpace ℝ (Fin 3)) :
-    ∫ v, s.maxwellian kB T n 0 v * ((s.mass * ‖v‖ ^ 2 / 2 - 5 / 2 * (kB * T)) * ⟪e, v⟫_ℝ *
+    ∫ v, maxwellian s.mass kB T n 0 v * ((s.mass * ‖v‖ ^ 2 / 2 - 5 / 2 * (kB * T)) * ⟪e, v⟫_ℝ *
         (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
-      -(5 / 2 * (n * (kB * T))) * ⟪e, (s.thermalSpeed kB T ^ 2 / 2) • A₁⟫_ℝ := by
+      -(5 / 2 * (n * (kB * T))) * ⟪e, (thermalSpeed s.mass kB T ^ 2 / 2) • A₁⟫_ℝ := by
   obtain ⟨-, -, h1, -⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₀ e
   obtain ⟨-, -, -, h2⟩ := integral_sonineTrial_mul_sonineTrial s kB hT n A₁ e
   have hm := s.mass_pos
-  have hw := s.thermalSpeed_pos kB T hT
-  have hkT := (s.half_mass_mul_thermalSpeed_sq kB T).symm
+  have hw := thermalSpeed_pos s.mass_pos kB T hT
+  have hkT := (half_mass_mul_thermalSpeed_sq s.mass_pos kB T).symm
   have hi (k : ℕ) (a : EuclideanSpace ℝ (Fin 3)) :=
     integrable_sonineTrial_mul_sonineTrial s kB hT n 1 k a e
-  have h3 (v : EuclideanSpace ℝ (Fin 3)) : s.maxwellian kB T n 0 v *
+  have h3 (v : EuclideanSpace ℝ (Fin 3)) : maxwellian s.mass kB T n 0 v *
       ((s.mass * ‖v‖ ^ 2 / 2 - 5 / 2 * (kB * T)) * ⟪e, v⟫_ℝ *
         (thirteenMomentTrial s kB T A₀ A₁).1 () v) =
-      -(kB * (T : ℝ)) * (s.maxwellian kB T n 0 v *
+      -(kB * (T : ℝ)) * (maxwellian s.mass kB T n 0 v *
           (sonineTrial s kB T 1 e v * sonineTrial s kB T 0 A₀ v) +
-        s.maxwellian kB T n 0 v * (sonineTrial s kB T 1 e v * sonineTrial s kB T 1 A₁ v)) := by
+        maxwellian s.mass kB T n 0 v * (sonineTrial s kB T 1 e v * sonineTrial s kB T 1 A₁ v)) := by
     have h4 : (thirteenMomentTrial s kB T A₀ A₁).1 () v =
       sonineTrial s kB T 0 A₀ v + sonineTrial s kB T 1 A₁ v := rfl
     rw [h4, sonineTrial_one _ _ e, hkT]
@@ -395,12 +397,12 @@ lemma integral_thirteenMoment_heatFlux (hT : 0 < (T : ℝ)) (n : ℝ)
 velocity and a part that depends on the heat flux, since faster electrons collide less. -/
 lemma integral_thirteenMoment_friction (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
     (e A₀ A₁ : EuclideanSpace ℝ (Fin 3)) :
-    ∫ v, s.maxwellian kB T n 0 v * (⟪e, v⟫_ℝ *
+    ∫ v, maxwellian s.mass kB T n 0 v * (⟪e, v⟫_ℝ *
         lorentzOperator (fun r => C / r ^ 3) ((thirteenMomentTrial s kB T A₀ A₁).1 ()) v) =
       -(n * s.lorentzFrictionFrequency kB T C) *
-        ⟪e, (s.thermalSpeed kB T ^ 2 / 2) • A₀ +
-          (3 / 2 : ℝ) • (s.thermalSpeed kB T ^ 2 / 2) • A₁⟫_ℝ := by
-  have hw := s.thermalSpeed_pos kB T hT
+        ⟪e, (thermalSpeed s.mass kB T ^ 2 / 2) • A₀ +
+          (3 / 2 : ℝ) • (thermalSpeed s.mass kB T ^ 2 / 2) • A₁⟫_ℝ := by
+  have hw := thermalSpeed_pos s.mass_pos kB T hT
   have hp0 : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   obtain ⟨e00, e01, -⟩ := integral_exp_mul_sonine
   have h1 := integral_mul_lorentz_thirteenMomentTrial s kB hT (n := n) hC A₀ A₁ 0 e
@@ -724,7 +726,7 @@ lemma thirteenMoment_lt_lorentzConductivity (hT : 0 < (T : ℝ)) (hn : 0 < n) (h
       s.lorentzConductivity kB T n C := by
   rw [s.lorentzConductivity_eq_mul kB hT n hC.ne']
   have hm := s.mass_pos
-  have hw := s.thermalSpeed_pos kB T hT
+  have hw := thermalSpeed_pos s.mass_pos kB T hT
   have hν : 0 < s.lorentzFrictionFrequency kB T C := by
     rw [Species.lorentzFrictionFrequency]
     positivity

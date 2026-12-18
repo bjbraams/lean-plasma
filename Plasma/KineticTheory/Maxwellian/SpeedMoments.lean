@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -25,10 +25,10 @@ sphere and a radial integral, which is a Gamma function. The moment of order `p`
 
 ## ii. Key results
 
-- `Plasma.Species.integral_norm_pow_mul_maxwellian` : The moment of any order.
-- `Plasma.Species.integral_norm_pow_add_two_mul_maxwellian` : The recurrence between orders `p` and
-  `p + 2`.
-- `Plasma.Species.integral_norm_mul_maxwellian` : The mean speed `2 v_T / √π`.
+- `Plasma.KineticTheory.integral_norm_pow_mul_maxwellian` : The moment of any order.
+- `Plasma.KineticTheory.integral_norm_pow_add_two_mul_maxwellian` : The recurrence between
+  orders `p` and `p + 2`.
+- `Plasma.KineticTheory.integral_norm_mul_maxwellian` : The mean speed `2 v_T / √π`.
 
 ## iii. Table of contents
 
@@ -49,9 +49,9 @@ namespace Plasma
 open MeasureTheory Module
 open scoped Real
 
-namespace Species
+namespace KineticTheory
 
-variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
+variable {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
   {u : EuclideanSpace ℝ (Fin 3)}
 
 /-!
@@ -90,15 +90,17 @@ private lemma integral_norm_pow_mul_exp {a : ℝ} (ha : 0 < a) (p : ℕ) :
   push_cast
   ring
 
+include hm
+
 /-- The moment of order `p` of the speed relative to the mean velocity of a Maxwellian is
 `n v_T ^ p Γ((p + 3) / 2) / Γ(3 / 2)`. -/
 lemma integral_norm_pow_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
-    ∫ v, ‖v - u‖ ^ p * s.maxwellian kB T n u v =
-      n * s.thermalSpeed kB T ^ p * (Real.Gamma ((p + 3) / 2) / Real.Gamma (3 / 2)) := by
-  set a := s.thermalSpeed kB T with ha
-  have hapos : 0 < a := s.thermalSpeed_pos kB T hT
+    ∫ v, ‖v - u‖ ^ p * maxwellian m kB T n u v =
+      n * thermalSpeed m kB T ^ p * (Real.Gamma ((p + 3) / 2) / Real.Gamma (3 / 2)) := by
+  set a := thermalSpeed m kB T with ha
+  have hapos : 0 < a := thermalSpeed_pos hm kB T hT
   set V := volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) with hV
-  have key (c : ℝ) (p : ℕ) : ∫ v, ‖v - u‖ ^ p * s.maxwellian kB T c u v =
+  have key (c : ℝ) (p : ℕ) : ∫ v, ‖v - u‖ ^ p * maxwellian m kB T c u v =
       c / (√π * a) ^ 3 * (3 / 2 * V * a ^ (p + 3) * Real.Gamma ((p + 3) / 2)) := by
     rw [← integral_norm_pow_mul_exp hapos p, ← integral_const_mul,
       ← integral_sub_right_eq_self
@@ -109,8 +111,8 @@ lemma integral_norm_pow_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
     ring
   have hnorm : 1 / (√π * a) ^ 3 * (3 / 2 * V * a ^ 3 * Real.Gamma (3 / 2)) = 1 := by
     have h := key 1 0
-    have hd : ∫ v, ‖v - u‖ ^ 0 * s.maxwellian kB T 1 u v = 1 := by
-      simpa [VelocityDistribution.density] using s.density_maxwellian kB (n := 1) (u := u) hT
+    have hd : ∫ v, ‖v - u‖ ^ 0 * maxwellian m kB T 1 u v = 1 := by
+      simpa [VelocityDistribution.density] using density_maxwellian hm kB (n := 1) (u := u) hT
     rw [hd] at h
     simpa using h.symm
   have hΓ : Real.Gamma (3 / 2) ≠ 0 := (Real.Gamma_pos_of_pos (by norm_num)).ne'
@@ -125,9 +127,9 @@ lemma integral_norm_pow_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
 
 /-- The moment of order `p + 2` is `(p + 3) v_T² / 2` times the moment of order `p`. -/
 lemma integral_norm_pow_add_two_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
-    ∫ v, ‖v - u‖ ^ (p + 2) * s.maxwellian kB T n u v =
-      (p + 3) / 2 * s.thermalSpeed kB T ^ 2 * ∫ v, ‖v - u‖ ^ p * s.maxwellian kB T n u v := by
-  rw [integral_norm_pow_mul_maxwellian s kB hT, integral_norm_pow_mul_maxwellian s kB hT]
+    ∫ v, ‖v - u‖ ^ (p + 2) * maxwellian m kB T n u v =
+      (p + 3) / 2 * thermalSpeed m kB T ^ 2 * ∫ v, ‖v - u‖ ^ p * maxwellian m kB T n u v := by
+  rw [integral_norm_pow_mul_maxwellian hm kB hT, integral_norm_pow_mul_maxwellian hm kB hT]
   have h : (((p + 2 : ℕ) : ℝ) + 3) / 2 = (p + 3) / 2 + 1 := by
     push_cast
     ring
@@ -143,8 +145,8 @@ lemma integral_norm_pow_add_two_mul_maxwellian (hT : 0 < (T : ℝ)) (p : ℕ) :
 /-- The integral of the speed relative to the mean velocity over a Maxwellian of density `n` is
 `2 n v_T / √π`. The mean speed is therefore `2 v_T / √π`. -/
 lemma integral_norm_mul_maxwellian (hT : 0 < (T : ℝ)) :
-    ∫ v, ‖v - u‖ * s.maxwellian kB T n u v = n * (2 * s.thermalSpeed kB T / √π) := by
-  have h := s.integral_norm_pow_mul_maxwellian kB (n := n) (u := u) hT 1
+    ∫ v, ‖v - u‖ * maxwellian m kB T n u v = n * (2 * thermalSpeed m kB T / √π) := by
+  have h := integral_norm_pow_mul_maxwellian hm kB (n := n) (u := u) hT 1
   have h2 : Real.Gamma (((1 : ℕ) + 3) / 2) = 1 := by
     rw [show (((1 : ℕ) : ℝ) + 3) / 2 = 1 + 1 by norm_num, Real.Gamma_add_one one_ne_zero,
       Real.Gamma_one, mul_one]
@@ -156,6 +158,6 @@ lemma integral_norm_mul_maxwellian (hT : 0 < (T : ℝ)) :
   rw [h]
   field_simp
 
-end Species
+end KineticTheory
 
 end Plasma

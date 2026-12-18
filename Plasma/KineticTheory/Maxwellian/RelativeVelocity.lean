@@ -5,31 +5,32 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 /-!
 
 # The distribution of the relative velocity
 
-The relative velocity of two Gaussian species has a Gaussian distribution.
+The relative velocity of two independent Gaussian velocity distributions is Gaussian.
 
 ## i. Overview
 
-Two species have Gaussian velocity distributions and their velocities are independent. The relative
+Two gases have Gaussian velocity distributions and their velocities are independent. The relative
 velocity `v - v'` then has a Gaussian distribution. Its mean is the difference of the mean
 velocities, and its variance for each component is the sum of the variances. For Maxwellians this
-variance is `T_a / m_a + T_b / m_b`, also if the temperatures differ.
+variance is `k_B T_a / m₁ + k_B T_b / m₂`, also if the temperatures differ.
 
 For equal temperatures and equal mean velocities the relative velocity has the Maxwellian
-distribution for the temperature `T` and the reduced mass `m = m_a m_b / (m_a + m_b)`.
+distribution for the temperature `T` and the reduced mass `m₁ m₂ / (m₁ + m₂)`.
 
 ## ii. Key results
 
-- `Plasma.integral_relative_gaussianDistribution` : The distribution of the relative velocity.
-- `Plasma.Species.integral_relative_maxwellian` : Maxwellians with two temperatures.
-- `Plasma.Species.velocityVariance_add` : The variance for equal temperatures is that of the reduced
-  mass.
+- `Plasma.KineticTheory.integral_relative_gaussianDistribution` : The distribution of the
+  relative velocity.
+- `Plasma.KineticTheory.integral_relative_maxwellian` : Maxwellians with two temperatures.
+- `Plasma.KineticTheory.velocityVariance_add` : The variance for equal temperatures is that of the
+  reduced mass.
 
 ## iii. Table of contents
 
@@ -46,7 +47,7 @@ distribution for the temperature `T` and the reduced mass `m = m_a m_b / (m_a + 
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+namespace KineticTheory
 
 open MeasureTheory ProbabilityTheory InnerProductSpace VelocityDistribution
 open scoped NNReal
@@ -197,41 +198,45 @@ lemma integral_relative_gaussianDistribution (h₁ : ∀ i, w₁ i ≠ 0) (h₂ 
 
 -/
 
-namespace Species
+variable {m₁ m₂ : ℝ} (hm₁ : 0 < m₁) (hm₂ : 0 < m₂) (kB : BoltzmannConstant)
 
-variable (a b : Species) (kB : BoltzmannConstant)
-
-/-- For two Maxwellian distributions with the temperatures `T_a` and `T_b` the relative velocity has
-a Gaussian distribution with the variance `k_B T_a / m_a + k_B T_b / m_b` for each component. -/
+include hm₁ hm₂ in
+/-- For two Maxwellian distributions of particles of the masses `m₁` and `m₂` with the temperatures
+`T_a` and `T_b` the relative velocity has a Gaussian distribution with the variance
+`k_B T_a / m₁ + k_B T_b / m₂` for each component. -/
 lemma integral_relative_maxwellian {Ta Tb : Temperature} (hTa : 0 < (Ta : ℝ))
     (hTb : 0 < (Tb : ℝ)) {n₁ n₂ : ℝ} {u₁ u₂ : EuclideanSpace ℝ (Fin 3)}
     {g : EuclideanSpace ℝ (Fin 3) → ℝ} (hg : AEStronglyMeasurable g volume)
     (hint : Integrable fun v => g v * gaussianDistribution 1 (u₁ - u₂)
-      (fun _ => a.velocityVariance kB Ta + b.velocityVariance kB Tb) v) :
-    ∫ v', ∫ v, g (v - v') * a.maxwellian kB Ta n₁ u₁ v * b.maxwellian kB Tb n₂ u₂ v' =
+      (fun _ => velocityVariance m₁ kB Ta + velocityVariance m₂ kB Tb) v) :
+    ∫ v', ∫ v, g (v - v') * maxwellian m₁ kB Ta n₁ u₁ v * maxwellian m₂ kB Tb n₂ u₂ v' =
       n₁ * n₂ * ∫ v, g v * gaussianDistribution 1 (u₁ - u₂)
-        (fun _ => a.velocityVariance kB Ta + b.velocityVariance kB Tb) v := by
-  rw [maxwellian_eq_gaussianDistribution, maxwellian_eq_gaussianDistribution]
-  exact integral_relative_gaussianDistribution (fun _ => a.velocityVariance_ne_zero kB hTa)
-    (fun _ => b.velocityVariance_ne_zero kB hTb) hg hint
+        (fun _ => velocityVariance m₁ kB Ta + velocityVariance m₂ kB Tb) v := by
+  rw [maxwellian_eq_gaussianDistribution hm₁, maxwellian_eq_gaussianDistribution hm₂]
+  exact integral_relative_gaussianDistribution (fun _ => velocityVariance_ne_zero hm₁ kB hTa)
+    (fun _ => velocityVariance_ne_zero hm₂ kB hTb) hg hint
 
-/-- The reduced mass `m_a m_b / (m_a + m_b)` of two species. -/
-noncomputable def reducedMass : ℝ := a.mass * b.mass / (a.mass + b.mass)
+variable (m₁ m₂) in
+/-- The reduced mass `m₁ m₂ / (m₁ + m₂)` of two particles. -/
+noncomputable def reducedMass : ℝ := m₁ * m₂ / (m₁ + m₂)
 
-/-- The reduced mass is positive. -/
-lemma reducedMass_pos : 0 < a.reducedMass b :=
-  div_pos (mul_pos a.mass_pos b.mass_pos) (add_pos a.mass_pos b.mass_pos)
+include hm₁ hm₂ in
+/-- The reduced mass of two particles of positive mass is positive. -/
+lemma reducedMass_pos : 0 < reducedMass m₁ m₂ :=
+  div_pos (mul_pos hm₁ hm₂) (add_pos hm₁ hm₂)
 
+include hm₁ hm₂ in
 /-- For equal temperatures the sum of the velocity variances is that for the reduced mass. -/
 lemma velocityVariance_add (T : Temperature) :
-    (a.velocityVariance kB T + b.velocityVariance kB T : ℝ) = kB * T / a.reducedMass b := by
-  have ha := a.mass_pos.ne'
-  have hb := b.mass_pos.ne'
-  have hab := (add_pos a.mass_pos b.mass_pos).ne'
-  rw [velocityVariance_coe, velocityVariance_coe, reducedMass]
+    (velocityVariance m₁ kB T + velocityVariance m₂ kB T : ℝ) = kB * T / reducedMass m₁ m₂ := by
+  have ha := hm₁.ne'
+  have hb := hm₂.ne'
+  have hab := (add_pos hm₁ hm₂).ne'
+  rw [velocityVariance_coe hm₁, velocityVariance_coe hm₂, reducedMass]
   field_simp
   ring
 
-end Species
+
+end KineticTheory
 
 end Plasma

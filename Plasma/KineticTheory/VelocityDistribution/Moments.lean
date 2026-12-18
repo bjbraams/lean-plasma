@@ -6,12 +6,10 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.SpaceAndTime.Space.CrossProductIdentities
-public import Plasma.Species.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Plasma.ClassicalMechanics.ChargedParticle.Trajectory
 /-!
 
 # Velocity moments of a distribution function
@@ -20,31 +18,35 @@ The density, mean velocity, pressure tensor and heat flux of a distribution.
 
 ## i. Overview
 
-In kinetic theory a species is described by a distribution function. At a fixed time and position
-this is a function `f` of the velocity, and `f v` is the number of particles per unit volume of
-position space and per unit volume of velocity space. The fluid quantities are the moments of `f`:
-the density `n`, the mean velocity `u`, the pressure tensor and the heat flux. The last two are
-formed with the velocity `v - u` relative to the mean.
+In kinetic theory a gas of particles of mass `m` is described by a distribution function. At a
+fixed time and position this is a function `f` of the velocity, and `f v` is the number of
+particles per unit volume of position space and per unit volume of velocity space. The fluid
+quantities are the moments of `f`: the density `n`, the mean velocity `u`, the pressure tensor and
+the heat flux. The last two are formed with the velocity `v - u` relative to the mean.
 
 The momentum flux and the energy density are moments formed with the velocity `v` itself. They
 separate into a part due to the mean flow and a part due to the pressure.
 
+The moments that carry momentum or energy contain the particle mass `m`, a real number. The
+definitions make sense for every `m`.
+
 ## ii. Key results
 
-- `Plasma.VelocityDistribution` : The type of distribution functions in velocity space.
-- `Plasma.VelocityDistribution.density`, `Plasma.VelocityDistribution.meanVelocity`,
-  `Plasma.VelocityDistribution.pressureTensor`, `Plasma.VelocityDistribution.heatFlux` : The
-  moments.
-- `Plasma.VelocityDistribution.momentumFlux_eq` : The momentum flux is the sum of `m n u u` and the
+All names are in the namespace `Plasma.KineticTheory`.
+
+- `VelocityDistribution` : The type of distribution functions in velocity space.
+- `VelocityDistribution.density`, `VelocityDistribution.meanVelocity`,
+  `VelocityDistribution.pressureTensor`, `VelocityDistribution.heatFlux` : The moments.
+- `VelocityDistribution.momentumFlux_eq` : The momentum flux is the sum of `m n u u` and the
   pressure tensor.
-- `Plasma.VelocityDistribution.kineticEnergyDensity_eq` : The kinetic energy density is the sum of
+- `VelocityDistribution.kineticEnergyDensity_eq` : The kinetic energy density is the sum of
   `m n |u|² / 2` and `3 p / 2`.
-- `Plasma.VelocityDistribution.heatFlux_eq_zero_of_symmetric` : The heat flux vanishes for a
-  distribution that is symmetric about its mean velocity.
-- `Plasma.VelocityDistribution.pressureTensor_posSemidef` : The pressure tensor of a nonnegative
-  distribution is positive semidefinite.
-- `Plasma.VelocityDistribution.energyFlux_eq` : The energy flux is the sum of the energy carried by
-  the mean flow, the work done by the pressure and the heat flux.
+- `VelocityDistribution.heatFlux_eq_zero_of_symmetric` : The heat flux vanishes for a distribution
+  that is symmetric about its mean velocity.
+- `VelocityDistribution.pressureTensor_posSemidef` : The pressure tensor of a nonnegative
+  distribution is positive semidefinite for `0 ≤ m`.
+- `VelocityDistribution.energyFlux_eq` : The energy flux is the sum of the energy carried by the
+  mean flow, the work done by the pressure and the heat flux.
 
 ## iii. Table of contents
 
@@ -57,14 +59,18 @@ separate into a part due to the mean flow and a part due to the pressure.
 
 ## iv. References
 
-* None.
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, section 5.1,
+  equations (5.1.4) to (5.1.7) on page 149 for the density, the average velocity, the kinetic
+  energy density and the pressure tensor, and section 5.4, equation (5.4.11) on page 159 for the
+  decomposition of the momentum flux and equation (5.4.31) on page 162 for the energy flux.
+  [ref: gurnett_bhattacharjee_2017]
 -/
 
 @[expose] public section
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+namespace KineticTheory
 
 open MeasureTheory InnerProductSpace
 
@@ -74,7 +80,7 @@ abbrev VelocityDistribution := EuclideanSpace ℝ (Fin 3) → ℝ
 
 namespace VelocityDistribution
 
-variable (f : VelocityDistribution) (s : Species)
+variable (f : VelocityDistribution) (m : ℝ)
 
 /-!
 
@@ -92,33 +98,33 @@ noncomputable def meanVelocity : EuclideanSpace ℝ (Fin 3) :=
 
 /-- The momentum flux `m ∫ v v f dv`. -/
 noncomputable def momentumFlux : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of fun i j => s.mass * ∫ v, v i * v j * f v
+  Matrix.of fun i j => m * ∫ v, v i * v j * f v
 
 /-- The pressure tensor `m ∫ (v - u) (v - u) f dv`, where `u` is the mean velocity. -/
 noncomputable def pressureTensor : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of fun i j => s.mass * ∫ v, (v i - meanVelocity f i) * (v j - meanVelocity f j) * f v
+  Matrix.of fun i j => m * ∫ v, (v i - meanVelocity f i) * (v j - meanVelocity f j) * f v
 
 /-- The scalar pressure, one third of the trace of the pressure tensor. -/
-noncomputable def pressure : ℝ := (pressureTensor f s).trace / 3
+noncomputable def pressure : ℝ := (pressureTensor f m).trace / 3
 
 /-- The heat flux `(m / 2) ∫ |v - u|² (v - u) f dv`, defined by components. -/
 noncomputable def heatFlux : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun i =>
-    s.mass / 2 * ∫ v, ‖v - meanVelocity f‖ ^ 2 * (v i - meanVelocity f i) * f v
+    m / 2 * ∫ v, ‖v - meanVelocity f‖ ^ 2 * (v i - meanVelocity f i) * f v
 
 /-- The density of kinetic energy, `∫ (m |v|² / 2) f dv`. -/
-noncomputable def kineticEnergyDensity : ℝ := ∫ v, s.kineticEnergy v * f v
+noncomputable def kineticEnergyDensity : ℝ := ∫ v, 1 / 2 * m * ‖v‖ ^ 2 * f v
 
 /-- The components of the mean velocity. -/
 lemma meanVelocity_apply (i : Fin 3) :
     meanVelocity f i = (∫ v, v i * f v) / density f := rfl
 
 /-- The components of the pressure tensor. -/
-lemma pressureTensor_apply (i j : Fin 3) : pressureTensor f s i j =
-    s.mass * ∫ v, (v i - meanVelocity f i) * (v j - meanVelocity f j) * f v := rfl
+lemma pressureTensor_apply (i j : Fin 3) : pressureTensor f m i j =
+    m * ∫ v, (v i - meanVelocity f i) * (v j - meanVelocity f j) * f v := rfl
 
 /-- The pressure tensor is symmetric. -/
-lemma pressureTensor_transpose : (pressureTensor f s).transpose = pressureTensor f s := by
+lemma pressureTensor_transpose : (pressureTensor f m).transpose = pressureTensor f m := by
   ext i j
   simp only [Matrix.transpose_apply, pressureTensor_apply]
   congr 2
@@ -173,8 +179,8 @@ lemma integral_apply_mul (hn : density f ≠ 0) (i : Fin 3) :
 tensor. -/
 lemma momentumFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
     (hn : density f ≠ 0) (i j : Fin 3) :
-    momentumFlux f s i j =
-      s.mass * density f * meanVelocity f i * meanVelocity f j + pressureTensor f s i j := by
+    momentumFlux f m i j =
+      m * density f * meanVelocity f i * meanVelocity f j + pressureTensor f m i j := by
   set u := meanVelocity f with hu
   have hij := integrable_apply_mul_apply_mul h0 h2 i j
   have hi := (integrable_apply_mul h0 h2 i).const_mul (u j)
@@ -198,7 +204,7 @@ lemma momentumFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 
 /-- The kinetic energy density is half the trace of the momentum flux. -/
 lemma kineticEnergyDensity_eq_trace (h0 : Integrable f)
     (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) :
-    kineticEnergyDensity f s = (momentumFlux f s).trace / 2 := by
+    kineticEnergyDensity f m = (momentumFlux f m).trace / 2 := by
   have h (i : Fin 3) := integrable_apply_mul_apply_mul h0 h2 i i
   have h01 : Integrable fun v => v 0 * v 0 * f v + v 1 * v 1 * f v := (h 0).add (h 1)
   simp only [kineticEnergyDensity, momentumFlux, Matrix.trace_fin_three, Matrix.of_apply]
@@ -206,19 +212,19 @@ lemma kineticEnergyDensity_eq_trace (h0 : Integrable f)
     mul_div_right_comm, ← integral_const_mul]
   congr 1
   funext v
-  rw [ChargedParticle.kineticEnergy, ← real_inner_self_eq_norm_sq, Space.inner_eq_three]
+  rw [← real_inner_self_eq_norm_sq, Space.inner_eq_three]
   ring
 
 /-- The kinetic energy density is the sum of the energy `m n |u|² / 2` of the mean flow and the
 internal energy `3 p / 2`. -/
 lemma kineticEnergyDensity_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
     (hn : density f ≠ 0) :
-    kineticEnergyDensity f s =
-      density f * s.kineticEnergy (meanVelocity f) + 3 / 2 * pressure f s := by
-  rw [kineticEnergyDensity_eq_trace s h0 h2, pressure, ChargedParticle.kineticEnergy,
+    kineticEnergyDensity f m =
+      density f * (1 / 2 * m * ‖meanVelocity f‖ ^ 2) + 3 / 2 * pressure f m := by
+  rw [kineticEnergyDensity_eq_trace m h0 h2, pressure,
     ← real_inner_self_eq_norm_sq, Space.inner_eq_three,
-    Matrix.trace_fin_three, Matrix.trace_fin_three, momentumFlux_eq s h0 h2 hn,
-    momentumFlux_eq s h0 h2 hn, momentumFlux_eq s h0 h2 hn]
+    Matrix.trace_fin_three, Matrix.trace_fin_three, momentumFlux_eq m h0 h2 hn,
+    momentumFlux_eq m h0 h2 hn, momentumFlux_eq m h0 h2 hn]
   ring
 
 /-!
@@ -229,7 +235,7 @@ lemma kineticEnergyDensity_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v
 
 /-- The heat flux vanishes for a distribution that is symmetric about its mean velocity. -/
 lemma heatFlux_eq_zero_of_symmetric
-    (h : ∀ w, f (meanVelocity f - w) = f (meanVelocity f + w)) : heatFlux f s = 0 := by
+    (h : ∀ w, f (meanVelocity f - w) = f (meanVelocity f + w)) : heatFlux f m = 0 := by
   ext i
   set u := meanVelocity f with hu
   have hodd : ∫ v, ‖v - u‖ ^ 2 * (v i - u i) * f v = 0 := by
@@ -272,8 +278,8 @@ lemma integrable_sub_mul_sub_mul (h0 : Integrable f) (h2 : Integrable fun v => �
 /-- The quadratic form of the pressure tensor is the mean of `m (a ⬝ (v - u))²`. -/
 lemma dotProduct_pressureTensor_mulVec (h0 : Integrable f)
     (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) (a : Fin 3 → ℝ) :
-    a ⬝ᵥ (pressureTensor f s).mulVec a =
-      s.mass * ∫ v, (∑ i, a i * (v i - meanVelocity f i)) ^ 2 * f v := by
+    a ⬝ᵥ (pressureTensor f m).mulVec a =
+      m * ∫ v, (∑ i, a i * (v i - meanVelocity f i)) ^ 2 * f v := by
   set u := meanVelocity f with hu
   have hint (i j : Fin 3) := (integrable_sub_mul_sub_mul h0 h2 u i j).const_mul (a i * a j)
   have hsum (v : EuclideanSpace ℝ (Fin 3)) : (∑ i, a i * (v i - u i)) ^ 2 * f v =
@@ -288,17 +294,17 @@ lemma dotProduct_pressureTensor_mulVec (h0 : Integrable f)
   ring
 
 /-- The pressure tensor of a nonnegative distribution is positive semidefinite. -/
-lemma pressureTensor_posSemidef (hf : ∀ v, 0 ≤ f v) (h0 : Integrable f)
-    (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) : (pressureTensor f s).PosSemidef := by
+lemma pressureTensor_posSemidef (hm : 0 ≤ m) (hf : ∀ v, 0 ≤ f v) (h0 : Integrable f)
+    (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) : (pressureTensor f m).PosSemidef := by
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun a => ?_
   · rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial]
-    exact pressureTensor_transpose f s
-  · rw [star_trivial, dotProduct_pressureTensor_mulVec s h0 h2]
-    exact mul_nonneg s.mass_nonneg (integral_nonneg fun v => mul_nonneg (sq_nonneg _) (hf v))
+    exact pressureTensor_transpose f m
+  · rw [star_trivial, dotProduct_pressureTensor_mulVec m h0 h2]
+    exact mul_nonneg hm (integral_nonneg fun v => mul_nonneg (sq_nonneg _) (hf v))
 
 /-- The scalar pressure is the mean of `m |v - u|² / 3`. -/
 lemma pressure_eq_integral (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) :
-    pressure f s = s.mass / 3 * ∫ v, ‖v - meanVelocity f‖ ^ 2 * f v := by
+    pressure f m = m / 3 * ∫ v, ‖v - meanVelocity f‖ ^ 2 * f v := by
   set u := meanVelocity f with hu
   have h (i : Fin 3) := integrable_sub_mul_sub_mul h0 h2 u i i
   have h01 : Integrable fun v => (v 0 - u 0) * (v 0 - u 0) * f v +
@@ -324,7 +330,7 @@ lemma pressure_eq_integral (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖
 variable (f) in
 /-- The flux of kinetic energy `∫ (m |v|² / 2) v f dv`, defined by components. -/
 noncomputable def energyFlux : EuclideanSpace ℝ (Fin 3) :=
-  WithLp.toLp 2 fun i => ∫ v, s.kineticEnergy v * v i * f v
+  WithLp.toLp 2 fun i => ∫ v, 1 / 2 * m * ‖v‖ ^ 2 * v i * f v
 
 /-- The integrand of the second moment relative to the velocity `u` is integrable. -/
 lemma integrable_norm_sub_sq_mul (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
@@ -356,34 +362,34 @@ the work `P u` done by the pressure and the heat flux. -/
 lemma energyFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
     (h3 : ∀ i, Integrable fun v => ‖v - meanVelocity f‖ ^ 2 * (v i - meanVelocity f i) * f v)
     (hn : density f ≠ 0) (i : Fin 3) :
-    energyFlux f s i =
-      (density f * s.kineticEnergy (meanVelocity f) + 3 / 2 * pressure f s) * meanVelocity f i +
-        ∑ j, pressureTensor f s i j * meanVelocity f j + heatFlux f s i := by
-  have hp := pressure_eq_integral s h0 h2
+    energyFlux f m i =
+      (density f * (1 / 2 * m * ‖meanVelocity f‖ ^ 2) + 3 / 2 * pressure f m) * meanVelocity f i +
+        ∑ j, pressureTensor f m i j * meanVelocity f j + heatFlux f m i := by
+  have hp := pressure_eq_integral m h0 h2
   set u := meanVelocity f with hu
   have hc (j : Fin 3) := integrable_sub_mul_sub_mul h0 h2 u i j
   have hw := integrable_norm_sub_sq_mul h0 h2 u
   have h1 (j : Fin 3) := integrable_sub_apply_mul h0 h2 (u j) j
   have h1z (j : Fin 3) : ∫ v, (v j - u j) * f v = 0 := integral_sub_meanVelocity_mul h0 h2 hn j
   -- The energy flux is expanded in powers of the velocity relative to the mean.
-  have hsplit (v : EuclideanSpace ℝ (Fin 3)) : s.kineticEnergy v * v i * f v =
-      s.mass / 2 * (‖v - u‖ ^ 2 * (v i - u i) * f v) + s.mass / 2 * u i * (‖v - u‖ ^ 2 * f v) +
-        (∑ j, s.mass * u j * ((v i - u i) * (v j - u j) * f v)) +
-        (∑ j, s.mass * u i * u j * ((v j - u j) * f v)) +
-        s.kineticEnergy u * ((v i - u i) * f v) + s.kineticEnergy u * u i * f v := by
-    simp only [ChargedParticle.kineticEnergy, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three,
+  have hsplit (v : EuclideanSpace ℝ (Fin 3)) : 1 / 2 * m * ‖v‖ ^ 2 * v i * f v =
+      m / 2 * (‖v - u‖ ^ 2 * (v i - u i) * f v) + m / 2 * u i * (‖v - u‖ ^ 2 * f v) +
+        (∑ j, m * u j * ((v i - u i) * (v j - u j) * f v)) +
+        (∑ j, m * u i * u j * ((v j - u j) * f v)) +
+        1 / 2 * m * ‖u‖ ^ 2 * ((v i - u i) * f v) + 1 / 2 * m * ‖u‖ ^ 2 * u i * f v := by
+    simp only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three,
       PiLp.sub_apply]
     ring
-  have hA := (h3 i).const_mul (s.mass / 2)
-  have hB := hw.const_mul (s.mass / 2 * u i)
-  have hCj (j : Fin 3) := (hc j).const_mul (s.mass * u j)
-  have hDj (j : Fin 3) := (h1 j).const_mul (s.mass * u i * u j)
+  have hA := (h3 i).const_mul (m / 2)
+  have hB := hw.const_mul (m / 2 * u i)
+  have hCj (j : Fin 3) := (hc j).const_mul (m * u j)
+  have hDj (j : Fin 3) := (h1 j).const_mul (m * u i * u j)
   have hC := integrable_finsetSum Finset.univ fun j _ => hCj j
   have hD := integrable_finsetSum Finset.univ fun j _ => hDj j
-  have hE := (h1 i).const_mul (s.kineticEnergy u)
-  have hF := h0.const_mul (s.kineticEnergy u * u i)
+  have hE := (h1 i).const_mul (1 / 2 * m * ‖u‖ ^ 2)
+  have hF := h0.const_mul (1 / 2 * m * ‖u‖ ^ 2 * u i)
   have hd : ∫ v, f v = density f := rfl
-  have hval : energyFlux f s i = ∫ v, s.kineticEnergy v * v i * f v := rfl
+  have hval : energyFlux f m i = ∫ v, 1 / 2 * m * ‖v‖ ^ 2 * v i * f v := rfl
   simp only [hval, hsplit]
   rw [integral_add (by exact (((hA.add hB).add hC).add hD).add hE) hF,
     integral_add (by exact ((hA.add hB).add hC).add hD) hE,
@@ -395,5 +401,7 @@ lemma energyFlux_eq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * 
   ring
 
 end VelocityDistribution
+
+end KineticTheory
 
 end Plasma

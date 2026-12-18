@@ -52,6 +52,8 @@ thermal speeds of the ions and the electrons it has the form `(v³ + v_c³) / (�
 
 namespace Plasma
 
+open KineticTheory
+
 open InnerProductSpace MeasureTheory
 
 /-!
@@ -99,21 +101,21 @@ vector along `v`. The first term is the drag and the second term is diffusion in
 lemma integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {f' : ℝ} {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
     (hf : gradient f v = (f' / ‖v‖) • v) :
-    (κ / a.mass) • ∫ v', landauFlux a b f (b.maxwellian kB T n 0) v v' =
-      (a.dragCoefficient b κ n * slowerFraction (‖v‖ / b.thermalSpeed kB T) / ‖v‖ ^ 2 *
+    (κ / a.mass) • ∫ v', landauFlux a b f (maxwellian b.mass kB T n 0) v v' =
+      (a.dragCoefficient b κ n * slowerFraction (‖v‖ / thermalSpeed b.mass kB T) / ‖v‖ ^ 2 *
         (f v + kB * T / (a.mass * ‖v‖) * f')) • (‖v‖⁻¹ • v) := by
   have hr : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
   have hma := a.mass_ne_zero
   have hmb := b.mass_ne_zero
-  have hvb := b.thermalSpeed_pos kB T hT
+  have hvb := thermalSpeed_pos b.mass_pos kB T hT
   have hD := velocityDiffusionTensor_thermalGaussian_sub hvb n 0 v
   rw [sub_zero] at hD
   rw [maxwellian_eq_thermalGaussian _ _ b kB hT, integral_landauFlux, hf, map_smul, hD,
     gradient_rosenbluthH_eq_slowerFraction hvb n hv]
   simp only [smul_smul, ← sub_smul]
   congr 1
-  have h1 : (b.thermalSpeed kB T) ^ 2 = 2 * (kB * T) / b.mass := by
-    rw [thermalSpeed_sq]
+  have h1 : (thermalSpeed b.mass kB T) ^ 2 = 2 * (kB * T) / b.mass := by
+    rw [thermalSpeed_sq b.mass_pos]
     ring
   rw [h1, dragCoefficient]
   field_simp
@@ -127,14 +129,14 @@ lemma sum_integral_landauFlux_isotropic (e i : Species) {Te Ti : Temperature}
     (hTe : 0 < (Te : ℝ)) (hTi : 0 < (Ti : ℝ)) (κe κi ne ni : ℝ)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {f' : ℝ} {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
     (hf : gradient f v = (f' / ‖v‖) • v) :
-    ((κe / a.mass) • ∫ v', landauFlux a e f (e.maxwellian kB Te ne 0) v v') +
-      (κi / a.mass) • ∫ v', landauFlux a i f (i.maxwellian kB Ti ni 0) v v' =
+    ((κe / a.mass) • ∫ v', landauFlux a e f (maxwellian e.mass kB Te ne 0) v v') +
+      (κi / a.mass) • ∫ v', landauFlux a i f (maxwellian i.mass kB Ti ni 0) v v' =
       (fastIonDrag (a.dragCoefficient e κe ne) (a.dragCoefficient i κi ni)
-          (e.thermalSpeed kB Te) (i.thermalSpeed kB Ti) ‖v‖ * f v +
+          (thermalSpeed e.mass kB Te) (thermalSpeed i.mass kB Ti) ‖v‖ * f v +
         (kB * Te / (a.mass * ‖v‖) * (a.dragCoefficient e κe ne *
-            slowerFraction (‖v‖ / e.thermalSpeed kB Te) / ‖v‖ ^ 2) +
+            slowerFraction (‖v‖ / thermalSpeed e.mass kB Te) / ‖v‖ ^ 2) +
           kB * Ti / (a.mass * ‖v‖) * (a.dragCoefficient i κi ni *
-            slowerFraction (‖v‖ / i.thermalSpeed kB Ti) / ‖v‖ ^ 2)) * f') • (‖v‖⁻¹ • v) := by
+            slowerFraction (‖v‖ / thermalSpeed i.mass kB Ti) / ‖v‖ ^ 2)) * f') • (‖v‖⁻¹ • v) := by
   rw [integral_landauFlux_isotropic a e kB hTe κe ne hv hf,
     integral_landauFlux_isotropic a i kB hTi κi ni hv hf, ← add_smul, fastIonDrag]
   congr 1

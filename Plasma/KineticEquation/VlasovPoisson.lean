@@ -50,11 +50,14 @@ terms are zero.
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism.ThreeDimension
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 variable {ι : Type} [Fintype ι]
 

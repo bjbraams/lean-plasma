@@ -58,6 +58,8 @@ are integrated over it, and velocities are pairs `(v_x, v_z)`.
 
 namespace Plasma
 
+open KineticTheory
+
 open Complex Electromagnetism MeasureTheory Set
 
 /-- The dispersion function `ω² - c² k² - P (1 - A (1 + ζ Z(ζ)))` with `ζ = ω / (k v)` for
@@ -95,9 +97,9 @@ def IsTransverseResponse (T₁ T₂ : Temperature) (n k : ℝ) (ω E₁ B₁ : �
 
 /-- The second moment of the Maxwellian distribution of one velocity component. -/
 lemma integral_sq_mul_maxwellianDensity (hT : 0 < (T₁ : ℝ)) (n : ℝ) :
-    ∫ v, v ^ 2 * s.maxwellianDensity kB T₁ n v = n * s.thermalSpeed kB T₁ ^ 2 / 2 := by
-  have ha := s.thermalSpeed_pos kB T₁ hT
-  set a := s.thermalSpeed kB T₁ with ha'
+    ∫ v, v ^ 2 * s.maxwellianDensity kB T₁ n v = n * thermalSpeed s.mass kB T₁ ^ 2 / 2 := by
+  have ha := thermalSpeed_pos s.mass_pos kB T₁ hT
+  set a := thermalSpeed s.mass kB T₁ with ha'
   have hπ : √Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have h0 : ∫ t : ℝ, t ^ 2 * Real.exp (-t ^ 2) = √Real.pi / 2 := by
     have hi0 : Integrable fun t : ℝ => Real.exp (-t ^ 2) := by
@@ -129,10 +131,10 @@ lemma integral_sq_mul_maxwellianDensity (hT : 0 < (T₁ : ℝ)) (n : ℝ) :
 private lemma integral_maxwellianDensity_div_sub (hk : 0 < k) (hω : 0 < ω.im)
     (hT : 0 < (T₂ : ℝ)) :
     ∫ v : ℝ, (s.maxwellianDensity kB T₂ 1 v : ℂ) * (k * v / (ω - k * v)) =
-      -(1 + ω / (k * s.thermalSpeed kB T₂) *
-        plasmaDispersion (ω / (k * s.thermalSpeed kB T₂))) := by
-  have ha := s.thermalSpeed_pos kB T₂ hT
-  set a := s.thermalSpeed kB T₂ with ha'
+      -(1 + ω / (k * thermalSpeed s.mass kB T₂) *
+        plasmaDispersion (ω / (k * thermalSpeed s.mass kB T₂))) := by
+  have ha := thermalSpeed_pos s.mass_pos kB T₂ hT
+  set a := thermalSpeed s.mass kB T₂ with ha'
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
   have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
   have hπ : ((√Real.pi : ℝ) : ℂ) ≠ 0 :=
@@ -158,7 +160,7 @@ private lemma integral_maxwellianDensity_div_sub (hk : 0 < k) (hω : 0 < ω.im)
 /-- The Maxwellian distribution of one velocity component has the integral `n`. -/
 lemma integral_maxwellianDensity (hT : 0 < (T₁ : ℝ)) (n : ℝ) :
     ∫ v, s.maxwellianDensity kB T₁ n v = n := by
-  have ha := s.thermalSpeed_pos kB T₁ hT
+  have ha := thermalSpeed_pos s.mass_pos kB T₁ hT
   have hπ : √Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   simp only [maxwellianDensity]
   rw [integral_const_mul, Measure.integral_comp_div (fun t : ℝ => Real.exp (-t ^ 2))]
@@ -171,25 +173,25 @@ lemma integrable_maxwellianDensity (hT : 0 < (T₁ : ℝ)) (n : ℝ) :
     Integrable (s.maxwellianDensity kB T₁ n) := by
   have h : Integrable fun t : ℝ => Real.exp (-t ^ 2) := by
     simpa using integrable_exp_neg_mul_sq one_pos
-  exact (h.comp_div (s.thermalSpeed_pos kB T₁ hT).ne').const_mul _
+  exact (h.comp_div (thermalSpeed_pos s.mass_pos kB T₁ hT).ne').const_mul _
 
 /-- The response is an explicit function of the velocity. -/
 private lemma IsTransverseResponse.mul_eq (hω : 0 < ω.im) (hF : k * E₁ = ω * B₁)
     (h : s.IsTransverseResponse kB T₁ T₂ n k ω E₁ B₁ f₁) (v : ℝ × ℝ) :
     I * ω * (v.1 * f₁ v) = -(2 * s.charge / s.mass * E₁) *
       (((v.1 ^ 2 * s.maxwellianDensity kB T₁ n v.1 : ℝ) : ℂ) *
-        ((s.maxwellianDensity kB T₂ 1 v.2 : ℂ) / (s.thermalSpeed kB T₁ : ℂ) ^ 2 +
+        ((s.maxwellianDensity kB T₂ 1 v.2 : ℂ) / (thermalSpeed s.mass kB T₁ : ℂ) ^ 2 +
           (s.maxwellianDensity kB T₂ 1 v.2 : ℂ) * (k * v.2 / (ω - k * v.2)) /
-            (s.thermalSpeed kB T₂ : ℂ) ^ 2)) := by
+            (thermalSpeed s.mass kB T₂ : ℂ) ^ 2)) := by
   have hne : ω - k * v.2 ≠ 0 := fun h0 => hω.ne' (by simpa using congrArg im h0)
   have h1 := h v
   have hd1 : deriv (fun u => s.biMaxwellianPlane kB T₁ T₂ n (u, v.2)) v.1 =
-      -2 * v.1 / s.thermalSpeed kB T₁ ^ 2 * s.maxwellianDensity kB T₁ n v.1 *
+      -2 * v.1 / thermalSpeed s.mass kB T₁ ^ 2 * s.maxwellianDensity kB T₁ n v.1 *
         s.maxwellianDensity kB T₂ 1 v.2 :=
     ((hasDerivAt_maxwellianDensity kB s T₁ n v.1).mul_const
       (s.maxwellianDensity kB T₂ 1 v.2)).deriv
   have hd2 : deriv (fun u => s.biMaxwellianPlane kB T₁ T₂ n (v.1, u)) v.2 =
-      s.maxwellianDensity kB T₁ n v.1 * (-2 * v.2 / s.thermalSpeed kB T₂ ^ 2 *
+      s.maxwellianDensity kB T₁ n v.1 * (-2 * v.2 / thermalSpeed s.mass kB T₂ ^ 2 *
         s.maxwellianDensity kB T₂ 1 v.2) :=
     ((hasDerivAt_maxwellianDensity kB s T₂ 1 v.2).const_mul
       (s.maxwellianDensity kB T₁ n v.1)).deriv
@@ -200,8 +202,8 @@ private lemma IsTransverseResponse.mul_eq (hω : 0 < ω.im) (hF : k * E₁ = ω 
   generalize (s.maxwellianDensity kB T₂ 1 v.2 : ℂ) = N at *
   have hc : (ω - k * v.2) * ((k * v.2 : ℂ) / (ω - k * v.2)) = k * v.2 := mul_div_cancel₀ _ hne
   simp only [div_eq_mul_inv] at h1 hc ⊢
-  generalize ((s.thermalSpeed kB T₁ : ℂ) ^ 2)⁻¹ = a at *
-  generalize ((s.thermalSpeed kB T₂ : ℂ) ^ 2)⁻¹ = b at *
+  generalize ((thermalSpeed s.mass kB T₁ : ℂ) ^ 2)⁻¹ = a at *
+  generalize ((thermalSpeed s.mass kB T₂ : ℂ) ^ 2)⁻¹ = b at *
   generalize (s.mass : ℂ)⁻¹ = m at *
   linear_combination (-ω * v.1) * h1 +
     (2 * s.charge * m * E₁ * v.1 ^ 2 * M * N * b) * hc +
@@ -213,10 +215,10 @@ lemma integral_transverseResponse (hk : 0 < k) (hω : 0 < ω.im) (hT₁ : 0 < (T
     (hT₂ : 0 < (T₂ : ℝ)) (hF : k * E₁ = ω * B₁)
     (h : s.IsTransverseResponse kB T₁ T₂ n k ω E₁ B₁ f₁) :
     I * ω * ∫ v : ℝ × ℝ, v.1 * f₁ v = -(n * s.charge / s.mass * E₁ *
-      (1 - ((T₁ : ℝ) / T₂ : ℝ) * (1 + ω / (k * s.thermalSpeed kB T₂) *
-        plasmaDispersion (ω / (k * s.thermalSpeed kB T₂))))) := by
-  have ha := s.thermalSpeed_pos kB T₁ hT₁
-  have hb := s.thermalSpeed_pos kB T₂ hT₂
+      (1 - ((T₁ : ℝ) / T₂ : ℝ) * (1 + ω / (k * thermalSpeed s.mass kB T₂) *
+        plasmaDispersion (ω / (k * thermalSpeed s.mass kB T₂))))) := by
+  have ha := thermalSpeed_pos s.mass_pos kB T₁ hT₁
+  have hb := thermalSpeed_pos s.mass_pos kB T₂ hT₂
   have hi : Integrable fun v : ℝ => (s.maxwellianDensity kB T₂ 1 v : ℂ) :=
     (integrable_maxwellianDensity hT₂ 1).ofReal
   -- The resonant denominator is bounded from below.
@@ -241,21 +243,22 @@ lemma integral_transverseResponse (hk : 0 < k) (hω : 0 < ω.im) (hT₁ : 0 < (T
   simp only [h.mul_eq hω hF]
   rw [integral_const_mul, Measure.volume_eq_prod, integral_prod_mul
       (fun x : ℝ => ((x ^ 2 * s.maxwellianDensity kB T₁ n x : ℝ) : ℂ))
-      (fun x : ℝ => (s.maxwellianDensity kB T₂ 1 x : ℂ) / (s.thermalSpeed kB T₁ : ℂ) ^ 2 +
+      (fun x : ℝ => (s.maxwellianDensity kB T₂ 1 x : ℂ) / (thermalSpeed s.mass kB T₁ : ℂ) ^ 2 +
         (s.maxwellianDensity kB T₂ 1 x : ℂ) * (k * x / (ω - k * x)) /
-          (s.thermalSpeed kB T₂ : ℂ) ^ 2),
+          (thermalSpeed s.mass kB T₂ : ℂ) ^ 2),
     integral_add (hi.div_const _) (hi2.div_const _), integral_div, integral_div,
     integral_maxwellianDensity_div_sub hk hω hT₂, integral_complex_ofReal, integral_complex_ofReal,
     integral_maxwellianDensity hT₂, integral_sq_mul_maxwellianDensity hT₁]
-  generalize ω / (k * s.thermalSpeed kB T₂) *
-    plasmaDispersion (ω / (k * s.thermalSpeed kB T₂)) = W
-  have hratio : ((T₁ : ℝ) / T₂ : ℝ) = s.thermalSpeed kB T₁ ^ 2 / s.thermalSpeed kB T₂ ^ 2 := by
+  generalize ω / (k * thermalSpeed s.mass kB T₂) *
+    plasmaDispersion (ω / (k * thermalSpeed s.mass kB T₂)) = W
+  have hratio :
+      ((T₁ : ℝ) / T₂ : ℝ) = thermalSpeed s.mass kB T₁ ^ 2 / thermalSpeed s.mass kB T₂ ^ 2 := by
     have := kB.val_pos
     have := s.mass_pos
-    rw [thermalSpeed_sq, thermalSpeed_sq]
+    rw [thermalSpeed_sq s.mass_pos, thermalSpeed_sq s.mass_pos]
     field_simp
-  have haC : (s.thermalSpeed kB T₁ : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
-  have hbC : (s.thermalSpeed kB T₂ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb.ne'
+  have haC : (thermalSpeed s.mass kB T₁ : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+  have hbC : (thermalSpeed s.mass kB T₂ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hb.ne'
   have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
   rw [hratio]
   push_cast
@@ -277,7 +280,7 @@ lemma ampere_transverseResponse (hk : 0 < k) (hn : 0 ≤ n) (hω : 0 < ω.im) (h
     (h : s.IsTransverseResponse kB T₁ T₂ n k ω E₁ B₁ f₁) :
     𝓕.ε₀ * ((𝓕.c * k) ^ 2 - ω ^ 2) * E₁ - I * ω * (s.charge * ∫ v : ℝ × ℝ, v.1 * f₁ v) =
       -(𝓕.ε₀ * E₁ * transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2) (T₁ / T₂)
-        (s.thermalSpeed kB T₂) k ω) := by
+        (thermalSpeed s.mass kB T₂) k ω) := by
   have h1 := integral_transverseResponse hk hω hT₁ hT₂ hF h
   have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_pos.ne'
   have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
@@ -288,7 +291,8 @@ lemma ampere_transverseResponse (hk : 0 < k) (hn : 0 ≤ n) (hω : 0 < ω.im) (h
     field_simp
   rw [transverseDispersion]
   linear_combination (-(s.charge : ℂ)) * h1 - E₁ * (1 - ((T₁ : ℝ) / T₂ : ℝ) *
-    (1 + ω / (k * s.thermalSpeed kB T₂) * plasmaDispersion (ω / (k * s.thermalSpeed kB T₂)))) * h2
+    (1 + ω / (k * thermalSpeed s.mass kB T₂) * plasmaDispersion
+        (ω / (k * thermalSpeed s.mass kB T₂)))) * h2
 
 end Species
 
@@ -370,8 +374,8 @@ the temperature `T₂` along the wavevector is less than the temperature `T₁` 
 lemma exists_weibel_instability_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
     {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
     (∃ k : ℝ, 0 < k ∧ ∃ γ : ℝ, 0 < γ ∧ transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
-      (T₁ / T₂) (s.thermalSpeed kB T₂) k (I * γ) = 0) ↔ (T₂ : ℝ) < T₁ := by
-  have hv := s.thermalSpeed_pos kB T₂ hT₂
+      (T₁ / T₂) (thermalSpeed s.mass kB T₂) k (I * γ) = 0) ↔ (T₂ : ℝ) < T₁ := by
+  have hv := thermalSpeed_pos s.mass_pos kB T₂ hT₂
   have hP := pow_pos (s.plasmaFrequency_pos 𝓕 hq hn) 2
   have hA : 0 ≤ (T₁ : ℝ) / T₂ := div_nonneg T₁.val.2 hT₂.le
   have hA' : (T₂ : ℝ) < T₁ ↔ 0 < (T₁ : ℝ) / T₂ - 1 := by rw [sub_pos, one_lt_div hT₂]

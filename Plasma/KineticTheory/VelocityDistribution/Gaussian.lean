@@ -6,8 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
-public import Plasma.VelocityDistribution.Moments
-import TauCeti.Probability.Distributions.Gaussian.Moments
+public import Plasma.KineticTheory.VelocityDistribution.Moments
 /-!
 
 # Gaussian velocity distributions
@@ -25,12 +24,13 @@ This module computes the moments of a Gaussian velocity distribution once for al
 
 ## ii. Key results
 
-- `Plasma.gaussianDistribution` : The Gaussian velocity distribution.
-- `Plasma.integral_prod_mul_gaussianDistribution` : The moment of a product of functions of the
-  velocity components is a product of one-dimensional moments.
-- `Plasma.density_gaussianDistribution`, `Plasma.meanVelocity_gaussianDistribution`,
-  `Plasma.pressureTensor_gaussianDistribution`, `Plasma.heatFlux_gaussianDistribution` : The fluid
-  moments.
+- `Plasma.KineticTheory.gaussianDistribution` : The Gaussian velocity distribution.
+- `Plasma.KineticTheory.integral_prod_mul_gaussianDistribution` : The moment of a product of
+  functions of the velocity components is a product of one-dimensional moments.
+- `Plasma.KineticTheory.density_gaussianDistribution`,
+  `Plasma.KineticTheory.meanVelocity_gaussianDistribution`,
+  `Plasma.KineticTheory.pressureTensor_gaussianDistribution`,
+  `Plasma.KineticTheory.heatFlux_gaussianDistribution` : The fluid moments.
 
 ## iii. Table of contents
 
@@ -48,7 +48,7 @@ This module computes the moments of a Gaussian velocity distribution once for al
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+namespace KineticTheory
 
 open MeasureTheory ProbabilityTheory InnerProductSpace VelocityDistribution
 open scoped NNReal
@@ -173,14 +173,15 @@ private lemma integral_sub_gaussianReal (μ : ℝ) (v : ℝ≥0) :
 /-- The second moment of a Gaussian measure about its mean is the variance. -/
 private lemma integral_sub_sq_gaussianReal (μ : ℝ) (v : ℝ≥0) :
     ∫ x, (x - μ) * (x - μ) ∂(gaussianReal μ v) = v := by
-  have h := TauCeti.Probability.centralMoment_id_two_mul_gaussianReal μ v 1
-  simpa [centralMoment, integral_id_gaussianReal, sq] using h
+  have h := variance_id_gaussianReal (μ := μ) (v := v)
+  rw [variance_eq_integral aemeasurable_id] at h
+  simpa [integral_id_gaussianReal, sq] using h
 
 /-- The pressure tensor of a Gaussian velocity distribution is diagonal with entries
 `m n (w i)`. -/
-lemma pressureTensor_gaussianDistribution (s : Species) (hw : ∀ i, w i ≠ 0) (hn : n ≠ 0) :
-    pressureTensor (gaussianDistribution n u w) s =
-      Matrix.diagonal fun i => s.mass * n * (w i : ℝ) := by
+lemma pressureTensor_gaussianDistribution (m : ℝ) (hw : ∀ i, w i ≠ 0) (hn : n ≠ 0) :
+    pressureTensor (gaussianDistribution n u w) m =
+      Matrix.diagonal fun i => m * n * (w i : ℝ) := by
   ext i j
   rw [pressureTensor_apply, meanVelocity_gaussianDistribution hw hn]
   rcases eq_or_ne i j with rfl | hij
@@ -196,9 +197,9 @@ lemma gaussianDistribution_sub_eq_add (v : EuclideanSpace ℝ (Fin 3)) :
   simp [gaussianDistribution, gaussianPDFReal]
 
 /-- The heat flux of a Gaussian velocity distribution vanishes. -/
-lemma heatFlux_gaussianDistribution (s : Species) (hw : ∀ i, w i ≠ 0) (hn : n ≠ 0) :
-    heatFlux (gaussianDistribution n u w) s = 0 := by
-  refine heatFlux_eq_zero_of_symmetric s fun v => ?_
+lemma heatFlux_gaussianDistribution (m : ℝ) (hw : ∀ i, w i ≠ 0) (hn : n ≠ 0) :
+    heatFlux (gaussianDistribution n u w) m = 0 := by
+  refine heatFlux_eq_zero_of_symmetric m fun v => ?_
   rw [meanVelocity_gaussianDistribution hw hn, gaussianDistribution_sub_eq_add]
 
 /-!
@@ -246,5 +247,7 @@ lemma integrable_norm_sq_mul_gaussianDistribution (hw : ∀ i, w i ≠ 0) :
   refine hsum.congr (Filter.Eventually.of_forall fun v => ?_)
   simp only [Pi.add_apply, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
   ring
+
+end KineticTheory
 
 end Plasma

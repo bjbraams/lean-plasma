@@ -51,9 +51,12 @@ are bounded. This excludes the entropy with `G(f) = -f log f`, which is not diff
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {G : ℝ → ℝ}
 

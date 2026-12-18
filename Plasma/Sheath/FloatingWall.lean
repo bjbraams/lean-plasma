@@ -46,6 +46,8 @@ the wall without emission of electrons has the potential energy
 
 namespace Plasma
 
+open KineticTheory
+
 open Filter MeasureTheory Set Topology
 
 namespace Species
@@ -68,14 +70,15 @@ variable {kB s T}
 /-- The flux over a barrier is `n v_T exp (-W / (k_B T)) / (2 √π)`. -/
 lemma barrierFlux_eq (hT : 0 < (T : ℝ)) (n : ℝ) {W : ℝ} (hW : 0 ≤ W) :
     s.barrierFlux kB T n W =
-      n * s.thermalSpeed kB T / (2 * √Real.pi) * Real.exp (-(W / (kB * T))) := by
+      n * thermalSpeed s.mass kB T / (2 * √Real.pi) * Real.exp (-(W / (kB * T))) := by
   have hm := s.mass_pos
   have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
-  have ha := s.thermalSpeed_pos kB T hT
-  have ha2 : s.thermalSpeed kB T ^ 2 = 2 * (kB * T) / s.mass := by rw [thermalSpeed_sq, mul_assoc]
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
+  have ha2 : thermalSpeed s.mass kB T ^ 2 = 2 * (kB * T) / s.mass := by
+    rw [thermalSpeed_sq s.mass_pos, mul_assoc]
   rw [barrierFlux]
   simp only [maxwellianDensity]
-  set a := s.thermalSpeed kB T
+  set a := thermalSpeed s.mass kB T
   set v₀ := √(2 * W / s.mass) with hv₀
   have hd (v : ℝ) : HasDerivAt (fun v : ℝ => -(a ^ 2 / 2) * (n / (√Real.pi * a)) *
       Real.exp (-(v / a) ^ 2)) (v * (n / (√Real.pi * a) * Real.exp (-(v / a) ^ 2))) v := by
@@ -118,16 +121,16 @@ energy of the electrons at the wall is `k_B T log (n v_T / (2 √π Γ))`. The f
 flux of the electrons without a barrier. -/
 lemma barrierFlux_eq_iff (hT : 0 < (T : ℝ)) {n W Γ : ℝ} (hn : 0 < n) (hW : 0 ≤ W) (hΓ : 0 < Γ) :
     s.barrierFlux kB T n W = Γ ↔
-      W = kB * T * Real.log (n * s.thermalSpeed kB T / (2 * √Real.pi * Γ)) := by
+      W = kB * T * Real.log (n * thermalSpeed s.mass kB T / (2 * √Real.pi * Γ)) := by
   have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
-  have ha := s.thermalSpeed_pos kB T hT
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
   have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   have h1 : s.barrierFlux kB T n W = Γ ↔
-      Real.exp (W / (kB * T)) = n * s.thermalSpeed kB T / (2 * √Real.pi * Γ) := by
+      Real.exp (W / (kB * T)) = n * thermalSpeed s.mass kB T / (2 * √Real.pi * Γ) := by
     rw [barrierFlux_eq hT n hW, Real.exp_neg, ← div_eq_mul_inv,
       div_eq_iff (Real.exp_pos _).ne', eq_div_iff (by positivity), div_eq_iff (by positivity)]
     constructor <;> intro h <;> linarith
-  have h2 : 0 < n * s.thermalSpeed kB T / (2 * √Real.pi * Γ) := by positivity
+  have h2 : 0 < n * thermalSpeed s.mass kB T / (2 * √Real.pi * Γ) := by positivity
   rw [h1, mul_comm _ (Real.log _), ← div_eq_iff hkT.ne']
   constructor
   · intro h
@@ -143,12 +146,12 @@ lemma floating_wall_iff (hT : 0 < (T : ℝ)) {n W M : ℝ} (hn : 0 < n) (hW : 0 
       W = kB * T / 2 * Real.log (M / (2 * Real.pi * s.mass)) := by
   have hm := s.mass_pos
   have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
-  have ha := s.thermalSpeed_pos kB T hT
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
   have hπ := Real.pi_pos
-  have harg : n * s.thermalSpeed kB T / (2 * √Real.pi * (n * √(kB * T / M))) =
+  have harg : n * thermalSpeed s.mass kB T / (2 * √Real.pi * (n * √(kB * T / M))) =
       √(M / (2 * Real.pi * s.mass)) := by
     refine (sq_eq_sq₀ (by positivity) (by positivity)).mp ?_
-    rw [div_pow, mul_pow, mul_pow, mul_pow, mul_pow, thermalSpeed_sq, Real.sq_sqrt hπ.le,
+    rw [div_pow, mul_pow, mul_pow, mul_pow, mul_pow, thermalSpeed_sq s.mass_pos, Real.sq_sqrt hπ.le,
       Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), mul_assoc 2]
     field_simp
   rw [barrierFlux_eq_iff hT hn hW (by positivity), harg, Real.log_sqrt (by positivity)]

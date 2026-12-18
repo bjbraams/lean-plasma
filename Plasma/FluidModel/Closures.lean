@@ -53,9 +53,12 @@ collisions give no heat, the species is adiabatic with `γ = 5/3`.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 /-!
 
@@ -186,10 +189,10 @@ variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 
 /-- The function `p` in a scalar pressure tensor is the pressure, a third of the trace. -/
 private lemma isScalarPressure_eq
-    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s) p) :
-    p = fun t x => pressure (f t x) s := by
+    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p) :
+    p = fun t x => pressure (f t x) s.mass := by
   funext t x
-  have h : pressureTensor (f t x) s = p t x • 1 := hP t x
+  have h : pressureTensor (f t x) s.mass = p t x • 1 := hP t x
   rw [pressure, h, Matrix.trace_smul, Matrix.trace_one]
   simp
 
@@ -197,14 +200,14 @@ private lemma isScalarPressure_eq
 lemma IsKineticSolution.scalarPressure_equation
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0)
-    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s) p) (t : Time) (x : Space) :
+    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p) (t : Time) (x : Space) :
     3 / 2 * convectiveDeriv (fun t x => meanVelocity (f t x)) p t x +
       5 / 2 * p t x * (∇ ⬝ fun x => meanVelocity (f t x)) x +
-      (∇ ⬝ fun x => heatFlux (f t x) s) x =
+      (∇ ⬝ fun x => heatFlux (f t x) s.mass) x =
     ∫ v, s.mass / 2 * ‖v - meanVelocity (f t x)‖ ^ 2 * C t x v := by
   have he := h.internalEnergy_equation hf hn t x
-  have hPt : pressureTensor (f t x) s = p t x • 1 := hP t x
-  have hsum : ∑ i, ∑ k, pressureTensor (f t x) s i k *
+  have hPt : pressureTensor (f t x) s.mass = p t x • 1 := hP t x
+  have hsum : ∑ i, ∑ k, pressureTensor (f t x) s.mass i k *
       ∂[k] (fun x => meanVelocity (f t x) i) x =
         p t x * (∇ ⬝ fun x => meanVelocity (f t x)) x := by
     simp [hPt, Space.div, Fin.sum_univ_three, Matrix.one_apply, mul_add]
@@ -216,18 +219,18 @@ divergence and collisions give no heat. Collisions do not create particles. -/
 lemma IsKineticSolution.isAdiabaticClosure
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, 0 < density (f t x))
-    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s) p)
-    (hq : ∀ t x, (∇ ⬝ fun x => heatFlux (f t x) s) x = 0)
+    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p)
+    (hq : ∀ t x, (∇ ⬝ fun x => heatFlux (f t x) s.mass) x = 0)
     (hC : ∀ t x, ∫ v, C t x v = 0)
     (hQ : ∀ t x, ∫ v, s.mass / 2 * ‖v - meanVelocity (f t x)‖ ^ 2 * C t x v = 0) :
     IsAdiabaticClosure (5 / 3) (fun t x => meanVelocity (f t x)) (fun t x => density (f t x)) p
-      fun t x => pressureTensor (f t x) s where
+      fun t x => pressureTensor (f t x) s.mass where
   isScalarPressure := hP
   convectiveDeriv_eq_zero t x := by
     have hn0 (t : Time) (x : Space) := (hn t x).ne'
     have he := h.scalarPressure_equation hf hn0 hP t x
-    have hp (t : Time) (x : Space) : p t x = pressureTensor (f t x) s 0 0 := by
-      have h0 : pressureTensor (f t x) s = p t x • 1 := hP t x
+    have hp (t : Time) (x : Space) : p t x = pressureTensor (f t x) s.mass 0 0 := by
+      have h0 : pressureTensor (f t x) s.mass = p t x • 1 := hP t x
       rw [h0]
       simp
     have hpt : DifferentiableAt ℝ (fun t => p t x) t := by
@@ -252,15 +255,15 @@ internal energy changes by compression, heat conduction and the heat gained in c
 lemma IsKineticSolution.heat_equation
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0)
-    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s) p) {κ : ℝ}
-    (hκ : IsHeatConducting κ (fun t x => density (f t x)) p fun t x => heatFlux (f t x) s)
+    (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p) {κ : ℝ}
+    (hκ : IsHeatConducting κ (fun t x => density (f t x)) p fun t x => heatFlux (f t x) s.mass)
     (t : Time) (x : Space) :
     3 / 2 * convectiveDeriv (fun t x => meanVelocity (f t x)) p t x +
       5 / 2 * p t x * (∇ ⬝ fun x => meanVelocity (f t x)) x =
     (∇ ⬝ fun x => κ • (∇ fun x => p t x / density (f t x)) x) x +
       ∫ v, s.mass / 2 * ‖v - meanVelocity (f t x)‖ ^ 2 * C t x v := by
   have he := h.scalarPressure_equation hf hn hP t x
-  have hh : (fun x => heatFlux (f t x) s) =
+  have hh : (fun x => heatFlux (f t x) s.mass) =
       fun x => -κ • (∇ fun x => p t x / density (f t x)) x := funext (hκ.equation t)
   have hneg : (∇ ⬝ fun x => -κ • (∇ fun x => p t x / density (f t x)) x) x =
       -(∇ ⬝ fun x => κ • (∇ fun x => p t x / density (f t x)) x) x := by

@@ -7,7 +7,7 @@ module
 
 public import Plasma.Equilibrium.HarrisSheet
 public import Plasma.KineticEquation.VlasovMaxwell
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 
@@ -55,9 +55,11 @@ those of the fluid equilibrium.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Electromagnetism InnerProductSpace Matrix Space Species Time VelocityDistribution
+open Electromagnetism InnerProductSpace Matrix Space Species Time KineticTheory.VelocityDistribution
 
 namespace HarrisSheet
 
@@ -79,11 +81,11 @@ noncomputable def harrisDensity (n₀ x : ℝ) : ℝ := n₀ / Real.cosh (x / H.
 
 /-- The Maxwellian with the density `n₀ / cosh² (x / a)` and the drift `V` along the third axis. -/
 noncomputable def harrisDistribution (n₀ V : ℝ) (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  s.maxwellian kB T (H.harrisDensity n₀ (x 0)) (V • EuclideanSpace.single 2 1) v
+  maxwellian s.mass kB T (H.harrisDensity n₀ (x 0)) (V • EuclideanSpace.single 2 1) v
 
 /-- The distribution function at a point is a Maxwellian. -/
 lemma harrisDistribution_apply (n₀ V : ℝ) (x : Space) : H.harrisDistribution s kB T n₀ V x =
-    s.maxwellian kB T (H.harrisDensity n₀ (x 0)) (V • EuclideanSpace.single 2 1) := rfl
+    maxwellian s.mass kB T (H.harrisDensity n₀ (x 0)) (V • EuclideanSpace.single 2 1) := rfl
 
 /-- The canonical momentum along the third axis, with the component `-B₀ a log cosh (x / a)` of the
 vector potential. -/
@@ -101,7 +103,8 @@ private lemma norm_sub_drift_sq (V : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
 lemma harrisDistribution_eq (hT : 0 < (T : ℝ)) (hV : s.charge * V * H.B₀ * H.a = 2 * (kB * T))
     (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
     H.harrisDistribution s kB T n₀ V x v =
-      n₀ / (√Real.pi * s.thermalSpeed kB T) ^ 3 * Real.exp (-(s.mass * V ^ 2 / (2 * (kB * T)))) *
+      n₀ / (√Real.pi * thermalSpeed s.mass kB T) ^ 3 * Real.exp
+          (-(s.mass * V ^ 2 / (2 * (kB * T)))) *
         Real.exp (-((s.kineticEnergy v - V * H.sheetMomentum s x v) / (kB * T))) := by
   have hm := s.mass_pos
   have hkT : 0 < kB * (T : ℝ) := mul_pos kB.val_pos hT
@@ -114,13 +117,13 @@ lemma harrisDistribution_eq (hT : 0 < (T : ℝ)) (hV : s.charge * V * H.B₀ * H
       rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
     rw [kineticEnergy, ← h1]
     ring
-  rw [harrisDistribution, maxwellian, norm_sub_drift_sq, s.thermalSpeed_sq, harrisDensity,
+  rw [harrisDistribution, maxwellian, norm_sub_drift_sq, thermalSpeed_sq s.mass_pos, harrisDensity,
     div_eq_mul_inv, div_eq_mul_inv n₀ (Real.cosh _ ^ 2), hexp,
     mul_assoc _ (Real.exp (-(s.mass * _ / _))), ← Real.exp_add, hkin, sheetMomentum]
   have h2 : n₀ * Real.exp (-(2 * Real.log (Real.cosh (x 0 / H.a)))) *
-      ((√Real.pi * s.thermalSpeed kB T) ^ 3)⁻¹ *
+      ((√Real.pi * thermalSpeed s.mass kB T) ^ 3)⁻¹ *
         Real.exp (-((v 0 ^ 2 + v 1 ^ 2 + (v 2 - V) ^ 2) / (2 * kB * T / s.mass))) =
-      n₀ / (√Real.pi * s.thermalSpeed kB T) ^ 3 *
+      n₀ / (√Real.pi * thermalSpeed s.mass kB T) ^ 3 *
         Real.exp (-(2 * Real.log (Real.cosh (x 0 / H.a))) +
           -((v 0 ^ 2 + v 1 ^ 2 + (v 2 - V) ^ 2) / (2 * kB * T / s.mass))) := by
     rw [Real.exp_add]
@@ -175,10 +178,10 @@ lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace
   have hm := s.mass_pos.ne'
   have hk := kB.val_pos.ne'
   have hT' := hT.ne'
-  have hvt := (s.thermalSpeed_pos kB T hT).ne'
-  set w := (√Real.pi * s.thermalSpeed kB T) ^ 3
+  have hvt := (thermalSpeed_pos s.mass_pos kB T hT).ne'
+  set w := (√Real.pi * thermalSpeed s.mass kB T) ^ 3
   set g : EuclideanSpace ℝ (Fin 3) → ℝ := fun v =>
-    Real.exp (-(‖v - V • EuclideanSpace.single 2 1‖ ^ 2 / s.thermalSpeed kB T ^ 2)) with hg
+    Real.exp (-(‖v - V • EuclideanSpace.single 2 1‖ ^ 2 / thermalSpeed s.mass kB T ^ 2)) with hg
   have hf (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : H.harrisDistribution s kB T n₀ V x v =
       H.harrisDensity n₀ (x 0) / w * g v := rfl
   -- The derivatives with respect to the position.
@@ -198,11 +201,11 @@ lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace
     split_ifs <;> ring
   -- The derivative with respect to the velocity.
   have hv (y : EuclideanSpace ℝ (Fin 3)) : fderiv ℝ (H.harrisDistribution s kB T n₀ V x) v y =
-      -(2 * ⟪v - V • EuclideanSpace.single 2 1, y⟫_ℝ / s.thermalSpeed kB T ^ 2) *
+      -(2 * ⟪v - V • EuclideanSpace.single 2 1, y⟫_ℝ / thermalSpeed s.mass kB T ^ 2) *
         H.harrisDistribution s kB T n₀ V x v := by
     have h1 : HasFDerivAt (fun v : EuclideanSpace ℝ (Fin 3) => v - V • EuclideanSpace.single 2 1)
         (ContinuousLinearMap.id ℝ _) v := (hasFDerivAt_id v).sub_const _
-    have h2 := (((h1.norm_sq.mul_const (s.thermalSpeed kB T ^ 2)⁻¹).fun_neg).exp).const_mul
+    have h2 := (((h1.norm_sq.mul_const (thermalSpeed s.mass kB T ^ 2)⁻¹).fun_neg).exp).const_mul
       (H.harrisDensity n₀ (x 0) / w)
     have h3 : HasFDerivAt (H.harrisDistribution s kB T n₀ V x) _ v := h2
     rw [h3.fderiv]
@@ -212,7 +215,8 @@ lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace
     ring
   have ht : ∂ₜ (fun _ : Time => H.harrisDistribution s kB T n₀ V x v) t = 0 := by
     simp [Time.deriv_eq]
-  rw [kineticDeriv, ht, ← map_smul, hv, H.inner_sub_drift_lorentzForce s, s.thermalSpeed_sq]
+  rw [kineticDeriv, ht, ← map_smul, hv, H.inner_sub_drift_lorentzForce s,
+    thermalSpeed_sq s.mass_pos]
   simp only [hx, Fin.sum_univ_three, smul_eq_mul, magneticField]
   simp only [Fin.isValue, ↓reduceIte, neg_mul, mul_neg, _root_.one_ne_zero, mul_zero, add_zero,
     Fin.reduceEq, zero_add]
@@ -239,7 +243,7 @@ lemma isVlasovSolution_iff (hT : 0 < (T : ℝ)) (hn : n₀ ≠ 0) :
     have hx : (H.a • Space.basis 0 : Space) 0 = H.a := by simp
     have h2 : H.harrisDistribution s kB T n₀ V (H.a • Space.basis 0)
         (EuclideanSpace.single 0 1) ≠ 0 := by
-      have := (s.thermalSpeed_pos kB T hT).ne'
+      have := (thermalSpeed_pos s.mass_pos kB T hT).ne'
       have := (Real.cosh_pos ((H.a • Space.basis 0 : Space) 0 / H.a)).ne'
       have := Real.pi_pos
       unfold harrisDistribution maxwellian harrisDensity
@@ -326,10 +330,10 @@ lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : �
     have hflux (i : ι) : particleFlux (H.harrisDistribution (s i) kB (T i) (n₀ i) (V i) x) =
         (H.harrisDensity (n₀ i) (x 0) * V i) • EuclideanSpace.single 2 1 := by
       have hne : H.harrisDensity (n₀ i) (x 0) ≠ 0 := div_ne_zero (hn i) (pow_ne_zero 2 (hc x))
-      have hd := density_maxwellian (s i) kB (u := V i • EuclideanSpace.single 2 1)
+      have hd := density_maxwellian (s i).mass_pos kB (u := V i • EuclideanSpace.single 2 1)
         (n := H.harrisDensity (n₀ i) (x 0)) (hT i)
       rw [harrisDistribution_apply, particleFlux_eq (by rwa [hd]), hd,
-        meanVelocity_maxwellian _ _ (hT i) hne, smul_smul]
+        meanVelocity_maxwellian (s i).mass_pos _ (hT i) hne, smul_smul]
     rw [h1, (H.curl_sheetField 𝓕 x).1, kineticCurrentDensity, smul_zero, smul_zero, add_zero]
     simp only [hflux, smul_smul]
     rw [← Finset.sum_smul, smul_smul]
@@ -350,7 +354,8 @@ lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : �
       simp [Space.div, Space.deriv_eq]
     have h2 : kineticChargeDensity s
         (fun i _ => H.harrisDistribution (s i) kB (T i) (n₀ i) (V i)) t x = 0 := by
-      simp only [kineticChargeDensity, harrisDistribution_apply, density_maxwellian _ _ (hT _)]
+      simp only [kineticChargeDensity, harrisDistribution_apply,
+        density_maxwellian (s _).mass_pos _ (hT _)]
       have h3 (i : ι) : (s i).charge * H.harrisDensity (n₀ i) (x 0) =
           (s i).charge * n₀ i * (Real.cosh (x 0 / H.a) ^ 2)⁻¹ := by
         rw [harrisDensity]
@@ -365,14 +370,14 @@ lemma sum_pressure_eq {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Sp
     (T : ι → Temperature) {n₀ V : ι → ℝ} (hT : ∀ i, 0 < (T i : ℝ)) (hn : ∀ i, n₀ i ≠ 0)
     (hpressure : ∑ i, n₀ i * (kB * T i) = H.B₀ ^ 2 / (2 * 𝓕.μ₀)) (x : Space) :
     H.p₀ + ∑ i, VelocityDistribution.pressure
-      (H.harrisDistribution (s i) kB (T i) (n₀ i) (V i) x) (s i) =
+      (H.harrisDistribution (s i) kB (T i) (n₀ i) (V i) x) (s i).mass =
       H.pressure 𝓕 (x 0) := by
   have hc : Real.cosh (x 0 / H.a) ≠ 0 := (Real.cosh_pos _).ne'
   have h1 (i : ι) : VelocityDistribution.pressure
-      (H.harrisDistribution (s i) kB (T i) (n₀ i) (V i) x) (s i) =
+      (H.harrisDistribution (s i) kB (T i) (n₀ i) (V i) x) (s i).mass =
       n₀ i * (kB * T i) * (Real.cosh (x 0 / H.a) ^ 2)⁻¹ := by
     have hne : H.harrisDensity (n₀ i) (x 0) ≠ 0 := div_ne_zero (hn i) (pow_ne_zero 2 hc)
-    rw [harrisDistribution_apply, pressure_maxwellian _ _ (hT i) hne, harrisDensity]
+    rw [harrisDistribution_apply, pressure_maxwellian (s i).mass_pos _ (hT i) hne, harrisDensity]
     ring
   simp only [h1]
   rw [← Finset.sum_mul, hpressure, pressure, div_eq_mul_inv]

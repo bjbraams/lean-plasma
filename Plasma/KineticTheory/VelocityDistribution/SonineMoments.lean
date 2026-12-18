@@ -32,9 +32,9 @@ the mean velocity and the conductive heat flux.
 
 ## ii. Key results
 
-- `Plasma.integral_sonine_radial` : The change of variables from energy to speed.
-- `Plasma.integral_sonine_mul_of_ne` : The orthogonality over velocity space.
-- `Plasma.integral_sonine_sq` : The normalization.
+- `Plasma.KineticTheory.integral_sonine_radial` : The change of variables from energy to speed.
+- `Plasma.KineticTheory.integral_sonine_mul_of_ne` : The orthogonality over velocity space.
+- `Plasma.KineticTheory.integral_sonine_sq` : The normalization.
 
 ## iii. Table of contents
 
@@ -51,6 +51,8 @@ the mean velocity and the conductive heat flux.
 @[expose] public section
 
 namespace Plasma
+
+namespace KineticTheory
 
 open MeasureTheory Set
 
@@ -125,5 +127,7 @@ lemma integral_sonine_sq (ℓ n : ℕ) :
   rw [integral_sonine_space ℓ fun x => (soninePolynomial (ℓ + 1 / 2) n).eval x ^ 2,
     integral_soninePolynomial_sq (by linarith)]
   rw [show (n : ℝ) + (ℓ + 1 / 2) + 1 = n + ℓ + 3 / 2 by ring]
+
+end KineticTheory
 
 end Plasma

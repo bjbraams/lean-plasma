@@ -43,9 +43,12 @@ The equation is exact. It does not determine the pressure tensor.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 
@@ -100,28 +103,29 @@ variable {s : Species} {E : ElectricField} {B : MagneticField}
 and the pressure tensor. -/
 private lemma momentumFlux_eq_flux (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) (i j : Fin 3) :
-    momentumFlux (f t x) s i j =
+    momentumFlux (f t x) s.mass i j =
       s.mass * (meanVelocity (f t x) i * particleFlux (f t x) j) +
-        pressureTensor (f t x) s i j := by
+        pressureTensor (f t x) s.mass i j := by
   have h0 : Integrable (f t x) := by
     simpa using hf.integrable_mul (g := fun _ => 1) continuous_const t x
-  rw [momentumFlux_eq s h0 (hf.integrable_mul (by fun_prop) t x) (hn t x), particleFlux_eq (hn t x),
-    PiLp.smul_apply, smul_eq_mul]
+  rw [momentumFlux_eq s.mass h0 (hf.integrable_mul (by fun_prop) t x) (hn t x),
+    particleFlux_eq (hn t x), PiLp.smul_apply, smul_eq_mul]
   ring
 
 /-- The derivative of the momentum flux in position. The part with the mean velocity is
 differentiated by the product rule, and the derivative of the pressure tensor remains. -/
 private lemma deriv_momentumFlux (hf : HasBoundedVelocities f R) (hn : ∀ t x, density (f t x) ≠ 0)
     (t : Time) (x : Space) (i j : Fin 3) :
-    ∂[j] (fun x => momentumFlux (f t x) s i j) x =
+    ∂[j] (fun x => momentumFlux (f t x) s.mass i j) x =
       s.mass * (meanVelocity (f t x) i * ∂[j] (fun x => particleFlux (f t x) j) x +
         particleFlux (f t x) j * ∂[j] (fun x => meanVelocity (f t x) i) x) +
-          ∂[j] (fun x => pressureTensor (f t x) s i j) x := by
+          ∂[j] (fun x => pressureTensor (f t x) s.mass i j) x := by
   have hu := (hf.differentiable_flux_and_meanVelocity_space hn t i).2 x
   have hΓ := (hf.differentiable_flux_and_meanVelocity_space hn t j).1 x
-  have hM : Differentiable ℝ fun x => momentumFlux (f t x) s i j :=
+  have hM : Differentiable ℝ fun x => momentumFlux (f t x) s.mass i j :=
     (hf.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _
-  have hP : (fun x => pressureTensor (f t x) s i j) = fun x => momentumFlux (f t x) s i j -
+  have hP : (fun x => pressureTensor (f t x) s.mass i j) = fun x =>
+      momentumFlux (f t x) s.mass i j -
       s.mass * (meanVelocity (f t x) i * particleFlux (f t x) j) := by
     funext x
     rw [momentumFlux_eq_flux hf hn]
@@ -142,7 +146,7 @@ lemma IsKineticSolution.momentum_equation (h : s.IsKineticSolution (s.lorentzFor
     s.mass * density (f t x) * convectiveDeriv (fun t x => meanVelocity (f t x))
         (fun t x => meanVelocity (f t x) i) t x =
       s.charge * density (f t x) * (E t x i + (meanVelocity (f t x) ⨯ₑ₃ B t x) i) -
-        ∑ j, ∂[j] (fun x => pressureTensor (f t x) s i j) x + ∫ v, s.mass * v i * C t x v := by
+        ∑ j, ∂[j] (fun x => pressureTensor (f t x) s.mass i j) x + ∫ v, s.mass * v i * C t x v := by
   have hc := h.continuity hf t x
   have hm := h.momentum_balance hf t x i
   obtain ⟨hnt, hut⟩ := hf.differentiable_density_and_meanVelocity_time hn x i

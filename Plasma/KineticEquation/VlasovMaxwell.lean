@@ -55,13 +55,16 @@ fluid equations.
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
@@ -184,8 +187,8 @@ of all species and the energy density of the fields changes only by the divergen
 energy flux. -/
 lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution 𝓕 s f E B)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time) (x : Space) :
-    ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) + fieldEnergyDensity 𝓕 E B t x) t +
-      (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) x = 0 := by
+    ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass + fieldEnergyDensity 𝓕 E B t x) t +
+      (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x) x = 0 := by
   have hE := h.evolution.differentiable_electricField
   have hB := h.evolution.differentiable_magneticField
   have hEt : DifferentiableAt ℝ (fun t => E t x) t :=
@@ -194,11 +197,11 @@ lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution �
     (differentiable_fixedPosition hB x) t
   have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE t
   have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB t
-  have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i)) t :=
+  have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t :=
     (hf i).differentiable_moment_time (contDiff_kineticEnergy (s i)) x t
   have hW : DifferentiableAt ℝ (fun t => fieldEnergyDensity 𝓕 E B t x) t :=
     ((hEt.inner ℝ hEt).const_mul _).add ((hBt.inner ℝ hBt).const_mul _)
-  have hQ (i : ι) : Differentiable ℝ fun x => energyFlux (f i t x) (s i) :=
+  have hQ (i : ι) : Differentiable ℝ fun x => energyFlux (f i t x) (s i).mass :=
     differentiable_euclidean.mpr fun j =>
       (hf i).differentiable_moment_space (g := fun v => (s i).kineticEnergy v * v j)
         ((contDiff_kineticEnergy (s i)).mul (by fun_prop)) t
@@ -208,17 +211,17 @@ lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution �
     simp only [poyntingVector, PiLp.smul_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
       cross_apply_zero, cross_apply_one, cross_apply_two] <;>
     fun_prop
-  have hQs : Differentiable ℝ fun x => ∑ i, energyFlux (f i t x) (s i) :=
+  have hQs : Differentiable ℝ fun x => ∑ i, energyFlux (f i t x) (s i).mass :=
     Differentiable.fun_sum fun i _ => hQ i
-  have h1 : ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) +
+  have h1 : ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass +
       fieldEnergyDensity 𝓕 E B t x) t =
-        ∑ i, ∂ₜ (fun t => kineticEnergyDensity (f i t x) (s i)) t +
+        ∑ i, ∂ₜ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t +
           ∂ₜ (fun t => fieldEnergyDensity 𝓕 E B t x) t := by
     rw [← deriv_time_sum hK, Time.deriv_eq,
       fderiv_fun_add (DifferentiableAt.fun_sum fun i _ => hK i) hW]
     rfl
-  have h2 : (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) x =
-      ∑ i, (∇ ⬝ fun x => energyFlux (f i t x) (s i)) x + (∇ ⬝ poyntingVector 𝓕 E B t) x := by
+  have h2 : (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x) x = ∑ i,
+      (∇ ⬝ fun x => energyFlux (f i t x) (s i).mass) x + (∇ ⬝ poyntingVector 𝓕 E B t) x := by
     have hsum := div_sum_smul (fun _ : ι => (1 : ℝ)) hQ x
     simp only [one_smul, one_mul] at hsum
     rw [← hsum]
@@ -268,7 +271,7 @@ lemma IsVlasovMaxwellSolution.momentum_conservation (h : IsVlasovMaxwellSolution
     ∂ₜ (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t +
         ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t =
       ∑ j, ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x -
-        ∑ a, ∑ j, ∂[j] (fun x => momentumFlux (f a t x) (s a) i j) x := by
+        ∑ a, ∑ j, ∂[j] (fun x => momentumFlux (f a t x) (s a).mass i j) x := by
   have hK (a : ι) : DifferentiableAt ℝ (fun t => (s a).mass * particleFlux (f a t x) i) t :=
     ((hf a).differentiable_moment_time (g := fun v => v i) (by fun_prop) x t).const_mul _
   have hb (a : ι) := (h.vlasov a).isKineticSolution.momentum_balance (hf a) t x i

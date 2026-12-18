@@ -67,13 +67,16 @@ equilibrium, the estimates remain true, but the deviation cannot be small.
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism MeasureTheory VelocityDistribution Set
+open Time Space InnerProductSpace Electromagnetism MeasureTheory KineticTheory.VelocityDistribution
+    Set
 
 /-!
 
@@ -410,10 +413,10 @@ private lemma distributionDeviation_bounds (s : Species) {G : ℝ → ℝ} {e₀
     (hG : IsEnergyProfile G e₀ k K) (L : Fin 3 → ℝ) : ∃ A : ℝ,
       ∀ f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ, HasBoundedVelocities f R → ∀ t,
         distributionDeviation s G e₀ K L (f t) ≤
-            (∫ y in Icc 0 L, kineticEnergyDensity (f t (pointOfCoord y)) s) +
+            (∫ y in Icc 0 L, kineticEnergyDensity (f t (pointOfCoord y)) s.mass) +
               (∫ y in Icc 0 L, ∫ v, (casimirDensity G (f t (pointOfCoord y) v) -
                 casimirDensity G 0)) - A ∧
-          (∫ y in Icc 0 L, kineticEnergyDensity (f t (pointOfCoord y)) s) +
+          (∫ y in Icc 0 L, kineticEnergyDensity (f t (pointOfCoord y)) s.mass) +
               (∫ y in Icc 0 L, ∫ v, (casimirDensity G (f t (pointOfCoord y) v) -
                 casimirDensity G 0)) - A ≤ distributionDeviation s G e₀ k L (f t) := by
   set f₀ := energyDistribution s G with hf₀
@@ -442,7 +445,7 @@ private lemma distributionDeviation_bounds (s : Species) {G : ℝ → ℝ} {e₀
     ((hεc.mul hf₀c').add (hcc.comp hf₀c'))
     (fun y v hv => by simp only [hf₀z v hv, hc0, mul_zero, add_zero]) L
   have hdev := integrable_deviation s hG L hf t
-  have hsum : (∫ y in Icc 0 L, kineticEnergyDensity (f t (pointOfCoord y)) s) +
+  have hsum : (∫ y in Icc 0 L, kineticEnergyDensity (f t (pointOfCoord y)) s.mass) +
       (∫ y in Icc 0 L, ∫ v, c (f t (pointOfCoord y) v)) -
         (∫ y in Icc (0 : Fin 3 → ℝ) L, ∫ v, (s.kineticEnergy v * f₀ v + c (f₀ v))) =
       ∫ y in Icc 0 L, ∫ v, (s.kineticEnergy v * f t (pointOfCoord y) v +

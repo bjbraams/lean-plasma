@@ -60,6 +60,8 @@ and the total energy are conserved.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Filter Topology
@@ -77,23 +79,23 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
     (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n') (u : EuclideanSpace ℝ (Fin 3))
     {h k : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : Differentiable ℝ h) (hk : Differentiable ℝ k)
     (ε : ℝ) (v v' : EuclideanSpace ℝ (Fin 3)) :
-    landauFlux a b (fun v => a.maxwellian kB T n u v * (1 + ε * h v))
-        (fun v => b.maxwellian kB T n' u v * (1 + ε * k v)) v v' =
-      ε • (a.maxwellian kB T n u v * b.maxwellian kB T n' u v') •
+    landauFlux a b (fun v => maxwellian a.mass kB T n u v * (1 + ε * h v))
+        (fun v => maxwellian b.mass kB T n' u v * (1 + ε * k v)) v v' =
+      ε • (maxwellian a.mass kB T n u v * maxwellian b.mass kB T n' u v') •
           landauTensor (v - v') (collisionDifference a b h k v v') +
-        ε ^ 2 • (a.maxwellian kB T n u v * b.maxwellian kB T n' u v') •
+        ε ^ 2 • (maxwellian a.mass kB T n u v * maxwellian b.mass kB T n' u v') •
           landauTensor (v - v') ((k v' / a.mass) • gradient h v - (h v / b.mass) •
             gradient k v') := by
   have hgrad (s : Species) {n : ℝ} (hn : 0 < n) {h : EuclideanSpace ℝ (Fin 3) → ℝ}
       (hh : Differentiable ℝ h) (v : EuclideanSpace ℝ (Fin 3)) :
-      gradient (fun v => s.maxwellian kB T n u v * (1 + ε * h v)) v =
-        s.maxwellian kB T n u v • (ε • gradient h v +
+      gradient (fun v => maxwellian s.mass kB T n u v * (1 + ε * h v)) v =
+        maxwellian s.mass kB T n u v • (ε • gradient h v +
           (-(s.mass / (kB * T)) * (1 + ε * h v)) • (v - u)) := by
     have hM := s.isAdmissibleDensity_maxwellian kB hT hn u
-    have hd : DifferentiableAt ℝ (s.maxwellian kB T n u) v :=
+    have hd : DifferentiableAt ℝ (maxwellian s.mass kB T n u) v :=
       hM.contDiff.differentiable one_ne_zero v
-    have h1 : gradient (s.maxwellian kB T n u) v =
-        s.maxwellian kB T n u v • (-(s.mass / (kB * T))) • (v - u) := by
+    have h1 : gradient (maxwellian s.mass kB T n u) v = maxwellian s.mass kB T n u v •
+        (-(s.mass / (kB * T))) • (v - u) := by
       rw [← s.gradient_log_maxwellian kB hT hn, gradient_log hd (hM.pos v).ne', smul_smul,
         mul_inv_cancel₀ (hM.pos v).ne', one_smul]
     have h2 := (hasGradientAt_iff_hasFDerivAt.mp hd.hasGradientAt).mul
@@ -110,7 +112,8 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
     rw [map_add, map_smul, landauTensor_apply_self, smul_zero, add_zero]
   rw [landauFlux, hgrad a hn hh, hgrad b hn' hk, collisionDifference, ← map_smul, ← map_smul,
     ← map_smul, ← map_smul, ← map_add]
-  rw [← hU (_ + _) (-(a.maxwellian kB T n u v * b.maxwellian kB T n' u v' * (1 + ε * h v) *
+  rw [← hU (_ + _)
+      (-(maxwellian a.mass kB T n u v * maxwellian b.mass kB T n' u v' * (1 + ε * h v) *
     (1 + ε * k v')) / (kB * T))]
   congr 1
   have ha := a.mass_ne_zero
@@ -118,8 +121,8 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
   have hkT : kB * (T : ℝ) ≠ 0 := (mul_pos kB.val_pos hT).ne'
   have e1 (s : Species) (x : ℝ) : x / s.mass * (s.mass / (kB * T)) = x / (kB * T) :=
     div_mul_div_cancel₀ s.mass_ne_zero
-  set A := a.maxwellian kB T n u v
-  set B := b.maxwellian kB T n' u v'
+  set A := maxwellian a.mass kB T n u v
+  set B := maxwellian b.mass kB T n' u v'
   set X := gradient h v
   set Y := gradient k v'
   ext i

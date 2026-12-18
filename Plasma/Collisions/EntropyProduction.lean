@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Collisions.LandauOperator
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TauCeti.Analysis.Calculus.Gradient
 import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -67,6 +67,8 @@ derivative of the integrand has an integrable bound.
 @[expose] public section
 
 namespace Plasma
+
+open KineticTheory
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -358,12 +360,12 @@ lemma integrable_inner_landauFlux (ha : IsAdmissibleDensity fa) (hb : IsAdmissib
 /-- The logarithmic gradient of a Maxwellian is a linear function of the velocity. -/
 lemma Species.gradient_log_maxwellian (s : Species) (kB : BoltzmannConstant) {T : Temperature}
     (hT : 0 < (T : ℝ)) {n : ℝ} (hn : 0 < n) (u v : EuclideanSpace ℝ (Fin 3)) :
-    gradient (fun v => Real.log (s.maxwellian kB T n u v)) v =
+    gradient (fun v => Real.log (maxwellian s.mass kB T n u v)) v =
       (-(s.mass / (kB * T))) • (v - u) := by
-  have hv := s.thermalSpeed_pos kB T hT
-  have hlog : (fun v => Real.log (s.maxwellian kB T n u v)) = fun v =>
-      Real.log (n / (√Real.pi * s.thermalSpeed kB T) ^ 3) -
-        ‖v - u‖ ^ 2 / s.thermalSpeed kB T ^ 2 := by
+  have hv := thermalSpeed_pos s.mass_pos kB T hT
+  have hlog : (fun v => Real.log (maxwellian s.mass kB T n u v)) = fun v => Real.log
+      (n / (√Real.pi * thermalSpeed s.mass kB T) ^ 3) -
+        ‖v - u‖ ^ 2 / thermalSpeed s.mass kB T ^ 2 := by
     funext v
     rw [maxwellian, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp,
       ← sub_eq_add_neg]
@@ -374,12 +376,12 @@ lemma Species.gradient_log_maxwellian (s : Species) (kB : BoltzmannConstant) {T 
     have h2 := (hasStrictFDerivAt_norm_sq (v - u)).hasFDerivAt.comp v
       ((hasFDerivAt_id v).sub_const u)
     exact h2
-  refine ((h1.mul_const (s.thermalSpeed kB T ^ 2)⁻¹).const_sub
-    (Real.log (n / (√Real.pi * s.thermalSpeed kB T) ^ 3))).congr_fderiv ?_
+  refine ((h1.mul_const (thermalSpeed s.mass kB T ^ 2)⁻¹).const_sub
+    (Real.log (n / (√Real.pi * thermalSpeed s.mass kB T) ^ 3))).congr_fderiv ?_
   ext w
   have hk := kB.val_pos
   have hm := s.mass_pos
-  simp only [s.thermalSpeed_sq kB T, neg_apply, smul_apply,
+  simp only [thermalSpeed_sq s.mass_pos kB T, neg_apply, smul_apply,
     innerSL_apply_apply, InnerProductSpace.toDual_apply_apply, real_inner_smul_left, smul_eq_mul,
     nsmul_eq_mul, Nat.cast_ofNat]
   field_simp
@@ -405,9 +407,9 @@ private lemma one_add_pow_mul_exp_neg_sq_le {a s : ℝ} (ha : 0 < a) (hs : 0 ≤
 /-- A Maxwellian with positive density and temperature is admissible. -/
 lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n : ℝ} (hn : 0 < n) (u : EuclideanSpace ℝ (Fin 3)) :
-    IsAdmissibleDensity (s.maxwellian kB T n u) where
+    IsAdmissibleDensity (maxwellian s.mass kB T n u) where
   pos v := by
-    have hv := s.thermalSpeed_pos kB T hT
+    have hv := thermalSpeed_pos s.mass_pos kB T hT
     rw [maxwellian]
     positivity
   contDiff := by
@@ -415,8 +417,8 @@ lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConsta
       (contDiff_id.sub contDiff_const).norm_sq ℝ
     exact contDiff_const.mul (h.div_const _).neg.exp
   decay k := by
-    set a := s.thermalSpeed kB T with ha
-    have hv : 0 < a := s.thermalSpeed_pos kB T hT
+    set a := thermalSpeed s.mass kB T with ha
+    have hv : 0 < a := thermalSpeed_pos s.mass_pos kB T hT
     refine ⟨(1 + ‖u‖) ^ k * (n / (√Real.pi * a) ^ 3 * (Real.exp (a ^ 2 / 4 + 1) * k.factorial)),
       fun v => ?_⟩
     have h1 : 1 + ‖v‖ ≤ (1 + ‖u‖) * (1 + ‖v - u‖) := by

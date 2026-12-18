@@ -71,6 +71,8 @@ problem has a unique solution as well.
 
 namespace Plasma
 
+open KineticTheory
+
 open Complex Electromagnetism Filter MeasureTheory Set Topology
 
 /-!
@@ -342,19 +344,20 @@ variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperat
 lemma integrable_maxwellianDensity (hT : 0 < (T : ℝ)) (n : ℝ) :
     Integrable (s.maxwellianDensity kB T n) ∧
       Integrable (deriv (s.maxwellianDensity kB T n)) := by
-  have ha := s.thermalSpeed_pos kB T hT
-  have hb : 0 < (s.thermalSpeed kB T ^ 2)⁻¹ := by positivity
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
+  have hb : 0 < (thermalSpeed s.mass kB T ^ 2)⁻¹ := by positivity
   constructor
   · refine ((integrable_exp_neg_mul_sq hb).const_mul
-      (n / (√Real.pi * s.thermalSpeed kB T))).congr (Eventually.of_forall fun v => ?_)
+      (n / (√Real.pi * thermalSpeed s.mass kB T))).congr (Eventually.of_forall fun v => ?_)
     simp only [Species.maxwellianDensity]
     congr 2
     field_simp
-  · refine ((integrable_mul_exp_neg_mul_sq hb).const_mul (-2 / s.thermalSpeed kB T ^ 2 *
-      (n / (√Real.pi * s.thermalSpeed kB T)))).congr (Eventually.of_forall fun v => ?_)
+  · refine ((integrable_mul_exp_neg_mul_sq hb).const_mul
+      (-2 / thermalSpeed s.mass kB T ^ 2 * (n / (√Real.pi * thermalSpeed s.mass kB T)))).congr
+          (Eventually.of_forall fun v => ?_)
     simp only
     rw [(Species.hasDerivAt_maxwellianDensity kB s T n v).deriv, Species.maxwellianDensity]
-    have h1 : -(s.thermalSpeed kB T ^ 2)⁻¹ * v ^ 2 = -(v / s.thermalSpeed kB T) ^ 2 := by
+    have h1 : -(thermalSpeed s.mass kB T ^ 2)⁻¹ * v ^ 2 = -(v / thermalSpeed s.mass kB T) ^ 2 := by
       field_simp
     rw [h1]
     ring
@@ -391,9 +394,9 @@ private lemma integral_exp_mul_deriv_maxwellianDensity (hT : 0 < (T : ℝ)) (n k
 /-- The Fourier integral of a Maxwellian distribution. -/
 private lemma integral_exp_mul_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : ℝ) :
     ∫ v : ℝ, exp (-(I * k * v * τ)) * (s.maxwellianDensity kB T n v : ℂ) =
-      ((n * Real.exp (-(k * s.thermalSpeed kB T * τ / 2) ^ 2) : ℝ) : ℂ) := by
-  have ha := s.thermalSpeed_pos kB T hT
-  set a := s.thermalSpeed kB T with ha'
+      ((n * Real.exp (-(k * thermalSpeed s.mass kB T * τ / 2) ^ 2) : ℝ) : ℂ) := by
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
+  set a := thermalSpeed s.mass kB T with ha'
   have hπ : 0 < √Real.pi := Real.sqrt_pos.mpr Real.pi_pos
   have hπC : ((√Real.pi : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hπ.ne'
   have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
@@ -431,8 +434,8 @@ private lemma integral_exp_mul_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : 
 /-- The kernel of the integral equation for the field in a Maxwellian plasma. -/
 lemma Species.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ)) (hn : 0 ≤ n) (hk : k ≠ 0) (τ : ℝ) :
     fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ =
-      ((-(s.plasmaFrequency 𝓕 n ^ 2 * τ * Real.exp (-(k * s.thermalSpeed kB T * τ / 2) ^ 2)) : ℝ) :
-        ℂ) := by
+      ((-(s.plasmaFrequency 𝓕 n ^ 2 * τ *
+        Real.exp (-(k * thermalSpeed s.mass kB T * τ / 2) ^ 2)) : ℝ) : ℂ) := by
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
   have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
@@ -508,15 +511,15 @@ lemma IsLinearMode.exists_norm_field_le (hq : s.charge ≠ 0) (hn : 0 < n) (hT :
       IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →
       (∀ t, 0 ≤ t → ‖freeField 𝓕 s k (f 0) t‖ ≤ A * Real.exp (-(γ₀ * t))) →
       ∀ t, 0 ≤ t → ‖E t‖ ≤ C * A * Real.exp (-(γ * t)) := by
-  have ha := s.thermalSpeed_pos kB T hT
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
   have hp := s.plasmaFrequency_pos 𝓕 hq hn
-  set a := s.thermalSpeed kB T with ha'
+  set a := thermalSpeed s.mass kB T with ha'
   set Ω := s.plasmaFrequency 𝓕 n ^ 2 with hΩ
   set l := s.debyeLength 𝓕 kB T n with hl
   have hal : a ^ 2 = 2 * l ^ 2 * Ω := by
     have h1 : a = √2 * (l * s.plasmaFrequency 𝓕 n) := by
       rw [hl, s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, ha',
-        Species.thermalSpeed_eq_sqrt_two_mul]
+        thermalSpeed_eq_sqrt_two_mul]
     rw [h1, mul_pow, Real.sq_sqrt (by norm_num), hΩ]
     ring
   have hΩ0 : 0 < Ω := by positivity

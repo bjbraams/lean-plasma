@@ -44,11 +44,14 @@ This applies to the total momentum of particles and fields in the Vlasov–Maxwe
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 /-!
 
@@ -128,12 +131,13 @@ the Maxwell stress tensor and the momentum flux of the particles. -/
 noncomputable def totalStress (𝓕 : FreeSpace) (s : ι → Species)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField)
     (t : Time) (x : Space) : Matrix (Fin 3) (Fin 3) ℝ :=
-  maxwellStress 𝓕 E B t x - ∑ a, momentumFlux (f a t x) (s a)
+  maxwellStress 𝓕 E B t x - ∑ a, momentumFlux (f a t x) (s a).mass
 
 /-- The total stress tensor is symmetric. -/
 lemma totalStress_transpose (t : Time) (x : Space) :
     (totalStress 𝓕 s f E B t x).transpose = totalStress 𝓕 s f E B t x := by
-  have h (a : ι) : (momentumFlux (f a t x) (s a)).transpose = momentumFlux (f a t x) (s a) := by
+  have h (a : ι) :
+      (momentumFlux (f a t x) (s a).mass).transpose = momentumFlux (f a t x) (s a).mass := by
     ext i j
     simp only [momentumFlux, Matrix.transpose_apply, Matrix.of_apply, mul_comm (_ : ℝ) (_ : ℝ)]
   rw [totalStress, Matrix.transpose_sub, maxwellStress_transpose, Matrix.transpose_sum]
@@ -173,13 +177,13 @@ lemma IsVlasovMaxwellSolution.angularMomentum_conservation
   have hS (i j : Fin 3) : DifferentiableAt ℝ (fun x => maxwellStress 𝓕 E B t x i j) x :=
     differentiableAt_maxwellStress hEx hBx x i j
   have hM (a : ι) (i j : Fin 3) :
-      DifferentiableAt ℝ (fun x => momentumFlux (f a t x) (s a) i j) x :=
+      DifferentiableAt ℝ (fun x => momentumFlux (f a t x) (s a).mass i j) x :=
     ((hf a).differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _ x
   have hg (t : Time) (i : Fin 3) : totalMomentumDensity 𝓕 s f E B t x i =
       ∑ a, (s a).mass * particleFlux (f a t x) i + 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i := by
     simp [totalMomentumDensity, Finset.sum_apply]
   have hT (x : Space) (i j : Fin 3) : totalStress 𝓕 s f E B t x i j =
-      maxwellStress 𝓕 E B t x i j - ∑ a, momentumFlux (f a t x) (s a) i j := by
+      maxwellStress 𝓕 E B t x i j - ∑ a, momentumFlux (f a t x) (s a).mass i j := by
     simp [totalStress, Matrix.sum_apply]
   refine angularMomentum_balance (fun i => ?_) (fun i j => ?_) (totalStress_transpose t x)
     (fun i => ?_) i
@@ -196,7 +200,7 @@ lemma IsVlasovMaxwellSolution.angularMomentum_conservation
       rfl
     have h2 (j : Fin 3) : ∂[j] (fun x => totalStress 𝓕 s f E B t x i j) x =
         ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x -
-          ∑ a, ∂[j] (fun x => momentumFlux (f a t x) (s a) i j) x := by
+          ∑ a, ∂[j] (fun x => momentumFlux (f a t x) (s a).mass i j) x := by
       simp only [hT, Space.deriv_eq]
       rw [fderiv_fun_sub (hS i j) (DifferentiableAt.fun_sum fun a _ => hM a i j),
         fderiv_fun_sum fun a _ => hM a i j]

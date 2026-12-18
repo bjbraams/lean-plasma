@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
+public import Plasma.Species.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 
@@ -47,9 +48,11 @@ from one field line to another, are neglected.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open MeasureTheory ProbabilityTheory VelocityDistribution
+open MeasureTheory ProbabilityTheory KineticTheory.VelocityDistribution
 
 /-!
 
@@ -84,19 +87,21 @@ variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
 /-- The mean absolute value of a velocity component in a Maxwellian distribution at rest is
 `v_t / √π`. -/
 lemma integral_abs_mul_maxwellian (hT : 0 < (T : ℝ)) (i : Fin 3) :
-    ∫ v, |v i| * s.maxwellian kB T n 0 v = n * (s.thermalSpeed kB T / √Real.pi) := by
-  rw [s.maxwellian_eq_gaussianDistribution,
-    integral_comp_apply_mul_gaussianDistribution (fun _ => s.velocityVariance_ne_zero kB hT) i]
-  have h := TauCeti.Probability.integral_abs_gaussianReal (s.velocityVariance kB T)
-  rw [s.two_mul_velocityVariance, Real.sqrt_div (sq_nonneg _),
-    Real.sqrt_sq (s.thermalSpeed_nonneg kB T)] at h
+    ∫ v, |v i| * maxwellian s.mass kB T n 0 v = n * (thermalSpeed s.mass kB T / √Real.pi) := by
+  rw [maxwellian_eq_gaussianDistribution s.mass_pos,
+    integral_comp_apply_mul_gaussianDistribution
+        (fun _ => velocityVariance_ne_zero s.mass_pos kB hT) i]
+  have h := TauCeti.Probability.integral_abs_gaussianReal (velocityVariance s.mass kB T)
+  rw [two_mul_velocityVariance s.mass_pos, Real.sqrt_div (sq_nonneg _),
+    Real.sqrt_sq (thermalSpeed_nonneg s.mass kB T)] at h
   rw [← h]
   rfl
 
 /-- The average of the diffusion coefficient `D_m |v_∥|` over a Maxwellian distribution is
 `D_m v_t / √π`. -/
 lemma stochasticDiffusivity_maxwellian (hT : 0 < (T : ℝ)) (hn : n ≠ 0) (Dm : ℝ) (i : Fin 3) :
-    (∫ v, Dm * |v i| * s.maxwellian kB T n 0 v) / n = Dm * s.thermalSpeed kB T / √Real.pi := by
+    (∫ v, Dm * |v i| * maxwellian s.mass kB T n 0 v) / n = Dm * thermalSpeed s.mass kB T /
+        √Real.pi := by
   simp only [mul_assoc, integral_const_mul]
   rw [s.integral_abs_mul_maxwellian kB hT]
   field_simp

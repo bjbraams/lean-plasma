@@ -60,6 +60,8 @@ The exchange of energy stops when the temperatures are equal.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Laplacian LineDeriv SchwartzMap Filter Topology
@@ -433,8 +435,8 @@ variable (a b : Species) (kB : BoltzmannConstant) {Ta Tb : Temperature}
 with the Maxwellian species `b`. The force is opposite to the difference of the mean velocities. -/
 lemma momentumExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ na nb : ℝ)
     (ua ub e : EuclideanSpace ℝ (Fin 3)) {c : ℝ}
-    (hc : c = √(a.thermalSpeed kB Ta ^ 2 + b.thermalSpeed kB Tb ^ 2)) :
-    landauCollisionRate a b κ (a.maxwellian kB Ta na ua) (b.maxwellian kB Tb nb ub)
+    (hc : c = √(thermalSpeed a.mass kB Ta ^ 2 + thermalSpeed b.mass kB Tb ^ 2)) :
+    landauCollisionRate a b κ (maxwellian a.mass kB Ta na ua) (maxwellian b.mass kB Tb nb ub)
         (fun v => a.mass * ⟪e, v⟫_ℝ) =
       -(4 * κ * na * nb * (1 / a.mass + 1 / b.mass) * chandrasekhar (‖ua - ub‖ / c) /
         (c ^ 2 * ‖ua - ub‖)) * ⟪e, ua - ub⟫_ℝ := by
@@ -446,7 +448,7 @@ lemma momentumExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) 
 /-- Maxwellians with the same mean velocity exchange no momentum. -/
 lemma momentumExchange_maxwellian_self (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ na nb : ℝ)
     (u e : EuclideanSpace ℝ (Fin 3)) :
-    landauCollisionRate a b κ (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u)
+    landauCollisionRate a b κ (maxwellian a.mass kB Ta na u) (maxwellian b.mass kB Tb nb u)
       (fun v => a.mass * ⟪e, v⟫_ℝ) = 0 := by
   rw [momentumExchange_maxwellian a b kB hTa hTb κ na nb u u e rfl, sub_self, inner_zero_right,
     mul_zero]
@@ -474,7 +476,8 @@ private lemma inv_mass_smul_gradient_energy (a : Species) (u v : EuclideanSpace 
 private lemma integrable_inner_landauFlux_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ))
     {na nb : ℝ} (hna : 0 < na) (hnb : 0 < nb) (u : EuclideanSpace ℝ (Fin 3)) :
     Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-      ⟪p.1 - u, landauFlux a b (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u) p.1 p.2⟫_ℝ := by
+      ⟪p.1 - u, landauFlux a b (maxwellian a.mass kB Ta na u) (maxwellian b.mass kB Tb nb u)
+        p.1 p.2⟫_ℝ := by
   refine integrable_inner_landauFlux a b (a.isAdmissibleDensity_maxwellian kB hTa hna u)
     (b.isAdmissibleDensity_maxwellian kB hTb hnb u) (by fun_prop) (C := 1 + ‖u‖) (k := 1)
       fun p => ?_
@@ -549,22 +552,22 @@ private lemma integral_inner_gradient_rosenbluthH (f g : 𝓢(EuclideanSpace ℝ
 the Maxwellian species `b` that has the same mean velocity. -/
 lemma energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (κ : ℝ) {na nb : ℝ}
     (hna : 0 < na) (hnb : 0 < nb) (u : EuclideanSpace ℝ (Fin 3)) {c : ℝ}
-    (hc : c = √(a.thermalSpeed kB Ta ^ 2 + b.thermalSpeed kB Tb ^ 2)) :
-    landauCollisionRate a b κ (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u)
+    (hc : c = √(thermalSpeed a.mass kB Ta ^ 2 + thermalSpeed b.mass kB Tb ^ 2)) :
+    landauCollisionRate a b κ (maxwellian a.mass kB Ta na u) (maxwellian b.mass kB Tb nb u)
         (fun v => a.mass * ‖v - u‖ ^ 2 / 2) =
       8 * κ * na * nb * (kB * (Tb : ℝ) - kB * (Ta : ℝ)) /
         (√Real.pi * a.mass * b.mass * c ^ 3) := by
   have hma := a.mass_ne_zero
   have hmb := b.mass_ne_zero
-  set va := a.thermalSpeed kB Ta with hva
-  set vb := b.thermalSpeed kB Tb with hvb
-  have hva0 : 0 < va := a.thermalSpeed_pos kB Ta hTa
-  have hvb0 : 0 < vb := b.thermalSpeed_pos kB Tb hTb
+  set va := thermalSpeed a.mass kB Ta with hva
+  set vb := thermalSpeed b.mass kB Tb with hvb
+  have hva0 : 0 < va := thermalSpeed_pos a.mass_pos kB Ta hTa
+  have hvb0 : 0 < vb := thermalSpeed_pos b.mass_pos kB Tb hTb
   have hc0 : 0 < c := hc ▸ sqrt_add_sq_pos hva0 vb
   set f := thermalGaussian hva0 na u with hf
   set g := thermalGaussian hvb0 nb u with hg
-  have hfM : a.maxwellian kB Ta na u = f := maxwellian_eq_thermalGaussian _ _ a kB hTa
-  have hgM : b.maxwellian kB Tb nb u = g := maxwellian_eq_thermalGaussian _ _ b kB hTb
+  have hfM : maxwellian a.mass kB Ta na u = f := maxwellian_eq_thermalGaussian _ _ a kB hTa
+  have hgM : maxwellian b.mass kB Tb nb u = g := maxwellian_eq_thermalGaussian _ _ b kB hTb
   have hgrad := inv_mass_smul_gradient_energy a u
   have hover : ∫ v, f v * g v = na * (nb / (√Real.pi * c) ^ 3) := by
     have h1 := integral_thermalGaussian_mul hva0 hvb0 na nb u u 0
@@ -577,10 +580,10 @@ lemma energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (�
   simp only [hgrad, hf, hg, inner_sub_flux_thermalGaussian a b hva0 hvb0 hna nb u]
   rw [integral_const_mul, integral_inner_gradient_rosenbluthH, ← hf, ← hg, hover]
   have h1 : a.mass * va ^ 2 = 2 * (kB * Ta) := by
-    rw [hva, thermalSpeed_sq]
+    rw [hva, thermalSpeed_sq a.mass_pos]
     field_simp
   have h2 : b.mass * vb ^ 2 = 2 * (kB * Tb) := by
-    rw [hvb, thermalSpeed_sq]
+    rw [hvb, thermalSpeed_sq b.mass_pos]
     field_simp
   have hpi : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_nonneg
   have hp0 : √Real.pi ≠ 0 := by positivity
@@ -597,12 +600,12 @@ lemma energyExchange_maxwellian (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) (�
 the temperatures are equal. -/
 lemma energyExchange_maxwellian_eq_zero_iff (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : ℝ)) {κ : ℝ}
     (hκ : κ ≠ 0) {na nb : ℝ} (hna : 0 < na) (hnb : 0 < nb) (u : EuclideanSpace ℝ (Fin 3)) :
-    landauCollisionRate a b κ (a.maxwellian kB Ta na u) (b.maxwellian kB Tb nb u)
+    landauCollisionRate a b κ (maxwellian a.mass kB Ta na u) (maxwellian b.mass kB Tb nb u)
       (fun v => a.mass * ‖v - u‖ ^ 2 / 2) = 0 ↔ Ta = Tb := by
   rw [energyExchange_maxwellian a b kB hTa hTb κ hna hnb u rfl]
   have hma := a.mass_pos
   have hmb := b.mass_pos
-  have hc := sqrt_add_sq_pos (a.thermalSpeed_pos kB Ta hTa) (b.thermalSpeed kB Tb)
+  have hc := sqrt_add_sq_pos (thermalSpeed_pos a.mass_pos kB Ta hTa) (thermalSpeed b.mass kB Tb)
   rw [div_eq_zero_iff, or_iff_left (by positivity), mul_eq_zero, or_iff_right (by positivity),
     sub_eq_zero, mul_right_inj' kB.val_pos.ne']
   exact ⟨fun h => (Temperature.ext (NNReal.coe_injective h)).symm, fun h => by rw [h]⟩

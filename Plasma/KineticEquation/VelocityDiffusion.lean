@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
-public import Plasma.VelocityDistribution.RelativeEntropy
+public import Plasma.KineticTheory.VelocityDistribution.RelativeEntropy
+public import Plasma.Species.Basic
 import TauCeti.Analysis.PDE.HeatKernel.Basic
 /-!
 
@@ -46,7 +47,9 @@ temperature.
 
 namespace Plasma
 
-open MeasureTheory VelocityDistribution Laplacian
+open KineticTheory
+
+open MeasureTheory KineticTheory.VelocityDistribution Laplacian
 
 namespace Species
 
@@ -62,24 +65,27 @@ variable (s : Species) (kB : BoltzmannConstant) {T T₁ T₂ : Temperature} {n f
 /-- The entropy density of a Maxwellian is `n k_B (3/2 - log (n / (√π v_t)³ / f₀))`, where `v_t` is
 the thermal speed. -/
 lemma entropy_maxwellian (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀) :
-    entropy kB f₀ (s.maxwellian kB T n u) =
-      n * kB * (3 / 2 - Real.log (n / (√Real.pi * s.thermalSpeed kB T) ^ 3 / f₀)) := by
+    entropy kB f₀ (maxwellian s.mass kB T n u) =
+      n * kB * (3 / 2 - Real.log (n / (√Real.pi * thermalSpeed s.mass kB T) ^ 3 / f₀)) := by
   have hm := s.mass_ne_zero
   have hk : (kB : ℝ) * T ≠ 0 := (mul_pos kB.val_pos hT).ne'
-  rw [entropy, s.integral_mul_log_maxwellian kB hT hn hf₀ (s.integrable_maxwellian kB hT)
-    (s.integrable_norm_sq_mul_maxwellian kB hT) (s.meanVelocity_maxwellian kB hT hn.ne'),
-    s.density_maxwellian kB hT, s.pressure_maxwellian kB hT hn.ne', thermalSpeed_sq]
+  rw [entropy, integral_mul_log_maxwellian s.mass_pos kB hT hn hf₀
+      (integrable_maxwellian s.mass_pos kB hT)
+    (integrable_norm_sq_mul_maxwellian s.mass_pos kB hT)
+        (meanVelocity_maxwellian s.mass_pos kB hT hn.ne'),
+    density_maxwellian s.mass_pos kB hT, pressure_maxwellian s.mass_pos kB hT hn.ne',
+        thermalSpeed_sq s.mass_pos]
   field_simp
   ring
 
 /-- At equal density the entropy of a Maxwellian increases with temperature. -/
 lemma entropy_maxwellian_lt (h₁ : 0 < (T₁ : ℝ)) (h : (T₁ : ℝ) < T₂) (hn : 0 < n) (hf₀ : 0 < f₀) :
-    entropy kB f₀ (s.maxwellian kB T₁ n u) < entropy kB f₀ (s.maxwellian kB T₂ n u) := by
-  have hv₁ := s.thermalSpeed_pos kB T₁ h₁
-  have hv₂ := s.thermalSpeed_pos kB T₂ (h₁.trans h)
-  have hv : s.thermalSpeed kB T₁ < s.thermalSpeed kB T₂ := by
+    entropy kB f₀ (maxwellian s.mass kB T₁ n u) < entropy kB f₀ (maxwellian s.mass kB T₂ n u) := by
+  have hv₁ := thermalSpeed_pos s.mass_pos kB T₁ h₁
+  have hv₂ := thermalSpeed_pos s.mass_pos kB T₂ (h₁.trans h)
+  have hv : thermalSpeed s.mass kB T₁ < thermalSpeed s.mass kB T₂ := by
     refine lt_of_pow_lt_pow_left₀ 2 hv₂.le ?_
-    rw [thermalSpeed_sq, thermalSpeed_sq]
+    rw [thermalSpeed_sq s.mass_pos, thermalSpeed_sq s.mass_pos]
     have := s.mass_pos
     have := kB.val_pos
     gcongr
@@ -97,15 +103,16 @@ lemma entropy_maxwellian_lt (h₁ : 0 < (T₁ : ℝ)) (h : (T₁ : ℝ) < T₂) 
 /-- The Maxwellian is the heat kernel about the mean velocity at the time `v_T² / 4`, times the
 density. -/
 private lemma maxwellian_eq_heatKernel (hT : 0 < (T : ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
-    s.maxwellian kB T n u v =
-      n * TauCeti.heatKernel (s.thermalSpeed kB T ^ 2 / 4) (v - u) := by
-  have hv := s.thermalSpeed_pos kB T hT
-  have h4 : 4 * Real.pi * (s.thermalSpeed kB T ^ 2 / 4) = (√Real.pi * s.thermalSpeed kB T) ^ 2 := by
+    maxwellian s.mass kB T n u v =
+      n * TauCeti.heatKernel (thermalSpeed s.mass kB T ^ 2 / 4) (v - u) := by
+  have hv := thermalSpeed_pos s.mass_pos kB T hT
+  have h4 : 4 * Real.pi * (thermalSpeed s.mass kB T ^ 2 / 4) =
+      (√Real.pi * thermalSpeed s.mass kB T) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt Real.pi_pos.le]
     ring
-  have hp : 0 < √Real.pi * s.thermalSpeed kB T := by positivity
-  have hpow : ((√Real.pi * s.thermalSpeed kB T) ^ 2) ^ (-((3 : ℕ) : ℝ) / 2) =
-      ((√Real.pi * s.thermalSpeed kB T) ^ 3)⁻¹ := by
+  have hp : 0 < √Real.pi * thermalSpeed s.mass kB T := by positivity
+  have hpow : ((√Real.pi * thermalSpeed s.mass kB T) ^ 2) ^ (-((3 : ℕ) : ℝ) / 2) =
+      ((√Real.pi * thermalSpeed s.mass kB T) ^ 3)⁻¹ := by
     rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hp.le,
       show ((2 : ℕ) : ℝ) * (-((3 : ℕ) : ℝ) / 2) = -((3 : ℕ) : ℝ) by push_cast; ring,
       Real.rpow_neg hp.le, Real.rpow_natCast]
@@ -119,25 +126,25 @@ velocity, `∂f/∂t = D Δ f`. -/
 lemma hasDerivAt_maxwellian_diffusion {D T₀ : ℝ} {T : ℝ → Temperature}
     (hT : ∀ t, 0 ≤ t → (T t : ℝ) = T₀ + 2 * s.mass * D * t / kB) (hD : 0 < D) (hT₀ : 0 < T₀)
     {t : ℝ} (ht : 0 < t) (v : EuclideanSpace ℝ (Fin 3)) :
-    HasDerivAt (fun t => s.maxwellian kB (T t) n u v)
-      (D * Δ (s.maxwellian kB (T t) n u) v) t := by
+    HasDerivAt (fun t => maxwellian s.mass kB (T t) n u v)
+      (D * Δ (maxwellian s.mass kB (T t) n u) v) t := by
   have hm := s.mass_pos
   have hk := kB.val_pos
   have hpos {r : ℝ} (hr : 0 ≤ r) : 0 < (T r : ℝ) := by
     rw [hT r hr]
     positivity
   have hvt {r : ℝ} (hr : 0 ≤ r) :
-      s.thermalSpeed kB (T r) ^ 2 / 4 = kB * T₀ / (2 * s.mass) + D * r := by
-    rw [thermalSpeed_sq, hT r hr]
+      thermalSpeed s.mass kB (T r) ^ 2 / 4 = kB * T₀ / (2 * s.mass) + D * r := by
+    rw [thermalSpeed_sq s.mass_pos, hT r hr]
     field_simp
     ring
   have hτ : 0 < kB * T₀ / (2 * s.mass) + D * t := by positivity
   have hh := ((TauCeti.hasDerivAt_heatKernel hτ (v - u)).comp t
     (((hasDerivAt_id t).const_mul D).const_add (kB * T₀ / (2 * s.mass)))).const_mul n
-  have hl : Δ (s.maxwellian kB (T t) n u) v =
+  have hl : Δ (maxwellian s.mass kB (T t) n u) v =
       n * Δ (TauCeti.heatKernel (kB * T₀ / (2 * s.mass) + D * t) :
         EuclideanSpace ℝ (Fin 3) → ℝ) (v - u) := by
-    have hfun : s.maxwellian kB (T t) n u = n • fun v : EuclideanSpace ℝ (Fin 3) =>
+    have hfun : maxwellian s.mass kB (T t) n u = n • fun v : EuclideanSpace ℝ (Fin 3) =>
         TauCeti.heatKernel (kB * T₀ / (2 * s.mass) + D * t) (v - u) := by
       funext v
       rw [s.maxwellian_eq_heatKernel kB (hpos ht.le), hvt ht.le]
@@ -148,7 +155,7 @@ lemma hasDerivAt_maxwellian_diffusion {D T₀ : ℝ} {T : ℝ → Temperature}
     rw [hfun, InnerProductSpace.laplacian_smul _ hc.contDiffAt]
     simp only [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis,
       iteratedFDeriv_comp_sub, smul_eq_mul]
-  have hev : (fun t => s.maxwellian kB (T t) n u v) =ᶠ[nhds t]
+  have hev : (fun t => maxwellian s.mass kB (T t) n u v) =ᶠ[nhds t]
       fun t => n * TauCeti.heatKernel (kB * T₀ / (2 * s.mass) + D * t) (v - u) := by
     filter_upwards [lt_mem_nhds ht] with r hr
     rw [s.maxwellian_eq_heatKernel kB (hpos hr.le), hvt hr.le]
@@ -162,7 +169,7 @@ strictly in time. -/
 lemma entropy_diffusion_strictMonoOn {D T₀ : ℝ} {T : ℝ → Temperature}
     (hT : ∀ t, 0 ≤ t → (T t : ℝ) = T₀ + 2 * s.mass * D * t / kB) (hD : 0 < D) (hT₀ : 0 < T₀)
     (hn : 0 < n) (hf₀ : 0 < f₀) :
-    StrictMonoOn (fun t => entropy kB f₀ (s.maxwellian kB (T t) n u)) (Set.Ici 0) := by
+    StrictMonoOn (fun t => entropy kB f₀ (maxwellian s.mass kB (T t) n u)) (Set.Ici 0) := by
   intro t₁ h₁ t₂ h₂ h
   have hm := s.mass_pos
   have hk := kB.val_pos

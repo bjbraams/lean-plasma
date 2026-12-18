@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.KineticEquation.Basic
-public import Plasma.VelocityDistribution.Moments
+public import Plasma.KineticTheory.VelocityDistribution.Moments
 import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
@@ -56,9 +56,12 @@ integral and the integration by parts. A Maxwellian does not satisfy this hypoth
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 /-!
 
@@ -340,11 +343,12 @@ lemma IsKineticSolution.moment_equation (h : s.IsKineticSolution (s.lorentzForce
 end Species
 
 /-- The particle flux `∫ v f dv`, defined by components. -/
-noncomputable def VelocityDistribution.particleFlux (f : VelocityDistribution) :
+noncomputable def KineticTheory.VelocityDistribution.particleFlux (f : VelocityDistribution) :
     EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun i => ∫ v, v i * f v
 
 /-- The particle flux is the product of the density and the mean velocity. -/
-lemma VelocityDistribution.particleFlux_eq {f : VelocityDistribution} (hn : density f ≠ 0) :
+lemma KineticTheory.VelocityDistribution.particleFlux_eq {f : VelocityDistribution}
+    (hn : density f ≠ 0) :
     particleFlux f = density f • meanVelocity f := by
   ext i
   exact integral_apply_mul hn i
@@ -395,7 +399,7 @@ the electric and magnetic force and by collisions. -/
 lemma IsKineticSolution.momentum_balance (h : s.IsKineticSolution (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => s.mass * particleFlux (f t x) i) t +
-        ∑ j, ∂[j] (fun x => momentumFlux (f t x) s i j) x =
+        ∑ j, ∂[j] (fun x => momentumFlux (f t x) s.mass i j) x =
       s.charge * (density (f t x) * E t x i + (particleFlux (f t x) ⨯ₑ₃ B t x) i) +
         ∫ v, s.mass * v i * C t x v := by
   have hg : ContDiff ℝ 1 fun v : EuclideanSpace ℝ (Fin 3) => s.mass * v i := by fun_prop
@@ -417,7 +421,8 @@ lemma IsKineticSolution.momentum_balance (h : s.IsKineticSolution (s.lorentzForc
 by the work of the electric field on the particles and by collisions. -/
 lemma IsKineticSolution.energy_balance (h : s.IsKineticSolution (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (t : Time) (x : Space) :
-    ∂ₜ (fun t => kineticEnergyDensity (f t x) s) t + (∇ ⬝ fun x => energyFlux (f t x) s) x =
+    ∂ₜ (fun t => kineticEnergyDensity (f t x) s.mass) t +
+        (∇ ⬝ fun x => energyFlux (f t x) s.mass) x =
       s.charge * ⟪E t x, particleFlux (f t x)⟫_ℝ + ∫ v, s.kineticEnergy v * C t x v := by
   have hg : ContDiff ℝ 1 s.kineticEnergy := contDiff_const.mul (contDiff_norm_sq ℝ)
   have hfd (v : EuclideanSpace ℝ (Fin 3)) :

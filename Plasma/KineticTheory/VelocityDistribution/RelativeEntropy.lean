@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.InformationTheory.KullbackLeibler.KLFun
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
 /-!
 
 # The entropy of a velocity distribution
@@ -31,11 +31,13 @@ Wherever `f` vanishes the product `f log f` is zero.
 
 ## ii. Key results
 
-- `Plasma.VelocityDistribution.relativeEntropy_nonneg` : The relative entropy is not negative.
-- `Plasma.VelocityDistribution.relativeEntropy_eq_zero_iff` : It vanishes only for distributions
-  that are equal almost everywhere.
-- `Plasma.Species.entropy_le_entropy_maxwellian` : The Maxwellian maximizes the entropy.
-- `Plasma.Species.entropy_eq_entropy_maxwellian_iff` : The Maxwellian is the unique maximizer.
+- `Plasma.KineticTheory.VelocityDistribution.relativeEntropy_nonneg` : The relative entropy is not
+  negative.
+- `Plasma.KineticTheory.VelocityDistribution.relativeEntropy_eq_zero_iff` : It vanishes only for
+  distributions that are equal almost everywhere.
+- `Plasma.KineticTheory.entropy_le_entropy_maxwellian` : The Maxwellian maximizes the entropy.
+- `Plasma.KineticTheory.entropy_eq_entropy_maxwellian_iff` : The Maxwellian is the unique
+  maximizer.
 
 ## iii. Table of contents
 
@@ -53,7 +55,7 @@ Wherever `f` vanishes the product `f log f` is zero.
 
 namespace Plasma
 
-open ClassicalMechanics ClassicalMechanics.ChargedParticle
+namespace KineticTheory
 
 open MeasureTheory InformationTheory
 
@@ -134,40 +136,42 @@ end VelocityDistribution
 
 -/
 
-namespace Species
+section Maxwellian
 
 open VelocityDistribution
 
-variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n f₀ : ℝ}
+variable {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant) {T : Temperature} {n f₀ : ℝ}
   {u : EuclideanSpace ℝ (Fin 3)} {f : VelocityDistribution}
+include hm
 
 /-- The Maxwellian of positive density is positive at every velocity. -/
 lemma maxwellian_pos (hT : 0 < (T : ℝ)) (hn : 0 < n) (v : EuclideanSpace ℝ (Fin 3)) :
-    0 < s.maxwellian kB T n u v := by
-  have h := s.thermalSpeed_pos kB T hT
+    0 < maxwellian m kB T n u v := by
+  have h := thermalSpeed_pos hm kB T hT
   rw [maxwellian]
   positivity
 
 /-- A Maxwellian is integrable. -/
-lemma integrable_maxwellian (hT : 0 < (T : ℝ)) : Integrable (s.maxwellian kB T n u) := by
-  rw [maxwellian_eq_gaussianDistribution]
-  exact integrable_gaussianDistribution fun _ => s.velocityVariance_ne_zero kB hT
+lemma integrable_maxwellian (hT : 0 < (T : ℝ)) : Integrable (maxwellian m kB T n u) := by
+  rw [maxwellian_eq_gaussianDistribution hm]
+  exact integrable_gaussianDistribution fun _ => velocityVariance_ne_zero hm kB hT
 
 /-- The kinetic energy of a Maxwellian is finite. -/
 lemma integrable_norm_sq_mul_maxwellian (hT : 0 < (T : ℝ)) :
-    Integrable fun v => ‖v‖ ^ 2 * s.maxwellian kB T n u v := by
-  rw [maxwellian_eq_gaussianDistribution]
-  exact integrable_norm_sq_mul_gaussianDistribution fun _ => s.velocityVariance_ne_zero kB hT
+    Integrable fun v => ‖v‖ ^ 2 * maxwellian m kB T n u v := by
+  rw [maxwellian_eq_gaussianDistribution hm]
+  exact integrable_norm_sq_mul_gaussianDistribution fun _ => velocityVariance_ne_zero hm kB hT
 
 /-- The logarithm of a Maxwellian is a quadratic function of the velocity. -/
 lemma log_maxwellian_div (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
-    (v : EuclideanSpace ℝ (Fin 3)) : Real.log (s.maxwellian kB T n u v / f₀) =
-      Real.log (n / (√Real.pi * s.thermalSpeed kB T) ^ 3 / f₀) -
-        ‖v - u‖ ^ 2 / s.thermalSpeed kB T ^ 2 := by
-  have h := s.thermalSpeed_pos kB T hT
+    (v : EuclideanSpace ℝ (Fin 3)) : Real.log (maxwellian m kB T n u v / f₀) =
+      Real.log (n / (√Real.pi * thermalSpeed m kB T) ^ 3 / f₀) -
+        ‖v - u‖ ^ 2 / thermalSpeed m kB T ^ 2 := by
+  have h := thermalSpeed_pos hm kB T hT
   rw [maxwellian, mul_div_right_comm, Real.log_mul (by positivity) (Real.exp_ne_zero _),
     Real.log_exp, ← sub_eq_add_neg]
 
+omit hm in
 /-- A distribution function with finite density and energy has a finite second moment about any
 velocity `u`. -/
 private lemma integrable_norm_sub_sq (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) :
@@ -182,10 +186,10 @@ private lemma integrable_norm_sub_sq (h0 : Integrable f) (h2 : Integrable fun v 
 density and energy. -/
 private lemma integrable_mul_log_maxwellian (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
     (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) :
-    Integrable fun v => f v * Real.log (s.maxwellian kB T n u v / f₀) := by
-  simp only [s.log_maxwellian_div kB hT hn hf₀, mul_sub]
+    Integrable fun v => f v * Real.log (maxwellian m kB T n u v / f₀) := by
+  simp only [log_maxwellian_div hm kB hT hn hf₀, mul_sub]
   refine (h0.mul_const _).sub
-    (((integrable_norm_sub_sq (u := u) h0 h2).div_const (s.thermalSpeed kB T ^ 2)).congr
+    (((integrable_norm_sub_sq (u := u) h0 h2).div_const (thermalSpeed m kB T ^ 2)).congr
       (Filter.Eventually.of_forall fun v => ?_))
   ring
 
@@ -193,17 +197,17 @@ private lemma integrable_mul_log_maxwellian (hT : 0 < (T : ℝ)) (hn : 0 < n) (h
 the pressure of the distribution with which the mean is formed. -/
 lemma integral_mul_log_maxwellian (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
     (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v) (hu : meanVelocity f = u) :
-    ∫ v, f v * Real.log (s.maxwellian kB T n u v / f₀) =
-      density f * Real.log (n / (√Real.pi * s.thermalSpeed kB T) ^ 3 / f₀) -
-        3 / s.mass * pressure f s / s.thermalSpeed kB T ^ 2 := by
-  have hm := s.mass_ne_zero
-  have hp := pressure_eq_integral s h0 h2
+    ∫ v, f v * Real.log (maxwellian m kB T n u v / f₀) =
+      density f * Real.log (n / (√Real.pi * thermalSpeed m kB T) ^ 3 / f₀) -
+        3 / m * pressure f m / thermalSpeed m kB T ^ 2 := by
+  have hm0 := hm.ne'
+  have hp := pressure_eq_integral m h0 h2
   rw [hu] at hp
-  have hi := (integrable_norm_sub_sq (u := u) h0 h2).div_const (s.thermalSpeed kB T ^ 2)
-  have hv (v : EuclideanSpace ℝ (Fin 3)) : f v * Real.log (s.maxwellian kB T n u v / f₀) =
-      f v * Real.log (n / (√Real.pi * s.thermalSpeed kB T) ^ 3 / f₀) -
-        ‖v - u‖ ^ 2 * f v / s.thermalSpeed kB T ^ 2 := by
-    rw [s.log_maxwellian_div kB hT hn hf₀]
+  have hi := (integrable_norm_sub_sq (u := u) h0 h2).div_const (thermalSpeed m kB T ^ 2)
+  have hv (v : EuclideanSpace ℝ (Fin 3)) : f v * Real.log (maxwellian m kB T n u v / f₀) =
+      f v * Real.log (n / (√Real.pi * thermalSpeed m kB T) ^ 3 / f₀) -
+        ‖v - u‖ ^ 2 * f v / thermalSpeed m kB T ^ 2 := by
+    rw [log_maxwellian_div hm kB hT hn hf₀]
     ring
   simp only [hv]
   rw [integral_sub (h0.mul_const _) hi, integral_mul_const, integral_div, hp, density]
@@ -214,26 +218,26 @@ and pressure by `k_B` times the relative entropy. -/
 lemma entropy_maxwellian_sub_entropy (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
     (hf : ∀ v, 0 ≤ f v) (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
     (hl : Integrable fun v => f v * Real.log (f v / f₀)) (hd : density f = n)
-    (hu : meanVelocity f = u) (hp : pressure f s = n * (kB * T)) :
-    Integrable (fun v => f v * Real.log (f v / s.maxwellian kB T n u v)) ∧
-      entropy kB f₀ (s.maxwellian kB T n u) - entropy kB f₀ f =
-        kB * relativeEntropy f (s.maxwellian kB T n u) := by
-  have hM := s.maxwellian_pos kB (u := u) hT hn
-  have hMi := s.integrable_mul_log_maxwellian kB (u := u) hT hn hf₀ h0 h2
-  have hv (v : EuclideanSpace ℝ (Fin 3)) : f v * Real.log (f v / s.maxwellian kB T n u v) =
-      f v * Real.log (f v / f₀) - f v * Real.log (s.maxwellian kB T n u v / f₀) := by
+    (hu : meanVelocity f = u) (hp : pressure f m = n * (kB * T)) :
+    Integrable (fun v => f v * Real.log (f v / maxwellian m kB T n u v)) ∧
+      entropy kB f₀ (maxwellian m kB T n u) - entropy kB f₀ f =
+        kB * relativeEntropy f (maxwellian m kB T n u) := by
+  have hM := maxwellian_pos hm kB (u := u) hT hn
+  have hMi := integrable_mul_log_maxwellian hm kB (u := u) hT hn hf₀ h0 h2
+  have hv (v : EuclideanSpace ℝ (Fin 3)) : f v * Real.log (f v / maxwellian m kB T n u v) =
+      f v * Real.log (f v / f₀) - f v * Real.log (maxwellian m kB T n u v / f₀) := by
     rcases (hf v).eq_or_lt with h | h
     · simp [← h]
     · rw [Real.log_div h.ne' (hM v).ne', Real.log_div h.ne' hf₀.ne',
         Real.log_div (hM v).ne' hf₀.ne']
       ring
   refine ⟨by simp only [hv]; exact hl.sub hMi, ?_⟩
-  have hMean : ∫ v, f v * Real.log (s.maxwellian kB T n u v / f₀) =
-      ∫ v, s.maxwellian kB T n u v * Real.log (s.maxwellian kB T n u v / f₀) := by
-    rw [s.integral_mul_log_maxwellian kB hT hn hf₀ h0 h2 hu,
-      s.integral_mul_log_maxwellian kB hT hn hf₀ (s.integrable_maxwellian kB hT)
-        (s.integrable_norm_sq_mul_maxwellian kB hT) (s.meanVelocity_maxwellian kB hT hn.ne'),
-      s.density_maxwellian kB hT, s.pressure_maxwellian kB hT hn.ne', hd, hp]
+  have hMean : ∫ v, f v * Real.log (maxwellian m kB T n u v / f₀) =
+      ∫ v, maxwellian m kB T n u v * Real.log (maxwellian m kB T n u v / f₀) := by
+    rw [integral_mul_log_maxwellian hm kB hT hn hf₀ h0 h2 hu,
+      integral_mul_log_maxwellian hm kB hT hn hf₀ (integrable_maxwellian hm kB hT)
+        (integrable_norm_sq_mul_maxwellian hm kB hT) (meanVelocity_maxwellian hm kB hT hn.ne'),
+      density_maxwellian hm kB hT, pressure_maxwellian hm kB hT hn.ne', hd, hp]
   rw [relativeEntropy, entropy, entropy, ← hMean]
   simp only [hv]
   rw [integral_sub hl hMi]
@@ -244,26 +248,28 @@ largest entropy. -/
 lemma entropy_le_entropy_maxwellian (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
     (hf : ∀ v, 0 ≤ f v) (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
     (hl : Integrable fun v => f v * Real.log (f v / f₀)) (hd : density f = n)
-    (hu : meanVelocity f = u) (hp : pressure f s = n * (kB * T)) :
-    entropy kB f₀ f ≤ entropy kB f₀ (s.maxwellian kB T n u) := by
-  obtain ⟨hi, h⟩ := s.entropy_maxwellian_sub_entropy kB hT hn hf₀ hf h0 h2 hl hd hu hp
+    (hu : meanVelocity f = u) (hp : pressure f m = n * (kB * T)) :
+    entropy kB f₀ f ≤ entropy kB f₀ (maxwellian m kB T n u) := by
+  obtain ⟨hi, h⟩ := entropy_maxwellian_sub_entropy hm kB hT hn hf₀ hf h0 h2 hl hd hu hp
   rw [← sub_nonneg, h]
-  exact mul_nonneg kB.val_nonneg (relativeEntropy_nonneg hf (s.maxwellian_pos kB hT hn) h0
-    (s.integrable_maxwellian kB hT) (by rw [hd, s.density_maxwellian kB hT]) hi)
+  exact mul_nonneg kB.val_nonneg (relativeEntropy_nonneg hf (maxwellian_pos hm kB hT hn) h0
+    (integrable_maxwellian hm kB hT) (by rw [hd, density_maxwellian hm kB hT]) hi)
 
 /-- Among the distributions with given density, mean velocity and pressure, only the Maxwellian
 attains the largest entropy. -/
 lemma entropy_eq_entropy_maxwellian_iff (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)
     (hf : ∀ v, 0 ≤ f v) (h0 : Integrable f) (h2 : Integrable fun v => ‖v‖ ^ 2 * f v)
     (hl : Integrable fun v => f v * Real.log (f v / f₀)) (hd : density f = n)
-    (hu : meanVelocity f = u) (hp : pressure f s = n * (kB * T)) :
-    entropy kB f₀ f = entropy kB f₀ (s.maxwellian kB T n u) ↔
-      f =ᵐ[volume] s.maxwellian kB T n u := by
-  obtain ⟨hi, h⟩ := s.entropy_maxwellian_sub_entropy kB hT hn hf₀ hf h0 h2 hl hd hu hp
+    (hu : meanVelocity f = u) (hp : pressure f m = n * (kB * T)) :
+    entropy kB f₀ f = entropy kB f₀ (maxwellian m kB T n u) ↔
+      f =ᵐ[volume] maxwellian m kB T n u := by
+  obtain ⟨hi, h⟩ := entropy_maxwellian_sub_entropy hm kB hT hn hf₀ hf h0 h2 hl hd hu hp
   rw [eq_comm, ← sub_eq_zero, h, mul_eq_zero, or_iff_right kB.val_pos.ne']
-  exact relativeEntropy_eq_zero_iff hf (s.maxwellian_pos kB hT hn) h0
-    (s.integrable_maxwellian kB hT) (by rw [hd, s.density_maxwellian kB hT]) hi
+  exact relativeEntropy_eq_zero_iff hf (maxwellian_pos hm kB hT hn) h0
+    (integrable_maxwellian hm kB hT) (by rw [hd, density_maxwellian hm kB hT]) hi
 
-end Species
+end Maxwellian
+
+end KineticTheory
 
 end Plasma

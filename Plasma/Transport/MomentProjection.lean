@@ -84,6 +84,8 @@ There is no magnetic field in this module. The streaming terms enter through the
 
 namespace Plasma
 
+open KineticTheory
+
 open InnerProductSpace MeasureTheory Filter Topology
 
 variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
@@ -99,13 +101,13 @@ variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ)
 `T` and the common mean velocity `u`. -/
 noncomputable def perturbedMaxwellian (T : Temperature) (ε : ℝ) (h : trialSpace ι) (a : ι)
     (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  (s a).maxwellian kB T (n a) u v * (1 + ε * h.1 a v)
+  maxwellian (s a).mass kB T (n a) u v * (1 + ε * h.1 a v)
 
 /-- The moment with the test functions `ψ` of the part of the collision operator that is quadratic
 in the perturbation `h`. -/
 noncomputable def quadraticCollisionMoment (T : Temperature) (h ψ : trialSpace ι) : ℝ :=
   -(1 / 2) * ∑ a, ∑ b, κ a b * ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
-    (s a).maxwellian kB T (n a) u p.1 * (s b).maxwellian kB T (n b) u p.2 *
+    maxwellian (s a).mass kB T (n a) u p.1 * maxwellian (s b).mass kB T (n b) u p.2 *
       ⟪collisionDifference (s a) (s b) (ψ.1 a) (ψ.1 b) p.1 p.2,
         landauTensor (p.1 - p.2) ((h.1 b p.2 / (s a).mass) • gradient (h.1 a) p.1 -
           (h.1 a p.1 / (s b).mass) • gradient (h.1 b) p.2)⟫_ℝ
@@ -118,15 +120,16 @@ private lemma integral_inner_flux_perturbation (a b : Species) (kB : BoltzmannCo
     (hk : IsTrialFunction k) (ε : ℝ)
     {w : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hw : Measurable w) (hwg : HasPolynomialGrowth w) :
-    Integrable (fun p => ⟪w p, landauFlux a b (fun v => a.maxwellian kB T n u v * (1 + ε * h v))
-        (fun v => b.maxwellian kB T n' u v * (1 + ε * k v)) p.1 p.2⟫_ℝ) ∧
-      ∫ p, ⟪w p, landauFlux a b (fun v => a.maxwellian kB T n u v * (1 + ε * h v))
-        (fun v => b.maxwellian kB T n' u v * (1 + ε * k v)) p.1 p.2⟫_ℝ =
+    Integrable
+        (fun p => ⟪w p, landauFlux a b (fun v => maxwellian a.mass kB T n u v * (1 + ε * h v))
+        (fun v => maxwellian b.mass kB T n' u v * (1 + ε * k v)) p.1 p.2⟫_ℝ) ∧
+      ∫ p, ⟪w p, landauFlux a b (fun v => maxwellian a.mass kB T n u v * (1 + ε * h v))
+        (fun v => maxwellian b.mass kB T n' u v * (1 + ε * k v)) p.1 p.2⟫_ℝ =
       ε * (∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
-        a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+        maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
           ⟪w p, landauTensor (p.1 - p.2) (collisionDifference a b h k p.1 p.2)⟫_ℝ) +
       ε ^ 2 * ∫ p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
-        a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+        maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
           ⟪w p, landauTensor (p.1 - p.2) ((k p.2 / a.mass) • gradient h p.1 -
             (h p.1 / b.mass) • gradient k p.2)⟫_ℝ := by
   have hXm : Measurable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
@@ -151,11 +154,11 @@ private lemma integral_inner_flux_perturbation (a b : Species) (kB : BoltzmannCo
   have hi₂ := (integrable_maxwellian_mul_inner_landauTensor a b kB n n' u hT hw hXm hwg
     hXg).const_mul (ε ^ 2)
   have hinner (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
-      ⟪w p, landauFlux a b (fun v => a.maxwellian kB T n u v * (1 + ε * h v))
-        (fun v => b.maxwellian kB T n' u v * (1 + ε * k v)) p.1 p.2⟫_ℝ =
-      ε * (a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+      ⟪w p, landauFlux a b (fun v => maxwellian a.mass kB T n u v * (1 + ε * h v))
+        (fun v => maxwellian b.mass kB T n' u v * (1 + ε * k v)) p.1 p.2⟫_ℝ =
+      ε * (maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
           ⟪w p, landauTensor (p.1 - p.2) (collisionDifference a b h k p.1 p.2)⟫_ℝ) +
-        ε ^ 2 * (a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+        ε ^ 2 * (maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
           ⟪w p, landauTensor (p.1 - p.2) ((k p.2 / a.mass) • gradient h p.1 -
             (h p.1 / b.mass) • gradient k p.2)⟫_ℝ) := by
     rw [landauFlux_perturbation a b kB hT hn hn' u (hh.contDiff.differentiable one_ne_zero)

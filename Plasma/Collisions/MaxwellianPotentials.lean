@@ -7,7 +7,7 @@ module
 
 public import Plasma.Collisions.DreicerField
 public import Plasma.Collisions.RosenbluthPotentials
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
 public import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 import Mathlib.Analysis.Calculus.LHopital
 import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
@@ -70,6 +70,8 @@ trace.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Laplacian LineDeriv SchwartzMap Filter Topology
@@ -104,9 +106,9 @@ lemma thermalGaussian_apply (v : EuclideanSpace ℝ (Fin 3)) :
 /-- The Maxwellian of a species is a Schwartz function. -/
 lemma Species.maxwellian_eq_thermalGaussian (s : Species) (kB : BoltzmannConstant) {T : Temperature}
     (hT : 0 < (T : ℝ)) :
-    s.maxwellian kB T n u = thermalGaussian (s.thermalSpeed_pos kB T hT) n u := by
+    maxwellian s.mass kB T n u = thermalGaussian (thermalSpeed_pos s.mass_pos kB T hT) n u := by
   funext v
-  rw [thermalGaussian_apply, Species.maxwellian]
+  rw [thermalGaussian_apply, maxwellian]
 
 /-!
 

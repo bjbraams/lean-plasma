@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Plasma.Collisions.EntropyProduction
-public import Plasma.Species.ThermalSpeed
+public import Plasma.Species.ThermalGyroradius
 import ForMathlib.ParallelIncrementsFamily
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Measure.OpenPos
@@ -58,6 +58,8 @@ not stationary.
 @[expose] public section
 
 namespace Plasma
+
+open KineticTheory
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -165,18 +167,18 @@ private lemma exists_eq_maxwellian (s : Species) (kB : BoltzmannConstant)
     (p : EuclideanSpace ℝ (Fin 3))
     (hf : ∀ v, f v = K * Real.exp (⟪s.mass • p, v⟫_ℝ + s.mass * c / 2 * ‖v‖ ^ 2)) :
     ∃ n : ℝ, 0 < n ∧
-      f = s.maxwellian kB (Temperature.ofEnergy kB (-1 / c) hW.le) n ((-1 / c) • p) := by
+      f = maxwellian s.mass kB (Temperature.ofEnergy kB (-1 / c) hW.le) n ((-1 / c) • p) := by
   set T := Temperature.ofEnergy kB (-1 / c) hW.le with hT
   set u := (-1 / c) • p with hu
-  have hvt := s.thermalSpeed_pos kB T (Temperature.ofEnergy_pos kB hW)
+  have hvt := thermalSpeed_pos s.mass_pos kB T (Temperature.ofEnergy_pos kB hW)
   have hm := s.mass_pos
-  have hvt2 : s.thermalSpeed kB T ^ 2 = 2 * (-1 / c) / s.mass := by
-    rw [hT, Species.thermalSpeed_ofEnergy_sq]
-  refine ⟨K * Real.exp (‖u‖ ^ 2 / s.thermalSpeed kB T ^ 2) *
-    (√Real.pi * s.thermalSpeed kB T) ^ 3, by positivity, ?_⟩
+  have hvt2 : thermalSpeed s.mass kB T ^ 2 = 2 * (-1 / c) / s.mass := by
+    rw [hT, thermalSpeed_ofEnergy_sq s.mass_pos]
+  refine ⟨K * Real.exp (‖u‖ ^ 2 / thermalSpeed s.mass kB T ^ 2) *
+    (√Real.pi * thermalSpeed s.mass kB T) ^ 3, by positivity, ?_⟩
   funext v
-  have h3 : (√Real.pi * s.thermalSpeed kB T) ^ 3 ≠ 0 := by positivity
-  rw [Species.maxwellian, mul_div_cancel_right₀ _ h3, hf v, mul_assoc, ← Real.exp_add]
+  have h3 : (√Real.pi * thermalSpeed s.mass kB T) ^ 3 ≠ 0 := by positivity
+  rw [maxwellian, mul_div_cancel_right₀ _ h3, hf v, mul_assoc, ← Real.exp_add]
   congr 2
   have h4 : p = (-c) • u := by
     rw [hu, smul_smul, neg_mul, mul_div_cancel₀ _ hc.ne, neg_neg, one_smul]
@@ -201,7 +203,7 @@ lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGra
     {κ : ι → ι → ℝ} (hκ : ∀ a b, (a = b ∨ G.Adj a b) → κ a b ≠ 0)
     (h0 : ∀ a b, (a = b ∨ G.Adj a b) → entropyProduction (s a) (s b) (κ a b) (f a) (f b) = 0) :
     ∃ (T : Temperature) (u : EuclideanSpace ℝ (Fin 3)), 0 < (T : ℝ) ∧
-      ∀ a, ∃ n : ℝ, 0 < n ∧ f a = (s a).maxwellian kB T n u := by
+      ∀ a, ∃ n : ℝ, 0 < n ∧ f a = maxwellian (s a).mass kB T n u := by
   have hlog (a : ι) : ContDiff ℝ 1 fun v => Real.log (f a v) :=
     (hf a).log fun v => (hpos a v).ne'
   set g : ι → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
@@ -254,7 +256,7 @@ lemma eq_maxwellian_of_entropyProduction_eq_zero (s : Species) (kB : BoltzmannCo
           (fun v => Real.log (f v)) p.1 p.2)⟫_ℝ)
     {κ : ℝ} (hκ : κ ≠ 0) (h0 : entropyProduction s s κ f f = 0) :
     ∃ (T : Temperature) (u : EuclideanSpace ℝ (Fin 3)) (n : ℝ), 0 < (T : ℝ) ∧ 0 < n ∧
-      f = s.maxwellian kB T n u := by
+      f = maxwellian s.mass kB T n u := by
   obtain ⟨T, u, hT, h⟩ := exists_maxwellian_of_entropyProduction_eq_zero
     (G := (⊥ : SimpleGraph Unit)) (SimpleGraph.connected_bot_iff.mpr ⟨inferInstance, inferInstance⟩)
       (fun _ => s) kB
@@ -268,10 +270,10 @@ produce no entropy. -/
 lemma entropyProduction_maxwellian (a b : Species) (κ : ℝ) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n')
     (u : EuclideanSpace ℝ (Fin 3)) :
-    entropyProduction a b κ (a.maxwellian kB T n u) (b.maxwellian kB T n' u) = 0 := by
+    entropyProduction a b κ (maxwellian a.mass kB T n u) (maxwellian b.mass kB T n' u) = 0 := by
   have h (v v' : EuclideanSpace ℝ (Fin 3)) :
-      collisionDifference a b (fun v => Real.log (a.maxwellian kB T n u v))
-        (fun v => Real.log (b.maxwellian kB T n' u v)) v v' =
+      collisionDifference a b (fun v => Real.log (maxwellian a.mass kB T n u v))
+        (fun v => Real.log (maxwellian b.mass kB T n' u v)) v v' =
           (-(1 / (kB * (T : ℝ)))) • (v - v') := by
     rw [collisionDifference, a.gradient_log_maxwellian kB hT hn,
       b.gradient_log_maxwellian kB hT hn', smul_smul, smul_smul]

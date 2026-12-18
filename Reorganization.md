@@ -149,18 +149,37 @@ the form matches, as Development.md, Section 8, already plans.
 
 `Thermodynamics/Temperature/OfEnergy` and `Units/WithDim/Energy`, moved on 17 December 2026.
 
+### 3.7. Kinetic theory
+
+Namespace `Plasma.KineticTheory`, proposed upstream `PhyslibAlpha/KineticTheory/` beside
+`StatisticalMechanics`. Moved on 18 December 2026. The modules take a plain mass `m : ℝ` instead
+of a species, and plasma modules pass `s.mass`.
+
+| Current module | New module | Build on |
+|---|---|---|
+| `Species/ThermalSpeed` (thermal speed) | `KineticTheory/ThermalSpeed` | `Temperature`, `BoltzmannConstant` |
+| `Species/ThermalSpeed` (thermal gyroradius) | `Species/ThermalGyroradius` | stays, needs the charge |
+| `VelocityDistribution/Moments` | `KineticTheory/VelocityDistribution/Moments` | none |
+| `VelocityDistribution/Gaussian` | `KineticTheory/VelocityDistribution/Gaussian` | Mathlib `gaussianReal` |
+| `VelocityDistribution/RelativeEntropy` | `KineticTheory/VelocityDistribution/RelativeEntropy` | Mathlib `klFun` |
+| `VelocityDistribution/SonineMoments` | `KineticTheory/VelocityDistribution/SonineMoments` | none |
+| `VelocityDistribution/Maxwellian` | `KineticTheory/Maxwellian/Basic` | `Gaussian` |
+| new | `KineticTheory/Maxwellian/CanonicalEnsemble` | `CanonicalEnsemble` |
+| `VelocityDistribution/RelativeVelocity` | `KineticTheory/Maxwellian/RelativeVelocity` | `Maxwellian/Basic` |
+| `VelocityDistribution/SpeedMoments` | `KineticTheory/Maxwellian/SpeedMoments` | `Maxwellian/Basic` |
+
 ## 4. Directories that stay in `Plasma/`
 
 Namespace `Plasma`, upstream `PhyslibAlpha/Plasma/`.
 
 | Directory | Modules | Build on |
 |---|---|---|
-| `Species` (`ThermalSpeed`, `PlasmaFrequency`) | 2 | `ChargedParticle` via `abbrev Species` |
+| `Species` (`ThermalGyroradius`, `PlasmaFrequency`) | 2 | `ChargedParticle` via `abbrev Species` |
 | `ParticleMotion` (banana, tokamak and toroidal orbits, Boozer guiding centers, orbit resonance, guiding-center flux) | 6 | `ChargedParticle/GuidingCenter`, `MagneticSurface` |
 | `Magnetohydrodynamics` (ballooning, kink, Suydam, Newcomb, reduced MHD, double-adiabatic) | 13 | `FluidDynamics/Magnetohydrodynamics` |
 | `FluidModel` (species fluids, closures, Ohm's law, induction) | 6 | `FluidFlow` for each species fluid |
 | `Electrostatics/DebyeShielding` | 1 | `ScreenedPotential` |
-| `Collisions`, `DriftWaves`, `Equilibrium`, `Exhaust`, `Fusion`, `KineticEquation`, `MagneticSurface`, `Reconnection`, `Sheath`, `Transport`, `VelocityDistribution`, `Waves` | 196 | unchanged; use the moved modules |
+| `Collisions`, `DriftWaves`, `Equilibrium`, `Exhaust`, `Fusion`, `KineticEquation`, `MagneticSurface`, `Reconnection`, `Sheath`, `Transport`, `Waves` | 188 | unchanged; use the moved modules |
 
 ## 5. Order of work
 

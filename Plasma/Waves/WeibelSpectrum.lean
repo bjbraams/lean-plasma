@@ -51,6 +51,8 @@ plasma with `T₁ ≤ T₂` is stable for transverse waves of this polarization.
 
 namespace Plasma
 
+open KineticTheory
+
 open Complex Electromagnetism
 
 variable {c P A v k : ℝ} {ω : ℂ}
@@ -143,8 +145,8 @@ temperature `T₂`, with the electric field along an axis with the temperature `
 lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
     {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
     (∀ k : ℝ, 0 < k → ∀ ω : ℂ, 0 < ω.im → transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
-      (T₁ / T₂) (s.thermalSpeed kB T₂) k ω ≠ 0) ↔ (T₁ : ℝ) ≤ T₂ := by
-  have hv := s.thermalSpeed_pos kB T₂ hT₂
+      (T₁ / T₂) (thermalSpeed s.mass kB T₂) k ω ≠ 0) ↔ (T₁ : ℝ) ≤ T₂ := by
+  have hv := thermalSpeed_pos s.mass_pos kB T₂ hT₂
   have hP := pow_pos (s.plasmaFrequency_pos 𝓕 hq hn) 2
   have hA : 0 ≤ (T₁ : ℝ) / T₂ := div_nonneg T₁.val.2 hT₂.le
   constructor

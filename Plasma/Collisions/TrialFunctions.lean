@@ -56,6 +56,8 @@ functions, and `Q(h, k) = 0` if one of the arguments is a collision invariant.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Filter
@@ -277,16 +279,16 @@ variable (a b : Species) (kB : BoltzmannConstant) {T : Temperature} (n n' : ℝ)
 a Schwartz function. -/
 private lemma exists_maxwellian_le (hT : 0 < (T : ℝ)) (k : ℕ) :
     ∃ (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℝ) (C : ℝ), 0 ≤ C ∧
-      ∀ v, (1 + ‖v‖) ^ k * |a.maxwellian kB T n u v| ≤ C * ‖G v‖ := by
-  set w := a.thermalSpeed kB T with hw
-  have hw0 : 0 < w := a.thermalSpeed_pos kB T hT
+      ∀ v, (1 + ‖v‖) ^ k * |maxwellian a.mass kB T n u v| ≤ C * ‖G v‖ := by
+  set w := thermalSpeed a.mass kB T with hw
+  have hw0 : 0 < w := thermalSpeed_pos a.mass_pos kB T hT
   have h2w : 0 < √2 * w := by positivity
   set G := thermalGaussian h2w 1 u with hG
   obtain ⟨C, hC, hb⟩ := G.exists_norm_comp_sub_le k
   set D := |n| / (√Real.pi * w) ^ 3 * ((√Real.pi * (√2 * w)) ^ 3) ^ 2 with hD
   refine ⟨G, D * C, by positivity, fun v => ?_⟩
-  have h1 : |a.maxwellian kB T n u v| = D * (‖G v‖ * ‖G v‖) := by
-    rw [Species.maxwellian, ← hw, abs_mul, abs_div, abs_of_pos (Real.exp_pos _),
+  have h1 : |maxwellian a.mass kB T n u v| = D * (‖G v‖ * ‖G v‖) := by
+    rw [maxwellian, ← hw, abs_mul, abs_div, abs_of_pos (Real.exp_pos _),
       abs_of_pos (by positivity : 0 < (√Real.pi * w) ^ 3), hG, thermalGaussian_apply,
       Real.norm_of_nonneg (by positivity), hD]
     have h3 : Real.exp (-(‖v - u‖ ^ 2 / w ^ 2)) = Real.exp (-(‖v - u‖ ^ 2 / (√2 * w) ^ 2)) *
@@ -301,28 +303,28 @@ private lemma exists_maxwellian_le (hT : 0 < (T : ℝ)) (k : ℕ) :
     have := hb 0 (-v)
     simp only [sub_neg_eq_add, zero_add, norm_zero, add_zero, one_pow, mul_one, norm_neg] at this
     rwa [← div_eq_mul_inv, le_div_iff₀ (by positivity), mul_comm] at this
-  calc (1 + ‖v‖) ^ k * |a.maxwellian kB T n u v|
+  calc (1 + ‖v‖) ^ k * |maxwellian a.mass kB T n u v|
       = D * ((1 + ‖v‖) ^ k * ‖G v‖) * ‖G v‖ := by rw [h1]; ring
     _ ≤ D * C * ‖G v‖ := by gcongr
 
 /-- The Maxwellian is a continuous function of the velocity. -/
-private lemma continuous_maxwellian' : Continuous (a.maxwellian kB T n u) := by
-  unfold Species.maxwellian
+private lemma continuous_maxwellian' : Continuous (maxwellian a.mass kB T n u) := by
+  unfold maxwellian
   fun_prop
 
 /-- The product of a Maxwellian and a function of polynomial growth is integrable. -/
 lemma integrable_maxwellian_mul (hT : 0 < (T : ℝ)) {g : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hg : Measurable g) (hgb : HasPolynomialGrowth g) :
-    Integrable fun v => a.maxwellian kB T n u v * g v := by
+    Integrable fun v => maxwellian a.mass kB T n u v * g v := by
   obtain ⟨k, C, hC, h1⟩ := hgb
   obtain ⟨G, D, hD, h2⟩ := exists_maxwellian_le a kB n u hT k
   refine (G.integrable.norm.const_mul (C * D)).mono'
     ((continuous_maxwellian' a kB n u).measurable.mul hg).aestronglyMeasurable
     (Eventually.of_forall fun v => ?_)
   rw [norm_mul, Real.norm_eq_abs]
-  calc |a.maxwellian kB T n u v| * ‖g v‖
-      ≤ |a.maxwellian kB T n u v| * (C * (1 + ‖v‖) ^ k) := by gcongr; exact h1 v
-    _ = C * ((1 + ‖v‖) ^ k * |a.maxwellian kB T n u v|) := by ring
+  calc |maxwellian a.mass kB T n u v| * ‖g v‖ ≤ |maxwellian a.mass kB T n u v| *
+      (C * (1 + ‖v‖) ^ k) := by gcongr; exact h1 v
+    _ = C * ((1 + ‖v‖) ^ k * |maxwellian a.mass kB T n u v|) := by ring
     _ ≤ C * (D * ‖G v‖) := mul_le_mul_of_nonneg_left (h2 v) hC
     _ = C * D * ‖G v‖ := by ring
 
@@ -333,7 +335,7 @@ lemma integrable_maxwellian_mul_kernel (hT : 0 < (T : ℝ))
     {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ p, ‖F p‖ ≤ C * ((1 + ‖p.1‖) ^ k * (1 + ‖p.2‖) ^ k) * ‖p.1 - p.2‖⁻¹) :
     Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-      a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 * F p := by
+      maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 * F p := by
   obtain ⟨G, D, hD, h2⟩ := exists_maxwellian_le a kB n u hT k
   obtain ⟨G', D', hD', h2'⟩ := exists_maxwellian_le b kB n' u hT k
   have h3 := (continuous_maxwellian' a kB n u (T := T)).measurable
@@ -342,11 +344,11 @@ lemma integrable_maxwellian_mul_kernel (hT : 0 < (T : ℝ))
     (((h3.comp measurable_fst).mul (h4.comp measurable_snd)).mul hF).aestronglyMeasurable
     (Eventually.of_forall fun p => ?_)
   rw [norm_mul, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
-  calc |a.maxwellian kB T n u p.1| * |b.maxwellian kB T n' u p.2| * ‖F p‖
-      ≤ |a.maxwellian kB T n u p.1| * |b.maxwellian kB T n' u p.2| *
+  calc |maxwellian a.mass kB T n u p.1| * |maxwellian b.mass kB T n' u p.2| * ‖F p‖
+        ≤ |maxwellian a.mass kB T n u p.1| * |maxwellian b.mass kB T n' u p.2| *
           (C * ((1 + ‖p.1‖) ^ k * (1 + ‖p.2‖) ^ k) * ‖p.1 - p.2‖⁻¹) := by gcongr; exact hb p
-    _ = C * ‖p.1 - p.2‖⁻¹ * (((1 + ‖p.1‖) ^ k * |a.maxwellian kB T n u p.1|) *
-          ((1 + ‖p.2‖) ^ k * |b.maxwellian kB T n' u p.2|)) := by ring
+    _ = C * ‖p.1 - p.2‖⁻¹ * (((1 + ‖p.1‖) ^ k * |maxwellian a.mass kB T n u p.1|) *
+          ((1 + ‖p.2‖) ^ k * |maxwellian b.mass kB T n' u p.2|)) := by ring
     _ ≤ C * ‖p.1 - p.2‖⁻¹ * ((D * ‖G p.1‖) * (D' * ‖G' p.2‖)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul (h2 _) (h2' _) (by positivity) (by positivity))
           (by positivity)
@@ -358,7 +360,7 @@ lemma integrable_maxwellian_mul_inner_landauTensor (hT : 0 < (T : ℝ))
     (hx : Measurable x) (hy : Measurable y) (hxb : HasPolynomialGrowth x)
     (hyb : HasPolynomialGrowth y) :
     Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-      a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+      maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
         ⟪x p, landauTensor (p.1 - p.2) (y p)⟫_ℝ := by
   obtain ⟨k, C, hC, h1⟩ := hxb
   obtain ⟨l, D, hD, h2⟩ := hyb
@@ -406,7 +408,7 @@ lemma integrable_collision_integrand (hT : 0 < (T : ℝ))
     {h h' k k' : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : IsTrialFunction h) (hh' : IsTrialFunction h')
     (hk : IsTrialFunction k) (hk' : IsTrialFunction k') :
     Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-      a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+      maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
         ⟪collisionDifference a b h h' p.1 p.2,
           landauTensor (p.1 - p.2) (collisionDifference a b k k' p.1 p.2)⟫_ℝ := by
   exact integrable_maxwellian_mul_inner_landauTensor a b kB n n' u hT
@@ -430,10 +432,10 @@ variable [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ) (kB : Boltzm
 /-- The pairing `∑ ∫ M_a h_a k_a dv` of two perturbations of the Maxwellians `M_a`. -/
 noncomputable def velocityPairing : trialSpace ι →ₗ[ℝ] trialSpace ι →ₗ[ℝ] ℝ :=
   have hi (h k : trialSpace ι) (a : ι) : Integrable fun v =>
-      (s a).maxwellian kB T (n a) u v * (h.1 a v * k.1 a v) :=
+      maxwellian (s a).mass kB T (n a) u v * (h.1 a v * k.1 a v) :=
     integrable_maxwellian_mul _ _ _ _ hT ((h.2 a).mul (k.2 a)).contDiff.continuous.measurable
       ((h.2 a).mul (k.2 a)).growth
-  LinearMap.mk₂ ℝ (fun h k => ∑ a, ∫ v, (s a).maxwellian kB T (n a) u v * (h.1 a v * k.1 a v))
+  LinearMap.mk₂ ℝ (fun h k => ∑ a, ∫ v, maxwellian (s a).mass kB T (n a) u v * (h.1 a v * k.1 a v))
     (fun h h' k => by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun a _ => ?_
@@ -469,7 +471,7 @@ noncomputable def velocityPairing : trialSpace ι →ₗ[ℝ] trialSpace ι →�
 
 /-- The value of the pairing. -/
 lemma velocityPairing_apply (h k : trialSpace ι) : velocityPairing s kB hT n u h k =
-    ∑ a, ∫ v, (s a).maxwellian kB T (n a) u v * (h.1 a v * k.1 a v) := rfl
+    ∑ a, ∫ v, maxwellian (s a).mass kB T (n a) u v * (h.1 a v * k.1 a v) := rfl
 
 /-- The pairing is symmetric. -/
 lemma velocityPairing_comm (h k : trialSpace ι) :
@@ -478,9 +480,9 @@ lemma velocityPairing_comm (h k : trialSpace ι) :
 
 /-- The form of the linearized operator is additive in its first argument. -/
 lemma linearizedCollisionForm_add_left (hT : 0 < (T : ℝ)) (h h' k : trialSpace ι) :
-    linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) (h + h').1 k.1 =
-      linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) h.1 k.1 +
-        linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) h'.1 k.1 := by
+    linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) (h + h').1 k.1 =
+      linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) h.1 k.1 +
+        linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) h'.1 k.1 := by
   have hd (a b : ι) (v v' : EuclideanSpace ℝ (Fin 3)) :
       collisionDifference (s a) (s b) ((h + h').1 a) ((h + h').1 b) v v' =
         collisionDifference (s a) (s b) (h.1 a) (h.1 b) v v' +
@@ -501,8 +503,8 @@ lemma linearizedCollisionForm_add_left (hT : 0 < (T : ℝ)) (h h' k : trialSpace
 
 /-- The form of the linearized operator is homogeneous in its first argument. -/
 lemma linearizedCollisionForm_smul_left (c : ℝ) (h k : trialSpace ι) :
-    linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) (c • h).1 k.1 =
-      c • linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) h.1 k.1 := by
+    linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) (c • h).1 k.1 =
+      c • linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) h.1 k.1 := by
   have hd (a b : ι) (v v' : EuclideanSpace ℝ (Fin 3)) :
       collisionDifference (s a) (s b) ((c • h).1 a) ((c • h).1 b) v v' =
         c • collisionDifference (s a) (s b) (h.1 a) (h.1 b) v v' := by
@@ -516,7 +518,7 @@ lemma linearizedCollisionForm_smul_left (c : ℝ) (h k : trialSpace ι) :
 temperature `T` and mean velocity `u`, on the space of the trial functions. -/
 noncomputable def collisionForm : trialSpace ι →ₗ[ℝ] trialSpace ι →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ
-    (fun h k => linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) h.1 k.1)
+    (fun h k => linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) h.1 k.1)
     (fun h h' k => linearizedCollisionForm_add_left s κ kB n u hT h h' k)
     (fun c h k => linearizedCollisionForm_smul_left s κ kB n u c h k)
     (fun h k k' => by
@@ -528,7 +530,7 @@ noncomputable def collisionForm : trialSpace ι →ₗ[ℝ] trialSpace ι →ₗ
 
 /-- The value of the form of the linearized operator. -/
 lemma collisionForm_apply (h k : trialSpace ι) : collisionForm s κ kB hT n u h k =
-    linearizedCollisionForm s κ (fun a => (s a).maxwellian kB T (n a) u) h.1 k.1 := rfl
+    linearizedCollisionForm s κ (fun a => maxwellian (s a).mass kB T (n a) u) h.1 k.1 := rfl
 
 /-- The form of the linearized operator is symmetric. -/
 lemma collisionForm_comm (h k : trialSpace ι) :
@@ -546,9 +548,9 @@ variable {n}
 /-- The pairing is positive definite. -/
 lemma velocityPairing_self_pos (hn : ∀ a, 0 < n a) {h : trialSpace ι} (h0 : h ≠ 0) :
     0 < velocityPairing s kB hT n u h h := by
-  have hpos (a : ι) (v : EuclideanSpace ℝ (Fin 3)) : 0 < (s a).maxwellian kB T (n a) u v :=
+  have hpos (a : ι) (v : EuclideanSpace ℝ (Fin 3)) : 0 < maxwellian (s a).mass kB T (n a) u v :=
     ((s a).isAdmissibleDensity_maxwellian kB hT (hn a) u).pos v
-  have hnn (a : ι) : 0 ≤ ∫ v, (s a).maxwellian kB T (n a) u v * (h.1 a v * h.1 a v) :=
+  have hnn (a : ι) : 0 ≤ ∫ v, maxwellian (s a).mass kB T (n a) u v * (h.1 a v * h.1 a v) :=
     integral_nonneg fun v => mul_nonneg (hpos a v).le (mul_self_nonneg _)
   rw [velocityPairing_apply]
   refine (Finset.sum_nonneg fun a _ => hnn a).lt_of_ne fun h1 => h0 (Subtype.ext ?_)

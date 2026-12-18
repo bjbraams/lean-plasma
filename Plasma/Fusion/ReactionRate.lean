@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Plasma.Fusion.Reactivity
-public import Plasma.VelocityDistribution.RelativeVelocity
+public import Plasma.KineticTheory.Maxwellian.RelativeVelocity
+public import Plasma.Species.Basic
 /-!
 
 # The reaction rate of two Maxwellian species
@@ -40,9 +41,11 @@ the densities and the reactivity, which is an integral over the relative velocit
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open MeasureTheory ProbabilityTheory InnerProductSpace VelocityDistribution
+open MeasureTheory ProbabilityTheory InnerProductSpace KineticTheory.VelocityDistribution
 open scoped NNReal
 
 namespace Species
@@ -59,12 +62,13 @@ variable (a b : Species) (kB : BoltzmannConstant)
 the Maxwellian with the reduced mass. -/
 lemma gaussianDistribution_relative_eq {T : Temperature} (hT : 0 < (T : ℝ))
     (v : EuclideanSpace ℝ (Fin 3)) :
-    gaussianDistribution 1 0 (fun _ => a.velocityVariance kB T + b.velocityVariance kB T) v =
-      relativeMaxwellian (a.reducedMass b) (kB * T) ‖v‖ := by
-  have hm := a.reducedMass_pos b
+    gaussianDistribution 1 0
+        (fun _ => velocityVariance a.mass kB T + velocityVariance b.mass kB T) v =
+      relativeMaxwellian (reducedMass a.mass b.mass) (kB * T) ‖v‖ := by
+  have hm := reducedMass_pos a.mass_pos b.mass_pos
   have hkT : 0 < kB * (T : ℝ) := mul_pos kB.val_pos hT
-  have hw := a.velocityVariance_add b kB T
-  set m := a.reducedMass b
+  have hw := velocityVariance_add a.mass_pos b.mass_pos kB T
+  set m := reducedMass a.mass b.mass
   set θ := kB * (T : ℝ)
   have hπ := Real.pi_pos
   simp only [gaussianDistribution, gaussianPDFReal_def, NNReal.coe_add, hw, one_mul]
@@ -88,13 +92,15 @@ of the cross section, the relative speed and the two distributions is `n_a n_b` 
 reactivity. -/
 lemma reactionRate_eq_reactivity {T : Temperature} (hT : 0 < (T : ℝ)) (n₁ n₂ : ℝ)
     (u : EuclideanSpace ℝ (Fin 3)) {σ : ℝ → ℝ} (hσ : Measurable σ)
-    (hint : Integrable fun v : EuclideanSpace ℝ (Fin 3) => σ (a.reducedMass b * ‖v‖ ^ 2 / 2) * ‖v‖ *
-      relativeMaxwellian (a.reducedMass b) (kB * T) ‖v‖) :
-    ∫ v', ∫ v, σ (a.reducedMass b * ‖v - v'‖ ^ 2 / 2) * ‖v - v'‖ *
-        a.maxwellian kB T n₁ u v * b.maxwellian kB T n₂ u v' =
-      n₁ * n₂ * reactivity σ (a.reducedMass b) (kB * T) := by
-  have h := a.integral_relative_maxwellian b kB hT hT (n₁ := n₁) (n₂ := n₂) (u₁ := u) (u₂ := u)
-    (g := fun v => σ (a.reducedMass b * ‖v‖ ^ 2 / 2) * ‖v‖)
+    (hint : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
+      σ (reducedMass a.mass b.mass * ‖v‖ ^ 2 / 2) * ‖v‖ *
+      relativeMaxwellian (reducedMass a.mass b.mass) (kB * T) ‖v‖) :
+    ∫ v', ∫ v, σ (reducedMass a.mass b.mass * ‖v - v'‖ ^ 2 / 2) * ‖v - v'‖ *
+        maxwellian a.mass kB T n₁ u v * maxwellian b.mass kB T n₂ u v' =
+      n₁ * n₂ * reactivity σ (reducedMass a.mass b.mass) (kB * T) := by
+  have h := integral_relative_maxwellian a.mass_pos b.mass_pos kB hT hT (n₁ := n₁) (n₂ := n₂)
+    (u₁ := u) (u₂ := u)
+    (g := fun v => σ (reducedMass a.mass b.mass * ‖v‖ ^ 2 / 2) * ‖v‖)
     (Measurable.aestronglyMeasurable (by fun_prop))
     (by simpa only [sub_self, a.gaussianDistribution_relative_eq b kB hT] using hint)
   simp only [sub_self, a.gaussianDistribution_relative_eq b kB hT] at h

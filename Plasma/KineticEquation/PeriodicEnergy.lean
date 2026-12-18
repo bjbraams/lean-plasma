@@ -53,11 +53,14 @@ equation of continuity and Poisson's equation. A uniform background charge does 
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
@@ -87,10 +90,10 @@ lemma HasBoundedVelocities.contDiff_moment {f : Time → Space → EuclideanSpac
 
 /-- The energy flux is a continuously differentiable function of position. -/
 private lemma contDiff_energyFlux (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time) (j : Fin 3) :
-    ContDiff ℝ 1 fun x => (∑ i, energyFlux (f i t x) (s i)) j := by
-  have h (x : Space) : (∑ i, energyFlux (f i t x) (s i)) j =
+    ContDiff ℝ 1 fun x => (∑ i, energyFlux (f i t x) (s i).mass) j := by
+  have h (x : Space) : (∑ i, energyFlux (f i t x) (s i).mass) j =
       ∑ i, ∫ v, (s i).kineticEnergy v * v j * f i t x v := by
-    simp [energyFlux]
+    simp [energyFlux, ClassicalMechanics.ChargedParticle.kineticEnergy]
   simp only [h]
   exact ContDiff.sum fun i _ => contDiff_fixedTime ((hf i).contDiff_moment
     (g := fun v => (s i).kineticEnergy v * v j)
@@ -98,7 +101,7 @@ private lemma contDiff_energyFlux (hf : ∀ i, HasBoundedVelocities (f i) R) (t 
 
 /-- The density of the kinetic energy is a continuously differentiable function. -/
 private lemma contDiff_sum_kineticEnergyDensity (hf : ∀ i, HasBoundedVelocities (f i) R) :
-    ContDiff ℝ 1 ↿(fun t x => ∑ i, kineticEnergyDensity (f i t x) (s i)) :=
+    ContDiff ℝ 1 ↿(fun t x => ∑ i, kineticEnergyDensity (f i t x) (s i).mass) :=
   ContDiff.sum fun i _ => (hf i).contDiff_moment (contDiff_kineticEnergy' (s i))
 
 /-- The energy density of the fields is a continuously differentiable function. -/
@@ -117,7 +120,7 @@ the sides `L j`. -/
 noncomputable def cellEnergy (𝓕 : FreeSpace) (s : ι → Species)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField)
     (L : Fin 3 → ℝ) (t : Time) : ℝ :=
-  (∑ i, ∫ y in Set.Icc 0 L, kineticEnergyDensity (f i t (pointOfCoord y)) (s i)) +
+  (∑ i, ∫ y in Set.Icc 0 L, kineticEnergyDensity (f i t (pointOfCoord y)) (s i).mass) +
     ∫ y in Set.Icc 0 L, fieldEnergyDensity 𝓕 E B t (pointOfCoord y)
 
 /-- A local conservation law for the energy with a periodic energy flux implies that the energy in a
@@ -126,13 +129,13 @@ private lemma cellEnergy_eq_of_local (hf : ∀ i, HasBoundedVelocities (f i) R)
     (hE : ContDiff ℝ 1 ↿E) (hB : ContDiff ℝ 1 ↿B) (hL : 0 ≤ L)
     {Q : Time → Space → EuclideanSpace ℝ (Fin 3)} (hQ : ∀ t j, ContDiff ℝ 1 fun x => Q t x j)
     (hQp : ∀ t, IsBoxPeriodic 0 L (Q t))
-    (h : ∀ t x, ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) +
+    (h : ∀ t x, ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass +
       fieldEnergyDensity 𝓕 E B t x) t + (∇ ⬝ Q t) x = 0) (t t' : Time) :
     cellEnergy 𝓕 s f E B L t = cellEnergy 𝓕 s f E B L t' := by
   have hK := contDiff_sum_kineticEnergyDensity (s := s) hf
   have hW := contDiff_fieldEnergyDensity (𝓕 := 𝓕) hE hB
   have h1 (t : Time) : cellEnergy 𝓕 s f E B L t = ∫ y in Set.Icc 0 L,
-      (∑ i, kineticEnergyDensity (f i t (pointOfCoord y)) (s i) +
+      (∑ i, kineticEnergyDensity (f i t (pointOfCoord y)) (s i).mass +
         fieldEnergyDensity 𝓕 E B t (pointOfCoord y)) := by
     rw [cellEnergy, integral_add (integrableOn_box (contDiff_fixedTime hK t).continuous 0 L)
       (integrableOn_box (contDiff_fixedTime hW t).continuous 0 L), integral_finsetSum]
@@ -155,7 +158,8 @@ lemma IsVlasovMaxwellSolution.cellEnergy_eq (h : IsVlasovMaxwellSolution 𝓕 s 
     (hBp : ∀ t, IsBoxPeriodic 0 L (B t)) (t t' : Time) :
     cellEnergy 𝓕 s f E B L t = cellEnergy 𝓕 s f E B L t' := by
   refine cellEnergy_eq_of_local hf hE hB hL
-    (Q := fun t x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) (fun t j => ?_)
+    (Q := fun t x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x)
+        (fun t j => ?_)
     (fun t i x => ?_) (fun t x => h.energy_conservation hf t x) t t'
   · have hS : ContDiff ℝ 1 (poyntingVector 𝓕 E B t) :=
       (contDiff_fun_cross (contDiff_fixedTime hE t) (contDiff_fixedTime hB t)).const_smul _
@@ -274,9 +278,9 @@ private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀
 /-- The divergence of the flux of kinetic energy of all species is the sum of the divergences. -/
 private lemma div_sum_energyFlux (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time)
     (x : Space) :
-    (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i)) x =
-      ∑ i, (∇ ⬝ fun x => energyFlux (f i t x) (s i)) x := by
-  have hQj (i : ι) (j : Fin 3) : Differentiable ℝ fun x => energyFlux (f i t x) (s i) j :=
+    (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass) x =
+      ∑ i, (∇ ⬝ fun x => energyFlux (f i t x) (s i).mass) x := by
+  have hQj (i : ι) (j : Fin 3) : Differentiable ℝ fun x => energyFlux (f i t x) (s i).mass j :=
     (hf i).differentiable_moment_space (g := fun v => (s i).kineticEnergy v * v j)
       ((contDiff_kineticEnergy' (s i)).mul (by fun_prop)) t
   simp only [Space.div, WithLp.ofLp_sum, Finset.sum_apply]
@@ -290,9 +294,9 @@ the kinetic energy plus the product of the potential and the sum of the current 
 displacement current. -/
 lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f φ)
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hφ : ContDiff ℝ 3 ↿φ) (t : Time) (x : Space) :
-    ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) +
+    ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass +
         fieldEnergyDensity 𝓕 (electrostaticField φ) 0 t x) t +
-      (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + φ t x •
+      (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass + φ t x •
         (kineticCurrentDensity s f t x + 𝓕.ε₀ • ∂ₜ (fun t => electrostaticField φ t x) t)) x =
           0 := by
   have hφt : ContDiff ℝ 1 (φ t) := (contDiff_fixedTime hφ t).of_le (by norm_num)
@@ -300,7 +304,7 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
     (((contDiff_electrostaticField (n := 2) hφ).differentiable two_ne_zero).comp
       (differentiable_id.prodMk (differentiable_const x))) t
   have hcur := contDiff_totalCurrent (𝓕 := 𝓕) (s := s) hf hφ t
-  have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i)) t :=
+  have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t :=
     (hf i).differentiable_moment_time (contDiff_kineticEnergy' (s i)) x t
   have h0t : DifferentiableAt ℝ (fun t : Time => (0 : MagneticField) t x) t :=
     differentiableAt_const (0 : EuclideanSpace ℝ (Fin 3))
@@ -308,9 +312,9 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
       (fun t => fieldEnergyDensity 𝓕 (electrostaticField φ) 0 t x) t :=
     ((hEt.inner ℝ hEt).const_mul _).add ((h0t.inner ℝ h0t).const_mul _)
   -- the rate of change of the energy density
-  have h1 : ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) +
+  have h1 : ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass +
       fieldEnergyDensity 𝓕 (electrostaticField φ) 0 t x) t =
-        ∑ i, ∂ₜ (fun t => kineticEnergyDensity (f i t x) (s i)) t +
+        ∑ i, ∂ₜ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t +
           𝓕.ε₀ * ⟪electrostaticField φ t x, ∂ₜ (fun t => electrostaticField φ t x) t⟫_ℝ := by
     have h2 := deriv_fieldEnergyDensity (𝓕 := 𝓕) hEt h0t
     have h3 : ⟪(0 : MagneticField) t x, ∂ₜ (fun t => (0 : MagneticField) t x) t⟫_ℝ = 0 :=
@@ -320,7 +324,7 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
       fderiv_fun_sum fun i _ => hK i]
     simp [Time.deriv_eq]
   -- the divergence of the energy flux
-  have hadd := congrFun (Space.div_add (fun x => ∑ i, energyFlux (f i t x) (s i))
+  have hadd := congrFun (Space.div_add (fun x => ∑ i, energyFlux (f i t x) (s i).mass)
     (fun x => φ t x • totalCurrent 𝓕 s f φ t x)
     (differentiable_euclidean.mpr fun j => (contDiff_energyFlux hf t j).differentiable one_ne_zero)
     ((hφt.smul hcur).differentiable one_ne_zero)) x

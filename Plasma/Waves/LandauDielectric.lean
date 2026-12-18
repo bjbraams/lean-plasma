@@ -51,6 +51,8 @@ with the entire function `Z`, describes Landau damping.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Electromagnetism Complex MeasureTheory
@@ -67,14 +69,15 @@ variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species) (T : Temperat
 
 /-- The Maxwellian distribution `n exp (-v² / v_T²) / (√π v_T)` of one velocity component. -/
 noncomputable def maxwellianDensity (n v : ℝ) : ℝ :=
-  n / (√Real.pi * s.thermalSpeed kB T) * Real.exp (-(v / s.thermalSpeed kB T) ^ 2)
+  n / (√Real.pi * thermalSpeed s.mass kB T) * Real.exp (-(v / thermalSpeed s.mass kB T) ^ 2)
 
 /-- The derivative of the Maxwellian distribution of one velocity component. -/
 lemma hasDerivAt_maxwellianDensity (n v : ℝ) :
     HasDerivAt (s.maxwellianDensity kB T n)
-      (-2 * v / s.thermalSpeed kB T ^ 2 * s.maxwellianDensity kB T n v) v := by
-  have h := ((((hasDerivAt_id v).div_const (s.thermalSpeed kB T)).fun_pow 2).fun_neg.exp).const_mul
-    (n / (√Real.pi * s.thermalSpeed kB T))
+      (-2 * v / thermalSpeed s.mass kB T ^ 2 * s.maxwellianDensity kB T n v) v := by
+  have h :=
+      ((((hasDerivAt_id v).div_const (thermalSpeed s.mass kB T)).fun_pow 2).fun_neg.exp).const_mul
+    (n / (√Real.pi * thermalSpeed s.mass kB T))
   refine h.congr_deriv ?_
   simp only [maxwellianDensity, id]
   ring
@@ -95,7 +98,8 @@ def IsVlasovResponse (n k : ℝ) (ω E₁ : ℂ) (f₁ : ℝ → ℂ) : Prop :=
 /-- The dielectric function `1 + (1 + ζ Z ζ) / (k² λ_D²)` of a Maxwellian plasma, with
 `ζ = ω / (k v_T)` and the plasma dispersion function `Z`. -/
 noncomputable def landauDielectric (n k : ℝ) (ω : ℂ) : ℂ :=
-  1 + (1 + ω / (k * s.thermalSpeed kB T) * plasmaDispersion (ω / (k * s.thermalSpeed kB T))) /
+  1 + (1 + ω / (k * thermalSpeed s.mass kB T) * plasmaDispersion
+      (ω / (k * thermalSpeed s.mass kB T))) /
     (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 : ℝ)
 
 variable {𝓕 kB s T}
@@ -116,11 +120,11 @@ lemma integral_mul_exp_div_sub {ζ : ℂ} (hζ : 0 < ζ.im) {a : ℝ} (ha : 0 < 
 /-- The density of the linear response of a Maxwellian plasma to an electric field. -/
 lemma integral_vlasovResponse {n k : ℝ} {ω E₁ : ℂ} {f₁ : ℝ → ℂ} (hk : 0 < k) (hω : 0 < ω.im)
     (hT : 0 < (T : ℝ)) (h : s.IsVlasovResponse kB T n k ω E₁ f₁) :
-    ∫ v, f₁ v = -I * (2 * n * s.charge * E₁ / (s.mass * k * s.thermalSpeed kB T ^ 2)) *
-      (1 + ω / (k * s.thermalSpeed kB T) *
-        plasmaDispersion (ω / (k * s.thermalSpeed kB T))) := by
-  set a := s.thermalSpeed kB T with ha'
-  have ha : 0 < a := s.thermalSpeed_pos kB T hT
+    ∫ v, f₁ v = -I * (2 * n * s.charge * E₁ / (s.mass * k * thermalSpeed s.mass kB T ^ 2)) *
+      (1 + ω / (k * thermalSpeed s.mass kB T) *
+        plasmaDispersion (ω / (k * thermalSpeed s.mass kB T))) := by
+  set a := thermalSpeed s.mass kB T with ha'
+  have ha : 0 < a := thermalSpeed_pos s.mass_pos kB T hT
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
   have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
   have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
@@ -171,20 +175,22 @@ lemma gauss_vlasovResponse {n k : ℝ} {ω E₁ : ℂ} {f₁ : ℝ → ℂ} (hk 
   have hε := 𝓕.ε₀_pos
   have hm := s.mass_pos
   have hl : k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 =
-      k ^ 2 * 𝓕.ε₀ * s.mass * s.thermalSpeed kB T ^ 2 / (2 * n * s.charge ^ 2) := by
+      k ^ 2 * 𝓕.ε₀ * s.mass * thermalSpeed s.mass kB T ^ 2 / (2 * n * s.charge ^ 2) := by
     have h2 : 0 ≤ 2 * (kB : ℝ) * T / s.mass := by
       rw [mul_assoc]
       positivity
     rw [debyeLength, thermalSpeed, Real.sq_sqrt (by positivity), Real.sq_sqrt h2]
     field_simp
-  have ha : (s.thermalSpeed kB T : ℂ) ≠ 0 := ofReal_ne_zero.mpr (s.thermalSpeed_pos kB T hT).ne'
+  have ha : (thermalSpeed s.mass kB T : ℂ) ≠ 0 := ofReal_ne_zero.mpr
+      (thermalSpeed_pos s.mass_pos kB T hT).ne'
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
   have hmC : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr hm.ne'
   have hεC : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hε.ne'
   have hnC : (n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hn.ne'
   have hqC : (s.charge : ℂ) ≠ 0 := ofReal_ne_zero.mpr hq
   rw [integral_vlasovResponse hk hω hT h, landauDielectric, hl]
-  generalize ω / (k * s.thermalSpeed kB T) * plasmaDispersion (ω / (k * s.thermalSpeed kB T)) = W
+  generalize ω / (k * thermalSpeed s.mass kB T) * plasmaDispersion
+      (ω / (k * thermalSpeed s.mass kB T)) = W
   push_cast
   field_simp
   ring

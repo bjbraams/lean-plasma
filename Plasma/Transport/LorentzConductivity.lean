@@ -5,12 +5,13 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Plasma.VelocityDistribution.Maxwellian
+public import Plasma.KineticTheory.Maxwellian.Basic
+public import Plasma.Species.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Plasma.VelocityDistribution.SpeedMoments
+import Plasma.KineticTheory.Maxwellian.SpeedMoments
 /-!
 
 # The electrical conductivity in the Lorentz model
@@ -64,6 +65,8 @@ electrons the factor is smaller. For `Z = 1` the numerical solution of Spitzer a
 @[expose] public section
 
 namespace Plasma
+
+open KineticTheory
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -168,12 +171,13 @@ variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n C : ℝ}
 
 /-- The conductivity `8 n q² v_T³ / (√π m C)` for the deflection frequency `C / v³`. -/
 noncomputable def lorentzConductivity (T : Temperature) (n C : ℝ) : ℝ :=
-  8 * n * s.charge ^ 2 * s.thermalSpeed kB T ^ 3 / (√Real.pi * s.mass * C)
+  8 * n * s.charge ^ 2 * thermalSpeed s.mass kB T ^ 3 / (√Real.pi * s.mass * C)
 
 /-- The moment of fifth order of the speed. -/
 private lemma integral_fifth (hT : 0 < (T : ℝ)) (n : ℝ) :
-    ∫ v, ‖v‖ ^ 5 * s.maxwellian kB T n 0 v = n * s.thermalSpeed kB T ^ 5 * (12 / √Real.pi) := by
-  have h := s.integral_norm_pow_mul_maxwellian kB (n := n) (u := 0) hT 5
+    ∫ v, ‖v‖ ^ 5 * maxwellian s.mass kB T n 0 v = n * thermalSpeed s.mass kB T ^ 5 *
+        (12 / √Real.pi) := by
+  have h := integral_norm_pow_mul_maxwellian s.mass_pos kB (n := n) (u := 0) hT 5
   simp only [sub_zero] at h
   have h1 : Real.Gamma (((5 : ℕ) + 3) / 2) = 6 := by
     have h2 : (((5 : ℕ) : ℝ) + 3) / 2 = (3 : ℕ) + 1 := by norm_num
@@ -190,14 +194,14 @@ private lemma integral_fifth (hT : 0 < (T : ℝ)) (n : ℝ) :
 
 /-- Products of a power of the speed and a Maxwellian at rest are integrable. -/
 private lemma integrable_pow (hT : 0 < (T : ℝ)) (n : ℝ) (p : ℕ) :
-    Integrable fun v => ‖v‖ ^ p * s.maxwellian kB T n 0 v := by
+    Integrable fun v => ‖v‖ ^ p * maxwellian s.mass kB T n 0 v := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp [maxwellian]
   refine Integrable.of_integral_ne_zero ?_
-  have h := s.integral_norm_pow_mul_maxwellian kB (n := n) (u := 0) hT p
+  have h := integral_norm_pow_mul_maxwellian s.mass_pos kB (n := n) (u := 0) hT p
   simp only [sub_zero] at h
   rw [h]
-  have h1 := s.thermalSpeed_pos kB T hT
+  have h1 := thermalSpeed_pos s.mass_pos kB T hT
   have h2 : 0 < Real.Gamma (((p : ℝ) + 3) / 2) := Real.Gamma_pos_of_pos (by positivity)
   have h3 : 0 < Real.Gamma (3 / 2) := Real.Gamma_pos_of_pos (by norm_num)
   positivity
@@ -207,13 +211,13 @@ private lemma integrable_pow (hT : 0 < (T : ℝ)) (n : ℝ) (p : ℕ) :
 lemma integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
     (E e : EuclideanSpace ℝ (Fin 3)) :
     ∫ v, s.charge * ⟪e, v⟫_ℝ * (s.charge * ⟪E, v⟫_ℝ / (kB * T * (C / ‖v‖ ^ 3)) *
-      s.maxwellian kB T n 0 v) = s.lorentzConductivity kB T n C * ⟪e, E⟫_ℝ := by
-  set g : ℝ → ℝ := fun y => y ^ 3 * (n / (√Real.pi * s.thermalSpeed kB T) ^ 3 *
-    Real.exp (-(y ^ 2 / s.thermalSpeed kB T ^ 2))) with hg
-  have hgM (v : EuclideanSpace ℝ (Fin 3)) : g ‖v‖ = ‖v‖ ^ 3 * s.maxwellian kB T n 0 v := by
+      maxwellian s.mass kB T n 0 v) = s.lorentzConductivity kB T n C * ⟪e, E⟫_ℝ := by
+  set g : ℝ → ℝ := fun y => y ^ 3 * (n / (√Real.pi * thermalSpeed s.mass kB T) ^ 3 *
+    Real.exp (-(y ^ 2 / thermalSpeed s.mass kB T ^ 2))) with hg
+  have hgM (v : EuclideanSpace ℝ (Fin 3)) : g ‖v‖ = ‖v‖ ^ 3 * maxwellian s.mass kB T n 0 v := by
     simp [hg, maxwellian]
   have hg2 (v : EuclideanSpace ℝ (Fin 3)) :
-      ‖v‖ ^ 2 * g ‖v‖ = ‖v‖ ^ 5 * s.maxwellian kB T n 0 v := by
+      ‖v‖ ^ 2 * g ‖v‖ = ‖v‖ ^ 5 * maxwellian s.mass kB T n 0 v := by
     rw [hgM]
     ring
   have h := integral_inner_mul_inner_mul_radial e E (g := g)
@@ -222,7 +226,7 @@ lemma integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
   simp only [hg2, s.integral_fifth kB hT] at h
   have hkT : kB * (T : ℝ) ≠ 0 := (mul_pos kB.val_pos hT).ne'
   have hfun (v : EuclideanSpace ℝ (Fin 3)) : s.charge * ⟪e, v⟫_ℝ * (s.charge * ⟪E, v⟫_ℝ /
-      (kB * T * (C / ‖v‖ ^ 3)) * s.maxwellian kB T n 0 v) =
+      (kB * T * (C / ‖v‖ ^ 3)) * maxwellian s.mass kB T n 0 v) =
         s.charge ^ 2 / (kB * T * C) * (⟪e, v⟫_ℝ * ⟪E, v⟫_ℝ * g ‖v‖) := by
     rw [hgM]
     rcases eq_or_ne v 0 with rfl | hv
@@ -232,10 +236,10 @@ lemma integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
   simp only [hfun]
   rw [integral_const_mul, h, lorentzConductivity]
   have hm := s.mass_ne_zero
-  have hv2 := s.half_mass_mul_thermalSpeed_sq kB T
+  have hv2 := half_mass_mul_thermalSpeed_sq s.mass_pos kB T
   have hpi : √Real.pi ≠ 0 := by positivity
   rw [← hv2]
-  have hvt := (s.thermalSpeed_pos kB T hT).ne'
+  have hvt := (thermalSpeed_pos s.mass_pos kB T hT).ne'
   field_simp
   ring
 
@@ -247,14 +251,15 @@ lemma integral_current_lorentz (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0)
 
 /-- The collision frequency `4 C / (3 √π v_T³)` of a slowly moving Maxwellian. -/
 noncomputable def lorentzFrictionFrequency (T : Temperature) (C : ℝ) : ℝ :=
-  4 * C / (3 * √Real.pi * s.thermalSpeed kB T ^ 3)
+  4 * C / (3 * √Real.pi * thermalSpeed s.mass kB T ^ 3)
 
 /-- The mean inverse speed of a Maxwellian at rest, and its integrability. -/
 private lemma integral_inv_norm (hT : 0 < (T : ℝ)) (n : ℝ) :
-    Integrable (fun v => ‖v‖⁻¹ * s.maxwellian kB T n 0 v) ∧
-      ∫ v, ‖v‖⁻¹ * s.maxwellian kB T n 0 v = 2 * n / (√Real.pi * s.thermalSpeed kB T) := by
-  set a := s.thermalSpeed kB T with ha
-  have ha0 : 0 < a := s.thermalSpeed_pos kB T hT
+    Integrable (fun v => ‖v‖⁻¹ * maxwellian s.mass kB T n 0 v) ∧
+      ∫ v, ‖v‖⁻¹ * maxwellian s.mass kB T n 0 v =
+        2 * n / (√Real.pi * thermalSpeed s.mass kB T) := by
+  set a := thermalSpeed s.mass kB T with ha
+  have ha0 : 0 < a := thermalSpeed_pos s.mass_pos kB T hT
   have hV : volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) = 4 * Real.pi / 3 := by
     rw [Measure.real, EuclideanSpace.volume_ball_fin_three,
       ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity)]
@@ -271,8 +276,8 @@ private lemma integral_inv_norm (hT : 0 < (T : ℝ)) (n : ℝ) :
     simp only [Real.rpow_one, Real.rpow_ofNat]
     rw [neg_mul, inv_mul_eq_div]
     field_simp
-  have hint1 (c : ℝ) : ∫ v, ‖v‖⁻¹ * s.maxwellian kB T c 0 v = 2 * c / (√Real.pi * a) := by
-    have h1 (v : EuclideanSpace ℝ (Fin 3)) : ‖v‖⁻¹ * s.maxwellian kB T c 0 v =
+  have hint1 (c : ℝ) : ∫ v, ‖v‖⁻¹ * maxwellian s.mass kB T c 0 v = 2 * c / (√Real.pi * a) := by
+    have h1 (v : EuclideanSpace ℝ (Fin 3)) : ‖v‖⁻¹ * maxwellian s.mass kB T c 0 v =
         c / (√Real.pi * a) ^ 3 * (‖v‖⁻¹ * Real.exp (-(‖v‖ ^ 2 / a ^ 2))) := by
       rw [maxwellian, ← ha, sub_zero]
       ring
@@ -297,13 +302,14 @@ to first order in `u`. The perturbation is `m (u ⬝ v) / (k_B T)`, and each ele
 at the rate `m v ν(|v|)` with the deflection frequency `ν = C / v³`. -/
 lemma integral_friction_lorentz (hT : 0 < (T : ℝ)) (n C : ℝ) (u e : EuclideanSpace ℝ (Fin 3)) :
     ∫ v, s.mass * ⟪e, v⟫_ℝ * (C / ‖v‖ ^ 3) *
-      (s.mass * ⟪u, v⟫_ℝ / (kB * T) * s.maxwellian kB T n 0 v) =
+      (s.mass * ⟪u, v⟫_ℝ / (kB * T) * maxwellian s.mass kB T n 0 v) =
         s.mass * n * s.lorentzFrictionFrequency kB T C * ⟪e, u⟫_ℝ := by
-  set g : ℝ → ℝ := fun y => (y ^ 3)⁻¹ * (n / (√Real.pi * s.thermalSpeed kB T) ^ 3 *
-    Real.exp (-(y ^ 2 / s.thermalSpeed kB T ^ 2))) with hg
-  have hgM (v : EuclideanSpace ℝ (Fin 3)) : g ‖v‖ = (‖v‖ ^ 3)⁻¹ * s.maxwellian kB T n 0 v := by
+  set g : ℝ → ℝ := fun y => (y ^ 3)⁻¹ * (n / (√Real.pi * thermalSpeed s.mass kB T) ^ 3 *
+    Real.exp (-(y ^ 2 / thermalSpeed s.mass kB T ^ 2))) with hg
+  have hgM (v : EuclideanSpace ℝ (Fin 3)) : g ‖v‖ = (‖v‖ ^ 3)⁻¹ * maxwellian s.mass kB T n 0 v := by
     simp [hg, maxwellian]
-  have hg2 (v : EuclideanSpace ℝ (Fin 3)) : ‖v‖ ^ 2 * g ‖v‖ = ‖v‖⁻¹ * s.maxwellian kB T n 0 v := by
+  have hg2 (v : EuclideanSpace ℝ (Fin 3)) :
+      ‖v‖ ^ 2 * g ‖v‖ = ‖v‖⁻¹ * maxwellian s.mass kB T n 0 v := by
     rw [hgM]
     rcases eq_or_ne v 0 with rfl | hv
     · simp
@@ -314,15 +320,16 @@ lemma integral_friction_lorentz (hT : 0 < (T : ℝ)) (n C : ℝ) (u e : Euclidea
     (by fun_prop : Measurable fun v : EuclideanSpace ℝ (Fin 3) => g ‖v‖).aestronglyMeasurable
   simp only [hg2, h2] at h
   have hfun (v : EuclideanSpace ℝ (Fin 3)) : s.mass * ⟪e, v⟫_ℝ * (C / ‖v‖ ^ 3) *
-      (s.mass * ⟪u, v⟫_ℝ / (kB * T) * s.maxwellian kB T n 0 v) =
+      (s.mass * ⟪u, v⟫_ℝ / (kB * T) * maxwellian s.mass kB T n 0 v) =
         s.mass ^ 2 * C / (kB * T) * (⟪e, v⟫_ℝ * ⟪u, v⟫_ℝ * g ‖v‖) := by
     rw [hgM]
     ring
   simp only [hfun]
-  rw [integral_const_mul, h, lorentzFrictionFrequency, ← s.half_mass_mul_thermalSpeed_sq kB T]
+  rw [integral_const_mul, h, lorentzFrictionFrequency,
+    ← half_mass_mul_thermalSpeed_sq s.mass_pos kB T]
   have hm := s.mass_ne_zero
   have hpi : √Real.pi ≠ 0 := by positivity
-  have hvt := (s.thermalSpeed_pos kB T hT).ne'
+  have hvt := (thermalSpeed_pos s.mass_pos kB T hT).ne'
   field_simp
   ring
 
@@ -334,7 +341,7 @@ lemma lorentzConductivity_eq_mul (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0) :
   have hm := s.mass_ne_zero
   have hpi : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_nonneg
   have hp0 : √Real.pi ≠ 0 := by positivity
-  have hvt := (s.thermalSpeed_pos kB T hT).ne'
+  have hvt := (thermalSpeed_pos s.mass_pos kB T hT).ne'
   rw [lorentzConductivity, lorentzFrictionFrequency]
   nth_rw 2 [← hpi]
   field_simp
@@ -359,9 +366,9 @@ lemma lorentzConductivity_coulomb (hn : n ≠ 0) (hq : s.charge ≠ 0) {Z logΛ 
   have hkT : 0 ≤ kB * (T : ℝ) := mul_nonneg kB.val_nonneg T.val.2
   have hpi : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_nonneg
   have hp0 : √Real.pi ≠ 0 := by positivity
-  have hv : s.thermalSpeed kB T = √2 * √(kB * T) / √s.mass := by
+  have hv : thermalSpeed s.mass kB T = √2 * √(kB * T) / √s.mass := by
     rw [← Real.sqrt_mul zero_le_two, ← Real.sqrt_div (by positivity),
-      ← Real.sqrt_sq (s.thermalSpeed_nonneg kB T), s.thermalSpeed_sq, mul_assoc]
+      ← Real.sqrt_sq (thermalSpeed_nonneg s.mass kB T), thermalSpeed_sq s.mass_pos, mul_assoc]
   have h32 : (kB * (T : ℝ)) ^ (3 / 2 : ℝ) = √(kB * T) ^ 3 := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul hkT]
     norm_num

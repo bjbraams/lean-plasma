@@ -10,7 +10,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 public import Plasma.Collisions.TrialFunctions
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Plasma.VelocityDistribution.RelativeEntropy
+import Plasma.KineticTheory.VelocityDistribution.RelativeEntropy
 /-!
 
 # The self-adjoint operator of the linearized Landau collisions
@@ -74,6 +74,8 @@ the only self-adjoint extension. The collision coefficients `κ_ab` are constant
 @[expose] public section
 
 namespace Plasma
+
+open KineticTheory
 
 open Filter InnerProductSpace MeasureTheory Topology
 open scoped ContDiff ENNReal
@@ -263,7 +265,7 @@ variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ)
 Maxwellians of the densities `n_a`, the temperature `T` and the mean velocity `u`. -/
 abbrev PerturbationSpace (s : ι → Species) (kB : BoltzmannConstant) (T : Temperature) (n : ι → ℝ)
     (u : EuclideanSpace ℝ (Fin 3)) : Type _ :=
-  PiLp 2 fun a => Lp ℝ 2 (weightMeasure ((s a).maxwellian kB T (n a) u))
+  PiLp 2 fun a => Lp ℝ 2 (weightMeasure (maxwellian (s a).mass kB T (n a) u))
 
 /-- The Hilbert space of square integrable vector fields on pairs of velocities, one for each pair
 of species. -/
@@ -272,22 +274,24 @@ abbrev PairFieldSpace (ι : Type*) : Type _ :=
     (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)))
 
 /-- The Maxwellian is a continuous function of the velocity. -/
-private lemma continuous_maxwellian (a : Species) (n : ℝ) : Continuous (a.maxwellian kB T n u) := by
-  unfold Species.maxwellian
+private lemma continuous_maxwellian (a : Species) (n : ℝ) : Continuous
+    (maxwellian a.mass kB T n u) := by
+  unfold maxwellian
   fun_prop
 
 include hT in
 /-- The Maxwellian is integrable. -/
 private lemma integrable_maxwellian (a : Species) (n : ℝ) :
-    Integrable (a.maxwellian kB T n u) := by
+    Integrable (maxwellian a.mass kB T n u) := by
   simpa using integrable_maxwellian_mul a kB n u hT (g := fun _ => 1) measurable_const (.const 1)
 
 include hT in
 /-- A trial function is square integrable with a Maxwellian weight. -/
 lemma memLp_trialFunction (a : Species) {n : ℝ} (hn : 0 < n) {h : EuclideanSpace ℝ (Fin 3) → ℝ}
-    (hh : IsTrialFunction h) : MemLp h 2 (weightMeasure (a.maxwellian kB T n u)) := by
+    (hh : IsTrialFunction h) : MemLp h 2 (weightMeasure (maxwellian a.mass kB T n u)) := by
   rw [memLp_two_iff_integrable_sq hh.contDiff.continuous.aestronglyMeasurable,
-    integrable_weightMeasure_iff (a.maxwellian_pos kB hT hn) (continuous_maxwellian kB u a n)]
+    integrable_weightMeasure_iff (maxwellian_pos a.mass_pos kB hT hn)
+        (continuous_maxwellian kB u a n)]
   simp only [sq]
   exact integrable_maxwellian_mul a kB n u hT (hh.mul hh).contDiff.continuous.measurable
     (hh.mul hh).growth
@@ -307,7 +311,7 @@ lemma inner_trialEmbedding (h k : trialSpace ι) :
       velocityPairing s kB hT n u h k := by
   rw [PiLp.inner_apply, velocityPairing_apply]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [← integral_weightMeasure ((s a).maxwellian_pos kB hT (hn a))
+  rw [← integral_weightMeasure (maxwellian_pos (s a).mass_pos kB hT (hn a))
     (continuous_maxwellian kB u (s a) (n a)), L2.inner_def]
   refine integral_congr_ae ?_
   filter_upwards [(memLp_trialFunction kB hT u (s a) (hn a) (h.2 a)).coeFn_toLp,
@@ -341,7 +345,7 @@ lemma denseRange_trialEmbedding : DenseRange (trialEmbedding s kB hT hn u) := by
     refine PiLp.ext fun a => ?_
     have := isFiniteMeasure_weightMeasure (integrable_maxwellian kB hT u (s a) (n a))
     refine Lp.ext ?_
-    have h1 : ∀ᵐ v ∂weightMeasure ((s a).maxwellian kB T (n a) u), f a v = 0 := by
+    have h1 : ∀ᵐ v ∂weightMeasure (maxwellian (s a).mass kB T (n a) u), f a v = 0 := by
       refine ae_eq_zero_of_integral_contDiff_smul_eq_zero
         ((Lp.memLp (f a)).integrable one_le_two).locallyIntegrable fun g hg hgc => ?_
       have hg' := isTrialFunction_of_hasCompactSupport (hg.of_le (by exact_mod_cast le_top)) hgc
@@ -365,7 +369,7 @@ lemma denseRange_trialEmbedding : DenseRange (trialEmbedding s kB hT hn u) := by
           simp only [h, Pi.single_eq_of_ne hb]
         rw [h3, inner_zero_left]
       · exact fun h => absurd (Finset.mem_univ a) h
-    filter_upwards [h1, Lp.coeFn_zero ℝ 2 (weightMeasure ((s a).maxwellian kB T (n a) u))]
+    filter_upwards [h1, Lp.coeFn_zero ℝ 2 (weightMeasure (maxwellian (s a).mass kB T (n a) u))]
       with v hv hv'
     exact hv.trans hv'.symm
   exact h0
@@ -390,8 +394,8 @@ private lemma norm_mul_inner_landauTensor (g x y : EuclideanSpace ℝ (Fin 3)) :
 noncomputable def dissipationField (h : ι → EuclideanSpace ℝ (Fin 3) → ℝ) (n : ι → ℝ) (c : ι × ι)
     (T : Temperature) (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) :=
-  (√(κ c.1 c.2 / 2) * √((s c.1).maxwellian kB T (n c.1) u p.1 *
-    (s c.2).maxwellian kB T (n c.2) u p.2 * ‖p.1 - p.2‖)) •
+  (√(κ c.1 c.2 / 2) * √(maxwellian (s c.1).mass kB T (n c.1) u p.1 *
+    maxwellian (s c.2).mass kB T (n c.2) u p.2 * ‖p.1 - p.2‖)) •
       landauTensor (p.1 - p.2) (collisionDifference (s c.1) (s c.2) (h c.1) (h c.2) p.1 p.2)
 
 variable {κ} (hκ : ∀ a b, 0 ≤ κ a b)
@@ -402,12 +406,12 @@ include hT hn hκ in
 private lemma inner_dissipationField (h k : ι → EuclideanSpace ℝ (Fin 3) → ℝ) (c : ι × ι)
     (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     ⟪dissipationField s κ kB u h n c T p, dissipationField s κ kB u k n c T p⟫_ℝ =
-      κ c.1 c.2 / 2 * ((s c.1).maxwellian kB T (n c.1) u p.1 *
-        (s c.2).maxwellian kB T (n c.2) u p.2 *
+      κ c.1 c.2 / 2 * (maxwellian (s c.1).mass kB T (n c.1) u p.1 *
+        maxwellian (s c.2).mass kB T (n c.2) u p.2 *
           ⟪collisionDifference (s c.1) (s c.2) (h c.1) (h c.2) p.1 p.2, landauTensor (p.1 - p.2)
             (collisionDifference (s c.1) (s c.2) (k c.1) (k c.2) p.1 p.2)⟫_ℝ) := by
-  have h1 := (s c.1).maxwellian_pos kB (u := u) hT (hn c.1) p.1
-  have h2 := (s c.2).maxwellian_pos kB (u := u) hT (hn c.2) p.2
+  have h1 := maxwellian_pos (s c.1).mass_pos kB (u := u) hT (hn c.1) p.1
+  have h2 := maxwellian_pos (s c.2).mass_pos kB (u := u) hT (hn c.2) p.2
   have h3 := hκ c.1 c.2
   rw [dissipationField, dissipationField, real_inner_smul_left, real_inner_smul_right, ← mul_assoc,
     mul_mul_mul_comm, Real.mul_self_sqrt (by positivity), Real.mul_self_sqrt (by positivity),
@@ -502,11 +506,12 @@ private lemma contDiff_testField (a b : Species) {n n' : ℝ} (hT : 0 < (T : ℝ
     (hn' : 0 < n') (K : ℝ) (e : EuclideanSpace ℝ (Fin 3))
     {η : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hη : ContDiff ℝ ∞ η)
     (hηs : tsupport η ⊆ {p | p.1 ≠ p.2}) :
-    ContDiff ℝ 1 fun p => (η p * (K * √(a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 *
+    ContDiff ℝ 1 fun p =>
+        (η p * (K * √(maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
       ‖p.1 - p.2‖))) • landauTensor (p.1 - p.2) e := by
   have hη1 : ContDiff ℝ 1 η := hη.of_le (by exact_mod_cast le_top)
-  have hM (a : Species) (n : ℝ) : ContDiff ℝ 1 fun v => a.maxwellian kB T n u v := by
-    unfold Species.maxwellian
+  have hM (a : Species) (n : ℝ) : ContDiff ℝ 1 fun v => maxwellian a.mass kB T n u v := by
+    unfold maxwellian
     exact contDiff_const.mul
       ((((contDiff_id.sub contDiff_const).norm_sq ℝ).div_const _).neg.exp)
   rw [contDiff_iff_contDiffAt]
@@ -518,11 +523,13 @@ private lemma contDiff_testField (a b : Species) {n n' : ℝ} (hT : 0 < (T : ℝ
       p.1 - p.2) p := contDiffAt_fst.sub contDiffAt_snd
     have hN := hd.norm ℝ hw
     have hMM : ContDiffAt ℝ 1 (fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
-        a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 * ‖p.1 - p.2‖) p :=
+        maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 * ‖p.1 - p.2‖) p :=
       (((hM a n).contDiffAt.comp p contDiffAt_fst).mul
         ((hM b n').contDiffAt.comp p contDiffAt_snd)).mul hN
-    have h0 : a.maxwellian kB T n u p.1 * b.maxwellian kB T n' u p.2 * ‖p.1 - p.2‖ ≠ 0 :=
-      mul_ne_zero (mul_pos (a.maxwellian_pos kB hT hn _) (b.maxwellian_pos kB hT hn' _)).ne' hwn
+    have h0 : maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 * ‖p.1 - p.2‖ ≠ 0 :=
+      mul_ne_zero
+          (mul_pos (maxwellian_pos a.mass_pos kB hT hn _)
+              (maxwellian_pos b.mass_pos kB hT hn' _)).ne' hwn
     refine (hη1.contDiffAt.mul (contDiffAt_const.mul (hMM.sqrt h0))).smul ?_
     simp only [landauTensor_apply]
     exact (hN.inv hwn).smul (contDiffAt_const.sub
@@ -539,12 +546,13 @@ private lemma exists_integral_dissipationField_le (c : ι × ι) (e : EuclideanS
     ∃ C : ℝ, ∀ h : trialSpace ι, |∫ p, ⟪dissipationField s κ kB u h.1 n c T p, η p • e⟫_ℝ| ≤
       C * ‖trialEmbedding s kB hT hn u h‖ := by
   set Ψ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
-    fun p => (η p * (√(κ c.1 c.2 / 2) * √((s c.1).maxwellian kB T (n c.1) u p.1 *
-      (s c.2).maxwellian kB T (n c.2) u p.2 * ‖p.1 - p.2‖))) • landauTensor (p.1 - p.2) e with hΨdef
+    fun p => (η p * (√(κ c.1 c.2 / 2) * √(maxwellian (s c.1).mass kB T (n c.1) u p.1 *
+      maxwellian (s c.2).mass kB T (n c.2) u p.2 * ‖p.1 - p.2‖))) • landauTensor (p.1 - p.2) e with
+          hΨdef
   have hΨ : ContDiff ℝ 1 Ψ :=
     contDiff_testField kB u (s c.1) (s c.2) hT (hn c.1) (hn c.2) _ e hη hηs
   have hΨc : HasCompactSupport Ψ := hηc.mul_right.smul_right
-  have hp (i : ι) := (s i).maxwellian_pos kB (u := u) hT (hn i)
+  have hp (i : ι) := maxwellian_pos (s i).mass_pos kB (u := u) hT (hn i)
   have hc (i : ι) := continuous_maxwellian kB u (T := T) (s i) (n i)
   have hi (i : ι) := integrable_maxwellian kB hT u (s i) (n i)
   obtain ⟨C₁, h₁⟩ := exists_integral_gradient_fst_le (hp c.1) (hc c.1) (hi c.1) (hp c.2) (hc c.2)

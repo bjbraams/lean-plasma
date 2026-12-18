@@ -55,6 +55,8 @@ Only one species responds to the wave. The other species are a fixed neutralizin
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism Complex
 
 namespace Species
@@ -94,8 +96,8 @@ lemma landauDampingRate_pos (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : �
 `ζ = ω / (k v_T)` and the plasma dispersion function `Z`. -/
 lemma landauDielectric_eq_zero_iff (hk : k * s.debyeLength 𝓕 kB T n ≠ 0) (ω : ℂ) :
     s.landauDielectric 𝓕 kB T n k ω = 0 ↔
-      ((k * s.debyeLength 𝓕 kB T n : ℝ) : ℂ) ^ 2 + 1 + ω / (k * s.thermalSpeed kB T) *
-        plasmaDispersion (ω / (k * s.thermalSpeed kB T)) = 0 := by
+      ((k * s.debyeLength 𝓕 kB T n : ℝ) : ℂ) ^ 2 + 1 + ω / (k * thermalSpeed s.mass kB T) *
+        plasmaDispersion (ω / (k * thermalSpeed s.mass kB T)) = 0 := by
   have hd : ((k * s.debyeLength 𝓕 kB T n : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   rw [landauDielectric, ← mul_pow, ofReal_pow, ← mul_right_inj' (pow_ne_zero 2 hd), mul_zero,
     mul_add, mul_div_cancel₀ _ (pow_ne_zero 2 hd), mul_one, add_assoc]
@@ -103,11 +105,13 @@ lemma landauDielectric_eq_zero_iff (hk : k * s.debyeLength 𝓕 kB T n ≠ 0) (�
 /-- The derivative of the dielectric function with respect to the frequency. -/
 lemma hasDerivAt_landauDielectric (ω : ℂ) :
     HasDerivAt (s.landauDielectric 𝓕 kB T n k)
-      ((plasmaDispersion (ω / (k * s.thermalSpeed kB T)) - 2 * (ω / (k * s.thermalSpeed kB T)) *
-        (1 + ω / (k * s.thermalSpeed kB T) * plasmaDispersion (ω / (k * s.thermalSpeed kB T)))) /
-        (k * s.thermalSpeed kB T) / (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 : ℝ)) ω := by
-  have h1 : HasDerivAt (fun ω : ℂ => ω / (k * s.thermalSpeed kB T))
-      (1 / (k * s.thermalSpeed kB T)) ω := (hasDerivAt_id ω).div_const _
+      ((plasmaDispersion (ω / (k * thermalSpeed s.mass kB T)) - 2 *
+          (ω / (k * thermalSpeed s.mass kB T)) *
+        (1 + ω / (k * thermalSpeed s.mass kB T) * plasmaDispersion
+            (ω / (k * thermalSpeed s.mass kB T)))) /
+        (k * thermalSpeed s.mass kB T) / (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 : ℝ)) ω := by
+  have h1 : HasDerivAt (fun ω : ℂ => ω / (k * thermalSpeed s.mass kB T))
+      (1 / (k * thermalSpeed s.mass kB T)) ω := (hasDerivAt_id ω).div_const _
   have h2 := (h1.fun_mul ((hasDerivAt_plasmaDispersion _).comp ω h1)).const_add 1
   refine ((h2.div_const ((k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 : ℝ) : ℂ)).const_add 1).congr_deriv ?_
   simp only [Function.comp_apply]
@@ -121,9 +125,9 @@ lemma hasDerivAt_landauDielectric (ω : ℂ) :
 
 /-- The velocity `k v_T` is `√2 d ω_p` with `d = k λ_D`. -/
 private lemma mul_thermalSpeed_eq (hq : s.charge ≠ 0) (hn : 0 < n) (k : ℝ) :
-    k * s.thermalSpeed kB T =
+    k * thermalSpeed s.mass kB T =
       √2 * (k * s.debyeLength 𝓕 kB T n) * s.plasmaFrequency 𝓕 n := by
-  have hvT : s.thermalSpeed kB T = √2 * (s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n) := by
+  have hvT : thermalSpeed s.mass kB T = √2 * (s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n) := by
     rw [s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, thermalSpeed_eq_sqrt_two_mul]
   rw [hvT]
   ring
@@ -188,19 +192,19 @@ theorem exists_landauDielectric_eq_zero :
     have h1 : d < 1 / C := hkd.trans_le ((min_le_right _ _).trans (min_le_right _ _))
     rw [lt_div_iff₀ hC] at h1
     nlinarith
-  have hkvC : (k * s.thermalSpeed kB T : ℂ) = ((√2 * d : ℝ) : ℂ) * s.plasmaFrequency 𝓕 n := by
+  have hkvC : (k * thermalSpeed s.mass kB T : ℂ) = ((√2 * d : ℝ) : ℂ) * s.plasmaFrequency 𝓕 n := by
     exact_mod_cast congrArg ofReal (mul_thermalSpeed_eq (𝓕 := 𝓕) hq hn k)
-  have hkv0 : (k * s.thermalSpeed kB T : ℂ) ≠ 0 := by
-    exact_mod_cast (mul_pos hk (s.thermalSpeed_pos kB T hT)).ne'
+  have hkv0 : (k * thermalSpeed s.mass kB T : ℂ) ≠ 0 := by
+    exact_mod_cast (mul_pos hk (thermalSpeed_pos s.mass_pos kB T hT)).ne'
   have hpC : (s.plasmaFrequency 𝓕 n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hp.ne'
   have hsC : ((√2 * d : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
   have hscale (ω : ℂ) : ω / s.plasmaFrequency 𝓕 n =
-      ((√2 * d : ℝ) : ℂ) * (ω / (k * s.thermalSpeed kB T)) := by
+      ((√2 * d : ℝ) : ℂ) * (ω / (k * thermalSpeed s.mass kB T)) := by
     rw [hkvC]
     field_simp
   obtain ⟨z, hz0, hzs, hz1, huniq, hre, him⟩ := h d hd0 (hkd.trans_le (min_le_left _ _))
   set ω : ℂ := s.plasmaFrequency 𝓕 n * (((√2 * d : ℝ) : ℂ) * z) with hω
-  have hωz : ω / (k * s.thermalSpeed kB T) = z := by
+  have hωz : ω / (k * thermalSpeed s.mass kB T) = z := by
     rw [hω, hkvC]
     field_simp
   have hωre : ω.re = s.plasmaFrequency 𝓕 n * (√2 * d * z.re) := by

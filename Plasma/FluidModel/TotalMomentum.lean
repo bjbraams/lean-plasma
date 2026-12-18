@@ -48,11 +48,14 @@ It is retained here.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 namespace SingleFluid
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 /-!
 
@@ -110,7 +113,7 @@ noncomputable def plasmaCurrent (e : ℝ) (fi fe : VelocityDistribution) : Eucli
 both species and the momentum flux of their relative motion. -/
 noncomputable def plasmaStress (ion electron : Species) (e : ℝ) (fi fe : VelocityDistribution) :
     Matrix (Fin 3) (Fin 3) ℝ :=
-  pressureTensor fi ion + pressureTensor fe electron +
+  pressureTensor fi ion.mass + pressureTensor fe electron.mass +
     relativeStress ion.mass electron.mass e (density fi) (plasmaCurrent e fi fe)
 
 /-!
@@ -144,7 +147,7 @@ lemma momentumDensity_eq (t : Time) (x : Space) (i : Fin 3) :
 the centre of mass and the stress tensor in its frame. -/
 lemma momentumFlux_eq (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVelocities fe R)
     (t : Time) (x : Space) (i j : Fin 3) :
-    momentumFlux (fi t x) ion i j + momentumFlux (fe t x) electron i j =
+    momentumFlux (fi t x) ion.mass i j + momentumFlux (fe t x) electron.mass i j =
       (ion.mass + electron.mass) * (density (fi t x) *
         plasmaVelocity ion electron (fi t x) (fe t x) i *
           plasmaVelocity ion electron (fi t x) (fe t x) j) +
@@ -156,8 +159,8 @@ lemma momentumFlux_eq (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVelocit
     simpa using hfe.integrable_mul (g := fun _ => 1) continuous_const t x
   have hs := momentumFlux_add_eq (ui := meanVelocity (fi t x)) (ue := meanVelocity (fe t x))
     (mass_add_ne_zero ion electron) h.charge_ne_zero hn i j
-  rw [VelocityDistribution.momentumFlux_eq ion hi0 (hfi.integrable_mul (by fun_prop) t x) hn,
-    VelocityDistribution.momentumFlux_eq electron he0 (hfe.integrable_mul (by fun_prop) t x)
+  rw [VelocityDistribution.momentumFlux_eq ion.mass hi0 (hfi.integrable_mul (by fun_prop) t x) hn,
+    VelocityDistribution.momentumFlux_eq electron.mass he0 (hfe.integrable_mul (by fun_prop) t x)
       (h.density_eq t x ▸ hn), h.density_eq]
   simp only [plasmaStress, relativeStress, plasmaCurrent, plasmaVelocity, Matrix.add_apply,
     Matrix.of_apply]
@@ -200,9 +203,9 @@ lemma momentum_balance (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVeloci
     (hfi.differentiable_moment_time (g := fun v => v i) (by fun_prop) x t).const_mul _
   have het : DifferentiableAt ℝ (fun t => electron.mass * particleFlux (fe t x) i) t :=
     (hfe.differentiable_moment_time (g := fun v => v i) (by fun_prop) x t).const_mul _
-  have hix (j : Fin 3) : DifferentiableAt ℝ (fun x => momentumFlux (fi t x) ion i j) x :=
+  have hix (j : Fin 3) : DifferentiableAt ℝ (fun x => momentumFlux (fi t x) ion.mass i j) x :=
     (hfi.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _ x
-  have hex (j : Fin 3) : DifferentiableAt ℝ (fun x => momentumFlux (fe t x) electron i j) x :=
+  have hex (j : Fin 3) : DifferentiableAt ℝ (fun x => momentumFlux (fe t x) electron.mass i j) x :=
     (hfe.differentiable_moment_space (g := fun v => v i * v j) (by fun_prop) t).const_mul _ x
   have h1 : ∂ₜ (fun t => ion.mass * particleFlux (fi t x) i +
       electron.mass * particleFlux (fe t x) i) t =
@@ -211,9 +214,10 @@ lemma momentum_balance (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVeloci
     simp only [Time.deriv_eq]
     rw [fderiv_fun_add hit het]
     rfl
-  have h2 (j : Fin 3) : ∂[j] (fun x => momentumFlux (fi t x) ion i j +
-      momentumFlux (fe t x) electron i j) x = ∂[j] (fun x => momentumFlux (fi t x) ion i j) x +
-        ∂[j] (fun x => momentumFlux (fe t x) electron i j) x := by
+  have h2 (j : Fin 3) : ∂[j]
+      (fun x => momentumFlux (fi t x) ion.mass i j + momentumFlux (fe t x) electron.mass i j) x =
+        ∂[j] (fun x => momentumFlux (fi t x) ion.mass i j) x +
+        ∂[j] (fun x => momentumFlux (fe t x) electron.mass i j) x := by
     simp only [Space.deriv_eq]
     rw [fderiv_fun_add (hix j) (hex j)]
     rfl
@@ -296,7 +300,7 @@ private lemma differentiableAt_plasmaStress (hfi : HasBoundedVelocities fi R)
     DifferentiableAt ℝ (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) x := by
   have hVx (i : Fin 3) := (h.differentiable_plasmaVelocity hfi hfe t x i).1
   have hfun : (fun x => plasmaStress ion electron e (fi t x) (fe t x) i j) =
-      fun x => momentumFlux (fi t x) ion i j + momentumFlux (fe t x) electron i j -
+      fun x => momentumFlux (fi t x) ion.mass i j + momentumFlux (fe t x) electron.mass i j -
         (ion.mass + electron.mass) * (density (fi t x) *
           plasmaVelocity ion electron (fi t x) (fe t x) i *
             plasmaVelocity ion electron (fi t x) (fe t x) j) := by

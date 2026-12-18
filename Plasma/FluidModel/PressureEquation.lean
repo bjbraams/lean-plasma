@@ -30,7 +30,8 @@ given point.
 
 ## ii. Key results
 
-- `Plasma.VelocityDistribution.heatFluxTensor` : The third moments about the mean velocity.
+- `Plasma.KineticTheory.VelocityDistribution.heatFluxTensor` : The third moments about the mean
+  velocity.
 - `Plasma.Species.IsKineticSolution.pressureTensor_equation` : The equation for the pressure tensor.
 - `Plasma.Species.IsKineticSolution.internalEnergy_equation` : The equation for the internal energy.
 
@@ -54,9 +55,12 @@ given point.
 
 namespace Plasma
 
+open KineticTheory
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : Species}
 
@@ -67,7 +71,8 @@ variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 -/
 
 /-- The heat flux tensor `m ∫ (v - u) (v - u) (v - u) f dv`, where `u` is the mean velocity. -/
-noncomputable def VelocityDistribution.heatFluxTensor (f : VelocityDistribution) (s : Species)
+noncomputable def KineticTheory.VelocityDistribution.heatFluxTensor (f : VelocityDistribution)
+    (s : Species)
     (i j k : Fin 3) : ℝ :=
   s.mass * ∫ v, (v i - meanVelocity f i) * (v j - meanVelocity f j) * (v k - meanVelocity f k) * f v
 
@@ -99,7 +104,7 @@ private lemma integral_central_first (hf : HasBoundedVelocities f R) {t : Time} 
 /-- The second moment about a velocity `a` in terms of the pressure tensor. -/
 lemma integral_second_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Space}
     (hn : density (f t x) ≠ 0) (s : Species) (a : EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
-    ∫ v, s.mass * ((v i - a i) * (v j - a j)) * f t x v = pressureTensor (f t x) s i j +
+    ∫ v, s.mass * ((v i - a i) * (v j - a j)) * f t x v = pressureTensor (f t x) s.mass i j +
       s.mass * density (f t x) * ((meanVelocity (f t x) i - a i) *
         (meanVelocity (f t x) j - a j)) := by
   set u := meanVelocity (f t x) with hu
@@ -125,9 +130,9 @@ lemma integral_third_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Spac
     (hn : density (f t x) ≠ 0) (s : Species) (a : EuclideanSpace ℝ (Fin 3)) (i j k : Fin 3) :
     ∫ v, s.mass * ((v i - a i) * (v j - a j)) * v k * f t x v =
       heatFluxTensor (f t x) s i j k +
-        (meanVelocity (f t x) i - a i) * pressureTensor (f t x) s j k +
-        (meanVelocity (f t x) j - a j) * pressureTensor (f t x) s i k +
-        meanVelocity (f t x) k * pressureTensor (f t x) s i j +
+        (meanVelocity (f t x) i - a i) * pressureTensor (f t x) s.mass j k +
+        (meanVelocity (f t x) j - a j) * pressureTensor (f t x) s.mass i k +
+        meanVelocity (f t x) k * pressureTensor (f t x) s.mass i j +
         s.mass * density (f t x) * ((meanVelocity (f t x) i - a i) *
           (meanVelocity (f t x) j - a j)) * meanVelocity (f t x) k := by
   set u := meanVelocity (f t x) with hu
@@ -164,7 +169,7 @@ lemma integral_third_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Spac
 /-- The pressure tensor is a differentiable function of time. -/
 lemma differentiable_pressureTensor_time (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (s : Species) (x : Space) (i j : Fin 3) :
-    Differentiable ℝ fun t => pressureTensor (f t x) s i j := by
+    Differentiable ℝ fun t => pressureTensor (f t x) s.mass i j := by
   have h (t : Time) := hf.integral_second_moment (hn t x) s 0 i j
   have hd := hf.differentiable_moment_time (g := fun v => s.mass *
     ((v i - (0 : EuclideanSpace ℝ (Fin 3)) i) * (v j - (0 : EuclideanSpace ℝ (Fin 3)) j)))
@@ -183,7 +188,7 @@ lemma differentiable_density_space (hf : HasBoundedVelocities f R) (t : Time) :
 /-- The pressure tensor is a differentiable function of position. -/
 lemma differentiable_pressureTensor_space (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (s : Species) (t : Time) (i j : Fin 3) :
-    Differentiable ℝ fun x => pressureTensor (f t x) s i j := by
+    Differentiable ℝ fun x => pressureTensor (f t x) s.mass i j := by
   have h (x : Space) := hf.integral_second_moment (hn t x) s 0 i j
   have hd := hf.differentiable_moment_space (g := fun v => s.mass *
     ((v i - (0 : EuclideanSpace ℝ (Fin 3)) i) * (v j - (0 : EuclideanSpace ℝ (Fin 3)) j)))
@@ -221,8 +226,9 @@ end HasBoundedVelocities
 -/
 
 /-- A column of the pressure tensor, the flux of the momentum component `j`. -/
-noncomputable def VelocityDistribution.pressureColumn (f : VelocityDistribution) (s : Species)
-    (j : Fin 3) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun l => pressureTensor f s l j
+noncomputable def KineticTheory.VelocityDistribution.pressureColumn (f : VelocityDistribution)
+    (s : Species)
+    (j : Fin 3) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 fun l => pressureTensor f s.mass l j
 
 namespace Species
 
@@ -301,7 +307,7 @@ private lemma deriv_time_second (hf : HasBoundedVelocities f R) (hn : ∀ t x, d
     (t : Time) (x : Space) (i j : Fin 3) :
     ∂ₜ (fun t' => ∫ v, s.mass * ((v i - meanVelocity (f t x) i) *
       (v j - meanVelocity (f t x) j)) * f t' x v) t =
-        ∂ₜ (fun t => pressureTensor (f t x) s i j) t := by
+        ∂ₜ (fun t => pressureTensor (f t x) s.mass i j) t := by
   simp only [fun t' => hf.integral_second_moment (hn t' x) s (meanVelocity (f t x)) i j,
     Time.deriv_eq]
   have hnt := (hf.differentiable_density_and_meanVelocity_time hn x i).1
@@ -319,10 +325,10 @@ private lemma deriv_space_third (hf : HasBoundedVelocities f R) (hn : ∀ t x, d
     ∂[k] (fun x' => ∫ v, s.mass * ((v i - meanVelocity (f t x) i) *
       (v j - meanVelocity (f t x) j)) * v k * f t x' v) x =
         ∂[k] (fun x => heatFluxTensor (f t x) s i j k) x +
-          pressureTensor (f t x) s j k * ∂[k] (fun x => meanVelocity (f t x) i) x +
-          pressureTensor (f t x) s i k * ∂[k] (fun x => meanVelocity (f t x) j) x +
-          (meanVelocity (f t x) k * ∂[k] (fun x => pressureTensor (f t x) s i j) x +
-            pressureTensor (f t x) s i j * ∂[k] (fun x => meanVelocity (f t x) k) x) := by
+          pressureTensor (f t x) s.mass j k * ∂[k] (fun x => meanVelocity (f t x) i) x +
+          pressureTensor (f t x) s.mass i k * ∂[k] (fun x => meanVelocity (f t x) j) x +
+          (meanVelocity (f t x) k * ∂[k] (fun x => pressureTensor (f t x) s.mass i j) x +
+            pressureTensor (f t x) s.mass i j * ∂[k] (fun x => meanVelocity (f t x) k) x) := by
   have hfun := funext fun x' => hf.integral_third_moment (hn t x') s (meanVelocity (f t x)) i j k
   rw [hfun]
   simp only [Space.deriv_eq]
@@ -341,10 +347,10 @@ lemma IsKineticSolution.pressureTensor_equation
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) (i j : Fin 3) :
     convectiveDeriv (fun t x => meanVelocity (f t x))
-        (fun t x => pressureTensor (f t x) s i j) t x +
-      pressureTensor (f t x) s i j * (∇ ⬝ fun x => meanVelocity (f t x)) x +
-      ∑ k, (pressureTensor (f t x) s j k * ∂[k] (fun x => meanVelocity (f t x) i) x +
-        pressureTensor (f t x) s i k * ∂[k] (fun x => meanVelocity (f t x) j) x) +
+        (fun t x => pressureTensor (f t x) s.mass i j) t x +
+      pressureTensor (f t x) s.mass i j * (∇ ⬝ fun x => meanVelocity (f t x)) x +
+      ∑ k, (pressureTensor (f t x) s.mass j k * ∂[k] (fun x => meanVelocity (f t x) i) x +
+        pressureTensor (f t x) s.mass i k * ∂[k] (fun x => meanVelocity (f t x) j) x) +
       ∑ k, ∂[k] (fun x => heatFluxTensor (f t x) s i j k) x =
     s.charge / s.mass * ((pressureColumn (f t x) s j ⨯ₑ₃ B t x) i +
         (pressureColumn (f t x) s i ⨯ₑ₃ B t x) j) +
@@ -380,7 +386,7 @@ lemma IsKineticSolution.pressureTensor_equation
 
 /-- The heat flux is half of the contraction of the heat flux tensor. -/
 lemma heatFlux_eq_sum (hf : HasBoundedVelocities f R) (t : Time) (x : Space) (k : Fin 3) :
-    heatFlux (f t x) s k = (∑ i, heatFluxTensor (f t x) s i i k) / 2 := by
+    heatFlux (f t x) s.mass k = (∑ i, heatFluxTensor (f t x) s i i k) / 2 := by
   set u := meanVelocity (f t x) with hu
   have hpt : (fun v : EuclideanSpace ℝ (Fin 3) => ‖v - u‖ ^ 2 * (v k - u k) * f t x v) =
       fun v => ((v 0 - u 0) * (v 0 - u 0) * (v k - u k) +
@@ -413,35 +419,36 @@ lemma IsKineticSolution.internalEnergy_equation
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) :
     3 / 2 * convectiveDeriv (fun t x => meanVelocity (f t x))
-        (fun t x => pressure (f t x) s) t x +
-      3 / 2 * pressure (f t x) s * (∇ ⬝ fun x => meanVelocity (f t x)) x +
-      ∑ i, ∑ k, pressureTensor (f t x) s i k * ∂[k] (fun x => meanVelocity (f t x) i) x +
-      (∇ ⬝ fun x => heatFlux (f t x) s) x =
+        (fun t x => pressure (f t x) s.mass) t x +
+      3 / 2 * pressure (f t x) s.mass * (∇ ⬝ fun x => meanVelocity (f t x)) x +
+      ∑ i, ∑ k, pressureTensor (f t x) s.mass i k * ∂[k] (fun x => meanVelocity (f t x) i) x +
+      (∇ ⬝ fun x => heatFlux (f t x) s.mass) x =
     ∫ v, s.mass / 2 * ‖v - meanVelocity (f t x)‖ ^ 2 * C t x v := by
   set u := meanVelocity (f t x) with hu
   have he (i : Fin 3) := h.pressureTensor_equation hf hn t x i i
   have hPt (i : Fin 3) := hf.differentiable_pressureTensor_time hn s x i i t
   have hPx (i : Fin 3) := hf.differentiable_pressureTensor_space hn s t i i x
   have hH (i k : Fin 3) := hf.differentiable_heatFluxTensor_space hn s t i i k x
-  have hpt : ∂ₜ (fun t => pressure (f t x) s) t =
-      (∂ₜ (fun t => pressureTensor (f t x) s 0 0) t + ∂ₜ (fun t => pressureTensor (f t x) s 1 1) t +
-        ∂ₜ (fun t => pressureTensor (f t x) s 2 2) t) / 3 := by
+  have hpt : ∂ₜ (fun t => pressure (f t x) s.mass) t =
+      (∂ₜ (fun t => pressureTensor (f t x) s.mass 0 0) t +
+        ∂ₜ (fun t => pressureTensor (f t x) s.mass 1 1) t +
+        ∂ₜ (fun t => pressureTensor (f t x) s.mass 2 2) t) / 3 := by
     simp only [pressure, Matrix.trace_fin_three, Time.deriv_eq]
     exact fderiv_add_add_div (hPt 0) (hPt 1) (hPt 2) 3 1
-  have hpx (k : Fin 3) : ∂[k] (fun x => pressure (f t x) s) x =
-      (∂[k] (fun x => pressureTensor (f t x) s 0 0) x +
-        ∂[k] (fun x => pressureTensor (f t x) s 1 1) x +
-          ∂[k] (fun x => pressureTensor (f t x) s 2 2) x) / 3 := by
+  have hpx (k : Fin 3) : ∂[k] (fun x => pressure (f t x) s.mass) x =
+      (∂[k] (fun x => pressureTensor (f t x) s.mass 0 0) x +
+        ∂[k] (fun x => pressureTensor (f t x) s.mass 1 1) x +
+          ∂[k] (fun x => pressureTensor (f t x) s.mass 2 2) x) / 3 := by
     simp only [pressure, Matrix.trace_fin_three, Space.deriv_eq]
     exact fderiv_add_add_div (hPx 0) (hPx 1) (hPx 2) 3 _
-  have hhx (k : Fin 3) : ∂[k] (fun x => heatFlux (f t x) s k) x =
+  have hhx (k : Fin 3) : ∂[k] (fun x => heatFlux (f t x) s.mass k) x =
       (∂[k] (fun x => heatFluxTensor (f t x) s 0 0 k) x +
         ∂[k] (fun x => heatFluxTensor (f t x) s 1 1 k) x +
           ∂[k] (fun x => heatFluxTensor (f t x) s 2 2 k) x) / 2 := by
     simp only [heatFlux_eq_sum hf, Fin.sum_univ_three, Space.deriv_eq]
     exact fderiv_add_add_div (hH 0 k) (hH 1 k) (hH 2 k) 2 _
-  have hsym (i j : Fin 3) : pressureTensor (f t x) s i j = pressureTensor (f t x) s j i :=
-    congrFun (congrFun (pressureTensor_transpose (f t x) s) j) i
+  have hsym (i j : Fin 3) : pressureTensor (f t x) s.mass i j = pressureTensor (f t x) s.mass j i :=
+    congrFun (congrFun (pressureTensor_transpose (f t x) s.mass) j) i
   have hcol (i : Fin 3) := h.integrable_mul_collision hf
     (g := fun v => s.mass * ((v i - u i) * (v i - u i))) (by fun_prop) t x
   have hQ : ∫ v, s.mass / 2 * ‖v - u‖ ^ 2 * C t x v =

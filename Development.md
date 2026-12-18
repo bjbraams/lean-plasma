@@ -8,7 +8,7 @@ B12 are the mathematical developments in its
 
 ## 1. Status
 
-*As of 17 December 2026.*
+*As of 18 December 2026.*
 
 | Targets | Number | State |
 |---|---|---|
@@ -18,13 +18,14 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 289 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 292 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
 The joint import with all of Physlib, PhyslibAlpha and QuantumInfo works for the eight modules
 of the trial port (Section 8) and has not been tested for the others. The first
-contribution, on charged-particle motion, is under review upstream (Section 8).
+contribution, on charged-particle motion, was merged upstream on 17 December 2026, and the
+relativistic kinematics is under review (Section 6).
 
 Two longer examples were planned as tests of several parts together. Both are done.
 
@@ -161,8 +162,13 @@ have to be brought into the form described in Section 8.
    `ElectricField` and `MagneticField`. `Plasma/ParticleMotion/NewtonianSystem.lean` shows that
    a trajectory is a Newtonian system in the sense of Physlib.
 2. **The Maxwellian.** MOM.1, MOM.2 and MAXW.1 to MAXW.4, with CONV.3. The modules are in
-   `Plasma/VelocityDistribution/`. `Gaussian.lean` imports
-   `TauCeti.Probability.Distributions.Gaussian.Moments`, which has to be replaced.
+   `Plasma/KineticTheory/`, namespace `Plasma.KineticTheory`, and take a plain mass `m : ℝ`
+   instead of a species. They depend only on Mathlib and Physlib.
+   `Maxwellian/CanonicalEnsemble.lean` shows that the Maxwellian is `n` times the probability
+   density of Physlib's canonical ensemble for the velocity of one particle. On 18 December 2026
+   the placement was asked on Zulip, with `PhyslibAlpha/KineticTheory/` beside
+   `StatisticalMechanics` as the proposal; until an answer comes the work proceeds on that
+   basis.
 3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
    `Plasma/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
    `Plasma/SpaceAndTime/`. Physlib

@@ -72,6 +72,8 @@ zero near the plasma frequency if `k λ_D` is small.
 
 namespace Plasma
 
+open KineticTheory
+
 open Complex Electromagnetism Filter MeasureTheory Set Topology
 
 variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperature} {n k : ℝ}
@@ -84,22 +86,22 @@ variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperat
 
 /-- The thermal speed in terms of the Debye length and the plasma frequency. -/
 private lemma thermalSpeed_sq_eq (hq : s.charge ≠ 0) (hn : 0 < n) :
-    s.thermalSpeed kB T ^ 2 = 2 * s.debyeLength 𝓕 kB T n ^ 2 * s.plasmaFrequency 𝓕 n ^ 2 := by
-  rw [Species.thermalSpeed_eq_sqrt_two_mul, ← s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn,
+    thermalSpeed s.mass kB T ^ 2 = 2 * s.debyeLength 𝓕 kB T n ^ 2 * s.plasmaFrequency 𝓕 n ^ 2 := by
+  rw [thermalSpeed_eq_sqrt_two_mul, ← s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn,
     mul_pow, Real.sq_sqrt (by norm_num)]
   ring
 
 /-- The kernel in terms of the first moment of a Gaussian function. -/
 private lemma fieldKernel_eq (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) (τ : ℝ) :
     fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ =
-      -((2 * s.plasmaFrequency 𝓕 n ^ 2 / (k * s.thermalSpeed kB T) : ℝ) : ℂ) *
-        (((k * s.thermalSpeed kB T * τ : ℝ) : ℂ) / 2 *
-          exp (-(((k * s.thermalSpeed kB T * τ : ℝ) : ℂ) ^ 2 / 4))) := by
-  have ha := s.thermalSpeed_pos kB T hT
-  have haC : (s.thermalSpeed kB T : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+      -((2 * s.plasmaFrequency 𝓕 n ^ 2 / (k * thermalSpeed s.mass kB T) : ℝ) : ℂ) *
+        (((k * thermalSpeed s.mass kB T * τ : ℝ) : ℂ) / 2 *
+          exp (-(((k * thermalSpeed s.mass kB T * τ : ℝ) : ℂ) ^ 2 / 4))) := by
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
+  have haC : (thermalSpeed s.mass kB T : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
-  have h1 : -(((k * s.thermalSpeed kB T * τ : ℝ) : ℂ) ^ 2 / 4) =
-      ((-(k * s.thermalSpeed kB T * τ / 2) ^ 2 : ℝ) : ℂ) := by
+  have h1 : -(((k * thermalSpeed s.mass kB T * τ : ℝ) : ℂ) ^ 2 / 4) =
+      ((-(k * thermalSpeed s.mass kB T * τ / 2) ^ 2 : ℝ) : ℂ) := by
     push_cast
     ring
   rw [Species.fieldKernel_maxwellianDensity hT hn.le hk.ne', h1]
@@ -110,13 +112,13 @@ private lemma fieldKernel_eq (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) (τ 
 private lemma norm_fieldKernel_le (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) (c : ℝ) :
     ∃ B : ℝ, ∀ t, 0 ≤ t →
       ‖fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k t‖ ≤ B * Real.exp (-(c * t)) := by
-  have ha := s.thermalSpeed_pos kB T hT
-  have hka : 0 < k * s.thermalSpeed kB T := mul_pos hk ha
-  refine ⟨‖(-((2 * s.plasmaFrequency 𝓕 n ^ 2 / (k * s.thermalSpeed kB T) : ℝ) : ℂ))‖ *
-    Real.exp ((c / (k * s.thermalSpeed kB T) + 1) ^ 2), fun t ht => ?_⟩
-  have h1 := norm_half_mul_gaussian_quarter_le (c / (k * s.thermalSpeed kB T))
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
+  have hka : 0 < k * thermalSpeed s.mass kB T := mul_pos hk ha
+  refine ⟨‖(-((2 * s.plasmaFrequency 𝓕 n ^ 2 / (k * thermalSpeed s.mass kB T) : ℝ) : ℂ))‖ *
+    Real.exp ((c / (k * thermalSpeed s.mass kB T) + 1) ^ 2), fun t ht => ?_⟩
+  have h1 := norm_half_mul_gaussian_quarter_le (c / (k * thermalSpeed s.mass kB T))
     (mul_nonneg hka.le ht)
-  have h2 : c / (k * s.thermalSpeed kB T) * (k * s.thermalSpeed kB T * t) = c * t := by
+  have h2 : c / (k * thermalSpeed s.mass kB T) * (k * thermalSpeed s.mass kB T * t) = c * t := by
     field_simp
   rw [h2] at h1
   rw [fieldKernel_eq hn hT hk, norm_mul]
@@ -128,10 +130,10 @@ lemma Species.halfLineFourier_fieldKernel (hq : s.charge ≠ 0) (hn : 0 < n) (hT
     (hk : 0 < k) (ω : ℂ) :
     halfLineFourier (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k) ω =
       1 - s.landauDielectric 𝓕 kB T n k ω := by
-  have ha := s.thermalSpeed_pos kB T hT
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
   have hl : 0 < s.debyeLength 𝓕 kB T n := Species.debyeLength_pos hq hn hT
   have hal := thermalSpeed_sq_eq (𝓕 := 𝓕) (kB := kB) (T := T) hq hn
-  set a := s.thermalSpeed kB T with ha'
+  set a := thermalSpeed s.mass kB T with ha'
   have hka : 0 < k * a := mul_pos hk ha
   have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
@@ -169,29 +171,29 @@ private lemma exists_norm_halfLineFourier_fieldKernel_le (hq : s.charge ≠ 0) (
     (hT : 0 < (T : ℝ)) (hk : 0 < k) (γ : ℝ) :
     ∃ C ρ : ℝ, ∀ ω : ℂ, -γ ≤ ω.im → ρ ≤ |ω.re| →
       ‖halfLineFourier (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k) ω‖ ≤ C / ω.re ^ 2 := by
-  have ha := s.thermalSpeed_pos kB T hT
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
   have hl : 0 < s.debyeLength 𝓕 kB T n := Species.debyeLength_pos hq hn hT
   obtain ⟨C, hC, h⟩ := exists_norm_one_add_mul_plasmaDispersion_le
-  have hka : 0 < k * s.thermalSpeed kB T := mul_pos hk ha
-  refine ⟨C * (k * s.thermalSpeed kB T) ^ 2 / (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2),
-    max (k * s.thermalSpeed kB T) (2 * γ), fun ω h1 h2 => ?_⟩
-  have h3 : k * s.thermalSpeed kB T ≤ |ω.re| := (le_max_left _ _).trans h2
+  have hka : 0 < k * thermalSpeed s.mass kB T := mul_pos hk ha
+  refine ⟨C * (k * thermalSpeed s.mass kB T) ^ 2 / (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2),
+    max (k * thermalSpeed s.mass kB T) (2 * γ), fun ω h1 h2 => ?_⟩
+  have h3 : k * thermalSpeed s.mass kB T ≤ |ω.re| := (le_max_left _ _).trans h2
   have h4 : 2 * γ ≤ |ω.re| := (le_max_right _ _).trans h2
-  have hre : (ω / (k * s.thermalSpeed kB T)).re = ω.re / (k * s.thermalSpeed kB T) := by
+  have hre : (ω / (k * thermalSpeed s.mass kB T)).re = ω.re / (k * thermalSpeed s.mass kB T) := by
     rw [← ofReal_mul, div_ofReal_re]
-  have him : (ω / (k * s.thermalSpeed kB T)).im = ω.im / (k * s.thermalSpeed kB T) := by
+  have him : (ω / (k * thermalSpeed s.mass kB T)).im = ω.im / (k * thermalSpeed s.mass kB T) := by
     rw [← ofReal_mul, div_ofReal_im]
-  have h5 : |ω.re| / (k * s.thermalSpeed kB T) ≤ ‖ω / (k * s.thermalSpeed kB T)‖ := by
-    have h6 := abs_re_le_norm (ω / (k * s.thermalSpeed kB T))
+  have h5 : |ω.re| / (k * thermalSpeed s.mass kB T) ≤ ‖ω / (k * thermalSpeed s.mass kB T)‖ := by
+    have h6 := abs_re_le_norm (ω / (k * thermalSpeed s.mass kB T))
     rwa [hre, abs_div, abs_of_pos hka] at h6
   have hω : 0 < |ω.re| := hka.trans_le h3
-  have h6 := h (ω / (k * s.thermalSpeed kB T)) (((one_le_div hka).mpr h3).trans h5) (by
+  have h6 := h (ω / (k * thermalSpeed s.mass kB T)) (((one_le_div hka).mpr h3).trans h5) (by
     rw [hre, him, abs_div, abs_of_pos hka, ← mul_div_assoc, ← neg_div]
     gcongr
     linarith)
   rw [Species.halfLineFourier_fieldKernel hq hn hT hk, Species.landauDielectric,
     sub_add_cancel_left, norm_neg, norm_div, norm_real, Real.norm_of_nonneg (by positivity)]
-  calc _ ≤ C / (|ω.re| / (k * s.thermalSpeed kB T)) ^ 2 /
+  calc _ ≤ C / (|ω.re| / (k * thermalSpeed s.mass kB T)) ^ 2 /
         (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2) := by
         gcongr
         exact h6.trans (by gcongr)
@@ -292,12 +294,12 @@ private lemma sq_add_one_add_ne_zero {d : ℝ} (hd : 0 < d) {ζ : ℂ} (hζ : 0 
 /-- The dielectric function of a Maxwellian plasma has no zero in the closed upper half-plane. -/
 lemma Species.landauDielectric_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
     (hk : 0 < k) {ω : ℂ} (hω : 0 ≤ ω.im) : s.landauDielectric 𝓕 kB T n k ω ≠ 0 := by
-  have ha := s.thermalSpeed_pos kB T hT
+  have ha := thermalSpeed_pos s.mass_pos kB T hT
   have hl : 0 < s.debyeLength 𝓕 kB T n := Species.debyeLength_pos hq hn hT
   have hd : 0 < k * s.debyeLength 𝓕 kB T n := mul_pos hk hl
   intro h
   rw [Species.landauDielectric_eq_zero_iff hd.ne'] at h
-  refine sq_add_one_add_ne_zero hd (ζ := ω / (k * s.thermalSpeed kB T)) ?_ ?_
+  refine sq_add_one_add_ne_zero hd (ζ := ω / (k * thermalSpeed s.mass kB T)) ?_ ?_
   · rw [← ofReal_mul, div_ofReal_im]
     positivity
   · rw [ofReal_pow, ← add_assoc]

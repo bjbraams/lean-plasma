@@ -60,13 +60,16 @@ moments then exist as a consequence of the decay of `f`.
 
 namespace Plasma
 
+open KineticTheory
+
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory VelocityDistribution
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+    KineticTheory.VelocityDistribution
 
 namespace Species
 
@@ -253,7 +256,7 @@ lemma IsKineticSolution.momentum_balance_of_decaying
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hN : 6 ≤ N) (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => s.mass * particleFlux (f t x) i) t +
-        ∑ j, ∂[j] (fun x => momentumFlux (f t x) s i j) x =
+        ∑ j, ∂[j] (fun x => momentumFlux (f t x) s.mass i j) x =
       s.charge * (density (f t x) * E t x i + (particleFlux (f t x) ⨯ₑ₃ B t x) i) +
         ∫ v, s.mass * v i * C t x v := by
   have hfd (v w : EuclideanSpace ℝ (Fin 3)) :
@@ -275,7 +278,8 @@ lemma IsKineticSolution.momentum_balance_of_decaying
 lemma IsKineticSolution.energy_balance_of_decaying
     (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hN : 7 ≤ N) (t : Time) (x : Space) :
-    ∂ₜ (fun t => kineticEnergyDensity (f t x) s) t + (∇ ⬝ fun x => energyFlux (f t x) s) x =
+    ∂ₜ (fun t => kineticEnergyDensity (f t x) s.mass) t +
+        (∇ ⬝ fun x => energyFlux (f t x) s.mass) x =
       s.charge * ⟪E t x, particleFlux (f t x)⟫_ℝ + ∫ v, s.kineticEnergy v * C t x v := by
   have hfd (v : EuclideanSpace ℝ (Fin 3)) :
       fderiv ℝ s.kineticEnergy v (s.lorentzForce E B t x v) * f t x v =
@@ -376,8 +380,8 @@ energy flux. -/
 lemma IsVlasovMaxwellSolution.energy_conservation_of_decaying
     (h : IsVlasovMaxwellSolution 𝓕 s f E B) (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 7 ≤ N)
     (t : Time) (x : Space) :
-    ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) + fieldEnergyDensity 𝓕 E B t x) t +
-      (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) x = 0 := by
+    ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass + fieldEnergyDensity 𝓕 E B t x) t +
+      (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x) x = 0 := by
   have hE := h.evolution.differentiable_electricField
   have hB := h.evolution.differentiable_magneticField
   have hEt : DifferentiableAt ℝ (fun t => E t x) t :=
@@ -386,11 +390,11 @@ lemma IsVlasovMaxwellSolution.energy_conservation_of_decaying
     (differentiable_fixedPosition hB x) t
   have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE t
   have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB t
-  have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i)) t :=
+  have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t :=
     (hf i).differentiable_moment_time (HasGrowthDegree.kineticEnergy (s i)) (by omega) x t
   have hW : DifferentiableAt ℝ (fun t => fieldEnergyDensity 𝓕 E B t x) t :=
     ((hEt.inner ℝ hEt).const_mul _).add ((hBt.inner ℝ hBt).const_mul _)
-  have hQ (i : ι) : Differentiable ℝ fun x => energyFlux (f i t x) (s i) :=
+  have hQ (i : ι) : Differentiable ℝ fun x => energyFlux (f i t x) (s i).mass :=
     differentiable_euclidean.mpr fun j =>
       (hf i).differentiable_moment_space
         ((HasGrowthDegree.kineticEnergy (s i)).mul_apply j) (by omega) t
@@ -400,17 +404,17 @@ lemma IsVlasovMaxwellSolution.energy_conservation_of_decaying
     simp only [poyntingVector, PiLp.smul_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
       cross_apply_zero, cross_apply_one, cross_apply_two] <;>
     fun_prop
-  have hQs : Differentiable ℝ fun x => ∑ i, energyFlux (f i t x) (s i) :=
+  have hQs : Differentiable ℝ fun x => ∑ i, energyFlux (f i t x) (s i).mass :=
     Differentiable.fun_sum fun i _ => hQ i
-  have h1 : ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i) +
+  have h1 : ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass +
       fieldEnergyDensity 𝓕 E B t x) t =
-        ∑ i, ∂ₜ (fun t => kineticEnergyDensity (f i t x) (s i)) t +
+        ∑ i, ∂ₜ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t +
           ∂ₜ (fun t => fieldEnergyDensity 𝓕 E B t x) t := by
     rw [← deriv_time_sum hK, Time.deriv_eq,
       fderiv_fun_add (DifferentiableAt.fun_sum fun i _ => hK i) hW]
     rfl
-  have h2 : (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i) + poyntingVector 𝓕 E B t x) x =
-      ∑ i, (∇ ⬝ fun x => energyFlux (f i t x) (s i)) x + (∇ ⬝ poyntingVector 𝓕 E B t) x := by
+  have h2 : (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x) x = ∑ i,
+      (∇ ⬝ fun x => energyFlux (f i t x) (s i).mass) x + (∇ ⬝ poyntingVector 𝓕 E B t) x := by
     have hsum := div_sum_smul (fun _ : ι => (1 : ℝ)) hQ x
     simp only [one_smul, one_mul] at hsum
     rw [← hsum]
@@ -455,7 +459,7 @@ lemma IsVlasovMaxwellSolution.momentum_conservation_of_decaying
     ∂ₜ (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t +
         ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t =
       ∑ j, ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x -
-        ∑ a, ∑ j, ∂[j] (fun x => momentumFlux (f a t x) (s a) i j) x := by
+        ∑ a, ∑ j, ∂[j] (fun x => momentumFlux (f a t x) (s a).mass i j) x := by
   have hK (a : ι) : DifferentiableAt ℝ (fun t => (s a).mass * particleFlux (f a t x) i) t :=
     ((hf a).differentiable_moment_time (HasGrowthDegree.apply i) (by omega) x t).const_mul _
   have hb (a : ι) := (h.vlasov a).isKineticSolution.momentum_balance_of_decaying (hf a) hN t x i
