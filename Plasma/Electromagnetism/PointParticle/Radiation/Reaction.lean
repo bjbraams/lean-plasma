@@ -51,15 +51,13 @@ for the acceleration by the magnetic force.
 * J. D. Jackson, Classical Electrodynamics, third edition, Wiley, 1999, problem 16.9(b) on
   page 772, in Gaussian units, where `τ = 2 e² / (3 m c³)`. [ref: jackson_1999]
 * L. D. Landau and E. M. Lifshitz, The Classical Theory of Fields, fourth edition, Pergamon, 1975,
-  on radiation damping in the relativistic case. [ref: landau_lifshitz_1975]
+  section 76, the four-vector of the damping force in equation (76.3) on page 211 and its
+  three-dimensional form in problem 2 on page 213. [ref: landau_fields]
 -/
 
 @[expose] public section
 
 namespace ClassicalMechanics
-
-open Plasma
-
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 

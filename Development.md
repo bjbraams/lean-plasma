@@ -195,6 +195,11 @@ particles therefore come in several steps.
 3. Nonrelativistic and relativistic gyration in a uniform field, GYRO.1 to GYRO.5 and the gyration
    part of RELKIN.1 to RELKIN.3.
 4. Radiated power and radiation reaction in a uniform magnetic field, RADN.1 to RADN.3.
+   The modules `Power`, `Reaction`, `Decay` and `Orbit` build on the gyration step. Their port
+   can use `Time.deriv_inner` of current Physlib in place of the local copy, and needs a new
+   entry `landau_fields` for Landau and Lifshitz, The Classical Theory of Fields, beside
+   `landau_mechanics` in `docs/references.bib`. The placement and the treatment of the radiated
+   power and the Landau–Lifshitz force as a model are to be asked on Zulip first.
 
 Learn from the review of the first step before preparing the others in final form.
 

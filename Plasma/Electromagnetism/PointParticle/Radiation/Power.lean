@@ -55,9 +55,6 @@ radiation.
 
 namespace ClassicalMechanics
 
-open Plasma
-
-
 open Time Space InnerProductSpace Electromagnetism Matrix
 
 namespace ChargedParticle

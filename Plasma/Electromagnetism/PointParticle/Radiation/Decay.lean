@@ -69,9 +69,6 @@ exists.
 
 namespace ClassicalMechanics
 
-open Plasma
-
-
 open Time Space InnerProductSpace Electromagnetism Matrix Filter Topology
 
 namespace ChargedParticle

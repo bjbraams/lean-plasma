@@ -63,9 +63,6 @@ equation of motion in the laboratory frame.
 
 namespace ClassicalMechanics
 
-open Plasma
-
-
 open Time Space InnerProductSpace Electromagnetism Matrix
 
 namespace ChargedParticle
