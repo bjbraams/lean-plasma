@@ -8,6 +8,7 @@ module
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Plasma.Relativity.Special.ChargedParticle.EquationOfMotion
 public import Plasma.Relativity.Special.ChargedParticle.FourVelocity
+public import Plasma.Relativity.Special.Worldline.Basic
 /-!
 
 # The covariant equation of motion of a charged particle
@@ -18,12 +19,12 @@ motion in a fixed frame.
 ## i. Overview
 
 A charged particle of rest mass `m` and charge `q` moves in the electromagnetic field of the
-potential `A`, with the field-strength tensor `F^{μν}` of Physlib. Its worldline `X(τ)` in
-spacetime is parametrized by the proper time `τ`, and its four-velocity `U = dX/dτ = c u` is `c`
-times a dimensionless four-velocity `u` of Minkowski norm one. The covariant equation of motion is
-`m dU^μ/dτ = q F^{μν} U_ν`, with the index lowered by the Minkowski metric `η = diag(1, -1, -1, -1)`
-of Physlib. Physlib's conventions give `F^{0i} = -E_i / c` and `F^{ij} = -ε_{ijk} B_k`, so the
-contraction `F^{μν} η_{νν} w^ν` of a four-vector `w` is
+potential `A`, with the field-strength tensor `F^{μν}` of Physlib. Its worldline `X(τ)` in spacetime
+is a `SpaceTime.Worldline`, parametrized by the proper time `τ`, and its four-velocity
+`U = dX/dτ = c u` is `c` times the dimensionless four-velocity `u` of the worldline. The covariant
+equation of motion is `m dU^μ/dτ = q F^{μν} U_ν`, with the index lowered by the Minkowski metric
+`η = diag(1, -1, -1, -1)` of Physlib. Physlib's conventions give `F^{0i} = -E_i / c` and
+`F^{ij} = -ε_{ijk} B_k`, so the contraction `F^{μν} η_{νν} w^ν` of a four-vector `w` is
 `((1 / c) E · w_s, (1 / c) w₀ E + w_s × B)`, where `w₀` and `w_s` are the time component and the
 spatial part of `w`. The equation is in SI units.
 
@@ -37,10 +38,13 @@ covariant equation defines a solution in the frame.
 
 - `Electromagnetism.ElectromagneticPotential.fieldStrengthMulVec` : The contraction
   `F^{μν} η_{νν} w^ν`.
-- `Electromagnetism.ElectromagneticPotential.fieldStrengthMulVec_eq` : The contraction in terms of
-  the electric and magnetic fields.
+- `Electromagnetism.ElectromagneticPotential.fieldStrengthMulVec_inl` and
+  `Electromagnetism.ElectromagneticPotential.fieldStrengthMulVec_inr` : The components of the
+  contraction in terms of the electric and magnetic fields.
 - `ClassicalMechanics.ChargedParticle.IsCovariantTrajectory` : A worldline that satisfies the
   covariant equation of motion.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.worldline` : The worldline of a
+  solution in a fixed frame, followed with its proper time.
 - `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isCovariantTrajectory` : A solution
   in a fixed frame, followed with its proper time, solves the covariant equation.
 - `ClassicalMechanics.ChargedParticle.IsCovariantTrajectory.exists_isRelativisticTrajectory` : A
@@ -144,16 +148,13 @@ open Filter Topology Electromagnetism Time Space InnerProductSpace Matrix SpaceT
 
 variable (s : ChargedParticle) (c : SpeedOfLight)
 
-/-- The worldline `X`, parametrized by the proper time `τ`, with the dimensionless
-four-velocity `u`, satisfies the covariant equation of motion `m dU^μ/dτ = q F^{μν} U_ν` of the
-particle `s` in the field of the potential `A`, where `U = c u` is the four-velocity. -/
-structure IsCovariantTrajectory (A : ElectromagneticPotential 3) (X : ℝ → SpaceTime 3)
-    (u : ℝ → Lorentz.Velocity 3) : Prop where
-  /-- The rate of change of the event with the proper time is the four-velocity `c u`. -/
-  hasDerivAt_worldline : ∀ τ, HasDerivAt X ((c : ℝ) • (u τ).1) τ
+/-- The worldline `X`, parametrized by the proper time `τ`, satisfies the covariant equation of
+motion `m dU^μ/dτ = q F^{μν} U_ν` of the particle `s` in the field of the potential `A`. Here
+`U = c u` is the four-velocity, with `u` the dimensionless four-velocity of the worldline. -/
+structure IsCovariantTrajectory (A : ElectromagneticPotential 3) (X : Worldline 3 c) : Prop where
   /-- The covariant equation of motion `m dU^μ/dτ = q F^{μν} U_ν`. -/
-  equation_of_motion : ∀ τ, HasDerivAt (fun τ => s.mass • (c : ℝ) • (u τ).1)
-    (s.charge • A.fieldStrengthMulVec (X τ) ((c : ℝ) • (u τ).1)) τ
+  equation_of_motion : ∀ τ, HasDerivAt (fun τ => s.mass • (c : ℝ) • (X.fourVelocity τ).1)
+    (s.charge • A.fieldStrengthMulVec (X τ) ((c : ℝ) • (X.fourVelocity τ).1)) τ
 
 /-!
 
@@ -186,7 +187,7 @@ variable {s c} {A : ElectromagneticPotential 3} {x : Time → Space}
 
 /-- Along a solution in a fixed frame, the event `(c t(τ), x(t(τ)))` moves with the four-velocity
 `c u`, where `u = (γ, p / (m c))` and the clock `t` runs with `dt/dτ = γ`. -/
-private lemma hasDerivAt_worldline_of_isRelativisticTrajectory
+lemma IsRelativisticTrajectory.hasDerivAt_event
     (h : s.IsRelativisticTrajectory c (s.lorentzForce (A.electricField c) (A.magneticField c)) x p)
     (ht : ∀ τ, HasDerivAt t (s.lorentzFactor c (p ⟨t τ⟩)) τ) (τ : ℝ) :
     HasDerivAt (fun τ => (toTimeAndSpace c).symm (⟨t τ⟩, x ⟨t τ⟩))
@@ -278,18 +279,43 @@ private lemma hasDerivAt_fourMomentum_of_isRelativisticTrajectory (hA : Differen
     rw [show (s.fourVelocity c (p T)).1 (Sum.inl 0) = γ from s.timeComponent_fourVelocity c _]
     field_simp
 
+/-- The worldline `τ ↦ (c t(τ), x(t(τ)))` of a solution `x(t)`, `p(t)` in a fixed frame, followed
+with a clock `t(τ)` that runs with `dt/dτ = γ`. Its parameter `τ` is the proper time of the
+particle, and its four-velocity is `u = (γ, p / (m c))`. -/
+noncomputable def IsRelativisticTrajectory.worldline
+    (h : s.IsRelativisticTrajectory c (s.lorentzForce (A.electricField c) (A.magneticField c)) x p)
+    (ht : ∀ τ, HasDerivAt t (s.lorentzFactor c (p ⟨t τ⟩)) τ) : Worldline 3 c :=
+  Worldline.ofHasDerivAt (fun τ => (toTimeAndSpace c).symm (⟨t τ⟩, x ⟨t τ⟩))
+    (fun τ => s.fourVelocity c (p ⟨t τ⟩)) (h.hasDerivAt_event ht)
+
+/-- The event of the worldline at the proper time `τ` is `(c t(τ), x(t(τ)))`. -/
+@[simp]
+lemma worldline_apply
+    (h : s.IsRelativisticTrajectory c (s.lorentzForce (A.electricField c) (A.magneticField c)) x p)
+    (ht : ∀ τ, HasDerivAt t (s.lorentzFactor c (p ⟨t τ⟩)) τ) (τ : ℝ) :
+    h.worldline ht τ = (toTimeAndSpace c).symm (⟨t τ⟩, x ⟨t τ⟩) := rfl
+
+/-- The four-velocity of the worldline at the proper time `τ` is `(γ, p / (m c))` at the time
+`t(τ)`. -/
+@[simp]
+lemma fourVelocity_worldline
+    (h : s.IsRelativisticTrajectory c (s.lorentzForce (A.electricField c) (A.magneticField c)) x p)
+    (ht : ∀ τ, HasDerivAt t (s.lorentzFactor c (p ⟨t τ⟩)) τ) (τ : ℝ) :
+    (h.worldline ht).fourVelocity τ = s.fourVelocity c (p ⟨t τ⟩) :=
+  Worldline.fourVelocity_ofHasDerivAt _ _ _ τ
+
 /-- **The equation of motion in a fixed frame implies the covariant equation of motion.**
 Let `x(t)`, `p(t)` solve the relativistic equation of motion `dp/dt = q (E + v × B)` in the
 fields of the potential `A`, and let the clock `t(τ)` run with `dt/dτ = γ`, so that `τ` is the
-proper time of the particle. Then the worldline `X(τ) = (c t(τ), x(t(τ)))` with the
-four-velocity `u = (γ, p / (m c))` satisfies `m dU^μ/dτ = q F^{μν} U_ν` with `U = c u`. -/
+proper time of the particle. Then the worldline `X(τ) = (c t(τ), x(t(τ)))`, whose
+four-velocity is `u = (γ, p / (m c))`, satisfies `m dU^μ/dτ = q F^{μν} U_ν` with `U = c u`. -/
 lemma IsRelativisticTrajectory.isCovariantTrajectory (hA : Differentiable ℝ A)
     (h : s.IsRelativisticTrajectory c (s.lorentzForce (A.electricField c) (A.magneticField c)) x p)
     (ht : ∀ τ, HasDerivAt t (s.lorentzFactor c (p ⟨t τ⟩)) τ) :
-    s.IsCovariantTrajectory c A (fun τ => (toTimeAndSpace c).symm (⟨t τ⟩, x ⟨t τ⟩))
-      (fun τ => s.fourVelocity c (p ⟨t τ⟩)) where
-  hasDerivAt_worldline := hasDerivAt_worldline_of_isRelativisticTrajectory h ht
-  equation_of_motion := hasDerivAt_fourMomentum_of_isRelativisticTrajectory hA h ht
+    s.IsCovariantTrajectory c A (h.worldline ht) where
+  equation_of_motion τ := by
+    simp only [fourVelocity_worldline, worldline_apply]
+    exact hasDerivAt_fourMomentum_of_isRelativisticTrajectory hA h ht τ
 
 /-!
 
@@ -323,24 +349,28 @@ private lemma strictMono_surjective_of_one_le_deriv {t d : ℝ → ℝ}
     simp only [id]
     linarith
 
-variable {X : ℝ → SpaceTime 3} {u : ℝ → Lorentz.Velocity 3}
+variable {X : Worldline 3 c}
 
 /-- **The covariant equation of motion implies the equation of motion in a fixed frame.**
-A solution `X(τ)`, `u(τ)` of the covariant equation `m dU^μ/dτ = q F^{μν} U_ν` defines the
-position `x(t)` and the momentum `p(t) = m c u_s` in the frame as functions of the time
-`t = X⁰ / c`. They satisfy `dx/dt = p / (γ m)` and `dp/dt = q (E + v × B)`, the four-velocity is
-`u = (γ, p / (m c))`, and the worldline passes through `x(t)` at the time `t`. -/
+A worldline `X(τ)` with the four-velocity `u(τ)` that solves the covariant equation
+`m dU^μ/dτ = q F^{μν} U_ν` defines the position `x(t)` and the momentum `p(t) = m c u_s` in the
+frame as functions of the time `t = X⁰ / c`. They satisfy `dx/dt = p / (γ m)` and
+`dp/dt = q (E + v × B)`, the four-velocity is `u = (γ, p / (m c))`, and the worldline passes through
+`x(t)` at the time `t`. -/
 lemma IsCovariantTrajectory.exists_isRelativisticTrajectory (hA : Differentiable ℝ A)
-    (h : s.IsCovariantTrajectory c A X u) :
+    (h : s.IsCovariantTrajectory c A X) :
     ∃ (x : Time → Space) (p : Time → EuclideanSpace ℝ (Fin 3)),
       s.IsRelativisticTrajectory c (s.lorentzForce (A.electricField c) (A.magneticField c)) x p ∧
-      ∀ τ, x ((X τ).time c) = (X τ).space ∧ u τ = s.fourVelocity c (p ((X τ).time c)) := by
+      ∀ τ, x ((X τ).time c) = (X τ).space ∧
+        X.fourVelocity τ = s.fourVelocity c (p ((X τ).time c)) := by
+  set u := X.fourVelocity with hu_def
+  have hW (τ : ℝ) : HasDerivAt X ((c : ℝ) • (u τ).1) τ := X.hasDerivAt τ
   set t : ℝ → ℝ := fun τ => ((X τ).time c).val with ht_def
   have hu0 (τ : ℝ) : 1 ≤ (u τ).1 (Sum.inl 0) := by
     have := s.one_le_lorentzFactor c ((s.mass * c) • (u τ).1.spatialPart)
     rwa [← s.timeComponent_fourVelocity, fourVelocity_mass_mul_smul_spatialPart] at this
   have ht (τ : ℝ) : HasDerivAt t ((u τ).1 (Sum.inl 0)) τ := by
-    have := ((temporalCLM 3).hasFDerivAt.comp_hasDerivAt τ (h.hasDerivAt_worldline τ)).div_const
+    have := ((temporalCLM 3).hasFDerivAt.comp_hasDerivAt τ (hW τ)).div_const
       (c : ℝ)
     convert this using 1
     · rfl
@@ -368,7 +398,7 @@ lemma IsCovariantTrajectory.exists_isRelativisticTrajectory (hA : Differentiable
   have htime (T : Time) : (X (g T.val)).time c = T := Time.ext (hg_t T.val)
   have hXr (r : ℝ) : HasDerivAt (fun r => spatialCLM 3 (X (g r)))
       (((u (g r)).1 (Sum.inl 0))⁻¹ • spatialCLM 3 ((c : ℝ) • (u (g r)).1)) r := by
-    have := (spatialCLM 3).hasFDerivAt.comp_hasDerivAt r ((h.hasDerivAt_worldline (g r)).scomp r
+    have := (spatialCLM 3).hasFDerivAt.comp_hasDerivAt r ((hW (g r)).scomp r
       (hg r))
     rw [map_smul, map_smul] at this
     exact this
@@ -397,7 +427,7 @@ lemma IsCovariantTrajectory.exists_isRelativisticTrajectory (hA : Differentiable
     ext i
     rfl
   refine ⟨x, p, ⟨fun T => ?_, fun T => ?_, fun T => ?_, fun T => ?_⟩, fun τ => ⟨?_, ?_⟩⟩
-  · exact SpaceTime.space.differentiableAt.comp T ((h.hasDerivAt_worldline _).differentiableAt.comp
+  · exact SpaceTime.space.differentiableAt.comp T ((hW _).differentiableAt.comp
       T ((hg T.val).differentiableAt.comp T toRealCLE.differentiableAt))
   · exact (hPr (toRealCLE T)).differentiableAt.comp T toRealCLE.differentiableAt
   · rw [hv, relativisticVelocity, hγ, hp_eq, hsc, smul_smul, smul_smul]

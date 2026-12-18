@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 295 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 296 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -132,9 +132,11 @@ These results cover their targets under assumptions that could be weakened.
    `RunawayElectrons.lean` and `RelativisticResonance.lean` are linked to the general definitions
    by lemmas. `FourVelocity.lean` links the momentum to Physlib's `Lorentz.Velocity`
    through `ofSpatialPart (p / (m c))` and gives the equation of motion under the Lorentz force
-   in covariant component form. `CovariantEquation.lean` completes RELKIN.4 with a worldline
-   in `SpaceTime 3` and Physlib's field-strength tensor. Before a port, ask the maintainers
-   where worldlines belong.
+   in covariant component form. `CovariantEquation.lean` completes RELKIN.4 with Physlib's
+   field-strength tensor on a worldline. The worldline is a curve in `SpaceTime d` parametrized
+   by proper time, defined in `Plasma/Relativity/Special/Worldline/Basic.lean` in the namespace
+   `SpaceTime.Worldline`. Its directory is proposed to the maintainers for Physlib, where there
+   is no worldline yet.
 4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
    near-identity transformation that this needs would also supply the remainders in DK.2.
 5. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least

@@ -149,9 +149,9 @@ public import Plasma.KineticEquation.VlasovMaxwell
 public import Plasma.KineticEquation.VlasovPoisson
 public import Plasma.KineticTheory.Maxwellian.Basic
 public import Plasma.KineticTheory.Maxwellian.BiMaxwellian
-public import Plasma.KineticTheory.Maxwellian.VelocityEnsemble
 public import Plasma.KineticTheory.Maxwellian.RelativeVelocity
 public import Plasma.KineticTheory.Maxwellian.SpeedMoments
+public import Plasma.KineticTheory.Maxwellian.VelocityEnsemble
 public import Plasma.KineticTheory.ThermalSpeed
 public import Plasma.KineticTheory.VelocityDistribution.Basic
 public import Plasma.KineticTheory.VelocityDistribution.Gaussian
@@ -214,6 +214,7 @@ public import Plasma.Relativity.Special.ChargedParticle.EquationOfMotion
 public import Plasma.Relativity.Special.ChargedParticle.FourVelocity
 public import Plasma.Relativity.Special.ChargedParticle.Momentum
 public import Plasma.Relativity.Special.ChargedParticle.UniformMagneticField
+public import Plasma.Relativity.Special.Worldline.Basic
 public import Plasma.Sheath.BohmCriterion
 public import Plasma.Sheath.ChildLangmuir
 public import Plasma.Sheath.FloatingWall
