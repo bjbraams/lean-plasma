@@ -208,6 +208,7 @@ public import Plasma.Reconnection.RutherfordIsland
 public import Plasma.Reconnection.SweetParker
 public import Plasma.Reconnection.TearingIndex
 public import Plasma.Relativity.Special.ChargedParticle.BoostedMomentum
+public import Plasma.Relativity.Special.ChargedParticle.CovariantEquation
 public import Plasma.Relativity.Special.ChargedParticle.Energy
 public import Plasma.Relativity.Special.ChargedParticle.EquationOfMotion
 public import Plasma.Relativity.Special.ChargedParticle.FourVelocity
