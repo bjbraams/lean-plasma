@@ -175,8 +175,9 @@ have to be brought into the form described in Section 8.
    `StatisticalMechanics`. The submission is split in two. The velocity distributions and their
    moments are Physlib
    [pull request 2403](https://github.com/leanprover-community/physlib/pull/2403), of
-   18 December 2026. The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed
-   moments follow once it is merged.
+   18 December 2026, now merged. The Maxwellian, the bi-Maxwellian, the velocity ensemble and the
+   speed moments are [pull request 2420](https://github.com/leanprover-community/physlib/pull/2420),
+   of 19 December 2026.
 3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
    `Plasma/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
    `Plasma/SpaceAndTime/`. Physlib
@@ -191,9 +192,10 @@ particles therefore come in several steps.
    was merged on 2026-12-17 as Physlib PR #2379.
 2. Relativistic kinematics: the momentum, the equation of motion, the energy `γ m c² + q φ(x)`,
    the boosted momentum and the four-velocity, in `PhyslibAlpha/Relativity/Special/ChargedParticle/`.
-   This is prepared on the branch `relativistic-kinematics` of the Physlib fork.
+   This is [pull request 2392](https://github.com/leanprover-community/physlib/pull/2392).
 3. Nonrelativistic and relativistic gyration in a uniform field, GYRO.1 to GYRO.5 and the gyration
-   part of RELKIN.1 to RELKIN.3.
+   part of RELKIN.1 to RELKIN.3. This is
+   [pull request 2421](https://github.com/leanprover-community/physlib/pull/2421), which builds on 2392.
 4. Radiated power and radiation reaction in a uniform magnetic field, RADN.1 to RADN.3.
    The modules `Power`, `Reaction`, `Decay` and `Orbit` build on the gyration step. Their port
    can use `Time.deriv_inner` of current Physlib in place of the local copy, and needs a new
@@ -202,6 +204,38 @@ particles therefore come in several steps.
    power and the Landau–Lifshitz force as a model are to be asked on Zulip first.
 
 Learn from the review of the first step before preparing the others in final form.
+
+### Remaining pull requests for Part I
+
+*Estimate of 19 December 2026.* Beyond the open pull requests 2392, 2420 and 2421, about 16 more
+are needed to bring Part I of [Topics.md](Topics.md) into PhyslibAlpha, probably between 14 and 20.
+The estimate groups the existing modules into pull requests of about 300 to 1,000 lines, some 8,000
+to 9,000 lines in all. It leaves out RADN.4, a separate project, and SCALE.2, which is a
+convention. The other targets of Part I are formalized, so that the work is porting.
+
+| Section of Topics.md | Number | Content |
+|---|---|---|
+| 1. Conventions and scales | 2–3 | Plasma frequency, thermal gyroradius, thermal energy and beta; the remaining vector identities; cylindrical coordinates |
+| 2. Charged particles | 4 | Canonical momentum and Lagrangian; worldline and covariant equation; radiated power and reaction; radiative decay and orbits |
+| 3. Distributions and the Maxwellian | 1 | Entropy and relative entropy, prepared on the branch `velocity-entropy` of the Physlib fork |
+| 4. Kinetic equations and moments | 4–5 | Kinetic equation and phase flow; moment equations; momentum and pressure equations of a species; closures; Vlasov–Maxwell and Vlasov–Poisson |
+| 5. Conservation laws | 3–4 | Energy and momentum of the field; total energy, momentum and angular momentum; Casimir invariants and entropy growth |
+| 6. From two fluids to one | 2 | Ohm's law and total momentum; reduced field equations and induction |
+
+Order. The entropy follows once 2420 is merged. The canonical momentum with the Lagrangian, and the
+kinetic equation, both need 2421. Sections 4 to 6 largely form a chain, from the kinetic equation
+through the moments and the fluid equations to Ohm's law. Sections 1 and 2 are more independent and
+can go alongside.
+
+Open points:
+
+- Pull request 2237 proposes Poynting's theorem and may reduce the part on the field energy.
+- The placement of the radiation is to be asked on Zulip. The question on the worldline was asked on
+  18 December 2026. The kinetic equation and the fluid models, still in the namespace `Plasma`,
+  probably need a question too.
+- The entropy growth of CAS.2 uses the heat kernel of TauCeti, which Physlib cannot import.
+- The entropy on the branch differs from the modules here. It is split into three files, and
+  `entropy kB f₀ f` is called `entropyDensity f kB f₀`.
 
 ### Collisions
 
