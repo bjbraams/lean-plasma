@@ -30,11 +30,11 @@ in velocity. The norms of the distribution function on phase space do not change
 
 ## ii. Key results
 
-- `Plasma.freeStreaming` : The distribution function of free particles.
-- `Plasma.fourierCoeff_density_freeStreaming` : The Fourier coefficients of the density.
-- `Plasma.tendsto_fourierCoeff_density_freeStreaming` : Phase mixing.
-- `Plasma.norm_fourierCoeff_density_freeStreaming_le` : A rate of decay.
-- `Plasma.eLpNorm_freeStreaming` : The conservation of the norms on phase space.
+- `KineticTheory.freeStreaming` : The distribution function of free particles.
+- `KineticTheory.fourierCoeff_density_freeStreaming` : The Fourier coefficients of the density.
+- `KineticTheory.tendsto_fourierCoeff_density_freeStreaming` : Phase mixing.
+- `KineticTheory.norm_fourierCoeff_density_freeStreaming_le` : A rate of decay.
+- `KineticTheory.eLpNorm_freeStreaming` : The conservation of the norms on phase space.
 
 ## iii. Table of contents
 
@@ -50,7 +50,7 @@ in velocity. The norms of the distribution function on phase space do not change
 
 @[expose] public section
 
-namespace Plasma
+namespace KineticTheory
 
 open MeasureTheory Filter Topology FourierTransform
 
@@ -227,4 +227,4 @@ lemma eLpNorm_freeStreaming {f : AddCircle L × ℝ → ℂ} {p : ENNReal}
       eLpNorm f p (AddCircle.haarAddCircle.prod volume) :=
   eLpNorm_comp_measurePreserving hf (measurePreserving_freeStreaming t)
 
-end Plasma
+end KineticTheory

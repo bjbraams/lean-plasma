@@ -47,6 +47,8 @@ cold plasma absorbs no power away from its resonances.
 
 namespace Plasma
 
+open ClassicalMechanics
+
 open Matrix Complex Electromagnetism ComplexStarModule
 
 /-!
@@ -152,7 +154,8 @@ lemma absorbedPower_of_isHermitian (hK : K.IsHermitian) : absorbedPower 𝓕 ω 
   exact_mod_cast h
 
 /-- A cold plasma absorbs no power at real frequencies. -/
-lemma absorbedPower_coldPermittivity {ι : Type} [Fintype ι] (s : ι → Species) (n : ι → ℝ) (B : ℝ)
+lemma absorbedPower_coldPermittivity {ι : Type} [Fintype ι] (s : ι → ChargedParticle) (n : ι → ℝ)
+    (B : ℝ)
     (E : Fin 3 → ℂ) : absorbedPower 𝓕 ω (coldPermittivity 𝓕 s n B ω).tensor E = 0 :=
   absorbedPower_of_isHermitian 𝓕 ω _ E (ColdPermittivity.tensor_isHermitian _)
 

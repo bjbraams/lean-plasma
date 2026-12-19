@@ -259,7 +259,7 @@ def trialSpace : Submodule ℝ (ι → EuclideanSpace ℝ (Fin 3) → ℝ) where
   smul_mem' c _ hh a := (IsTrialFunction.const c).mul (hh a)
 
 /-- The collision invariants are trial functions. -/
-lemma collisionInvariant_mem_trialSpace (s : ι → Species)
+lemma collisionInvariant_mem_trialSpace (s : ι → ChargedParticle)
     (x : (ι → ℝ) × EuclideanSpace ℝ (Fin 3) × ℝ) : collisionInvariant s x ∈ trialSpace ι :=
   fun a => (IsTrialFunction.const (x.1 a)).add ((IsTrialFunction.const (s a).mass).mul
     ((IsTrialFunction.inner_left x.2.1).add ((IsTrialFunction.const x.2.2).mul .norm_sq)))
@@ -272,7 +272,7 @@ lemma collisionInvariant_mem_trialSpace (s : ι → Species)
 
 section Convergence
 
-variable (a b : Species) (kB : BoltzmannConstant) {T : Temperature} (n n' : ℝ)
+variable (a b : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature} (n n' : ℝ)
   (u : EuclideanSpace ℝ (Fin 3))
 
 /-- The product of a Maxwellian and a power of the speed is bounded by a wider Maxwellian, which is
@@ -426,7 +426,7 @@ end Convergence
 
 section Forms
 
-variable [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
+variable [Fintype ι] (s : ι → ChargedParticle) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
   {T : Temperature} (hT : 0 < (T : ℝ)) (n : ι → ℝ) (u : EuclideanSpace ℝ (Fin 3))
 
 /-- The pairing `∑ ∫ M_a h_a k_a dv` of two perturbations of the Maxwellians `M_a`. -/

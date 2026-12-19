@@ -7,7 +7,7 @@ module
 
 public import Physlib.SpaceAndTime.Time.Derivatives
 public import Physlib.SpaceAndTime.Space.Derivatives.Grad
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.MeanValue
 /-!
 

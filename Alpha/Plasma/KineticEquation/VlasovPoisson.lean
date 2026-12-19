@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The Vlasov–Poisson system and kinetic models with collisions
@@ -74,7 +74,7 @@ noncomputable def electrostaticField (φ : Time → Space → ℝ) : ElectricFie
 
 /-- The distribution functions `f i` of the species and the potential `φ` satisfy the Vlasov
 equations with the electric field `-∇ φ` and Poisson's equation with the charge of the particles. -/
-structure IsVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Species)
+structure IsVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) : Prop where
   /-- Each distribution function satisfies the Vlasov equation with the electric field `-∇ φ`. -/
   vlasov : ∀ i, (s i).IsVlasovSolution ((s i).lorentzForce (electrostaticField φ) 0) (f i)
@@ -83,7 +83,7 @@ structure IsVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Species)
 
 /-- The Vlasov–Poisson system with periods `L j` along the axes and a uniform background of charge
 density `ρ₀`. The mean value of the potential over a cell is zero. -/
-structure IsPeriodicVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Species) (ρ₀ : ℝ)
+structure IsPeriodicVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle) (ρ₀ : ℝ)
     (L : Fin 3 → ℝ) (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) :
     Prop where
   /-- Each distribution function satisfies the Vlasov equation with the electric field `-∇ φ`. -/
@@ -198,7 +198,7 @@ lemma eq_const_of_laplacian_eq_zero_of_periodic {φ : Space → ℝ} (hφ : Cont
 
 namespace IsPeriodicVlasovPoissonSolution
 
-variable {𝓕 : FreeSpace} {s : ι → Species} {ρ₀ : ℝ} {L : Fin 3 → ℝ}
+variable {𝓕 : FreeSpace} {s : ι → ChargedParticle} {ρ₀ : ℝ} {L : Fin 3 → ℝ}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {φ ψ : Time → Space → ℝ}
 
 /-- The total charge of the particles and the background in a cell is zero. This is necessary for
@@ -257,7 +257,7 @@ end IsPeriodicVlasovPoissonSolution
 /-- The distribution functions `f i` of the species and the electromagnetic fields satisfy the
 kinetic equations with the collision terms `C i` and Maxwell's equations with the charge and current
 of the particles. -/
-structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → Species)
+structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (C f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField)
     (B : MagneticField) : Prop where
   /-- Each distribution function satisfies the kinetic equation with the Lorentz force and its
@@ -271,7 +271,7 @@ structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → Species)
   div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
 
 /-- The model with collision terms equal to zero is the Vlasov–Maxwell system. -/
-lemma isKineticMaxwellSolution_zero_iff {𝓕 : FreeSpace} {s : ι → Species}
+lemma isKineticMaxwellSolution_zero_iff {𝓕 : FreeSpace} {s : ι → ChargedParticle}
     {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField} :
     IsKineticMaxwellSolution 𝓕 s (fun _ _ _ _ => 0) f E B ↔ IsVlasovMaxwellSolution 𝓕 s f E B :=
   ⟨fun h => ⟨fun i => ⟨(h.kinetic i).equation, (h.kinetic i).differentiable⟩, h.evolution,

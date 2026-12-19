@@ -33,10 +33,12 @@ Only one species responds to the wave. The other species are a fixed neutralizin
 
 ## ii. Key results
 
-- `Plasma.Species.landauDampingRate` : The leading term of the damping rate.
-- `Plasma.Species.landauDielectric_eq_zero_iff` : The dispersion relation.
-- `Plasma.Species.hasDerivAt_landauDielectric` : The derivative with respect to the frequency.
-- `Plasma.Species.exists_landauDielectric_eq_zero` : The weakly damped plasma wave.
+- `ClassicalMechanics.ChargedParticle.landauDampingRate` : The leading term of the damping rate.
+- `ClassicalMechanics.ChargedParticle.landauDielectric_eq_zero_iff` : The dispersion relation.
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_landauDielectric` : The derivative with respect to
+  the frequency.
+- `ClassicalMechanics.ChargedParticle.exists_landauDielectric_eq_zero` : The weakly damped plasma
+  wave.
 
 ## iii. Table of contents
 
@@ -53,15 +55,15 @@ Only one species responds to the wave. The other species are a fixed neutralizin
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open KineticTheory
-
 open Electromagnetism Complex
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperature} {n k : ℝ}
+open Plasma
+
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : Temperature} {n k : ℝ}
 
 /-!
 
@@ -71,7 +73,7 @@ variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperat
 
 /-- The leading term `ω_p √(π / 8) d⁻³ exp (-1 / (2 d²) - 3 / 2)` of the damping rate of a plasma
 wave with wavenumber `k` in a Maxwellian plasma. Here `d = k λ_D`. -/
-noncomputable def landauDampingRate (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+noncomputable def landauDampingRate (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
     (T : Temperature) (n k : ℝ) : ℝ :=
   s.plasmaFrequency 𝓕 n * (√(Real.pi / 8) / (k * s.debyeLength 𝓕 kB T n) ^ 3 *
     Real.exp (-1 / (2 * (k * s.debyeLength 𝓕 kB T n) ^ 2) - 3 / 2))
@@ -167,7 +169,7 @@ exactly one zero `ω` with `|ω / ω_p - 1| ≤ 1 / 20`. The zero is simple and 
 half-plane. The square of `Re ω / ω_p` is `1 + 3 d²` with an error of at most `C d⁴`. The damping
 rate `-Im ω` is equal to `landauDampingRate` with a relative error of at most `C d²`. -/
 theorem exists_landauDielectric_eq_zero :
-    ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+    ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
       (T : Temperature) (n k : ℝ), s.charge ≠ 0 → 0 < n → 0 < (T : ℝ) → 0 < k →
       k * s.debyeLength 𝓕 kB T n < d₀ → ∃ ω : ℂ,
         s.landauDielectric 𝓕 kB T n k ω = 0 ∧ deriv (s.landauDielectric 𝓕 kB T n k) ω ≠ 0 ∧
@@ -229,6 +231,4 @@ theorem exists_landauDielectric_eq_zero :
     exact hre
   · exact neg_of_abs_neg_div_sub_one_lt hγ (hrate.trans_lt hCd)
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

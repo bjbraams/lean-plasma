@@ -9,7 +9,7 @@ public import Alpha.Plasma.FluidModel.ConvectiveDerivative
 public import Alpha.Plasma.Waves.DoubleAdiabaticWaves
 public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Curl
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!

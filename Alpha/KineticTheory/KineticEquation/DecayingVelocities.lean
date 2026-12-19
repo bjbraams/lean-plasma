@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.KineticEquation.MomentEquations
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.KineticTheory.KineticEquation.MomentEquations
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 /-!
@@ -30,12 +30,13 @@ derivatives are the moments of the derivatives.
 
 ## ii. Key results
 
-- `Plasma.HasGrowthDegree` : The growth of a weight and of its derivative.
-- `Plasma.HasDecayingVelocities` : The decay of a distribution function and of its derivatives.
-- `Plasma.HasBoundedVelocities.hasDecayingVelocities` : Distribution functions that vanish above a
-  fixed speed decay at every rate.
-- `Plasma.HasDecayingVelocities.integrable_mul` : The existence of moments.
-- `Plasma.HasDecayingVelocities.hasFDerivAt_moment` : The derivative of a moment in time and
+- `KineticTheory.HasGrowthDegree` : The growth of a weight and of its derivative.
+- `KineticTheory.HasDecayingVelocities` : The decay of a distribution function and of its
+  derivatives.
+- `KineticTheory.HasBoundedVelocities.hasDecayingVelocities` : Distribution functions that vanish
+  above a fixed speed decay at every rate.
+- `KineticTheory.HasDecayingVelocities.integrable_mul` : The existence of moments.
+- `KineticTheory.HasDecayingVelocities.hasFDerivAt_moment` : The derivative of a moment in time and
   position.
 
 ## iii. Table of contents
@@ -52,7 +53,7 @@ derivatives are the moments of the derivatives.
 
 @[expose] public section
 
-namespace Plasma
+namespace KineticTheory
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
@@ -154,7 +155,7 @@ lemma mul_apply (hg : HasGrowthDegree g k) (i : Fin 3) :
     HasGrowthDegree (fun v => g v * v i) (k + 1) := hg.mul (apply i)
 
 /-- The kinetic energy of a particle grows quadratically. -/
-lemma kineticEnergy (s : Species) : HasGrowthDegree s.kineticEnergy 2 := by
+lemma kineticEnergy (s : ChargedParticle) : HasGrowthDegree s.kineticEnergy 2 := by
   have h (i : Fin 3) := ((apply i).mul (apply i)).const_mul (s.mass / 2)
   have he : s.kineticEnergy = fun v => s.mass / 2 * (v 0 * v 0) + s.mass / 2 * (v 1 * v 1) +
       s.mass / 2 * (v 2 * v 2) := by
@@ -261,7 +262,7 @@ lemma contDiff_velocity (h : HasDecayingVelocities f N) (t : Time) (x : Space) :
 -/
 
 /-- The function `(1 + |v|)⁻⁴` is integrable on the three-dimensional velocity space. -/
-lemma _root_.Plasma.integrable_inv_one_add_norm_pow_four :
+lemma _root_.KineticTheory.integrable_inv_one_add_norm_pow_four :
     Integrable fun v : EuclideanSpace ℝ (Fin 3) => ((1 + ‖v‖) ^ 4)⁻¹ := by
   have h := integrable_one_add_norm (E := EuclideanSpace ℝ (Fin 3)) (μ := volume) (r := 4)
     (by simp; norm_num)
@@ -272,7 +273,8 @@ lemma _root_.Plasma.integrable_inv_one_add_norm_pow_four :
 
 /-- A product of a function that grows as `(1 + |v|)ᵏ` and a function that decays as
 `(1 + |v|)⁻ᴺ` is bounded by a multiple of `(1 + |v|)⁻⁴` if `k + 4 ≤ N`. -/
-lemma _root_.Plasma.mul_le_inv_one_add_norm_pow_four (hkN : k + 4 ≤ N) {a b C D : ℝ} (ha : 0 ≤ a)
+lemma _root_.KineticTheory.mul_le_inv_one_add_norm_pow_four (hkN : k + 4 ≤ N) {a b C D : ℝ}
+    (ha : 0 ≤ a)
     (hb : 0 ≤ b) {v : EuclideanSpace ℝ (Fin 3)} (h1 : a ≤ C * (1 + ‖v‖) ^ k)
     (h2 : b ≤ D * ((1 + ‖v‖) ^ N)⁻¹) : a * b ≤ C * D * ((1 + ‖v‖) ^ 4)⁻¹ := by
   have hr : 1 ≤ 1 + ‖v‖ := by linarith [norm_nonneg v]
@@ -511,4 +513,4 @@ lemma deriv_space_moment (h : HasDecayingVelocities f N) (hg : HasGrowthDegree g
 
 end HasDecayingVelocities
 
-end Plasma
+end KineticTheory

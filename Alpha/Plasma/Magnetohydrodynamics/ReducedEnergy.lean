@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.Magnetohydrodynamics.Reduced
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

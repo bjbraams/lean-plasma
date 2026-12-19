@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
 public import Alpha.Plasma.FluidModel.MomentumEquation
 public import Alpha.Plasma.FluidModel.OhmsLaw
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The momentum equation of a plasma as a single fluid
@@ -67,7 +67,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 /-- The distribution functions `fi` of singly charged ions and `fe` of electrons satisfy the kinetic
 equations with the collision terms `Ci` and `Ce`. The densities are equal and do not vanish.
 Collisions do not create particles and conserve the total momentum. -/
-structure IsIonElectronPlasma (ion electron : Species) (e : ℝ) (E : ElectricField)
+structure IsIonElectronPlasma (ion electron : ChargedParticle) (e : ℝ) (E : ElectricField)
     (B : MagneticField) (Ci Ce fi fe : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) : Prop where
   /-- The elementary charge `e` is not zero. -/
   charge_ne_zero : e ≠ 0
@@ -98,11 +98,11 @@ noncomputable def relativeStress (mi me e n : ℝ) (J : EuclideanSpace ℝ (Fin 
     Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j => mi * me / ((mi + me) * n * e ^ 2) * J i * J j
 
-variable {ion electron : Species} {e : ℝ} {E : ElectricField} {B : MagneticField} {R : ℝ}
+variable {ion electron : ChargedParticle} {e : ℝ} {E : ElectricField} {B : MagneticField} {R : ℝ}
   {Ci Ce fi fe : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
 
 /-- The velocity of the centre of mass of the ions and electrons at a point. -/
-noncomputable def plasmaVelocity (ion electron : Species) (fi fe : VelocityDistribution) :
+noncomputable def plasmaVelocity (ion electron : ChargedParticle) (fi fe : VelocityDistribution) :
     EuclideanSpace ℝ (Fin 3) :=
   massVelocity ion.mass electron.mass (meanVelocity fi) (meanVelocity fe)
 
@@ -112,7 +112,8 @@ noncomputable def plasmaCurrent (e : ℝ) (fi fe : VelocityDistribution) : Eucli
 
 /-- The stress tensor in the frame of the centre of mass. It is the sum of the pressure tensors of
 both species and the momentum flux of their relative motion. -/
-noncomputable def plasmaStress (ion electron : Species) (e : ℝ) (fi fe : VelocityDistribution) :
+noncomputable def plasmaStress (ion electron : ChargedParticle) (e : ℝ)
+    (fi fe : VelocityDistribution) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   pressureTensor fi ion.mass + pressureTensor fe electron.mass +
     relativeStress ion.mass electron.mass e (density fi) (plasmaCurrent e fi fe)
@@ -124,7 +125,7 @@ noncomputable def plasmaStress (ion electron : Species) (e : ℝ) (fi fe : Veloc
 -/
 
 /-- The sum of the masses of two species is not zero. -/
-private lemma mass_add_ne_zero (ion electron : Species) : ion.mass + electron.mass ≠ 0 :=
+private lemma mass_add_ne_zero (ion electron : ChargedParticle) : ion.mass + electron.mass ≠ 0 :=
   (add_pos ion.mass_pos electron.mass_pos).ne'
 
 namespace IsIonElectronPlasma

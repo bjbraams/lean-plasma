@@ -75,7 +75,7 @@ open InnerProductSpace MeasureTheory Filter Topology
 /-- The flux for the distribution functions `M_a (1 + ε h)` and `M_b (1 + ε k)`, where the
 Maxwellians have a common temperature and mean velocity. The term of second degree in `ε` is the
 remainder of the linearization. -/
-lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temperature}
+lemma landauFlux_perturbation (a b : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature}
     (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n') (u : EuclideanSpace ℝ (Fin 3))
     {h k : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : Differentiable ℝ h) (hk : Differentiable ℝ k)
     (ε : ℝ) (v v' : EuclideanSpace ℝ (Fin 3)) :
@@ -86,7 +86,7 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
         ε ^ 2 • (maxwellian a.mass kB T n u v * maxwellian b.mass kB T n' u v') •
           landauTensor (v - v') ((k v' / a.mass) • gradient h v - (h v / b.mass) •
             gradient k v') := by
-  have hgrad (s : Species) {n : ℝ} (hn : 0 < n) {h : EuclideanSpace ℝ (Fin 3) → ℝ}
+  have hgrad (s : ChargedParticle) {n : ℝ} (hn : 0 < n) {h : EuclideanSpace ℝ (Fin 3) → ℝ}
       (hh : Differentiable ℝ h) (v : EuclideanSpace ℝ (Fin 3)) :
       gradient (fun v => maxwellian s.mass kB T n u v * (1 + ε * h v)) v =
         maxwellian s.mass kB T n u v • (ε • gradient h v +
@@ -119,7 +119,7 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
   have ha := a.mass_ne_zero
   have hb := b.mass_ne_zero
   have hkT : kB * (T : ℝ) ≠ 0 := (mul_pos kB.val_pos hT).ne'
-  have e1 (s : Species) (x : ℝ) : x / s.mass * (s.mass / (kB * T)) = x / (kB * T) :=
+  have e1 (s : ChargedParticle) (x : ℝ) : x / s.mass * (s.mass / (kB * T)) = x / (kB * T) :=
     div_mul_div_cancel₀ s.mass_ne_zero
   set A := maxwellian a.mass kB T n u v
   set B := maxwellian b.mass kB T n' u v'
@@ -136,7 +136,7 @@ lemma landauFlux_perturbation (a b : Species) (kB : BoltzmannConstant) {T : Temp
 
 -/
 
-variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ)
+variable {ι : Type*} [Fintype ι] (s : ι → ChargedParticle) (κ : ι → ι → ℝ)
   (M : ι → EuclideanSpace ℝ (Fin 3) → ℝ)
 
 /-- The integral expression `Q(h, k)` of the linearized collision operator for a plasma with the

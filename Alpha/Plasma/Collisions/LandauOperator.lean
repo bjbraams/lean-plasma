@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Collisions.LandauTensor
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
@@ -65,7 +65,7 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory
 
-variable (a b : Species) (κ : ℝ) (fa fb : EuclideanSpace ℝ (Fin 3) → ℝ)
+variable (a b : ChargedParticle) (κ : ℝ) (fa fb : EuclideanSpace ℝ (Fin 3) → ℝ)
 
 /-!
 
@@ -126,7 +126,7 @@ lemma landauCollisionRate_momentum (e : EuclideanSpace ℝ (Fin 3)) :
     refine ((innerSL ℝ e).hasFDerivAt.const_mul m).congr_fderiv ?_
     ext w
     simp
-  have h1 (s : Species) : (1 / s.mass) • s.mass • e = e := by
+  have h1 (s : ChargedParticle) : (1 / s.mass) • s.mass • e = e := by
     rw [smul_smul, one_div, inv_mul_cancel₀ s.mass_ne_zero, one_smul]
   simp only [landauCollisionRate, hgrad, h1]
   rw [integral_swap_velocities fun p => ⟪e, landauFlux b a fb fa p.1 p.2⟫_ℝ]
@@ -147,7 +147,7 @@ lemma landauCollisionRate_energy :
     simp only [smul_apply, coe_innerSL_apply, nsmul_eq_mul, Nat.cast_ofNat, smul_eq_mul, map_smul,
       toDual_apply_apply]
     ring
-  have h1 (s : Species) (v : EuclideanSpace ℝ (Fin 3)) : (1 / s.mass) • s.mass • v = v := by
+  have h1 (s : ChargedParticle) (v : EuclideanSpace ℝ (Fin 3)) : (1 / s.mass) • s.mass • v = v := by
     rw [smul_smul, one_div, inv_mul_cancel₀ s.mass_ne_zero, one_smul]
   have h2 (p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
       ⟪p.2, landauFlux a b fa fb p.1 p.2⟫_ℝ = ⟪p.1, landauFlux a b fa fb p.1 p.2⟫_ℝ := by

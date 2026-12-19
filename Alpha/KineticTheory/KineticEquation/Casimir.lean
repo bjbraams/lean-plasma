@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.KineticEquation.MomentEquations
+public import Alpha.KineticTheory.KineticEquation.MomentEquations
 public import Alpha.SpaceAndTime.Space.Integrals.Box
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 import ForMathlib.ParametricIntegral
 /-!
 
@@ -26,15 +26,17 @@ vanishes at large distances, it is periodic in space, or particles are reflected
 walls of a box. The function `G` is continuously differentiable with `G 0 = 0`, and the velocities
 are bounded. This excludes the entropy with `G(f) = -f log f`, which is not differentiable at
 `f = 0`. For functions `G` that are not differentiable see
-`Plasma.Species.IsVlasovSolution.integral_comp_eq`.
+`ClassicalMechanics.ChargedParticle.IsVlasovSolution.integral_comp_eq`.
 
 ## ii. Key results
 
-- `Plasma.Species.IsVlasovSolution.casimir_continuity` : The equation of continuity for `G(f)`.
-- `Plasma.Species.IsVlasovSolution.casimir_of_boundedSupport` : Solutions with bounded support.
-- `Plasma.Species.IsVlasovSolution.casimir_of_periodic` : Periodic solutions.
-- `Plasma.Species.IsVlasovSolution.casimir_of_specularReflection` : Solutions with specular
-  reflection.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_continuity` : The equation of
+  continuity for `G(f)`.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_boundedSupport` : Solutions with
+  bounded support.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_periodic` : Periodic solutions.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_specularReflection` : Solutions
+  with specular reflection.
 
 ## iii. Table of contents
 
@@ -49,14 +51,11 @@ are bounded. This excludes the entropy with `G(f) = -f log f`, which is not diff
 
 @[expose] public section
 
-namespace Plasma
-
-open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
+
+namespace KineticTheory
 
 variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {G : ℝ → ℝ}
 
@@ -93,7 +92,8 @@ lemma HasBoundedVelocities.contDiff_particleFlux (hf : HasBoundedVelocities f R)
     rw [hf.eq_zero t x v (by simpa using hv), mul_zero]
 
 /-- The equation of continuity for a function `G(f)` of a solution of the Vlasov equation. -/
-lemma Species.IsVlasovSolution.casimir_continuity {s : Species} {E : ElectricField}
+lemma _root_.ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_continuity
+    {s : ChargedParticle} {E : ElectricField}
     {B : MagneticField} (h : s.IsVlasovSolution (s.lorentzForce E B) f)
     (hf : HasBoundedVelocities f R) (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) (t : Time) (x : Space) :
     ∂ₜ (fun t => ∫ v, G (f t x v)) t + (∇ ⬝ fun x => particleFlux fun v => G (f t x v)) x = 0 := by
@@ -150,9 +150,14 @@ lemma integral_box_eq_of_continuity {n : Time → Space → ℝ}
 
 -/
 
-namespace Species
+end KineticTheory
 
-variable {s : Species} {E : ElectricField} {B : MagneticField}
+namespace ClassicalMechanics.ChargedParticle
+
+open KineticTheory
+
+variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
+  {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {G : ℝ → ℝ}
 
 /-- The conservation of the integral of `G(f)` over phase space for solutions of the Vlasov equation
 that vanish outside a bounded region. -/
@@ -270,6 +275,4 @@ lemma IsVlasovSolution.casimir_of_specularReflection
     particleFlux_eq_zero_of_reflect fun v => by
       rw [hrefl t i _ (hmem hy i ⟨hab i, le_rfl⟩) (Or.inr (by simp))]]
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

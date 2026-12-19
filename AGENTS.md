@@ -80,12 +80,12 @@ The handbook on the target branch can be newer than the pinned checkout.
 - Organize a directory around a physical object. Define it and its basic
   properties in `Basic.lean`. Name further modules after a derived definition
   or a single property. Put each result with the most specific object it
-  concerns. For example, `Alpha/Plasma/Species/Basic.lean` could define
-  `Plasma.Species`, with `Alpha/Plasma/Species/Gyrofrequency.lean` for its
-  gyrofrequency and related lemmas.
+  concerns. For example, `Alpha/ClassicalMechanics/ChargedParticle/Basic.lean` defines
+  `ClassicalMechanics.ChargedParticle`, with `Gyrofrequency.lean` in the same directory
+  for its gyrofrequency and related lemmas.
 - Normally use one namespace per file, that of the main structure. Use
   Mathlib naming and spell out physical quantities, for example
-  `Plasma.Species.gyrofrequency`. Reserve short symbols for scoped notation.
+  `ClassicalMechanics.ChargedParticle.gyrofrequency`. Reserve short symbols for scoped notation.
   When porting, follow the destination object's namespace. Check for name
   collisions when Physlib, PhyslibAlpha and QuantumInfo are imported together.
 - Keep entry-point imports sorted. Upstream, list every Alpha module in

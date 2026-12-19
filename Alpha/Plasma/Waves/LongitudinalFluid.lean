@@ -56,7 +56,7 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Electromagnetism Complex
 
-variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
 
 /-!
 

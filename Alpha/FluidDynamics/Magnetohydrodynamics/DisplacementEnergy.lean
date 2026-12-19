@@ -8,7 +8,7 @@ module
 public import Alpha.FluidDynamics.Magnetohydrodynamics.ForceOperator
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 /-!
 

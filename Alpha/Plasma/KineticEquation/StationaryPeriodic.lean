@@ -65,12 +65,12 @@ open Space MeasureTheory Electromagnetism
 
 /-- The density of particles with the distribution function `G (m |v|² / 2 + w)` where the potential
 energy is `w`. -/
-noncomputable def numberDensityOfEnergy (s : Species) (G : ℝ → ℝ) (w : ℝ) : ℝ :=
+noncomputable def numberDensityOfEnergy (s : ChargedParticle) (G : ℝ → ℝ) (w : ℝ) : ℝ :=
   ∫ v : EuclideanSpace ℝ (Fin 3), G (s.mass * ‖v‖ ^ 2 / 2 + w)
 
 /-- If the distribution function decreases with energy, the density is a decreasing function of the
 potential energy. -/
-lemma numberDensityOfEnergy_strictAnti {s : Species} {G : ℝ → ℝ} (hG : StrictAnti G)
+lemma numberDensityOfEnergy_strictAnti {s : ChargedParticle} {G : ℝ → ℝ} (hG : StrictAnti G)
     (hint : ∀ w, Integrable fun v : EuclideanSpace ℝ (Fin 3) => G (s.mass * ‖v‖ ^ 2 / 2 + w)) :
     StrictAnti (numberDensityOfEnergy s G) := by
   intro w₁ w₂ hw
@@ -90,12 +90,12 @@ variable {ι : Type} [Fintype ι]
 
 /-- The charge density in the potential `φ` of species with distribution functions `G i` of the
 energy. -/
-noncomputable def chargeDensityOfPotential (s : ι → Species) (G : ι → ℝ → ℝ) (φ : ℝ) : ℝ :=
+noncomputable def chargeDensityOfPotential (s : ι → ChargedParticle) (G : ι → ℝ → ℝ) (φ : ℝ) : ℝ :=
   ∑ i, (s i).charge * numberDensityOfEnergy (s i) (G i) ((s i).charge * φ)
 
 /-- If the distribution function of every species decreases with energy, the charge density is a
 decreasing function of the potential. -/
-lemma chargeDensityOfPotential_strictAnti [Nonempty ι] {s : ι → Species} {G : ι → ℝ → ℝ}
+lemma chargeDensityOfPotential_strictAnti [Nonempty ι] {s : ι → ChargedParticle} {G : ι → ℝ → ℝ}
     (hq : ∀ i, (s i).charge ≠ 0) (hG : ∀ i, StrictAnti (G i))
     (hint : ∀ i w, Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
       G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) : StrictAnti (chargeDensityOfPotential s G) := by
@@ -213,7 +213,7 @@ lemma eq_const_of_poisson_of_strictAnti {κ : Type*} [Finite κ] (b : Module.Bas
 /-- In a stationary periodic plasma with a uniform background charge density `ρ₀` the potential is
 constant if the distribution function of every species decreases with energy. -/
 lemma potential_eq_const_of_energyDistributions [Nonempty ι] {κ : Type*} [Finite κ]
-    (b : Module.Basis κ ℝ Space) (𝓕 : FreeSpace) {s : ι → Species} {G : ι → ℝ → ℝ}
+    (b : Module.Basis κ ℝ Space) (𝓕 : FreeSpace) {s : ι → ChargedParticle} {G : ι → ℝ → ℝ}
     (hq : ∀ i, (s i).charge ≠ 0) (hG : ∀ i, StrictAnti (G i))
     (hint : ∀ i w, Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
       G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ)

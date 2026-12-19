@@ -51,7 +51,8 @@ problem has a unique solution as well.
 - `Plasma.IsLinearMode.field_eq` : The integral equation for the field.
 - `Plasma.exists_isLinearMode` : Existence of the solution of the initial-value problem.
 - `Plasma.IsLinearMode.unique` : Uniqueness of the solution.
-- `Plasma.Species.fieldKernel_maxwellianDensity` : The kernel of a Maxwellian plasma.
+- `ClassicalMechanics.ChargedParticle.fieldKernel_maxwellianDensity` : The kernel of a Maxwellian
+  plasma.
 - `Plasma.IsLinearMode.exists_norm_field_le` : Exponential decay of the field for `k λ_D > 1`.
 
 ## iii. Table of contents
@@ -71,6 +72,8 @@ problem has a unique solution as well.
 
 namespace Plasma
 
+open ClassicalMechanics
+
 open KineticTheory
 
 open Complex Electromagnetism Filter MeasureTheory Set Topology
@@ -84,7 +87,7 @@ open Complex Electromagnetism Filter MeasureTheory Set Topology
 /-- The amplitudes `f` of the distribution function and `E` of the electric field of a perturbation
 with wavenumber `k` satisfy the linearized Vlasov equation and Gauss's law for times `t ≥ 0`. The
 equilibrium has the distribution function `f₀`. -/
-structure IsLinearMode (𝓕 : FreeSpace) (s : Species) (f₀ : ℝ → ℝ) (k : ℝ) (f : ℝ → ℝ → ℂ)
+structure IsLinearMode (𝓕 : FreeSpace) (s : ChargedParticle) (f₀ : ℝ → ℝ) (k : ℝ) (f : ℝ → ℝ → ℂ)
     (E : ℝ → ℂ) : Prop where
   /-- The field is continuous in time. -/
   continuousOn_field : ContinuousOn E (Ici 0)
@@ -97,12 +100,12 @@ structure IsLinearMode (𝓕 : FreeSpace) (s : Species) (f₀ : ℝ → ℝ) (k 
   gauss : ∀ t : ℝ, 0 ≤ t → I * k * 𝓕.ε₀ * E t = s.charge * ∫ v, f t v
 
 /-- The field at time `t` of free particles with the initial distribution function `h`. -/
-noncomputable def freeField (𝓕 : FreeSpace) (s : Species) (k : ℝ) (h : ℝ → ℂ) (t : ℝ) : ℂ :=
+noncomputable def freeField (𝓕 : FreeSpace) (s : ChargedParticle) (k : ℝ) (h : ℝ → ℂ) (t : ℝ) : ℂ :=
   s.charge / (I * k * 𝓕.ε₀) * ∫ v : ℝ, exp (-(I * k * v * t)) * h v
 
 /-- The field at a time `τ` after a unit impulse of the electric field. This is the kernel of the
 integral equation for the field. -/
-noncomputable def fieldKernel (𝓕 : FreeSpace) (s : Species) (f₀ : ℝ → ℝ) (k τ : ℝ) : ℂ :=
+noncomputable def fieldKernel (𝓕 : FreeSpace) (s : ChargedParticle) (f₀ : ℝ → ℝ) (k τ : ℝ) : ℂ :=
   -(s.charge ^ 2 / (I * k * 𝓕.ε₀ * s.mass)) *
     ∫ v : ℝ, exp (-(I * k * v * τ)) * (deriv f₀ v : ℝ)
 
@@ -119,7 +122,7 @@ private lemma norm_phase (k v t : ℝ) : ‖exp (-(I * k * v * t))‖ = 1 := by
 
 namespace IsLinearMode
 
-variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ} {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
+variable {𝓕 : FreeSpace} {s : ChargedParticle} {f₀ : ℝ → ℝ} {k : ℝ} {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
 
 /-- The distribution function in terms of the field. The perturbation moves with free particles, and
 the field adds contributions from all earlier times. -/
@@ -234,7 +237,7 @@ end IsLinearMode
 
 section Existence
 
-variable {𝓕 : FreeSpace} {s : Species} {f₀ : ℝ → ℝ} {k : ℝ}
+variable {𝓕 : FreeSpace} {s : ChargedParticle} {f₀ : ℝ → ℝ} {k : ℝ}
 
 /-- The density of free particles is a continuous and bounded function of the time. -/
 private lemma continuous_free_density (k : ℝ) {h : ℝ → ℂ} (hh : Integrable h) :
@@ -257,7 +260,7 @@ lemma continuous_fieldKernel (hf₀ : Integrable (deriv f₀)) : Continuous (fie
 
 /-- The initial-value problem for a plasma wave has a solution for every integrable initial
 perturbation `h` of the distribution function. -/
-lemma exists_isLinearMode (𝓕 : FreeSpace) (s : Species) (hk : k ≠ 0)
+lemma exists_isLinearMode (𝓕 : FreeSpace) (s : ChargedParticle) (hk : k ≠ 0)
     (hf₀ : Integrable (deriv f₀)) {h : ℝ → ℂ} (hh : Integrable h) :
     ∃ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ), IsLinearMode 𝓕 s f₀ k f E ∧ f 0 = h := by
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
@@ -338,7 +341,7 @@ end Existence
 
 -/
 
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperature} {n k : ℝ}
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : Temperature} {n k : ℝ}
 
 /-- The Maxwellian distribution and its derivative are integrable. -/
 lemma integrable_maxwellianDensity (hT : 0 < (T : ℝ)) (n : ℝ) :
@@ -349,14 +352,15 @@ lemma integrable_maxwellianDensity (hT : 0 < (T : ℝ)) (n : ℝ) :
   constructor
   · refine ((integrable_exp_neg_mul_sq hb).const_mul
       (n / (√Real.pi * thermalSpeed s.mass kB T))).congr (Eventually.of_forall fun v => ?_)
-    simp only [Species.maxwellianDensity]
+    simp only [ChargedParticle.maxwellianDensity]
     congr 2
     field_simp
   · refine ((integrable_mul_exp_neg_mul_sq hb).const_mul
       (-2 / thermalSpeed s.mass kB T ^ 2 * (n / (√Real.pi * thermalSpeed s.mass kB T)))).congr
           (Eventually.of_forall fun v => ?_)
     simp only
-    rw [(Species.hasDerivAt_maxwellianDensity kB s T n v).deriv, Species.maxwellianDensity]
+    rw [(ChargedParticle.hasDerivAt_maxwellianDensity kB s T n v).deriv,
+      ChargedParticle.maxwellianDensity]
     have h1 : -(thermalSpeed s.mass kB T ^ 2)⁻¹ * v ^ 2 = -(v / thermalSpeed s.mass kB T) ^ 2 := by
       field_simp
     rw [h1]
@@ -384,7 +388,7 @@ private lemma integral_exp_mul_deriv_maxwellianDensity (hT : 0 < (T : ℝ)) (n k
     have h1 : HasDerivAt (fun v : ℝ => -(I * k * v * τ : ℂ)) (-(I * k * τ)) v := by
       simpa using (((hasDerivAt_id v).ofReal_comp.const_mul (I * k : ℂ)).mul_const
         (τ : ℂ)).fun_neg
-    have h2 := (Species.hasDerivAt_maxwellianDensity kB s T n v).differentiableAt.hasDerivAt
+    have h2 := (ChargedParticle.hasDerivAt_maxwellianDensity kB s T n v).differentiableAt.hasDerivAt
     refine (h1.cexp.fun_mul h2.ofReal_comp).congr_deriv ?_
     ring
   have h := integral_eq_zero_of_hasDerivAt_of_integrable hd (hj1.sub (hj0.const_mul _)) hj0
@@ -407,7 +411,7 @@ private lemma integral_exp_mul_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : 
   have h1 (v : ℝ) : exp (-(I * k * v * τ)) * (s.maxwellianDensity kB T n v : ℂ) =
       (n / (√Real.pi * a) : ℂ) * (exp (I * ((-(k * τ) : ℝ) : ℂ) * v) *
         exp (-(((a ^ 2)⁻¹ : ℝ) : ℂ) * v ^ 2)) := by
-    rw [Species.maxwellianDensity, ← ha']
+    rw [ChargedParticle.maxwellianDensity, ← ha']
     push_cast
     have e1 : -(I * k * v * τ : ℂ) = I * -(k * τ) * v := by ring
     have e2 : -((v : ℂ) / a) ^ 2 = -((a : ℂ) ^ 2)⁻¹ * (v : ℂ) ^ 2 := by field_simp
@@ -432,7 +436,8 @@ private lemma integral_exp_mul_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : 
   field_simp
 
 /-- The kernel of the integral equation for the field in a Maxwellian plasma. -/
-lemma Species.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ)) (hn : 0 ≤ n) (hk : k ≠ 0) (τ : ℝ) :
+lemma _root_.ClassicalMechanics.ChargedParticle.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ))
+    (hn : 0 ≤ n) (hk : k ≠ 0) (τ : ℝ) :
     fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ =
       ((-(s.plasmaFrequency 𝓕 n ^ 2 * τ *
         Real.exp (-(k * thermalSpeed s.mass kB T * τ / 2) ^ 2)) : ℝ) : ℂ) := by
@@ -544,7 +549,7 @@ lemma IsLinearMode.exists_norm_field_le (hq : s.charge ≠ 0) (hn : 0 < n) (hT :
       (Ioi 0) := fun τ hτ => by
     have hτ' : 0 < τ := hτ
     simp only
-    rw [Species.fieldKernel_maxwellianDensity hT hn.le hk.ne', norm_real, norm_neg,
+    rw [ChargedParticle.fieldKernel_maxwellianDensity hT hn.le hk.ne', norm_real, norm_neg,
       Real.norm_of_nonneg (by positivity), ← ha', ← hΩ]
     congr 3
     ring

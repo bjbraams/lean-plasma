@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.KineticTheory.VelocityDistribution.RelativeEntropy
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 import TauCeti.Analysis.PDE.HeatKernel.Basic
 /-!
@@ -27,11 +27,13 @@ temperature.
 
 ## ii. Key results
 
-- `Plasma.Species.entropy_maxwellian` : The entropy of a Maxwellian.
-- `Plasma.Species.entropy_maxwellian_lt` : The entropy increases with temperature.
-- `Plasma.Species.hasDerivAt_maxwellian_diffusion` : A Maxwellian that satisfies the diffusion
-  equation.
-- `Plasma.Species.entropy_diffusion_strictMonoOn` : The growth of the entropy in this solution.
+- `ClassicalMechanics.ChargedParticle.entropy_maxwellian` : The entropy of a Maxwellian.
+- `ClassicalMechanics.ChargedParticle.entropy_maxwellian_lt` : The entropy increases with
+  temperature.
+- `ClassicalMechanics.ChargedParticle.hasDerivAt_maxwellian_diffusion` : A Maxwellian that satisfies
+  the diffusion equation.
+- `ClassicalMechanics.ChargedParticle.entropy_diffusion_strictMonoOn` : The growth of the entropy in
+  this solution.
 
 ## iii. Table of contents
 
@@ -45,15 +47,14 @@ temperature.
 
 @[expose] public section
 
-namespace Plasma
+open ClassicalMechanics
+open MeasureTheory KineticTheory.VelocityDistribution Laplacian
+
+namespace ClassicalMechanics.ChargedParticle
 
 open KineticTheory
 
-open MeasureTheory KineticTheory.VelocityDistribution Laplacian
-
-namespace Species
-
-variable (s : Species) (kB : BoltzmannConstant) {T T₁ T₂ : Temperature} {n f₀ : ℝ}
+variable (s : ChargedParticle) (kB : BoltzmannConstant) {T T₁ T₂ : Temperature} {n f₀ : ℝ}
   {u : EuclideanSpace ℝ (Fin 3)}
 
 /-!
@@ -180,6 +181,4 @@ lemma entropy_diffusion_strictMonoOn {D T₀ : ℝ} {T : ℝ → Temperature}
   · rw [hT t₁ h₁, hT t₂ h₂]
     gcongr
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

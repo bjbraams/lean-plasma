@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.KineticTheory.Maxwellian.Basic
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 
@@ -31,7 +31,8 @@ from one field line to another, are neglected.
 - `Plasma.IsFieldLineDiffusion` : The law of the mean-square displacement of field lines.
 - `Plasma.IsFieldLineDiffusion.particleDiffusivity` : The diffusion coefficient of particles with a
   given parallel velocity.
-- `Plasma.Species.stochasticDiffusivity_maxwellian` : The average over a Maxwellian distribution.
+- `ClassicalMechanics.ChargedParticle.stochasticDiffusivity_maxwellian` : The average over a
+  Maxwellian distribution.
 
 ## iii. Table of contents
 
@@ -46,13 +47,11 @@ from one field line to another, are neglected.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open MeasureTheory ProbabilityTheory KineticTheory.VelocityDistribution
+
+namespace Plasma
 
 /-!
 
@@ -80,9 +79,13 @@ lemma IsFieldLineDiffusion.particleDiffusivity {Ω : Type*} [MeasurableSpace Ω]
 
 -/
 
-namespace Species
+end Plasma
 
-variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (s : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
 
 /-- The mean absolute value of a velocity component in a Maxwellian distribution at rest is
 `v_t / √π`. -/
@@ -106,6 +109,4 @@ lemma stochasticDiffusivity_maxwellian (hT : 0 < (T : ℝ)) (hn : n ≠ 0) (Dm :
   rw [s.integral_abs_mul_maxwellian kB hT]
   field_simp
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

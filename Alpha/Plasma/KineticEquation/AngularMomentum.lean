@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
 public import Physlib.SpaceAndTime.Space.Origin
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The balance of angular momentum
@@ -44,6 +44,8 @@ This applies to the total momentum of particles and fields in the Vlasov–Maxwe
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics
 
 open KineticTheory
 
@@ -117,19 +119,19 @@ lemma angularMomentum_balance {G : Time → Space → EuclideanSpace ℝ (Fin 3)
 
 -/
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
   {R : ℝ}
 
 /-- The density of the total momentum of the particles and the electromagnetic field. -/
-noncomputable def totalMomentumDensity (𝓕 : FreeSpace) (s : ι → Species)
+noncomputable def totalMomentumDensity (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField)
     (t : Time) (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   ∑ a, (s a).mass • particleFlux (f a t x) + 𝓕.ε₀ • (E t x ⨯ₑ₃ B t x)
 
 /-- The total stress tensor of the particles and the electromagnetic field. It is the difference of
 the Maxwell stress tensor and the momentum flux of the particles. -/
-noncomputable def totalStress (𝓕 : FreeSpace) (s : ι → Species)
+noncomputable def totalStress (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField)
     (t : Time) (x : Space) : Matrix (Fin 3) (Fin 3) ℝ :=
   maxwellStress 𝓕 E B t x - ∑ a, momentumFlux (f a t x) (s a).mass

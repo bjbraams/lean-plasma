@@ -34,7 +34,7 @@ plasma with `T₁ ≤ T₂` is stable for transverse waves of this polarization.
 
 - `Plasma.transverseDispersion_eq_zero_re` : Growing waves have a purely imaginary frequency.
 - `Plasma.existsUnique_growing_transverseDispersion_iff` : The criterion for all growing waves.
-- `Plasma.Species.weibel_stable_iff` : Stability for all wavenumbers.
+- `ClassicalMechanics.ChargedParticle.weibel_stable_iff` : Stability for all wavenumbers.
 
 ## iii. Table of contents
 
@@ -49,11 +49,11 @@ plasma with `T₁ ≤ T₂` is stable for transverse waves of this polarization.
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open KineticTheory
-
 open Complex Electromagnetism
+
+namespace Plasma
 
 variable {c P A v k : ℝ} {ω : ℂ}
 
@@ -137,12 +137,16 @@ lemma transverseDispersion_ne_zero_of_le (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P
   rw [h1] at h0
   exact not_lt.mpr h ((exists_growing_transverseDispersion_iff hv hk hP hA).mp ⟨_, hω, h0⟩)
 
-namespace Species
+end Plasma
+
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
 
 /-- A bi-Maxwellian plasma is stable for transverse waves of all wavenumbers along an axis with the
 temperature `T₂`, with the electric field along an axis with the temperature `T₁`, if and only if
 `T₁ ≤ T₂`. -/
-lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
     {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
     (∀ k : ℝ, 0 < k → ∀ ω : ℂ, 0 < ω.im → transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
       (T₁ / T₂) (thermalSpeed s.mass kB T₂) k ω ≠ 0) ↔ (T₁ : ℝ) ≤ T₂ := by
@@ -160,6 +164,4 @@ lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species
     have h1 : (T₁ : ℝ) / T₂ ≤ 1 := (div_le_one hT₂).mpr h
     exact (mul_nonpos_of_nonneg_of_nonpos hP.le (by linarith)).trans (sq_nonneg _)
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

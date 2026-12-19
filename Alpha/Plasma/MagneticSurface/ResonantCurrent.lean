@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Equilibrium.ParallelCurrent
+public import Alpha.FluidDynamics.Magnetohydrodynamics.ParallelCurrent
 public import Alpha.Plasma.MagneticSurface.StraightFieldLine
 import Alpha.Plasma.FluidModel.Induction
 import Alpha.Plasma.MagneticSurface.QuasisymmetryConditions

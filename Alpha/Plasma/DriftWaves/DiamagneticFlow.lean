@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.FluidModel.Induction
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 import Mathlib.Tactic.FieldSimp
 /-!
 
@@ -31,12 +31,13 @@ drift in the `y` direction with the velocity `T / (e B L)`. A wave with the wave
 
 ## ii. Key results
 
-- `Plasma.Species.diamagneticVelocity` : The diamagnetic velocity.
-- `Plasma.Species.eq_diamagneticVelocity_iff` : It is the solution of the force balance.
-- `Plasma.Species.div_diamagneticFlux` : The flux has zero divergence.
+- `ClassicalMechanics.ChargedParticle.diamagneticVelocity` : The diamagnetic velocity.
+- `ClassicalMechanics.ChargedParticle.eq_diamagneticVelocity_iff` : It is the solution of the force
+  balance.
+- `ClassicalMechanics.ChargedParticle.div_diamagneticFlux` : The flux has zero divergence.
 - `Plasma.diamagneticFrequency` : The diamagnetic frequency of the electrons.
-- `Plasma.Species.mul_diamagneticVelocity_slab` : The frequency is that of a wave moving with the
-  diamagnetic velocity.
+- `ClassicalMechanics.ChargedParticle.mul_diamagneticVelocity_slab` : The frequency is that of a
+  wave moving with the diamagnetic velocity.
 
 ## iii. Table of contents
 
@@ -51,10 +52,7 @@ drift in the `y` direction with the velocity `T / (e B L)`. A wave with the wave
 
 @[expose] public section
 
-namespace Plasma
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Space InnerProductSpace Matrix
 
 /-!
@@ -63,9 +61,11 @@ open Space InnerProductSpace Matrix
 
 -/
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (s : Species) {B v gp : EuclideanSpace ℝ (Fin 3)} {n : ℝ}
+open Plasma
+
+variable (s : ChargedParticle) {B v gp : EuclideanSpace ℝ (Fin 3)} {n : ℝ}
 
 /-- The diamagnetic velocity `B ⨯ ∇p / (q n B²)` for the density `n` and the pressure gradient
 `gp`. -/
@@ -129,7 +129,9 @@ lemma div_diamagneticFlux (B : EuclideanSpace ℝ (Fin 3)) {n p : Space → ℝ}
     (differentiable_fun_cross (differentiable_const B) hg), h2, h3, h4]
   simp
 
-end Species
+end ClassicalMechanics.ChargedParticle
+
+namespace Plasma
 
 /-!
 
@@ -144,7 +146,8 @@ noncomputable def diamagneticFrequency (k T e B L : ℝ) : ℝ := k * T / (e * B
 /-- In a field `B` along `z`, with the density `n` of scale length `L` in the `x` direction, the
 product of the wave number and the diamagnetic velocity of a species of charge `-e` is the
 diamagnetic frequency. -/
-lemma Species.mul_diamagneticVelocity_slab (s : Species) {e B L T k : ℝ} (hs : s.charge = -e)
+lemma _root_.ClassicalMechanics.ChargedParticle.mul_diamagneticVelocity_slab (s : ChargedParticle)
+    {e B L T k : ℝ} (hs : s.charge = -e)
     (hB : B ≠ 0) {n : ℝ → ℝ} {n' x : ℝ} (hn : n x ≠ 0) (hL : n' / n x = -(1 / L)) :
     k * s.diamagneticVelocity !₂[0, 0, B] (n x) !₂[T * n', 0, 0] 1 =
       diamagneticFrequency k T e B L := by

@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 296 modules in `Alpha/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 295 modules in `Alpha/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -232,8 +232,8 @@ Open points:
 
 - Pull request 2237 proposes Poynting's theorem and may reduce the part on the field energy.
 - The placement of the radiation is to be asked on Zulip. The question on the worldline was asked on
-  18 December 2026. The kinetic equation and the fluid models, still in the namespace `Plasma`,
-  probably need a question too.
+  18 December 2026. The kinetic equation is now in `Alpha/KineticTheory/KineticEquation/`. The
+  fluid models, still in the namespace `Plasma`, probably need a question.
 - The entropy growth of CAS.2 uses the heat kernel of TauCeti, which Physlib cannot import.
 - The entropy on the branch differs from the modules here. It is split into three files, and
   `entropy kB f₀ f` is called `entropyDensity f kB f₀`.
@@ -336,8 +336,8 @@ uniform field.
 
 The local code is being reorganized by Physlib area, as set out in
 [Reorganization.md](Reorganization.md). The first step is done: the six files of the pull request
-are in `Alpha/ClassicalMechanics/ChargedParticle/` with their names, `Plasma.Species` is an
-abbreviation of `ClassicalMechanics.ChargedParticle`, and the mechanics of a charged particle,
+are in `Alpha/ClassicalMechanics/ChargedParticle/` with their names. `Plasma.Species` was at
+first an abbreviation of `ClassicalMechanics.ChargedParticle` and has since been removed. The mechanics of a charged particle,
 including the guiding-center theory, is in that directory under the namespace
 `ClassicalMechanics.ChargedParticle`. `IsTrajectory` stays for a general force, with
 `isTrajectory_lorentzForce_iff` as the link to `IsSolution`; the results for the Lorentz force are

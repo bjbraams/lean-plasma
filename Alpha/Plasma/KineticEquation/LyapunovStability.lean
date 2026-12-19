@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.KineticEquation.EnergyCasimir
 public import Alpha.Plasma.KineticEquation.PeriodicEnergy
-import Alpha.Plasma.KineticEquation.Casimir
+import Alpha.KineticTheory.KineticEquation.Casimir
 /-!
 
 # Nonlinear stability of distributions that decrease with the energy
@@ -298,24 +298,24 @@ end IsEnergyProfile
 
 /-- The equilibrium distribution of the velocities. It is `G` of the kinetic energy where this is
 positive, and zero elsewhere. -/
-noncomputable def energyDistribution (s : Species) (G : ℝ → ℝ) : VelocityDistribution :=
+noncomputable def energyDistribution (s : ChargedParticle) (G : ℝ → ℝ) : VelocityDistribution :=
   fun v => max (G (s.kineticEnergy v)) 0
 
 /-- The deviation of the distribution function `g` of one species from the equilibrium. The integral
 extends over a cell with the sides `L j` and all velocities. The integrand contains the square of
 the difference with the weight `1 / (2 κ)`, and the energy above `e₀` of the particles. -/
-noncomputable def distributionDeviation (s : Species) (G : ℝ → ℝ) (e₀ κ : ℝ) (L : Fin 3 → ℝ)
+noncomputable def distributionDeviation (s : ChargedParticle) (G : ℝ → ℝ) (e₀ κ : ℝ) (L : Fin 3 → ℝ)
     (g : Space → EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   ∫ y in Icc 0 L, ∫ v, ((g (pointOfCoord y) v - energyDistribution s G v) ^ 2 / (2 * κ) +
     max (s.kineticEnergy v - e₀) 0 * g (pointOfCoord y) v)
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
   {R : ℝ} {L : Fin 3 → ℝ} {G : ι → ℝ → ℝ} {e₀ k K : ι → ℝ}
 
 /-- The deviation of the plasma from the equilibrium without fields. It is the sum of the deviations
 of the distribution functions and the energy of the fields in the cell. -/
-noncomputable def equilibriumDeviation (𝓕 : FreeSpace) (s : ι → Species) (G : ι → ℝ → ℝ)
+noncomputable def equilibriumDeviation (𝓕 : FreeSpace) (s : ι → ChargedParticle) (G : ι → ℝ → ℝ)
     (e₀ κ : ι → ℝ) (L : Fin 3 → ℝ) (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ)
     (E : ElectricField) (B : MagneticField) (t : Time) : ℝ :=
   (∑ i, distributionDeviation (s i) (G i) (e₀ i) (κ i) L (f i t)) +
@@ -343,11 +343,11 @@ private lemma integrable_cell {Φ : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 
   exact h1.continuousOn.integrableOn_compact isCompact_Icc
 
 /-- The kinetic energy is a continuous function of the velocity. -/
-private lemma continuous_kineticEnergy (s : Species) : Continuous s.kineticEnergy :=
+private lemma continuous_kineticEnergy (s : ChargedParticle) : Continuous s.kineticEnergy :=
   continuous_const.mul (continuous_norm.pow 2)
 
 /-- The equilibrium distribution is zero above a certain speed. -/
-private lemma energyDistribution_eq_zero (s : Species) {G : ℝ → ℝ} {e₀ k K : ℝ}
+private lemma energyDistribution_eq_zero (s : ChargedParticle) {G : ℝ → ℝ} {e₀ k K : ℝ}
     (hG : IsEnergyProfile G e₀ k K) {v : EuclideanSpace ℝ (Fin 3)}
     (hv : 1 + 2 * |e₀| / s.mass < ‖v‖) : energyDistribution s G v = 0 ∧ e₀ ≤ s.kineticEnergy v := by
   have hm := s.mass_pos
@@ -382,7 +382,7 @@ private lemma integral_cell_add_sub {Φ₁ Φ₂ Φ₃ : (Fin 3 → ℝ) → Euc
   rw [← integral_add (h₁.1 y) (h₂.1 y), ← integral_sub (by exact (h₁.1 y).add (h₂.1 y)) (h₃.1 y)]
 
 /-- The integrals in the definition of the deviation exist. -/
-private lemma integrable_deviation (s : Species) {G : ℝ → ℝ} {e₀ k K : ℝ}
+private lemma integrable_deviation (s : ChargedParticle) {G : ℝ → ℝ} {e₀ k K : ℝ}
     (hG : IsEnergyProfile G e₀ k K) (L : Fin 3 → ℝ)
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasBoundedVelocities f R) (t : Time)
     (κ : ℝ) :
@@ -409,7 +409,7 @@ private lemma integrable_deviation (s : Species) {G : ℝ → ℝ} {e₀ k K : �
 
 /-- The kinetic energy plus the Casimir integral of one species in the cell, in excess of the value
 at the equilibrium, is bounded by the deviations with the constants `K` and `k`. -/
-private lemma distributionDeviation_bounds (s : Species) {G : ℝ → ℝ} {e₀ k K : ℝ}
+private lemma distributionDeviation_bounds (s : ChargedParticle) {G : ℝ → ℝ} {e₀ k K : ℝ}
     (hG : IsEnergyProfile G e₀ k K) (L : Fin 3 → ℝ) : ∃ A : ℝ,
       ∀ f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ, HasBoundedVelocities f R → ∀ t,
         distributionDeviation s G e₀ K L (f t) ≤

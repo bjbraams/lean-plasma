@@ -45,7 +45,7 @@ derivative of the integrand has an integrable bound.
 - `Plasma.landauCollisionRate_add_swap` : The symmetric weak form for two species.
 - `Plasma.sum_landauCollisionRate` : The symmetric weak form for any number of species.
 - `Plasma.IsAdmissibleDensity` : The class of distribution functions.
-- `Plasma.Species.isAdmissibleDensity_maxwellian` : Maxwellians are admissible.
+- `ClassicalMechanics.ChargedParticle.isAdmissibleDensity_maxwellian` : Maxwellians are admissible.
 - `Plasma.entropyProduction_nonneg` : The entropy production is not negative.
 - `Plasma.landauCollisionRate_log` : Collisions decrease `∫ f log f dv`.
 - `Plasma.hasDerivAt_integral_mul_log` : The derivative of `∫ f log f dv` with respect to time.
@@ -74,7 +74,7 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Filter Topology
 
-variable (a b : Species) (κ : ℝ) {fa fb : EuclideanSpace ℝ (Fin 3) → ℝ}
+variable (a b : ChargedParticle) (κ : ℝ) {fa fb : EuclideanSpace ℝ (Fin 3) → ℝ}
 
 /-!
 
@@ -145,7 +145,7 @@ lemma landauCollisionRate_add_swap {ha hb : EuclideanSpace ℝ (Fin 3) → ℝ}
 
 /-- The weak form for a finite family of species with symmetric coefficients `κ a b`. The total rate
 is half the sum over all ordered pairs. -/
-lemma sum_landauCollisionRate {ι : Type*} [Fintype ι] (s : ι → Species) {κ : ι → ι → ℝ}
+lemma sum_landauCollisionRate {ι : Type*} [Fintype ι] (s : ι → ChargedParticle) {κ : ι → ι → ℝ}
     (hκ : ∀ a b, κ a b = κ b a) {f h : ι → EuclideanSpace ℝ (Fin 3) → ℝ}
     (h₁ : ∀ a b, Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
       ⟪(1 / (s a).mass) • gradient (h a) p.1, landauFlux (s a) (s b) (f a) (f b) p.1 p.2⟫_ℝ)
@@ -358,7 +358,8 @@ lemma integrable_inner_landauFlux (ha : IsAdmissibleDensity fa) (hb : IsAdmissib
           ‖p.1 - p.2‖⁻¹) := by ring
 
 /-- The logarithmic gradient of a Maxwellian is a linear function of the velocity. -/
-lemma Species.gradient_log_maxwellian (s : Species) (kB : BoltzmannConstant) {T : Temperature}
+lemma _root_.ClassicalMechanics.ChargedParticle.gradient_log_maxwellian (s : ChargedParticle)
+    (kB : BoltzmannConstant) {T : Temperature}
     (hT : 0 < (T : ℝ)) {n : ℝ} (hn : 0 < n) (u v : EuclideanSpace ℝ (Fin 3)) :
     gradient (fun v => Real.log (maxwellian s.mass kB T n u v)) v =
       (-(s.mass / (kB * T))) • (v - u) := by
@@ -405,7 +406,8 @@ private lemma one_add_pow_mul_exp_neg_sq_le {a s : ℝ} (ha : 0 < a) (hs : 0 ≤
     _ ≤ _ := mul_le_mul_of_nonneg_right h2 (by positivity)
 
 /-- A Maxwellian with positive density and temperature is admissible. -/
-lemma Species.isAdmissibleDensity_maxwellian (s : Species) (kB : BoltzmannConstant)
+lemma _root_.ClassicalMechanics.ChargedParticle.isAdmissibleDensity_maxwellian
+    (s : ChargedParticle) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n : ℝ} (hn : 0 < n) (u : EuclideanSpace ℝ (Fin 3)) :
     IsAdmissibleDensity (maxwellian s.mass kB T n u) where
   pos v := by

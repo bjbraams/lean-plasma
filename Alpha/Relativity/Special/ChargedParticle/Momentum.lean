@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Physlib.Relativity.LorentzGroup.Boosts.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.SpaceAndTime.Time.Derivatives

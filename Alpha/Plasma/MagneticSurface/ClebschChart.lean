@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
 import TauCeti.Analysis.ODE.Straightening

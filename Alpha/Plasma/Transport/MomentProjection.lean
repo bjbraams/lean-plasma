@@ -84,11 +84,13 @@ There is no magnetic field in this module. The streaming terms enter through the
 
 namespace Plasma
 
+open ClassicalMechanics
+
 open KineticTheory KineticTheory.VelocityDistribution
 
 open InnerProductSpace MeasureTheory Filter Topology
 
-variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
+variable {ι : Type*} [Fintype ι] (s : ι → ChargedParticle) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
   {T : Temperature} (hT : 0 < (T : ℝ)) (n : ι → ℝ) (u : EuclideanSpace ℝ (Fin 3))
 
 /-!
@@ -114,7 +116,7 @@ noncomputable def quadraticCollisionMoment (T : Temperature) (h ψ : trialSpace 
 
 /-- The collisional flux for two perturbed Maxwellians, integrated with a vector function `w` of the
 two velocities. The integral is a polynomial of second degree in the perturbation. -/
-private lemma integral_inner_flux_perturbation (a b : Species) (kB : BoltzmannConstant)
+private lemma integral_inner_flux_perturbation (a b : ChargedParticle) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n')
     (u : EuclideanSpace ℝ (Fin 3)) {h k : EuclideanSpace ℝ (Fin 3) → ℝ} (hh : IsTrialFunction h)
     (hk : IsTrialFunction k) (ε : ℝ)

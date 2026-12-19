@@ -7,7 +7,7 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.Energy
 public import Alpha.Relativity.Special.ChargedParticle.Momentum
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # Relativistic motion of a charged particle

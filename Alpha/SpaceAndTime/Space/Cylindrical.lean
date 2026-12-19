@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Curl
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!

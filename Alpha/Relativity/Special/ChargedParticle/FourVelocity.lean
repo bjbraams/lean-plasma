@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Relativity.Special.ChargedParticle.Momentum
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 /-!

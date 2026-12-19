@@ -8,9 +8,9 @@ module
 public import Alpha.Plasma.KineticEquation.VlasovPoisson
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 import ForMathlib.ParametricIntegral
-import Alpha.Plasma.KineticEquation.Casimir
+import Alpha.KineticTheory.KineticEquation.Casimir
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # Conservation of energy in a periodic plasma
@@ -54,6 +54,8 @@ equation of continuity and Poisson's equation. A uniform background charge does 
 
 namespace Plasma
 
+open ClassicalMechanics
+
 open KineticTheory
 
 open Electromagnetism.ThreeDimension
@@ -63,7 +65,7 @@ open TimeAndSpace
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
   {R : ℝ} {L : Fin 3 → ℝ}
 
@@ -74,11 +76,12 @@ variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
 -/
 
 /-- The kinetic energy is a smooth function of the velocity. -/
-private lemma contDiff_kineticEnergy' (s : Species) : ContDiff ℝ 1 s.kineticEnergy :=
+private lemma contDiff_kineticEnergy' (s : ChargedParticle) : ContDiff ℝ 1 s.kineticEnergy :=
   contDiff_const.mul (contDiff_norm_sq ℝ)
 
 /-- A moment is a continuously differentiable function of time and position. -/
-lemma HasBoundedVelocities.contDiff_moment {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
+lemma _root_.KineticTheory.HasBoundedVelocities.contDiff_moment
+    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
     (hf : HasBoundedVelocities f R) {g : EuclideanSpace ℝ (Fin 3) → ℝ} (hg : ContDiff ℝ 1 g) :
     ContDiff ℝ 1 ↿(fun t x => ∫ v, g v * f t x v) := by
   have hF : ContDiff ℝ 1 fun q : (Time × Space) × EuclideanSpace ℝ (Fin 3) =>
@@ -118,7 +121,7 @@ private lemma contDiff_fieldEnergyDensity (hE : ContDiff ℝ 1 ↿E) (hB : ContD
 
 /-- The sum of the kinetic energy of the particles and the energy of the fields in the cell with
 the sides `L j`. -/
-noncomputable def cellEnergy (𝓕 : FreeSpace) (s : ι → Species)
+noncomputable def cellEnergy (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField)
     (L : Fin 3 → ℝ) (t : Time) : ℝ :=
   (∑ i, ∫ y in Set.Icc 0 L, kineticEnergyDensity (f i t (pointOfCoord y)) (s i).mass) +
@@ -189,7 +192,7 @@ namespace IsPeriodicVlasovPoissonSolution
 variable {ρ₀ : ℝ} {φ : Time → Space → ℝ}
 
 /-- The current density of the particles plus the displacement current `ε₀ ∂E/∂t`. -/
-private noncomputable def totalCurrent (𝓕 : FreeSpace) (s : ι → Species)
+private noncomputable def totalCurrent (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) (t : Time)
     (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   kineticCurrentDensity s f t x + 𝓕.ε₀ • ∂ₜ (fun t => electrostaticField φ t x) t

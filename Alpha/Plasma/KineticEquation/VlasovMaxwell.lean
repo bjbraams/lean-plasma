@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Electromagnetism.ThreeDimension.Momentum
-public import Alpha.Plasma.KineticEquation.MomentEquations
+public import Alpha.KineticTheory.KineticEquation.MomentEquations
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The Vlasov–Maxwell system
@@ -67,7 +67,7 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
   {R : ℝ}
 
@@ -78,12 +78,12 @@ variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
 -/
 
 /-- The charge density `∑ q n` of the species with distribution functions `f i`. -/
-noncomputable def kineticChargeDensity (s : ι → Species)
+noncomputable def kineticChargeDensity (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (t : Time) (x : Space) : ℝ :=
   ∑ i, (s i).charge * density (f i t x)
 
 /-- The current density `∑ q ∫ v f dv` of the species with distribution functions `f i`. -/
-noncomputable def kineticCurrentDensity (s : ι → Species)
+noncomputable def kineticCurrentDensity (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) : CurrentDensity :=
   fun t x => ∑ i, (s i).charge • particleFlux (f i t x)
 
@@ -95,7 +95,7 @@ noncomputable def kineticCurrentDensity (s : ι → Species)
 
 /-- The distribution functions `f i` of the species and the electromagnetic fields satisfy the
 Vlasov equations and Maxwell's equations with the charge and current of the particles. -/
-structure IsVlasovMaxwellSolution (𝓕 : FreeSpace) (s : ι → Species)
+structure IsVlasovMaxwellSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField) :
     Prop where
   /-- Each distribution function satisfies the Vlasov equation with the Lorentz force. -/
@@ -140,14 +140,14 @@ private lemma deriv_time_sum {g : ι → Time → ℝ} {t : Time}
   simp [Time.deriv_eq]
 
 /-- The particle flux is a differentiable function of position. -/
-lemma HasBoundedVelocities.differentiable_particleFlux
+lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_particleFlux
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasBoundedVelocities f R) (t : Time) :
     Differentiable ℝ fun x => particleFlux (f t x) :=
   differentiable_euclidean.mpr fun i =>
     hf.differentiable_moment_space (g := fun v => v i) (by fun_prop) t
 
 /-- The density is a differentiable function of time. -/
-lemma HasBoundedVelocities.differentiable_density
+lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_density
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasBoundedVelocities f R) (x : Space) :
     Differentiable ℝ fun t => density (f t x) := by
   simpa [density] using hf.differentiable_moment_time (g := fun _ => 1) contDiff_const x
@@ -180,7 +180,7 @@ lemma charge_conservation {C : ι → Time → Space → EuclideanSpace ℝ (Fin
 -/
 
 /-- The kinetic energy is a continuously differentiable function of the velocity. -/
-private lemma contDiff_kineticEnergy (s : Species) : ContDiff ℝ 1 s.kineticEnergy :=
+private lemma contDiff_kineticEnergy (s : ChargedParticle) : ContDiff ℝ 1 s.kineticEnergy :=
   contDiff_const.mul (contDiff_norm_sq ℝ)
 
 /-- The conservation of energy in the Vlasov–Maxwell system. The sum of the kinetic energy density

@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.MagneticSurface.SurfaceAverage
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 /-!

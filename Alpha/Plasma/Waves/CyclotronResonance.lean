@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Field.GeomSum
@@ -36,12 +37,14 @@ gyration is zero.
 ## ii. Key results
 
 - `Plasma.IsCyclotronResonance` : The resonance condition.
-- `Plasma.Species.orbitPhase` : The phase along the orbit.
-- `Plasma.Species.orbitPhase_add_gyroperiod` : The change of the phase in one gyroperiod.
-- `Plasma.Species.phaseFactor_eq_one_iff` : The phases of successive gyrations agree exactly at
+- `ClassicalMechanics.ChargedParticle.orbitPhase` : The phase along the orbit.
+- `ClassicalMechanics.ChargedParticle.orbitPhase_add_gyroperiod` : The change of the phase in one
+  gyroperiod.
+- `ClassicalMechanics.ChargedParticle.phaseFactor_eq_one_iff` : The phases of successive gyrations
+  agree exactly at resonance.
+- `ClassicalMechanics.ChargedParticle.integral_phase_of_resonance`,
+  `ClassicalMechanics.ChargedParticle.norm_integral_phase_le` : The time integral with and without
   resonance.
-- `Plasma.Species.integral_phase_of_resonance`, `Plasma.Species.norm_integral_phase_le` : The time
-  integral with and without resonance.
 
 ## iii. Table of contents
 
@@ -56,11 +59,10 @@ gyration is zero.
 
 @[expose] public section
 
-namespace Plasma
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Matrix
+
+namespace Plasma
 
 /-!
 
@@ -77,9 +79,13 @@ gyrofrequency. -/
 lemma isCyclotronResonance_landau (kpar vpar Ω : ℝ) :
     IsCyclotronResonance (kpar * vpar) kpar vpar Ω := ⟨0, by simp⟩
 
-namespace Species
+end Plasma
 
-variable {s : Species} {b v₀ k : EuclideanSpace ℝ (Fin 3)} {B ω : ℝ}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable {s : ChargedParticle} {b v₀ k : EuclideanSpace ℝ (Fin 3)} {B ω : ℝ}
 
 /-!
 
@@ -209,6 +215,4 @@ lemma norm_integral_phase_le (hq : s.charge ≠ 0) (hB : B ≠ 0)
   refine (mul_le_mul h2 h1 (norm_nonneg _) (by positivity)).trans_eq ?_
   ring
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

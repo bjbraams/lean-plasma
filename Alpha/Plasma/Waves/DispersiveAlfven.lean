@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.DriftWaves.DriftWaveDispersion
-public import Alpha.Plasma.Waves.MagnetohydrodynamicWaves
+public import Alpha.FluidDynamics.Magnetohydrodynamics.MagnetohydrodynamicWaves
+public import Alpha.Plasma.Species.PlasmaFrequency
 /-!
 
 # Inertial and kinetic Alfvén waves
@@ -78,6 +79,8 @@ of warm ions are not included.
 
 namespace Plasma
 
+open FluidDynamics
+
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open Complex Electromagnetism
@@ -91,7 +94,7 @@ open Complex Electromagnetism
 /-- The amplitudes of the potential `φ`, the parallel vector potential `A`, the parallel electric
 field `E`, the parallel velocity `u` and the density `n₁` of the electrons satisfy the equations
 that are common to the two orderings. The density of mass is `n m_i`. -/
-structure IsShearAlfvenField (𝓕 : FreeSpace) (s : Species) (n mi B kperp kpar : ℝ)
+structure IsShearAlfvenField (𝓕 : FreeSpace) (s : ChargedParticle) (n mi B kperp kpar : ℝ)
     (ω φ A E u n₁ : ℂ) : Prop where
   /-- The parallel electric field in terms of the potentials. -/
   field : E = -I * kpar * φ + I * ω * A
@@ -104,28 +107,28 @@ structure IsShearAlfvenField (𝓕 : FreeSpace) (s : Species) (n mi B kperp kpar
   continuity : ω * n₁ = kpar * n * u
 
 /-- The equations with electron inertia and without electron pressure. -/
-structure IsInertialAlfvenMode (𝓕 : FreeSpace) (s : Species) (n mi B kperp kpar : ℝ)
+structure IsInertialAlfvenMode (𝓕 : FreeSpace) (s : ChargedParticle) (n mi B kperp kpar : ℝ)
     (ω φ A E u n₁ : ℂ) : Prop extends
     IsShearAlfvenField 𝓕 s n mi B kperp kpar ω φ A E u n₁ where
   /-- The parallel electric field accelerates the electrons. -/
   electrons : -I * ω * (s.mass * n * u) = s.charge * n * E
 
 /-- The equations with the pressure of isothermal electrons and without electron inertia. -/
-structure IsKineticAlfvenMode (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+structure IsKineticAlfvenMode (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
     (T : Temperature) (n mi B kperp kpar : ℝ) (ω φ A E u n₁ : ℂ) : Prop extends
     IsShearAlfvenField 𝓕 s n mi B kperp kpar ω φ A E u n₁ where
   /-- The parallel electric field balances the pressure gradient of the electrons. -/
   electrons : 0 = s.charge * n * E - I * kpar * ((kB * T : ℝ) * n₁)
 
 /-- The equations with the inertia and the pressure of isothermal electrons. -/
-structure IsWarmAlfvenMode (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+structure IsWarmAlfvenMode (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
     (T : Temperature) (n mi B kperp kpar : ℝ) (ω φ A E u n₁ : ℂ) : Prop extends
     IsShearAlfvenField 𝓕 s n mi B kperp kpar ω φ A E u n₁ where
   /-- The parallel momentum balance of the electrons. -/
   electrons : -I * ω * (s.mass * n * u) =
     s.charge * n * E - I * kpar * ((kB * T : ℝ) * n₁)
 
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperature}
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : Temperature}
   {n mi B kperp kpar : ℝ} {ω φ A E u n₁ : ℂ}
 
 /-!

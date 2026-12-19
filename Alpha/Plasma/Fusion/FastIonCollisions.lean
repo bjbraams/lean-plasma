@@ -31,9 +31,11 @@ thermal speeds of the ions and the electrons it has the form `(v³ + v_c³) / (�
 
 - `Plasma.slowerFraction_eq_mul_chandrasekhar` : The relation with the Chandrasekhar function.
 - `Plasma.gradient_rosenbluthH_eq_slowerFraction` : The gradient of the potential.
-- `Plasma.Species.dragCoefficient` : The coefficient of the drag.
-- `Plasma.Species.integral_landauFlux_isotropic` : The vector `S` for drag and diffusion.
-- `Plasma.Species.sum_integral_landauFlux_isotropic` : The vector `S` for electrons and ions.
+- `ClassicalMechanics.ChargedParticle.dragCoefficient` : The coefficient of the drag.
+- `ClassicalMechanics.ChargedParticle.integral_landauFlux_isotropic` : The vector `S` for drag and
+  diffusion.
+- `ClassicalMechanics.ChargedParticle.sum_integral_landauFlux_isotropic` : The vector `S` for
+  electrons and ions.
 
 ## iii. Table of contents
 
@@ -50,11 +52,11 @@ thermal speeds of the ions and the electrons it has the form `(v³ + v_c³) / (�
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open KineticTheory KineticTheory.VelocityDistribution
-
 open InnerProductSpace MeasureTheory
+
+namespace Plasma
 
 /-!
 
@@ -86,9 +88,13 @@ lemma gradient_rosenbluthH_eq_slowerFraction {a : ℝ} (ha : 0 < a) (n : ℝ)
 
 -/
 
-namespace Species
+end Plasma
 
-variable (a b : Species) (kB : BoltzmannConstant) {T : Temperature}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (a b : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature}
 
 /-- The coefficient `2 κ n_b / (m_a m_b)` of the drag on particles of species `a` by particles of
 species `b`. -/
@@ -125,7 +131,7 @@ lemma integral_landauFlux_isotropic (hT : 0 < (T : ℝ)) (κ n : ℝ)
 the distribution function times the deceleration `fastIonDrag` along the velocity, and the flux of
 particles in velocity space is `-S`. The diffusion in velocity has the
 coefficient `k_B T / (m v)` times the drag of each species. -/
-lemma sum_integral_landauFlux_isotropic (e i : Species) {Te Ti : Temperature}
+lemma sum_integral_landauFlux_isotropic (e i : ChargedParticle) {Te Ti : Temperature}
     (hTe : 0 < (Te : ℝ)) (hTi : 0 < (Ti : ℝ)) (κe κi ne ni : ℝ)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {f' : ℝ} {v : EuclideanSpace ℝ (Fin 3)} (hv : v ≠ 0)
     (hf : gradient f v = (f' / ‖v‖) • v) :
@@ -142,6 +148,4 @@ lemma sum_integral_landauFlux_isotropic (e i : Species) {Te Ti : Temperature}
   congr 1
   ring
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.KineticTheory.Maxwellian.Basic
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Alpha.KineticTheory.Maxwellian.SpeedMoments
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
@@ -40,12 +40,16 @@ electrons the factor is smaller. For `Z = 1` the numerical solution of Spitzer a
 ## ii. Key results
 
 - `Plasma.integral_inner_mul_inner_mul_radial` : The average over directions.
-- `Plasma.Species.lorentzConductivity` : The conductivity.
-- `Plasma.Species.integral_current_lorentz` : The electric current.
-- `Plasma.Species.lorentzFrictionFrequency` : The collision frequency of a moving Maxwellian.
-- `Plasma.Species.integral_friction_lorentz` : The friction on a moving Maxwellian.
-- `Plasma.Species.lorentzConductivity_eq_mul` : The comparison of the conductivities.
-- `Plasma.Species.lorentzConductivity_coulomb` : The scaling with the temperature.
+- `ClassicalMechanics.ChargedParticle.lorentzConductivity` : The conductivity.
+- `ClassicalMechanics.ChargedParticle.integral_current_lorentz` : The electric current.
+- `ClassicalMechanics.ChargedParticle.lorentzFrictionFrequency` : The collision frequency of a
+  moving Maxwellian.
+- `ClassicalMechanics.ChargedParticle.integral_friction_lorentz` : The friction on a moving
+  Maxwellian.
+- `ClassicalMechanics.ChargedParticle.lorentzConductivity_eq_mul` : The comparison of the
+  conductivities.
+- `ClassicalMechanics.ChargedParticle.lorentzConductivity_coulomb` : The scaling with the
+  temperature.
 
 ## iii. Table of contents
 
@@ -64,13 +68,11 @@ electrons the factor is smaller. For `Z = 1` the numerical solution of Spitzer a
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory KineticTheory.VelocityDistribution
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open InnerProductSpace MeasureTheory
+
+namespace Plasma
 
 /-!
 
@@ -159,9 +161,13 @@ lemma integral_inner_mul_inner_mul_radial (a b : EuclideanSpace ℝ (Fin 3)) {g 
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three]
   ring
 
-namespace Species
+end Plasma
 
-variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n C : ℝ}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (s : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature} {n C : ℝ}
 
 /-!
 
@@ -382,6 +388,4 @@ lemma lorentzConductivity_coulomb (hn : n ≠ 0) (hq : s.charge ≠ 0) {Z logΛ 
   field_simp
   ring
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

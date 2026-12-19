@@ -162,7 +162,7 @@ private lemma coeff_neg_of_integrable {f : EuclideanSpace ℝ (Fin 3) → ℝ} (
 /-- The exponential of the quadratic function `m p ⬝ v + (m c / 2) |v|²` with `c < 0` is a
 Maxwellian with the temperature `-1 / c`, in units of energy, and the mean velocity `-p / c`. The
 temperature and the mean velocity do not depend on the mass. -/
-private lemma exists_eq_maxwellian (s : Species) (kB : BoltzmannConstant)
+private lemma exists_eq_maxwellian (s : ChargedParticle) (kB : BoltzmannConstant)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} {K c : ℝ} (hK : 0 < K) (hc : c < 0) (hW : 0 < -1 / c)
     (p : EuclideanSpace ℝ (Fin 3))
     (hf : ∀ v, f v = K * Real.exp (⟪s.mass • p, v⟫_ℝ + s.mass * c / 2 * ‖v‖ ^ 2)) :
@@ -192,7 +192,7 @@ private lemma exists_eq_maxwellian (s : Species) (kB : BoltzmannConstant)
 with itself and with its neighbours in the graph produce no entropy, then all distribution functions
 are Maxwellians with a common temperature and a common mean velocity. -/
 lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGraph ι}
-    (hG : G.Connected) (s : ι → Species) (kB : BoltzmannConstant)
+    (hG : G.Connected) (s : ι → ChargedParticle) (kB : BoltzmannConstant)
     {f : ι → EuclideanSpace ℝ (Fin 3) → ℝ} (hpos : ∀ a v, 0 < f a v)
     (hf : ∀ a, ContDiff ℝ 1 (f a)) (hfi : ∀ a, Integrable (f a))
     (hint : ∀ a b, (a = b ∨ G.Adj a b) →
@@ -247,7 +247,7 @@ lemma exists_maxwellian_of_entropyProduction_eq_zero {ι : Type*} {G : SimpleGra
 
 /-- If collisions of a species with itself produce no entropy, then the distribution function is a
 Maxwellian. -/
-lemma eq_maxwellian_of_entropyProduction_eq_zero (s : Species) (kB : BoltzmannConstant)
+lemma eq_maxwellian_of_entropyProduction_eq_zero (s : ChargedParticle) (kB : BoltzmannConstant)
     {f : EuclideanSpace ℝ (Fin 3) → ℝ} (hpos : ∀ v, 0 < f v) (hf : ContDiff ℝ 1 f)
     (hfi : Integrable f)
     (hint : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>
@@ -267,7 +267,7 @@ lemma eq_maxwellian_of_entropyProduction_eq_zero (s : Species) (kB : BoltzmannCo
 
 /-- Two species with Maxwellian distribution functions at a common temperature and mean velocity
 produce no entropy. -/
-lemma entropyProduction_maxwellian (a b : Species) (κ : ℝ) (kB : BoltzmannConstant)
+lemma entropyProduction_maxwellian (a b : ChargedParticle) (κ : ℝ) (kB : BoltzmannConstant)
     {T : Temperature} (hT : 0 < (T : ℝ)) {n n' : ℝ} (hn : 0 < n) (hn' : 0 < n')
     (u : EuclideanSpace ℝ (Fin 3)) :
     entropyProduction a b κ (maxwellian a.mass kB T n u) (maxwellian b.mass kB T n' u) = 0 := by
@@ -277,7 +277,7 @@ lemma entropyProduction_maxwellian (a b : Species) (κ : ℝ) (kB : BoltzmannCon
           (-(1 / (kB * (T : ℝ)))) • (v - v') := by
     rw [collisionDifference, a.gradient_log_maxwellian kB hT hn,
       b.gradient_log_maxwellian kB hT hn', smul_smul, smul_smul]
-    have h1 (s : Species) : 1 / s.mass * -(s.mass / (kB * T)) = -(1 / (kB * T)) := by
+    have h1 (s : ChargedParticle) : 1 / s.mass * -(s.mass / (kB * T)) = -(1 / (kB * T)) := by
       have := s.mass_ne_zero
       have := hT.ne'
       have := kB.val_pos.ne'

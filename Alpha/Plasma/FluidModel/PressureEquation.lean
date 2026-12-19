@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.FluidModel.MomentumEquation
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The equations for the pressure tensor and the internal energy
@@ -33,8 +33,10 @@ given point.
 
 - `KineticTheory.VelocityDistribution.heatFluxTensor` : The third moments about the mean
   velocity.
-- `Plasma.Species.IsKineticSolution.pressureTensor_equation` : The equation for the pressure tensor.
-- `Plasma.Species.IsKineticSolution.internalEnergy_equation` : The equation for the internal energy.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.pressureTensor_equation` : The equation for
+  the pressure tensor.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.internalEnergy_equation` : The equation for
+  the internal energy.
 
 ## iii. Table of contents
 
@@ -54,16 +56,14 @@ given point.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
 
-variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : Species}
+namespace KineticTheory
+
+variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : ChargedParticle}
 
 /-!
 
@@ -72,8 +72,8 @@ variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 -/
 
 /-- The heat flux tensor `m ∫ (v - u) (v - u) (v - u) f dv`, where `u` is the mean velocity. -/
-noncomputable def _root_.KineticTheory.VelocityDistribution.heatFluxTensor
-    (f : VelocityDistribution) (s : Species) (i j k : Fin 3) : ℝ :=
+noncomputable def VelocityDistribution.heatFluxTensor
+    (f : VelocityDistribution) (s : ChargedParticle) (i j k : Fin 3) : ℝ :=
   s.mass * ∫ v, (v i - meanVelocity f i) * (v j - meanVelocity f j) * (v k - meanVelocity f k) * f v
 
 namespace HasBoundedVelocities
@@ -103,7 +103,7 @@ private lemma integral_central_first (hf : HasBoundedVelocities f R) {t : Time} 
 
 /-- The second moment about a velocity `a` in terms of the pressure tensor. -/
 lemma integral_second_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Space}
-    (hn : density (f t x) ≠ 0) (s : Species) (a : EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
+    (hn : density (f t x) ≠ 0) (s : ChargedParticle) (a : EuclideanSpace ℝ (Fin 3)) (i j : Fin 3) :
     ∫ v, s.mass * ((v i - a i) * (v j - a j)) * f t x v = pressureTensor (f t x) s.mass i j +
       s.mass * density (f t x) * ((meanVelocity (f t x) i - a i) *
         (meanVelocity (f t x) j - a j)) := by
@@ -127,7 +127,8 @@ lemma integral_second_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Spa
 /-- The third moment about a velocity `a` in two of the factors, in terms of the heat flux
 tensor. -/
 lemma integral_third_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Space}
-    (hn : density (f t x) ≠ 0) (s : Species) (a : EuclideanSpace ℝ (Fin 3)) (i j k : Fin 3) :
+    (hn : density (f t x) ≠ 0) (s : ChargedParticle) (a : EuclideanSpace ℝ (Fin 3))
+      (i j k : Fin 3) :
     ∫ v, s.mass * ((v i - a i) * (v j - a j)) * v k * f t x v =
       heatFluxTensor (f t x) s i j k +
         (meanVelocity (f t x) i - a i) * pressureTensor (f t x) s.mass j k +
@@ -168,7 +169,7 @@ lemma integral_third_moment (hf : HasBoundedVelocities f R) {t : Time} {x : Spac
 
 /-- The pressure tensor is a differentiable function of time. -/
 lemma differentiable_pressureTensor_time (hf : HasBoundedVelocities f R)
-    (hn : ∀ t x, density (f t x) ≠ 0) (s : Species) (x : Space) (i j : Fin 3) :
+    (hn : ∀ t x, density (f t x) ≠ 0) (s : ChargedParticle) (x : Space) (i j : Fin 3) :
     Differentiable ℝ fun t => pressureTensor (f t x) s.mass i j := by
   have h (t : Time) := hf.integral_second_moment (hn t x) s 0 i j
   have hd := hf.differentiable_moment_time (g := fun v => s.mass *
@@ -187,7 +188,7 @@ lemma differentiable_density_space (hf : HasBoundedVelocities f R) (t : Time) :
 
 /-- The pressure tensor is a differentiable function of position. -/
 lemma differentiable_pressureTensor_space (hf : HasBoundedVelocities f R)
-    (hn : ∀ t x, density (f t x) ≠ 0) (s : Species) (t : Time) (i j : Fin 3) :
+    (hn : ∀ t x, density (f t x) ≠ 0) (s : ChargedParticle) (t : Time) (i j : Fin 3) :
     Differentiable ℝ fun x => pressureTensor (f t x) s.mass i j := by
   have h (x : Space) := hf.integral_second_moment (hn t x) s 0 i j
   have hd := hf.differentiable_moment_space (g := fun v => s.mass *
@@ -201,7 +202,7 @@ lemma differentiable_pressureTensor_space (hf : HasBoundedVelocities f R)
 
 /-- The heat flux tensor is a differentiable function of position. -/
 lemma differentiable_heatFluxTensor_space (hf : HasBoundedVelocities f R)
-    (hn : ∀ t x, density (f t x) ≠ 0) (s : Species) (t : Time) (i j k : Fin 3) :
+    (hn : ∀ t x, density (f t x) ≠ 0) (s : ChargedParticle) (t : Time) (i j k : Fin 3) :
     Differentiable ℝ fun x => heatFluxTensor (f t x) s i j k := by
   have h (x : Space) := hf.integral_third_moment (hn t x) s 0 i j k
   have hd := hf.differentiable_moment_space (g := fun v => s.mass *
@@ -219,6 +220,15 @@ lemma differentiable_heatFluxTensor_space (hf : HasBoundedVelocities f R)
 
 end HasBoundedVelocities
 
+end KineticTheory
+
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
+  {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
+
 /-!
 
 ## C. The moment of the force
@@ -227,12 +237,8 @@ end HasBoundedVelocities
 
 /-- A column of the pressure tensor, the flux of the momentum component `j`. -/
 noncomputable def _root_.KineticTheory.VelocityDistribution.pressureColumn
-    (f : VelocityDistribution) (s : Species) (j : Fin 3) : EuclideanSpace ℝ (Fin 3) :=
+    (f : VelocityDistribution) (s : ChargedParticle) (j : Fin 3) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 fun l => pressureTensor f s.mass l j
-
-namespace Species
-
-variable {E : ElectricField} {B : MagneticField}
 
 /-- The moment of a component of the Lorentz force and a component of the velocity relative to the
 mean velocity. The electric field and the mean velocity do not contribute. -/
@@ -472,6 +478,4 @@ lemma IsKineticSolution.internalEnergy_equation
   rw [hsym 2 1] at h1
   linear_combination (h0 + h1 + h2) / 2
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

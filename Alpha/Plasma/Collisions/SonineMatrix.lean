@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.Collisions.PitchAngleScattering
 public import Alpha.Plasma.Collisions.TrialFunctions
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 public import ForMathlib.SoninePolynomial
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
@@ -299,7 +299,7 @@ private lemma integral_mean_relative
 
 -/
 
-variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
+variable (s : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature} {n : ℝ}
 
 /-- The trial function `S_j(|v|² / v_T²) (a ⬝ v)` with the Sonine polynomial of degree `j` and
 parameter `3/2`. The polynomials of degree zero and one are `1` and `5/2 - |v|² / v_T²`. -/

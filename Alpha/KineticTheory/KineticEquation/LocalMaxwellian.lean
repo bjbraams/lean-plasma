@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.KineticTheory.Maxwellian.BiMaxwellian
-public import Alpha.Plasma.KineticEquation.DecayingVelocities
+public import Alpha.KineticTheory.KineticEquation.DecayingVelocities
 /-!
 
 # The decay of local Maxwellians
@@ -29,13 +29,14 @@ Maxwellian and a polynomial in the velocity that occur in expansions about local
 
 ## ii. Key results
 
-- `Plasma.HasLocalPolynomialGrowth` : The growth with the velocity of a function of time, position
-  and velocity.
-- `Plasma.HasLocalPolynomialGrowth.hasDecayingVelocities_mul_exp` : The decay of `a exp φ`.
-- `Plasma.hasDecayingVelocities_gaussianDistribution` : The decay of a local Gaussian distribution.
-- `Plasma.Species.hasDecayingVelocities_maxwellian`,
-  `Plasma.Species.hasDecayingVelocities_biMaxwellian` : The decay of local Maxwellians and
-  bi-Maxwellians.
+- `KineticTheory.HasLocalPolynomialGrowth` : The growth with the velocity of a function of time,
+  position and velocity.
+- `KineticTheory.HasLocalPolynomialGrowth.hasDecayingVelocities_mul_exp` : The decay of `a exp φ`.
+- `KineticTheory.hasDecayingVelocities_gaussianDistribution` : The decay of a local Gaussian
+  distribution.
+- `ClassicalMechanics.ChargedParticle.hasDecayingVelocities_maxwellian`,
+  `ClassicalMechanics.ChargedParticle.hasDecayingVelocities_biMaxwellian` : The decay of local
+  Maxwellians and bi-Maxwellians.
 
 ## iii. Table of contents
 
@@ -52,12 +53,11 @@ Maxwellian and a polynomial in the velocity that occur in expansions about local
 
 @[expose] public section
 
-namespace Plasma
-
-open KineticTheory
-
+open ClassicalMechanics
 open MeasureTheory Filter Topology KineticTheory.VelocityDistribution ProbabilityTheory
 open scoped NNReal
+
+namespace KineticTheory
 
 /-!
 
@@ -342,9 +342,13 @@ lemma hasDecayingVelocities_gaussianDistribution {n : Time → Space → ℝ}
 
 -/
 
-namespace Species
+end KineticTheory
 
-variable (s : Species) (kB : BoltzmannConstant) {n : Time → Space → ℝ}
+namespace ClassicalMechanics.ChargedParticle
+
+open KineticTheory
+
+variable (s : ChargedParticle) (kB : BoltzmannConstant) {n : Time → Space → ℝ}
   {u : Time → Space → EuclideanSpace ℝ (Fin 3)}
 
 /-- A local bi-Maxwellian decays faster than every power of the velocity if its density, its mean
@@ -377,6 +381,4 @@ lemma hasDecayingVelocities_maxwellian {T : Time → Space → Temperature}
   simpa only [biMaxwellian_self s.mass_pos] using
     s.hasDecayingVelocities_biMaxwellian kB hn hu hT hT hT0 hT0 N
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

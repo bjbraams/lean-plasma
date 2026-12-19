@@ -61,7 +61,7 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 open Filter InnerProductSpace MeasureTheory Topology
 open scoped ContDiff Convolution
 
-variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ)
+variable {ι : Type*} [Fintype ι] (s : ι → ChargedParticle) (κ : ι → ι → ℝ)
   (M : ι → EuclideanSpace ℝ (Fin 3) → ℝ)
 
 /-!
@@ -72,7 +72,7 @@ variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ)
 
 /-- The difference `G(v) / m_a - G'(v') / m_b` for the gradients `G` and `G'` of the perturbations
 of two species. -/
-noncomputable def weakCollisionDifference (a b : Species)
+noncomputable def weakCollisionDifference (a b : ChargedParticle)
     (G G' : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (v v' : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (1 / a.mass) • G v - (1 / b.mass) • G' v'

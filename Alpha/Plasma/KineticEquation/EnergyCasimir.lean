@@ -7,9 +7,9 @@ module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Alpha.SpaceAndTime.Space.Integrals.Box
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -268,7 +268,7 @@ private lemma integral_inner_grad {φ χ : Space → ℝ} (hφ : ContDiff ℝ 2 
 
 /-- The energy `m v² / 2 + q φ` of a particle with the coordinates `z.1` of the position and the
 velocity `z.2` in the potential `φ`. -/
-noncomputable def particleEnergy (s : Species) (φ : Space → ℝ)
+noncomputable def particleEnergy (s : ChargedParticle) (φ : Space → ℝ)
     (z : (Fin 3 → ℝ) × EuclideanSpace ℝ (Fin 3)) : ℝ :=
   s.mass * ‖z.2‖ ^ 2 / 2 + s.charge * φ (pointOfCoord z.1)
 
@@ -281,7 +281,7 @@ noncomputable def phaseCell (L : Fin 3 → ℝ) (R : ℝ) :
 is added to the distribution function `G (ε)`, where `ε` is the particle energy in the potential
 `φ + φe`. The potential `φ` of the plasma changes by `σ χ` and the external potential `φe` does not
 change. The perturbation `g` is zero for speeds above `R`. -/
-noncomputable def energyCasimirChange (𝓕 : FreeSpace) (s : Species) (G : ℝ → ℝ)
+noncomputable def energyCasimirChange (𝓕 : FreeSpace) (s : ChargedParticle) (G : ℝ → ℝ)
     (φ φe χ : Space → ℝ) (g : Space → EuclideanSpace ℝ (Fin 3) → ℝ) (L : Fin 3 → ℝ) (R σ : ℝ) : ℝ :=
   (∫ z in phaseCell L R, (particleEnergy s φe z * (σ * g (pointOfCoord z.1) z.2) +
       (casimirDensity G (G (particleEnergy s (φ + φe) z) + σ * g (pointOfCoord z.1) z.2) -
@@ -290,12 +290,13 @@ noncomputable def energyCasimirChange (𝓕 : FreeSpace) (s : Species) (G : ℝ 
       (‖∇ φ (pointOfCoord y) + σ • ∇ χ (pointOfCoord y)‖ ^ 2 - ‖∇ φ (pointOfCoord y)‖ ^ 2)
 
 /-- The second variation `∫∫ g² / |G'(ε)| + ε₀ ∫ |∇χ|²` of the energy and the Casimir integral. -/
-noncomputable def secondVariation (𝓕 : FreeSpace) (s : Species) (G' : ℝ → ℝ) (φ φe χ : Space → ℝ)
+noncomputable def secondVariation (𝓕 : FreeSpace) (s : ChargedParticle) (G' : ℝ → ℝ)
+    (φ φe χ : Space → ℝ)
     (g : Space → EuclideanSpace ℝ (Fin 3) → ℝ) (L : Fin 3 → ℝ) (R : ℝ) : ℝ :=
   (∫ z in phaseCell L R, g (pointOfCoord z.1) z.2 ^ 2 / -G' (particleEnergy s (φ + φe) z)) +
     𝓕.ε₀ * ∫ y in Icc 0 L, ‖∇ χ (pointOfCoord y)‖ ^ 2
 
-variable {𝓕 : FreeSpace} {s : Species} {φ φe χ : Space → ℝ}
+variable {𝓕 : FreeSpace} {s : ChargedParticle} {φ φe χ : Space → ℝ}
   {g : Space → EuclideanSpace ℝ (Fin 3) → ℝ} {L : Fin 3 → ℝ} {R : ℝ}
 
 /-- The set of the positions in a cell and the velocities in a closed ball is compact. -/

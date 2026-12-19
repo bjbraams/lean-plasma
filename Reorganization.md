@@ -26,6 +26,15 @@ directories of Section 4 moved to `Alpha/Plasma/`. The namespace `Plasma.Kinetic
 library of that name. The tables of Section 3 describe the earlier moves. Their new paths are now
 relative to `Alpha/`, and their old paths to the former `Plasma/`.
 
+Afterwards the abbreviation `Plasma.Species` was removed. A species is a
+`ClassicalMechanics.ChargedParticle`, and the properties of a species, such as `plasmaFrequency`, are
+declared in that namespace, also by modules in `Alpha/Plasma/`. The general kinetic equation moved
+from `Plasma/KineticEquation/` to `KineticTheory/KineticEquation/` (Section 3.8), and
+`MagnetohydrodynamicWaves`, `VirialTheorem` and `ParallelCurrent` moved to
+`FluidDynamics/Magnetohydrodynamics/` under the namespace `FluidDynamics`. `ClassicalMechanics`,
+`Relativity` and `KineticTheory` do not import `Plasma`. `FluidDynamics/Magnetohydrodynamics/Basic`
+does so for `Plasma/FluidModel/Induction`.
+
 ## 1. Principles
 
 - Code that extends an object Physlib already has goes beside that object. Its local path mirrors
@@ -50,6 +59,7 @@ relative to `Alpha/`, and their old paths to the former `Plasma/`.
    `abbrev Plasma.Species := ClassicalMechanics.ChargedParticle`. Dot notation on `s : Species`
    still finds `Species.thermalSpeed` and the like, so the plasma modules keep their statements.
    When the pinned Physlib contains the merged PR, the local copies are deleted (they would clash).
+   The abbreviation was removed on 19 December 2026.
 2. **Magnetohydrodynamics.** Physlib has `FluidDynamics` (`FluidFlow`, `CauchyFlow`) but no MHD.
    Proposal: the general theory goes to `FluidDynamics/Magnetohydrodynamics/` (namespace
    `FluidDynamics`), the stability theory of particular configurations stays in
@@ -143,8 +153,8 @@ the form matches, as Development.md, Section 8, already plans.
 
 | Current module | New module | Upstream target |
 |---|---|---|
-| `VectorCalculus/CrossProduct` | `SpaceAndTime/Space/CrossProductIdentities` | `Space/CrossProduct`, `Space/Derivatives/Curl`, `Div` |
-| `VectorCalculus/TimeDerivative` | `SpaceAndTime/Time/DerivativeIdentities` | `Time/Derivatives` |
+| `VectorCalculus/CrossProduct` | `SpaceAndTime/Space/CrossProduct` | `Space/CrossProduct`, `Space/Derivatives/Curl`, `Div` |
+| `VectorCalculus/TimeDerivative` | `SpaceAndTime/Time/Derivatives` | `Time/Derivatives` |
 | `VectorCalculus/FixedTime` | `SpaceAndTime/TimeAndSpace/FixedTime` | `TimeAndSpace` |
 | `VectorCalculus/BoxIntegral` | `SpaceAndTime/Space/Integrals/Box` | `Space/Integrals` |
 | `VectorCalculus/BoxEvolution` | `SpaceAndTime/TimeAndSpace/BoxEvolution` | `TimeAndSpace` |
@@ -177,18 +187,28 @@ of a species, and plasma modules pass `s.mass`.
 | `VelocityDistribution/RelativeVelocity` | `KineticTheory/Maxwellian/RelativeVelocity` | `Maxwellian/Basic` |
 | `VelocityDistribution/SpeedMoments` | `KineticTheory/Maxwellian/SpeedMoments` | `Maxwellian/Basic` |
 
+### 3.8. The kinetic equation
+
+From `Plasma/KineticEquation/` to `KineticTheory/KineticEquation/`, moved on 19 December 2026 with
+unchanged file names: `Basic`, `PhaseFlow`, `MomentEquations`, `Casimir`, `DecayingVelocities`,
+`LocalMaxwellian`, `VelocityDiffusion`, `PhaseMixing`, `PhaseMixingTorus` and
+`PhaseSpaceCoordinates`. Definitions that concern a particle, such as `kineticDeriv` and
+`IsVlasovSolution`, are in the namespace `ClassicalMechanics.ChargedParticle`, the others in
+`KineticTheory`. The self-consistent systems (Vlasov–Maxwell, Vlasov–Poisson) with the modules that
+build on them, and the drift-kinetic, gyrokinetic and quasilinear models, stay in `Plasma/`.
+
 ## 4. Directories that stay in `Alpha/Plasma/`
 
 Namespace `Plasma`, upstream `PhyslibAlpha/Plasma/`.
 
 | Directory | Modules | Build on |
 |---|---|---|
-| `Species` (`ThermalGyroradius`, `PlasmaFrequency`) | 2 | `ChargedParticle` via `abbrev Species` |
+| `Species` (`ThermalGyroradius`, `PlasmaFrequency`) | 2 | `ChargedParticle` |
 | `ParticleMotion` (banana, tokamak and toroidal orbits, Boozer guiding centers, orbit resonance, guiding-center flux) | 6 | `ChargedParticle/GuidingCenter`, `MagneticSurface` |
 | `Magnetohydrodynamics` (ballooning, kink, Suydam, Newcomb, reduced MHD, double-adiabatic) | 13 | `FluidDynamics/Magnetohydrodynamics` |
 | `FluidModel` (species fluids, closures, Ohm's law, induction) | 6 | `FluidFlow` for each species fluid |
 | `Electrostatics/DebyeShielding` | 1 | `ScreenedPotential` |
-| `Collisions`, `DriftWaves`, `Equilibrium`, `Exhaust`, `Fusion`, `KineticEquation`, `MagneticSurface`, `Reconnection`, `Sheath`, `Transport`, `Waves` | 188 | unchanged; use the moved modules |
+| `Collisions`, `DriftWaves`, `Equilibrium`, `Exhaust`, `Fusion`, `KineticEquation`, `MagneticSurface`, `Reconnection`, `Sheath`, `Transport`, `Waves` | 175 | unchanged; use the moved modules |
 
 ## 5. Order of work
 

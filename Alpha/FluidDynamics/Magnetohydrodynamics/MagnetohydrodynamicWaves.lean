@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Species.PlasmaFrequency
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Mathlib.Analysis.Complex.Basic
 /-!
 
@@ -30,10 +30,11 @@ zero frequency if the total pressure is not perturbed.
 
 ## ii. Key results
 
-- `Plasma.IsIdealMHDMode` : The linearized equations for the amplitudes.
-- `Plasma.exists_idealMHDMode_iff` : The dispersion relation.
-- `Plasma.slowSpeedSq_le`, `Plasma.le_fastSpeedSq` : The order of the phase speeds.
-- `Plasma.isIdealMHDMode_zero_iff` : The modes of zero frequency for perpendicular propagation.
+- `FluidDynamics.IsIdealMHDMode` : The linearized equations for the amplitudes.
+- `FluidDynamics.exists_idealMHDMode_iff` : The dispersion relation.
+- `FluidDynamics.slowSpeedSq_le`, `FluidDynamics.le_fastSpeedSq` : The order of the phase speeds.
+- `FluidDynamics.isIdealMHDMode_zero_iff` : The modes of zero frequency for perpendicular
+  propagation.
 
 ## iii. Table of contents
 
@@ -53,7 +54,7 @@ zero frequency if the total pressure is not perturbed.
 
 @[expose] public section
 
-namespace Plasma
+namespace FluidDynamics
 
 open Electromagnetism
 
@@ -286,4 +287,4 @@ lemma isIdealMHDMode_zero_iff (hρ : ρ ≠ 0) (hkx : kx ≠ 0) :
       zero_div, sub_zero]
     linear_combination -kx * h3
 
-end Plasma
+end FluidDynamics

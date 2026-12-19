@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Relativity.Special.ChargedParticle.EquationOfMotion
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The relativistic energy of a charged particle

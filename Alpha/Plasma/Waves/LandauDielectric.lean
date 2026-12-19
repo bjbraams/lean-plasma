@@ -28,10 +28,13 @@ with the entire function `Z`, describes Landau damping.
 
 ## ii. Key results
 
-- `Plasma.Species.maxwellianDensity` : The Maxwellian distribution of one velocity component.
-- `Plasma.Species.IsVlasovResponse` : The linearized Vlasov equation for the amplitudes.
-- `Plasma.Species.landauDielectric` : The dielectric function.
-- `Plasma.Species.gauss_vlasovResponse` : Gauss's law in terms of the dielectric function.
+- `ClassicalMechanics.ChargedParticle.maxwellianDensity` : The Maxwellian distribution of one
+  velocity component.
+- `ClassicalMechanics.ChargedParticle.IsVlasovResponse` : The linearized Vlasov equation for the
+  amplitudes.
+- `ClassicalMechanics.ChargedParticle.landauDielectric` : The dielectric function.
+- `ClassicalMechanics.ChargedParticle.gauss_vlasovResponse` : Gauss's law in terms of the dielectric
+  function.
 
 ## iii. Table of contents
 
@@ -49,17 +52,15 @@ with the entire function `Z`, describes Landau damping.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Electromagnetism Complex MeasureTheory
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species) (T : Temperature)
+open Plasma
+
+variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle) (T : Temperature)
 
 /-!
 
@@ -195,6 +196,4 @@ lemma gauss_vlasovResponse {n k : ℝ} {ω E₁ : ℂ} {f₁ : ℝ → ℂ} (hk 
   field_simp
   ring
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

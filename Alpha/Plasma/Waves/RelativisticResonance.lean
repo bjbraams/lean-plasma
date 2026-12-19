@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Alpha.Relativity.Special.ChargedParticle.Momentum
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -42,10 +43,11 @@ mass with the energy is then the only cause of the width of the resonance.
 
 - `Plasma.IsRelativisticResonance` : The resonance condition.
 - `Plasma.isRelativisticResonance_iff_frequency` : The condition in terms of the frequencies.
-- `Plasma.Species.isRelativisticResonance_iff_lorentzFactor` : The condition for a particle with a
-  given momentum.
-- `Plasma.Species.isRelativisticResonance_iff_velocity` : The frequency of the wave, shifted by the
-  velocity along the field, is a multiple of the relativistic gyrofrequency `Ω / γ`.
+- `ClassicalMechanics.ChargedParticle.isRelativisticResonance_iff_lorentzFactor` : The condition for
+  a particle with a given momentum.
+- `ClassicalMechanics.ChargedParticle.isRelativisticResonance_iff_velocity` : The frequency of the
+  wave, shifted by the velocity along the field, is a multiple of the relativistic gyrofrequency `Ω
+  / γ`.
 - `Plasma.isRelativisticResonance_iff_ellipse` and the results that follow : The case `|n| < 1`.
 - `Plasma.isRelativisticResonance_iff_parabola` : The case `|n| = 1`.
 - `Plasma.isRelativisticResonance_iff_hyperbola` : The case `|n| > 1`.
@@ -96,7 +98,8 @@ lemma isRelativisticResonance_iff_frequency {m c ω : ℝ} (hm : m ≠ 0) (hc : 
 /-- The resonance condition `γ ω - k p_∥ / m = j Ω` for a particle of species `s` with the momentum
 `p` in a magnetic field along the unit vector `b`. Here `γ` is the Lorentz factor, `p_∥` the
 component of the momentum along the field, `B` the field strength and `j` the harmonic. -/
-lemma Species.isRelativisticResonance_iff_lorentzFactor (s : Species) (c : SpeedOfLight)
+lemma _root_.ClassicalMechanics.ChargedParticle.isRelativisticResonance_iff_lorentzFactor
+    (s : ChargedParticle) (c : SpeedOfLight)
     {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) {ω : ℝ} (hω : ω ≠ 0) (k B : ℝ) (j : ℤ)
     (p : EuclideanSpace ℝ (Fin 3)) :
     s.lorentzFactor c p * ω - k * ⟪p, b⟫_ℝ / s.mass = j * s.gyrofrequency B ↔
@@ -109,7 +112,8 @@ lemma Species.isRelativisticResonance_iff_lorentzFactor (s : Species) (c : Speed
 
 /-- The resonance condition `ω - k v_∥ = j Ω / γ` in terms of the velocity `v_∥` of the particle
 along the magnetic field and its gyrofrequency `Ω / γ`. -/
-lemma Species.isRelativisticResonance_iff_velocity (s : Species) (c : SpeedOfLight)
+lemma _root_.ClassicalMechanics.ChargedParticle.isRelativisticResonance_iff_velocity
+    (s : ChargedParticle) (c : SpeedOfLight)
     {b : EuclideanSpace ℝ (Fin 3)} (hb : ‖b‖ = 1) {ω : ℝ} (hω : ω ≠ 0) (k B : ℝ) (j : ℤ)
     (p : EuclideanSpace ℝ (Fin 3)) :
     ω - k * ⟪s.relativisticVelocity c p, b⟫_ℝ = j * (s.gyrofrequency B / s.lorentzFactor c p) ↔

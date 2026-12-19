@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.KineticEquation.PhaseFlow
+public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 public import TauCeti.MeasureTheory.Function.SchwarzRearrangement
 import ForMathlib.Bathtub
 /-!
@@ -29,12 +29,14 @@ nonnegative extended real values here, and energies can be infinite.
 
 ## ii. Key results
 
-- `Plasma.Species.phaseSpaceEnergy_le_of_measure_eq` : Gardner's bound on phase space.
-- `Plasma.Species.IsVlasovSolution.phaseSpaceEnergy_ge` : The bound for solutions of the Vlasov
-  equation.
-- `Plasma.Species.velocityEnergy_groundState_le` : The state of smallest energy for distribution
-  functions of the velocity.
-- `Plasma.Species.velocityEnergy_le_add_availableEnergy` : The bound on the released energy.
+- `ClassicalMechanics.ChargedParticle.phaseSpaceEnergy_le_of_measure_eq` : Gardner's bound on phase
+  space.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.phaseSpaceEnergy_ge` : The bound for
+  solutions of the Vlasov equation.
+- `ClassicalMechanics.ChargedParticle.velocityEnergy_groundState_le` : The state of smallest energy
+  for distribution functions of the velocity.
+- `ClassicalMechanics.ChargedParticle.velocityEnergy_le_add_availableEnergy` : The bound on the
+  released energy.
 
 ## iii. Table of contents
 
@@ -49,13 +51,12 @@ nonnegative extended real values here, and energies can be infinite.
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open Time Space MeasureTheory
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (s : Species)
+variable (s : ChargedParticle)
 
 /-!
 
@@ -194,6 +195,4 @@ lemma velocityEnergy_le_add_availableEnergy {f : EuclideanSpace ℝ (Fin 3) → 
   rw [availableEnergy]
   exact le_add_tsub.trans (add_le_add_left h1 _)
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

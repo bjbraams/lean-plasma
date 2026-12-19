@@ -70,14 +70,15 @@ noncomputable def electrostaticDielectric (F : ℝ → ℝ) (k : ℝ) (u : ℂ) 
   1 - (∫ v : ℝ, ((deriv F v : ℝ) : ℂ) / (v - u)) / (k : ℂ) ^ 2
 
 /-- The weighted sum `∑ q² f₀ / (ε₀ m)` of the distribution functions of one velocity component. -/
-noncomputable def weightedDistribution {ι : Type*} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+noncomputable def weightedDistribution {ι : Type*} [Fintype ι] (𝓕 : FreeSpace)
+    (s : ι → ChargedParticle)
     (f₀ : ι → ℝ → ℝ) (v : ℝ) : ℝ := ∑ i, (s i).charge ^ 2 / (𝓕.ε₀ * (s i).mass) * f₀ i v
 
 /-- Gauss's law for the linear response of a collisionless plasma. The amplitudes `f₁` satisfy the
 linearized Vlasov equation `-i (ω - k v) f₁ + (q / m) E₁ f₀' = 0` at the frequency `ω = k u`. The
 difference of `i k ε₀ E₁` and the charge density is `i k ε₀ E₁` times the dielectric function. -/
 lemma gauss_vlasovResponse_eq_dielectric {ι : Type*} [Fintype ι] (𝓕 : FreeSpace)
-    (s : ι → Species) {f₀ : ι → ℝ → ℝ} {f₁ : ι → ℝ → ℂ} {k : ℝ} {u E₁ : ℂ} (hk : k ≠ 0)
+    (s : ι → ChargedParticle) {f₀ : ι → ℝ → ℝ} {f₁ : ι → ℝ → ℂ} {k : ℝ} {u E₁ : ℂ} (hk : k ≠ 0)
     (hu : 0 < u.im) (hf₀ : ∀ i, Differentiable ℝ (f₀ i))
     (hi : ∀ i, Integrable fun v : ℝ => ((deriv (f₀ i) v : ℝ) : ℂ) / (v - u))
     (h : ∀ i, ∀ v : ℝ, -I * (k * u - k * v) * f₁ i v +

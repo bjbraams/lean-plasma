@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
-public import Alpha.Plasma.KineticEquation.MomentEquations
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.KineticTheory.KineticEquation.MomentEquations
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The momentum equation of a species
@@ -25,7 +25,8 @@ The equation is exact. It does not determine the pressure tensor.
 
 ## ii. Key results
 
-- `Plasma.Species.IsKineticSolution.momentum_equation` : The momentum equation of a species.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_equation` : The momentum equation
+  of a species.
 
 ## iii. Table of contents
 
@@ -42,14 +43,12 @@ The equation is exact. It does not determine the pressure tensor.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
+
+namespace Plasma
 
 variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 
@@ -65,7 +64,7 @@ private lemma meanVelocity_eq_div (f : VelocityDistribution) (i : Fin 3) :
 
 /-- The components of the particle flux and the mean velocity are differentiable functions of
 position. -/
-lemma HasBoundedVelocities.differentiable_flux_and_meanVelocity_space
+lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_flux_and_meanVelocity_space
     (hf : HasBoundedVelocities f R) (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (i : Fin 3) :
     Differentiable ℝ (fun x => particleFlux (f t x) i) ∧
       Differentiable ℝ (fun x => meanVelocity (f t x) i) := by
@@ -78,7 +77,7 @@ lemma HasBoundedVelocities.differentiable_flux_and_meanVelocity_space
     exact h2.fun_mul (h1.fun_inv (hn t))⟩
 
 /-- The density and the components of the mean velocity are differentiable functions of time. -/
-lemma HasBoundedVelocities.differentiable_density_and_meanVelocity_time
+lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_density_and_meanVelocity_time
     (hf : HasBoundedVelocities f R) (hn : ∀ t x, density (f t x) ≠ 0) (x : Space) (i : Fin 3) :
     Differentiable ℝ (fun t => density (f t x)) ∧
       Differentiable ℝ (fun t => meanVelocity (f t x) i) := by
@@ -96,9 +95,14 @@ lemma HasBoundedVelocities.differentiable_density_and_meanVelocity_time
 
 -/
 
-namespace Species
+end Plasma
 
-variable {s : Species} {E : ElectricField} {B : MagneticField}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
+  {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
 
 /-- The momentum flux as the sum of the flux `m u Γ` of the mean motion, with the particle flux `Γ`,
 and the pressure tensor. -/
@@ -174,6 +178,4 @@ lemma IsKineticSolution.momentum_equation (h : s.IsKineticSolution (s.lorentzFor
   rw [hΓ 0, hΓ 1, hΓ 2] at hm
   linear_combination hm - s.mass * meanVelocity (f t x) i * hc
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

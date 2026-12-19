@@ -38,12 +38,15 @@ the parallel velocity. The direction of the magnetic field does not depend on ti
 
 ## ii. Key results
 
-- `Plasma.Species.guidingCenterFlux` : The flux of the guiding centers due to the drifts.
+- `ClassicalMechanics.ChargedParticle.guidingCenterFlux` : The flux of the guiding centers due to
+  the drifts.
 - `Plasma.gyrationMagnetization` : The magnetization due to the gyration.
-- `Plasma.Species.guidingCenterFlux_eq` : The flux in terms of the density and the two pressures.
-- `Plasma.Species.guidingCenterFlux_add_curl_magnetization` : The flux of the particles.
-- `Plasma.Species.guidingCenterFlux_add_curl_magnetization_isotropic` : The diamagnetic flow for a
-  scalar pressure.
+- `ClassicalMechanics.ChargedParticle.guidingCenterFlux_eq` : The flux in terms of the density and
+  the two pressures.
+- `ClassicalMechanics.ChargedParticle.guidingCenterFlux_add_curl_magnetization` : The flux of the
+  particles.
+- `ClassicalMechanics.ChargedParticle.guidingCenterFlux_add_curl_magnetization_isotropic` : The
+  diamagnetic flow for a scalar pressure.
 
 ## iii. Table of contents
 
@@ -61,11 +64,10 @@ the parallel velocity. The direction of the magnetic field does not depend on ti
 
 @[expose] public section
 
-namespace Plasma
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+
+namespace Plasma
 
 /-!
 
@@ -83,16 +85,22 @@ noncomputable def guidingCenterNumberDensity (x : Space) : ℝ := (ν x).real Se
 noncomputable def guidingCenterPerpPressure (x : Space) : ℝ := (∫ w, w.1 ∂ν x) * B x
 
 /-- The pressure `p∥ = ∫ m u²` along the magnetic field. -/
-noncomputable def Species.guidingCenterParallelPressure (s : Species) (x : Space) : ℝ :=
+noncomputable def _root_.ClassicalMechanics.ChargedParticle.guidingCenterParallelPressure
+    (s : ChargedParticle) (x : Space) : ℝ :=
   s.mass * ∫ w, w.2 ^ 2 ∂ν x
 
 /-- The magnetization `-(∫ μ) b = -(p⊥ / B) b` due to the gyration of the particles. -/
 noncomputable def gyrationMagnetization (x : Space) : EuclideanSpace ℝ (Fin 3) :=
   -(∫ w, w.1 ∂ν x) • b x
 
-namespace Species
+end Plasma
 
-variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (ν : Space → Measure (ℝ × ℝ)) (s : ChargedParticle) (φ : Time → Space → ℝ)
+  (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
   (B : Time → Space → ℝ)
 
 /-!
@@ -220,6 +228,4 @@ lemma guidingCenterFlux_add_curl_magnetization_isotropic (hq : s.charge ≠ 0) {
     zero_smul, add_zero, diamagneticVelocity, norm_smul, hunit, mul_one, Real.norm_eq_abs, sq_abs,
     cross_smul_left, smul_add, smul_smul, smul_smul, smul_smul, h1, div_eq_mul_inv]
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

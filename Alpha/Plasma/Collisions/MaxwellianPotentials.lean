@@ -104,7 +104,8 @@ lemma thermalGaussian_apply (v : EuclideanSpace ℝ (Fin 3)) :
   ring
 
 /-- The Maxwellian of a species is a Schwartz function. -/
-lemma Species.maxwellian_eq_thermalGaussian (s : Species) (kB : BoltzmannConstant) {T : Temperature}
+lemma _root_.ClassicalMechanics.ChargedParticle.maxwellian_eq_thermalGaussian (s : ChargedParticle)
+    (kB : BoltzmannConstant) {T : Temperature}
     (hT : 0 < (T : ℝ)) :
     maxwellian s.mass kB T n u = thermalGaussian (thermalSpeed_pos s.mass_pos kB T hT) n u := by
   funext v

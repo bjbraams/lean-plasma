@@ -8,7 +8,7 @@ module
 public import Alpha.KineticTheory.Maxwellian.Basic
 public import Alpha.Plasma.Equilibrium.HarrisSheet
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 
@@ -60,11 +60,13 @@ open KineticTheory
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Electromagnetism InnerProductSpace Matrix Space Species Time KineticTheory.VelocityDistribution
+open Electromagnetism InnerProductSpace Matrix Space Time
+  KineticTheory.VelocityDistribution
 
 namespace HarrisSheet
 
-variable (H : HarrisSheet) (s : Species) (kB : BoltzmannConstant) (T : Temperature) {n₀ V : ℝ}
+variable (H : HarrisSheet) (s : ChargedParticle) (kB : BoltzmannConstant) (T : Temperature)
+  {n₀ V : ℝ}
 
 /-!
 
@@ -309,7 +311,7 @@ lemma differentiable_sheetField (𝓕 : FreeSpace) : Differentiable ℝ H.sheetF
 `q V B₀ a = 2 k_B T`, let the charge density at the center vanish, and let the pressure at the
 center be `B₀² / (2 μ₀)`. Then the distribution functions and the magnetic field of the sheet are a
 stationary solution of the Vlasov–Maxwell system without an electric field. -/
-lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (T : ι → Temperature) {n₀ V : ι → ℝ} (hT : ∀ i, 0 < (T i : ℝ)) (hn : ∀ i, n₀ i ≠ 0)
     (hB : H.B₀ ≠ 0) (hV : ∀ i, (s i).charge * V i * H.B₀ * H.a = 2 * (kB * T i))
     (hneutral : ∑ i, (s i).charge * n₀ i = 0)
@@ -367,7 +369,7 @@ lemma isVlasovMaxwellSolution {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : �
 
 /-- The sum of the pressures of the species is the pressure of the fluid equilibrium without
 background plasma. -/
-lemma sum_pressure_eq {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+lemma sum_pressure_eq {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (T : ι → Temperature) {n₀ V : ι → ℝ} (hT : ∀ i, 0 < (T i : ℝ)) (hn : ∀ i, n₀ i ≠ 0)
     (hpressure : ∑ i, n₀ i * (kB * T i) = H.B₀ ^ 2 / (2 * 𝓕.μ₀)) (x : Space) :
     H.p₀ + ∑ i, VelocityDistribution.pressure

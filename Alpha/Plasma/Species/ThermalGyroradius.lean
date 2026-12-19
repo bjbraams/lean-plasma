@@ -7,6 +7,7 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
 public import Alpha.KineticTheory.ThermalSpeed
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 /-!
 
 # The thermal gyroradius of a plasma species
@@ -22,8 +23,8 @@ the gyration of the particles of a species at the temperature `T`.
 
 ## ii. Key results
 
-- `Plasma.Species.thermalGyroradius` : The gyroradius at the thermal speed.
-- `Plasma.Species.thermalGyroradius_sq` : Its square is `2 m k_B T / (q B)²`.
+- `ClassicalMechanics.ChargedParticle.thermalGyroradius` : The gyroradius at the thermal speed.
+- `ClassicalMechanics.ChargedParticle.thermalGyroradius_sq` : Its square is `2 m k_B T / (q B)²`.
 
 ## iii. Table of contents
 
@@ -37,13 +38,11 @@ the gyration of the particles of a species at the temperature `T`.
 
 @[expose] public section
 
-namespace Plasma
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle KineticTheory
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (s : Species) (kB : BoltzmannConstant) (T : Temperature)
+variable (s : ChargedParticle) (kB : BoltzmannConstant) (T : Temperature)
 
 /-!
 
@@ -60,6 +59,4 @@ lemma thermalGyroradius_sq (B : ℝ) :
   rw [thermalGyroradius, gyroradius, div_pow, sq_abs, thermalSpeed_sq s.mass_pos, gyrofrequency]
   field_simp [s.mass_ne_zero]
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

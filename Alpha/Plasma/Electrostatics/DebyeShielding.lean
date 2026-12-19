@@ -38,8 +38,8 @@ Coulomb energy of neighbouring particles is small compared with the temperature.
 - `Plasma.debyeWavenumberSq` : The squared Debye wavenumber of a plasma.
 - `Plasma.abs_boltzmannChargeDensity_add_le` : The error of the linear response.
 - `Plasma.integral_inducedCharge` : The total induced charge is the opposite of the point charge.
-- `Plasma.Species.debyeNumber_sq_mul_coupling_cube` : The relation between the number of particles
-  in a Debye cube and the coupling parameter.
+- `ClassicalMechanics.ChargedParticle.debyeNumber_sq_mul_coupling_cube` : The relation between the
+  number of particles in a Debye cube and the coupling parameter.
 
 ## iii. Table of contents
 
@@ -58,9 +58,10 @@ Coulomb energy of neighbouring particles is small compared with the temperature.
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open Electromagnetism MeasureTheory Filter Topology
+
+namespace Plasma
 
 /-!
 
@@ -70,7 +71,7 @@ open Electromagnetism MeasureTheory Filter Topology
 
 section LinearResponse
 
-variable {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ι → Species)
+variable {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ι → ChargedParticle)
   (n : ι → ℝ) (T : ι → Temperature)
 
 /-- The squared Debye wavenumber `∑ n q² / (ε₀ k_B T)` of the species that respond to the
@@ -89,12 +90,12 @@ lemma debyeWavenumberSq_nonneg (hn : ∀ i, 0 ≤ n i) : 0 ≤ debyeWavenumberSq
     (mul_nonneg 𝓕.ε₀_nonneg (mul_nonneg kB.val_nonneg (T i).val.2))
 
 /-- For one species the squared Debye wavenumber is the inverse square of the Debye length. -/
-lemma debyeWavenumberSq_unique (s : Species) (T : Temperature) {n : ℝ} (hn : 0 ≤ n) :
+lemma debyeWavenumberSq_unique (s : ChargedParticle) (T : Temperature) {n : ℝ} (hn : 0 ≤ n) :
     debyeWavenumberSq 𝓕 kB (fun _ : Unit => s) (fun _ => n) (fun _ => T) =
       (s.debyeLength 𝓕 kB T n ^ 2)⁻¹ := by
   have hT : 0 ≤ (kB : ℝ) * T := mul_nonneg kB.val_nonneg T.val.2
   have hε := 𝓕.ε₀_nonneg
-  rw [Species.debyeLength, Real.sq_sqrt (by positivity), inv_div]
+  rw [ChargedParticle.debyeLength, Real.sq_sqrt (by positivity), inv_div]
   simp [debyeWavenumberSq]
 
 variable {𝓕 kB s n T} in
@@ -164,9 +165,13 @@ lemma integral_inducedCharge (hk : 0 < k) :
 
 -/
 
-namespace Species
+end Plasma
 
-variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species) (T : Temperature)
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle) (T : Temperature)
 
 /-- The number `n λ_D³` of particles in a cube with side equal to the Debye length. -/
 noncomputable def debyeNumber (n : ℝ) : ℝ := n * s.debyeLength 𝓕 kB T n ^ 3
@@ -195,7 +200,9 @@ lemma debyeNumber_sq_mul_coupling_cube {d : ℝ} (hd : 0 < d) (hq : s.charge ≠
   generalize (kB : ℝ) * T = τ at hkT
   field_simp
 
-end Species
+end ClassicalMechanics.ChargedParticle
+
+namespace Plasma
 
 /-!
 

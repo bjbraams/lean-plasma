@@ -78,14 +78,14 @@ structure ColdPermittivity where
 /-- The permittivity elements at frequency `ω` of a plasma with species `s i` of number density
 `n i` in a magnetic field of strength `B`. The frequency must differ from zero and from the
 gyrofrequencies. -/
-noncomputable def coldPermittivity {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+noncomputable def coldPermittivity {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (n : ι → ℝ) (B ω : ℝ) : ColdPermittivity where
   R := 1 - ∑ i, (s i).plasmaFrequency 𝓕 (n i) ^ 2 / (ω * (ω + (s i).gyrofrequency B))
   L := 1 - ∑ i, (s i).plasmaFrequency 𝓕 (n i) ^ 2 / (ω * (ω - (s i).gyrofrequency B))
   P := 1 - ∑ i, (s i).plasmaFrequency 𝓕 (n i) ^ 2 / ω ^ 2
 
 /-- Reversal of the magnetic field interchanges the two circular polarizations. -/
-lemma coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+lemma coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (n : ι → ℝ) (B ω : ℝ) : coldPermittivity 𝓕 s n (-B) ω =
       { R := (coldPermittivity 𝓕 s n B ω).L
         L := (coldPermittivity 𝓕 s n B ω).R

@@ -41,11 +41,11 @@ the derivative.
 
 ## ii. Key results
 
-- `Plasma.coordinateDensity` : The density with respect to the coordinates.
-- `Plasma.coordinateVelocity` : The velocity with respect to the coordinates.
-- `Plasma.coordinateDensity_conservation` : The transformation of the conservation law.
-- `Plasma.conservationLaw_iff` : The two conservation laws are equivalent.
-- `Plasma.setIntegral_coordinateDensity` : The number of particles in a region.
+- `KineticTheory.coordinateDensity` : The density with respect to the coordinates.
+- `KineticTheory.coordinateVelocity` : The velocity with respect to the coordinates.
+- `KineticTheory.coordinateDensity_conservation` : The transformation of the conservation law.
+- `KineticTheory.conservationLaw_iff` : The two conservation laws are equivalent.
+- `KineticTheory.setIntegral_coordinateDensity` : The number of particles in a region.
 
 ## iii. Table of contents
 
@@ -62,7 +62,7 @@ the derivative.
 
 @[expose] public section
 
-namespace Plasma
+namespace KineticTheory
 
 open MeasureTheory
 
@@ -275,4 +275,4 @@ lemma setIntegral_coordinateDensity [MeasurableSpace V] [BorelSpace V] (μ : Mea
   refine setIntegral_congr_fun hK fun z hz => ?_
   rw [← phaseSpaceJacobian, abs_of_pos (hpos z hz), coordinateDensity, smul_eq_mul]
 
-end Plasma
+end KineticTheory

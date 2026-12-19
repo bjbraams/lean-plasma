@@ -26,7 +26,8 @@ current.
 
 ## ii. Key results
 
-- `Plasma.perpendicularCurrent`, `Plasma.parallelCurrentRatio` : The two parts of the current.
+- `FluidDynamics.perpendicularCurrent`, `FluidDynamics.parallelCurrentRatio` : The two parts of the
+  current.
 - `FluidDynamics.IsStaticEquilibriumOn.currentDensity_eq_add` : The decomposition of the current.
 - `FluidDynamics.IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio` : The equation for the
   parallel current.
@@ -44,9 +45,7 @@ current.
 
 @[expose] public section
 
-namespace Plasma
-
-open FluidDynamics
+namespace FluidDynamics
 
 open Space InnerProductSpace Electromagnetism Matrix
 
@@ -68,7 +67,7 @@ noncomputable def parallelCurrentRatio (B J : Space → EuclideanSpace ℝ (Fin 
   ⟪J x, B x⟫_ℝ / ‖B x‖ ^ 2
 
 /-- The current is the sum of the perpendicular current and the parallel current `σ B`. -/
-lemma _root_.FluidDynamics.IsStaticEquilibriumOn.currentDensity_eq_add
+lemma IsStaticEquilibriumOn.currentDensity_eq_add
     (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
     {x : Space} (hx : x ∈ Ω) (hB : B x ≠ 0) : J x = perpendicularCurrent B p x +
       parallelCurrentRatio B J x • B x := by
@@ -87,7 +86,7 @@ lemma _root_.FluidDynamics.IsStaticEquilibriumOn.currentDensity_eq_add
 
 /-- The derivative of `σ = J ⬝ B / B²` along the magnetic field is the opposite of the divergence of
 the perpendicular current, at each point of the plasma where the magnetic field is not zero. -/
-lemma _root_.FluidDynamics.IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio
+lemma IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio
     (h : IsStaticEquilibriumOn 𝓕 B J p Ω) (hB' : ContDiff ℝ 2 B) {x : Space} (hx : x ∈ Ω)
     (hB0 : B x ≠ 0) :
     ⟪B x, ∇ (parallelCurrentRatio B J) x⟫_ℝ = -(∇ ⬝ perpendicularCurrent B p) x := by
@@ -121,4 +120,4 @@ lemma _root_.FluidDynamics.IsStaticEquilibriumOn.inner_grad_parallelCurrentRatio
     rfl
   rw [h2, hJ0, Pi.zero_apply, zero_sub, neg_neg, h1]
 
-end Plasma
+end FluidDynamics

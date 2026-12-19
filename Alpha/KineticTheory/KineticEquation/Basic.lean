@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The kinetic equation
@@ -39,16 +39,20 @@ different values at velocities with equal energy.
 
 ## ii. Key results
 
-- `Plasma.Species.kineticDeriv` : The left side of the kinetic equation.
+- `ClassicalMechanics.ChargedParticle.kineticDeriv` : The left side of the kinetic equation.
 - `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_comp_phaseSpace` : It is the rate of change
   along a trajectory.
-- `Plasma.Species.IsVlasovSolution` : Solutions of the kinetic equation without collisions.
-- `Plasma.Species.IsVlasovSolution.eq_on_trajectory` : They are constant on trajectories.
-- `Plasma.Species.IsVlasovSolution.comp` : Functions of solutions are solutions.
-- `Plasma.Species.isVlasovSolution_energy` : The energy in static fields is a solution.
-- `Plasma.Species.sum_deriv_lorentzForce` : The Lorentz force is divergence free in velocity space.
-- `Plasma.Species.exists_stationary_not_function_of_energy` : A stationary solution need not be a
-  function of the energy.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution` : Solutions of the kinetic equation without
+  collisions.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.eq_on_trajectory` : They are constant on
+  trajectories.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.comp` : Functions of solutions are solutions.
+- `ClassicalMechanics.ChargedParticle.isVlasovSolution_energy` : The energy in static fields is a
+  solution.
+- `ClassicalMechanics.ChargedParticle.sum_deriv_lorentzForce` : The Lorentz force is divergence free
+  in velocity space.
+- `ClassicalMechanics.ChargedParticle.exists_stationary_not_function_of_energy` : A stationary
+  solution need not be a function of the energy.
 
 ## iii. Table of contents
 
@@ -69,15 +73,12 @@ different values at velocities with equal energy.
 
 @[expose] public section
 
-namespace Plasma
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (s : Species) {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+variable (s : ChargedParticle) {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
   {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
 
 /-!
@@ -342,6 +343,4 @@ lemma exists_stationary_not_function_of_energy :
   rw [hE, ← h1, Real.exp_eq_exp] at h2
   norm_num at h2
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

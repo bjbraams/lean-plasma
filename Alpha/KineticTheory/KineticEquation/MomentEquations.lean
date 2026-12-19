@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.KineticTheory.VelocityDistribution.Moments
-public import Alpha.Plasma.KineticEquation.Basic
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.KineticTheory.KineticEquation.Basic
+import Alpha.SpaceAndTime.Space.CrossProduct
 import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
@@ -33,11 +33,13 @@ integral and the integration by parts. A Maxwellian does not satisfy this hypoth
 
 ## ii. Key results
 
-- `Plasma.HasBoundedVelocities` : The regularity assumed of the distribution function.
-- `Plasma.Species.IsKineticSolution.moment_equation` : The balance equation for any moment.
-- `Plasma.Species.IsKineticSolution.continuity` : The balance of particles.
-- `Plasma.Species.IsKineticSolution.momentum_balance` : The balance of momentum.
-- `Plasma.Species.IsKineticSolution.energy_balance` : The balance of kinetic energy.
+- `KineticTheory.HasBoundedVelocities` : The regularity assumed of the distribution function.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.moment_equation` : The balance equation for
+  any moment.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.continuity` : The balance of particles.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_balance` : The balance of momentum.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.energy_balance` : The balance of kinetic
+  energy.
 
 ## iii. Table of contents
 
@@ -55,14 +57,11 @@ integral and the integration by parts. A Maxwellian does not satisfy this hypoth
 
 @[expose] public section
 
-namespace Plasma
-
-open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
+
+namespace KineticTheory
 
 /-!
 
@@ -194,9 +193,13 @@ lemma differentiable_moment_space (h : HasBoundedVelocities f R) (hg : ContDiff 
 
 end HasBoundedVelocities
 
-namespace Species
+end KineticTheory
 
-variable {s : Species} {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
+namespace ClassicalMechanics.ChargedParticle
+
+open KineticTheory
+
+variable {s : ChargedParticle} {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
   {g : EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
 
 /-!
@@ -335,13 +338,15 @@ lemma IsKineticSolution.moment_equation (h : s.IsKineticSolution (s.lorentzForce
   simp only [fun j => hf.deriv_space_moment (hgv j) t x j]
   ring
 
+end ClassicalMechanics.ChargedParticle
+
+namespace KineticTheory
+
 /-!
 
 ## E. The balances of particles, momentum and energy
 
 -/
-
-end Species
 
 /-- The particle flux `∫ v f dv`, defined by components. -/
 noncomputable def _root_.KineticTheory.VelocityDistribution.particleFlux
@@ -355,9 +360,13 @@ lemma _root_.KineticTheory.VelocityDistribution.particleFlux_eq {f : VelocityDis
   ext i
   exact integral_apply_mul hn i
 
-namespace Species
+end KineticTheory
 
-variable {s : Species} {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
+namespace ClassicalMechanics.ChargedParticle
+
+open KineticTheory
+
+variable {s : ChargedParticle} {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
   {E : ElectricField} {B : MagneticField}
 
 /-- The balance of particles. The density changes by the divergence of the particle flux and by
@@ -444,6 +453,4 @@ lemma IsKineticSolution.energy_balance (h : s.IsKineticSolution (s.lorentzForce 
   rw [inner_eq_three]
   exact hm
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

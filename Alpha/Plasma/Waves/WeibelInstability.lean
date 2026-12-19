@@ -36,11 +36,14 @@ are integrated over it, and velocities are pairs `(v_x, v_z)`.
 
 ## ii. Key results
 
-- `Plasma.Species.IsTransverseResponse` : The linearized Vlasov equation for a transverse wave.
-- `Plasma.Species.ampere_transverseResponse` : Ampère's law in terms of the dispersion function.
+- `ClassicalMechanics.ChargedParticle.IsTransverseResponse` : The linearized Vlasov equation for a
+  transverse wave.
+- `ClassicalMechanics.ChargedParticle.ampere_transverseResponse` : Ampère's law in terms of the
+  dispersion function.
 - `Plasma.exists_growing_transverseDispersion_iff` : The criterion for a growing wave.
 - `Plasma.growing_transverseDispersion_unique` : The growth rate is unique.
-- `Plasma.Species.exists_weibel_instability_iff` : Instability for some wavenumber.
+- `ClassicalMechanics.ChargedParticle.exists_weibel_instability_iff` : Instability for some
+  wavenumber.
 
 ## iii. Table of contents
 
@@ -56,11 +59,11 @@ are integrated over it, and velocities are pairs `(v_x, v_z)`.
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open KineticTheory
-
 open Complex Electromagnetism MeasureTheory Set
+
+namespace Plasma
 
 /-- The dispersion function `ω² - c² k² - P (1 - A (1 + ζ Z(ζ)))` with `ζ = ω / (k v)` for
 transverse waves in a bi-Maxwellian plasma, with the speed of light `c`, the square `P` of the
@@ -69,9 +72,13 @@ speed `v` along the wavevector. -/
 noncomputable def transverseDispersion (c P A v k : ℝ) (ω : ℂ) : ℂ :=
   ω ^ 2 - (c * k) ^ 2 - P * (1 - A * (1 + ω / (k * v) * plasmaDispersion (ω / (k * v))))
 
-namespace Species
+end Plasma
 
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T₁ T₂ : Temperature}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T₁ T₂ : Temperature}
   {n k : ℝ} {ω E₁ B₁ : ℂ} {f₁ : ℝ × ℝ → ℂ}
 
 /-!
@@ -294,7 +301,9 @@ lemma ampere_transverseResponse (hk : 0 < k) (hn : 0 ≤ n) (hω : 0 < ω.im) (h
     (1 + ω / (k * thermalSpeed s.mass kB T₂) * plasmaDispersion
         (ω / (k * thermalSpeed s.mass kB T₂)))) * h2
 
-end Species
+end ClassicalMechanics.ChargedParticle
+
+namespace Plasma
 
 /-!
 
@@ -367,11 +376,15 @@ lemma growing_transverseDispersion_unique (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ 
   nlinarith [mul_nonneg hP (mul_nonneg hA (sub_nonneg.mpr h)),
     pow_lt_pow_left₀ hlt h₁.le two_ne_zero]
 
-namespace Species
+end Plasma
+
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
 
 /-- A bi-Maxwellian plasma has a purely growing transverse wave for some wavenumber if and only if
 the temperature `T₂` along the wavevector is less than the temperature `T₁` across it. -/
-lemma exists_weibel_instability_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : Species)
+lemma exists_weibel_instability_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
     {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
     (∃ k : ℝ, 0 < k ∧ ∃ γ : ℝ, 0 < γ ∧ transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
       (T₁ / T₂) (thermalSpeed s.mass kB T₂) k (I * γ) = 0) ↔ (T₂ : ℝ) < T₁ := by
@@ -394,6 +407,4 @@ lemma exists_weibel_instability_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) 
     rw [mul_div_cancel₀ _ hc.ne', Real.sq_sqrt (by positivity)]
     exact half_lt_self hr
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

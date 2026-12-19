@@ -90,7 +90,7 @@ lemma waveMatrix_eq (N θ : ℂ) : K.waveMatrix N θ =
 end ColdPermittivity
 
 /-- Reversal of the magnetic field transposes the dielectric tensor. -/
-lemma tensor_coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species)
+lemma tensor_coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (n : ι → ℝ) (B ω : ℝ) : (coldPermittivity 𝓕 s n (-B) ω).tensor =
       (coldPermittivity 𝓕 s n B ω).tensor.transpose := by
   rw [coldPermittivity_neg]
@@ -107,7 +107,7 @@ lemma tensor_coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s
 /-- The velocity amplitude `v` satisfies the linearized momentum equation
 `-i ω m v = q (E + v ⨯ B)` of a cold species in a field with amplitude `E` and a magnetic field `B`
 along the third axis. -/
-structure IsColdVelocity (s : Species) (B ω : ℝ) (E v : Fin 3 → ℂ) : Prop where
+structure IsColdVelocity (s : ChargedParticle) (B ω : ℝ) (E v : Fin 3 → ℂ) : Prop where
   /-- The first component `-i ω m v₀ = q (E₀ + v₁ B)`. -/
   momentum_zero : -I * ω * s.mass * v 0 = s.charge * (E 0 + v 1 * B)
   /-- The second component `-i ω m v₁ = q (E₁ - v₀ B)`. -/
@@ -117,7 +117,7 @@ structure IsColdVelocity (s : Species) (B ω : ℝ) (E v : Fin 3 → ℂ) : Prop
 
 /-- The circular components of the velocity. The component `v₀ + i v₁` has a resonance where the
 frequency is equal to the signed gyrofrequency. -/
-lemma IsColdVelocity.circular {s : Species} {B ω : ℝ} {E v : Fin 3 → ℂ}
+lemma IsColdVelocity.circular {s : ChargedParticle} {B ω : ℝ} {E v : Fin 3 → ℂ}
     (h : IsColdVelocity s B ω E v) :
     (ω - s.gyrofrequency B) * (v 0 + I * v 1) = I * (s.charge / s.mass) * (E 0 + I * E 1) ∧
       (ω + s.gyrofrequency B) * (v 0 - I * v 1) = I * (s.charge / s.mass) * (E 0 - I * E 1) := by
@@ -137,11 +137,12 @@ lemma IsColdVelocity.circular {s : Species} {B ω : ℝ} {E v : Fin 3 → ℂ}
 
 section
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species} {n : ι → ℝ} {B ω : ℝ}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle} {n : ι → ℝ} {B ω : ℝ}
   {E : Fin 3 → ℂ} {v : ι → Fin 3 → ℂ}
 
 /-- The contribution of one species to the components of `K E - E`. -/
-private lemma species_response {s : Species} {n : ℝ} {v : Fin 3 → ℂ} (hn : 0 ≤ n) (hω : ω ≠ 0)
+private lemma species_response {s : ChargedParticle} {n : ℝ} {v : Fin 3 → ℂ} (hn : 0 ≤ n)
+    (hω : ω ≠ 0)
     (h₁ : ω - s.gyrofrequency B ≠ 0) (h₂ : ω + s.gyrofrequency B ≠ 0)
     (h : IsColdVelocity s B ω E v) :
     I / (𝓕.ε₀ * ω) * (s.charge * n * (v 0 + I * v 1)) =
@@ -221,7 +222,7 @@ end
 -/
 
 /-- The element `S` of a plasma with one moving species is `1 - ω_p² / (ω² - Ω²)`. -/
-lemma S_coldPermittivity_unique (𝓕 : FreeSpace) (s : Species) (n : ℝ) {B ω : ℝ} (hω : ω ≠ 0)
+lemma S_coldPermittivity_unique (𝓕 : FreeSpace) (s : ChargedParticle) (n : ℝ) {B ω : ℝ} (hω : ω ≠ 0)
     (h₁ : ω - s.gyrofrequency B ≠ 0) (h₂ : ω + s.gyrofrequency B ≠ 0) :
     (coldPermittivity 𝓕 (fun _ : Unit => s) (fun _ => n) B ω).S =
       1 - s.plasmaFrequency 𝓕 n ^ 2 / (ω ^ 2 - s.gyrofrequency B ^ 2) := by
@@ -234,7 +235,7 @@ lemma S_coldPermittivity_unique (𝓕 : FreeSpace) (s : Species) (n : ℝ) {B ω
 
 /-- For electrons over fixed ions the element `S` vanishes exactly at the upper hybrid frequency,
 `ω² = ω_p² + Ω²`. -/
-lemma S_eq_zero_iff_upperHybrid (𝓕 : FreeSpace) (s : Species) (n : ℝ) {B ω : ℝ} (hω : ω ≠ 0)
+lemma S_eq_zero_iff_upperHybrid (𝓕 : FreeSpace) (s : ChargedParticle) (n : ℝ) {B ω : ℝ} (hω : ω ≠ 0)
     (h₁ : ω - s.gyrofrequency B ≠ 0) (h₂ : ω + s.gyrofrequency B ≠ 0) :
     (coldPermittivity 𝓕 (fun _ : Unit => s) (fun _ => n) B ω).S = 0 ↔
       ω ^ 2 = s.plasmaFrequency 𝓕 n ^ 2 + s.gyrofrequency B ^ 2 := by

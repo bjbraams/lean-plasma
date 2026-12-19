@@ -10,7 +10,7 @@ public import ForMathlib.ClosedForm
 public import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.KineticTheory.VelocityDistribution.RelativeEntropy
 /-!
 
@@ -75,6 +75,8 @@ the only self-adjoint extension. The collision coefficients `κ_ab` are constant
 @[expose] public section
 
 namespace Plasma
+
+open ClassicalMechanics
 
 open KineticTheory KineticTheory.VelocityDistribution
 
@@ -258,13 +260,14 @@ end Weight
 
 -/
 
-variable {ι : Type*} [Fintype ι] (s : ι → Species) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
+variable {ι : Type*} [Fintype ι] (s : ι → ChargedParticle) (κ : ι → ι → ℝ) (kB : BoltzmannConstant)
   {T : Temperature} (hT : 0 < (T : ℝ)) {n : ι → ℝ} (hn : ∀ a, 0 < n a)
   (u : EuclideanSpace ℝ (Fin 3))
 
 /-- The Hilbert space of the perturbations `h_a` with the norm `∑ ∫ M_a h_a² dv`, where `M_a` are
 Maxwellians of the densities `n_a`, the temperature `T` and the mean velocity `u`. -/
-abbrev PerturbationSpace (s : ι → Species) (kB : BoltzmannConstant) (T : Temperature) (n : ι → ℝ)
+abbrev PerturbationSpace (s : ι → ChargedParticle) (kB : BoltzmannConstant) (T : Temperature)
+    (n : ι → ℝ)
     (u : EuclideanSpace ℝ (Fin 3)) : Type _ :=
   PiLp 2 fun a => Lp ℝ 2 (weightMeasure (maxwellian (s a).mass kB T (n a) u))
 
@@ -275,20 +278,21 @@ abbrev PairFieldSpace (ι : Type*) : Type _ :=
     (volume : Measure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)))
 
 /-- The Maxwellian is a continuous function of the velocity. -/
-private lemma continuous_maxwellian (a : Species) (n : ℝ) : Continuous
+private lemma continuous_maxwellian (a : ChargedParticle) (n : ℝ) : Continuous
     (maxwellian a.mass kB T n u) := by
   unfold maxwellian
   fun_prop
 
 include hT in
 /-- The Maxwellian is integrable. -/
-private lemma integrable_maxwellian (a : Species) (n : ℝ) :
+private lemma integrable_maxwellian (a : ChargedParticle) (n : ℝ) :
     Integrable (maxwellian a.mass kB T n u) := by
   simpa using integrable_maxwellian_mul a kB n u hT (g := fun _ => 1) measurable_const (.const 1)
 
 include hT in
 /-- A trial function is square integrable with a Maxwellian weight. -/
-lemma memLp_trialFunction (a : Species) {n : ℝ} (hn : 0 < n) {h : EuclideanSpace ℝ (Fin 3) → ℝ}
+lemma memLp_trialFunction (a : ChargedParticle) {n : ℝ} (hn : 0 < n)
+    {h : EuclideanSpace ℝ (Fin 3) → ℝ}
     (hh : IsTrialFunction h) : MemLp h 2 (weightMeasure (maxwellian a.mass kB T n u)) := by
   rw [memLp_two_iff_integrable_sq hh.contDiff.continuous.aestronglyMeasurable,
     integrable_weightMeasure_iff (maxwellian_pos a.mass_pos kB hT hn)
@@ -503,7 +507,7 @@ lemma inner_dissipationMap (h k : trialSpace ι) :
 
 /-- The test field `η √(κ_ab M_a M_b |w| / 2) U(w) e` is continuously differentiable if the support
 of `η` does not contain pairs of equal velocities. -/
-private lemma contDiff_testField (a b : Species) {n n' : ℝ} (hT : 0 < (T : ℝ)) (hn : 0 < n)
+private lemma contDiff_testField (a b : ChargedParticle) {n n' : ℝ} (hT : 0 < (T : ℝ)) (hn : 0 < n)
     (hn' : 0 < n') (K : ℝ) (e : EuclideanSpace ℝ (Fin 3))
     {η : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) → ℝ} (hη : ContDiff ℝ ∞ η)
     (hηs : tsupport η ⊆ {p | p.1 ≠ p.2}) :
@@ -511,7 +515,7 @@ private lemma contDiff_testField (a b : Species) {n n' : ℝ} (hT : 0 < (T : ℝ
         (η p * (K * √(maxwellian a.mass kB T n u p.1 * maxwellian b.mass kB T n' u p.2 *
       ‖p.1 - p.2‖))) • landauTensor (p.1 - p.2) e := by
   have hη1 : ContDiff ℝ 1 η := hη.of_le (by exact_mod_cast le_top)
-  have hM (a : Species) (n : ℝ) : ContDiff ℝ 1 fun v => maxwellian a.mass kB T n u v := by
+  have hM (a : ChargedParticle) (n : ℝ) : ContDiff ℝ 1 fun v => maxwellian a.mass kB T n u v := by
     unfold maxwellian
     exact contDiff_const.mul
       ((((contDiff_id.sub contDiff_const).norm_sq ℝ).div_const _).neg.exp)

@@ -7,7 +7,7 @@ module
 
 public import Alpha.KineticTheory.Maxwellian.RelativeVelocity
 public import Alpha.Plasma.Fusion.Reactivity
-public import Alpha.Plasma.Species.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 /-!
 
 # The reaction rate of two Maxwellian species
@@ -24,8 +24,10 @@ the densities and the reactivity, which is an integral over the relative velocit
 
 ## ii. Key results
 
-- `Plasma.Species.gaussianDistribution_relative_eq` : The distribution of the relative velocity.
-- `Plasma.Species.reactionRate_eq_reactivity` : The reaction rate for equal temperatures.
+- `ClassicalMechanics.ChargedParticle.gaussianDistribution_relative_eq` : The distribution of the
+  relative velocity.
+- `ClassicalMechanics.ChargedParticle.reactionRate_eq_reactivity` : The reaction rate for equal
+  temperatures.
 
 ## iii. Table of contents
 
@@ -39,18 +41,16 @@ the densities and the reactivity, which is an integral over the relative velocit
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open MeasureTheory ProbabilityTheory InnerProductSpace KineticTheory.VelocityDistribution
 open scoped NNReal
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (a b : Species) (kB : BoltzmannConstant)
+open Plasma
+
+variable (a b : ChargedParticle) (kB : BoltzmannConstant)
 
 /-!
 
@@ -106,6 +106,4 @@ lemma reactionRate_eq_reactivity {T : Temperature} (hT : 0 < (T : ℝ)) (n₁ n�
   simp only [sub_self, a.gaussianDistribution_relative_eq b kB hT] at h
   exact h
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

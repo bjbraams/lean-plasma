@@ -8,7 +8,7 @@ module
 public import Alpha.ClassicalMechanics.ChargedParticle.Lagrangian
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The motion of the guiding center

@@ -7,7 +7,7 @@ module
 
 public import Alpha.Electromagnetism.PointParticle.Radiation.Decay
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 

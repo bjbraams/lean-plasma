@@ -444,7 +444,7 @@ noncomputable def bernsteinDielectric (κ b Ω : ℝ) (ω : ℂ) : ℂ :=
 /-- Poisson's equation for the response of a Maxwellian plasma in a magnetic field. The difference
 of `ε₀ k² φ₁` and the charge density of the response is `ε₀ k² φ₁` times the dielectric function. A
 wave without external charges requires a zero of the dielectric function. -/
-lemma poisson_gyratingResponse (𝓕 : FreeSpace) (s : Species) (kB : BoltzmannConstant)
+lemma poisson_gyratingResponse (𝓕 : FreeSpace) (s : ChargedParticle) (kB : BoltzmannConstant)
     {T : Temperature} {B : ℝ} (hB : B ≠ 0) (hq : s.charge ≠ 0) (hn : 0 < n) (hk : k ≠ 0)
     (hT : 0 < (T : ℝ)) (hω : 0 < ω.im)
     (h : IsGyratingResponse s.charge s.mass (maxwellianPlane n s.mass (kB * T))
@@ -459,7 +459,7 @@ lemma poisson_gyratingResponse (𝓕 : FreeSpace) (s : Species) (kB : BoltzmannC
     exact div_ne_zero (mul_ne_zero hq hB) s.mass_ne_zero
   have hl : k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 =
       k ^ 2 * (𝓕.ε₀ * (kB * T)) / (n * s.charge ^ 2) := by
-    rw [Species.debyeLength, Real.sq_sqrt (by positivity)]
+    rw [ChargedParticle.debyeLength, Real.sq_sqrt (by positivity)]
     ring
   rw [integral_gyratingResponse hΩ s.mass_pos hkT hω h, bernsteinDielectric, hl]
   generalize (∑' j : ℤ, _ : ℂ) = σ
@@ -584,7 +584,8 @@ lemma tendsto_bernsteinDielectric_zero (hΩ : Ω ≠ 0) (P : ℝ) (hω : ∀ j :
 /-- For wavelengths that are long in comparison with the gyroradius and the Debye length the
 dielectric function of a Maxwellian plasma tends to that of a cold plasma,
 `1 - ω_p² / (ω² - Ω²)`. -/
-lemma tendsto_bernsteinDielectric_cold (𝓕 : FreeSpace) (s : Species) (kB : BoltzmannConstant)
+lemma tendsto_bernsteinDielectric_cold (𝓕 : FreeSpace) (s : ChargedParticle)
+    (kB : BoltzmannConstant)
     {T : Temperature} {B : ℝ} (hB : B ≠ 0) (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
     (hω : ∀ j : ℤ, ω ≠ j * s.gyrofrequency B) :
     Tendsto (fun k : ℝ => bernsteinDielectric (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2)
@@ -608,7 +609,7 @@ lemma tendsto_bernsteinDielectric_cold (𝓕 : FreeSpace) (s : Species) (kB : Bo
     fun k => ?_
   simp only [Function.comp_apply]
   congr 1
-  rw [Species.debyeLength, Species.plasmaFrequency, Real.sq_sqrt (by positivity),
+  rw [ChargedParticle.debyeLength, ChargedParticle.plasmaFrequency, Real.sq_sqrt (by positivity),
     Real.sq_sqrt (by positivity)]
   field_simp
 

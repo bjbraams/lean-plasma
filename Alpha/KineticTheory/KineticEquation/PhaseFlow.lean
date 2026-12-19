@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import Alpha.Plasma.KineticEquation.Basic
+public import Alpha.KineticTheory.KineticEquation.Basic
 import ForMathlib.VolumePreservingFlow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
@@ -29,12 +29,14 @@ conserved.
 
 ## ii. Key results
 
-- `Plasma.Species.IsPhaseFlow` : The flow of particles in phase space.
-- `Plasma.Species.IsPhaseFlow.measurePreserving` : Liouville's theorem.
-- `Plasma.Species.IsPhaseFlow.measurePreserving_lorentzForce` : The case of the Lorentz force.
-- `Plasma.Species.IsVlasovSolution.comp_phaseFlow` : The transport of solutions by the flow.
-- `Plasma.Species.IsVlasovSolution.integral_comp_eq` : The conservation of integrals over phase
-  space.
+- `ClassicalMechanics.ChargedParticle.IsPhaseFlow` : The flow of particles in phase space.
+- `ClassicalMechanics.ChargedParticle.IsPhaseFlow.measurePreserving` : Liouville's theorem.
+- `ClassicalMechanics.ChargedParticle.IsPhaseFlow.measurePreserving_lorentzForce` : The case of the
+  Lorentz force.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.comp_phaseFlow` : The transport of solutions
+  by the flow.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.integral_comp_eq` : The conservation of
+  integrals over phase space.
 
 ## iii. Table of contents
 
@@ -49,13 +51,10 @@ conserved.
 
 @[expose] public section
 
-namespace Plasma
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
 /-!
 
@@ -66,7 +65,7 @@ namespace Species
 /-- The map `Φ t` takes the position and velocity at time zero of every particle of species `s`
 under the force `F` to the position and velocity at time `t`. It is twice continuously
 differentiable and bijective. -/
-structure IsPhaseFlow (s : Species)
+structure IsPhaseFlow (s : ChargedParticle)
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (Φ : Time → Space × EuclideanSpace ℝ (Fin 3) → Space × EuclideanSpace ℝ (Fin 3)) : Prop where
   /-- The flow is twice continuously differentiable in time, position and velocity. -/
@@ -80,12 +79,12 @@ structure IsPhaseFlow (s : Species)
   /-- The second component of the flow is the velocity of the particle. -/
   velocity : ∀ z t, ∂ₜᵥ (fun t => (Φ t z).1) t = (Φ t z).2
 
-variable {s : Species}
+variable {s : ChargedParticle}
   {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
   {Φ : Time → Space × EuclideanSpace ℝ (Fin 3) → Space × EuclideanSpace ℝ (Fin 3)}
 
 /-- The vector field `(v, F / m)` on phase space. -/
-noncomputable def phaseVelocity (s : Species)
+noncomputable def phaseVelocity (s : ChargedParticle)
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)) (t : Time)
     (z : Space × EuclideanSpace ℝ (Fin 3)) : Space × EuclideanSpace ℝ (Fin 3) :=
   (∑ j, z.2 j • basis j, s.mass⁻¹ • F t z.1 z.2)
@@ -236,6 +235,4 @@ lemma IsVlasovSolution.integral_comp_eq (hf : s.IsVlasovSolution F f)
   rw [← hΦ.integral_comp (hc.measurableEmbedding (h.bijective t).injective)]
   simp only [hf.comp_phaseFlow h]
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

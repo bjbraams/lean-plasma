@@ -8,7 +8,7 @@ module
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 public import Physlib.FluidDynamics.CauchyFlow.Inviscid
 public import Physlib.FluidDynamics.CauchyFlow.Momentum
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

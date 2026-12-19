@@ -48,9 +48,12 @@ Simplicity of the zeros is an assumption here. It is proved in
 
 ## ii. Key results
 
-- `Plasma.Species.halfLineFourier_fieldKernel` : The Fourier integral of the kernel.
-- `Plasma.Species.exists_landauDielectric_ne_zero` : A strip below the real axis without zeros.
-- `Plasma.Species.finite_setOf_landauDielectric_eq_zero` : The zeros above a given line.
+- `ClassicalMechanics.ChargedParticle.halfLineFourier_fieldKernel` : The Fourier integral of the
+  kernel.
+- `ClassicalMechanics.ChargedParticle.exists_landauDielectric_ne_zero` : A strip below the real axis
+  without zeros.
+- `ClassicalMechanics.ChargedParticle.finite_setOf_landauDielectric_eq_zero` : The zeros above a
+  given line.
 - `Plasma.IsLinearMode.exists_norm_field_le_of_pos` : Exponential decay for every wavenumber.
 - `Plasma.IsLinearMode.exists_norm_field_sub_sum_le` : The field as a sum over the zeros of the
   dielectric function.
@@ -72,11 +75,13 @@ Simplicity of the zeros is an assumption here. It is proved in
 
 namespace Plasma
 
+open ClassicalMechanics
+
 open KineticTheory
 
 open Complex Electromagnetism Filter MeasureTheory Set Topology
 
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : Species} {T : Temperature} {n k : ℝ}
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : Temperature} {n k : ℝ}
 
 /-!
 
@@ -104,7 +109,7 @@ private lemma fieldKernel_eq (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) (τ 
       ((-(k * thermalSpeed s.mass kB T * τ / 2) ^ 2 : ℝ) : ℂ) := by
     push_cast
     ring
-  rw [Species.fieldKernel_maxwellianDensity hT hn.le hk.ne', h1]
+  rw [ChargedParticle.fieldKernel_maxwellianDensity hT hn.le hk.ne', h1]
   push_cast
   field_simp
 
@@ -126,12 +131,13 @@ private lemma norm_fieldKernel_le (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k)
 
 /-- The Fourier integral of the kernel on the half-line is `1 - D(ω)` with Landau's dielectric
 function `D`, for every complex frequency `ω`. -/
-lemma Species.halfLineFourier_fieldKernel (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
+lemma _root_.ClassicalMechanics.ChargedParticle.halfLineFourier_fieldKernel (hq : s.charge ≠ 0)
+    (hn : 0 < n) (hT : 0 < (T : ℝ))
     (hk : 0 < k) (ω : ℂ) :
     halfLineFourier (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k) ω =
       1 - s.landauDielectric 𝓕 kB T n k ω := by
   have ha := thermalSpeed_pos s.mass_pos kB T hT
-  have hl : 0 < s.debyeLength 𝓕 kB T n := Species.debyeLength_pos hq hn hT
+  have hl : 0 < s.debyeLength 𝓕 kB T n := ChargedParticle.debyeLength_pos hq hn hT
   have hal := thermalSpeed_sq_eq (𝓕 := 𝓕) (kB := kB) (T := T) hq hn
   set a := thermalSpeed s.mass kB T with ha'
   have hka : 0 < k * a := mul_pos hk ha
@@ -140,7 +146,7 @@ lemma Species.halfLineFourier_fieldKernel (hq : s.charge ≠ 0) (hn : 0 < n) (hT
   have h1 := integral_comp_mul_left_Ioi (fun σ : ℝ => exp (I * (ω / (k * a)) * σ) *
     ((σ : ℂ) / 2 * exp (-((σ : ℂ) ^ 2 / 4)))) 0 hka
   rw [mul_zero] at h1
-  rw [Species.landauDielectric, ← ha', one_add_mul_plasmaDispersion_eq_halfLineFourier]
+  rw [ChargedParticle.landauDielectric, ← ha', one_add_mul_plasmaDispersion_eq_halfLineFourier]
   have h2 : halfLineFourier (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k) ω =
       -((2 * s.plasmaFrequency 𝓕 n ^ 2 / (k * a) : ℝ) : ℂ) * ((k * a)⁻¹ : ℝ) *
         halfLineFourier (fun σ : ℝ => (σ : ℂ) / 2 * exp (-((σ : ℂ) ^ 2 / 4))) (ω / (k * a)) := by
@@ -172,7 +178,7 @@ private lemma exists_norm_halfLineFourier_fieldKernel_le (hq : s.charge ≠ 0) (
     ∃ C ρ : ℝ, ∀ ω : ℂ, -γ ≤ ω.im → ρ ≤ |ω.re| →
       ‖halfLineFourier (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k) ω‖ ≤ C / ω.re ^ 2 := by
   have ha := thermalSpeed_pos s.mass_pos kB T hT
-  have hl : 0 < s.debyeLength 𝓕 kB T n := Species.debyeLength_pos hq hn hT
+  have hl : 0 < s.debyeLength 𝓕 kB T n := ChargedParticle.debyeLength_pos hq hn hT
   obtain ⟨C, hC, h⟩ := exists_norm_one_add_mul_plasmaDispersion_le
   have hka : 0 < k * thermalSpeed s.mass kB T := mul_pos hk ha
   refine ⟨C * (k * thermalSpeed s.mass kB T) ^ 2 / (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2),
@@ -191,7 +197,7 @@ private lemma exists_norm_halfLineFourier_fieldKernel_le (hq : s.charge ≠ 0) (
     rw [hre, him, abs_div, abs_of_pos hka, ← mul_div_assoc, ← neg_div]
     gcongr
     linarith)
-  rw [Species.halfLineFourier_fieldKernel hq hn hT hk, Species.landauDielectric,
+  rw [ChargedParticle.halfLineFourier_fieldKernel hq hn hT hk, ChargedParticle.landauDielectric,
     sub_add_cancel_left, norm_neg, norm_div, norm_real, Real.norm_of_nonneg (by positivity)]
   calc _ ≤ C / (|ω.re| / (k * thermalSpeed s.mass kB T)) ^ 2 /
         (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2) := by
@@ -292,13 +298,14 @@ private lemma sq_add_one_add_ne_zero {d : ℝ} (hd : 0 < d) {ζ : ℂ} (hζ : 0 
   · exact sq_add_one_add_ne_zero_of_im_pos hd h0
 
 /-- The dielectric function of a Maxwellian plasma has no zero in the closed upper half-plane. -/
-lemma Species.landauDielectric_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
+lemma _root_.ClassicalMechanics.ChargedParticle.landauDielectric_ne_zero (hq : s.charge ≠ 0)
+    (hn : 0 < n) (hT : 0 < (T : ℝ))
     (hk : 0 < k) {ω : ℂ} (hω : 0 ≤ ω.im) : s.landauDielectric 𝓕 kB T n k ω ≠ 0 := by
   have ha := thermalSpeed_pos s.mass_pos kB T hT
-  have hl : 0 < s.debyeLength 𝓕 kB T n := Species.debyeLength_pos hq hn hT
+  have hl : 0 < s.debyeLength 𝓕 kB T n := ChargedParticle.debyeLength_pos hq hn hT
   have hd : 0 < k * s.debyeLength 𝓕 kB T n := mul_pos hk hl
   intro h
-  rw [Species.landauDielectric_eq_zero_iff hd.ne'] at h
+  rw [ChargedParticle.landauDielectric_eq_zero_iff hd.ne'] at h
   refine sq_add_one_add_ne_zero hd (ζ := ω / (k * thermalSpeed s.mass kB T)) ?_ ?_
   · rw [← ofReal_mul, div_ofReal_im]
     positivity
@@ -308,7 +315,7 @@ lemma Species.landauDielectric_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 
 /-- The dielectric function is an entire function of the frequency. -/
 private lemma differentiable_landauDielectric :
     Differentiable ℂ (s.landauDielectric 𝓕 kB T n k) := fun ω =>
-  (Species.hasDerivAt_landauDielectric ω).differentiableAt
+  (ChargedParticle.hasDerivAt_landauDielectric ω).differentiableAt
 
 /-- The zeros of the dielectric function with `-γ ≤ Im ω` form a compact set. -/
 private lemma isCompact_zeros (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k)
@@ -327,15 +334,16 @@ private lemma isCompact_zeros (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : 
     have h4 : 0 < ω.re ^ 2 := by
       rw [← sq_abs]
       exact pow_pos (by linarith [abs_nonneg C]) 2
-    rw [Species.halfLineFourier_fieldKernel hq hn hT hk, hω.2, sub_zero, norm_one,
+    rw [ChargedParticle.halfLineFourier_fieldKernel hq hn hT hk, hω.2, sub_zero, norm_one,
       le_div_iff₀ h4, ← sq_abs] at h2
     nlinarith [abs_nonneg C, le_abs_self C]
   · by_contra hlt
-    exact Species.landauDielectric_ne_zero hq hn hT hk (not_le.mp hlt).le hω.2
+    exact ChargedParticle.landauDielectric_ne_zero hq hn hT hk (not_le.mp hlt).le hω.2
 
 /-- The zeros of the dielectric function of a Maxwellian plasma are bounded away from the real axis.
 There is a strip below the real axis without zeros. -/
-lemma Species.exists_landauDielectric_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
+lemma _root_.ClassicalMechanics.ChargedParticle.exists_landauDielectric_ne_zero (hq : s.charge ≠ 0)
+    (hn : 0 < n) (hT : 0 < (T : ℝ))
     (hk : 0 < k) : ∃ γ : ℝ, 0 < γ ∧
       ∀ ω : ℂ, -γ ≤ ω.im → s.landauDielectric 𝓕 kB T n k ω ≠ 0 := by
   have hc := isCompact_zeros (𝓕 := 𝓕) (kB := kB) hq hn hT hk 1
@@ -345,13 +353,14 @@ lemma Species.exists_landauDielectric_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n)
   · obtain ⟨z, hz, hmax⟩ := hc.exists_isMaxOn h continuous_im.continuousOn
     have hz0 : z.im < 0 := by
       by_contra hlt
-      exact Species.landauDielectric_ne_zero hq hn hT hk (not_lt.mp hlt) hz.2
+      exact ChargedParticle.landauDielectric_ne_zero hq hn hT hk (not_lt.mp hlt) hz.2
     refine ⟨-z.im / 2, by linarith, fun ω hω h0 => ?_⟩
     have h1 : ω.im ≤ z.im := hmax ⟨by linarith [hz.1], h0⟩
     linarith
 
 /-- The dielectric function has finitely many zeros in every half-plane `Im ω ≥ -γ`. -/
-lemma Species.finite_setOf_landauDielectric_eq_zero (hq : s.charge ≠ 0) (hn : 0 < n)
+lemma _root_.ClassicalMechanics.ChargedParticle.finite_setOf_landauDielectric_eq_zero
+    (hq : s.charge ≠ 0) (hn : 0 < n)
     (hT : 0 < (T : ℝ)) (hk : 0 < k) (γ : ℝ) :
     {ω : ℂ | -γ ≤ ω.im ∧ s.landauDielectric 𝓕 kB T n k ω = 0}.Finite := by
   by_contra hinf
@@ -362,7 +371,7 @@ lemma Species.finite_setOf_landauDielectric_eq_zero (hq : s.charge ≠ 0) (hn : 
     differentiable_landauDielectric.differentiableOn.analyticOnNhd isOpen_univ
   have h0 := han.eqOn_of_preconnected_of_frequently_eq analyticOnNhd_const isPreconnected_univ
     (mem_univ z) (hfreq.mono fun ω hω => hω.2)
-  exact Species.landauDielectric_ne_zero hq hn hT hk (ω := 0) (by simp) (h0 (mem_univ 0))
+  exact ChargedParticle.landauDielectric_ne_zero hq hn hT hk (ω := 0) (by simp) (h0 (mem_univ 0))
 
 /-!
 
@@ -386,7 +395,7 @@ lemma IsLinearMode.exists_norm_field_le_of_ne_zero (hq : s.charge ≠ 0) (hn : 0
   obtain ⟨C, ρ, h2⟩ := exists_norm_halfLineFourier_fieldKernel_le (𝓕 := 𝓕) (kB := kB) hq hn hT hk γ
   obtain ⟨C', hC', h⟩ := exists_norm_le_of_volterra_of_ne_one
     (continuous_fieldKernel hf₀).continuousOn hB hγ (by linarith) h2 (fun ω hω h1 => hne ω hω (by
-      rw [Species.halfLineFourier_fieldKernel hq hn hT hk] at h1
+      rw [ChargedParticle.halfLineFourier_fieldKernel hq hn hT hk] at h1
       linear_combination -h1)) hγ₀
   exact ⟨C', hC', fun f E A hE hS => h E _ A hE.continuousOn_field
     (continuous_freeField hE.integrable_initial).continuousOn hS
@@ -401,7 +410,8 @@ lemma IsLinearMode.exists_norm_field_le_of_pos (hq : s.charge ≠ 0) (hn : 0 < n
       IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →
       (∀ t, 0 ≤ t → ‖freeField 𝓕 s k (f 0) t‖ ≤ A * Real.exp (-(γ₀ * t))) →
       ∀ t, 0 ≤ t → ‖E t‖ ≤ C * A * Real.exp (-(γ * t)) := by
-  obtain ⟨γ₁, hγ₁, hne⟩ := Species.exists_landauDielectric_ne_zero (𝓕 := 𝓕) (kB := kB) hq hn hT hk
+  obtain ⟨γ₁, hγ₁, hne⟩ := ChargedParticle.exists_landauDielectric_ne_zero (𝓕 := 𝓕)
+    (kB := kB) hq hn hT hk
   have hγ : 0 < min γ₁ (γ₀ / 2) := lt_min hγ₁ (half_pos hγ₀)
   obtain ⟨C, hC, h⟩ := IsLinearMode.exists_norm_field_le_of_ne_zero (𝓕 := 𝓕) (kB := kB) hq hn hT hk
     hγ.le ((min_le_right _ _).trans_lt (half_lt_self hγ₀))
@@ -435,7 +445,7 @@ lemma IsLinearMode.exists_norm_field_sub_sum_le {f : ℝ → ℝ → ℂ} {E : �
   obtain ⟨C, ρ, h2⟩ := exists_norm_halfLineFourier_fieldKernel_le (𝓕 := 𝓕) (kB := kB) hq hn hT hk γ
   have hK : halfLineFourier (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k) =
       fun ω => 1 - s.landauDielectric 𝓕 kB T n k ω :=
-    funext (Species.halfLineFourier_fieldKernel hq hn hT hk)
+    funext (ChargedParticle.halfLineFourier_fieldKernel hq hn hT hk)
   have hder (z : ℂ) : deriv (halfLineFourier
       (fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k)) z =
         -deriv (s.landauDielectric 𝓕 kB T n k) z := by

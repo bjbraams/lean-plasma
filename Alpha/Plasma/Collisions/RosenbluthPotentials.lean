@@ -235,7 +235,7 @@ lemma integral_landauTensor_gradient (f : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
 
 /-- The flux in velocity space that is due to collisions with all particles of species `b`. The
 first term is diffusion and the second term is dynamical friction. -/
-lemma integral_landauFlux (a b : Species) (fa : EuclideanSpace ℝ (Fin 3) → ℝ)
+lemma integral_landauFlux (a b : ChargedParticle) (fa : EuclideanSpace ℝ (Fin 3) → ℝ)
     (fb : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (v : EuclideanSpace ℝ (Fin 3)) :
     ∫ v', landauFlux a b fa fb v v' =
       (1 / a.mass) • velocityDiffusionTensor fb v (gradient fa v) -
@@ -259,7 +259,7 @@ lemma integral_landauFlux (a b : Species) (fa : EuclideanSpace ℝ (Fin 3) → �
 
 /-- The weak form of the operator for test particles. The rate of change of the integral of `h` with
 the distribution function of species `a` is the integral of the flux with the gradient of `h`. -/
-lemma landauCollisionRate_eq_integral (a b : Species) (κ : ℝ)
+lemma landauCollisionRate_eq_integral (a b : ChargedParticle) (κ : ℝ)
     {fa h : EuclideanSpace ℝ (Fin 3) → ℝ}
     (fb : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ))
     (hint : Integrable fun p : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) =>

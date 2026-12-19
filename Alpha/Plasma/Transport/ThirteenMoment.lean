@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.Collisions.SonineMatrix
 public import Alpha.Plasma.Transport.LorentzConductivity
 public import Alpha.SpaceAndTime.Space.AxisymmetricMap
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -95,7 +95,7 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
 open InnerProductSpace MeasureTheory Filter Matrix Space Topology
 
-variable (s : Species) (kB : BoltzmannConstant) {T : Temperature} (hT : 0 < (T : ℝ))
+variable (s : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature} (hT : 0 < (T : ℝ))
   {n κ C : ℝ}
 
 /-!
@@ -411,7 +411,7 @@ lemma integral_thirteenMoment_friction (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C �
     integral_sonineTrial_mul_lorentzOperator s kB hT hC, e00, e01] at h1
   simp only [sonineTrial_zero] at h1
   rw [h1, inner_add_right, real_inner_smul_right, real_inner_smul_right, real_inner_smul_right,
-    real_inner_comm e A₀, real_inner_comm e A₁, Species.lorentzFrictionFrequency]
+    real_inner_comm e A₀, real_inner_comm e A₁, ChargedParticle.lorentzFrictionFrequency]
   field_simp
   ring
 
@@ -729,7 +729,7 @@ lemma thirteenMoment_lt_lorentzConductivity (hT : 0 < (T : ℝ)) (hn : 0 < n) (h
   have hm := s.mass_pos
   have hw := thermalSpeed_pos s.mass_pos kB T hT
   have hν : 0 < s.lorentzFrictionFrequency kB T C := by
-    rw [Species.lorentzFrictionFrequency]
+    rw [ChargedParticle.lorentzFrictionFrequency]
     positivity
   have hq2 : 0 < s.charge ^ 2 := by positivity
   refine mul_lt_mul_of_pos_right ?_ (by positivity)

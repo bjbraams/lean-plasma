@@ -24,13 +24,13 @@ species of number density `n` and proves the relations between them.
 
 ## ii. Key results
 
-- `Plasma.Species.plasmaFrequency` : The plasma frequency.
-- `Plasma.Species.debyeLength` : The Debye length.
-- `Plasma.Species.inertialLength` : The inertial length `c / ω_p`.
-- `Plasma.Species.debyeLength_mul_plasmaFrequency` : The product of the Debye length and the plasma
-  frequency is the root mean square `√(k_B T / m)` of one velocity component.
-- `Plasma.Species.thermalGyroradius_div_inertialLength_sq` : The squared ratio of the thermal
-  gyroradius to the inertial length is the plasma beta.
+- `ClassicalMechanics.ChargedParticle.plasmaFrequency` : The plasma frequency.
+- `ClassicalMechanics.ChargedParticle.debyeLength` : The Debye length.
+- `ClassicalMechanics.ChargedParticle.inertialLength` : The inertial length `c / ω_p`.
+- `ClassicalMechanics.ChargedParticle.debyeLength_mul_plasmaFrequency` : The product of the Debye
+  length and the plasma frequency is the root mean square `√(k_B T / m)` of one velocity component.
+- `ClassicalMechanics.ChargedParticle.thermalGyroradius_div_inertialLength_sq` : The squared ratio
+  of the thermal gyroradius to the inertial length is the plasma beta.
 
 ## iii. Table of contents
 
@@ -49,17 +49,15 @@ species of number density `n` and proves the relations between them.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Electromagnetism
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (s : Species) (𝓕 : FreeSpace) (kB : BoltzmannConstant) (T : Temperature) {n : ℝ}
+open Plasma
+
+variable (s : ChargedParticle) (𝓕 : FreeSpace) (kB : BoltzmannConstant) (T : Temperature) {n : ℝ}
 
 /-!
 
@@ -140,6 +138,4 @@ lemma thermalGyroradius_div_inertialLength_sq {B : ℝ} (hq : s.charge ≠ 0) (h
   · simp
   · field_simp
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

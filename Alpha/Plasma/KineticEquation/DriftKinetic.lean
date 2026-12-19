@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Physlib.Mathematics.Calculus.Divergence
 import ForMathlib.MixedPartials
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
@@ -14,7 +15,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The drift-kinetic equation
@@ -53,13 +54,16 @@ difference between solutions of the averaged and the truncated equations.
 ## ii. Key results
 
 - `Plasma.gyrophaseAverage` : The average over the gyrophase.
-- `Plasma.Species.driftKineticOperator` : The left side of the drift-kinetic equation.
-- `Plasma.Species.driftKineticOperator_gyrophaseAverage` : The averaged conservation law with the
-  terms that the truncation omits.
+- `ClassicalMechanics.ChargedParticle.driftKineticOperator` : The left side of the drift-kinetic
+  equation.
+- `ClassicalMechanics.ChargedParticle.driftKineticOperator_gyrophaseAverage` : The averaged
+  conservation law with the terms that the truncation omits.
 - `Plasma.norm_gyrophaseAverage_smul_le` : The size of the omitted fluxes.
-- `Plasma.Species.driftKineticOperator_eq_advective` : The advective form.
-- `Plasma.Species.IsDriftKineticSolution` : The drift-kinetic equation with sources and collisions.
-- `Plasma.Species.divergence_fokkerPlanck` : The collision operator in the variables `u` and `μ`.
+- `ClassicalMechanics.ChargedParticle.driftKineticOperator_eq_advective` : The advective form.
+- `ClassicalMechanics.ChargedParticle.IsDriftKineticSolution` : The drift-kinetic equation with
+  sources and collisions.
+- `ClassicalMechanics.ChargedParticle.divergence_fokkerPlanck` : The collision operator in the
+  variables `u` and `μ`.
 
 ## iii. Table of contents
 
@@ -80,13 +84,11 @@ difference between solutions of the averaged and the truncated equations.
 
 @[expose] public section
 
-namespace Plasma
-
 open TimeAndSpace
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory Set
+
+namespace Plasma
 
 /-!
 
@@ -297,9 +299,14 @@ private lemma gyrophaseAverage_conservation {G₀ GU GM Gθ Q : Time → Space �
 
 -/
 
-namespace Species
+end Plasma
 
-variable (s : Species) (φ : Time → Space → ℝ) (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (s : ChargedParticle) (φ : Time → Space → ℝ)
+  (A b : Time → Space → EuclideanSpace ℝ (Fin 3))
   (B : Time → Space → ℝ)
 
 /-- The left side `∂(B*∥ f)/∂t + ∇ ⬝ (B*∥ f V) + ∂(B*∥ f a)/∂u` of the conservative drift-kinetic
@@ -506,7 +513,9 @@ lemma driftKineticOperator_eq_advective (hq : s.charge ≠ 0) (hφ : ContDiff �
   rw [driftKineticOperator, h1, Space.div_fun_smul _ _ d3 d4, deriv_fun_mul (d5 u) (d6 u)]
   linear_combination f t x u μ * h2
 
-end Species
+end ClassicalMechanics.ChargedParticle
+
+namespace Plasma
 
 /-!
 
@@ -521,9 +530,13 @@ lemma divergence_eq_sum_single (Γ : EuclideanSpace ℝ (Fin 3) → EuclideanSpa
   rw [divergence_eq_sum_fderiv' (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis]
   simp
 
-namespace Species
+end Plasma
 
-variable (s : Species)
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (s : ChargedParticle)
 
 /-- The magnetic moment `m |v - (v ⬝ b) b|² / (2 B)` of a particle with velocity `v` in a field of
 strength `B` and direction `b`. -/
@@ -686,7 +699,7 @@ and collisions with the friction coefficient `ν(t, x)` and the diffusion coeffi
 collision operator is multiplied by the field strength, which is the density of volume to leading
 order. The collision term is then a divergence in the variables `u` and `μ`, as required by the
 conservation of particles. -/
-def IsDriftKineticSolution (s : Species) (φ : Time → Space → ℝ)
+def IsDriftKineticSolution (s : ChargedParticle) (φ : Time → Space → ℝ)
     (A b : Time → Space → EuclideanSpace ℝ (Fin 3)) (B ν κ : Time → Space → ℝ)
     (S f : Time → Space → ℝ → ℝ → ℝ) : Prop :=
   ∀ t x u μ, 0 < μ → s.driftKineticOperator φ A b B f t x u μ =
@@ -706,6 +719,4 @@ lemma isDriftKineticSolution_iff {φ : Time → Space → ℝ}
         B t x * s.driftKineticCollisions (B t x) (ν t x) (κ t x) (f t x) u μ := by
   simp only [IsDriftKineticSolution, driftKineticOperator_eq_advective hq hφ hA hb hB hf]
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

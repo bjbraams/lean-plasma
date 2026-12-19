@@ -85,7 +85,8 @@ private lemma one_sub_add_div {ω μ W q : ℝ} (hω : ω ≠ 0) (h₁ : ω + W 
   rw [h h₁ h₂ (by ring)]
 
 /-- The permittivity of a neutral cold plasma with electrons `e` and ions `i`. -/
-lemma coldPermittivity_electronIon (𝓕 : FreeSpace) {e i : Species} {ne ni B ω : ℝ} (hne : 0 ≤ ne)
+lemma coldPermittivity_electronIon (𝓕 : FreeSpace) {e i : ChargedParticle} {ne ni B ω : ℝ}
+    (hne : 0 ≤ ne)
     (hni : 0 ≤ ni) (he : e.charge ≠ 0) (hneutral : ne * e.charge + ni * i.charge = 0) (hω : ω ≠ 0)
     (h₁ : ω + e.gyrofrequency B ≠ 0) (h₂ : ω - e.gyrofrequency B ≠ 0)
     (h₃ : ω + i.gyrofrequency B ≠ 0) (h₄ : ω - i.gyrofrequency B ≠ 0) :
@@ -100,7 +101,7 @@ lemma coldPermittivity_electronIon (𝓕 : FreeSpace) {e i : Species} {ne ni B �
     rw [ChargedParticle.gyrofrequency, ChargedParticle.gyrofrequency, hμ]
     field_simp
   have hp : i.plasmaFrequency 𝓕 ni ^ 2 = μ * e.plasmaFrequency 𝓕 ne ^ 2 := by
-    rw [Species.plasmaFrequency_sq _ _ hni, Species.plasmaFrequency_sq _ _ hne, hμ]
+    rw [ChargedParticle.plasmaFrequency_sq _ _ hni, ChargedParticle.plasmaFrequency_sq _ _ hne, hμ]
     field_simp
     linear_combination i.charge * hneutral
   rw [hg] at h₃ h₄

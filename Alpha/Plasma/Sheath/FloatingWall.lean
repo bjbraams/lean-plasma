@@ -27,10 +27,11 @@ the wall without emission of electrons has the potential energy
 
 ## ii. Key results
 
-- `Plasma.Species.barrierFlux` : The flux of particles over a potential barrier.
-- `Plasma.Species.barrierFlux_eq` : The flux for a Maxwellian distribution.
-- `Plasma.Species.barrierFlux_eq_iff` : The potential for a given flux of ions.
-- `Plasma.Species.floating_wall_iff` : The potential for ions that enter with the sound speed.
+- `ClassicalMechanics.ChargedParticle.barrierFlux` : The flux of particles over a potential barrier.
+- `ClassicalMechanics.ChargedParticle.barrierFlux_eq` : The flux for a Maxwellian distribution.
+- `ClassicalMechanics.ChargedParticle.barrierFlux_eq_iff` : The potential for a given flux of ions.
+- `ClassicalMechanics.ChargedParticle.floating_wall_iff` : The potential for ions that enter with
+  the sound speed.
 
 ## iii. Table of contents
 
@@ -44,15 +45,15 @@ the wall without emission of electrons has the potential energy
 
 @[expose] public section
 
-namespace Plasma
-
+open ClassicalMechanics
 open KineticTheory
-
 open Filter MeasureTheory Set Topology
 
-namespace Species
+namespace ClassicalMechanics.ChargedParticle
 
-variable (kB : BoltzmannConstant) (s : Species) (T : Temperature)
+open Plasma
+
+variable (kB : BoltzmannConstant) (s : ChargedParticle) (T : Temperature)
 
 /-!
 
@@ -157,6 +158,4 @@ lemma floating_wall_iff (hT : 0 < (T : ℝ)) {n W M : ℝ} (hn : 0 < n) (hW : 0 
   rw [barrierFlux_eq_iff hT hn hW (by positivity), harg, Real.log_sqrt (by positivity)]
   constructor <;> intro h <;> linarith
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

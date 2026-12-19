@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Alpha.Relativity.Special.ChargedParticle.BoostedMomentum
 public import Alpha.Electromagnetism.PointParticle.Radiation.Reaction
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The decay of the energy by radiation in a uniform magnetic field

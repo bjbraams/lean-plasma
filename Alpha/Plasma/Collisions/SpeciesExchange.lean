@@ -37,8 +37,10 @@ The exchange of energy stops when the temperatures are equal.
 - `Plasma.integral_mul_rosenbluthH_comm` : The symmetry of the potential energy integral.
 - `Plasma.landauCollisionRate_momentum_eq` : The exchange of momentum.
 - `Plasma.integral_thermalGaussian_mul_gradient` : The averaged friction for two Maxwellians.
-- `Plasma.Species.momentumExchange_maxwellian` : The force between two Maxwellian species.
-- `Plasma.Species.energyExchange_maxwellian` : The equilibration of temperatures.
+- `ClassicalMechanics.ChargedParticle.momentumExchange_maxwellian` : The force between two
+  Maxwellian species.
+- `ClassicalMechanics.ChargedParticle.energyExchange_maxwellian` : The equilibration of
+  temperatures.
 
 ## iii. Table of contents
 
@@ -58,13 +60,11 @@ The exchange of energy stops when the temperatures are equal.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory KineticTheory.VelocityDistribution
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open InnerProductSpace MeasureTheory Laplacian LineDeriv SchwartzMap Filter Topology
+
+namespace Plasma
 
 /-!
 
@@ -259,7 +259,7 @@ private lemma integral_prod_landauTensor (f g : 𝓢(EuclideanSpace ℝ (Fin 3),
 
 /-- The rate at which species `a` gains momentum in the direction `e` by collisions with
 species `b`. -/
-lemma landauCollisionRate_momentum_eq (a b : Species) (κ : ℝ)
+lemma landauCollisionRate_momentum_eq (a b : ChargedParticle) (κ : ℝ)
     (fa fb : 𝓢(EuclideanSpace ℝ (Fin 3), ℝ)) (e : EuclideanSpace ℝ (Fin 3)) :
     landauCollisionRate a b κ fa fb (fun v => a.mass * ⟪e, v⟫_ℝ) =
       2 * κ * (1 / a.mass + 1 / b.mass) * ∫ v, fa v * ⟪e, gradient (rosenbluthH fb) v⟫_ℝ := by
@@ -427,9 +427,13 @@ lemma gradient_rosenbluthH_thermalGaussian (n : ℝ) (u v : EuclideanSpace ℝ (
 
 -/
 
-namespace Species
+end Plasma
 
-variable (a b : Species) (kB : BoltzmannConstant) {Ta Tb : Temperature}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable (a b : ChargedParticle) (kB : BoltzmannConstant) {Ta Tb : Temperature}
 
 /-- The rate at which the Maxwellian species `a` gains momentum in the direction `e` by collisions
 with the Maxwellian species `b`. The force is opposite to the difference of the mean velocities. -/
@@ -454,7 +458,7 @@ lemma momentumExchange_maxwellian_self (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (Tb : �
     mul_zero]
 
 /-- The gradient of the energy `m |v - u|² / 2` divided by the mass is `v - u`. -/
-private lemma inv_mass_smul_gradient_energy (a : Species) (u v : EuclideanSpace ℝ (Fin 3)) :
+private lemma inv_mass_smul_gradient_energy (a : ChargedParticle) (u v : EuclideanSpace ℝ (Fin 3)) :
     (1 / a.mass) • gradient (fun v : EuclideanSpace ℝ (Fin 3) => a.mass * ‖v - u‖ ^ 2 / 2) v =
       v - u := by
   have hma := a.mass_ne_zero
@@ -610,6 +614,4 @@ lemma energyExchange_maxwellian_eq_zero_iff (hTa : 0 < (Ta : ℝ)) (hTb : 0 < (T
     sub_eq_zero, mul_right_inj' kB.val_pos.ne']
   exact ⟨fun h => (Temperature.ext (NNReal.coe_injective h)).symm, fun h => by rw [h]⟩
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

@@ -5,11 +5,11 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.KineticEquation.DecayingVelocities
+public import Alpha.KineticTheory.KineticEquation.DecayingVelocities
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # Moment equations and conservation laws for decaying distribution functions
@@ -33,12 +33,12 @@ moments then exist as a consequence of the decay of `f`.
 
 ## ii. Key results
 
-- `Plasma.Species.IsKineticSolution.moment_equation_of_decaying` : The balance equation for a
-  general moment.
-- `Plasma.Species.IsKineticSolution.continuity_of_decaying`,
-  `Plasma.Species.IsKineticSolution.momentum_balance_of_decaying`,
-  `Plasma.Species.IsKineticSolution.energy_balance_of_decaying` : The balances of particles,
-  momentum and energy.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.moment_equation_of_decaying` : The balance
+  equation for a general moment.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.continuity_of_decaying`,
+  `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_balance_of_decaying`,
+  `ClassicalMechanics.ChargedParticle.IsKineticSolution.energy_balance_of_decaying` : The balances
+  of particles, momentum and energy.
 - `Plasma.charge_conservation_of_decaying` : The conservation of charge.
 - `Plasma.IsVlasovMaxwellSolution.energy_conservation_of_decaying`,
   `Plasma.IsVlasovMaxwellSolution.momentum_conservation_of_decaying` : The conservation of energy
@@ -59,22 +59,22 @@ moments then exist as a consequence of the decay of `f`.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open Electromagnetism.ThreeDimension
-
 open TimeAndSpace
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
 
-namespace Species
+namespace Plasma
 
-variable {s : Species} {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {N k : ℕ}
+end Plasma
+
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable {s : ChargedParticle} {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {N k : ℕ}
   {g : EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
 
 /-!
@@ -299,7 +299,9 @@ lemma IsKineticSolution.energy_balance_of_decaying
   rw [inner_eq_three]
   exact hm
 
-end Species
+end ClassicalMechanics.ChargedParticle
+
+namespace Plasma
 
 /-!
 
@@ -307,7 +309,7 @@ end Species
 
 -/
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → Species}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
   {N : ℕ}
 
@@ -338,7 +340,7 @@ private lemma deriv_time_sum {g : ι → Time → ℝ} {t : Time}
   simp [Time.deriv_eq]
 
 /-- The particle flux is a differentiable function of position. -/
-lemma HasDecayingVelocities.differentiable_particleFlux
+lemma _root_.KineticTheory.HasDecayingVelocities.differentiable_particleFlux
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasDecayingVelocities f N) (hN : 5 ≤ N)
     (t : Time) :
     Differentiable ℝ fun x => particleFlux (f t x) :=
@@ -346,7 +348,7 @@ lemma HasDecayingVelocities.differentiable_particleFlux
     hf.differentiable_moment_space (HasGrowthDegree.apply i) (by omega) t
 
 /-- The density is a differentiable function of time. -/
-lemma HasDecayingVelocities.differentiable_density
+lemma _root_.KineticTheory.HasDecayingVelocities.differentiable_density
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasDecayingVelocities f N) (hN : 5 ≤ N)
     (x : Space) :
     Differentiable ℝ fun t => density (f t x) := by

@@ -8,7 +8,7 @@ module
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-import Alpha.SpaceAndTime.Time.DerivativeIdentities
+import Alpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

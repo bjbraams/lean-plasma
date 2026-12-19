@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
 public import Alpha.Plasma.FluidModel.PressureEquation
-import Alpha.SpaceAndTime.Space.CrossProductIdentities
+import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # Closures of the fluid equations
@@ -34,9 +34,10 @@ collisions give no heat, the species is adiabatic with `γ = 5/3`.
 
 - `Plasma.IsBarotropicClosure.isAdiabaticClosure` : A power law of the density is adiabatic.
 - `Plasma.IsGyrotropicClosure.pressure_eq` : The scalar pressure is `(p∥ + 2 p⊥) / 3`.
-- `Plasma.Species.IsKineticSolution.isAdiabaticClosure` : The adiabatic law of a kinetic species.
-- `Plasma.Species.IsKineticSolution.heat_equation` : The equation for the temperature with heat
-  conduction.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.isAdiabaticClosure` : The adiabatic law of a
+  kinetic species.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.heat_equation` : The equation for the
+  temperature with heat conduction.
 
 ## iii. Table of contents
 
@@ -52,14 +53,12 @@ collisions give no heat, the species is adiabatic with `γ = 5/3`.
 
 @[expose] public section
 
-namespace Plasma
-
 open KineticTheory
-
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-
 open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
     KineticTheory.VelocityDistribution
+
+namespace Plasma
 
 /-!
 
@@ -183,10 +182,14 @@ lemma IsGyrotropicClosure.isScalarPressure (h : IsGyrotropicClosure B p p P) :
 
 -/
 
-namespace Species
+end Plasma
 
-variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : Species}
-  {E : ElectricField}
+namespace ClassicalMechanics.ChargedParticle
+
+open Plasma
+
+variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : ChargedParticle}
+  {E : ElectricField} {B : MagneticField} {p : Time → Space → ℝ}
 
 /-- The function `p` in a scalar pressure tensor is the pressure, a third of the trace. -/
 private lemma isScalarPressure_eq
@@ -273,6 +276,4 @@ lemma IsKineticSolution.heat_equation
   rw [hh, hneg] at he
   linear_combination he
 
-end Species
-
-end Plasma
+end ClassicalMechanics.ChargedParticle

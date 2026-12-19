@@ -58,7 +58,7 @@ open Electromagnetism Complex
 
 -/
 
-variable {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → Species) (n : ι → ℝ) (U : ι → ℝ)
+variable {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle) (n : ι → ℝ) (U : ι → ℝ)
 
 /-- The amplitudes of a longitudinal perturbation of cold streams satisfy the linearized continuity
 equation, the linearized momentum equation and Gauss's law. The streams have number densities `n i`

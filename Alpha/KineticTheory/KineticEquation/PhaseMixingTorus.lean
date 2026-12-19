@@ -33,11 +33,12 @@ phase space do not change.
 
 ## ii. Key results
 
-- `Plasma.torusStreaming` : The distribution function of free particles.
-- `Plasma.mFourierCoeff_density_torusStreaming` : The Fourier coefficients of the density.
-- `Plasma.tendsto_mFourierCoeff_density_torusStreaming` : Phase mixing.
-- `Plasma.norm_mFourierCoeff_density_torusStreaming_le` : The rate of decay for smooth functions.
-- `Plasma.eLpNorm_torusStreaming` : The conservation of the norms on phase space.
+- `KineticTheory.torusStreaming` : The distribution function of free particles.
+- `KineticTheory.mFourierCoeff_density_torusStreaming` : The Fourier coefficients of the density.
+- `KineticTheory.tendsto_mFourierCoeff_density_torusStreaming` : Phase mixing.
+- `KineticTheory.norm_mFourierCoeff_density_torusStreaming_le` : The rate of decay for smooth
+  functions.
+- `KineticTheory.eLpNorm_torusStreaming` : The conservation of the norms on phase space.
 
 ## iii. Table of contents
 
@@ -53,7 +54,7 @@ phase space do not change.
 
 @[expose] public section
 
-namespace Plasma
+namespace KineticTheory
 
 open Filter FourierTransform MeasureTheory Topology UnitAddTorus
 
@@ -319,4 +320,4 @@ lemma eLpNorm_torusStreaming {f : UnitAddTorus d × EuclideanSpace ℝ d → ℂ
       eLpNorm f p ((torusMeasure d).prod volume) :=
   eLpNorm_comp_measurePreserving hf (measurePreserving_torusStreaming L t)
 
-end Plasma
+end KineticTheory

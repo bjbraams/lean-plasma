@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.SpaceAndTime.Space.Integrals.Box
-public import Alpha.SpaceAndTime.Space.CrossProductIdentities
+public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 import ForMathlib.ParametricIntegral

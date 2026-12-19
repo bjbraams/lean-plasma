@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Relativity.Special.ChargedParticle.Momentum
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -126,7 +127,8 @@ noncomputable def relativisticSpeed (m c p : ℝ) : ℝ := c * p / √(m ^ 2 * c
 
 /-- The speed of a particle of species `s` with the momentum `p` is the relativistic speed that
 belongs to the magnitude of the momentum. -/
-lemma norm_relativisticVelocity_eq (s : Species) (c : SpeedOfLight) (p : EuclideanSpace ℝ (Fin 3)) :
+lemma norm_relativisticVelocity_eq (s : ChargedParticle) (c : SpeedOfLight)
+    (p : EuclideanSpace ℝ (Fin 3)) :
     ‖s.relativisticVelocity c p‖ = relativisticSpeed s.mass c ‖p‖ := by
   have hm := s.mass_pos
   have hc := c.pos
