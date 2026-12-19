@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.CauchyIntegralFourier
 public import Alpha.Plasma.Waves.ElectrostaticStability
-public import ForMathlib.CauchyIntegralFourier
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import ForMathlib.HalfPlaneRealValues
+import Alpha.Mathematics.ForMathlib.HalfPlaneRealValues
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Fourier.FourierTransformDeriv
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals

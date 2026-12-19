@@ -35,6 +35,10 @@ from `Plasma/KineticEquation/` to `KineticTheory/KineticEquation/` (Section 3.8)
 `Relativity` and `KineticTheory` do not import `Plasma`. `FluidDynamics/Magnetohydrodynamics/Basic`
 does so for `Plasma/FluidModel/Induction`.
 
+The separate library `ForMathlib` was then merged into `Alpha/`. The Bessel functions, the plasma
+dispersion function and `SoninePolynomial` are in `Mathematics/SpecialFunctions/`, the other modules
+in `Mathematics/ForMathlib/`, with unchanged file names.
+
 ## 1. Principles
 
 - Code that extends an object Physlib already has goes beside that object. Its local path mirrors

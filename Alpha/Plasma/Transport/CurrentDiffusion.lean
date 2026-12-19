@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.BesselJ
+public import Alpha.Mathematics.SpecialFunctions.BesselJ
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul

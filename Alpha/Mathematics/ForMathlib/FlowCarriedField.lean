@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.VolumePreservingFlow
+public import Alpha.Mathematics.ForMathlib.VolumePreservingFlow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.LinearAlgebra.Trace

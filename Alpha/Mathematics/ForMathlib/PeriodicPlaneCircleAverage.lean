@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PeriodicPlane
-import ForMathlib.ParametricIntegral
+public import Alpha.Mathematics.ForMathlib.PeriodicPlane
+import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.MeasureTheory.Integral.Prod

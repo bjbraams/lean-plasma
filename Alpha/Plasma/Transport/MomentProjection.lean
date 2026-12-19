@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.Collisions.TrialFunctions
 public import Mathlib.Analysis.SpecialFunctions.Exp
-import ForMathlib.MomentRelaxation
+import Alpha.Mathematics.ForMathlib.MomentRelaxation
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.LinearAlgebra.Dual.Lemmas

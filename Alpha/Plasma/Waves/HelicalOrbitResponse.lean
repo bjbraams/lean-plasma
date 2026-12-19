@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
 public import Alpha.Plasma.Waves.BernsteinModes
-public import ForMathlib.PlasmaDispersionFunction
-import ForMathlib.GaussianFourierMoments
-import ForMathlib.PlasmaDispersionSeries
+import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSeries
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!

@@ -5,11 +5,11 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.BesselJ
-public import ForMathlib.BesselWeight
+public import Alpha.Mathematics.SpecialFunctions.BesselJ
+public import Alpha.Mathematics.SpecialFunctions.BesselWeight
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import ForMathlib.BesselJIntegral
+import Alpha.Mathematics.SpecialFunctions.BesselJIntegral
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic

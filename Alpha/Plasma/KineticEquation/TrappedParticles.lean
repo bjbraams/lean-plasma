@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.AbelTransform
+public import Alpha.Mathematics.ForMathlib.AbelTransform
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper

@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.ParametricIntegral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Probability.Moments.Covariance
-public import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

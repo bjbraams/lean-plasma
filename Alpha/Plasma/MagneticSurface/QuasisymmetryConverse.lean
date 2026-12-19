@@ -8,8 +8,8 @@ module
 public import Alpha.Plasma.MagneticSurface.Quasisymmetry
 public import Alpha.Plasma.MagneticSurface.QuasisymmetryConditions
 public import Mathlib.NumberTheory.Real.Irrational
-import ForMathlib.MixedPartials
-import ForMathlib.TorusTransport
+import Alpha.Mathematics.ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.TorusTransport
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod

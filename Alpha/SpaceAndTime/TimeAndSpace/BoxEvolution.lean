@@ -8,8 +8,8 @@ module
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
+import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import ForMathlib.ParametricIntegral
 /-!
 
 # Time-dependent fields in a box

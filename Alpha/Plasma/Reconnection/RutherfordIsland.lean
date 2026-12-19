@@ -10,7 +10,7 @@ public import Alpha.Plasma.Reconnection.MagneticIsland
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt

@@ -5,11 +5,11 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionImaginary
 public import Alpha.Plasma.Equilibrium.PlasmaBeta
 public import Alpha.Plasma.Waves.DoubleAdiabaticWaves
 public import Alpha.Plasma.Waves.InductiveResponse
-public import ForMathlib.PlasmaDispersionImaginary
-import ForMathlib.GaussianFourierMoments
+import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 

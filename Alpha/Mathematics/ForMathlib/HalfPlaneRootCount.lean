@@ -8,8 +8,8 @@ module
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Analysis.Analytic.Order
 public import Mathlib.Analysis.Complex.Basic
-import ForMathlib.HalfPlaneRealValues
-import ForMathlib.QuantitativeZero
+import Alpha.Mathematics.ForMathlib.HalfPlaneRealValues
+import Alpha.Mathematics.ForMathlib.QuantitativeZero
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.UpperHalfPlane.Basic

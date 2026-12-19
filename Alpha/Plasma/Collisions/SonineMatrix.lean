@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.SoninePolynomial
 public import Alpha.Plasma.Collisions.PitchAngleScattering
 public import Alpha.Plasma.Collisions.TrialFunctions
 public import Alpha.SpaceAndTime.Space.CrossProduct
-public import ForMathlib.SoninePolynomial
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma

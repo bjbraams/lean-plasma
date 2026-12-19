@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.HalfLineFourier
+public import Alpha.Mathematics.ForMathlib.HalfLineFourier
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import ForMathlib.VolterraDecay
+import Alpha.Mathematics.ForMathlib.VolterraDecay
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.Analysis.Convolution
 /-!

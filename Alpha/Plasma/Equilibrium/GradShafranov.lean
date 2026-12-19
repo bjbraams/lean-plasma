@@ -7,7 +7,7 @@ module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Alpha.SpaceAndTime.Space.Cylindrical
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 

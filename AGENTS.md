@@ -10,7 +10,7 @@ shared defaults named there.
 - Follow the Mathlib conventions for names and style, with lines of at most 100
   characters. Give every declaration a docstring that states the mathematics or physics.
 - Use `public import` only for modules that the statements need.
-- Keep the entry points `Alpha.lean` and `ForMathlib.lean` sorted and complete.
+- Keep the entry point `Alpha.lean` sorted and complete.
 
 ## Build settings
 
@@ -40,8 +40,8 @@ both `Physlib` and `PhyslibAlpha`. Use the checkout in
   then refuses to import both, even indirectly ("environment already
   contains ..."). For the same reason do not import all of `PhyslibAlpha`
   together with TauCeti.
-- `ForMathlib/` must not import PhyslibAlpha, so it uses the TauCeti original.
-  Check for a clash when an `Alpha` module imports such a `ForMathlib` module.
+- `Alpha/Mathematics/` must not import PhyslibAlpha, so it uses the TauCeti original.
+  Check for a clash when a physics module imports such a module.
 - Physlib does not depend on the TauCeti package. For submission replace each
   TauCeti import as described under "Replacing TauCeti imports" below.
 
@@ -60,9 +60,11 @@ its status section up to date when targets are completed.
   example `Alpha/ClassicalMechanics/`, under the namespace of the Physlib object. Kinetic
   theory is in `Alpha/KineticTheory/` under the namespace `KineticTheory`. Code specific to
   plasma physics goes to `Alpha/Plasma/` under the namespace `Plasma`.
-- Place general mathematics intended for Mathlib or TauCeti in `ForMathlib/`
-  with `ForMathlib.lean` as its entry point. Keep these modules independent
-  of physics libraries. The modules of `Alpha/` may import them as needed.
+- Place general mathematics in `Alpha/Mathematics/`: special functions in
+  `SpecialFunctions/`, and material intended for Mathlib or TauCeti in `ForMathlib/`.
+  Keep these modules independent of physics: they import Mathlib, TauCeti and each
+  other only, and those of `ForMathlib/` import no other part of `Alpha/`. The physics
+  modules may import them as needed.
 
 ## Preparing physics for PhyslibAlpha
 
@@ -96,7 +98,7 @@ The handbook on the target branch can be newer than the pinned checkout.
 - Write for a physicist. Explain the model, physical meaning, assumptions,
   units, sign conventions and approximation regime. Match notation to the
   declarations. Document each public declaration so it stands on its own.
-- In all modules, also those of `ForMathlib/`, use a `/-! ... -/` header with a `#` title, a one-line
+- In all modules, also those of `Alpha/Mathematics/`, use a `/-! ... -/` header with a `#` title, a one-line
   summary, then `## i. Overview`, `## ii. Key results`,
   `## iii. Table of contents` and `## iv. References` in order. List the
   numbered sections in the contents. Use `## A. ...`, `### A.1. ...` and

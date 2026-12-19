@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
 public import Alpha.Plasma.Species.PlasmaFrequency
-public import ForMathlib.PlasmaDispersionFunction
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 

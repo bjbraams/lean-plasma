@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-public import ForMathlib.BesselJIntegral
+public import Alpha.Mathematics.SpecialFunctions.BesselJIntegral
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 /-!
 

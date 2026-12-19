@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.MagneticSurface.SurfaceAverage
 public import Alpha.Plasma.Transport.RadialBalance
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow

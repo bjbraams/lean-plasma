@@ -9,7 +9,7 @@ public import Alpha.Plasma.Equilibrium.GradShafranov
 public import Alpha.Plasma.MagneticSurface.StraightFieldLine
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Topology.Algebra.Order.LiminfLimsup
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.Calculus.DerivativeTest
 /-!
 

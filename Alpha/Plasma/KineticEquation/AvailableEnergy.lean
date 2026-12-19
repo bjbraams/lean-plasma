@@ -7,7 +7,7 @@ module
 
 public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 public import TauCeti.MeasureTheory.Function.SchwarzRearrangement
-import ForMathlib.Bathtub
+import Alpha.Mathematics.ForMathlib.Bathtub
 /-!
 
 # The energy available from a rearrangement of phase space

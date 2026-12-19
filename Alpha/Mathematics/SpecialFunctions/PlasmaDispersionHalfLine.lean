@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.HalfLineFourier
-public import ForMathlib.PlasmaDispersionFunction
-import ForMathlib.PlasmaDispersionAsymptotics
-import ForMathlib.PlasmaDispersionBoundary
+public import Alpha.Mathematics.ForMathlib.HalfLineFourier
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionAsymptotics
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionBoundary
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 /-!

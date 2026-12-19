@@ -7,8 +7,8 @@ module
 
 public import Alpha.Plasma.Equilibrium.GradShafranov
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
-import ForMathlib.FunctionalDependence
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.FunctionalDependence
+import Alpha.Mathematics.ForMathlib.MixedPartials
 /-!
 
 # Pressure and toroidal field function of an axisymmetric equilibrium

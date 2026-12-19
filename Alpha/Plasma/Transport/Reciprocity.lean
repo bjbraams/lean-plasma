@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.SkewResponse
+public import Alpha.Mathematics.ForMathlib.SkewResponse
 /-!
 
 # Reciprocity of transport coefficients in a magnetic field

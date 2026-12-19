@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PeriodicPlaneCircleAverage
+public import Alpha.Mathematics.ForMathlib.PeriodicPlaneCircleAverage
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 /-!

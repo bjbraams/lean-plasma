@@ -8,9 +8,9 @@ module
 public import Alpha.Plasma.MagneticSurface.StraightFieldLine
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.Real.Irrational
-import ForMathlib.MixedPartials
-import ForMathlib.TorusSmallDivisor
-import ForMathlib.TorusTransport
+import Alpha.Mathematics.ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.TorusSmallDivisor
+import Alpha.Mathematics.ForMathlib.TorusTransport
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

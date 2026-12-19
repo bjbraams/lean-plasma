@@ -5,13 +5,13 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.HalfLineFourier
 public import Alpha.Plasma.Waves.LandauInitialValue
-public import ForMathlib.HalfLineFourier
+import Alpha.Mathematics.ForMathlib.VolterraResidues
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionBoundary
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionHalfLine
 import Alpha.Plasma.Waves.ElectrostaticStability
 import Alpha.Plasma.Waves.LandauDamping
-import ForMathlib.PlasmaDispersionBoundary
-import ForMathlib.PlasmaDispersionHalfLine
-import ForMathlib.VolterraResidues
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Complex.CauchyIntegral
 /-!

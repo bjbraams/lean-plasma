@@ -31,9 +31,9 @@ The drift across the surfaces is left out here.
 
 - `Plasma.tokamakField` : The field strength along a field line.
 - `Plasma.tokamakField_le` : Its maximum.
-- `ClassicalMechanics.MirrorOrbit.tokamak_trapped` : Trapped orbits.
-- `ClassicalMechanics.MirrorOrbit.tokamak_passing` : Passing orbits.
-- `ClassicalMechanics.MirrorOrbit.tokamak_marginal` : Marginal orbits.
+- `Plasma.MirrorOrbit.tokamak_trapped` : Trapped orbits.
+- `Plasma.MirrorOrbit.tokamak_passing` : Passing orbits.
+- `Plasma.MirrorOrbit.tokamak_marginal` : Marginal orbits.
 
 ## iii. Table of contents
 

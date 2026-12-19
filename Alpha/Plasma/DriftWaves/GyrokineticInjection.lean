@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 public import Alpha.Plasma.DriftWaves.FreeEnergyInjection
 public import Alpha.Plasma.KineticEquation.GyrokineticFreeEnergy
-import ForMathlib.GaussianFourierMoments
+import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 /-!

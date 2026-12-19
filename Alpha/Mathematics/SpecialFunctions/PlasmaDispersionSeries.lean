@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PlasmaDispersionFunction
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral

@@ -7,10 +7,10 @@ module
 
 public import Alpha.Plasma.KineticEquation.VlasovPoisson
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
-import ForMathlib.ParametricIntegral
 import Alpha.KineticTheory.KineticEquation.Casimir
-import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
+import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Alpha.SpaceAndTime.Space.CrossProduct
+import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 
 # Conservation of energy in a periodic plasma

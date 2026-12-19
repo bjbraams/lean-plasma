@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.BesselJ
 public import Alpha.Plasma.Waves.BernsteinModes
-public import ForMathlib.BesselJ
-import ForMathlib.BesselJGaussian
+import Alpha.Mathematics.SpecialFunctions.BesselJGaussian
 /-!
 
 # The polarization of a magnetized plasma

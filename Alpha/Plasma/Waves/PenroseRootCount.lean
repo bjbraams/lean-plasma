@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.Waves.PenroseCriterion
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Analysis.Analytic.Order
-import ForMathlib.HalfPlaneRootCount
+import Alpha.Mathematics.ForMathlib.HalfPlaneRootCount
 import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex

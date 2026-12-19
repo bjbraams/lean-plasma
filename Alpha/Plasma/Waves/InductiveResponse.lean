@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.BesselWeightTransverse
 public import Alpha.Plasma.Waves.HelicalOrbitResponse
-public import ForMathlib.BesselWeightTransverse
-import ForMathlib.GaussianFourierMoments
+import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 

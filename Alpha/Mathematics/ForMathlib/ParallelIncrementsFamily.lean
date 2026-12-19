@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.ParallelIncrements
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import ForMathlib.ParallelIncrements
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!

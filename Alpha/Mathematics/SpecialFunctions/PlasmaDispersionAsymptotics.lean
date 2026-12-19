@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PlasmaDispersionFunction
-import ForMathlib.PlasmaDispersionSeries
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSeries
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper

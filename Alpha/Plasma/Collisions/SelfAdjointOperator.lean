@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.ClosedForm
 public import Alpha.Plasma.Collisions.TrialFunctions
-public import ForMathlib.ClosedForm
 public import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff

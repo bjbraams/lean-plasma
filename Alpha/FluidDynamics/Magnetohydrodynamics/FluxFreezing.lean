@@ -8,7 +8,7 @@ module
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
-import ForMathlib.FlowCarriedField
+import Alpha.Mathematics.ForMathlib.FlowCarriedField
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

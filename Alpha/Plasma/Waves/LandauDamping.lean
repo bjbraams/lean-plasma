@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Waves.LandauDielectric
-import ForMathlib.PlasmaDispersionRoot
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionRoot
 /-!
 
 # Landau damping of long plasma waves

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.BesselWeight
+public import Alpha.Mathematics.SpecialFunctions.BesselWeight
 import TauCeti.Analysis.SpecialFunctions.BesselI
 /-!
 

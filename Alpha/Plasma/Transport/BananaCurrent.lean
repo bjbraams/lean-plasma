@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Transport.BananaDiffusion
-import ForMathlib.GaussianFourierMoments
+import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.Gamma

@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.ForcedOscillator
 public import Alpha.Plasma.Magnetohydrodynamics.Reduced
-public import ForMathlib.ForcedOscillator
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper

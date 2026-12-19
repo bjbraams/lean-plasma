@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.WeakGradient
 public import Alpha.Plasma.Collisions.LinearizedLandau
-public import ForMathlib.WeakGradient
-import ForMathlib.ParallelIncrementsFamily
+import Alpha.Mathematics.ForMathlib.ParallelIncrementsFamily
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 /-!

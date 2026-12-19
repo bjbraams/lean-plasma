@@ -586,7 +586,7 @@ families.
 $\mathcal D'(z)=1-2z\mathcal D(z)$. The formula in ZFUN.1 therefore gives a definition
 that uses pinned dependencies only. The sibling project lean-DLMF has the Faddeeva
 function $w$ and its Cauchy integral, see B6. The function $Z$ itself is general
-mathematics and belongs in `ForMathlib/`.
+mathematics and belongs in `Alpha/Mathematics/SpecialFunctions/`.
 
 - **ZFUN.1** [D1] Define $Z(z)=i\sqrt\pi e^{-z^2}-2\mathcal D(z)$. Prove that it is entire,
   that $Z(0)=i\sqrt\pi$ and that $Z'(z)=-2(1+zZ(z))$. *Needs* B6.

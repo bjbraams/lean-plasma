@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.PeriodicPlaneWave
 public import Alpha.Plasma.DriftWaves.HasegawaWakatani
-public import ForMathlib.PeriodicPlaneWave
 import Mathlib.Analysis.Complex.Polynomial.Basic
 /-!
 

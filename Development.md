@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 295 modules in `Alpha/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 348 modules in `Alpha/`, of which 53 are in `Alpha/Mathematics/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -278,8 +278,8 @@ signs, units or hypotheses differ, record the change of convention.
 
 ## 8. Placement and submission
 
-Physics is developed in `Alpha/`, which mirrors the layout of `PhyslibAlpha/`, and general mathematics in `ForMathlib/`, which does not
-import physics. A candidate for Mathlib needs a dependency path through Mathlib alone.
+The code is developed in `Alpha/`, which mirrors the layout of `PhyslibAlpha/`. General
+mathematics is in `Alpha/Mathematics/`, which does not import physics. A candidate for Mathlib needs a dependency path through Mathlib alone.
 
 TauCeti may be imported freely during development. When PhyslibAlpha already has a copy of
 a TauCeti module, physics code imports that copy, because Lean refuses to load both

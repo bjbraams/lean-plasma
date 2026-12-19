@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PeriodicPlaneWave
+public import Alpha.Mathematics.ForMathlib.PeriodicPlaneWave
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 /-!
 

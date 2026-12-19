@@ -9,9 +9,9 @@ public import Alpha.Plasma.MagneticSurface.Omnigenity
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.NumberTheory.Real.Irrational
-import ForMathlib.AbelSublevel
-import ForMathlib.AnalyticMaximum
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.AbelSublevel
+import Alpha.Mathematics.ForMathlib.AnalyticMaximum
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.FDeriv.Analytic

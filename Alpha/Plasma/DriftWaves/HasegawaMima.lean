@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PeriodicPlane
+public import Alpha.Mathematics.ForMathlib.PeriodicPlane
 import Mathlib.Analysis.Calculus.MeanValue
 /-!
 

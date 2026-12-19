@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.Collisions.MaxwellianRigidity
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import ForMathlib.ParallelIncrementsFamily
+import Alpha.Mathematics.ForMathlib.ParallelIncrementsFamily
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 /-!

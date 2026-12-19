@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.Transport.BananaRegime
 public import Alpha.Plasma.Transport.BounceAveragedResponse
 public import Alpha.Plasma.Transport.CircularTrappedFraction
-import ForMathlib.GaussianFourierMoments
+import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Gamma
 /-!

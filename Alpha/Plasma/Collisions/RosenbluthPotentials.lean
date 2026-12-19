@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.NewtonPotential
 public import Alpha.Plasma.Collisions.LandauOperator
-public import ForMathlib.NewtonPotential
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv

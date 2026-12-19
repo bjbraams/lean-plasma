@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.Collisions.EntropyProduction
 public import Alpha.Plasma.Species.ThermalGyroradius
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import ForMathlib.ParallelIncrementsFamily
+import Alpha.Mathematics.ForMathlib.ParallelIncrementsFamily
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Measure.OpenPos
 /-!

@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.ForMathlib.PeriodicPlaneTruncation
 public import Alpha.Plasma.DriftWaves.HasegawaMima
-public import ForMathlib.PeriodicPlaneTruncation
 /-!
 
 # Truncations of the Hasegawa–Mima equation

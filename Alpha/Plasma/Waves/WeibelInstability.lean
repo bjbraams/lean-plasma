@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PlasmaDispersionImaginary
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionImaginary
 public import Alpha.Plasma.Waves.LandauDielectric
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral

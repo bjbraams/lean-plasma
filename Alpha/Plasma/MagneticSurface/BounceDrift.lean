@@ -10,8 +10,8 @@ public import Alpha.Plasma.MagneticSurface.StraightFieldLine
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import ForMathlib.InverseSqrtIntegral
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.InverseSqrtIntegral
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue

@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PlasmaDispersionFunction
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
 /-!
 
 # The plasma dispersion function in terms of the squared argument

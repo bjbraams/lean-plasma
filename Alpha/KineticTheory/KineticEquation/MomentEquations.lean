@@ -7,8 +7,8 @@ module
 
 public import Alpha.KineticTheory.VelocityDistribution.Moments
 public import Alpha.KineticTheory.KineticEquation.Basic
+import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Alpha.SpaceAndTime.Space.CrossProduct
-import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
 

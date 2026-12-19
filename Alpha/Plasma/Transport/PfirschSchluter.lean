@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.Equilibrium.GradShafranov
 public import Alpha.Plasma.MagneticSurface.SurfaceAverage
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.MixedPartials
 import Alpha.Plasma.Transport.IntrinsicAmbipolarity
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

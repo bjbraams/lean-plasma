@@ -8,14 +8,14 @@ module
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
 public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Physlib.Mathematics.Calculus.Divergence
-import ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.MixedPartials
+import Alpha.Mathematics.ForMathlib.ParametricIntegral
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
-import ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The drift-kinetic equation

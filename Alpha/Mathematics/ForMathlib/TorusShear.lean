@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.TorusTransport
+public import Alpha.Mathematics.ForMathlib.TorusTransport
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import ForMathlib.ParametricIntegral
+import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.ContDiff.Bounds

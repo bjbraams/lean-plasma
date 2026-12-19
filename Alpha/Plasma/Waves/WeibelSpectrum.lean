@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Waves.WeibelInstability
-import ForMathlib.PlasmaDispersionSquare
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSquare
 /-!
 
 # Growing transverse waves do not oscillate

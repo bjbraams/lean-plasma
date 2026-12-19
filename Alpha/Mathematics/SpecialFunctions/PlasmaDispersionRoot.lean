@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.PlasmaDispersionFunction
-import ForMathlib.PlasmaDispersionAsymptotics
-import ForMathlib.PlasmaDispersionBoundary
-import ForMathlib.QuantitativeZero
+public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
+import Alpha.Mathematics.ForMathlib.QuantitativeZero
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionAsymptotics
+import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionBoundary
 import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 
@@ -27,8 +27,9 @@ a simple zero near `z = 1 / (√2 d)`. In terms of `w = √2 d z` its real and i
 The imaginary part is smaller than every power of `d`. It cannot be found from the expansion of
 `Z` in powers of `1 / z`, because the error of the expansion is larger. The proof first finds a
 number `x` at which the real part of the equation holds. The imaginary part at `x` is exactly
-`√π x exp (-x²)`. The theorem on the displacement of a zero in `ForMathlib.QuantitativeZero` then
-gives the zero with an error that is small relative to the imaginary displacement.
+`√π x exp (-x²)`. The theorem on the displacement of a zero in
+`Alpha.Mathematics.ForMathlib.QuantitativeZero` then gives the zero with an error that is small
+relative to the imaginary displacement.
 
 ## ii. Key results
 

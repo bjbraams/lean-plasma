@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import ForMathlib.BesselWeight
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
+public import Alpha.Mathematics.SpecialFunctions.BesselWeight
 public import Alpha.Plasma.Species.PlasmaFrequency
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform

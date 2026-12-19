@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
+public import Alpha.Mathematics.SpecialFunctions.BesselJ
 public import Alpha.SpaceAndTime.Space.Cylindrical
-public import ForMathlib.BesselJ
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 /-!
 
