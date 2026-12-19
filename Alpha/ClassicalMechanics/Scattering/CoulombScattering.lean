@@ -30,12 +30,13 @@ plasma the upper cutoff is of the order of the Debye length, which is a separate
 
 ## ii. Key results
 
-- `Plasma.coulombDeflection` : The deflection angle.
-- `Plasma.one_sub_cos_coulombDeflection` : The fraction of the momentum that is lost.
-- `Plasma.momentumTransferCrossSection` : The cross section with cutoffs.
-- `Plasma.momentumTransferCrossSection_eq` : Its value.
-- `Plasma.tendsto_momentumTransferCrossSection` : The divergence for large impact parameters.
-- `Plasma.momentumTransferCrossSection_bounds` : The leading logarithmic approximation.
+- `ClassicalMechanics.coulombDeflection` : The deflection angle.
+- `ClassicalMechanics.one_sub_cos_coulombDeflection` : The fraction of the momentum that is lost.
+- `ClassicalMechanics.momentumTransferCrossSection` : The cross section with cutoffs.
+- `ClassicalMechanics.momentumTransferCrossSection_eq` : Its value.
+- `ClassicalMechanics.tendsto_momentumTransferCrossSection` : The divergence for large impact
+  parameters.
+- `ClassicalMechanics.momentumTransferCrossSection_bounds` : The leading logarithmic approximation.
 
 ## iii. Table of contents
 
@@ -53,7 +54,7 @@ plasma the upper cutoff is of the order of the Debye length, which is a separate
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
 open Filter Topology
 
@@ -164,4 +165,4 @@ lemma momentumTransferCrossSection_bounds {b₉₀ b₁ b₂ : ℝ} (h : b₉₀
   · nlinarith [mul_le_mul_of_nonneg_left h4 h0.le, mul_nonneg h0.le h3]
   · nlinarith [mul_le_mul_of_nonneg_left h5 h0.le]
 
-end Plasma
+end ClassicalMechanics

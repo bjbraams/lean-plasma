@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Collisions.CoulombScattering
+public import Alpha.ClassicalMechanics.Scattering.CoulombScattering
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 import Mathlib.Analysis.Calculus.MeanValue
@@ -32,11 +32,13 @@ is the same for attraction and repulsion.
 
 ## ii. Key results
 
-- `Plasma.IsCoulombScattering` : A scattering orbit.
-- `Plasma.IsCoulombScattering.angularMomentum_eq` : The conservation of angular momentum.
-- `Plasma.IsCoulombScattering.energy_eq` : The conservation of energy.
-- `Plasma.IsCoulombScattering.lenz_eq` : The conservation of the Laplace-Runge-Lenz vector.
-- `Plasma.IsCoulombScattering.tan_half_angle` : The angle of deflection.
+- `ClassicalMechanics.IsCoulombScattering` : A scattering orbit.
+- `ClassicalMechanics.IsCoulombScattering.angularMomentum_eq` : The conservation of angular
+  momentum.
+- `ClassicalMechanics.IsCoulombScattering.energy_eq` : The conservation of energy.
+- `ClassicalMechanics.IsCoulombScattering.lenz_eq` : The conservation of the
+  Laplace-Runge-Lenz vector.
+- `ClassicalMechanics.IsCoulombScattering.tan_half_angle` : The angle of deflection.
 
 ## iii. Table of contents
 
@@ -53,7 +55,7 @@ is the same for attraction and repulsion.
 
 @[expose] public section
 
-namespace Plasma
+namespace ClassicalMechanics
 
 open Filter InnerProductSpace Matrix Space Topology
 
@@ -382,4 +384,4 @@ lemma tan_half_angle (h : IsCoulombScattering m K r v vi vf) {b : ℝ} (hb : 0 <
 
 end IsCoulombScattering
 
-end Plasma
+end ClassicalMechanics

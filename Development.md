@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 348 modules in `Alpha/`, of which 53 are in `Alpha/Mathematics/`. The full build gives no errors
+consists of 352 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 

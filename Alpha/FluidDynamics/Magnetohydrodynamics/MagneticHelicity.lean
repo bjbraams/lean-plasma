@@ -102,7 +102,7 @@ lemma curl_add_grad (hA : Differentiable ℝ A) (hχ : ContDiff ℝ 2 χ) :
 /-- The product of a gradient and a curl is a divergence. -/
 lemma div_smul_curl (hA : ContDiff ℝ 2 A) (hχ : Differentiable ℝ χ) (x : Space) :
     (∇ ⬝ fun x => χ x • (∇ ⨯ A) x) x = ⟪∇ χ x, (∇ ⨯ A) x⟫_ℝ := by
-  rw [div_fun_smul _ _ hχ ((contDiff_space_curl (n := 1) hA).differentiable one_ne_zero),
+  rw [div_fun_smul _ _ hχ ((contDiff_curl (n := 1) hA).differentiable one_ne_zero),
     congrFun (div_of_curl_eq_zero A hA) x]
   simp
 
@@ -112,7 +112,7 @@ lemma integral_inner_grad_curl (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ)
     ∫ y in Set.Icc a b, ⟪∇ χ (pointOfCoord y), (∇ ⨯ A) (pointOfCoord y)⟫_ℝ =
       boxFlux (fun x => χ x • (∇ ⨯ A) x) a b := by
   have hv : ContDiff ℝ 1 fun x => χ x • (∇ ⨯ A) x :=
-    (hχ.of_le one_le_two).smul (contDiff_space_curl (n := 1) hA)
+    (hχ.of_le one_le_two).smul (contDiff_curl (n := 1) hA)
   rw [← integral_box_div_eq_boxFlux (contDiff_euclidean.mp hv) hab]
   simp only [div_smul_curl hA (hχ.differentiable two_ne_zero)]
 
@@ -120,7 +120,7 @@ lemma integral_inner_grad_curl (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ)
 lemma magneticHelicity_add_grad (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ) (hab : a ≤ b) :
     magneticHelicity (fun x => A x + ∇ χ x) a b =
       magneticHelicity A a b + boxFlux (fun x => χ x • (∇ ⨯ A) x) a b := by
-  have hB := (contDiff_space_curl (n := 1) hA).continuous
+  have hB := (contDiff_curl (n := 1) hA).continuous
   rw [← integral_inner_grad_curl hA hχ hab, magneticHelicity, magneticHelicity,
     ← integral_add (integrableOn_box (hA.continuous.inner hB) a b)
       (integrableOn_box ((Space.contDiff_grad (n := 1) hχ).continuous.inner hB) a b),
@@ -178,7 +178,7 @@ lemma magneticHelicity_add_grad_of_increment (hA : ContDiff ℝ 2 A) (hχ : Cont
         ?_)).continuousOn.integrableOn_compact isCompact_Icc
       exact Continuous.finInsertNth j continuous_const continuous_id
     have hBc : Continuous fun x => (∇ ⨯ A) x j :=
-      (contDiff_euclidean.mp (contDiff_space_curl (n := 1) hA) j).continuous
+      (contDiff_euclidean.mp (contDiff_curl (n := 1) hA) j).continuous
     simp only [PiLp.smul_apply, smul_eq_mul, hBj, hχj, add_mul]
     rw [integral_add (hc (fun x => χ x * (∇ ⨯ A) x j) (hχ.continuous.mul hBc))
       ((hc _ hBc).const_mul c), add_sub_cancel_left, integral_const_mul]
@@ -209,7 +209,7 @@ lemma deriv_inner_vectorPotential_magneticField (hφ : ContDiff ℝ 2 ↿φ) (hA
   have hAt : ContDiff ℝ 2 (A t) := contDiff_fixedTime hA t
   have hφt : ContDiff ℝ 2 (φ t) := contDiff_fixedTime hφ t
   have dD : Differentiable ℝ D := time_deriv_differentiable_space hA t
-  have dB : Differentiable ℝ B := (contDiff_space_curl (n := 1) hAt).differentiable one_ne_zero
+  have dB : Differentiable ℝ B := (contDiff_curl (n := 1) hAt).differentiable one_ne_zero
   have dg : Differentiable ℝ (∇ (φ t)) :=
     (Space.contDiff_grad (n := 1) hφt).differentiable one_ne_zero
   have dE : Differentiable ℝ E := dg.neg.sub dD
@@ -260,7 +260,7 @@ lemma deriv_magneticHelicity (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 �
             magneticFieldOfPotential A t (pointOfCoord y)⟫_ℝ := by
   have hAt : ContDiff ℝ 2 (A t) := contDiff_fixedTime hA t
   have hφt : ContDiff ℝ 2 (φ t) := contDiff_fixedTime hφ t
-  have cB : ContDiff ℝ 1 (magneticFieldOfPotential A t) := contDiff_space_curl (n := 1) hAt
+  have cB : ContDiff ℝ 1 (magneticFieldOfPotential A t) := contDiff_curl (n := 1) hAt
   have cE : ContDiff ℝ 1 (electricFieldOfPotentials φ A t) :=
     (Space.contDiff_grad (n := 1) hφt).neg.sub
       (contDiff_fixedTime (contDiff_uncurry_time_deriv (n := 1) hA) t)
@@ -398,8 +398,8 @@ faces. -/
 lemma relativeHelicity_eq (hA : ContDiff ℝ 2 A) (hA' : ContDiff ℝ 2 A') (hab : a ≤ b) :
     relativeHelicity A A' a b = magneticHelicity A a b - magneticHelicity A' a b +
       boxFlux (fun x => A x ⨯ₑ₃ A' x) a b := by
-  have hB := (contDiff_space_curl (n := 1) hA).continuous
-  have hB' := (contDiff_space_curl (n := 1) hA').continuous
+  have hB := (contDiff_curl (n := 1) hA).continuous
+  have hB' := (contDiff_curl (n := 1) hA').continuous
   rw [← integral_box_div_eq_boxFlux (contDiff_euclidean.mp
     ((contDiff_fun_cross hA hA').of_le one_le_two)) hab, magneticHelicity, magneticHelicity,
     ← integral_sub (integrableOn_box (hA.continuous.inner hB) a b)
@@ -422,8 +422,8 @@ lemma relativeHelicity_gauge_invariant (hA : ContDiff ℝ 2 A) (hA' : ContDiff �
       relativeHelicity A A' a b := by
   have dA := hA.differentiable two_ne_zero
   have dA' := hA'.differentiable two_ne_zero
-  have hB0 := (contDiff_space_curl (n := 1) hA).continuous
-  have hB0' := (contDiff_space_curl (n := 1) hA').continuous
+  have hB0 := (contDiff_curl (n := 1) hA).continuous
+  have hB0' := (contDiff_curl (n := 1) hA').continuous
   have hcurl : (∇ ⨯ fun x => A x - A' x) = fun x => (∇ ⨯ A) x - (∇ ⨯ A') x := curl_sub A A' dA dA'
   have hgrad (x : Space) : ∇ (fun x => χ x + χ' x) x = ∇ χ x + ∇ χ' x :=
     congrFun (grad_add χ χ' (hχ.differentiable two_ne_zero) (hχ'.differentiable two_ne_zero)) x

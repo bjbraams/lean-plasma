@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
+public import Alpha.SpaceAndTime.Space.Axisymmetric
 import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
@@ -29,8 +30,6 @@ The guiding center has a separate canonical angular momentum, the moment about t
 
 ## ii. Key results
 
-- `ClassicalMechanics.IsAxisymmetricScalar`, `ClassicalMechanics.IsAxisymmetricVector` : Fields with
-  rotational symmetry.
 - `ClassicalMechanics.ChargedParticle.canonicalAngularMomentum` : The canonical angular momentum.
 - `ClassicalMechanics.ChargedParticle.IsSolution.canonicalAngularMomentum_eq` : It is constant.
 - `ClassicalMechanics.ChargedParticle.abs_poloidalFlux_sub_le` : The bound on the excursion.
@@ -40,7 +39,7 @@ The guiding center has a separate canonical angular momentum, the moment about t
 
 ## iii. Table of contents
 
-- A. Rotational symmetry
+- A. The axial moment along a path
 - B. The canonical angular momentum of a particle
 - C. Excursions from a flux surface
 - D. The guiding center
@@ -59,44 +58,9 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 
 /-!
 
-## A. Rotational symmetry
+## A. The axial moment along a path
 
 -/
-
-/-- The derivative `x ∂_y f - y ∂_x f` of a function with respect to the angle about the `z` axis.
--/
-noncomputable def angularDeriv (f : Space → ℝ) (x : Space) : ℝ :=
-  x 0 * ∂[1] f x - x 1 * ∂[0] f x
-
-/-- The scalar field `f` has rotational symmetry about the `z` axis. -/
-def IsAxisymmetricScalar (f : Space → ℝ) : Prop := ∀ x, angularDeriv f x = 0
-
-/-- The vector field `v` has rotational symmetry about the `z` axis. Its Cartesian components rotate
-with the angle. -/
-structure IsAxisymmetricVector (v : Space → EuclideanSpace ℝ (Fin 3)) : Prop where
-  /-- The rotation of the first component. -/
-  zero : ∀ x, angularDeriv (fun x => v x 0) x = -v x 1
-  /-- The rotation of the second component. -/
-  one : ∀ x, angularDeriv (fun x => v x 1) x = v x 0
-  /-- The third component does not change. -/
-  two : ∀ x, angularDeriv (fun x => v x 2) x = 0
-
-/-- The moment `x v_y - y v_x` of a vector about the `z` axis. For the vector potential this is the
-poloidal flux function `R A_φ`. -/
-noncomputable def axialMoment (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  x 0 * v 1 - x 1 * v 0
-
-/-- The moment about the axis is at most the product of the distance from the axis and the length of
-the vector. -/
-lemma abs_axialMoment_le (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
-    |axialMoment x v| ≤ √(x 0 ^ 2 + x 1 ^ 2) * ‖v‖ := by
-  have h1 : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, inner_eq_three]
-    ring
-  refine abs_le_of_sq_le_sq ?_ (by positivity)
-  rw [mul_pow, Real.sq_sqrt (by positivity), h1, axialMoment]
-  nlinarith [sq_nonneg (x 0 * v 0 + x 1 * v 1), mul_nonneg (sq_nonneg (x 0)) (sq_nonneg (v 2)),
-    mul_nonneg (sq_nonneg (x 1)) (sq_nonneg (v 2))]
 
 /-- The time derivative of the axial moment `x P_y - y P_x` of a momentum along a path, by the
 product rule. -/

@@ -26,7 +26,10 @@ public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
 public import Alpha.ClassicalMechanics.ChargedParticle.TrajectoryCurve
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 public import Alpha.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
+public import Alpha.ClassicalMechanics.Scattering.CoulombOrbit
+public import Alpha.ClassicalMechanics.Scattering.CoulombScattering
 public import Alpha.Electromagnetism.Kinematics.ElectricField
+public import Alpha.Electromagnetism.Kinematics.FieldsOfPotentials
 public import Alpha.Electromagnetism.PointParticle.Radiation.Decay
 public import Alpha.Electromagnetism.PointParticle.Radiation.Orbit
 public import Alpha.Electromagnetism.PointParticle.Radiation.Power
@@ -72,7 +75,6 @@ public import Alpha.KineticTheory.VelocityDistribution.Basic
 public import Alpha.KineticTheory.VelocityDistribution.Gaussian
 public import Alpha.KineticTheory.VelocityDistribution.Moments
 public import Alpha.KineticTheory.VelocityDistribution.RelativeEntropy
-public import Alpha.KineticTheory.VelocityDistribution.SonineMoments
 public import Alpha.Mathematics.ForMathlib.AbelSublevel
 public import Alpha.Mathematics.ForMathlib.AbelTransform
 public import Alpha.Mathematics.ForMathlib.AnalyticMaximum
@@ -117,6 +119,7 @@ public import Alpha.Mathematics.SpecialFunctions.BesselJGaussian
 public import Alpha.Mathematics.SpecialFunctions.BesselJIntegral
 public import Alpha.Mathematics.SpecialFunctions.BesselWeight
 public import Alpha.Mathematics.SpecialFunctions.BesselWeightTransverse
+public import Alpha.Mathematics.SpecialFunctions.EllipticIntegral
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionAsymptotics
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionBoundary
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
@@ -125,9 +128,8 @@ public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionImaginary
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionRoot
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSeries
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSquare
+public import Alpha.Mathematics.SpecialFunctions.SonineMoments
 public import Alpha.Mathematics.SpecialFunctions.SoninePolynomial
-public import Alpha.Plasma.Collisions.CoulombOrbit
-public import Alpha.Plasma.Collisions.CoulombScattering
 public import Alpha.Plasma.Collisions.DreicerField
 public import Alpha.Plasma.Collisions.EntropyProduction
 public import Alpha.Plasma.Collisions.LandauOperator
@@ -338,9 +340,11 @@ public import Alpha.Relativity.Special.ChargedParticle.FourVelocity
 public import Alpha.Relativity.Special.ChargedParticle.Momentum
 public import Alpha.Relativity.Special.ChargedParticle.UniformMagneticField
 public import Alpha.Relativity.Special.Worldline.Basic
+public import Alpha.SpaceAndTime.Space.Axisymmetric
 public import Alpha.SpaceAndTime.Space.AxisymmetricMap
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Alpha.SpaceAndTime.Space.Cylindrical
+public import Alpha.SpaceAndTime.Space.Derivatives.ContDiff
 public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Alpha.SpaceAndTime.Time.Derivatives

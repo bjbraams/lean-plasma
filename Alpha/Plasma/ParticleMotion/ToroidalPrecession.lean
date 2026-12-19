@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Mathematics.SpecialFunctions.EllipticIntegral
 public import Alpha.Plasma.ParticleMotion.BananaOrbit
 public import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -54,7 +55,6 @@ terms of the order `ε`.
 
 ## ii. Key results
 
-- `Plasma.completeEllipticE` : The complete elliptic integral of the second kind.
 - `Plasma.integral_sqrt_pendulum`, `Plasma.integral_mul_sin_pendulum` : Integrals over a bounce.
 - `Plasma.inner_drift_fieldLineLabel` : The drift of the field-line label.
 - `Plasma.abs_toroidalPrecession_sub_le` : The precession frequency.
@@ -88,20 +88,6 @@ open MeasureTheory Set Filter Topology Real
 ## A. Integrals over a bounce
 
 -/
-
-/-- The complete elliptic integral of the second kind as a function of the parameter `k`, which is
-the square of the modulus. -/
-noncomputable def completeEllipticE (k : ℝ) : ℝ :=
-  ∫ φ in (0 : ℝ)..Real.pi / 2, √(1 - k * Real.sin φ ^ 2)
-
-/-- The value at zero is `π / 2`. -/
-lemma completeEllipticE_zero : completeEllipticE 0 = Real.pi / 2 := by
-  simp [completeEllipticE]
-
-/-- The complete elliptic integral of the second kind is continuous. -/
-lemma continuous_completeEllipticE : Continuous completeEllipticE :=
-  intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-    (f := fun k φ => √(1 - k * Real.sin φ ^ 2)) (by fun_prop) _ _
 
 /-- For `0 < k < 1` the integral of `√(k - sin² (θ / 2))` over the angles of a trapped particle is
 `4 (E(k) - (1 - k) K(k))`. -/

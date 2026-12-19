@@ -39,6 +39,17 @@ The separate library `ForMathlib` was then merged into `Alpha/`. The Bessel func
 dispersion function and `SoninePolynomial` are in `Mathematics/SpecialFunctions/`, the other modules
 in `Mathematics/ForMathlib/`, with unchanged file names.
 
+The following definitions and modules moved last.
+
+| From | To | Namespace |
+|---|---|---|
+| `AxisymmetricMomentum` (`angularDeriv`, `IsAxisymmetricScalar`, `IsAxisymmetricVector`, `axialMoment`) | `SpaceAndTime/Space/Axisymmetric` | `Space` |
+| `BoxEvolution` (`contDiff_space_curl`, `contDiff_space_div`) | `SpaceAndTime/Space/Derivatives/ContDiff` (`contDiff_curl`, `contDiff_div`) | `Space` |
+| `ToroidalPrecession` (`completeEllipticE`) | `Mathematics/SpecialFunctions/EllipticIntegral` | `Real` |
+| `KineticTheory/VelocityDistribution/SonineMoments` | `Mathematics/SpecialFunctions/SonineMoments` | none |
+| `CanonicalMomentum` (`electricFieldOfPotentials`, `magneticFieldOfPotential`) | `Electromagnetism/Kinematics/FieldsOfPotentials` | `Electromagnetism` |
+| `Plasma/Collisions/CoulombScattering`, `CoulombOrbit` | `ClassicalMechanics/Scattering/` | `ClassicalMechanics` |
+
 ## 1. Principles
 
 - Code that extends an object Physlib already has goes beside that object. Its local path mirrors
@@ -212,7 +223,7 @@ Namespace `Plasma`, upstream `PhyslibAlpha/Plasma/`.
 | `Magnetohydrodynamics` (ballooning, kink, Suydam, Newcomb, reduced MHD, double-adiabatic) | 13 | `FluidDynamics/Magnetohydrodynamics` |
 | `FluidModel` (species fluids, closures, Ohm's law, induction) | 6 | `FluidFlow` for each species fluid |
 | `Electrostatics/DebyeShielding` | 1 | `ScreenedPotential` |
-| `Collisions`, `DriftWaves`, `Equilibrium`, `Exhaust`, `Fusion`, `KineticEquation`, `MagneticSurface`, `Reconnection`, `Sheath`, `Transport`, `Waves` | 175 | unchanged; use the moved modules |
+| `Collisions`, `DriftWaves`, `Equilibrium`, `Exhaust`, `Fusion`, `KineticEquation`, `MagneticSurface`, `Reconnection`, `Sheath`, `Transport`, `Waves` | 173 | unchanged; use the moved modules |
 
 ## 5. Order of work
 

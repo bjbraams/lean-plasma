@@ -5,8 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Alpha.SpaceAndTime.Space.CrossProduct
+public import Alpha.SpaceAndTime.Space.Derivatives.ContDiff
+public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
@@ -81,24 +82,6 @@ lemma contDiff_uncurry_time_deriv {n : ℕ} {f : Time → Space → M}
     exact fderiv_time_eq_fderiv_curry f p.1 1 p.2 hd
   rw [h1]
   exact (hf.fderiv_right (by norm_cast)).clm_apply contDiff_const
-
-/-- The curl of a vector field has one derivative less. -/
-lemma contDiff_space_curl {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
-    (hf : ContDiff ℝ (n + 1 : ℕ) f) : ContDiff ℝ n (∇ ⨯ f) := by
-  have h1 (i j : Fin 3) : ContDiff ℝ n (∂[i] fun x => f x j) :=
-    ((contDiff_euclidean.mp hf j).fderiv_right (by norm_cast)).clm_apply contDiff_const
-  refine contDiff_euclidean.mpr fun i => ?_
-  fin_cases i
-  · exact (h1 1 2).sub (h1 2 1)
-  · exact (h1 2 0).sub (h1 0 2)
-  · exact (h1 0 1).sub (h1 1 0)
-
-/-- The divergence of a vector field has one derivative less. -/
-lemma contDiff_space_div {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
-    (hf : ContDiff ℝ (n + 1 : ℕ) f) : ContDiff ℝ n (∇ ⬝ f) := by
-  have h1 (i : Fin 3) : ContDiff ℝ n (∂[i] fun x => f x i) :=
-    ((contDiff_euclidean.mp hf i).fderiv_right (by norm_cast)).clm_apply contDiff_const
-  exact ContDiff.sum (f := fun i x => ∂[i] (fun x => f x i) x) fun i _ => h1 i
 
 /-- The curl of a vector field that depends on time. -/
 lemma contDiff_uncurry_space_curl {n : ℕ} {f : Time → Space → EuclideanSpace ℝ (Fin 3)}

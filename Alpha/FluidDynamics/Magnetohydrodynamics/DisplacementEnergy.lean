@@ -84,7 +84,7 @@ variable {𝓕 : FreeSpace} {B J ξ η : Space → EuclideanSpace ℝ (Fin 3)} {
 
 /-- The change of the magnetic field by a displacement is continuously differentiable. -/
 lemma contDiff_displacementField (hB : ContDiff ℝ 2 B) (hξ : ContDiff ℝ 2 ξ) :
-    ContDiff ℝ 1 (displacementField B ξ) := contDiff_space_curl (n := 1) (contDiff_fun_cross hξ hB)
+    ContDiff ℝ 1 (displacementField B ξ) := contDiff_curl (n := 1) (contDiff_fun_cross hξ hB)
 
 /-- The change of the pressure by a displacement is continuously differentiable. -/
 lemma contDiff_displacementPressure (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) :
@@ -92,7 +92,7 @@ lemma contDiff_displacementPressure (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 
   have h1 : ContDiff ℝ 1 ξ := hξ.of_le one_le_two
   have h2 : ContDiff ℝ 1 p := hp.of_le one_le_two
   exact ((h1.inner ℝ (Space.contDiff_grad (n := 1) hp)).neg).sub ((contDiff_const.mul h2).mul
-    (contDiff_space_div (n := 1) hξ))
+    (contDiff_div (n := 1) hξ))
 
 /-- The flux `-Q ⨯ (η ⨯ B) / μ₀ - p₁ η` with the changes `Q` and `p₁` of the magnetic field and the
 pressure by the displacement `ξ`. Its divergence is the part of the work of the force of `ξ` on the
@@ -161,7 +161,7 @@ private lemma contDiff_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB :
     funext x
     rw [h.ampere, inv_smul_smul₀ 𝓕.μ₀_ne_zero]
   rw [h1]
-  exact (contDiff_space_curl (n := 1) hB).const_smul 𝓕.μ₀⁻¹
+  exact (contDiff_curl (n := 1) hB).const_smul 𝓕.μ₀⁻¹
 
 /-- The current density of an equilibrium has no divergence. -/
 lemma div_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (x : Space) :

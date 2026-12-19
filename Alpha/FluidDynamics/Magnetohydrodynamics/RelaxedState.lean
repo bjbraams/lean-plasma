@@ -106,8 +106,8 @@ lemma IsBoxVariation.integral_inner_curl (hv : IsBoxVariation a b v) (hA : ContD
       (hzero y i _ (.inl rfl)).trans (hzero y i _ (.inr rfl)).symm
   simp only [div_cross _ _ (hv.contDiff.differentiable two_ne_zero)
     (hA.differentiable one_ne_zero)] at h1
-  have c1 := (contDiff_space_curl (n := 1) hv.contDiff).continuous
-  have c2 : Continuous (∇ ⨯ A) := (contDiff_space_curl (n := 0) hA).continuous
+  have c1 := (contDiff_curl (n := 1) hv.contDiff).continuous
+  have c2 : Continuous (∇ ⨯ A) := (contDiff_curl (n := 0) hA).continuous
   have h2 := integral_sub (integrableOn_box (hA.continuous.inner c1) a b)
     (integrableOn_box (hv.contDiff.continuous.inner c2) a b)
   rw [← sub_eq_zero, ← h1, h2]
@@ -157,9 +157,9 @@ lemma magneticEnergy_add (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) (hv : IsBoxV
     (hab : a ≤ b) (s : ℝ) :
     magneticEnergy 𝓕 (fun x => A x + s • v x) a b =
       magneticEnergy 𝓕 A a b + s * energyVariation 𝓕 A v a b + s ^ 2 * magneticEnergy 𝓕 v a b := by
-  have hB := contDiff_space_curl (n := 1) hA
+  have hB := contDiff_curl (n := 1) hA
   have c1 := hB.continuous
-  have c2 := (contDiff_space_curl (n := 1) hv.contDiff).continuous
+  have c2 := (contDiff_curl (n := 1) hv.contDiff).continuous
   have h1 := integral_quadratic (c1.inner c1) (c2.inner c1) (c2.inner c2) a b (2 * s) (s ^ 2)
   rw [hv.integral_inner_curl hB hab] at h1
   rw [magneticEnergy]
@@ -180,8 +180,8 @@ lemma magneticHelicity_add (hA : ContDiff ℝ 2 A) (hv : IsBoxVariation a b v) (
     (s : ℝ) :
     magneticHelicity (fun x => A x + s • v x) a b =
       magneticHelicity A a b + s * helicityVariation A v a b + s ^ 2 * magneticHelicity v a b := by
-  have c1 := (contDiff_space_curl (n := 1) hA).continuous
-  have c2 := (contDiff_space_curl (n := 1) hv.contDiff).continuous
+  have c1 := (contDiff_curl (n := 1) hA).continuous
+  have c2 := (contDiff_curl (n := 1) hv.contDiff).continuous
   have cA := hA.continuous
   have cv := hv.contDiff.continuous
   have h1 := integral_quadratic (cA.inner c1) ((cv.inner c1).add (c2.inner cA)) (cv.inner c2)
@@ -266,9 +266,9 @@ private lemma IsRelaxationCritical.exists_multiplier {𝓕 : FreeSpace}
     (h : IsRelaxationCritical 𝓕 A a b) (hA : ContDiff ℝ 2 A) :
     ∃ r : ℝ, ∀ v, IsBoxVariation a b v →
       energyVariation 𝓕 A v a b = r * helicityVariation A v a b := by
-  have hB := contDiff_space_curl (n := 1) hA
+  have hB := contDiff_curl (n := 1) hA
   have c1 : Continuous (∇ ⨯ A) := hB.continuous
-  have c2 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_space_curl (n := 0) hB).continuous
+  have c2 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_curl (n := 0) hB).continuous
   by_cases h0 : ∀ v, IsBoxVariation a b v → helicityVariation A v a b = 0
   · exact ⟨0, fun v hv => by rw [h v hv (h0 v hv), zero_mul]⟩
   push Not at h0
@@ -296,9 +296,9 @@ a constant multiple of the field in the interior of the box. -/
 lemma isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
     IsRelaxationCritical 𝓕 A a b ↔
       ∃ l : ℝ, ∀ x, IsInsideBox a b x → (∇ ⨯ (∇ ⨯ A)) x = l • (∇ ⨯ A) x := by
-  have hB := contDiff_space_curl (n := 1) hA
+  have hB := contDiff_curl (n := 1) hA
   have c1 : Continuous (∇ ⨯ A) := hB.continuous
-  have c2 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_space_curl (n := 0) hB).continuous
+  have c2 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_curl (n := 0) hB).continuous
   have hμ := 𝓕.μ₀_ne_zero
   constructor
   · intro h
@@ -337,10 +337,10 @@ private lemma energyVariation_add_smul (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A
     (hv : ContDiff ℝ 2 v) (hw : Continuous w) (a b : Fin 3 → ℝ) (s : ℝ) :
     energyVariation 𝓕 (fun x => A x + s • v x) w a b =
       energyVariation 𝓕 A w a b + s * energyVariation 𝓕 v w a b := by
-  have hB := contDiff_space_curl (n := 1) hA
-  have hB' := contDiff_space_curl (n := 1) hv
-  have c1 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_space_curl (n := 0) hB).continuous
-  have c2 : Continuous (∇ ⨯ (∇ ⨯ v)) := (contDiff_space_curl (n := 0) hB').continuous
+  have hB := contDiff_curl (n := 1) hA
+  have hB' := contDiff_curl (n := 1) hv
+  have c1 : Continuous (∇ ⨯ (∇ ⨯ A)) := (contDiff_curl (n := 0) hB).continuous
+  have c2 : Continuous (∇ ⨯ (∇ ⨯ v)) := (contDiff_curl (n := 0) hB').continuous
   simp only [energyVariation]
   rw [curl_add_smul (hA.differentiable two_ne_zero) (hv.differentiable two_ne_zero),
     curl_add_smul (hB.differentiable one_ne_zero) (hB'.differentiable one_ne_zero)]
@@ -354,8 +354,8 @@ private lemma helicityVariation_add_smul (hA : ContDiff ℝ 2 A) (hv : ContDiff 
     (hw : Continuous w) (a b : Fin 3 → ℝ) (s : ℝ) :
     helicityVariation (fun x => A x + s • v x) w a b =
       helicityVariation A w a b + s * helicityVariation v w a b := by
-  have c1 := (contDiff_space_curl (n := 1) hA).continuous
-  have c2 := (contDiff_space_curl (n := 1) hv).continuous
+  have c1 := (contDiff_curl (n := 1) hA).continuous
+  have c2 := (contDiff_curl (n := 1) hv).continuous
   simp only [helicityVariation]
   rw [curl_add_smul (hA.differentiable two_ne_zero) (hv.differentiable two_ne_zero)]
   simp only [inner_add_right, real_inner_smul_right]
@@ -401,7 +401,7 @@ lemma isRelaxationCritical_of_minimal (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A)
       magneticHelicity (fun x => A x + v x) a b = magneticHelicity A a b →
         magneticEnergy 𝓕 A a b ≤ magneticEnergy 𝓕 (fun x => A x + v x) a b) :
     IsRelaxationCritical 𝓕 A a b := by
-  have c1 := (contDiff_space_curl (n := 1) hA).continuous
+  have c1 := (contDiff_curl (n := 1) hA).continuous
   intro v hv hv0
   by_cases h0 : ∀ w, IsBoxVariation a b w → helicityVariation A w a b = 0
   · have hB (x : Space) (hx : IsInsideBox a b x) : (∇ ⨯ A) x = 0 :=

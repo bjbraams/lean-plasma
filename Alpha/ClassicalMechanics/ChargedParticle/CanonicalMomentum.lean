@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
+public import Alpha.Electromagnetism.Kinematics.FieldsOfPotentials
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
 import Alpha.SpaceAndTime.Time.Derivatives
@@ -37,9 +38,8 @@ surface.
 
 ## iii. Table of contents
 
-- A. Fields from potentials
-- B. The derivative of a field along a trajectory
-- C. The canonical momentum
+- A. The derivative of a field along a trajectory
+- B. The canonical momentum
 
 ## iv. References
 
@@ -54,43 +54,6 @@ open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-/-!
-
-## A. Fields from potentials
-
--/
-
-/-- The electric field `-∇ φ - ∂A/∂t` of the scalar potential `φ` and the vector potential `A`. This
-is the electric field of the electromagnetic potential of Physlib with these components, see
-`ClassicalMechanics.ofPotentials_electricField_eq`. The speed of light does not occur in it. -/
-noncomputable def electricFieldOfPotentials (φ : Time → Space → ℝ)
-    (A : Time → Space → EuclideanSpace ℝ (Fin 3)) : ElectricField :=
-  fun t x => -(∇ (φ t) x) - ∂ₜ (fun t => A t x) t
-
-/-- The magnetic field `∇ ⨯ A` of the vector potential `A`, see
-`ClassicalMechanics.ofPotentials_magneticField_eq`. -/
-noncomputable def magneticFieldOfPotential (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
-    MagneticField := fun t x => (∇ ⨯ (A t)) x
-
-/-- The electric field of the electromagnetic potential with the components `φ` and `A`. -/
-lemma ofPotentials_electricField_eq (c : SpeedOfLight) (φ : Time → Space → ℝ)
-    (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
-    (ElectromagneticPotential.ofPotentials c φ A).electricField c =
-      electricFieldOfPotentials φ A := by
-  rw [ElectromagneticPotential.electricField_eq,
-    ElectromagneticPotential.ofPotentials_scalarPotential,
-    ElectromagneticPotential.ofPotentials_vectorPotential]
-  rfl
-
-/-- The magnetic field of the electromagnetic potential with the components `φ` and `A`. -/
-lemma ofPotentials_magneticField_eq (c : SpeedOfLight) (φ : Time → Space → ℝ)
-    (A : Time → Space → EuclideanSpace ℝ (Fin 3)) :
-    (ElectromagneticPotential.ofPotentials c φ A).magneticField c =
-      magneticFieldOfPotential A := by
-  rw [ElectromagneticPotential.magneticField_eq,
-    ElectromagneticPotential.ofPotentials_vectorPotential]
-  rfl
-
 namespace ChargedParticle
 
 variable {s : ChargedParticle} {x : Time → Space} {φ : Time → Space → ℝ}
@@ -98,7 +61,7 @@ variable {s : ChargedParticle} {x : Time → Space} {φ : Time → Space → ℝ
 
 /-!
 
-## B. The derivative of a field along a trajectory
+## A. The derivative of a field along a trajectory
 
 -/
 
@@ -131,7 +94,7 @@ lemma IsTrajectory.deriv_field
 
 /-!
 
-## C. The canonical momentum
+## B. The canonical momentum
 
 -/
 
