@@ -1,6 +1,6 @@
 name = "lean-plasma"
 version = "0.1.0"
-defaultTargets = ["Plasma", "ForMathlib"]
+defaultTargets = ["Alpha", "ForMathlib"]
 buildDir = ".lake/build-plasma"
 
 [leanOptions]
@@ -8,7 +8,7 @@ autoImplicit = false
 relaxedAutoImplicit = false
 
 [[lean_lib]]
-name = "Plasma"
+name = "Alpha"
 
 [[lean_lib]]
 name = "ForMathlib"

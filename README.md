@@ -8,8 +8,9 @@ magnetic confinement fusion as the central application. It builds on
 
 ## Contents
 
-- `Plasma/` has the physics: particle motion, distribution functions and the Maxwellian,
-  kinetic and fluid equations, waves and stability, Coulomb collisions and transport,
+- `Alpha/` has the physics and mirrors the layout of PhyslibAlpha, with the code specific to
+  plasma physics in `Alpha/Plasma/`. It covers particle motion, distribution
+  functions and the Maxwellian, kinetic and fluid equations, waves and stability, Coulomb collisions and transport,
   magnetohydrodynamics, magnetic confinement, drift waves, and fusion energy and exhaust.
 - `ForMathlib/` has general mathematics that does not depend on physics.
 - [Topics.md](Topics.md) surveys the subject as a list of numbered targets, with an extensive

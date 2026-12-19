@@ -10,7 +10,7 @@ shared defaults named there.
 - Follow the Mathlib conventions for names and style, with lines of at most 100
   characters. Give every declaration a docstring that states the mathematics or physics.
 - Use `public import` only for modules that the statements need.
-- Keep the entry points `Plasma.lean` and `ForMathlib.lean` sorted and complete.
+- Keep the entry points `Alpha.lean` and `ForMathlib.lean` sorted and complete.
 
 ## Build settings
 
@@ -36,12 +36,12 @@ both `Physlib` and `PhyslibAlpha`. Use the checkout in
 - Before importing a TauCeti module, look for a copy at the same relative path
   under `PhyslibAlpha/Mathematics/TauCeti/` in the Physlib checkout, and search
   PhyslibAlpha for the declaration names. If there is a copy, import that one
-  in `Plasma/`. A copy and its original often declare the same names, and Lean
+  in `Alpha/`. A copy and its original often declare the same names, and Lean
   then refuses to import both, even indirectly ("environment already
   contains ..."). For the same reason do not import all of `PhyslibAlpha`
   together with TauCeti.
 - `ForMathlib/` must not import PhyslibAlpha, so it uses the TauCeti original.
-  Check for a clash when a Plasma module imports such a `ForMathlib` module.
+  Check for a clash when an `Alpha` module imports such a `ForMathlib` module.
 - Physlib does not depend on the TauCeti package. For submission replace each
   TauCeti import as described under "Replacing TauCeti imports" below.
 
@@ -52,11 +52,17 @@ theory for eventual contribution to PhyslibAlpha and Physlib.
 [Development.md](Development.md) records the status and the order of work. Keep
 its status section up to date when targets are completed.
 
-- Place physics-specific code in `Plasma/` under the `Plasma` namespace.
-  Keep `Plasma.lean` as its entry point.
+- Place physics in `Alpha/`, with `Alpha.lean` as its entry point. This directory mirrors
+  `PhyslibAlpha/`: the module `Alpha.X.Y` is meant to become `PhyslibAlpha.X.Y`. It is not
+  itself called `PhyslibAlpha` because the Physlib package already provides a library of
+  that name, and Lake cannot resolve the modules of both.
+- Code that extends an object or area of Physlib goes to the same area in `Alpha/`, for
+  example `Alpha/ClassicalMechanics/`, under the namespace of the Physlib object. Kinetic
+  theory is in `Alpha/KineticTheory/` under the namespace `KineticTheory`. Code specific to
+  plasma physics goes to `Alpha/Plasma/` under the namespace `Plasma`.
 - Place general mathematics intended for Mathlib or TauCeti in `ForMathlib/`
   with `ForMathlib.lean` as its entry point. Keep these modules independent
-  of physics libraries. Plasma modules may import them as needed.
+  of physics libraries. The modules of `Alpha/` may import them as needed.
 
 ## Preparing physics for PhyslibAlpha
 
@@ -74,8 +80,8 @@ The handbook on the target branch can be newer than the pinned checkout.
 - Organize a directory around a physical object. Define it and its basic
   properties in `Basic.lean`. Name further modules after a derived definition
   or a single property. Put each result with the most specific object it
-  concerns. For example, `Plasma/Species/Basic.lean` could define
-  `Plasma.Species`, with `Plasma/Species/Gyrofrequency.lean` for its
+  concerns. For example, `Alpha/Plasma/Species/Basic.lean` could define
+  `Plasma.Species`, with `Alpha/Plasma/Species/Gyrofrequency.lean` for its
   gyrofrequency and related lemmas.
 - Normally use one namespace per file, that of the main structure. Use
   Mathlib naming and spell out physical quantities, for example

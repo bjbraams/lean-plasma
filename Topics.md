@@ -40,7 +40,7 @@ These are estimates made before any Lean was written.
 mathematical developments in [Appendix A](#appendix-a-libraries-and-mathematical-developments).
 Prerequisites within a family that are evident from the numbering are omitted. The
 conventions of §1 are assumed everywhere. *Library* notes say what already exists.
-Unless a note says otherwise, physics goes to `Plasma/` and then PhyslibAlpha.
+Unless a note says otherwise, physics goes to `Alpha/` and then PhyslibAlpha.
 [Development.md](Development.md) gives the state of the work and proposes an order for it.
 
 - [I. Foundations](#part-i-foundations)
@@ -260,8 +260,7 @@ $$
 
 *Library.* Mathlib has multivariate Gaussian measures and Kullback–Leibler divergence.
 A keyword search found no Maxwellian velocity distribution in Physlib. Destination:
-`Plasma/Distribution/`, with a name that can move to kinetic theory or statistical
-mechanics in Physlib.
+`Alpha/KineticTheory/`, proposed for `PhyslibAlpha/KineticTheory/`.
 
 - **MOM.1** [D1] Define the moments above and prove symmetry and positivity of
   $\mathsf P$. Where $n=0$, show that $f$ vanishes almost everywhere.

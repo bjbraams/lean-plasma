@@ -19,18 +19,25 @@ became `FluidDynamics/Magnetohydrodynamics/StaticEquilibrium`, and `ForceOperato
 `DisplacementEnergy`, `EnergyPrinciple` and `InstabilityGrowth` followed it to
 `FluidDynamics/Magnetohydrodynamics/`.
 
+On 19 December 2026 the directory `Plasma/` was renamed to `Alpha/`, so that the local layout is that
+of `PhyslibAlpha/`. The areas of Physlib and `KineticTheory` are directly in `Alpha/`, and the
+directories of Section 4 moved to `Alpha/Plasma/`. The namespace `Plasma.KineticTheory` became
+`KineticTheory`. The name `PhyslibAlpha` itself cannot be used, because the Physlib package provides a
+library of that name. The tables of Section 3 describe the earlier moves. Their new paths are now
+relative to `Alpha/`, and their old paths to the former `Plasma/`.
+
 ## 1. Principles
 
 - Code that extends an object Physlib already has goes beside that object. Its local path mirrors
-  the Physlib path below `Plasma/`, and it uses the namespace of the Physlib object, as
+  the Physlib path below `Alpha/`, and it uses the namespace of the Physlib object, as
   `VectorCalculus/CrossProduct` (namespace `Space`) and `Thermodynamics/Temperature/OfEnergy`
-  (namespace `Temperature`) already do. The lakefile is unchanged: all modules stay in the library
-  `Plasma`.
-- Code without such an object stays in a plasma directory under the namespace `Plasma`. Upstream it
+  (namespace `Temperature`) already do. The lakefile is unchanged: all modules stay in one library,
+  now `Alpha`.
+- Code without such an object stays in `Alpha/Plasma/` under the namespace `Plasma`. Upstream it
   would form a new area `PhyslibAlpha/Plasma/`.
-- So a local path `Plasma/A/B.lean` corresponds upstream to `PhyslibAlpha/A/B.lean` when `A` is a
+- So a local path `Alpha/A/B.lean` corresponds upstream to `PhyslibAlpha/A/B.lean`, where `A` is a
   Physlib area (`ClassicalMechanics`, `Electromagnetism`, `FluidDynamics`, `Relativity`,
-  `SpaceAndTime`, `Thermodynamics`, `Units`), and to `PhyslibAlpha/Plasma/A/B.lean` otherwise.
+  `SpaceAndTime`, `Thermodynamics`, `Units`), `KineticTheory` or `Plasma`.
 - A move is not finished until the module builds on the Physlib definitions listed in the last
   column. This is the point of the advice from the Physlib maintainers.
 
@@ -39,14 +46,14 @@ became `FluidDynamics/Magnetohydrodynamics/StaticEquilibrium`, and `ForceOperato
 1. **`Species` and `ChargedParticle`.** `Plasma.Species` has exactly the fields of
    `ClassicalMechanics.ChargedParticle` of PR #2379 (`mass`, `charge`, `mass_pos`), and its charge
    conjugate is the same. Proposal: add local copies of the six PR files under
-   `Plasma/ClassicalMechanics/ChargedParticle/` with the PR's names, and make
+   `Alpha/ClassicalMechanics/ChargedParticle/` with the PR's names, and make
    `abbrev Plasma.Species := ClassicalMechanics.ChargedParticle`. Dot notation on `s : Species`
    still finds `Species.thermalSpeed` and the like, so the plasma modules keep their statements.
    When the pinned Physlib contains the merged PR, the local copies are deleted (they would clash).
 2. **Magnetohydrodynamics.** Physlib has `FluidDynamics` (`FluidFlow`, `CauchyFlow`) but no MHD.
    Proposal: the general theory goes to `FluidDynamics/Magnetohydrodynamics/` (namespace
    `FluidDynamics`), the stability theory of particular configurations stays in
-   `Plasma/Magnetohydrodynamics/`. The alternative is to keep all of it in `Plasma/`.
+   `Alpha/Plasma/Magnetohydrodynamics/`. The alternative is to keep all of it in `Alpha/Plasma/`.
 3. **Relativistic motion and radiation.** Proposal: relativistic motion to
    `Relativity/Special/ChargedParticle/`, the radiation of an accelerated charge to
    `Electromagnetism/PointParticle/Radiation/`. Both areas in Physlib are thin, so this is the
@@ -54,7 +61,7 @@ became `FluidDynamics/Magnetohydrodynamics/StaticEquilibrium`, and `ForceOperato
 
 ## 3. Modules that move
 
-Paths are relative to `Plasma/`. "Build on" names the Physlib definitions the module should use;
+New paths are relative to `Alpha/`. "Build on" names the Physlib definitions the module should use;
 "already" means it does.
 
 ### 3.1. Charged-particle mechanics
@@ -151,7 +158,7 @@ the form matches, as Development.md, Section 8, already plans.
 
 ### 3.7. Kinetic theory
 
-Namespace `Plasma.KineticTheory`, proposed upstream `PhyslibAlpha/KineticTheory/` beside
+Namespace `KineticTheory`, proposed upstream `PhyslibAlpha/KineticTheory/` beside
 `StatisticalMechanics`. Moved on 18 December 2026. The modules take a plain mass `m : ℝ` instead
 of a species, and plasma modules pass `s.mass`.
 
@@ -170,7 +177,7 @@ of a species, and plasma modules pass `s.mass`.
 | `VelocityDistribution/RelativeVelocity` | `KineticTheory/Maxwellian/RelativeVelocity` | `Maxwellian/Basic` |
 | `VelocityDistribution/SpeedMoments` | `KineticTheory/Maxwellian/SpeedMoments` | `Maxwellian/Basic` |
 
-## 4. Directories that stay in `Plasma/`
+## 4. Directories that stay in `Alpha/Plasma/`
 
 Namespace `Plasma`, upstream `PhyslibAlpha/Plasma/`.
 
@@ -189,5 +196,5 @@ Namespace `Plasma`, upstream `PhyslibAlpha/Plasma/`.
    second contribution. This aligns the local code with what is under review.
 2. Space and time (3.5), since everything else imports it.
 3. Electromagnetism (3.3), then fluid dynamics (3.4), then relativistic motion and radiation (3.2).
-4. After each step: full build, lint, style and docstring checks, entry point `Plasma.lean` sorted
+4. After each step: full build, lint, style and docstring checks, entry point `Alpha.lean` sorted
    and complete, Development.md updated, one commit.

@@ -18,7 +18,7 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 296 modules in `Plasma/` and 53 in `ForMathlib/`. The full build gives no errors
+consists of 296 modules in `Alpha/` and 53 in `ForMathlib/`. The full build gives no errors
 or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
 `Classical.choice` and `Quot.sound`.
 
@@ -124,9 +124,9 @@ These results cover their targets under assumptions that could be weakened.
    the physics in their definitions and hypotheses needs a reading by the author against the
    cited sources.
 3. **Relativistic motion and radiation.** RELKIN.1 to RELKIN.4 and RADN.1 to RADN.3
-   are formalized. The motion is in `Plasma/Relativity/Special/ChargedParticle/`, as Joseph
+   are formalized. The motion is in `Alpha/Relativity/Special/ChargedParticle/`, as Joseph
    Tooby-Smith advised on 2026-12-17, and the radiation in
-   `Plasma/Electromagnetism/PointParticle/Radiation/`, both in the namespace
+   `Alpha/Electromagnetism/PointParticle/Radiation/`, both in the namespace
    `ClassicalMechanics.ChargedParticle` of the particle. The decay of the Lorentz factor
    is given for every velocity along the field, and the motion exists for every initial momentum.
    `RunawayElectrons.lean` and `RelativisticResonance.lean` are linked to the general definitions
@@ -134,7 +134,7 @@ These results cover their targets under assumptions that could be weakened.
    through `ofSpatialPart (p / (m c))` and gives the equation of motion under the Lorentz force
    in covariant component form. `CovariantEquation.lean` completes RELKIN.4 with Physlib's
    field-strength tensor on a worldline. The worldline is a curve in `SpaceTime d` parametrized
-   by proper time, defined in `Plasma/Relativity/Special/Worldline/Basic.lean` in the namespace
+   by proper time, defined in `Alpha/Relativity/Special/Worldline/Basic.lean` in the namespace
    `SpaceTime.Worldline`. Its directory is proposed to the maintainers for Physlib, where there
    is no worldline yet.
 4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
@@ -162,12 +162,13 @@ place that a keyword search found empty in Physlib. All three are formalized her
 have to be brought into the form described in Section 8.
 
 1. **Charged-particle motion.** ORBIT.1, ORBIT.2 and GYRO.1 to GYRO.5, with CONV.1 and
-   CONV.2. The modules are in `Plasma/Species/` and `Plasma/ParticleMotion/`. This settles
+   CONV.2. The modules are in
+   `Alpha/ClassicalMechanics/ChargedParticle/`. This settles
    the species structure, the signed gyrofrequency and the use of Physlib's `Time`, `Space`,
-   `ElectricField` and `MagneticField`. `Plasma/ParticleMotion/NewtonianSystem.lean` shows that
+   `ElectricField` and `MagneticField`. Its module `NewtonianSystem` shows that
    a trajectory is a Newtonian system in the sense of Physlib.
 2. **The Maxwellian.** MOM.1, MOM.2 and MAXW.1 to MAXW.4, with CONV.3. The modules are in
-   `Plasma/KineticTheory/`, namespace `Plasma.KineticTheory`, and take a plain mass `m : ℝ`
+   `Alpha/KineticTheory/`, namespace `KineticTheory`, and take a plain mass `m : ℝ`
    instead of a species. They depend only on Mathlib and Physlib.
    `Maxwellian/VelocityEnsemble.lean` shows that the Maxwellian is `n` times the probability
    density of Physlib's canonical ensemble for the velocity of one particle. The maintainers
@@ -179,8 +180,8 @@ have to be brought into the form described in Section 8.
    speed moments are [pull request 2420](https://github.com/leanprover-community/physlib/pull/2420),
    of 19 December 2026.
 3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
-   `Plasma/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
-   `Plasma/SpaceAndTime/`. Physlib
+   `Alpha/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
+   `Alpha/SpaceAndTime/`. Physlib
    [pull request 2237](https://github.com/leanprover-community/physlib/pull/2237), open on
    15 December 2026, proposes Poynting's theorem and the conservation of magnetic
    helicity. Await its outcome and offer only what it lacks.
@@ -277,7 +278,7 @@ signs, units or hypotheses differ, record the change of convention.
 
 ## 8. Placement and submission
 
-Physics is developed in `Plasma/` and general mathematics in `ForMathlib/`, which does not
+Physics is developed in `Alpha/`, which mirrors the layout of `PhyslibAlpha/`, and general mathematics in `ForMathlib/`, which does not
 import physics. A candidate for Mathlib needs a dependency path through Mathlib alone.
 
 TauCeti may be imported freely during development. When PhyslibAlpha already has a copy of
@@ -297,7 +298,7 @@ The code was reviewed on 16 December 2026 against the instructions of current Ph
 the upstream style script, and versions of the module documentation check and the declaration
 linters adapted to this project.
 
-All of `Plasma/` was then reviewed along the lines of the `handbook-alignment` skill. The review gave
+All of the physics code was then reviewed along the lines of the `handbook-alignment` skill. The review gave
 359 suggestions, of which 38 were rated serious. The serious ones have been checked and the confirmed
 ones corrected, except where noted below. The others have not been checked. The main corrections are:
 
@@ -335,7 +336,7 @@ uniform field.
 
 The local code is being reorganized by Physlib area, as set out in
 [Reorganization.md](Reorganization.md). The first step is done: the six files of the pull request
-are in `Plasma/ClassicalMechanics/ChargedParticle/` with their names, `Plasma.Species` is an
+are in `Alpha/ClassicalMechanics/ChargedParticle/` with their names, `Plasma.Species` is an
 abbreviation of `ClassicalMechanics.ChargedParticle`, and the mechanics of a charged particle,
 including the guiding-center theory, is in that directory under the namespace
 `ClassicalMechanics.ChargedParticle`. `IsTrajectory` stays for a general force, with
@@ -377,9 +378,9 @@ zero derivative is constant, and the chain rule for a function on `Space` along 
 Before a port:
 
 - Use the lemmas `Time.deriv_inner`, `Space.div_cross` and `Space.div_fun_smul` of current
-  Physlib. The copies in `Plasma/SpaceAndTime/` have the same form and are then deleted. The
+  Physlib. The copies in `Alpha/SpaceAndTime/` have the same form and are then deleted. The
   rest of that directory belongs in the Physlib files on `Time` and `Space`.
-- Register the `theorem`s. There are 20 in `Plasma/`, each a result with an established name
+- Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
   or role. None is in the first two contributions.
 - Enter each `[ref: key]` in the upstream bibliography file. The author checks every reference
   and adds the exact location where a header gives only the subject.
