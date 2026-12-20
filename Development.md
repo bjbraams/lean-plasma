@@ -231,6 +231,60 @@ Open points:
 - The version of the entropy prepared for submission is split into three files, and calls
   `entropyDensity f kB f₀` what is `entropy kB f₀ f` here.
 
+### Coverage of the API maps
+
+An API map is Physlib's plan of a subject: a short text in which every claim either cites Lean code
+or carries the mark `[TODO]`. This project has drafts of three maps, for
+[kinetic theory](Alpha/KineticTheory/API-map.md), the
+[charged particle](Alpha/ClassicalMechanics/ChargedParticle/API-map.md) and
+[plasma physics](Alpha/Plasma/API-map.md). A map may cite only code that is in the Physlib
+repository. The mark `[TODO]` therefore means that a claim is not yet in Physlib or PhyslibAlpha,
+and many of these claims are formalized here. The lists below give the state in this project of the
+claims with that mark.
+
+**Kinetic theory**
+
+- *Formalized:*
+  - The Maxwellian and the bi-Maxwellian, the moments of the speed, the relation to the canonical
+    ensemble, and the entropy with its maximum at the Maxwellian.
+  - The kinetic and Vlasov equations, the phase flow, the moment equations and closures. They are
+    stated for a `ChargedParticle`, and the map has a mass `m` instead.
+  - The relative velocity of two Maxwellians, and the rate coefficient with its integral over the
+    energy. The cross section is a given function of the energy.
+- *Formalized for the Landau operator only:* the conservation laws of collisions and the
+  H-theorem, which the map states for the Boltzmann operator.
+- *Not formalized:* the differential cross section with its total and transport cross sections, the
+  Boltzmann operator, the Bhatnagar–Gross–Krook operator and the Chapman–Enskog expansion.
+
+**Charged particle**
+
+- *Formalized:* the Lagrangian with its gauge transformation, the canonical momentum, the gyration
+  and the drift in uniform fields, the magnetic mirror, and the relativistic motion with its
+  covariant form.
+- *Formalized with restrictions:*
+  - The Euler–Lagrange equations are stated directly, and not with Physlib's Lagrangian mechanics.
+  - The comparison of the drift motion with the exact orbit is for straight field lines (GC.5 in
+    Section 3).
+
+**Plasma physics**
+
+- *Formalized:* the characteristic scales, the Vlasov–Maxwell and Vlasov–Poisson systems with their
+  conservation laws, cold plasma waves, the fluid equations and Ohm's law, the conservation of
+  magnetic flux, the Grad–Shafranov equation, the Bohm criterion, the fusion power and the Lawson
+  criterion.
+- *Formalized with restrictions:*
+  - Landau damping and the Penrose criterion, as described in Sections 2.2 and 3.
+  - The energy principle: a displacement with negative energy makes the equilibrium unstable, given
+    the existence of solutions (ENERGY.5 in Section 2.1).
+  - Magnetic surfaces: their existence is assumed, except for the level sets of the flux in an
+    axisymmetric field. Boozer and Hamada coordinates are constructed from given straight
+    coordinates.
+  - Neoclassical transport and the bootstrap current: diffusion coefficients in limiting regimes,
+    and a fluid model of the current.
+  - Reconnection and tearing modes: the standard reduced models.
+  - Drift waves: linear dispersion relations and instabilities, and nonlinear model equations such
+    as those of Hasegawa–Mima. Turbulent transport is not derived from them.
+
 ### Collisions
 
 The collision results of §§16 and 17 come after the Maxwellian, because they are stated with
