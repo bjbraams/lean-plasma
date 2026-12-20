@@ -60,19 +60,20 @@ The moments of the kinetic equation are the balance equations of particles, mome
 and each of them contains the next higher moment as a flux. [TODO] A closure expresses the highest
 flux by lower moments, and gives the equations of fluid dynamics {4}. [TODO]
 
-### Cross sections and rate coefficients
+### Rate coefficients
 
-The differential cross section of a binary collision is a function of the relative speed g and the
-scattering angle. [TODO] With the reduced mass μ it is equally a function of the energy μ g² / 2
-of the relative motion. [TODO] Its integral over solid angle is the total cross section, and
-integrals with the weights 1 - cosˡ χ of the scattering angle χ are the transport cross
-sections. [TODO] Scattering theory derives a cross section from the interaction, by classical or
-quantum mechanics.
+The cross section of a binary collision measures its probability, as a function of the relative
+speed of the two particles. Kinetic theory takes cross sections as given. Their definition and
+their calculation from the interaction belong to scattering theory, in classical or quantum
+mechanics.
 
 The rate coefficient is the average of the cross section times the relative speed over the
-velocity distributions of the two species. [TODO] The relative velocity of two Maxwellians with
-equal temperatures has a Maxwellian distribution with the reduced mass. [TODO] The rate
-coefficient is then an integral over the energy of the relative motion. [TODO]
+velocity distributions of the two species. [TODO] The number of collisions per unit volume and
+time is the product of the two densities and the rate coefficient. [TODO] The relative velocity of
+two Maxwellians with equal temperatures has a Maxwellian distribution with the reduced
+mass. [TODO] If their mean velocities are equal too, the rate coefficient is an integral over the
+energy of the relative motion. [TODO] Detailed balance relates the rate coefficients of a process
+and its inverse in thermal equilibrium. [TODO]
 
 ### Collision operators and transport
 

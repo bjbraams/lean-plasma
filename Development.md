@@ -253,8 +253,8 @@ claims with that mark.
     energy. The cross section is a given function of the energy.
 - *Formalized for the Landau operator only:* the conservation laws of collisions and the
   H-theorem, which the map states for the Boltzmann operator.
-- *Not formalized:* the differential cross section with its total and transport cross sections, the
-  Boltzmann operator, the Bhatnagar–Gross–Krook operator and the Chapman–Enskog expansion.
+- *Not formalized:* detailed balance for rate coefficients, the Boltzmann operator, the
+  Bhatnagar–Gross–Krook operator and the Chapman–Enskog expansion.
 
 **Charged particle**
 
@@ -394,8 +394,6 @@ neutral gases as well as plasmas. Its intended layout is the following.
   project:* present.
 - **`KineticEquation/`** Kinetic and Vlasov equations, phase flow, moment equations. *In this
   project:* present.
-- **`CrossSection/`** Differential, total and transport cross sections. *In this project:* only
-  the momentum-transfer cross section of Coulomb scattering, in `ClassicalMechanics/Scattering/`.
 - **`RateCoefficient/`** The average $\langle\sigma v\rangle$, reaction rates, detailed balance.
   *In this project:* `Reactivity`, `ReactivityBounds` and `ReactionRate` in `Plasma/Fusion/`, to
   be moved.
@@ -414,8 +412,9 @@ These rules decide the place of a result.
 - The orbit of a single particle belongs to `ClassicalMechanics` or `Relativity`, and an
   equilibrium ensemble to `StatisticalMechanics`.
 - The derivation of a cross section from an interaction is scattering theory and belongs to
-  `ClassicalMechanics` or `QuantumMechanics`. The general definition of a cross section, and its
-  use in averages over velocity, belong to `KineticTheory`.
+  `ClassicalMechanics` or `QuantumMechanics`. The general definition of a cross section does not
+  belong to `KineticTheory` either, which only uses it. Averages of cross sections over velocity
+  belong to `KineticTheory`.
 - The Landau operator is a borderline case, and its place is open. It is in
   `Plasma/Collisions/`.
 
@@ -425,11 +424,34 @@ Two conventions apply to the definitions.
   neutral particles too. A `ChargedParticle` enters only with its trajectories and the Lorentz
   force. The present definitions, such as `kineticDeriv`, take a `ChargedParticle` and are to be
   changed.
-- A cross section is a function of the relative speed, as in the Boltzmann operator. Lemmas give
-  the form as a function of the energy of the relative motion, which is usual for reaction data.
+- In kinetic theory a cross section is a function of the relative speed, as in the Boltzmann
+  operator. Lemmas give the form as a function of the energy of the relative motion, which is usual
+  for reaction data.
 
 The move of `Reactivity` includes a change from a temperature in units of energy to Physlib's
 `Temperature`.
+
+### Intended layout of scattering
+
+Cross sections are used in kinetic theory, and also in the physics of beams, nuclei, particles and
+radiation. Their calculation is a field of its own, and for atoms and molecules it rests on
+electronic structure theory. The intended layout keeps the definition, the calculation and the
+averages apart.
+
+- **General definitions.** Differential, total and transport cross sections, elastic and inelastic
+  channels, and detailed balance for cross sections. They do not depend on the method of
+  calculation. *In this project:* not present.
+- **`ClassicalMechanics/Scattering/`** Cross sections from classical orbits. *In this project:* the
+  Coulomb orbit and the momentum-transfer cross section of Coulomb scattering. Physlib has a
+  module there for the rigid sphere, in which the cross section is still to be derived.
+- **`QuantumMechanics/Scattering/`** Scattering amplitudes, partial waves, the Born approximation,
+  and collisions of atoms and molecules. *In this project:* not present.
+- **`KineticTheory/RateCoefficient/`** Averages over velocity, as described above.
+
+The place of the general definitions is open. One choice is a new top-level subject `Scattering`.
+Another is to begin in `ClassicalMechanics/Scattering/`, until there is enough material for a
+subject of its own. The variable of the general definition, relative speed or energy of the
+relative motion, is open also.
 
 ### Definitions shared by many modules
 
