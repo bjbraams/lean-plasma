@@ -1,14 +1,13 @@
-# Development plan
+# State of the project
 
-This document records the state of the formalization and the order of further work. It
-changes as the work proceeds. The targets, their identifiers such as **GYRO.2** and the
-section numbers marked § are those of the survey in [Topics.md](Topics.md). Entries B1 to
-B12 are the mathematical developments in its
-[Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
+This document describes the state of the formalization and the order of further work. The
+targets, their identifiers such as **GYRO.2** and the section numbers marked § are those of
+the survey in [Topics.md](Topics.md). Entries B1 to B12 are the mathematical developments in
+its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 
 ## 1. Status
 
-*As of 18 December 2026.*
+*As of 20 December 2026.*
 
 | Targets | Number | State |
 |---|---|---|
@@ -18,16 +17,14 @@ B12 are the mathematical developments in its
 | Separate projects **P** | 15 | Open (Section 5) |
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 352 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. The full build gives no errors
-or warnings. There is no `sorry`, and no declaration uses an axiom other than `propext`,
-`Classical.choice` and `Quot.sound`.
+consists of 351 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
+describes their organization. The full build gives no errors or warnings. There is no `sorry`,
+and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
-The joint import with all of Physlib, PhyslibAlpha and QuantumInfo works for the eight modules
-of the trial port (Section 8) and has not been tested for the others. The first
-contribution, on charged-particle motion, was merged upstream on 17 December 2026, and the
-relativistic kinematics is under review (Section 6).
+Nine modules, on charged particles and on velocity distributions, are also in PhyslibAlpha.
+Further contributions are under review (Section 6).
 
-Two longer examples were planned as tests of several parts together. Both are done.
+Two longer examples connect several parts of the project.
 
 - **Pinch.** The Bennett column of PINCH.2 has its force balance, current and fusion power
   computed (PROFILE.6).
@@ -118,32 +115,17 @@ These results cover their targets under assumptions that could be weakened.
 
 ## 4. Order of work
 
-1. **Prepare the first contributions** of Section 6. They are formalized, and an early review
-   shows what the maintainers expect before more material is brought into final form.
-2. **Review the recent modules.** The results of difficulty 3 have been checked by Lean, but
-   the physics in their definitions and hypotheses needs a reading by the author against the
-   cited sources.
-3. **Relativistic motion and radiation.** RELKIN.1 to RELKIN.4 and RADN.1 to RADN.3
-   are formalized. The motion is in `Alpha/Relativity/Special/ChargedParticle/`, as Joseph
-   Tooby-Smith advised on 2026-12-17, and the radiation in
-   `Alpha/Electromagnetism/PointParticle/Radiation/`, both in the namespace
-   `ClassicalMechanics.ChargedParticle` of the particle. The decay of the Lorentz factor
-   is given for every velocity along the field, and the motion exists for every initial momentum.
-   `RunawayElectrons.lean` and `RelativisticResonance.lean` are linked to the general definitions
-   by lemmas. `FourVelocity.lean` links the momentum to Physlib's `Lorentz.Velocity`
-   through `ofSpatialPart (p / (m c))` and gives the equation of motion under the Lorentz force
-   in covariant component form. `CovariantEquation.lean` completes RELKIN.4 with Physlib's
-   field-strength tensor on a worldline. The worldline is a curve in `SpaceTime d` parametrized
-   by proper time, defined in `Alpha/Relativity/Special/Worldline/Basic.lean` in the namespace
-   `SpaceTime.Worldline`. Its directory is proposed to the maintainers for Physlib, where there
-   is no worldline yet.
-4. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
+1. **Contributions to PhyslibAlpha.** Section 6 lists them. They consist of formalized
+   material that has to be brought into the form described in Section 9.
+2. **Review of the physics.** Lean has checked the results of difficulty 3, but the physics in
+   their definitions and hypotheses needs a reading by the author against the cited sources.
+3. **Guiding centers.** Extend GC.5 to curved fields with the corrected moment of ADIAB.1. The
    near-identity transformation that this needs would also supply the remainders in DK.2.
-5. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
+4. **Landau damping.** Give a class of analytic initial data for LANDAU.5 and identify the least
    damped zeros at long wavelength.
-6. **Collision operator.** Identify the operator of LIN.4 with the Landau operator on smooth
+5. **Collision operator.** Identify the operator of LIN.4 with the Landau operator on smooth
    functions and determine its kernel.
-7. **Connect existing results.** BOOT.2 with BOOT.1, ANGLES.4 with MDE.7, and the two-stream
+6. **Connections between results.** BOOT.2 with BOOT.1, ANGLES.4 with MDE.7, and the two-stream
    threshold with PEN.2.
 
 The other gaps can be taken up when they are needed, and then the separate projects of
@@ -155,88 +137,69 @@ The targets tagged **P** need a plan of their own before work starts. They are R
 WAVE.5, LAND.5, RUN.4, MIRROR.1, GK.4, RELAX.2, ENERGY.6, MERCIER.1, SP.3, CHAOS.3, AXIS.1,
 HEAT.6 and SOL.5.
 
-## 6. First contributions
+## 6. Contributions to PhyslibAlpha
 
-Begin with three small contributions. Each is recognizable textbook physics and fills a
-place that a keyword search found empty in Physlib. All three are formalized here and
-have to be brought into the form described in Section 8.
+Each contribution is recognizable textbook physics and fills a place that is empty in Physlib.
+These are the [Physlib](https://github.com/leanprover-community/physlib) pull requests from
+this project.
 
-1. **Charged-particle motion.** ORBIT.1, ORBIT.2 and GYRO.1 to GYRO.5, with CONV.1 and
-   CONV.2. The modules are in
-   `Alpha/ClassicalMechanics/ChargedParticle/`. This settles
-   the species structure, the signed gyrofrequency and the use of Physlib's `Time`, `Space`,
-   `ElectricField` and `MagneticField`. Its module `NewtonianSystem` shows that
-   a trajectory is a Newtonian system in the sense of Physlib.
-2. **The Maxwellian.** MOM.1, MOM.2 and MAXW.1 to MAXW.4, with CONV.3. The modules are in
-   `Alpha/KineticTheory/`, namespace `KineticTheory`, and take a plain mass `m : ℝ`
-   instead of a species. They depend only on Mathlib and Physlib.
-   `Maxwellian/VelocityEnsemble.lean` shows that the Maxwellian is `n` times the probability
-   density of Physlib's canonical ensemble for the velocity of one particle. The maintainers
-   affirmed on Zulip the placement in `PhyslibAlpha/KineticTheory/`, beside
-   `StatisticalMechanics`. The submission is split in two. The velocity distributions and their
-   moments are Physlib
-   [pull request 2403](https://github.com/leanprover-community/physlib/pull/2403), of
-   18 December 2026, now merged. The Maxwellian, the bi-Maxwellian, the velocity ensemble and the
-   speed moments are [pull request 2420](https://github.com/leanprover-community/physlib/pull/2420),
-   of 19 December 2026.
-3. **Poynting's identity.** CALC.1 and BAL.2. The modules are
-   `Alpha/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
-   `Alpha/SpaceAndTime/`. Physlib
-   [pull request 2237](https://github.com/leanprover-community/physlib/pull/2237), open on
-   15 December 2026, proposes Poynting's theorem and the conservation of magnetic
-   helicity. Await its outcome and offer only what it lacks.
+| Pull request | Content | Targets | State |
+|---|---|---|---|
+| [2379](https://github.com/leanprover-community/physlib/pull/2379) | The charged particle, its momentum, the Lorentz force, the equation of motion and the energy laws | CONV.1, ORBIT.1, ORBIT.2 | Merged |
+| [2403](https://github.com/leanprover-community/physlib/pull/2403) | Velocity distributions and their moments | MOM.1, MOM.2 | Merged |
+| [2392](https://github.com/leanprover-community/physlib/pull/2392) | Relativistic kinematics: momentum, equation of motion, the energy `γ m c² + q φ(x)`, boosted momentum and four-velocity | RELKIN.1, RELKIN.2 | Under review |
+| [2421](https://github.com/leanprover-community/physlib/pull/2421) | Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392 | GYRO.1 to GYRO.5, RELKIN.3 | Under review |
+| [2420](https://github.com/leanprover-community/physlib/pull/2420) | The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments | MAXW.1 to MAXW.4 | Under review |
 
-The maintainers want particle motion in a field under classical mechanics (Section 8). Charged
-particles therefore come in several steps.
+The placement of these contributions is agreed with the Physlib maintainers: the motion of a
+charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
+`Relativity/Special/ChargedParticle/`, and the distributions in `KineticTheory/`, beside
+`StatisticalMechanics`.
 
-1. The particle, its momentum, the Lorentz force, the equation of motion and the energy laws. This
-   was merged on 2026-12-17 as Physlib PR #2379.
-2. Relativistic kinematics: the momentum, the equation of motion, the energy `γ m c² + q φ(x)`,
-   the boosted momentum and the four-velocity, in `PhyslibAlpha/Relativity/Special/ChargedParticle/`.
-   This is [pull request 2392](https://github.com/leanprover-community/physlib/pull/2392).
-3. Nonrelativistic and relativistic gyration in a uniform field, GYRO.1 to GYRO.5 and the gyration
-   part of RELKIN.1 to RELKIN.3. This is
-   [pull request 2421](https://github.com/leanprover-community/physlib/pull/2421), which builds on 2392.
-4. Radiated power and radiation reaction in a uniform magnetic field, RADN.1 to RADN.3.
-   The modules `Power`, `Reaction`, `Decay` and `Orbit` build on the gyration step. Their port
-   uses `Time.deriv_inner` of Physlib, and needs a new
-   entry `landau_fields` for Landau and Lifshitz, The Classical Theory of Fields, beside
-   `landau_mechanics` in `docs/references.bib`. The placement and the treatment of the radiated
-   power and the Landau–Lifshitz force as a model are to be asked on Zulip first.
+Two further contributions need an answer from the maintainers.
 
-Learn from the review of the first step before preparing the others in final form.
+- **Radiation**, RADN.1 to RADN.3. The modules `Power`, `Reaction`, `Decay` and `Orbit` in
+  `Alpha/Electromagnetism/PointParticle/Radiation/` build on the gyration. Open are the placement
+  and the treatment of the radiated power and the Landau–Lifshitz force as a model. The port
+  needs an entry `landau_fields` for Landau and Lifshitz, The Classical Theory of Fields, beside
+  `landau_mechanics` in `docs/references.bib`.
+- **Poynting's identity**, CALC.1 and BAL.2. The modules are
+  `Alpha/Electromagnetism/ThreeDimension/Energy.lean` and its prerequisites in
+  `Alpha/SpaceAndTime/`. Physlib
+  [pull request 2237](https://github.com/leanprover-community/physlib/pull/2237), by another
+  author and open, proposes Poynting's theorem and the conservation of magnetic helicity. This
+  project would offer only what it lacks.
 
-### Remaining pull requests for Part I
+### Further pull requests for Part I
 
-*Estimate of 19 December 2026.* Beyond the open pull requests 2392, 2420 and 2421, about 16 more
-are needed to bring Part I of [Topics.md](Topics.md) into PhyslibAlpha, probably between 14 and 20.
-The estimate groups the existing modules into pull requests of about 300 to 1,000 lines, some 8,000
-to 9,000 lines in all. It leaves out RADN.4, a separate project, and SCALE.2, which is a
-convention. The other targets of Part I are formalized, so that the work is porting.
+Beyond the open pull requests 2392, 2420 and 2421, about 16 more are needed to bring Part I of
+[Topics.md](Topics.md) into PhyslibAlpha, probably between 14 and 20. The estimate groups the
+modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 lines in all. It
+leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of
+Part I are formalized, so that the work is porting.
 
 | Section of Topics.md | Number | Content |
 |---|---|---|
 | 1. Conventions and scales | 2–3 | Plasma frequency, thermal gyroradius, thermal energy and beta; the remaining vector identities; cylindrical coordinates |
 | 2. Charged particles | 4 | Canonical momentum and Lagrangian; worldline and covariant equation; radiated power and reaction; radiative decay and orbits |
-| 3. Distributions and the Maxwellian | 1 | Entropy and relative entropy, prepared on the branch `velocity-entropy` of the Physlib fork |
+| 3. Distributions and the Maxwellian | 1 | Entropy and relative entropy |
 | 4. Kinetic equations and moments | 4–5 | Kinetic equation and phase flow; moment equations; momentum and pressure equations of a species; closures; Vlasov–Maxwell and Vlasov–Poisson |
 | 5. Conservation laws | 3–4 | Energy and momentum of the field; total energy, momentum and angular momentum; Casimir invariants and entropy growth |
 | 6. From two fluids to one | 2 | Ohm's law and total momentum; reduced field equations and induction |
 
-Order. The entropy follows once 2420 is merged. The canonical momentum with the Lagrangian, and the
-kinetic equation, both need 2421. Sections 4 to 6 largely form a chain, from the kinetic equation
-through the moments and the fluid equations to Ohm's law. Sections 1 and 2 are more independent and
-can go alongside.
+Order. The entropy depends on 2420. The canonical momentum with the Lagrangian, and the kinetic
+equation, both need 2421. Sections 4 to 6 largely form a chain, from the kinetic equation
+through the moments and the fluid equations to Ohm's law. Sections 1 and 2 are more independent
+and can go alongside.
 
 Open points:
 
-- Pull request 2237 proposes Poynting's theorem and may reduce the part on the field energy.
-- The placement of the radiation is to be asked on Zulip. The question on the worldline was asked on
-  18 December 2026. The kinetic equation is now in `Alpha/KineticTheory/KineticEquation/`. The
-  fluid models, still in the namespace `Plasma`, probably need a question.
+- Physlib has no structure for a worldline. `Alpha/Relativity/Special/Worldline/` proposes one,
+  and its form and place are a question to the maintainers.
+- The place of the fluid models in `Alpha/Plasma/FluidModel/` probably needs a question too.
 - The entropy growth of CAS.2 uses the heat kernel of TauCeti, which Physlib cannot import.
-- The entropy on the branch differs from the modules here. It is split into three files, and
-  `entropy kB f₀ f` is called `entropyDensity f kB f₀`.
+- The version of the entropy prepared for submission is split into three files, and calls
+  `entropyDensity f kB f₀` what is `entropy kB f₀ f` here.
 
 ### Collisions
 
@@ -276,119 +239,118 @@ Begin with the synthesis or textbook that gives the clearest derivation under th
 assumptions. Cite that account for the proof and the original work for the result. When
 signs, units or hypotheses differ, record the change of convention.
 
-## 8. Placement and submission
+## 8. Organization of the code
 
-The code is developed in `Alpha/`, which mirrors the layout of `PhyslibAlpha/`. General
-mathematics is in `Alpha/Mathematics/`, which does not import physics. A candidate for Mathlib needs a dependency path through Mathlib alone.
+The code is in `Alpha/`, which mirrors the layout of `PhyslibAlpha/`: the module `Alpha.X.Y` is
+meant to become `PhyslibAlpha.X.Y`. The local directory has a different name because the Physlib
+package provides a library `PhyslibAlpha`. The entry point `Alpha.lean` imports all modules.
 
-TauCeti may be imported freely during development. When PhyslibAlpha already has a copy of
-a TauCeti module, physics code imports that copy, because Lean refuses to load both
-versions when they declare the same names. Physlib does not depend on TauCeti, so before
-submission each remaining TauCeti import is replaced by Mathlib or by a credited copy
-placed in PhyslibAlpha. Check how long the chain of prerequisites is before building a
-physics result on a TauCeti module. `AGENTS.md` gives the detailed rules.
+Code that extends an object or area of Physlib is in the area of the same name, under the
+namespace of the Physlib object. Code specific to plasma physics is in `Alpha/Plasma/`, and
+general mathematics in `Alpha/Mathematics/`.
 
-Offer one coherent contribution at a time, organized around a physical object, with
-names that a physicist recognizes. The short identifiers of the survey are for planning
-and should not appear in Lean names or docstrings.
+| Directory | Modules | Content | Namespace |
+|---|---|---|---|
+| `SpaceAndTime/` | 10 | Cross products, derivatives, box integrals, cylindrical coordinates, axisymmetric fields, field-line curvature | `Space`, `Time`, `TimeAndSpace` |
+| `Units/`, `Thermodynamics/` | 2 | The electron volt and the temperature of a thermal energy | `DimEnergy`, `Temperature` |
+| `ClassicalMechanics/` | 28 | Charged particles with gyration, guiding centers, magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral | `ClassicalMechanics`, mostly `ClassicalMechanics.ChargedParticle` |
+| `Relativity/` | 8 | Relativistic motion of a charged particle, worldlines, the covariant equation of motion | `ClassicalMechanics.ChargedParticle`, `SpaceTime.Worldline` |
+| `Electromagnetism/` | 9 | Fields of potentials, energy and momentum of the field, the screened potential, radiation of a charge | `Electromagnetism`; for the radiation `ClassicalMechanics.ChargedParticle` |
+| `KineticTheory/` | 20 | Velocity distributions, the Maxwellian, the kinetic equation and its moments, phase mixing | `KineticTheory`, `ClassicalMechanics.ChargedParticle` |
+| `FluidDynamics/` | 17 | Material derivative, adiabatic law, ideal and resistive MHD, static equilibrium, energy principle, helicity | `FluidDynamics` |
+| `Plasma/` | 202 | The subjects of the next table | `Plasma` |
+| `Mathematics/` | 55 | Special functions in `SpecialFunctions/`, candidates for Mathlib or TauCeti in `ForMathlib/` | that of the Mathlib object, if any |
+
+| Directory in `Plasma/` | Modules | Content |
+|---|---|---|
+| `Species/`, `Electrostatics/` | 3 | Plasma frequency, thermal gyroradius, Debye shielding |
+| `ParticleMotion/` | 6 | Orbits in tokamaks and Boozer coordinates, toroidal precession, resonances |
+| `KineticEquation/` | 16 | Vlasov–Maxwell and Vlasov–Poisson systems, stability of equilibria, drift-kinetic, gyrokinetic and quasilinear models |
+| `FluidModel/` | 7 | Fluid equations of a species, closures, Ohm's law, induction |
+| `Waves/` | 28 | Cold and hot plasma waves, Landau damping, Penrose criterion, Bernstein modes, Weibel and mirror instabilities |
+| `Collisions/` | 15 | Landau operator, Rosenbluth potentials, entropy production, the linearized operator, runaway electrons |
+| `Equilibrium/` | 12 | Pinches, Grad–Shafranov equation, Harris sheet, hoop force, Shafranov shift |
+| `MagneticSurface/` | 18 | Surface averages, Boozer coordinates, quasisymmetry, omnigenity, resonant currents |
+| `Magnetohydrodynamics/` | 13 | Ballooning, kink, Suydam criterion, reduced and double-adiabatic MHD |
+| `Reconnection/` | 12 | Tearing modes, magnetic islands, Sweet–Parker layer |
+| `Transport/` | 33 | Classical and neoclassical transport, bootstrap current, ambipolarity, impurities, current drive |
+| `DriftWaves/` | 16 | Hasegawa–Mima and Hasegawa–Wakatani equations, temperature-gradient modes, zonal flows |
+| `Fusion/`, `Exhaust/`, `Sheath/` | 23 | Reactivity, power balance, slowing down, parallel heat conduction, Bohm criterion |
+
+### Definitions shared by many modules
+
+- A plasma species is a `ClassicalMechanics.ChargedParticle`, with a mass and a charge. Properties
+  of a species such as `plasmaFrequency` are declared in that namespace, also by modules in
+  `Alpha/Plasma/`. Density and temperature are separate arguments.
+- `IsSolution` states the motion of a particle under the Lorentz force, and `IsTrajectory` that
+  under a general force. `isTrajectory_lorentzForce_iff` connects them. The module
+  `NewtonianSystem` shows that a trajectory is a Newtonian system in the sense of Physlib.
+- The relativistic motion is linked to Physlib's `Lorentz.Velocity` in `FourVelocity.lean`.
+  `CovariantEquation.lean` states the equation of motion with Physlib's field-strength tensor on
+  a `SpaceTime.Worldline`, a curve in `SpaceTime d` parametrized by proper time.
+- Velocity distributions and the Maxwellian take a mass `m : ℝ` and no species. The Maxwellian is
+  `n` times the probability density of Physlib's canonical ensemble for the velocity of one
+  particle (`Maxwellian/VelocityEnsemble.lean`).
+- The magnetohydrodynamic models take a `FluidDynamics.FluidFlow 3` of Physlib and state the
+  equation of motion with its material derivative. `Plasma.convectiveDeriv` is the convective
+  derivative of a velocity field alone, used in `Alpha/Plasma/`, and equals the material
+  derivative.
+- The definition of a solution of a model contains the differentiability of the fields, because
+  Lean gives the value zero to the derivative of a function that is not differentiable.
+- A static equilibrium can be given on an open region (`FluidDynamics.IsStaticEquilibriumOn`),
+  which the local results on parallel and resonant currents use.
+
+### Dependencies
+
+- `Alpha/Mathematics/` imports no physics, and `ForMathlib/` imports no other part of `Alpha/`. A
+  candidate for Mathlib needs a dependency path through Mathlib alone.
+- The other areas do not import `Alpha/Plasma/`, with one exception:
+  `FluidDynamics/Magnetohydrodynamics/Basic` uses `Plasma/FluidModel/Induction`.
+- TauCeti may be imported freely during development. When PhyslibAlpha has a copy of a TauCeti
+  module, physics code imports that copy, because Lean refuses to load both versions when they
+  declare the same names.
+
+## 9. Submission
+
+Offer one coherent contribution at a time, organized around a physical object, with names that a
+physicist recognizes. The short identifiers of the survey are for planning and should not appear
+in Lean names or docstrings. [AGENTS.md](AGENTS.md) gives the detailed rules.
+
+Physlib does not depend on TauCeti, so in a submission each TauCeti import is replaced by Mathlib
+or by a credited copy placed in PhyslibAlpha. Check how long the chain of prerequisites is before
+building a physics result on a TauCeti module.
 
 ### State of preparation
 
-The code was reviewed on 16 December 2026 against the instructions of current Physlib. It passes
-the upstream style script, and versions of the module documentation check and the declaration
-linters adapted to this project.
+The code follows the style rules of Physlib. Every module has a one-line summary below the
+title, and every declaration and structure field has a docstring. Nearly all proofs have at most 50
+lines. The longest is that of `IsCovariantTrajectory.exists_isRelativisticTrajectory` in
+`CovariantEquation.lean`, with about 90. The physics code has been reviewed against the Physlib
+handbook. The minor suggestions of that review have not been assessed. These points are open:
 
-All of the physics code was then reviewed along the lines of the `handbook-alignment` skill. The review gave
-359 suggestions, of which 38 were rated serious. The serious ones have been checked and the confirmed
-ones corrected, except where noted below. The others have not been checked. The main corrections are:
-
-- The definitions of solutions of a model contain the differentiability of the fields. Otherwise
-  the derivatives in the equations would be zero by convention for fields that are not smooth.
-- Static equilibria can be given on an open region, and the local results on parallel and resonant
-  currents use this.
-- The Hasegawa–Mima, Hasegawa–Wakatani and related equations contain the size of the periodic
-  domain in units of the sound gyroradius. The quasilinear equations hold for times `t ≥ 0`.
-- The ballooning transform includes the inertia and is stated for growing modes.
-- Definitions that exist in Mathlib, Physlib or PhyslibAlpha are used directly or linked by a lemma.
-
-Two of the serious points are open: the arguments of the linearized Landau operator in
-`Collisions/LinearizedLandau` should form a structure, and `thermalGaussian` could be built on the
-Gaussian of Physlib. Long proofs and references without a page or section also remain.
-
-A trial port to Physlib at commit `9e41c325e7` of 15 December 2026 builds without errors or
-warnings and passes the Alpha checks. It contains `Species/Basic`, `Species/Gyrofrequency` and the
-modules `Basic`, `UniformField`, `TrajectoryCurve` and `NewtonianSystem` of `ParticleMotion/`,
-with the rules for the cross product and the time derivative that they use. Only
-`NewtonianSystem.lean` needed changes, because `ReferenceFrame`, `Particle` and
-`NewtonianSystem` have new fields in current Physlib. No other module has been ported.
-
-The maintainers asked on Zulip for the motion of charged particles to be placed under
-`ClassicalMechanics`. The first submission is prepared in this form for the directory
-`PhyslibAlpha/ClassicalMechanics/ChargedParticle/`, with the modules `Basic`, `Momentum`,
-`LorentzForce`, `EquationOfMotion`, `KineticEnergy` and `Energy`. There `Plasma.Species` is called
-`ClassicalMechanics.ChargedParticle`. `IsTrajectory` is called `IsSolution`, stated for the Lorentz
-force, and `EquationOfMotion` is the equation without the differentiability conditions. The
-`handbook-alignment` review was run twice with four agents for the twelve chapters, and the
-corrections were made. It was submitted on 16 December 2026 as Physlib
-[pull request 2379](https://github.com/leanprover-community/physlib/pull/2379)
-and awaits review. The second contribution is to be the gyrofrequency together with the orbits in a
-uniform field.
-
-The local code is being reorganized by Physlib area, as set out in
-[Reorganization.md](Reorganization.md). The first step is done: the six files of the pull request
-are in `Alpha/ClassicalMechanics/ChargedParticle/` with their names. `Plasma.Species` was at
-first an abbreviation of `ClassicalMechanics.ChargedParticle` and has since been removed. The mechanics of a charged particle,
-including the guiding-center theory, is in that directory under the namespace
-`ClassicalMechanics.ChargedParticle`. `IsTrajectory` stays for a general force, with
-`isTrajectory_lorentzForce_iff` as the link to `IsSolution`; the results for the Lorentz force are
-stated with `IsSolution`. The pendulum integral is in
-`ClassicalMechanics/Pendulum/SimplePendulum/PeriodIntegral`.
-
-The second step moved `VectorCalculus/` to `SpaceAndTime/`, in the namespaces `Space`, `Time`
-and `TimeAndSpace` of Physlib. The third step moved the energy and momentum of the field to
-`Electromagnetism/ThreeDimension/` (namespace `Electromagnetism.ThreeDimension`), and the screened
-potential of a point charge, with its equation as a distribution, to
-`Electromagnetism/PointParticle/ScreenedPotential/` (namespace `Electromagnetism`). The Debye
-shielding of a plasma stays in `Electrostatics/` and uses it.
-
-The fourth step built the fluid models on `FluidDynamics.FluidFlow` of Physlib. The rules of the
-material derivative and the components of the material acceleration are in
-`FluidDynamics/FluidFlow/MaterialDerivative`, the equation of continuity in convective form and the
-adiabatic law in `FluidDynamics/FluidFlow/AdiabaticLaw`, both for a `FluidFlow 3`.
-`Plasma.convectiveDeriv` remains as the
-convective derivative of a velocity field alone and equals the material derivative of Physlib.
-`IsIdealMHD` and `IsResistiveMHD` take a `FluidFlow 3` and state the equation of motion with the
-material acceleration, with lemmas for the equations in components. They and the modules on the
-dynamics of magnetohydrodynamics (flux freezing, cross and magnetic helicity, Elsässer waves, the
-relaxed state) are in `FluidDynamics/Magnetohydrodynamics/` under the namespace `FluidDynamics`.
-The static equilibrium `FluidDynamics.IsStaticEquilibriumOn` moved there from `Equilibrium/Basic`
-as `StaticEquilibrium`, followed by the force operator, the displacement energy, the energy
-principle and the growth of instabilities. Lemmas about the equilibrium in other modules, such as
-the virial theorem, are declared in its namespace. The moved modules use only the material
-derivative of Physlib.
-`IsBarotropicMHD` in `CrossHelicity` also takes a `FluidFlow 3`, and `IsIncompressibleMHD` in
-`ElsasserWaves` states its equation of motion with the material derivative of the flow with the
-uniform density. The modules outside `FluidDynamics/` still use `Plasma.convectiveDeriv`.
-
-General lemmas left for a separate pull request to core Physlib are that a function of `Time` with
-zero derivative is constant, and the chain rule for a function on `Space` along a path.
+- **Modules that are also in PhyslibAlpha.** The modules `Basic`, `Momentum`, `LorentzForce`,
+  `EquationOfMotion`, `KineticEnergy` and `Energy` in `ClassicalMechanics/ChargedParticle/` and
+  `Basic`, `Moments` and `Gaussian` in `KineticTheory/VelocityDistribution/` are in the pinned
+  PhyslibAlpha and differ from it at most in their imports. They can be replaced by imports of
+  PhyslibAlpha. Until then they cannot be loaded together with the PhyslibAlpha versions.
+- **Joint import.** The joint import of the other modules with all of Physlib, PhyslibAlpha and
+  QuantumInfo has not been tested.
+- **Linearized Landau operator.** The arguments of the definitions in
+  `Plasma/Collisions/LinearizedLandau` should form a structure.
+- **Local definitions with a counterpart in a library.** These are the weak gradient (TauCeti
+  `HasWeakFDerivOn`), the Laplacian at a maximum (TauCeti `laplacian_nonpos_of_isLocalMax`, which
+  needs a bridge to `Space.laplacian`), `pointOfCoord` (Physlib `Space.equivPi`), the complete
+  elliptic integral of the second kind (TauCeti), the Lorentzian and Gaussian line shapes (Mathlib
+  `cauchyPDFReal`, `gaussianPDFReal`) and `thermalGaussian` (the Gaussian of Physlib).
+- **References.** Some lack a page or section. The author checks every reference.
 
 Before a port:
 
-- The rest of `Alpha/SpaceAndTime/` belongs in the Physlib files on `Time` and `Space`. The lemmas
-  `Time.deriv_inner`, `Space.div_cross` and `Space.div_fun_smul` are those of Physlib.
+- The modules of `Alpha/SpaceAndTime/` belong in the Physlib files on `Time` and `Space`. General
+  lemmas for a separate pull request to core Physlib are that a function of `Time` with zero
+  derivative is constant, and the chain rule for a function on `Space` along a path.
 - Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
-  or role. None is in the first two contributions.
-- Enter each `[ref: key]` in the upstream bibliography file. The author checks every reference
-  and adds the exact location where a header gives only the subject.
-- Keep proofs within 50 lines, give every module a one-line summary below the title and every
-  declaration and structure field a docstring. This now holds for all modules.
-- Reduce the use of `change` and `unfold`, which the handbook discourages. None is left in
-  `Species/`, `ClassicalMechanics/ChargedParticle/` and `SpaceAndTime/`.
-- Prefer lemmas of Mathlib, TauCeti and Physlib to local copies. A review of 17 December 2026
-  replaced some twenty local proofs this way, among them the parametric integral, the mixed partial
-  derivatives, the gradient, the partial derivative rules of `Space` and the integrability of
-  `1 / |x|`. Open items are the weak gradient (TauCeti `HasWeakFDerivOn`), the Laplacian at a
-  maximum (TauCeti `laplacian_nonpos_of_isLocalMax`, which needs a bridge to `Space.laplacian`),
-  `pointOfCoord` (Physlib `Space.equivPi`), the complete elliptic integrals and the Lorentzian and
-  Gaussian line shapes (Mathlib `cauchyPDFReal`, `gaussianPDFReal`).
+  or role. None is in the pull requests of Section 6.
+- Enter each `[ref: key]` in the upstream bibliography file.
+- Avoid `change` and `unfold`, which the handbook discourages. None is in `Plasma/Species/`,
+  `ClassicalMechanics/ChargedParticle/` and `SpaceAndTime/`.

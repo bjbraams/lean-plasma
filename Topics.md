@@ -15,7 +15,7 @@ operational limits enter as supplied data with stated domains. Engineering desig
 prediction of the performance of a particular device lie outside the scope.
 
 The physics is intended for PhyslibAlpha and eventually Physlib. General mathematics
-developed on the way is intended for Mathlib or TauCeti.
+needed for it is intended for Mathlib or TauCeti.
 
 ## How to read the survey
 
@@ -34,14 +34,15 @@ kind of result and an estimate of difficulty.
 
 The digit is 1 for a direct calculation on existing library material, 2 for work that
 needs several new lemmas or a new interface, and 3 for a substantial development.
-These are estimates made before any Lean was written.
+The digit does not say whether a target is formalized.
 
 *Needs* lists the targets that should come first, and entries B1 to B12 refer to the
 mathematical developments in [Appendix A](#appendix-a-libraries-and-mathematical-developments).
 Prerequisites within a family that are evident from the numbering are omitted. The
-conventions of §1 are assumed everywhere. *Library* notes say what already exists.
-Unless a note says otherwise, physics goes to `Alpha/` and then PhyslibAlpha.
-[Development.md](Development.md) gives the state of the work and proposes an order for it.
+conventions of §1 are assumed everywhere. *Library* notes say what the
+libraries on which this project builds provide. The physics is formalized in `Alpha/`, for
+later transfer to PhyslibAlpha. [Development.md](Development.md) gives the state of each group
+of targets, the organization of the code and an order for further work.
 
 - [I. Foundations](#part-i-foundations)
 - [II. Electrostatic equilibria and elementary modes](#part-ii-electrostatic-equilibria-and-elementary-modes)
@@ -155,10 +156,11 @@ screening as a characteristic scale.
 The equation of motion is $\dot{\mathbf x}=\mathbf v$,
 $m\dot{\mathbf v}=q(\mathbf E+\mathbf v\times\mathbf B)$.
 
-*Library.* A keyword search found neither the Lorentz force nor cyclotron motion in
-Physlib or PhyslibAlpha. Physlib does have Lagrangian and Hamiltonian mechanics,
-equivalence of Lagrangians that differ by a total time derivative, and time derivatives
-of cross products. This section is the recommended first contribution.
+*Library.* PhyslibAlpha has charged particles in `ClassicalMechanics/ChargedParticle/`,
+with the Lorentz force, the equation of motion and the energy laws, contributed from this
+project. Physlib has Lagrangian and Hamiltonian mechanics, equivalence of Lagrangians that
+differ by a total time derivative, and time derivatives of cross products. A keyword search
+found no cyclotron motion in either.
 
 - **ORBIT.1** [D1] Define a solution of the Lorentz force equation in prescribed fields
   and derive the work identity $\frac{d}{dt}\frac{m|\mathbf v|^2}2=q\mathbf E\cdot\mathbf v$.
@@ -259,8 +261,9 @@ M(\mathbf v)=n(\pi v_t^2)^{-3/2}\exp(-|\mathbf v-\mathbf u|^2/v_t^2).
 $$
 
 *Library.* Mathlib has multivariate Gaussian measures and Kullback–Leibler divergence.
-A keyword search found no Maxwellian velocity distribution in Physlib. Destination:
-`Alpha/KineticTheory/`, proposed for `PhyslibAlpha/KineticTheory/`.
+PhyslibAlpha has velocity distributions, their moments and Gaussian distributions in
+`KineticTheory/VelocityDistribution/`, contributed from this project. It has no Maxwellian
+with a temperature. Physlib has the canonical ensemble.
 
 - **MOM.1** [D1] Define the moments above and prove symmetry and positivity of
   $\mathsf P$. Where $n=0$, show that $f$ vanishes almost everywhere.
@@ -300,7 +303,7 @@ $\mathbf J=\sum_sq_sn_s\mathbf u_s$. Immobile backgrounds enter the sources expl
 
 *Library.* Physlib's `ThreeDimension.MaxwellEquations` derives the four equations for an
 electromagnetic potential and current density. A keyword search found no Vlasov
-equation in Physlib.
+equation in Physlib or PhyslibAlpha.
 
 - **VM.1** [D2] Define the collisionless Vlasov–Maxwell system, electrostatic
   Vlasov–Poisson and models with collisions as separate structures. On a periodic Poisson
@@ -342,8 +345,7 @@ collisionless transport; [Grad (1949)](#ref-grad1949), moment hierarchy;
 ### 5. Conservation laws
 
 *Library.* Physlib has Maxwell's equations, and PhyslibAlpha derives charge conservation
-on a box from them. A keyword search found no Poynting theorem. BAL.2 is the recommended
-third contribution, because it tests the upstream field definitions directly.
+on a box from them. A keyword search found no Poynting theorem in either.
 
 - **BAL.1** [I1] Derive $\partial_t\rho_c+\nabla\cdot\mathbf J=0$ from Maxwell's equations
   and, independently, from the species continuity equations.
@@ -424,8 +426,9 @@ Linearize $n_s(\phi)=n_{s0}\exp(-q_s\phi/T_s)$ about a neutral background, summi
 the species that respond. Put
 $k_D^2=\lambda_D^{-2}=\sum_sn_{s0}q_s^2/(\epsilon_0T_s)$.
 
-*Library.* TauCeti treats the Newtonian kernel as a distribution. No screened kernel was
-located.
+*Library.* TauCeti treats the Newtonian kernel as a distribution, and has the outgoing kernel
+$e^{ik|x|}/(4\pi|x|)$ of the Helmholtz equation away from the origin. A keyword search found no
+screened kernel.
 
 - **DEBYE.1** [I1] Solve the radial equation for $r>0$ by
   $\phi=qe^{-k_Dr}/(4\pi\epsilon_0r)$.
@@ -584,9 +587,9 @@ families.
 
 *Library.* TauCeti has the entire Dawson function $\mathcal D$ with
 $\mathcal D'(z)=1-2z\mathcal D(z)$. The formula in ZFUN.1 therefore gives a definition
-that uses pinned dependencies only. The sibling project lean-DLMF has the Faddeeva
-function $w$ and its Cauchy integral, see B6. The function $Z$ itself is general
-mathematics and belongs in `Alpha/Mathematics/SpecialFunctions/`.
+without further prerequisites. TauCeti also has the Faddeeva function $w$, with
+$Z(z)=i\sqrt\pi w(z)$. The function $Z$ is general mathematics and is in
+`Alpha/Mathematics/SpecialFunctions/`.
 
 - **ZFUN.1** [D1] Define $Z(z)=i\sqrt\pi e^{-z^2}-2\mathcal D(z)$. Prove that it is entire,
   that $Z(0)=i\sqrt\pi$ and that $Z'(z)=-2(1+zZ(z))$. *Needs* B6.
@@ -1010,7 +1013,7 @@ Ohm's law and the low-frequency field equations, with $D_t=\partial_t+\mathbf u\
 *Library.* Physlib has `FluidFlow` with its continuity equation, `CauchyFlow` with stress
 and body force, the Euler equations, and isentropic thermodynamic flows. Formulate MHD as
 a Cauchy flow with Lorentz force or magnetic stress, so that fluid results transfer. A
-keyword search found no MHD in Physlib. Compare [Bekheet](#ref-bekheet).
+keyword search found no MHD in Physlib or PhyslibAlpha. Compare [Bekheet](#ref-bekheet).
 
 - **IDEAL.1** [D2] Define ideal and resistive MHD on top of Physlib's fluid structures.
   *Needs* RED.2.
@@ -1826,10 +1829,10 @@ matching; [Franklin (2003)](#ref-franklin2003), joining of plasma and sheath;
 
 ### A.0. What the libraries already provide
 
-This inventory is based on source and keyword searches in the pinned versions, all at
-`v4.36.0`, made on 15 December 2026. The commits are Mathlib `fc4f59e577fe`, TauCeti
-`d91980bdc255` and Physlib `7d983883c51c`. A missing match is provisional, since a result
-may be phrased in other terms. Recheck before implementing a gap.
+This inventory is based on source and keyword searches in the versions that the project uses.
+These are Mathlib and TauCeti `v4.37.0` and Physlib at commit `77df206755` of 19 December 2026.
+A missing match is provisional, since a result may be phrased in other terms. Recheck before
+implementing a gap.
 
 **Physlib.**
 
@@ -1844,26 +1847,28 @@ may be phrased in other terms. Recheck before implementing a gap.
   Navier–Stokes equations, Bernoulli's theorem and isentropic flow.
 - `ClassicalMechanics`. Lagrangian systems, first variation, total time derivatives,
   Hamiltonian systems, Poisson brackets, phase space and the simple pendulum.
-- `StatisticalMechanics` and `Thermodynamics`. Boltzmann constant, canonical ensemble,
-  temperature and ideal gas.
+- `StatisticalMechanics` and `Thermodynamics`. Boltzmann constant, canonical and
+  microcanonical ensembles, temperature and ideal gas.
+- `Relativity`. Lorentz group, tensors, proper time and four-velocities.
 - `Units`. Dimensional quantities, SI units and the electron volt.
 - `Mathematics`. Complete elliptic integral of the first kind, distributions and
   variational calculus.
 
-**PhyslibAlpha.** Charge conservation on a box from Maxwell's equations, central forces,
-Liouville integrability, moment maps for affine symplectic actions, radial hydrogen
-functions with Laguerre-type polynomials, and copies of selected TauCeti modules under
-`PhyslibAlpha/Mathematics/TauCeti/`.
+**PhyslibAlpha.** Charged particles with the Lorentz force and their energy laws, velocity
+distributions with their moments, charge conservation on a box from Maxwell's equations,
+central forces, the Newtonian potential, Liouville integrability, moment maps for affine
+symplectic actions, Laguerre-type polynomials, and copies of selected TauCeti modules under
+`PhyslibAlpha/Mathematics/TauCeti/`. The first two are contributions from this project.
 
 **Not found in Physlib or PhyslibAlpha by keyword.** Vlasov equation, Maxwellian
-distribution, Poynting's theorem, Lorentz force on a particle, cyclotron motion and
-magnetohydrodynamics.
+distribution with a temperature, Poynting's theorem, cyclotron motion, Debye shielding,
+Grad–Shafranov equation and magnetohydrodynamics.
 
 **TauCeti and Mathlib.** Relevant modules are named under B1 to B12.
 
-**Sibling project lean-DLMF.** It has special functions, including the Faddeeva function,
-Bessel functions and orthogonal polynomials. It is not a dependency of this project.
-Transfer of a result has to respect credit and the axiom check.
+The entries B1 to B12 describe the mathematics that the targets need. A note *In this project*
+names the modules of `Alpha/Mathematics/` that treat an entry, or the physics modules where the
+argument is part of an application. The notes do not claim that an entry is complete.
 
 ### A.1. Finite-dimensional geometry and linear algebra
 
@@ -1873,11 +1878,17 @@ comparing noncollinear triples and using an auxiliary point for collinear pairs.
 a continuous almost-everywhere variant, keeping the diagonal and the support of the weight
 explicit.
 
+*In this project.* `ForMathlib/ParallelIncrements` and `ForMathlib/ParallelIncrementsFamily`.
+
 **B2. Rotations and constrained inverses (§19).** Compute the commutant of the stabilizer
 of a unit vector on vectors and on symmetric trace-free endomorphisms, with orthogonal
 weight projectors and quarter-turn operators. Combine it with projected solves for
 $\mathsf A+\mathsf M$, with $\mathsf A$ positive on a constraint complement and $\mathsf M$
 skew. Prove reciprocity, Schur-complement identities and nested-subspace bounds.
+
+*In this project.* `ForMathlib/SkewResponse`, `ForMathlib/GalerkinBound` and
+`ForMathlib/MomentRelaxation`. The commutant on symmetric trace-free matrices is in
+`Alpha/Plasma/Transport/ViscosityCoefficients`.
 
 ### A.2. Kernels and weighted integrals
 
@@ -1889,12 +1900,19 @@ of integration. Prove differentiation in the parameter and a logarithmic asympto
 nondegenerate separatrix. TauCeti's `Analysis.SpecialFunctions.EllipticIntegral` modules
 supply special cases.
 
+*In this project.* `ForMathlib/AbelTransform`, `ForMathlib/AbelSublevel`,
+`ForMathlib/InverseSqrtIntegral` and `ForMathlib/AnalyticMaximum`.
+
 **B4. Three-dimensional kernels (§§7, 16, 18).** Reuse
 `TauCeti.Analysis.PDE.FundamentalSolution.Euclidean.DistributionalLaplacian`,
 `WeakSolution` and `Hessian` for the Newtonian kernel. The additional targets are the
 screened kernel $e^{-\kappa|x|}/(4\pi|x|)$, the distributional Hessian of $|x|$ and
 convolution with rapidly decaying data. For paired singular integrals prove Fubini,
 exchange symmetry and integration by parts against polynomial and logarithmic tests.
+
+*In this project.* `ForMathlib/NewtonPotential` for rapidly decaying data. The screened kernel
+as a distribution is in `Alpha/Electromagnetism/PointParticle/ScreenedPotential/`, and the
+potentials of the Landau operator are in `Alpha/Plasma/Collisions/RosenbluthPotentials`.
 
 **B5. Gaussian and angular bases (§§18, 19, 36).** The multivariate Hermite basis is in
 `TauCeti.Probability.Distributions.Gaussian.Hermite.Pi.Basis`. Develop the conversion to
@@ -1903,18 +1921,24 @@ harmonic polynomials from `TauCeti.RingTheory.MvPolynomial.Harmonic` to the sphe
 Laplacian and its eigenvalues. For two Gaussian measures prove the change to barycentric
 and relative coordinates, including unequal variances, where independence needs proof.
 
+*In this project.* `SpecialFunctions/SoninePolynomial` and `SpecialFunctions/SonineMoments` for the
+associated Laguerre polynomials. The relative velocity of two Maxwellians is in
+`Alpha/KineticTheory/Maxwellian/RelativeVelocity`.
+
 ### A.3. Complex and Fourier analysis
 
 **B6. Error functions and Bessel functions (§§12, 15, 22, 25).** TauCeti's
 `Analysis.SpecialFunctions.Dawson` has the entire function $\mathcal D$ with
 `hasDerivAt_dawson` and `differentiable_dawson`. Together with the exponential it gives
-$Z$ and its differential equation without further dependencies. The Cauchy integral remains
-to be proved, and lean-DLMF has a candidate, `faddeevaW_cauchy_integral` in
-`DLMF/ErrorFunctions/Integrals/GaussianTools.lean`, with `hasSum_faddeevaW` for the series.
-Mathlib's `Analysis.SpecialFunctions.Bessel` has complex $J_\nu$ and TauCeti's
-`Analysis.SpecialFunctions.BesselI` has real $I_\nu$ with circle integrals for integer
-order. Check for derivative identities, Gaussian products and sum rules before proving
-them.
+$Z$ and its differential equation without further dependencies. Needed beyond these are the
+Cauchy integral, the power series and the asymptotic expansions of $Z$. Mathlib's
+`Analysis.SpecialFunctions.Bessel` has complex $J_\nu$, and TauCeti's
+`Analysis.SpecialFunctions.Bessel.I` has real $I_\nu$ with derivatives, recurrences and circle
+integrals for integer order. Needed are Gaussian products and sum rules.
+
+*In this project.* The modules `SpecialFunctions/PlasmaDispersion…` treat $Z$, with its Cauchy
+integral in `PlasmaDispersionFunction`. The modules `SpecialFunctions/BesselJ…` and
+`SpecialFunctions/BesselWeight…` treat the Bessel functions.
 
 **B7. Boundary values and zero counts (§§12, 14).** TauCeti's
 `Analysis.Hyperfunction.Plemelj` proves a distributional jump with compact support. Needed
@@ -1925,17 +1949,26 @@ locally uniform convergence. For zero counts use
 to a limiting real curve needs control of zeros near the contour and a signed count of
 crossings.
 
+*In this project.* `ForMathlib/CauchyIntegralFourier`, `ForMathlib/CauchyKernel`,
+`ForMathlib/HalfPlaneRealValues` and `ForMathlib/HalfPlaneRootCount`, and
+`SpecialFunctions/PlasmaDispersionBoundary` for the Gaussian.
+
 **B8. Exponentially small root displacement (§13).** For a parameterized holomorphic
 equation with an approximately real simple root prove a quantitative local zero theorem,
 uniform in a shrinking complex neighborhood. Separate the algebraic real displacement from
 the exponentially small transverse one. The error must be small relative to the transverse
 term.
 
+*In this project.* `ForMathlib/QuantitativeZero` and `SpecialFunctions/PlasmaDispersionRoot`.
+
 **B9. Directional derivatives on a torus (§30).** Starting with
 `Mathlib.Analysis.Fourier.AddCircleMulti` build a modewise inverse of
 $\partial_\zeta+\iota\partial_\theta$ modulo resonances. Prove first the finite criterion
 and the closed-orbit theorem, then loss of regularity under a Diophantine inequality, then
 an obstruction at a Liouville slope.
+
+*In this project.* `ForMathlib/TorusTransport`, `ForMathlib/RationalTransport`,
+`ForMathlib/TorusSmallDivisor`, `ForMathlib/LiouvilleTransport` and `ForMathlib/TorusShear`.
 
 ### A.4. Geometric calculus and evolution
 
@@ -1947,11 +1980,17 @@ vector fields on `Space`, the cofactor formula for moving parametrized surfaces 
 integration on a regular shell. A periodic coordinate chart gives a useful first theorem
 for AVG.3 and needs no existence theorem for global charts.
 
+*In this project.* `ForMathlib/PiolaIdentity` and `ForMathlib/FlowCarriedField`. The
+surface average of a divergence in a periodic chart, also for moving surfaces, is in
+`Alpha/Plasma/MagneticSurface/SurfaceDivergence`.
+
 **B11. Hamiltonian reduction and averaging (§§20 to 22).** Give coordinate lemmas for an
 invertible skew two-form, its volume density and the time-dependent continuity equation.
 Reuse Physlib's results on total time derivatives and Hamiltonian systems where they fit a
 Lagrangian linear in the velocities. Longer-term targets are averaging over many periods
 with explicit errors and near-identity transformations with controlled remainder.
+
+*In this project.* `ForMathlib/VolumePreservingFlow` and `ForMathlib/PlaneRotationAverage`.
 
 **B12. Forms, spectra and stability (§§14, 18, 26, 28).** Separate identities by parts from
 existence of closed operator domains. For weighted vector fields with normal boundary
@@ -1959,12 +1998,7 @@ conditions identify density of smooth trials, closability and bounds that repres
 semibounded form by a self-adjoint operator. For singular one-dimensional outer equations
 establish one-sided matching and error estimates for localized trial functions.
 
-### A.5. Mathematical priorities
-
-Begin with B1, the vector case of B2, the finite case of B9 and the cofactor identity of
-B10. Each has a short independent test and an immediate use. The first part of B6 is also
-short and opens §§12 to 15. B3, B4 and B7 support several later applications. B8, general
-small-divisor theory, long-time averaging and operator domains can advance independently.
+*In this project.* `ForMathlib/ClosedForm` and `ForMathlib/WeakGradient`.
 
 ## References
 
@@ -1974,9 +2008,9 @@ later treatment, cite that treatment as well. Each work appears once, under its 
 subject, and the reading lists link to it across subjects. Some research works are listed
 for a useful calculation and are not the first source of the result.
 
-The bibliographic data of journal entries that show a DOI were compared with Crossref on
-15 December 2026. The other entries still need checking, and so does every equation number
-or page before it is cited in Lean.
+The bibliographic data of journal entries that show a DOI have been compared with Crossref.
+The other entries have not been checked in this way, and every equation number or page needs a check
+before it is cited in Lean.
 
 ### I. Foundations
 
@@ -2220,7 +2254,7 @@ or page before it is cited in Lean.
 ### Lean formalizations
 
 These libraries formalize plasma physics or neighboring subjects in Lean 4. The
-descriptions follow the papers and a reading of the source on 15 December 2026. The code
+descriptions follow the papers and the source as of 15 December 2026. The code
 was not built here.
 
 - <a id="ref-bedrossian"></a>J. Bedrossian, “Formalization of Landau damping in the Vlasov–Poisson equations in Lean,” [arXiv:2609.16801](https://arxiv.org/abs/2609.16801) (2026). Code: [LandauDamping-Public](https://github.com/Jacob24876/LandauDamping-Public) and the general analysis library [AnalysisBase-Public](https://github.com/Jacob24876/AnalysisBase-Public), Apache 2.0. The theorem of Mouhot and Villani on nonlinear Landau damping on the torus in any dimension, for small backgrounds and Gevrey index between one third and one, with global existence, uniqueness and scattering to free transport.
