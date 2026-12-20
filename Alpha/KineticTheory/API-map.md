@@ -47,12 +47,14 @@ entropy. [TODO]
 
 ### The kinetic equation
 
-The distribution function f(t, x, v) satisfies ∂f/∂t + v · ∇f + (F / m) · ∂f/∂v = C, with the
-force F on a particle and the rate of change C by collisions. [TODO] The left side is the rate of
-change of f along the trajectory of a particle. [TODO] Without collisions this is the Vlasov
-equation, whose solutions are constant along trajectories. [TODO] A differentiable function of
-first integrals of the motion solves the Vlasov equation. [TODO] If the force has no divergence
-with respect to velocity, the motion preserves the volume of phase space. [TODO]
+The distribution function f(t, x, v) satisfies ∂f/∂t + v · ∇f + (F / m) · ∂f/∂v = C, with the mass
+m of the particles, the force F on a particle and the rate of change C by collisions. [TODO] The
+equation holds for neutral and for charged particles, and a charge enters only through the force.
+The left side is the rate of change of f along the trajectory of a particle. [TODO] Without
+collisions this is the Vlasov equation, whose solutions are constant along trajectories. [TODO] A
+differentiable function of first integrals of the motion solves the Vlasov equation. [TODO] If the
+force has no divergence with respect to velocity, the motion preserves the volume of phase
+space. [TODO]
 
 The moments of the kinetic equation are the balance equations of particles, momentum and energy,
 and each of them contains the next higher moment as a flux. [TODO] A closure expresses the highest
@@ -60,10 +62,12 @@ flux by lower moments, and gives the equations of fluid dynamics {4}. [TODO]
 
 ### Cross sections and rate coefficients
 
-The differential cross section of a binary collision is a function of the relative speed and the
-scattering angle. [TODO] Its integral over solid angle is the total cross section, and integrals
-with the weights 1 - cosˡ χ of the scattering angle χ are the transport cross sections. [TODO]
-Scattering theory derives a cross section from the interaction, by classical or quantum mechanics.
+The differential cross section of a binary collision is a function of the relative speed g and the
+scattering angle. [TODO] With the reduced mass μ it is equally a function of the energy μ g² / 2
+of the relative motion. [TODO] Its integral over solid angle is the total cross section, and
+integrals with the weights 1 - cosˡ χ of the scattering angle χ are the transport cross
+sections. [TODO] Scattering theory derives a cross section from the interaction, by classical or
+quantum mechanics.
 
 The rate coefficient is the average of the cross section times the relative speed over the
 velocity distributions of the two species. [TODO] The relative velocity of two Maxwellians with
