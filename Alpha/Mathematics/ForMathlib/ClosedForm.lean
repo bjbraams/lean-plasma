@@ -27,7 +27,7 @@ linear maps `i : D → E` and `T : D → F`. The closure is single-valued if the
 
 ## ii. Key results
 
-- `LinearPMap.mem_graph_adjointComp_iff` : The representation of the form.
+- `LinearPMap.mem_graph_adjointComp_iff_inner` : The representation of the form.
 - `LinearPMap.mem_graph_adjointComp_zero_iff` : The operator and `S` have the same kernel.
 - `closedExtension` : The closure of a map that is given by two linear maps.
 - `graph_closedExtension` : A sufficient condition for the closure to be single-valued.
@@ -60,7 +60,7 @@ namespace LinearPMap
 variable [CompleteSpace E] {S : E →ₗ.[ℝ] F}
 
 /-- The operator `S† S` represents the form `⟪S x, S y⟫`. -/
-lemma mem_graph_adjointComp_iff (hS : Dense (S.domain : Set E)) {x f : E} :
+lemma mem_graph_adjointComp_iff_inner (hS : Dense (S.domain : Set E)) {x f : E} :
     (x, f) ∈ S.adjointComp.graph ↔
       ∃ x' : S.domain, (x' : E) = x ∧ ∀ y : S.domain, ⟪S x', S y⟫_ℝ = ⟪f, (y : E)⟫_ℝ := by
   rw [mem_graph_iff]
@@ -76,7 +76,7 @@ lemma mem_graph_adjointComp_iff (hS : Dense (S.domain : Set E)) {x f : E} :
 /-- The operators `S† S` and `S` have the same kernel. -/
 lemma mem_graph_adjointComp_zero_iff (hS : Dense (S.domain : Set E)) {x : E} :
     (x, (0 : E)) ∈ S.adjointComp.graph ↔ (x, (0 : F)) ∈ S.graph := by
-  rw [mem_graph_adjointComp_iff hS, mem_graph_iff]
+  rw [mem_graph_adjointComp_iff_inner hS, mem_graph_iff]
   refine exists_congr fun x' => and_congr_right fun _ => ⟨fun h => ?_, fun h y => ?_⟩
   · have := h x'
     rwa [inner_zero_left, inner_self_eq_zero] at this
@@ -140,7 +140,7 @@ lemma dense_domain_closedExtension (hi : DenseRange i) :
 lemma mem_graph_adjointComp_closedExtension_iff (hi : DenseRange i) {x f : E} :
     (x, f) ∈ (closedExtension i T).adjointComp.graph ↔
       ∃ k, (x, k) ∈ (closedExtension i T).graph ∧ ∀ φ, ⟪k, T φ⟫_ℝ = ⟪f, i φ⟫_ℝ := by
-  rw [LinearPMap.mem_graph_adjointComp_iff (dense_domain_closedExtension hgr hi)]
+  rw [LinearPMap.mem_graph_adjointComp_iff_inner (dense_domain_closedExtension hgr hi)]
   constructor
   · rintro ⟨x', rfl, h⟩
     refine ⟨_, LinearPMap.mem_graph _ x', fun φ => ?_⟩

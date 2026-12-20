@@ -20,7 +20,8 @@ shared defaults named there.
 
 ## Dependencies
 
-Lean, Mathlib, TauCeti and Physlib are pinned to `v4.36.0`. The single
+Lean, Mathlib and TauCeti are pinned to `v4.37.0`. Physlib has no tag for that version and is
+pinned to commit `77df206755` of 19 December 2026. The single
 [Physlib package](https://github.com/leanprover-community/physlib) provides
 both `Physlib` and `PhyslibAlpha`. Use the checkout in
 `.lake/packages/Physlib` for reference. Keep local work in this project.

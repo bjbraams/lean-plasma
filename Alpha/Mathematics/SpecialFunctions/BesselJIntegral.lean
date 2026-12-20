@@ -11,7 +11,9 @@ import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import TauCeti.Analysis.SpecialFunctions.BesselI
+import TauCeti.Analysis.SpecialFunctions.Bessel.I
+import TauCeti.Analysis.SpecialFunctions.Bessel.ComplexI
+import Mathlib.Analysis.Analytic.IsolatedZeros
 /-!
 
 # Integral representation of the Bessel function `J₀`

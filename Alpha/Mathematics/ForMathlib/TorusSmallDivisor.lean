@@ -98,7 +98,7 @@ private lemma mFourierCoeff_zero_eq {g : ℝ → ℝ → ℝ} {G : UnitAddTorus 
     fin_cases i <;> rfl
   have hπ : (2 * π : ℝ) ≠ 0 := Real.two_pi_pos.ne'
   rw [mFourierCoeff_eq_integral_volume, neg_zero]
-  simp only [mFourier_zero, ContinuousMap.one_apply, one_smul]
+  simp only [mFourier_zero, one_apply, one_smul]
   rw [← e1, e2, ← UnitAddCircle.intervalIntegral_preimage 0]
   simp only [← UnitAddCircle.intervalIntegral_preimage 0, e3, intervalIntegral.integral_ofReal]
   congr 1
@@ -136,12 +136,12 @@ private lemma summable_of_bound {d : (Fin 2 → ℤ) → ℂ} {K C : ℝ} {N k :
     (hd : ∀ n, (1 + ‖n‖) ^ (N + 3) * ‖d n‖ ≤ C) (hK : 0 ≤ K) :
     Summable fun n => ‖d n‖ * (K * ‖n‖) ^ k := by
   refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
-    (TauCeti.summable_pi_int_inv_one_add_norm_pow.mul_left (K ^ k * C))
+    ((TauCeti.summable_pi_int_one_add_norm_pow_inv (r := 3) (by simp)).mul_left (K ^ k * C))
   have h1 : ‖n‖ ^ k ≤ (1 + ‖n‖) ^ N :=
     (pow_le_pow_left₀ (norm_nonneg n) (by linarith) k).trans
       (pow_le_pow_right₀ (by linarith [norm_nonneg n]) hk)
-  rw [Fintype.card_fin, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
-  calc ‖d n‖ * (K * ‖n‖) ^ k * (1 + ‖n‖) ^ (2 + 1)
+  rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+  calc ‖d n‖ * (K * ‖n‖) ^ k * (1 + ‖n‖) ^ 3
       = K ^ k * (‖n‖ ^ k * (1 + ‖n‖) ^ 3 * ‖d n‖) := by ring
     _ ≤ K ^ k * ((1 + ‖n‖) ^ N * (1 + ‖n‖) ^ 3 * ‖d n‖) := by gcongr
     _ = K ^ k * ((1 + ‖n‖) ^ (N + 3) * ‖d n‖) := by ring

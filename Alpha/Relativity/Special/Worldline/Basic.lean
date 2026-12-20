@@ -26,10 +26,9 @@ The four-velocity is determined by the curve, and is defined here from its deriv
 worldline can also be given by a curve together with a candidate four-velocity `u` that satisfies
 `dX/dτ = c u`; the constructor `Worldline.ofHasDerivAt` does this.
 
-The proper time in Physlib, `SpaceTime.properTime q p = √⟪p - q, p - q⟫ₘ`, is the Minkowski
-interval between two events. In SI units it is `c` times the proper time in seconds. On a
-worldline in uniform motion, the interval between the events at the proper times `τ₁ ≤ τ₂` is
-`c (τ₂ - τ₁)`.
+The proper time along the straight segment between two events is in Physlib
+`SpaceTime.properTimeBetween c q p = √⟪p - q, p - q⟫ₘ / c`, the Minkowski interval divided by `c`.
+On a worldline in uniform motion, it is `τ₂ - τ₁` for the events at the proper times `τ₁ ≤ τ₂`.
 
 ## ii. Key results
 
@@ -37,8 +36,8 @@ worldline in uniform motion, the interval between the events at the proper times
 - `SpaceTime.Worldline.fourVelocity` : The dimensionless four-velocity `u = (1 / c) dX/dτ`.
 - `SpaceTime.Worldline.hasDerivAt` : The rate of change of the event is `c u`.
 - `SpaceTime.Worldline.ofHasDerivAt` : The worldline of a curve with a given four-velocity.
-- `SpaceTime.Worldline.properTime_eq_of_fourVelocity_const` : In uniform motion, Physlib's
-  proper time between two events of the worldline is `c` times the elapsed proper time.
+- `SpaceTime.Worldline.properTimeBetween_eq_of_fourVelocity_const` : In uniform motion, Physlib's
+  proper time between two events of the worldline is the elapsed proper time.
 
 ## iii. Table of contents
 
@@ -166,18 +165,18 @@ lemma eq_add_smul_of_fourVelocity_const (X : Worldline d c) {u : Lorentz.Velocit
   rw [← hconst]
   abel
 
-/-- In uniform motion, Physlib's proper time `√⟪X(τ₂) - X(τ₁), X(τ₂) - X(τ₁)⟫ₘ` between the
-events at the proper times `τ₁ ≤ τ₂` is `c (τ₂ - τ₁)`, the Minkowski interval in SI units. -/
-lemma properTime_eq_of_fourVelocity_const (X : Worldline d c) {u : Lorentz.Velocity d}
+/-- In uniform motion, Physlib's proper time `√⟪X(τ₂) - X(τ₁), X(τ₂) - X(τ₁)⟫ₘ / c` between the
+events at the proper times `τ₁ ≤ τ₂` is `τ₂ - τ₁`. -/
+lemma properTimeBetween_eq_of_fourVelocity_const (X : Worldline d c) {u : Lorentz.Velocity d}
     (hu : ∀ τ, X.fourVelocity τ = u) {τ₁ τ₂ : ℝ} (h : τ₁ ≤ τ₂) :
-    properTime (X τ₁) (X τ₂) = c * (τ₂ - τ₁) := by
+    properTimeBetween c (X τ₁) (X τ₂) = τ₂ - τ₁ := by
   have hdiff : X τ₂ - X τ₁ = ((τ₂ - τ₁) * c) • (u : Vector d) := by
     rw [X.eq_add_smul_of_fourVelocity_const hu τ₂, X.eq_add_smul_of_fourVelocity_const hu τ₁,
       sub_mul, sub_smul]
     abel
-  rw [properTime, hdiff, sqrt_minkowskiProduct_smul_self
+  rw [properTimeBetween_eq_sqrt, hdiff, sqrt_minkowskiProduct_smul_self
     (mul_nonneg (sub_nonneg.2 h) c.pos.le), Velocity.minkowskiProduct_self_eq_one,
-    Real.sqrt_one, mul_one, _root_.mul_comm]
+    Real.sqrt_one, mul_one, mul_div_cancel_right₀ _ c.val_ne_zero]
 
 end Worldline
 

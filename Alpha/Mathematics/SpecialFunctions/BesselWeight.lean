@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import TauCeti.Analysis.SpecialFunctions.BesselI
+public import TauCeti.Analysis.SpecialFunctions.Bessel.I
+public import TauCeti.Analysis.SpecialFunctions.Bessel.ComplexI
 import Mathlib.Analysis.Normed.Group.Tannery
 import TauCeti.Analysis.Fourier.ExpCos
 /-!
@@ -117,18 +118,18 @@ lemma hasSum_besselWeight_mul_cexp (b θ : ℝ) :
       have h : Continuous (Real.cos_periodic.lift : AddCircle (2 * π) → ℝ) :=
         continuous_quot_lift _ Real.continuous_cos
       fun_prop⟩
-  have hcoeff (n : ℤ) : fourierCoeff f n = Real.besselI n.natAbs b := by
+  have hcoeff (n : ℤ) : AddCircle.fourierCoeff f n = Real.besselI n.natAbs b := by
     have h := Real.integral_exp_mul_cos_sub_mul_fourier 0 b (-n)
-    simp only [sub_zero, Int.natAbs_neg, fourier_eval_zero, one_mul] at h
-    rw [← h, fourierCoeff]
+    simp only [sub_zero, Int.natAbs_neg, AddCircle.fourier_eval_zero, one_mul] at h
+    rw [← h, AddCircle.fourierCoeff]
     refine MeasureTheory.integral_congr_ae (Eventually.of_forall fun t => ?_)
     simp only [smul_eq_mul, f, ContinuousMap.coe_mk, mul_comm]
-  have hsum : Summable (fourierCoeff f) := by
+  have hsum : Summable (AddCircle.fourierCoeff f) := by
     have h : Summable fun n : ℤ => ((Real.besselI n.natAbs b : ℝ) : ℂ) :=
       Complex.summable_ofReal.mpr (summable_besselI_natAbs b)
     exact h.congr fun n => (hcoeff n).symm
-  have h := (has_pointwise_sum_fourier_series_of_summable hsum (θ : AddCircle (2 * π))).mul_left
-    (Real.exp (-b) : ℂ)
+  have h := (AddCircle.hasSum_fourier_series_apply_of_summable hsum
+    (θ : AddCircle (2 * π))).mul_left (Real.exp (-b) : ℂ)
   have hval : (Real.exp (-b) : ℂ) * f (θ : AddCircle (2 * π)) =
       (Real.exp (-(b * (1 - Real.cos θ))) : ℂ) := by
     simp only [f, ContinuousMap.coe_mk, Function.Periodic.lift_coe]
@@ -137,7 +138,7 @@ lemma hasSum_besselWeight_mul_cexp (b θ : ℝ) :
     ring
   rw [hval] at h
   refine h.congr_fun fun n => ?_
-  rw [hcoeff, besselWeight_def, smul_eq_mul, fourier_coe_apply]
+  rw [hcoeff, besselWeight_def, smul_eq_mul, AddCircle.fourier_coe_apply]
   push_cast
   rw [mul_assoc]
   congr 3

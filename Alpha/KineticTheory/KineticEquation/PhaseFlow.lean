@@ -166,7 +166,7 @@ private lemma trace_fderiv_phaseVelocity {t : Time} {z : Space × EuclideanSpace
   simp only [Matrix.diag_apply, LinearMap.toMatrix_apply, e, Module.Basis.prod_repr_inl,
     Module.Basis.prod_repr_inr, ContinuousLinearMap.coe_coe, hfd,
     Sum.elim_inl, Sum.elim_inr, Module.Basis.prod_apply, Function.comp_apply, LinearMap.inl_apply,
-    LinearMap.inr_apply, h1, map_zero, Finsupp.zero_apply, Finset.sum_const_zero, zero_add,
+    LinearMap.inr_apply, h1, map_zero, _root_.zero_apply, Finset.sum_const_zero, zero_add,
     OrthonormalBasis.coe_toBasis, EuclideanSpace.basisFun_apply,
     OrthonormalBasis.coe_toBasis_repr_apply, EuclideanSpace.basisFun_repr, h2, ← Finset.mul_sum,
     hdiv, mul_zero]

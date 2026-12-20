@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Mathematics.SpecialFunctions.BesselWeight
-import TauCeti.Analysis.SpecialFunctions.BesselI
+import TauCeti.Analysis.SpecialFunctions.Bessel.I
+import TauCeti.Analysis.SpecialFunctions.Bessel.ComplexI
 /-!
 
 # The Fourier series of `(cos θ + b (1 - cos θ)²) exp (-b (1 - cos θ))`

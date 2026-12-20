@@ -18,21 +18,19 @@ Rules of calculus for the time derivatives of vectors and of paths in space.
 ## i. Overview
 
 This module adds rules of calculus to the time derivative `∂ₜ` of Physlib. They concern functions
-with vanishing derivative, the inner product and the cross product of time-dependent vectors, and
-the velocity `∂ₜᵥ` of a path that is displaced by a time-dependent vector.
+with vanishing derivative, functions of position along a path, and the velocity `∂ₜᵥ` of a path
+that is displaced by a time-dependent vector.
 
 ## ii. Key results
 
 - `Time.eq_of_deriv_eq_zero` : A function of time with vanishing derivative is constant.
-- `Time.deriv_inner` : The product rule for the inner product.
 - `Time.deriv_comp_path` : The rate of change of a function of position along a path.
 - `Time.derivVec_vadd` : The velocity of a displaced path.
 
 ## iii. Table of contents
 
 - A. Functions of time
-- B. Products of vectors
-- C. Paths in space
+- B. Paths in space
 
 ## iv. References
 
@@ -74,19 +72,7 @@ lemma hasDerivAt_mk {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : T
 
 /-!
 
-## B. Products of vectors
-
--/
-
-/-- The product rule for the inner product of two time-dependent vectors. -/
-lemma deriv_inner {M : Type} [NormedAddCommGroup M] [InnerProductSpace ℝ M] {f g : Time → M}
-    {t : Time} (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
-    ∂ₜ (fun t => ⟪f t, g t⟫_ℝ) t = ⟪∂ₜ f t, g t⟫_ℝ + ⟪f t, ∂ₜ g t⟫_ℝ :=
-  (fderiv_inner_apply ℝ hf hg 1).trans (add_comm _ _)
-
-/-!
-
-## C. Paths in space
+## B. Paths in space
 
 -/
 

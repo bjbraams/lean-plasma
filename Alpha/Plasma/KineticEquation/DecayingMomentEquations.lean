@@ -221,7 +221,7 @@ lemma IsKineticSolution.continuity_of_decaying
     (hN : 5 ≤ N) (t : Time) (x : Space) :
     ∂ₜ (fun t => density (f t x)) t + (∇ ⬝ fun x => particleFlux (f t x)) x = ∫ v, C t x v := by
   have hm := h.moment_equation_of_decaying hf (HasGrowthDegree.const 1) (by omega) t x
-  simp only [one_mul, fderiv_fun_const, Pi.zero_apply, _root_.zero_apply, zero_mul,
+  simp only [one_mul, fderiv_fun_const, _root_.zero_apply, zero_mul,
     integral_zero, mul_zero, zero_add] at hm
   exact hm
 

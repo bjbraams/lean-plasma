@@ -28,7 +28,6 @@ public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 public import Alpha.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
 public import Alpha.ClassicalMechanics.Scattering.CoulombOrbit
 public import Alpha.ClassicalMechanics.Scattering.CoulombScattering
-public import Alpha.Electromagnetism.Kinematics.ElectricField
 public import Alpha.Electromagnetism.Kinematics.FieldsOfPotentials
 public import Alpha.Electromagnetism.PointParticle.Radiation.Decay
 public import Alpha.Electromagnetism.PointParticle.Radiation.Orbit

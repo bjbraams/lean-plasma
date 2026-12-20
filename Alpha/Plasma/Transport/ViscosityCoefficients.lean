@@ -320,11 +320,12 @@ lemma commute_rotateStrain_iff (L : strainSpace →ₗ[ℝ] strainSpace) :
         have h1 : strainEquiv.symm (x.1, exp (θ * I) * x.2.1, exp (2 * θ * I) * x.2.2) =
             rotateStrain θ (strainEquiv.symm x) := by
           rw [LinearEquiv.symm_apply_eq, strainEquiv_rotateStrain, LinearEquiv.apply_symm_apply]
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
         rw [h1, h, strainEquiv_rotateStrain]
     refine ⟨![c₀, c₁.re, c₂.re, c₁.im, c₂.im], LinearMap.ext fun W => strainEquiv.injective ?_⟩
     have h2 := hc (strainEquiv W)
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h2
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.symm_apply_apply] at h2
     rw [h2, strainEquiv_viscousStress]
     rfl
   · rintro ⟨η, rfl⟩ θ W

@@ -114,7 +114,7 @@ lemma abs_sub_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivA
   have h4 := hanti self_mem_Ici ht ht
   simp only [mul_zero, Real.exp_zero, mul_one] at h4
   refine abs_le_of_sq_le_sq ?_ (by positivity)
-  rw [mul_pow, sq_abs, ← Real.exp_nat_mul]
+  rw [mul_pow, sq_abs, ← Real.exp_natCast_mul]
   have h5 : Real.exp (2 * c * t) * Real.exp ((2 : ℕ) * (-c * t)) = 1 := by
     rw [← Real.exp_add, Real.exp_eq_one_iff]
     push_cast

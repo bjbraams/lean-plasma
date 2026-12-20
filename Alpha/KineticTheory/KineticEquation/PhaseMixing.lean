@@ -126,17 +126,18 @@ lemma measurePreserving_freeStreaming (t : ℝ) :
 
 /-- Free streaming multiplies the Fourier coefficients at a fixed velocity by a phase. -/
 lemma fourierCoeff_freeStreaming (f : AddCircle L × ℝ → ℂ) (t v : ℝ) (n : ℤ) :
-    fourierCoeff (fun x => freeStreaming f t (x, v)) n =
-      fourier (-n) ((v * t : ℝ) : AddCircle L) * fourierCoeff (fun x => f (x, v)) n := by
+    AddCircle.fourierCoeff (fun x => freeStreaming f t (x, v)) n =
+      AddCircle.fourier (-n) ((v * t : ℝ) : AddCircle L) *
+        AddCircle.fourierCoeff (fun x => f (x, v)) n := by
   have h := integral_sub_right_eq_self (μ := AddCircle.haarAddCircle (T := L))
-    (fun x : AddCircle L => fourier (-n) (x + ((v * t : ℝ) : AddCircle L)) • f (x, v))
+    (fun x : AddCircle L => AddCircle.fourier (-n) (x + ((v * t : ℝ) : AddCircle L)) • f (x, v))
     ((v * t : ℝ) : AddCircle L)
   simp only [sub_add_cancel] at h
-  rw [fourierCoeff, fourierCoeff, ← integral_const_mul]
+  rw [AddCircle.fourierCoeff, AddCircle.fourierCoeff, ← integral_const_mul]
   refine h.trans (integral_congr_ae (Eventually.of_forall fun x => ?_))
-  have hadd : fourier (-n) (x + ((v * t : ℝ) : AddCircle L)) =
-      fourier (-n) x * fourier (-n) ((v * t : ℝ) : AddCircle L) := by
-    simp only [fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
+  have hadd : AddCircle.fourier (-n) (x + ((v * t : ℝ) : AddCircle L)) =
+      AddCircle.fourier (-n) x * AddCircle.fourier (-n) ((v * t : ℝ) : AddCircle L) := by
+    simp only [AddCircle.fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
   simp only [hadd, smul_eq_mul]
   ring
 
@@ -144,22 +145,23 @@ lemma fourierCoeff_freeStreaming (f : AddCircle L × ℝ → ℂ) (t v : ℝ) (n
 with respect to velocity of the coefficient of the initial distribution function. -/
 lemma fourierCoeff_density_freeStreaming {f : AddCircle L × ℝ → ℂ}
     (hf : Integrable f (AddCircle.haarAddCircle.prod volume)) (t : ℝ) (n : ℤ) :
-    fourierCoeff (fun x => ∫ v, freeStreaming f t (x, v)) n =
-      𝓕 (fun v => fourierCoeff (fun x => f (x, v)) n) (n * t / L) := by
+    AddCircle.fourierCoeff (fun x => ∫ v, freeStreaming f t (x, v)) n =
+      𝓕 (fun v => AddCircle.fourierCoeff (fun x => f (x, v)) n) (n * t / L) := by
   have hLne : (L : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hL.out.ne'
   have hft : Integrable (freeStreaming f t) (AddCircle.haarAddCircle.prod volume) :=
     (measurePreserving_freeStreaming t).integrable_comp_of_integrable hf
   have hint : Integrable (Function.uncurry fun (x : AddCircle L) (v : ℝ) =>
-      fourier (-n) x • freeStreaming f t (x, v)) (AddCircle.haarAddCircle.prod volume) := by
-    refine hft.bdd_smul (φ := fun z : AddCircle L × ℝ => fourier (-n) z.1) 1 ?_ ?_
-    · exact ((fourier (-n)).continuous.comp continuous_fst).aestronglyMeasurable
-    · exact Eventually.of_forall fun z => by simp [fourier_apply]
-  rw [fourierCoeff, Real.fourier_real_eq_integral_exp_smul]
+      AddCircle.fourier (-n) x • freeStreaming f t (x, v))
+        (AddCircle.haarAddCircle.prod volume) := by
+    refine hft.bdd_smul (φ := fun z : AddCircle L × ℝ => AddCircle.fourier (-n) z.1) 1 ?_ ?_
+    · exact ((AddCircle.fourier (-n)).continuous.comp continuous_fst).aestronglyMeasurable
+    · exact Eventually.of_forall fun z => by simp [AddCircle.fourier_apply]
+  rw [AddCircle.fourierCoeff, Real.fourier_real_eq_integral_exp_smul]
   simp only [← integral_smul]
   rw [integral_integral_swap hint]
   refine integral_congr_ae (Eventually.of_forall fun v => ?_)
   refine (fourierCoeff_freeStreaming f t v n).trans ?_
-  rw [fourier_coe_apply]
+  rw [AddCircle.fourier_coe_apply]
   simp only [smul_eq_mul]
   congr 2
   push_cast
@@ -175,7 +177,8 @@ lemma fourierCoeff_density_freeStreaming {f : AddCircle L × ℝ → ℂ}
 tends to zero for large times. -/
 lemma tendsto_fourierCoeff_density_freeStreaming {f : AddCircle L × ℝ → ℂ}
     (hf : Integrable f (AddCircle.haarAddCircle.prod volume)) {n : ℤ} (hn : n ≠ 0) :
-    Tendsto (fun t => fourierCoeff (fun x => ∫ v, freeStreaming f t (x, v)) n) atTop (𝓝 0) := by
+    Tendsto (fun t => AddCircle.fourierCoeff (fun x => ∫ v, freeStreaming f t (x, v)) n) atTop
+      (𝓝 0) := by
   simp only [fourierCoeff_density_freeStreaming hf]
   refine (Real.zero_at_infty_fourier _).comp ?_
   have hc : (n / L : ℝ) ≠ 0 := div_ne_zero (Int.cast_ne_zero.mpr hn) hL.out.ne'
@@ -188,16 +191,16 @@ lemma tendsto_fourierCoeff_density_freeStreaming {f : AddCircle L × ℝ → ℂ
 with respect to velocity, the coefficient of the density decays at least as fast as `1 / t`. -/
 lemma norm_fourierCoeff_density_freeStreaming_le {f : AddCircle L × ℝ → ℂ}
     (hf : Integrable f (AddCircle.haarAddCircle.prod volume)) {n : ℤ} (hn : n ≠ 0) {t : ℝ}
-    (ht : 0 < t) (hg : Integrable fun v => fourierCoeff (fun x => f (x, v)) n)
-    (hd : Differentiable ℝ fun v => fourierCoeff (fun x => f (x, v)) n)
-    (hg' : Integrable (deriv fun v => fourierCoeff (fun x => f (x, v)) n)) :
-    ‖fourierCoeff (fun x => ∫ v, freeStreaming f t (x, v)) n‖ ≤
+    (ht : 0 < t) (hg : Integrable fun v => AddCircle.fourierCoeff (fun x => f (x, v)) n)
+    (hd : Differentiable ℝ fun v => AddCircle.fourierCoeff (fun x => f (x, v)) n)
+    (hg' : Integrable (deriv fun v => AddCircle.fourierCoeff (fun x => f (x, v)) n)) :
+    ‖AddCircle.fourierCoeff (fun x => ∫ v, freeStreaming f t (x, v)) n‖ ≤
       L / (2 * π * |(n : ℝ)| * t) *
-        ∫ v, ‖deriv (fun v => fourierCoeff (fun x => f (x, v)) n) v‖ := by
+        ∫ v, ‖deriv (fun v => AddCircle.fourierCoeff (fun x => f (x, v)) n) v‖ := by
   have hLp := hL.out
   have hn' : 0 < |(n : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr hn)
   rw [fourierCoeff_density_freeStreaming hf]
-  set g := fun v => fourierCoeff (fun x => f (x, v)) n
+  set g := fun v => AddCircle.fourierCoeff (fun x => f (x, v)) n
   have h := congrFun (Real.fourier_deriv hg hd hg') (n * t / L)
   have hb : ‖𝓕 (deriv g) (n * t / L)‖ ≤ ∫ v, ‖deriv g v‖ :=
     VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _

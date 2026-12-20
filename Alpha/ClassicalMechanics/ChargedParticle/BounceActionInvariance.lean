@@ -230,17 +230,17 @@ takes `(z, r)` to `(L (z, r), r)` is invertible. -/
 private lemma exists_equiv_prod_snd {L : ℝ × ℝ →L[ℝ] ℝ} (hL : L (1, 0) ≠ 0) :
     ∃ f : (ℝ × ℝ) ≃L[ℝ] (ℝ × ℝ),
       (f : ℝ × ℝ →L[ℝ] ℝ × ℝ) = L.prod (ContinuousLinearMap.snd ℝ ℝ ℝ) := by
-  refine ⟨ContinuousLinearEquiv.equivOfInverse (L.prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
+  refine ⟨ContinuousLinearEquiv.ofContinuousLinearMap (L.prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
     (((L (1, 0))⁻¹ • (ContinuousLinearMap.fst ℝ ℝ ℝ -
       L (0, 1) • ContinuousLinearMap.snd ℝ ℝ ℝ)).prod (ContinuousLinearMap.snd ℝ ℝ ℝ))
-    (fun p => ?_) (fun p => ?_), rfl⟩
-  · have h := linearForm_pair L p.1 p.2
+    (ContinuousLinearMap.ext fun p => ?_) (ContinuousLinearMap.ext fun p => ?_), rfl⟩
+  · have h := linearForm_pair L ((L (1, 0))⁻¹ * (p.1 - L (0, 1) * p.2)) p.2
     ext
     · simp [h]
       field_simp
       ring
     · simp
-  · have h := linearForm_pair L ((L (1, 0))⁻¹ * (p.1 - L (0, 1) * p.2)) p.2
+  · have h := linearForm_pair L p.1 p.2
     ext
     · simp [h]
       field_simp

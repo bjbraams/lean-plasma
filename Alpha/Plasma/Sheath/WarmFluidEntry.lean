@@ -177,7 +177,7 @@ lemma lt_warmPotentialDrop_exp (hM : 0 < M) {x : ℝ} (hx : 0 < x) :
         (hw.hasDerivAt_warmPotentialDrop M (Real.exp_pos (-y))) h1
     refine (h2.sub ((hasDerivAt_id y).const_mul (M ^ 2 - asq))).congr_deriv ?_
     have h3 : Real.exp (2 * y) = (Real.exp (-y) ^ 2)⁻¹ := by
-      rw [← Real.exp_nat_mul, ← Real.exp_neg]
+      rw [← Real.exp_natCast_mul, ← Real.exp_neg]
       congr 1
       push_cast
       ring

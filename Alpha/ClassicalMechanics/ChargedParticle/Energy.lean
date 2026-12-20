@@ -7,7 +7,7 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import Physlib.Electromagnetism.Kinematics.MagneticField
-import Alpha.Electromagnetism.Kinematics.ElectricField
+import Physlib.Electromagnetism.Kinematics.ElectricField
 /-!
 
 # The energy of a charged particle

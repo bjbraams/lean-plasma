@@ -61,12 +61,17 @@ open scoped Classical
 noncomputable def laboratoryFrame : ReferenceFrame 3 where
   timeOrigin := 0
   origin _ := 0
+  origin_smooth := contMDiff_const
   basis _ := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+  basis_smooth _ := contMDiff_const
+  gram_matrix_constant _ _ := rfl
 
 /-- The laboratory frame is inertial. -/
 lemma laboratoryFrame_isInertial : laboratoryFrame.IsInertial where
-  origin_moves_uniformly := ⟨0, fun _ _ => by simp [laboratoryFrame]⟩
-  basis_conserved _ _ := rfl
+  velocity_constant _ _ := by
+    simp only [ReferenceFrame.velocity, laboratoryFrame, mfderiv_const]
+    rfl
+  basis_constant _ _ := rfl
 
 /-- The inertial property of the laboratory frame for use by type class inference. -/
 instance : Fact laboratoryFrame.IsInertial := ⟨laboratoryFrame_isInertial⟩
@@ -77,7 +82,7 @@ lemma laboratoryFrame_orthonormal : laboratoryFrame.Orthonormal := fun _ => by
 
 /-- The vector of the laboratory frame with the same components as a vector of space. -/
 noncomputable def toLaboratoryFrame : EuclideanSpace ℝ (Fin 3) ≃L[ℝ] laboratoryFrame.Vector :=
-  (Vector.contDispEquiv 0).symm
+  (Vector.dispIsometry 0).symm.toContinuousLinearEquiv
 
 namespace ChargedParticle
 
@@ -109,7 +114,7 @@ frame. -/
 noncomputable def particle (h : s.IsTrajectory F x) : laboratoryFrame.Particle where
   mass := ⟨s.mass, s.mass_pos⟩
   pos t := toLaboratoryFrame (positionCurve x t)
-  pos_twice_differentiable _ := by
+  pos_twice_differentiable := by
     have h1 : _root_.deriv (fun t => toLaboratoryFrame (positionCurve x t)) =
         fun t => toLaboratoryFrame (∂ₜᵥ x ⟨t⟩) :=
       funext fun t => (h.hasDerivAt_toLaboratoryFrame_position t).deriv
@@ -150,6 +155,7 @@ lemma _root_.ClassicalMechanics.ReferenceFrame.netForce_zero_singleton {d : ℕ}
 external force and there are no internal forces. -/
 noncomputable def newtonianSystem (h : s.IsTrajectory F x) : NewtonianSystem 3 where
   frame := laboratoryFrame
+  frame_inertial := laboratoryFrame_isInertial
   particles := {h.particle}
   internalForces := 0
   externalForces := {⟨fun t => toLaboratoryFrame (F ⟨t⟩ (x ⟨t⟩) (∂ₜᵥ x ⟨t⟩)),

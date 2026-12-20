@@ -177,12 +177,11 @@ lemma one_le_modeSize (k : ℤ × ℤ) : 1 ≤ modeSize k := by
 
 /-- The sum of the inverse third powers of the sizes converges. -/
 lemma summable_inv_modeSize_pow : Summable fun k : ℤ × ℤ => (modeSize k ^ 3)⁻¹ := by
-  have h := TauCeti.summable_pi_int_inv_one_add_norm_pow (d := Fin 2)
+  have h := TauCeti.summable_pi_int_one_add_norm_pow_inv (d := Fin 2) (r := 3) (by simp)
   rw [← (finTwoArrowEquiv ℤ).symm.summable_iff] at h
   refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) h
   · exact inv_nonneg.mpr (pow_nonneg (zero_le_one.trans (one_le_modeSize k)) 3)
   · refine inv_anti₀ (by positivity) ?_
-    rw [Fintype.card_fin]
     refine pow_le_pow_left₀ (by positivity) ?_ 3
     have h1 : ‖(finTwoArrowEquiv ℤ).symm k‖ ≤ |(k.1 : ℝ)| + |(k.2 : ℝ)| := by
       refine (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun i => ?_

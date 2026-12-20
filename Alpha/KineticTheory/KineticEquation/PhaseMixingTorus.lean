@@ -157,7 +157,7 @@ private lemma mFourier_add_apply (n : d → ℤ) (x y : UnitAddTorus d) :
     mFourier n (x + y) = mFourier n x * mFourier n y := by
   simp only [mFourier, ContinuousMap.coe_mk, Pi.add_apply, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => ?_
-  simp only [fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
+  simp only [AddCircle.fourier_apply, smul_add, AddCircle.toCircle_add, Circle.coe_mul]
 
 /-- The phase of a displacement. -/
 private lemma mFourier_torusDisplacement (L t : ℝ) (n : d → ℤ) (v : EuclideanSpace ℝ d) :
@@ -168,7 +168,8 @@ private lemma mFourier_torusDisplacement (L t : ℝ) (n : d → ℤ) (v : Euclid
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [torusFrequency, mul_comm]
   rw [h]
-  simp only [mFourier, ContinuousMap.coe_mk, torusDisplacement, fourier_coe_apply, Pi.neg_apply]
+  simp only [mFourier, ContinuousMap.coe_mk, torusDisplacement, AddCircle.fourier_coe_apply,
+    Pi.neg_apply]
   rw [← Complex.exp_sum]
   congr 1
   push_cast

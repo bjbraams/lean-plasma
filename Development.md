@@ -199,7 +199,7 @@ particles therefore come in several steps.
    [pull request 2421](https://github.com/leanprover-community/physlib/pull/2421), which builds on 2392.
 4. Radiated power and radiation reaction in a uniform magnetic field, RADN.1 to RADN.3.
    The modules `Power`, `Reaction`, `Decay` and `Orbit` build on the gyration step. Their port
-   can use `Time.deriv_inner` of current Physlib in place of the local copy, and needs a new
+   uses `Time.deriv_inner` of Physlib, and needs a new
    entry `landau_fields` for Landau and Lifshitz, The Classical Theory of Fields, beside
    `landau_mechanics` in `docs/references.bib`. The placement and the treatment of the radiated
    power and the Landau–Lifshitz force as a model are to be asked on Zulip first.
@@ -342,9 +342,7 @@ including the guiding-center theory, is in that directory under the namespace
 `ClassicalMechanics.ChargedParticle`. `IsTrajectory` stays for a general force, with
 `isTrajectory_lorentzForce_iff` as the link to `IsSolution`; the results for the Lorentz force are
 stated with `IsSolution`. The pendulum integral is in
-`ClassicalMechanics/Pendulum/SimplePendulum/PeriodIntegral`. The file
-`Electromagnetism/Kinematics/ElectricField` holds a lemma of current Physlib that the pinned
-version lacks, and is deleted when the pin moves.
+`ClassicalMechanics/Pendulum/SimplePendulum/PeriodIntegral`.
 
 The second step moved `VectorCalculus/` to `SpaceAndTime/`, in the namespaces `Space`, `Time`
 and `TimeAndSpace` of Physlib. The third step moved the energy and momentum of the field to
@@ -377,9 +375,8 @@ zero derivative is constant, and the chain rule for a function on `Space` along 
 
 Before a port:
 
-- Use the lemmas `Time.deriv_inner`, `Space.div_cross` and `Space.div_fun_smul` of current
-  Physlib. The copies in `Alpha/SpaceAndTime/` have the same form and are then deleted. The
-  rest of that directory belongs in the Physlib files on `Time` and `Space`.
+- The rest of `Alpha/SpaceAndTime/` belongs in the Physlib files on `Time` and `Space`. The lemmas
+  `Time.deriv_inner`, `Space.div_cross` and `Space.div_fun_smul` are those of Physlib.
 - Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
   or role. None is in the first two contributions.
 - Enter each `[ref: key]` in the upstream bibliography file. The author checks every reference

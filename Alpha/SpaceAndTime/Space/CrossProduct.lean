@@ -19,9 +19,10 @@ Components, algebraic identities and product rules for the cross product.
 Plasma physics uses the algebra of the cross product on `EuclideanSpace ℝ (Fin 3)` throughout. The
 magnetic force is a cross product with the magnetic field, and the flux of electromagnetic energy
 is the cross product of the electric and magnetic fields. This module supplies the components and
-the algebraic identities of the cross product `⨯ₑ₃` of Physlib, and the divergence of a cross
-product of two vector fields. It also gives the curl of a cross product, which appears in the
-induction equation, and the product rules for a scalar field times a vector field.
+the algebraic identities of the cross product `⨯ₑ₃` of Physlib. It also gives the curl of a cross
+product, which appears in the induction equation, and product rules for a scalar field times a
+vector field. Physlib has the divergence of a cross product, `Space.div_cross`, and of a scalar
+field times a vector field, `Space.div_fun_smul`.
 
 ## ii. Key results
 
@@ -32,18 +33,16 @@ induction equation, and the product rules for a scalar field times a vector fiel
   the perpendicular part.
 - `Space.hasDerivAt_cross` : The product rule for functions of a real variable.
 - `Space.time_deriv_cross_const` : The time derivative of a cross product with a constant vector.
-- `Space.div_cross` : The identity `∇ ⬝ (f ⨯ g) = g ⬝ (∇ ⨯ f) - f ⬝ (∇ ⨯ g)`.
 - `Space.curl_cross_apply` : The components of the curl of a cross product.
-- `Space.div_fun_smul`, `Space.curl_fun_smul` : The divergence and the curl of a scalar field times
-  a vector field.
+- `Space.div_fun_smul_of_differentiableAt`, `Space.curl_fun_smul` : The divergence and the curl of
+  a scalar field times a vector field.
 
 ## iii. Table of contents
 
 - A. Components of the cross product
 - B. Algebraic identities
-- C. The divergence of a cross product
-- D. The curl of a cross product
-- E. Products of scalar and vector fields
+- C. The curl of a cross product
+- D. Products of scalar and vector fields
 
 ## iv. References
 
@@ -223,7 +222,7 @@ lemma time_deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Dif
 
 /-!
 
-## C. The divergence of a cross product
+## C. The curl of a cross product
 
 -/
 
@@ -240,22 +239,6 @@ private lemma deriv_mul_sub_mul {f g : Space → EuclideanSpace ℝ (Fin 3)} (hf
   rw [fderiv_fun_sub ((hfi j).fun_mul (hgi k)) ((hfi k).fun_mul (hgi j)),
     fderiv_fun_mul (hfi j) (hgi k), fderiv_fun_mul (hfi k) (hgi j)]
   simp
-
-/-- The divergence of the cross product of two differentiable vector fields. -/
-lemma div_cross (f g : Space → EuclideanSpace ℝ (Fin 3)) (hf : Differentiable ℝ f)
-    (hg : Differentiable ℝ g) (x : Space) :
-    (∇ ⬝ fun y => f y ⨯ₑ₃ g y) x = ⟪g x, (∇ ⨯ f) x⟫_ℝ - ⟪f x, (∇ ⨯ g) x⟫_ℝ := by
-  have key := deriv_mul_sub_mul hf hg x
-  simp only [div, curl, Fin.sum_univ_three, inner_eq_three, cross_apply_zero, cross_apply_one,
-    cross_apply_two, key]
-  simp only [Fin.isValue, zero_add, Fin.reduceAdd]
-  ring
-
-/-!
-
-## D. The curl of a cross product
-
--/
 
 /-- The curl of the cross product of two differentiable vector fields, by components:
 `∇ ⨯ (f ⨯ g) = f (∇ ⬝ g) - g (∇ ⬝ f) + (g ⬝ ∇) f - (f ⬝ ∇) g`. -/
@@ -281,7 +264,7 @@ lemma cross_curl_apply (v : EuclideanSpace ℝ (Fin 3)) (f : Space → Euclidean
 
 /-!
 
-## E. Products of scalar and vector fields
+## D. Products of scalar and vector fields
 
 -/
 
@@ -310,12 +293,6 @@ lemma div_fun_smul_of_differentiableAt {a : Space → ℝ} {f : Space → Euclid
     ring
   simp only [div, Fin.sum_univ_three, PiLp.smul_apply, smul_eq_mul, h, inner_eq_three, grad_apply]
   ring
-
-/-- The divergence of the product of a scalar field and a vector field. -/
-lemma div_fun_smul (a : Space → ℝ) (f : Space → EuclideanSpace ℝ (Fin 3))
-    (ha : Differentiable ℝ a) (hf : Differentiable ℝ f) (x : Space) :
-    (∇ ⬝ fun y => a y • f y) x = ⟪∇ a x, f x⟫_ℝ + a x * (∇ ⬝ f) x :=
-  div_fun_smul_of_differentiableAt (ha x) (hf x)
 
 /-- The curl of the product of a scalar field and a vector field. -/
 lemma curl_fun_smul (ha : Differentiable ℝ a) (hf : Differentiable ℝ f) (x : Space) :

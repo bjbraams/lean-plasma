@@ -82,8 +82,8 @@ open InnerProductSpace Matrix Space Lorentz.Vector
 /-- The contraction `F^{μν} η_{νν} w^ν` of the field-strength tensor `F` of the potential `A` at
 the event `x` with a four-vector `w`. The index of `w` is lowered with the Minkowski metric. -/
 noncomputable def fieldStrengthMulVec (A : ElectromagneticPotential 3) (x : SpaceTime 3)
-    (w : Lorentz.Vector 3) : Lorentz.Vector 3 := fun μ =>
-  ∑ ν, toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ * minkowskiMatrix ν ν * w ν
+    (w : Lorentz.Vector 3) : Lorentz.Vector 3 := ⟨fun μ =>
+  ∑ ν, toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ * minkowskiMatrix ν ν * w ν⟩
 
 variable {A : ElectromagneticPotential 3} {c : SpeedOfLight}
 

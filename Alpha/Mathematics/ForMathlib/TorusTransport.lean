@@ -187,12 +187,12 @@ lemma trigPolynomial_transport_eq_zero_iff (ι : ℝ) (c : ℤ × ℤ →₀ ℂ
     have h1 : transportCoeff ι c = 0 := eq_zero_of_trigPolynomial_eq_zero
       fun θ ζ => (hasDerivAt_trigPolynomial ι c θ ζ).unique (h θ ζ)
     have h2 := DFunLike.congr_fun h1 k
-    rw [transportCoeff_apply, Finsupp.zero_apply] at h2
+    rw [transportCoeff_apply, zero_apply] at h2
     exact (mul_eq_zero.mp h2).resolve_left (mul_ne_zero (ofReal_ne_zero.mpr hk) I_ne_zero)
   · intro h θ ζ
     have h1 : transportCoeff ι c = 0 := by
       ext k
-      rw [transportCoeff_apply, Finsupp.zero_apply]
+      rw [transportCoeff_apply, zero_apply]
       by_cases hk : (k.2 + ι * k.1 : ℝ) = 0
       · rw [hk, ofReal_zero, zero_mul, zero_mul]
       · rw [h k hk, mul_zero]

@@ -138,7 +138,7 @@ lemma exp_neg_lt_sheathIonDensity {M x : ℝ} (hM : 1 ≤ M) (hx : 0 < x) :
     gcongr
     exact div_le_self (by positivity) hM2
   have hlt : √(1 + 2 * x / M ^ 2) < exp x := by
-    rw [sqrt_lt' (exp_pos x), ← exp_nat_mul]
+    rw [sqrt_lt' (exp_pos x), ← exp_natCast_mul]
     have h := add_one_lt_exp (x := 2 * x) (by positivity)
     push_cast
     linarith

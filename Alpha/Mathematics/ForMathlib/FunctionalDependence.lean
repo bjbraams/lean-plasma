@@ -175,7 +175,7 @@ lemma IsPreconnected.eq_of_fderiv_eq_smul {S : Set E} (hS : IsPreconnected S) {a
     obtain ⟨G, hG, -⟩ := exists_eventually_eq_comp_of_fderiv_eq_smul (hf x x.2) (hf0 x x.2)
       (hg x x.2) (hgf x x.2) hc₀
     have h1 := hG.self_of_nhds
-    filter_upwards [continuous_subtype_val.continuousAt.eventually hG] with y hy
+    filter_upwards [continuous_subtypeVal.continuousAt.eventually hG] with y hy
     rw [hy, h1, hfS x x.2, hfS y y.2]
   exact hloc.apply_eq_of_preconnectedSpace ⟨x, hx⟩ ⟨y, hy⟩
 

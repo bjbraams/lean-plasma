@@ -274,7 +274,6 @@ lemma lorentzOperator_driven {ν φ : ℝ → ℝ} (hν : ∀ r, 0 < r → ν r 
     have h1 : (fderiv ℝ fun v : EuclideanSpace ℝ (Fin 3) => ⟪a, v⟫_ℝ) = fun _ => innerSL ℝ a :=
       funext fun v => (innerSL ℝ a).fderiv
     rw [h1, fderiv_fun_const]
-    rfl
   have hharm : Δ (fun v : EuclideanSpace ℝ (Fin 3) => ⟪a, v⟫_ℝ) = 0 := by
     funext v
     rw [laplacian_eq_iteratedFDeriv_orthonormalBasis _ (EuclideanSpace.basisFun (Fin 3) ℝ)]
