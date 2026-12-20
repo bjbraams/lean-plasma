@@ -9,12 +9,11 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 
 *As of 20 December 2026.*
 
-| Targets | Number | State |
-|---|---|---|
-| Difficulty 1 | 157 | Formalized |
-| Difficulty 2 | 162 | Formalized, counting the convention SCALE.2, which has nothing to prove |
-| Difficulty 3, without **P** | 35 | 28 formalized, 7 in part (Section 3) |
-| Separate projects **P** | 15 | Open (Section 5) |
+- **Difficulty 1.** 157 targets. Formalized.
+- **Difficulty 2.** 162 targets. Formalized, counting the convention SCALE.2, which has nothing
+  to prove.
+- **Difficulty 3**, without **P**. 35 targets. 28 formalized, 7 in part (Section 3).
+- **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
 consists of 351 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
@@ -36,22 +35,24 @@ Two longer examples connect several parts of the project.
 
 ### 2.1. Partial coverage
 
-| Target | What remains |
-|---|---|
-| LIN.1, LIN.2 | Extension from weakly differentiable functions to the closure of the form |
-| VAR.2, VAR.3 | Extension beyond finite dimension |
-| SHIFT.2 | Corrections of relative order $a/R$ to the inductance of a thin ring |
-| ENERGY.5 | Existence of solutions of the linearized ideal MHD equation, which is assumed |
-| KINK.1 | Derivation of the vacuum energy and of the absence of a surface current |
-| SUYDAM.1 | A neighborhood of the magnetic axis, and a smooth displacement in three dimensions |
-| BALLOON.2 | Exact stability boundary and second region of stability |
-| TEAR.3 | Smooth current profiles with a gradient at the resonant surface in a cylinder |
-| TEAR.6 | Response of trapped particles to the island, and the polarization current |
-| ANGLES.4 | Smooth dependence of Hamada angles on the surface label, for which MDE.7 gives conditions |
-| BOOT.2 | Formal connection with the kinetic solution of BOOT.1 |
-| HM.5 | Existence of the solutions, and the uniform bound for the divergence of the velocity |
-| BURN.4 | Nonlinear behavior |
-| HEAT.4 | Existence of the distribution function with pitch-angle scattering |
+The list gives for each target what remains to be done.
+
+- **LIN.1, LIN.2.** Extension from weakly differentiable functions to the closure of the form.
+- **VAR.2, VAR.3.** Extension beyond finite dimension.
+- **SHIFT.2.** Corrections of relative order $a/R$ to the inductance of a thin ring.
+- **ENERGY.5.** Existence of solutions of the linearized ideal MHD equation, which is assumed.
+- **KINK.1.** Derivation of the vacuum energy and of the absence of a surface current.
+- **SUYDAM.1.** A neighborhood of the magnetic axis, and a smooth displacement in three
+  dimensions.
+- **BALLOON.2.** Exact stability boundary and second region of stability.
+- **TEAR.3.** Smooth current profiles with a gradient at the resonant surface in a cylinder.
+- **TEAR.6.** Response of trapped particles to the island, and the polarization current.
+- **ANGLES.4.** Smooth dependence of Hamada angles on the surface label, for which MDE.7 gives
+  conditions.
+- **BOOT.2.** Formal connection with the kinetic solution of BOOT.1.
+- **HM.5.** Existence of the solutions, and the uniform bound for the divergence of the velocity.
+- **BURN.4.** Nonlinear behavior.
+- **HEAT.4.** Existence of the distribution function with pitch-angle scattering.
 
 ### 2.2. Restrictions
 
@@ -103,15 +104,33 @@ These results cover their targets under assumptions that could be weakened.
 
 ## 3. Targets of difficulty 3 that are covered in part
 
-| Target | Available | What remains |
-|---|---|---|
-| LANDAU.5 | Existence and uniqueness for general equilibria. For a Maxwellian, decay at every wavenumber and the expansion in residues | Simplicity of all zeros, identification of the least damped ones, and initial data for which the free-particle field decays exponentially |
-| EC.3 | Control in a weighted $L^2$ norm for uniform equilibria without particles above a fixed speed | Maxwellians, equilibria in an external potential, existence of solutions |
-| HOT.1 | Electrostatic response and the $E_y$ component, for growing waves | The complete dielectric tensor and its continuation to damped waves |
-| LIN.4 | The closed form and its self-adjoint, nonnegative operator | Agreement with the Landau differential operator, and the complete kernel |
-| GC.5 | Straight field lines with a transverse gradient, over the drift time $L^2/(\rho V)$ | Curvature, parallel gradients and electric fields |
-| DK.2 | Gyrophase average, truncation, Jacobian, sources and collisions | Derivation of the conservation law in guiding-center variables and of the size of its remainders, for which DK.3 waits also |
-| BALLOON.1 | The equation from the leading-order energy along a field line, and the ballooning transform | Estimate of the neglected terms in the inverse mode number |
+- **LANDAU.5.**
+  - *Available:* Existence and uniqueness for general equilibria. For a Maxwellian, decay at every
+    wavenumber and the expansion in residues.
+  - *Remaining:* Simplicity of all zeros, identification of the least damped ones, and initial data
+    for which the free-particle field decays exponentially.
+- **EC.3.**
+  - *Available:* Control in a weighted $L^2$ norm for uniform equilibria without particles above a
+    fixed speed.
+  - *Remaining:* Maxwellians, equilibria in an external potential, existence of solutions.
+- **HOT.1.**
+  - *Available:* Electrostatic response and the $E_y$ component, for growing waves.
+  - *Remaining:* The complete dielectric tensor and its continuation to damped waves.
+- **LIN.4.**
+  - *Available:* The closed form and its self-adjoint, nonnegative operator.
+  - *Remaining:* Agreement with the Landau differential operator, and the complete kernel.
+- **GC.5.**
+  - *Available:* Straight field lines with a transverse gradient, over the drift time
+    $L^2/(\rho V)$.
+  - *Remaining:* Curvature, parallel gradients and electric fields.
+- **DK.2.**
+  - *Available:* Gyrophase average, truncation, Jacobian, sources and collisions.
+  - *Remaining:* Derivation of the conservation law in guiding-center variables and of the size of
+    its remainders, for which DK.3 waits also.
+- **BALLOON.1.**
+  - *Available:* The equation from the leading-order energy along a field line, and the ballooning
+    transform.
+  - *Remaining:* Estimate of the neglected terms in the inverse mode number.
 
 ## 4. Order of work
 
@@ -143,13 +162,20 @@ Each contribution is recognizable textbook physics and fills a place that is emp
 These are the [Physlib](https://github.com/leanprover-community/physlib) pull requests from
 this project.
 
-| Pull request | Content | Targets | State |
-|---|---|---|---|
-| [2379](https://github.com/leanprover-community/physlib/pull/2379) | The charged particle, its momentum, the Lorentz force, the equation of motion and the energy laws | CONV.1, ORBIT.1, ORBIT.2 | Merged |
-| [2403](https://github.com/leanprover-community/physlib/pull/2403) | Velocity distributions and their moments | MOM.1, MOM.2 | Merged |
-| [2392](https://github.com/leanprover-community/physlib/pull/2392) | Relativistic kinematics: momentum, equation of motion, the energy `γ m c² + q φ(x)`, boosted momentum and four-velocity | RELKIN.1, RELKIN.2 | Under review |
-| [2421](https://github.com/leanprover-community/physlib/pull/2421) | Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392 | GYRO.1 to GYRO.5, RELKIN.3 | Under review |
-| [2420](https://github.com/leanprover-community/physlib/pull/2420) | The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments | MAXW.1 to MAXW.4 | Under review |
+- **[Pull request 2379](https://github.com/leanprover-community/physlib/pull/2379)**, merged.
+  The charged particle, its momentum, the Lorentz force, the equation of motion and the energy
+  laws. Targets: CONV.1, ORBIT.1, ORBIT.2.
+- **[Pull request 2403](https://github.com/leanprover-community/physlib/pull/2403)**, merged.
+  Velocity distributions and their moments. Targets: MOM.1, MOM.2.
+- **[Pull request 2392](https://github.com/leanprover-community/physlib/pull/2392)**, under review.
+  Relativistic kinematics: momentum, equation of motion, the energy `γ m c² + q φ(x)`, boosted
+  momentum and four-velocity. Targets: RELKIN.1, RELKIN.2.
+- **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, under review.
+  Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
+  GYRO.1 to GYRO.5, RELKIN.3.
+- **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
+  The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
+  MAXW.1 to MAXW.4.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -178,14 +204,18 @@ modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 line
 leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of
 Part I are formalized, so that the work is porting.
 
-| Section of Topics.md | Number | Content |
-|---|---|---|
-| 1. Conventions and scales | 2–3 | Plasma frequency, thermal gyroradius, thermal energy and beta; the remaining vector identities; cylindrical coordinates |
-| 2. Charged particles | 4 | Canonical momentum and Lagrangian; worldline and covariant equation; radiated power and reaction; radiative decay and orbits |
-| 3. Distributions and the Maxwellian | 1 | Entropy and relative entropy |
-| 4. Kinetic equations and moments | 4–5 | Kinetic equation and phase flow; moment equations; momentum and pressure equations of a species; closures; Vlasov–Maxwell and Vlasov–Poisson |
-| 5. Conservation laws | 3–4 | Energy and momentum of the field; total energy, momentum and angular momentum; Casimir invariants and entropy growth |
-| 6. From two fluids to one | 2 | Ohm's law and total momentum; reduced field equations and induction |
+- **§1, Conventions and scales**, 2–3 pull requests. Plasma frequency, thermal gyroradius,
+  thermal energy and beta; the remaining vector identities; cylindrical coordinates.
+- **§2, Charged particles**, 4 pull requests. Canonical momentum and Lagrangian; worldline
+  and covariant equation; radiated power and reaction; radiative decay and orbits.
+- **§3, Distributions and the Maxwellian**, 1 pull request. Entropy and relative entropy.
+- **§4, Kinetic equations and moments**, 4–5 pull requests. Kinetic equation and phase
+  flow; moment equations; momentum and pressure equations of a species; closures; Vlasov–Maxwell
+  and Vlasov–Poisson.
+- **§5, Conservation laws**, 3–4 pull requests. Energy and momentum of the field; total
+  energy, momentum and angular momentum; Casimir invariants and entropy growth.
+- **§6, From two fluids to one**, 2 pull requests. Ohm's law and total momentum; reduced
+  field equations and induction.
 
 Order. The entropy depends on 2420. The canonical momentum with the Lagrangian, and the kinetic
 equation, both need 2421. Sections 4 to 6 largely form a chain, from the kinetic equation
@@ -218,11 +248,12 @@ of this project, and no module here depends on them. Where they overlap with thi
 their authors' versions would be equally welcome in Physlib or PhyslibAlpha in place of the
 corresponding parts here. The main points of contact are these.
 
-| Library | Subject | Related targets |
-|---|---|---|
-| Bedrossian | Nonlinear Landau damping, the Volterra equation of the density, Fourier analysis on $\mathbb T^d\times\mathbb R^n$ | MIX.1 to MIX.3, LANDAU.5 |
-| Bekheet | Ideal and resistive MHD, Grad–Shafranov equilibria, electromagnetic waves, incompressible flow | IDEAL.1, GS.1 to GS.4 |
-| Ilin | Landau operator, steady states of the Vlasov–Maxwell–Landau system | INV.2, RIGID.1 to RIGID.3 |
+- **Bedrossian.** Nonlinear Landau damping, the Volterra equation of the density, Fourier
+  analysis on $\mathbb T^d\times\mathbb R^n$. Related targets: MIX.1 to MIX.3, LANDAU.5.
+- **Bekheet.** Ideal and resistive MHD, Grad–Shafranov equilibria, electromagnetic waves,
+  incompressible flow. Related targets: IDEAL.1, GS.1 to GS.4.
+- **Ilin.** Landau operator, steady states of the Vlasov–Maxwell–Landau system. Related targets:
+  INV.2, RIGID.1 to RIGID.3.
 
 ## 7. Standards of evidence
 
@@ -249,33 +280,93 @@ Code that extends an object or area of Physlib is in the area of the same name, 
 namespace of the Physlib object. Code specific to plasma physics is in `Alpha/Plasma/`, and
 general mathematics in `Alpha/Mathematics/`.
 
-| Directory | Modules | Content | Namespace |
-|---|---|---|---|
-| `SpaceAndTime/` | 10 | Cross products, derivatives, box integrals, cylindrical coordinates, axisymmetric fields, field-line curvature | `Space`, `Time`, `TimeAndSpace` |
-| `Units/`, `Thermodynamics/` | 2 | The electron volt and the temperature of a thermal energy | `DimEnergy`, `Temperature` |
-| `ClassicalMechanics/` | 28 | Charged particles with gyration, guiding centers, magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral | `ClassicalMechanics`, mostly `ClassicalMechanics.ChargedParticle` |
-| `Relativity/` | 8 | Relativistic motion of a charged particle, worldlines, the covariant equation of motion | `ClassicalMechanics.ChargedParticle`, `SpaceTime.Worldline` |
-| `Electromagnetism/` | 9 | Fields of potentials, energy and momentum of the field, the screened potential, radiation of a charge | `Electromagnetism`; for the radiation `ClassicalMechanics.ChargedParticle` |
-| `KineticTheory/` | 20 | Velocity distributions, the Maxwellian, the kinetic equation and its moments, phase mixing | `KineticTheory`, `ClassicalMechanics.ChargedParticle` |
-| `FluidDynamics/` | 17 | Material derivative, adiabatic law, ideal and resistive MHD, static equilibrium, energy principle, helicity | `FluidDynamics` |
-| `Plasma/` | 202 | The subjects of the next table | `Plasma` |
-| `Mathematics/` | 55 | Special functions in `SpecialFunctions/`, candidates for Mathlib or TauCeti in `ForMathlib/` | that of the Mathlib object, if any |
+- **`SpaceAndTime/`** (10 modules). Cross products, derivatives, box integrals, cylindrical
+  coordinates, axisymmetric fields, field-line curvature. Namespace: `Space`, `Time`,
+  `TimeAndSpace`.
+- **`Units/`, `Thermodynamics/`** (2 modules). The electron volt and the temperature of a thermal
+  energy. Namespace: `DimEnergy`, `Temperature`.
+- **`ClassicalMechanics/`** (28 modules). Charged particles with gyration, guiding centers,
+  magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral. Namespace:
+  `ClassicalMechanics`, mostly `ClassicalMechanics.ChargedParticle`.
+- **`Relativity/`** (8 modules). Relativistic motion of a charged particle, worldlines, the
+  covariant equation of motion. Namespace: `ClassicalMechanics.ChargedParticle`,
+  `SpaceTime.Worldline`.
+- **`Electromagnetism/`** (9 modules). Fields of potentials, energy and momentum of the field,
+  the screened potential, radiation of a charge. Namespace: `Electromagnetism`; for the radiation
+  `ClassicalMechanics.ChargedParticle`.
+- **`KineticTheory/`** (21 modules). Velocity distributions, the Maxwellian, the kinetic equation
+  and its moments, phase mixing. Namespace: `KineticTheory`,
+  `ClassicalMechanics.ChargedParticle`.
+- **`FluidDynamics/`** (17 modules). Material derivative, adiabatic law, ideal and resistive MHD,
+  static equilibrium, energy principle, helicity. Namespace: `FluidDynamics`.
+- **`Plasma/`** (201 modules). The subjects listed below. Namespace: `Plasma`.
+- **`Mathematics/`** (55 modules). Special functions in `SpecialFunctions/`, candidates for
+  Mathlib or TauCeti in `ForMathlib/`. Namespace: that of the Mathlib object, if any.
 
-| Directory in `Plasma/` | Modules | Content |
-|---|---|---|
-| `Species/`, `Electrostatics/` | 3 | Plasma frequency, thermal gyroradius, Debye shielding |
-| `ParticleMotion/` | 6 | Orbits in tokamaks and Boozer coordinates, toroidal precession, resonances |
-| `KineticEquation/` | 16 | Vlasov–Maxwell and Vlasov–Poisson systems, stability of equilibria, drift-kinetic, gyrokinetic and quasilinear models |
-| `FluidModel/` | 7 | Fluid equations of a species, closures, Ohm's law, induction |
-| `Waves/` | 28 | Cold and hot plasma waves, Landau damping, Penrose criterion, Bernstein modes, Weibel and mirror instabilities |
-| `Collisions/` | 15 | Landau operator, Rosenbluth potentials, entropy production, the linearized operator, runaway electrons |
-| `Equilibrium/` | 12 | Pinches, Grad–Shafranov equation, Harris sheet, hoop force, Shafranov shift |
-| `MagneticSurface/` | 18 | Surface averages, Boozer coordinates, quasisymmetry, omnigenity, resonant currents |
-| `Magnetohydrodynamics/` | 13 | Ballooning, kink, Suydam criterion, reduced and double-adiabatic MHD |
-| `Reconnection/` | 12 | Tearing modes, magnetic islands, Sweet–Parker layer |
-| `Transport/` | 33 | Classical and neoclassical transport, bootstrap current, ambipolarity, impurities, current drive |
-| `DriftWaves/` | 16 | Hasegawa–Mima and Hasegawa–Wakatani equations, temperature-gradient modes, zonal flows |
-| `Fusion/`, `Exhaust/`, `Sheath/` | 23 | Reactivity, power balance, slowing down, parallel heat conduction, Bohm criterion |
+These are the directories in `Alpha/Plasma/`.
+
+- **`Species/`, `Electrostatics/`** (2 modules). Plasma frequency, Debye shielding.
+- **`ParticleMotion/`** (6 modules). Orbits in tokamaks and Boozer coordinates, toroidal
+  precession, resonances.
+- **`KineticEquation/`** (16 modules). Vlasov–Maxwell and Vlasov–Poisson systems, stability of
+  equilibria, drift-kinetic, gyrokinetic and quasilinear models.
+- **`FluidModel/`** (7 modules). Fluid equations of a species, closures, Ohm's law, induction.
+- **`Waves/`** (28 modules). Cold and hot plasma waves, Landau damping, Penrose criterion,
+  Bernstein modes, Weibel and mirror instabilities.
+- **`Collisions/`** (15 modules). Landau operator, Rosenbluth potentials, entropy production, the
+  linearized operator, runaway electrons.
+- **`Equilibrium/`** (12 modules). Pinches, Grad–Shafranov equation, Harris sheet, hoop force,
+  Shafranov shift.
+- **`MagneticSurface/`** (18 modules). Surface averages, Boozer coordinates, quasisymmetry,
+  omnigenity, resonant currents.
+- **`Magnetohydrodynamics/`** (13 modules). Ballooning, kink, Suydam criterion, reduced and
+  double-adiabatic MHD.
+- **`Reconnection/`** (12 modules). Tearing modes, magnetic islands, Sweet–Parker layer.
+- **`Transport/`** (33 modules). Classical and neoclassical transport, bootstrap current,
+  ambipolarity, impurities, current drive.
+- **`DriftWaves/`** (16 modules). Hasegawa–Mima and Hasegawa–Wakatani equations,
+  temperature-gradient modes, zonal flows.
+- **`Fusion/`, `Exhaust/`, `Sheath/`** (23 modules). Reactivity, power balance, slowing down,
+  parallel heat conduction, Bohm criterion.
+
+### Intended layout of kinetic theory
+
+`KineticTheory` is a top-level subject of PhyslibAlpha, beside `StatisticalMechanics`, and serves
+neutral gases as well as plasmas. Its intended layout is the following.
+
+- **`VelocityDistribution/`** Moments, Gaussian distributions, entropy. *In this project:*
+  present.
+- **`Maxwellian/`** Maxwellian and bi-Maxwellian, speed moments, relative velocity. *In this
+  project:* present.
+- **`KineticEquation/`** Kinetic and Vlasov equations, phase flow, moment equations. *In this
+  project:* present.
+- **`CrossSection/`** Differential, total and transport cross sections. *In this project:* only
+  the momentum-transfer cross section of Coulomb scattering, in `ClassicalMechanics/Scattering/`.
+- **`RateCoefficient/`** The average $\langle\sigma v\rangle$, reaction rates, detailed balance.
+  *In this project:* `Reactivity`, `ReactivityBounds` and `ReactionRate` in `Plasma/Fusion/`, to
+  be moved.
+- **`CollisionOperator/`** Boltzmann and BGK operators, collision invariants, the H-theorem. *In
+  this project:* not present.
+- **`Transport/`** Chapman–Enskog expansion, viscosity, heat conduction, diffusion. *In this
+  project:* only the case of a plasma, in `Plasma/Transport/`.
+
+The modules `ThermalSpeed` and `ThermalGyroradius` are directly in `KineticTheory/`.
+
+These rules decide the place of a result.
+
+- Properties that follow from individual particles, their velocity distribution and their binary
+  collisions belong to `KineticTheory`. Collective properties, such as self-consistent fields,
+  shielding and magnetized transport, belong to `Plasma`.
+- The orbit of a single particle belongs to `ClassicalMechanics` or `Relativity`, and an
+  equilibrium ensemble to `StatisticalMechanics`.
+- The derivation of a cross section from an interaction is scattering theory and belongs to
+  `ClassicalMechanics` or `QuantumMechanics`. The general definition of a cross section, and its
+  use in averages over velocity, belong to `KineticTheory`.
+- The Landau operator is a borderline case, and its place is open. It is in
+  `Plasma/Collisions/`.
+
+The move of `Reactivity` includes a change from a temperature in units of energy to Physlib's
+`Temperature`.
 
 ### Definitions shared by many modules
 

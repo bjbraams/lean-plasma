@@ -69,6 +69,7 @@ public import Alpha.KineticTheory.Maxwellian.BiMaxwellian
 public import Alpha.KineticTheory.Maxwellian.RelativeVelocity
 public import Alpha.KineticTheory.Maxwellian.SpeedMoments
 public import Alpha.KineticTheory.Maxwellian.VelocityEnsemble
+public import Alpha.KineticTheory.ThermalGyroradius
 public import Alpha.KineticTheory.ThermalSpeed
 public import Alpha.KineticTheory.VelocityDistribution.Basic
 public import Alpha.KineticTheory.VelocityDistribution.Gaussian
@@ -269,7 +270,6 @@ public import Alpha.Plasma.Sheath.KineticEntry
 public import Alpha.Plasma.Sheath.SheathProfile
 public import Alpha.Plasma.Sheath.WarmFluidEntry
 public import Alpha.Plasma.Species.PlasmaFrequency
-public import Alpha.Plasma.Species.ThermalGyroradius
 public import Alpha.Plasma.Transport.AmbipolarField
 public import Alpha.Plasma.Transport.BananaCurrent
 public import Alpha.Plasma.Transport.BananaDiffusion

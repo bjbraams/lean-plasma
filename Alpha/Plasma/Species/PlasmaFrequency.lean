@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Equilibrium.PlasmaBeta
-public import Alpha.Plasma.Species.ThermalGyroradius
+public import Alpha.KineticTheory.ThermalGyroradius
 public import Physlib.Electromagnetism.Dynamics.Basic
 /-!
 

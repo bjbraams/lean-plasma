@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Collisions.EntropyProduction
-public import Alpha.Plasma.Species.ThermalGyroradius
+public import Alpha.KineticTheory.ThermalGyroradius
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Alpha.Mathematics.ForMathlib.ParallelIncrementsFamily
 import Mathlib.Analysis.Calculus.MeanValue

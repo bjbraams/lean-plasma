@@ -10,7 +10,7 @@ public import Alpha.KineticTheory.ThermalSpeed
 public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 /-!
 
-# The thermal gyroradius of a plasma species
+# The thermal gyroradius
 
 The gyroradius of a particle that moves across the magnetic field at the thermal speed.
 

@@ -9,6 +9,8 @@ shared defaults named there.
 - All proofs are complete. Do not use `sorry`, new axioms or `native_decide`.
 - Follow the Mathlib conventions for names and style, with lines of at most 100
   characters. Give every declaration a docstring that states the mathematics or physics.
+- Do not use tables in Markdown files, because they do not print well. Use a list or subsections
+  instead.
 - Use `public import` only for modules that the statements need.
 - Keep the entry point `Alpha.lean` sorted and complete.
 
