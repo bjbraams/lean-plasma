@@ -25,8 +25,7 @@ The equation is exact. It does not determine the pressure tensor.
 
 ## ii. Key results
 
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_equation` : The momentum equation
-  of a species.
+- `KineticTheory.IsKineticSolution.momentum_equation` : The momentum equation of a species.
 
 ## iii. Table of contents
 
@@ -145,7 +144,8 @@ private lemma deriv_momentumFlux (hf : HasBoundedVelocities f R) (hn : ∀ t x, 
 /-- The momentum equation of a species. The acceleration of a fluid element that moves with the mean
 velocity is due to the electric and magnetic force, the divergence of the pressure tensor and
 collisions that do not create particles. -/
-lemma IsKineticSolution.momentum_equation (h : s.IsKineticSolution (s.lorentzForce E B) C f)
+lemma _root_.KineticTheory.IsKineticSolution.momentum_equation
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space)
     (hC : ∫ v, C t x v = 0) (i : Fin 3) :
     s.mass * density (f t x) * convectiveDeriv (fun t x => meanVelocity (f t x))

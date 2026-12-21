@@ -33,12 +33,12 @@ moments then exist as a consequence of the decay of `f`.
 
 ## ii. Key results
 
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.moment_equation_of_decaying` : The balance
-  equation for a general moment.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.continuity_of_decaying`,
-  `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_balance_of_decaying`,
-  `ClassicalMechanics.ChargedParticle.IsKineticSolution.energy_balance_of_decaying` : The balances
-  of particles, momentum and energy.
+- `KineticTheory.IsKineticSolution.moment_equation_of_decaying` : The balance equation for a
+  general moment.
+- `KineticTheory.IsKineticSolution.continuity_of_decaying`,
+  `KineticTheory.IsKineticSolution.momentum_balance_of_decaying`,
+  `KineticTheory.IsKineticSolution.energy_balance_of_decaying` : The balances of particles, momentum
+  and energy.
 - `Plasma.charge_conservation_of_decaying` : The conservation of charge.
 - `Plasma.IsVlasovMaxwellSolution.energy_conservation_of_decaying`,
   `Plasma.IsVlasovMaxwellSolution.momentum_conservation_of_decaying` : The conservation of energy
@@ -167,8 +167,8 @@ lemma integral_mul_fderiv_lorentzForce_of_decaying (hf : HasDecayingVelocities f
 
 /-- The kinetic equation multiplied by a weight `g` of the velocity, solved for the collision term.
 -/
-private lemma IsKineticSolution.mul_collision_eq
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (t : Time) (x : Space)
+private lemma _root_.KineticTheory.IsKineticSolution.mul_collision_eq
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (t : Time) (x : Space)
     (v : EuclideanSpace ℝ (Fin 3)) : g v * C t x v =
       g v * ∂ₜ (fun t => f t x v) t + ∑ j, g v * v j * ∂[j] (fun x => f t x v) x +
         s.mass⁻¹ * (g v * fderiv ℝ (f t x) v (s.lorentzForce E B t x v)) := by
@@ -177,8 +177,8 @@ private lemma IsKineticSolution.mul_collision_eq
   ring
 
 /-- The moments of the collision term of a solution of the kinetic equation exist. -/
-lemma IsKineticSolution.integrable_mul_collision_of_decaying
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
+lemma _root_.KineticTheory.IsKineticSolution.integrable_mul_collision_of_decaying
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hg : HasGrowthDegree g k) (hkN : k + 5 ≤ N) (t : Time) (x : Space) :
     Integrable fun v => g v * C t x v := by
   simp only [h.mul_collision_eq]
@@ -189,8 +189,8 @@ lemma IsKineticSolution.integrable_mul_collision_of_decaying
 
 /-- The balance equation for the moment `∫ g f dv` of a solution of the kinetic equation with
 collision term `C`, for a decaying distribution function. -/
-lemma IsKineticSolution.moment_equation_of_decaying
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
+lemma _root_.KineticTheory.IsKineticSolution.moment_equation_of_decaying
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hg : HasGrowthDegree g k) (hkN : k + 5 ≤ N) (t : Time) (x : Space) :
     ∂ₜ (fun t => ∫ v, g v * f t x v) t + ∑ j, ∂[j] (fun x => ∫ v, g v * v j * f t x v) x =
       s.mass⁻¹ * (∫ v, fderiv ℝ g v (s.lorentzForce E B t x v) * f t x v) +
@@ -216,8 +216,8 @@ lemma IsKineticSolution.moment_equation_of_decaying
 -/
 
 /-- The balance of particles for a decaying distribution function. -/
-lemma IsKineticSolution.continuity_of_decaying
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
+lemma _root_.KineticTheory.IsKineticSolution.continuity_of_decaying
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hN : 5 ≤ N) (t : Time) (x : Space) :
     ∂ₜ (fun t => density (f t x)) t + (∇ ⬝ fun x => particleFlux (f t x)) x = ∫ v, C t x v := by
   have hm := h.moment_equation_of_decaying hf (HasGrowthDegree.const 1) (by omega) t x
@@ -253,8 +253,8 @@ lemma integral_lorentzForce_mul_of_decaying (hf : HasDecayingVelocities f N) (hN
     Fin.reduceFinMk, cross_apply_zero, cross_apply_one, cross_apply_two, key]
 
 /-- The balance of momentum for a decaying distribution function. -/
-lemma IsKineticSolution.momentum_balance_of_decaying
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
+lemma _root_.KineticTheory.IsKineticSolution.momentum_balance_of_decaying
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hN : 6 ≤ N) (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => s.mass * particleFlux (f t x) i) t +
         ∑ j, ∂[j] (fun x => momentumFlux (f t x) s.mass i j) x =
@@ -276,8 +276,8 @@ lemma IsKineticSolution.momentum_balance_of_decaying
   exact hm
 
 /-- The balance of energy for a decaying distribution function. -/
-lemma IsKineticSolution.energy_balance_of_decaying
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
+lemma _root_.KineticTheory.IsKineticSolution.energy_balance_of_decaying
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasDecayingVelocities f N)
     (hN : 7 ≤ N) (t : Time) (x : Space) :
     ∂ₜ (fun t => kineticEnergyDensity (f t x) s.mass) t +
         (∇ ⬝ fun x => energyFlux (f t x) s.mass) x =
@@ -357,7 +357,7 @@ lemma _root_.KineticTheory.HasDecayingVelocities.differentiable_density
 /-- The kinetic equations imply the conservation of charge, if collisions do not change the number
 of particles of any species. -/
 lemma charge_conservation_of_decaying {C : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
-    (h : ∀ i, (s i).IsKineticSolution ((s i).lorentzForce E B) (C i) (f i))
+    (h : ∀ i, IsKineticSolution (s i).mass ((s i).lorentzForce E B) (C i) (f i))
     (hC : ∀ i t x, ∫ v, C i t x v = 0) (hf : ∀ i, HasDecayingVelocities (f i) N)
     (hN : 5 ≤ N) (t : Time)
     (x : Space) : ∂ₜ (fun t => kineticChargeDensity s f t x) t +

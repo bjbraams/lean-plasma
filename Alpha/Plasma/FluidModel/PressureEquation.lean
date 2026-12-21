@@ -31,12 +31,9 @@ given point.
 
 ## ii. Key results
 
-- `KineticTheory.VelocityDistribution.heatFluxTensor` : The third moments about the mean
-  velocity.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.pressureTensor_equation` : The equation for
-  the pressure tensor.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.internalEnergy_equation` : The equation for
-  the internal energy.
+- `KineticTheory.VelocityDistribution.heatFluxTensor` : The third moments about the mean velocity.
+- `KineticTheory.IsKineticSolution.pressureTensor_equation` : The equation for the pressure tensor.
+- `KineticTheory.IsKineticSolution.internalEnergy_equation` : The equation for the internal energy.
 
 ## iii. Table of contents
 
@@ -349,8 +346,8 @@ private lemma deriv_space_third (hf : HasBoundedVelocities f R) (hn : ∀ t x, d
 
 /-- The equation for the pressure tensor. The pressure changes by compression and shear of the flow,
 by the divergence of the heat flux tensor, by rotation in the magnetic field and by collisions. -/
-lemma IsKineticSolution.pressureTensor_equation
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsKineticSolution.pressureTensor_equation
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) (i j : Fin 3) :
     convectiveDeriv (fun t x => meanVelocity (f t x))
         (fun t x => pressureTensor (f t x) s.mass i j) t x +
@@ -421,8 +418,8 @@ private lemma fderiv_add_add_div {V : Type*} [NormedAddCommGroup V] [NormedSpace
 
 /-- The equation for the internal energy `3 p / 2`. It changes by compression, by the work of the
 pressure in the moving fluid, by the divergence of the heat flux and by collisions. -/
-lemma IsKineticSolution.internalEnergy_equation
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsKineticSolution.internalEnergy_equation
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) :
     3 / 2 * convectiveDeriv (fun t x => meanVelocity (f t x))
         (fun t x => pressure (f t x) s.mass) t x +

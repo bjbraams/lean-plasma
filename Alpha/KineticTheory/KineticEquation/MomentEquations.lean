@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.KineticTheory.VelocityDistribution.Moments
-public import Alpha.KineticTheory.KineticEquation.Basic
+public import Alpha.KineticTheory.KineticEquation.LorentzForce
 import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
@@ -34,12 +34,10 @@ integral and the integration by parts. A Maxwellian does not satisfy this hypoth
 ## ii. Key results
 
 - `KineticTheory.HasBoundedVelocities` : The regularity assumed of the distribution function.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.moment_equation` : The balance equation for
-  any moment.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.continuity` : The balance of particles.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_balance` : The balance of momentum.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.energy_balance` : The balance of kinetic
-  energy.
+- `KineticTheory.IsKineticSolution.moment_equation` : The balance equation for any moment.
+- `KineticTheory.IsKineticSolution.continuity` : The balance of particles.
+- `KineticTheory.IsKineticSolution.momentum_balance` : The balance of momentum.
+- `KineticTheory.IsKineticSolution.energy_balance` : The balance of kinetic energy.
 
 ## iii. Table of contents
 
@@ -296,8 +294,8 @@ lemma integrable_mul_fderiv_lorentzForce (hf : HasBoundedVelocities f R) (hg : C
   exact hv (by simp [h0])
 
 /-- The moments of the collision term of a solution of the kinetic equation exist. -/
-lemma IsKineticSolution.integrable_mul_collision
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsKineticSolution.integrable_mul_collision
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hg : ContDiff ℝ 1 g) (t : Time) (x : Space) : Integrable fun v => g v * C t x v := by
   have hgv (j : Fin 3) : ContDiff ℝ 1 fun v : EuclideanSpace ℝ (Fin 3) => g v * v j :=
     hg.mul (by fun_prop)
@@ -314,7 +312,8 @@ lemma IsKineticSolution.integrable_mul_collision
 
 /-- The balance equation for the moment `∫ g f dv` of a solution of the kinetic equation with
 collision term `C`. -/
-lemma IsKineticSolution.moment_equation (h : s.IsKineticSolution (s.lorentzForce E B) C f)
+lemma _root_.KineticTheory.IsKineticSolution.moment_equation
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (hg : ContDiff ℝ 1 g) (t : Time) (x : Space) :
     ∂ₜ (fun t => ∫ v, g v * f t x v) t + ∑ j, ∂[j] (fun x => ∫ v, g v * v j * f t x v) x =
       s.mass⁻¹ * (∫ v, fderiv ℝ g v (s.lorentzForce E B t x v) * f t x v) +
@@ -371,7 +370,8 @@ variable {s : ChargedParticle} {f C : Time → Space → EuclideanSpace ℝ (Fin
 
 /-- The balance of particles. The density changes by the divergence of the particle flux and by
 the number of particles created in collisions. -/
-lemma IsKineticSolution.continuity (h : s.IsKineticSolution (s.lorentzForce E B) C f)
+lemma _root_.KineticTheory.IsKineticSolution.continuity
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (t : Time) (x : Space) :
     ∂ₜ (fun t => density (f t x)) t + (∇ ⬝ fun x => particleFlux (f t x)) x = ∫ v, C t x v := by
   have hm := h.moment_equation hf (g := fun _ => 1) contDiff_const t x
@@ -407,7 +407,8 @@ lemma integral_lorentzForce_mul (hf : HasBoundedVelocities f R) (t : Time) (x : 
 
 /-- The balance of momentum. The momentum density changes by the divergence of the momentum flux, by
 the electric and magnetic force and by collisions. -/
-lemma IsKineticSolution.momentum_balance (h : s.IsKineticSolution (s.lorentzForce E B) C f)
+lemma _root_.KineticTheory.IsKineticSolution.momentum_balance
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => s.mass * particleFlux (f t x) i) t +
         ∑ j, ∂[j] (fun x => momentumFlux (f t x) s.mass i j) x =
@@ -430,7 +431,8 @@ lemma IsKineticSolution.momentum_balance (h : s.IsKineticSolution (s.lorentzForc
 
 /-- The balance of energy. The kinetic energy density changes by the divergence of the energy flux,
 by the work of the electric field on the particles and by collisions. -/
-lemma IsKineticSolution.energy_balance (h : s.IsKineticSolution (s.lorentzForce E B) C f)
+lemma _root_.KineticTheory.IsKineticSolution.energy_balance
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f)
     (hf : HasBoundedVelocities f R) (t : Time) (x : Space) :
     ∂ₜ (fun t => kineticEnergyDensity (f t x) s.mass) t +
         (∇ ⬝ fun x => energyFlux (f t x) s.mass) x =

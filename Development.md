@@ -16,7 +16,7 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 - **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 352 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
+consists of 353 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -381,7 +381,7 @@ general mathematics in `Alpha/Mathematics/`.
 - **`Electromagnetism/`** (9 modules). Fields of potentials, energy and momentum of the field,
   the screened potential, radiation of a charge. Namespace: `Electromagnetism`; for the radiation
   `ClassicalMechanics.ChargedParticle`.
-- **`KineticTheory/`** (21 modules). Velocity distributions, the Maxwellian, the kinetic equation
+- **`KineticTheory/`** (22 modules). Velocity distributions, the Maxwellian, the kinetic equation
   and its moments, phase mixing. Namespace: `KineticTheory`,
   `ClassicalMechanics.ChargedParticle`.
 - **`FluidDynamics/`** (17 modules). Material derivative, adiabatic law, ideal and resistive MHD,
@@ -455,8 +455,10 @@ Three conventions apply to the definitions.
 
 - The kinetic equation takes a mass `m : ℝ`, as the velocity distributions do, so that it holds for
   neutral particles too. A `ChargedParticle` enters only with its trajectories and the Lorentz
-  force. The present definitions, such as `kineticDeriv`, take a `ChargedParticle` and are to be
-  changed.
+  force. The definitions `kineticDeriv`, `IsKineticSolution`, `IsVlasovSolution` and
+  `IsPhaseFlow` are in the namespace `KineticTheory`, and their trajectories are
+  `ClassicalMechanics.IsNewtonianTrajectory`. The results that need the Lorentz force are in
+  `KineticEquation/LorentzForce.lean`, `MomentEquations.lean` and `Casimir.lean`.
 - The kinetic equation is written with the force `F` and the mass, and not with the acceleration
   `F / m`. A relativistic kinetic equation takes the momentum as its variable and contains the force
   `dp/dt`, and the phase-space volume that the motion preserves is that of position and momentum.

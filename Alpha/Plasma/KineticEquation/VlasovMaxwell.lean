@@ -99,7 +99,7 @@ structure IsVlasovMaxwellSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField) :
     Prop where
   /-- Each distribution function satisfies the Vlasov equation with the Lorentz force. -/
-  vlasov : ∀ i, (s i).IsVlasovSolution ((s i).lorentzForce E B) (f i)
+  vlasov : ∀ i, IsVlasovSolution (s i).mass ((s i).lorentzForce E B) (f i)
   /-- The fields evolve by Maxwell's equations with the current density of the particles. -/
   evolution : IsMaxwellEvolution 𝓕 E B (kineticCurrentDensity s f)
   /-- Gauss's law `∇ ⬝ E = ρ / ε₀` with the charge density of the particles. -/
@@ -155,7 +155,7 @@ lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_density
 /-- The kinetic equations imply the conservation of charge, if collisions do not change the number
 of particles of any species. -/
 lemma charge_conservation {C : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
-    (h : ∀ i, (s i).IsKineticSolution ((s i).lorentzForce E B) (C i) (f i))
+    (h : ∀ i, IsKineticSolution (s i).mass ((s i).lorentzForce E B) (C i) (f i))
     (hC : ∀ i t x, ∫ v, C i t x v = 0) (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time)
     (x : Space) : ∂ₜ (fun t => kineticChargeDensity s f t x) t +
       (∇ ⬝ kineticCurrentDensity s f t) x = 0 := by

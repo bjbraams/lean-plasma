@@ -478,7 +478,7 @@ private lemma distributionDeviation_bounds (s : ChargedParticle) {G : ℝ → �
 /-- The stability estimate for solutions of the Vlasov equations that conserve the energy in the
 cell. -/
 private lemma equilibriumDeviation_le_of_cellEnergy
-    (h : ∀ i, (s i).IsVlasovSolution ((s i).lorentzForce E B) (f i))
+    (h : ∀ i, IsVlasovSolution (s i).mass ((s i).lorentzForce E B) (f i))
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hG : ∀ i, IsEnergyProfile (G i) (e₀ i) (k i) (K i))
     (hL : 0 ≤ L) (hfp : ∀ i t, IsBoxPeriodic 0 L (f i t))
     (hW : ∀ t t', cellEnergy 𝓕 s f E B L t = cellEnergy 𝓕 s f E B L t') (t t' : Time) :

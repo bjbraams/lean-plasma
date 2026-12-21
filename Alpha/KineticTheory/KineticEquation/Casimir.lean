@@ -26,17 +26,15 @@ vanishes at large distances, it is periodic in space, or particles are reflected
 walls of a box. The function `G` is continuously differentiable with `G 0 = 0`, and the velocities
 are bounded. This excludes the entropy with `G(f) = -f log f`, which is not differentiable at
 `f = 0`. For functions `G` that are not differentiable see
-`ClassicalMechanics.ChargedParticle.IsVlasovSolution.integral_comp_eq`.
+`KineticTheory.IsVlasovSolution.integral_comp_eq`.
 
 ## ii. Key results
 
-- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_continuity` : The equation of
-  continuity for `G(f)`.
-- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_boundedSupport` : Solutions with
-  bounded support.
-- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_periodic` : Periodic solutions.
-- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_specularReflection` : Solutions
-  with specular reflection.
+- `KineticTheory.IsVlasovSolution.casimir_continuity` : The equation of continuity for `G(f)`.
+- `KineticTheory.IsVlasovSolution.casimir_of_boundedSupport` : Solutions with bounded support.
+- `KineticTheory.IsVlasovSolution.casimir_of_periodic` : Periodic solutions.
+- `KineticTheory.IsVlasovSolution.casimir_of_specularReflection` : Solutions with specular
+  reflection.
 
 ## iii. Table of contents
 
@@ -92,9 +90,9 @@ lemma HasBoundedVelocities.contDiff_particleFlux (hf : HasBoundedVelocities f R)
     rw [hf.eq_zero t x v (by simpa using hv), mul_zero]
 
 /-- The equation of continuity for a function `G(f)` of a solution of the Vlasov equation. -/
-lemma _root_.ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_continuity
+lemma _root_.KineticTheory.IsVlasovSolution.casimir_continuity
     {s : ChargedParticle} {E : ElectricField}
-    {B : MagneticField} (h : s.IsVlasovSolution (s.lorentzForce E B) f)
+    {B : MagneticField} (h : IsVlasovSolution s.mass (s.lorentzForce E B) f)
     (hf : HasBoundedVelocities f R) (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) (t : Time) (x : Space) :
     ∂ₜ (fun t => ∫ v, G (f t x v)) t + (∇ ⬝ fun x => particleFlux fun v => G (f t x v)) x = 0 := by
   have hc := (h.comp (hG.differentiable one_ne_zero)).isKineticSolution.continuity (hf.comp hG hG0)
@@ -161,8 +159,8 @@ variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
 
 /-- The conservation of the integral of `G(f)` over phase space for solutions of the Vlasov equation
 that vanish outside a bounded region. -/
-lemma IsVlasovSolution.casimir_of_boundedSupport
-    (h : s.IsVlasovSolution (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_boundedSupport
+    (h : IsVlasovSolution s.mass (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {L : ℝ} (hL : ∀ t x v, L < ‖x‖ → f t x v = 0)
     (t t' : Time) : ∫ x, ∫ v, G (f t x v) = ∫ x, ∫ v, G (f t' x v) := by
   have hGf := hf.comp hG hG0
@@ -203,8 +201,8 @@ lemma IsVlasovSolution.casimir_of_boundedSupport
 
 /-- The conservation of the integral of `G(f)` over a cell for solutions of the Vlasov equation that
 are periodic in space with the periods `b i - a i` of the cell along the axes. -/
-lemma IsVlasovSolution.casimir_of_periodic
-    (h : s.IsVlasovSolution (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_periodic
+    (h : IsVlasovSolution s.mass (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {a b : Fin 3 → ℝ} (hab : a ≤ b)
     (hper : ∀ t x v i, f t (x + (b i - a i) • basis i) v = f t x v) (t t' : Time) :
     ∫ y in Set.Icc a b, ∫ v, G (f t (pointOfCoord y) v) =
@@ -250,8 +248,8 @@ private lemma particleFlux_eq_zero_of_reflect {g : VelocityDistribution} {i : Fi
 /-- The conservation of the integral of `G(f)` over a box with walls at which particles are
 reflected specularly. At a wall with normal in direction `i` the distribution function is the same
 for the velocity `v` and the reflected velocity. -/
-lemma IsVlasovSolution.casimir_of_specularReflection
-    (h : s.IsVlasovSolution (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_specularReflection
+    (h : IsVlasovSolution s.mass (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {a b : Fin 3 → ℝ} (hab : a ≤ b)
     (hrefl : ∀ t i, ∀ y ∈ Set.Icc a b, (y i = a i ∨ y i = b i) → ∀ v,
       f t (pointOfCoord y) (reflectVelocity i v) = f t (pointOfCoord y) v) (t t' : Time) :

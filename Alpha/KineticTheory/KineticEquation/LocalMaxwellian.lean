@@ -34,8 +34,8 @@ Maxwellian and a polynomial in the velocity that occur in expansions about local
 - `KineticTheory.HasLocalPolynomialGrowth.hasDecayingVelocities_mul_exp` : The decay of `a exp φ`.
 - `KineticTheory.hasDecayingVelocities_gaussianDistribution` : The decay of a local Gaussian
   distribution.
-- `ClassicalMechanics.ChargedParticle.hasDecayingVelocities_maxwellian`,
-  `ClassicalMechanics.ChargedParticle.hasDecayingVelocities_biMaxwellian` : The decay of local
+- `KineticTheory.hasDecayingVelocities_maxwellian`,
+  `KineticTheory.hasDecayingVelocities_biMaxwellian` : The decay of local
   Maxwellians and bi-Maxwellians.
 
 ## iii. Table of contents
@@ -342,43 +342,37 @@ lemma hasDecayingVelocities_gaussianDistribution {n : Time → Space → ℝ}
 
 -/
 
-end KineticTheory
-
-namespace ClassicalMechanics.ChargedParticle
-
-open KineticTheory
-
-variable (s : ChargedParticle) (kB : BoltzmannConstant) {n : Time → Space → ℝ}
+variable {m : ℝ} (kB : BoltzmannConstant) {n : Time → Space → ℝ}
   {u : Time → Space → EuclideanSpace ℝ (Fin 3)}
 
 /-- A local bi-Maxwellian decays faster than every power of the velocity if its density, its mean
 velocity and its two temperatures are continuously differentiable functions of time and position and
 the temperatures are positive. -/
-lemma hasDecayingVelocities_biMaxwellian {Tperp Tpar : Time → Space → Temperature}
+lemma hasDecayingVelocities_biMaxwellian (hm : 0 < m) {Tperp Tpar : Time → Space → Temperature}
     (hn : ContDiff ℝ 1 ↿n) (hu : ContDiff ℝ 1 ↿u)
     (hTperp : ContDiff ℝ 1 fun p : Time × Space => (Tperp p.1 p.2 : ℝ))
     (hTpar : ContDiff ℝ 1 fun p : Time × Space => (Tpar p.1 p.2 : ℝ))
     (hperp : ∀ t x, 0 < (Tperp t x : ℝ)) (hpar : ∀ t x, 0 < (Tpar t x : ℝ)) (N : ℕ) :
     HasDecayingVelocities
-      (fun t x => biMaxwellian s.mass kB (Tperp t x) (Tpar t x) (n t x) (u t x)) N := by
+      (fun t x => biMaxwellian m kB (Tperp t x) (Tpar t x) (n t x) (u t x)) N := by
   refine hasDecayingVelocities_gaussianDistribution hn hu (fun i => ?_)
-    (fun t x => velocityVariance_biMaxwellian_ne_zero s.mass_pos kB (hperp t x) (hpar t x)) N
-  have h1 := (contDiff_const (c := (kB : ℝ))).mul hTperp |>.div_const s.mass
-  have h2 := (contDiff_const (c := (kB : ℝ))).mul hTpar |>.div_const s.mass
+    (fun t x => velocityVariance_biMaxwellian_ne_zero hm kB (hperp t x) (hpar t x)) N
+  have h1 := (contDiff_const (c := (kB : ℝ))).mul hTperp |>.div_const m
+  have h2 := (contDiff_const (c := (kB : ℝ))).mul hTpar |>.div_const m
   fin_cases i
-  · simpa [coe_velocityVariance s.mass_pos] using h1
-  · simpa [coe_velocityVariance s.mass_pos] using h1
-  · simpa [coe_velocityVariance s.mass_pos] using h2
+  · simpa [coe_velocityVariance hm] using h1
+  · simpa [coe_velocityVariance hm] using h1
+  · simpa [coe_velocityVariance hm] using h2
 
 /-- A local Maxwellian decays faster than every power of the velocity if its density, its mean
 velocity and its temperature are continuously differentiable functions of time and position and the
 temperature is positive. -/
-lemma hasDecayingVelocities_maxwellian {T : Time → Space → Temperature}
+lemma hasDecayingVelocities_maxwellian (hm : 0 < m) {T : Time → Space → Temperature}
     (hn : ContDiff ℝ 1 ↿n) (hu : ContDiff ℝ 1 ↿u)
     (hT : ContDiff ℝ 1 fun p : Time × Space => (T p.1 p.2 : ℝ))
     (hT0 : ∀ t x, 0 < (T t x : ℝ)) (N : ℕ) :
-    HasDecayingVelocities (fun t x => maxwellian s.mass kB (T t x) (n t x) (u t x)) N := by
-  simpa only [biMaxwellian_self s.mass_pos] using
-    s.hasDecayingVelocities_biMaxwellian kB hn hu hT hT hT0 hT0 N
+    HasDecayingVelocities (fun t x => maxwellian m kB (T t x) (n t x) (u t x)) N := by
+  simpa only [biMaxwellian_self hm] using
+    hasDecayingVelocities_biMaxwellian kB hm hn hu hT hT hT0 hT0 N
 
-end ClassicalMechanics.ChargedParticle
+end KineticTheory

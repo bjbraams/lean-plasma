@@ -174,7 +174,7 @@ private lemma inner_sub_drift_lorentzForce (t : Time) (x : Space) (v : Euclidean
 /-- The left side of the Vlasov equation for the distribution of the sheet. -/
 lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace ℝ (Fin 3))
     (hT : 0 < (T : ℝ)) :
-    s.kineticDeriv (s.lorentzForce 0 fun _ => H.sheetField)
+    kineticDeriv s.mass (s.lorentzForce 0 fun _ => H.sheetField)
         (fun _ => H.harrisDistribution s kB T n₀ V) t x v =
       (s.charge * V * H.B₀ / (kB * T) - 2 / H.a) * Real.tanh (x 0 / H.a) * v 0 *
         H.harrisDistribution s kB T n₀ V x v := by
@@ -229,7 +229,7 @@ lemma kineticDeriv_harrisDistribution (t : Time) (x : Space) (v : EuclideanSpace
 /-- The distribution function satisfies the Vlasov equation in the field of the sheet if and only if
 the drift velocity satisfies `q V B₀ a = 2 k_B T`. -/
 lemma isVlasovSolution_iff (hT : 0 < (T : ℝ)) (hn : n₀ ≠ 0) :
-    s.IsVlasovSolution (s.lorentzForce 0 fun _ => H.sheetField)
+    IsVlasovSolution s.mass (s.lorentzForce 0 fun _ => H.sheetField)
         (fun _ => H.harrisDistribution s kB T n₀ V) ↔
       s.charge * V * H.B₀ * H.a = 2 * (kB * T) := by
   have ha := H.a_pos.ne'

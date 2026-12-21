@@ -76,10 +76,10 @@ structure IsIonElectronPlasma (ion electron : ChargedParticle) (e : ℝ) (E : El
   /-- The electrons have the charge `-e`. -/
   charge_electron : electron.charge = -e
   /-- The ions satisfy the kinetic equation with the Lorentz force and the collision term `Ci`. -/
-  kinetic_ion : ion.IsKineticSolution (ion.lorentzForce E B) Ci fi
+  kinetic_ion : IsKineticSolution ion.mass (ion.lorentzForce E B) Ci fi
   /-- The electrons satisfy the kinetic equation with the Lorentz force and the collision term `Ce`.
   -/
-  kinetic_electron : electron.IsKineticSolution (electron.lorentzForce E B) Ce fe
+  kinetic_electron : IsKineticSolution electron.mass (electron.lorentzForce E B) Ce fe
   /-- The densities of electrons and ions are equal. -/
   density_eq : ∀ t x, density (fe t x) = density (fi t x)
   /-- The density does not vanish. -/

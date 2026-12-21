@@ -59,6 +59,7 @@ public import Alpha.KineticTheory.KineticEquation.Basic
 public import Alpha.KineticTheory.KineticEquation.Casimir
 public import Alpha.KineticTheory.KineticEquation.DecayingVelocities
 public import Alpha.KineticTheory.KineticEquation.LocalMaxwellian
+public import Alpha.KineticTheory.KineticEquation.LorentzForce
 public import Alpha.KineticTheory.KineticEquation.MomentEquations
 public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 public import Alpha.KineticTheory.KineticEquation.PhaseMixing

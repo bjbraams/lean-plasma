@@ -34,10 +34,9 @@ collisions give no heat, the species is adiabatic with `γ = 5/3`.
 
 - `Plasma.IsBarotropicClosure.isAdiabaticClosure` : A power law of the density is adiabatic.
 - `Plasma.IsGyrotropicClosure.pressure_eq` : The scalar pressure is `(p∥ + 2 p⊥) / 3`.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.isAdiabaticClosure` : The adiabatic law of a
-  kinetic species.
-- `ClassicalMechanics.ChargedParticle.IsKineticSolution.heat_equation` : The equation for the
-  temperature with heat conduction.
+- `KineticTheory.IsKineticSolution.isAdiabaticClosure` : The adiabatic law of a kinetic species.
+- `KineticTheory.IsKineticSolution.heat_equation` : The equation for the temperature with heat
+  conduction.
 
 ## iii. Table of contents
 
@@ -201,8 +200,8 @@ private lemma isScalarPressure_eq
   simp
 
 /-- The equation for the internal energy of a species with scalar pressure `p`. -/
-lemma IsKineticSolution.scalarPressure_equation
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsKineticSolution.scalarPressure_equation
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0)
     (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p) (t : Time) (x : Space) :
     3 / 2 * convectiveDeriv (fun t x => meanVelocity (f t x)) p t x +
@@ -220,8 +219,8 @@ lemma IsKineticSolution.scalarPressure_equation
 
 /-- A species with scalar pressure is adiabatic with exponent `5/3`, if the heat flux has no
 divergence and collisions give no heat. Collisions do not create particles. -/
-lemma IsKineticSolution.isAdiabaticClosure
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsKineticSolution.isAdiabaticClosure
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, 0 < density (f t x))
     (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p)
     (hq : ∀ t x, (∇ ⬝ fun x => heatFlux (f t x) s.mass) x = 0)
@@ -256,8 +255,8 @@ lemma IsKineticSolution.isAdiabaticClosure
 
 /-- The heat equation of a species with scalar pressure and Fourier's law of heat conduction. The
 internal energy changes by compression, heat conduction and the heat gained in collisions. -/
-lemma IsKineticSolution.heat_equation
-    (h : s.IsKineticSolution (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma _root_.KineticTheory.IsKineticSolution.heat_equation
+    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0)
     (hP : IsScalarPressure (fun t x => pressureTensor (f t x) s.mass) p) {κ : ℝ}
     (hκ : IsHeatConducting κ (fun t x => density (f t x)) p fun t x => heatFlux (f t x) s.mass)

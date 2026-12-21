@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 public import TauCeti.MeasureTheory.Function.SchwarzRearrangement
 import Alpha.Mathematics.ForMathlib.Bathtub
@@ -31,8 +32,8 @@ nonnegative extended real values here, and energies can be infinite.
 
 - `ClassicalMechanics.ChargedParticle.phaseSpaceEnergy_le_of_measure_eq` : Gardner's bound on phase
   space.
-- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.phaseSpaceEnergy_ge` : The bound for
-  solutions of the Vlasov equation.
+- `KineticTheory.IsVlasovSolution.phaseSpaceEnergy_ge` : The bound for solutions of the Vlasov
+  equation.
 - `ClassicalMechanics.ChargedParticle.velocityEnergy_groundState_le` : The state of smallest energy
   for distribution functions of the velocity.
 - `ClassicalMechanics.ChargedParticle.velocityEnergy_le_add_availableEnergy` : The bound on the
@@ -51,7 +52,7 @@ nonnegative extended real values here, and energies can be infinite.
 
 @[expose] public section
 
-open ClassicalMechanics
+open ClassicalMechanics KineticTheory
 open Time Space MeasureTheory
 
 namespace ClassicalMechanics.ChargedParticle
@@ -91,8 +92,9 @@ variable {s} {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpa
 
 /-- The volume of the region where a solution of the Vlasov equation exceeds a given value does not
 change. -/
-lemma IsVlasovSolution.volume_superlevel_eq (hf : s.IsVlasovSolution F f)
-    (hfd : Differentiable ℝ ↿f) (h : s.IsPhaseFlow F Φ) (t : Time)
+lemma _root_.KineticTheory.IsVlasovSolution.volume_superlevel_eq
+    (hf : IsVlasovSolution s.mass F f)
+    (hfd : Differentiable ℝ ↿f) (h : IsPhaseFlow s.mass F Φ) (t : Time)
     (hΦ : MeasurePreserving (Φ t) (volume.prod volume) (volume.prod volume)) (c : ENNReal) :
     (volume.prod volume) {z : Space × EuclideanSpace ℝ (Fin 3) |
       c < ENNReal.ofReal (f t z.1 z.2)} =
@@ -104,14 +106,15 @@ lemma IsVlasovSolution.volume_superlevel_eq (hf : s.IsVlasovSolution F f)
       c < ENNReal.ofReal (f t z.1 z.2)} :=
     measurableSet_lt measurable_const hc.measurable.ennreal_ofReal
   rw [← hΦ.measure_preimage hmeas.nullMeasurableSet]
-  simp only [Set.preimage_ofPred_eq, hf.comp_phaseFlow h]
+  simp only [Set.preimage_ofPred_eq, hf.comp_phaseFlow s.mass_pos h]
 
 /-- Gardner's bound for a solution `f` of the Vlasov equation with a force that conserves phase
 space volume. The particles are in the region `D` at time zero and at time `t`. The kinetic energy
 at time `t` is at least that of a distribution function `g` in this region that decreases with the
 kinetic energy and has the same volumes of the superlevel sets as `f` at time zero. -/
-lemma IsVlasovSolution.phaseSpaceEnergy_ge (hf : s.IsVlasovSolution F f)
-    (hfd : Differentiable ℝ ↿f) (h : s.IsPhaseFlow F Φ) (t : Time)
+lemma _root_.KineticTheory.IsVlasovSolution.phaseSpaceEnergy_ge
+    (hf : IsVlasovSolution s.mass F f)
+    (hfd : Differentiable ℝ ↿f) (h : IsPhaseFlow s.mass F Φ) (t : Time)
     (hΦ : MeasurePreserving (Φ t) (volume.prod volume) (volume.prod volume)) {D : Set Space}
     (hf₀ : ∀ x ∉ D, ∀ v, f 0 x v = 0) (hf₁ : ∀ x ∉ D, ∀ v, f t x v = 0)
     {g : Space × EuclideanSpace ℝ (Fin 3) → ENNReal} (hg : Measurable g)
