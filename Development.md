@@ -418,12 +418,16 @@ These rules decide the place of a result.
 - The Landau operator is a borderline case, and its place is open. It is in
   `Plasma/Collisions/`.
 
-Two conventions apply to the definitions.
+Three conventions apply to the definitions.
 
 - The kinetic equation takes a mass `m : ℝ`, as the velocity distributions do, so that it holds for
   neutral particles too. A `ChargedParticle` enters only with its trajectories and the Lorentz
   force. The present definitions, such as `kineticDeriv`, take a `ChargedParticle` and are to be
   changed.
+- The kinetic equation is written with the force `F` and the mass, and not with the acceleration
+  `F / m`. A relativistic kinetic equation takes the momentum as its variable and contains the force
+  `dp/dt`, and the phase-space volume that the motion preserves is that of position and momentum.
+  The force form carries over to it, and the acceleration form does not.
 - In kinetic theory a cross section is a function of the relative speed, as in the Boltzmann
   operator. Lemmas give the form as a function of the energy of the relative motion, which is usual
   for reaction data.
