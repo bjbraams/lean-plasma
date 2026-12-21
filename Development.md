@@ -16,7 +16,7 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 - **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 353 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
+consists of 352 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -186,6 +186,9 @@ this project.
 - **[Pull request 2441](https://github.com/leanprover-community/physlib/pull/2441)**, under review.
   The smoothness of the divergence, in any dimension, and of the curl: a field of class `n + 1` has
   a divergence and a curl of class `n`. Part of CALC.1.
+- **[Pull request 2442](https://github.com/leanprover-community/physlib/pull/2442)**, under review.
+  The temperature at which `k_B T` equals a given energy, and the temperature of one electron volt,
+  between 11604 and 11605 K.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -372,8 +375,8 @@ general mathematics in `Alpha/Mathematics/`.
 - **`SpaceAndTime/`** (10 modules). Cross products, derivatives, box integrals, cylindrical
   coordinates, axisymmetric fields, field-line curvature. Namespace: `Space`, `Time`,
   `TimeAndSpace`.
-- **`Units/`, `Thermodynamics/`** (2 modules). The electron volt and the temperature of a thermal
-  energy. Namespace: `DimEnergy`, `Temperature`.
+- **`Thermodynamics/`** (1 module). The temperature of a thermal energy, and that of one electron
+  volt. Namespace: `Temperature`.
 - **`ClassicalMechanics/`** (29 modules). Charged particles with gyration, guiding centers,
   magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral; Newtonian
   trajectories in a force field. Namespace:

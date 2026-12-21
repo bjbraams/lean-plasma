@@ -352,7 +352,6 @@ public import Alpha.SpaceAndTime.Time.Derivatives
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 public import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 public import Alpha.Thermodynamics.Temperature.OfEnergy
-public import Alpha.Units.WithDim.Energy
 
 /-!
 # High-temperature plasma theory
