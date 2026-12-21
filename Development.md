@@ -170,9 +170,11 @@ this project.
 - **[Pull request 2392](https://github.com/leanprover-community/physlib/pull/2392)**, under review.
   Relativistic kinematics: momentum, equation of motion, the energy `γ m c² + q φ(x)`, boosted
   momentum and four-velocity. Targets: RELKIN.1, RELKIN.2.
-- **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, under review.
+- **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, a draft.
   Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
-  GYRO.1 to GYRO.5, RELKIN.3.
+  GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
+  equation for a general force, uses only the mass, and its place is a question to the
+  maintainers (see below).
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
@@ -224,12 +226,36 @@ and can go alongside.
 
 Open points:
 
-- Physlib has no structure for a worldline. `Alpha/Relativity/Special/Worldline/` proposes one,
-  and its form and place are a question to the maintainers.
-- The place of the fluid models in `Alpha/Plasma/FluidModel/` probably needs a question too.
 - The entropy growth of CAS.2 uses the heat kernel of TauCeti, which Physlib cannot import.
 - The version of the entropy prepared for submission is split into three files, and calls
   `entropyDensity f kB f₀` what is `entropy kB f₀ f` here.
+
+### Questions for the maintainers
+
+This project develops these points in the way it judges best. The questions are to be put to the
+Physlib maintainers together with the preferred choice.
+
+- **Newton's equation for a force field.** The trajectories of a particle of mass `m` under a force
+  `F(t, x, v)` are the characteristics of the kinetic equation. Physlib's
+  `ReferenceFrame.Particle` describes one given motion, and not a force field. Preferred: a
+  definition in `ClassicalMechanics` with a plain mass, outside the namespace `ChargedParticle`.
+  This decides the revision of pull request 2421.
+- **The kinetic equation with a plain mass.** Preferred: a mass `m : ℝ` and a force `F`, without a
+  structure for the particle (Section 8). Kinetic theory serves neutral gases and galactic
+  dynamics as well as plasmas, and the force form carries over to relativity.
+- **The place of scattering.** The general definition of a cross section could begin a new
+  top-level subject `Scattering`, or begin in `ClassicalMechanics/Scattering/`. There is no
+  preferred choice yet.
+- **The variable of a cross section.** Kinetic theory uses the relative speed. For the general
+  definition the relative speed and the energy of the relative motion are both open.
+- **API maps.** The drafts are in directories of PhyslibAlpha, where Physlib has no map yet.
+  Preferred: the map of kinetic theory first; for plasma physics an overview map that later
+  refers to maps of its parts. Physlib has no example of an overview map.
+- **The worldline.** Physlib has no structure for a worldline. `Alpha/Relativity/Special/Worldline/`
+  proposes one, and its form and place are a question.
+- **The fluid models.** The place of the fluid models in `Alpha/Plasma/FluidModel/`.
+- **Radiation.** The placement of the radiated power and of the Landau–Lifshitz force, as described
+  above.
 
 ### Coverage of the API maps
 
