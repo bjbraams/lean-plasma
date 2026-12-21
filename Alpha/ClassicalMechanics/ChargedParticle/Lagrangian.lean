@@ -7,6 +7,7 @@ module
 
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
+public import Alpha.ClassicalMechanics.ChargedParticle.Energy
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

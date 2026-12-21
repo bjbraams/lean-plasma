@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.ClassicalMechanics.ChargedParticle.Energy
 public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
 public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 import Alpha.SpaceAndTime.Space.CrossProduct

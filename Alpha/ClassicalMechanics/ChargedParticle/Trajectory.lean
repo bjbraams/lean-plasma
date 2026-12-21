@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.ChargedParticle.Energy
+public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Alpha.ClassicalMechanics.NewtonianTrajectory.Basic
 /-!
 

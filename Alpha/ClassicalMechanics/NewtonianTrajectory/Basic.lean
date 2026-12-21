@@ -22,9 +22,16 @@ definition serves charged particles, neutral molecules and stars. The force fiel
 function, and the definition does not ask how it arises. Under gravity the force is proportional to
 the mass.
 
-The trajectories of all particles of one mass in a force field are the characteristics of the
-kinetic equation. The rate of change of the kinetic energy `m |v|² / 2` along a trajectory is the
-power `F ⬝ v` delivered by the force.
+The point-particle systems `ClassicalMechanics.PointParticle.NewtonianSystem` describe given
+motions of particles in a reference frame, with forces that are given functions of time. A force
+field instead gives the force at every time, position and velocity, so that it determines the motion
+of every particle from its initial position and velocity. The trajectories of all particles of one
+mass in a force field are the characteristics of the kinetic equation of kinetic theory. The
+conservative systems `ClassicalMechanics.NewtonianSystem` have the force `-∇V(x)` of a potential
+`V`, which depends on the position only. Here the force may also depend on time and velocity.
+
+The rate of change of the kinetic energy `m |v|² / 2` along a trajectory is the power `F ⬝ v`
+delivered by the force.
 
 ## ii. Key results
 
@@ -56,7 +63,10 @@ open Time Space InnerProductSpace
 -/
 
 /-- The path `x` is a trajectory of a particle of mass `m` in the force field `F t x v`, which may
-depend on time, position and velocity. The path satisfies Newton's second law `m dv/dt = F`. -/
+depend on time, position and velocity. The path satisfies Newton's second law `m dv/dt = F`. The
+position and the velocity are required to be differentiable. Without this condition a path that is
+not differentiable could satisfy the equation, because Mathlib gives its derivative the value
+zero. -/
 structure IsNewtonianTrajectory (m : ℝ)
     (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : Time → Space) : Prop where

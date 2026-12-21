@@ -167,28 +167,31 @@ this project.
   laws. Targets: CONV.1, ORBIT.1, ORBIT.2.
 - **[Pull request 2403](https://github.com/leanprover-community/physlib/pull/2403)**, merged.
   Velocity distributions and their moments. Targets: MOM.1, MOM.2.
-- **[Pull request 2392](https://github.com/leanprover-community/physlib/pull/2392)**, under review.
-  Relativistic kinematics: momentum, equation of motion, the energy `γ m c² + q φ(x)`, boosted
-  momentum and four-velocity. Targets: RELKIN.1, RELKIN.2.
+- **[Pull request 2392](https://github.com/leanprover-community/physlib/pull/2392)**, approved and
+  queued to merge. Relativistic kinematics: momentum, equation of motion, the energy
+  `γ m c² + q φ(x)`, boosted momentum and four-velocity. Targets: RELKIN.1, RELKIN.2.
 - **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, a draft.
   Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
   GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
-  equation for a general force, uses only the mass. In this project it is now
-  `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, and its place is a question to
-  the maintainers (see below).
+  equation for a general force, uses only the mass. It is replaced by
+  `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, proposed in pull request 2443.
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
-- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, approved and queued to merge.
-  Vector calculus with the cross product in PhyslibAlpha: derivatives of cross products, the curl
-  of a cross product and of a scalar times a field, and the divergence of a scalar times a field.
-  Part of CALC.1.
+- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, approved and
+  queued to merge. Vector calculus with the cross product in PhyslibAlpha: derivatives of cross
+  products, the curl of a cross product and of a scalar times a field, and the divergence of a
+  scalar times a field. Part of CALC.1.
 - **[Pull request 2441](https://github.com/leanprover-community/physlib/pull/2441)**, under review.
   The smoothness of the divergence, in any dimension, and of the curl: a field of class `n + 1` has
   a divergence and a curl of class `n`. Part of CALC.1.
 - **[Pull request 2442](https://github.com/leanprover-community/physlib/pull/2442)**, under review.
   The temperature at which `k_B T` equals a given energy, and the temperature of one electron volt,
   between 11604 and 11605 K.
+- **[Pull request 2443](https://github.com/leanprover-community/physlib/pull/2443)**, under review.
+  Newton's second law `m dv/dt = F(t, x, v)` in a force field, as
+  `ClassicalMechanics.IsNewtonianTrajectory`, with the rate of change of the kinetic energy, and its
+  agreement with the equation of motion of a charged particle under the Lorentz force.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -251,7 +254,7 @@ Physlib maintainers together with the preferred choice.
   `ReferenceFrame.Particle` describes one given motion, and not a force field. Preferred: a
   definition in `ClassicalMechanics` with a plain mass, outside the namespace `ChargedParticle`,
   as `ClassicalMechanics.IsNewtonianTrajectory` in `ClassicalMechanics/NewtonianTrajectory/`.
-  This decides the revision of pull request 2421.
+  Pull request 2443 proposes it, and the revision of pull request 2421 builds on it.
 - **The kinetic equation with a plain mass.** Preferred: a mass `m : ℝ` and a force `F`, without a
   structure for the particle (Section 8). Kinetic theory serves neutral gases and galactic
   dynamics as well as plasmas, and the force form carries over to relativity.
