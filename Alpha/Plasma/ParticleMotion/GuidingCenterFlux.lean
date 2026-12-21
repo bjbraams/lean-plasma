@@ -10,6 +10,7 @@ public import Alpha.Plasma.DriftWaves.DiamagneticFlow
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Drifts
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Measure.Prod
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # The flux of guiding centers and the diamagnetic flow

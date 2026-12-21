@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.FluidModel.Induction
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # Straight-field-line coordinates

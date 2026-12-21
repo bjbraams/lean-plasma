@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.SpaceAndTime.Space.Derivatives.Curl
 public import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive

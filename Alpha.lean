@@ -346,6 +346,8 @@ public import Alpha.SpaceAndTime.Space.AxisymmetricMap
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Alpha.SpaceAndTime.Space.Cylindrical
 public import Alpha.SpaceAndTime.Space.Derivatives.ContDiff
+public import Alpha.SpaceAndTime.Space.Derivatives.Curl
+public import Alpha.SpaceAndTime.Space.Derivatives.Div
 public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Alpha.SpaceAndTime.Time.Derivatives

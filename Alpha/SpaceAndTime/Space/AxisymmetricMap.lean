@@ -36,7 +36,10 @@ field.
 
 ## iv. References
 
-* S. I. Braginskii, Transport processes in a plasma. [ref: braginskii_1965]
+* S. I. Braginskii, Transport processes in a plasma, in Reviews of Plasma Physics, Vol. 1,
+  ed. M. A. Leontovich, Consultants Bureau, New York, 1965, §2, pages 215 to 217: the components
+  `u_∥` and `u_⊥` on page 215, and the fluxes with parallel, perpendicular and `[h ×]` terms in
+  equations (2.6) to (2.16). [ref: braginskii_1965]
 -/
 
 @[expose] public section

@@ -9,6 +9,7 @@ public import Alpha.ClassicalMechanics.ChargedParticle.Lagrangian
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 import Alpha.SpaceAndTime.Time.Derivatives
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # The motion of the guiding center

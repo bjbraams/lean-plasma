@@ -16,7 +16,7 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 - **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 352 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
+consists of 354 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -196,6 +196,15 @@ this project.
   Rules for time derivatives: a function of time with vanishing derivative is constant, the
   derivative of a function of the real time coordinate, the rate of change of a function of
   position along a path, and the velocity of a displaced path. Part of CALC.1.
+- **[Pull request 2445](https://github.com/leanprover-community/physlib/pull/2445)**, under review.
+  Cylindrical coordinates: the frame, the gradient, divergence and curl, and regularity on the
+  axis. Target: CALC.2.
+- **[Pull request 2446](https://github.com/leanprover-community/physlib/pull/2446)**, under review.
+  Fields with symmetry about an axis, and the linear maps that commute with the rotations about
+  an axis: parallel, perpendicular and cross-product parts, as in Braginskii's transport
+  relations.
+- **[Pull request 2447](https://github.com/leanprover-community/physlib/pull/2447)**, under review.
+  The curvature `(b ⬝ ∇) b` of field lines and its relation to the curl. Part of CALC.1.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -224,8 +233,8 @@ modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 line
 leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of
 Part I are formalized, so that the work is porting.
 
-- **§1, Conventions and scales**, 2–3 pull requests. Plasma frequency, thermal gyroradius,
-  thermal energy and beta; the remaining vector identities; cylindrical coordinates.
+- **§1, Conventions and scales**, 1–2 pull requests. Plasma frequency, thermal gyroradius,
+  thermal energy and beta; the remaining vector identities.
 - **§2, Charged particles**, 4 pull requests. Canonical momentum and Lagrangian; worldline
   and covariant equation; radiated power and reaction; radiative decay and orbits.
 - **§3, Distributions and the Maxwellian**, 1 pull request. Entropy and relative entropy.
@@ -379,7 +388,7 @@ Code that extends an object or area of Physlib is in the area of the same name, 
 namespace of the Physlib object. Code specific to plasma physics is in `Alpha/Plasma/`, and
 general mathematics in `Alpha/Mathematics/`.
 
-- **`SpaceAndTime/`** (10 modules). Cross products, derivatives, box integrals, cylindrical
+- **`SpaceAndTime/`** (12 modules). Cross products, derivatives, box integrals, cylindrical
   coordinates, axisymmetric fields, field-line curvature. Namespace: `Space`, `Time`,
   `TimeAndSpace`.
 - **`Thermodynamics/`** (1 module). The temperature of a thermal energy, and that of one electron

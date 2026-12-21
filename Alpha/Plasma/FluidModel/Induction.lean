@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Electromagnetism.ThreeDimension.Energy
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 

@@ -6,7 +6,6 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
-import Alpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # Fields with rotational symmetry about an axis
@@ -82,7 +81,8 @@ the vector. -/
 lemma abs_axialMoment_le (x : Space) (v : EuclideanSpace ℝ (Fin 3)) :
     |axialMoment x v| ≤ √(x 0 ^ 2 + x 1 ^ 2) * ‖v‖ := by
   have h1 : ‖v‖ ^ 2 = v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, inner_eq_three]
+    rw [← real_inner_self_eq_norm_sq]
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three]
     ring
   refine abs_le_of_sq_le_sq ?_ (by positivity)
   rw [mul_pow, Real.sq_sqrt (by positivity), h1, axialMoment]

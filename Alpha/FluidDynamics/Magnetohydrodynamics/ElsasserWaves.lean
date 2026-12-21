@@ -10,6 +10,7 @@ import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Alpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # Alfvén waves of any amplitude

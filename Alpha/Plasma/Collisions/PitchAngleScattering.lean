@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.SpaceAndTime.Space.Derivatives.Curl
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
 import Alpha.SpaceAndTime.Space.AxisymmetricMap

@@ -11,6 +11,7 @@ public import Alpha.FluidDynamics.FluidFlow.AdiabaticLaw
 public import Alpha.Plasma.FluidModel.Induction
 public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # Ideal magnetohydrodynamics

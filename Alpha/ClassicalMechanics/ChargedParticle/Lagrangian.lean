@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.SpaceAndTime.Space.Derivatives.Curl
 public import Alpha.SpaceAndTime.Space.CrossProduct
 public import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 public import Alpha.ClassicalMechanics.ChargedParticle.Energy

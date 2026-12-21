@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.SpaceAndTime.Space.CrossProduct
+public import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # The curvature of field lines
@@ -60,7 +61,9 @@ lemma deriv_inner_self_div_two {v : Space → EuclideanSpace ℝ (Fin 3)} {x : S
   have h := (((((hvi 0).hasFDerivAt.mul (hvi 0).hasFDerivAt).fun_add
     ((hvi 1).hasFDerivAt.mul (hvi 1).hasFDerivAt)).fun_add
       ((hvi 2).hasFDerivAt.mul (hvi 2).hasFDerivAt)).mul_const 2⁻¹)
-  simp only [inner_eq_three, div_eq_mul_inv, Space.deriv_eq]
+  have hin (y : Space) : ⟪v y, v y⟫_ℝ = v y 0 * v y 0 + v y 1 * v y 1 + v y 2 * v y 2 := by
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three]
+  simp only [hin, div_eq_mul_inv, Space.deriv_eq]
   refine (congrArg (fun L => L (basis i)) h.fderiv).trans ?_
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, Fin.sum_univ_three]
   ring
@@ -100,8 +103,9 @@ lemma inner_fieldLineCurvature {x : Space} (hB : DifferentiableAt ℝ B x) (hB0 
     rw [fderiv_fun_mul hn (hBi i)]
     simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
   have h0 : ‖B x‖ ≠ 0 := norm_ne_zero_iff.mpr hB0
-  simp only [inner_eq_three] at hw
-  simp only [inner_eq_three, fieldLineCurvature, hd, Fin.sum_univ_three]
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Fin.sum_univ_three] at hw
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, fieldLineCurvature, hd,
+    Fin.sum_univ_three]
   generalize ∂[0] (fun x => ‖B x‖⁻¹) x = d₀
   generalize ∂[1] (fun x => ‖B x‖⁻¹) x = d₁
   generalize ∂[2] (fun x => ‖B x‖⁻¹) x = d₂

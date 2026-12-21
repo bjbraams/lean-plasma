@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
+import Alpha.SpaceAndTime.Space.Derivatives.Div
 /-!
 
 # The parallel current in a static equilibrium
