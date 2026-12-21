@@ -552,9 +552,21 @@ handbook. The minor suggestions of that review have not been assessed. These poi
 
 Before a port:
 
-- The modules of `Alpha/SpaceAndTime/` belong in the Physlib files on `Time` and `Space`. General
-  lemmas for a separate pull request to core Physlib are that a function of `Time` with zero
-  derivative is constant, and the chain rule for a function on `Space` along a path.
+- The modules of `Alpha/SpaceAndTime/` belong in the Physlib files on `Time` and `Space`. A general
+  lemma for a separate pull request to core Physlib is the chain rule for a function on `Space`
+  along a path. Three points concern the port of these modules.
+  - *The divergence theorem on a box.* PhyslibAlpha proves it in any dimension as
+    `Space.integral_div_box`, in `Electromagnetism/BoxChargeConservation.lean`. The result
+    `integral_box_div_eq_boxFlux` of `Space/Integrals/Box` follows from it, with `boxFlux` as a
+    name for its right side. The lemma would fit better in `SpaceAndTime/Space/Integrals/`.
+  - *A function of time with zero derivative is constant.* Physlib has this on an open connected
+    set as `Time.eq_of_deriv_eq_zero_on`. The version `Time.eq_of_deriv_eq_zero` of
+    `Time/Derivatives`, for all of time, follows from it in one line. PhyslibAlpha has a private
+    copy of it in `ClassicalMechanics/ChargedParticle/Energy.lean`.
+  - *Dimension.* Physlib states results in `Space d` where it can, and this project fixes three
+    dimensions. The cross product and the curl need three. The divergence theorem on a box, the
+    results at a fixed time and the smoothness of the divergence hold in every dimension, and
+    should be stated so.
 - Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
   or role. None is in the pull requests of Section 6.
 - Enter each `[ref: key]` in the upstream bibliography file.
