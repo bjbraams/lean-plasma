@@ -9,6 +9,7 @@ public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
 public import Alpha.Electromagnetism.Kinematics.FieldsOfPotentials
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!

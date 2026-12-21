@@ -167,8 +167,8 @@ this project.
   laws. Targets: CONV.1, ORBIT.1, ORBIT.2.
 - **[Pull request 2403](https://github.com/leanprover-community/physlib/pull/2403)**, merged.
   Velocity distributions and their moments. Targets: MOM.1, MOM.2.
-- **[Pull request 2392](https://github.com/leanprover-community/physlib/pull/2392)**, approved and
-  queued to merge. Relativistic kinematics: momentum, equation of motion, the energy
+- **[Pull request 2392](https://github.com/leanprover-community/physlib/pull/2392)**, merged.
+  Relativistic kinematics: momentum, equation of motion, the energy
   `γ m c² + q φ(x)`, boosted momentum and four-velocity. Targets: RELKIN.1, RELKIN.2.
 - **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, a draft.
   Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
@@ -178,8 +178,8 @@ this project.
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
-- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, approved and
-  queued to merge. Vector calculus with the cross product in PhyslibAlpha: derivatives of cross
+- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, merged.
+  Vector calculus with the cross product in PhyslibAlpha: derivatives of cross
   products, the curl of a cross product and of a scalar times a field, and the divergence of a
   scalar times a field. Part of CALC.1.
 - **[Pull request 2441](https://github.com/leanprover-community/physlib/pull/2441)**, under review.
@@ -192,6 +192,10 @@ this project.
   Newton's second law `m dv/dt = F(t, x, v)` in a force field, as
   `ClassicalMechanics.IsNewtonianTrajectory`, with the rate of change of the kinetic energy, and its
   agreement with the equation of motion of a charged particle under the Lorentz force.
+- **[Pull request 2444](https://github.com/leanprover-community/physlib/pull/2444)**, under review.
+  Rules for time derivatives: a function of time with vanishing derivative is constant, the
+  derivative of a function of the real time coordinate, the rate of change of a function of
+  position along a path, and the velocity of a displaced path. Part of CALC.1.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -214,7 +218,7 @@ Two further contributions need an answer from the maintainers.
 
 ### Further pull requests for Part I
 
-Beyond the open pull requests 2392, 2420 and 2421, about 16 more are needed to bring Part I of
+Beyond the open pull requests above, about 16 more are needed to bring Part I of
 [Topics.md](Topics.md) into PhyslibAlpha, probably between 14 and 20. The estimate groups the
 modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 lines in all. It
 leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of

@@ -105,7 +105,7 @@ lemma hasDerivAt_toLaboratoryFrame_position (h : IsNewtonianTrajectory m F x) (t
 lemma hasDerivAt_toLaboratoryFrame_velocity (h : IsNewtonianTrajectory m F x) (t : ℝ) :
     HasDerivAt (fun t : ℝ => toLaboratoryFrame (∂ₜᵥ x ⟨t⟩))
       (toLaboratoryFrame (∂ₜ (∂ₜᵥ x) ⟨t⟩)) t :=
-  toLaboratoryFrame.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_mk h.differentiable_velocity t)
+  toLaboratoryFrame.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_comp_toRealCLE_symm _ t (h.differentiable_velocity _))
 
 /-- A particle of positive mass `m` on the trajectory `x`, as a point particle in the laboratory
 frame. -/

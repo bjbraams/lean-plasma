@@ -7,8 +7,6 @@ module
 
 public import Physlib.SpaceAndTime.Time.Derivatives
 public import Physlib.SpaceAndTime.Space.Derivatives.Grad
-public import Alpha.SpaceAndTime.Space.CrossProduct
-import Mathlib.Analysis.Calculus.MeanValue
 /-!
 
 # Derivatives of vectors and paths that depend on time
@@ -17,13 +15,23 @@ Rules of calculus for the time derivatives of vectors and of paths in space.
 
 ## i. Overview
 
-This module adds rules of calculus to the time derivative `∂ₜ` of Physlib. They concern functions
-with vanishing derivative, functions of position along a path, and the velocity `∂ₜᵥ` of a path
-that is displaced by a time-dependent vector.
+This module adds rules of calculus to the time derivative `∂ₜ` of
+`Physlib.SpaceAndTime.Time.Derivatives`.
+
+- A function of time whose derivative vanishes at every time is constant. This is how conservation
+  laws, such as that of the energy of a particle, are proved.
+- The time derivative of a function written with the real time coordinate `t.val` is the ordinary
+  derivative of that function.
+- A function `f` on space changes along a path `x` at the rate `⟪∇ f, v⟫`, where `v` is the
+  velocity of the path.
+- The velocity `∂ₜᵥ` of a path that is displaced by a time-dependent vector `w` is `∂ₜ w + ∂ₜᵥ x`.
+  For example, the position of a gyrating particle is its gyrocenter displaced by the gyroradius
+  vector.
 
 ## ii. Key results
 
 - `Time.eq_of_deriv_eq_zero` : A function of time with vanishing derivative is constant.
+- `Time.deriv_comp_val` : The derivative of a function of the real time coordinate.
 - `Time.deriv_comp_path` : The rate of change of a function of position along a path.
 - `Time.derivVec_vadd` : The velocity of a displaced path.
 
@@ -41,7 +49,7 @@ that is displaced by a time-dependent vector.
 
 namespace Time
 
-open InnerProductSpace Matrix Space
+open InnerProductSpace Space
 
 /-!
 
@@ -49,13 +57,12 @@ open InnerProductSpace Matrix Space
 
 -/
 
-/-- A function of time with vanishing derivative is constant. -/
+/-- A function of time whose time derivative vanishes at every time is constant. This is
+`Time.eq_of_deriv_eq_zero_on` for the whole of time. -/
 lemma eq_of_deriv_eq_zero {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → M}
-    (hf : Differentiable ℝ f) (h : ∀ t, ∂ₜ f t = 0) (t t' : Time) : f t = f t' := by
-  refine is_const_of_fderiv_eq_zero (𝕜 := ℝ) hf (fun t => ?_) t t'
-  ext y
-  rw [y.eq_one_smul, map_smul, ← Time.deriv_eq, h]
-  simp
+    (hf : Differentiable ℝ f) (h : ∀ t, ∂ₜ f t = 0) (t t' : Time) : f t = f t' :=
+  eq_of_deriv_eq_zero_on isOpen_univ isPreconnected_univ hf.differentiableOn (fun s _ => h s)
+    (Set.mem_univ t) (Set.mem_univ t')
 
 /-- The time derivative of `t ↦ γ (t.val)` is the ordinary derivative of `γ`. The statement uses
 `t.val`, so that it rewrites the derivative of a function written with `t.val`, which
@@ -64,20 +71,14 @@ lemma deriv_comp_val {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {γ :
     {v : M} (h : HasDerivAt γ v t.val) : ∂ₜ (fun t => γ t.val) t = v :=
   deriv_comp_toRealCLE_of_hasDerivAt γ t v h
 
-/-- The derivative with respect to a real time coordinate of a differentiable function of time. This
-is Physlib's `Time.hasDerivAt_comp_toRealCLE_symm`, stated with the time `⟨τ⟩`. -/
-lemma hasDerivAt_mk {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f : Time → M}
-    (hf : Differentiable ℝ f) (t : ℝ) : HasDerivAt (fun τ : ℝ => f ⟨τ⟩) (∂ₜ f ⟨t⟩) t :=
-  hasDerivAt_comp_toRealCLE_symm f t (hf _)
-
 /-!
 
 ## B. Paths in space
 
 -/
 
-/-- The rate of change of a function of position along a path. If `v` is the velocity, the function
-`f` changes at the rate `⟪∇ f, v⟫`. -/
+/-- The rate of change of a function `f` of position along a path `x`. If `v` is the velocity of
+the path, the function changes at the rate `⟪∇ f, v⟫`. -/
 lemma deriv_comp_path {d : ℕ} {x : Time → Space d} {f : Space d → ℝ} {t : Time}
     (hf : DifferentiableAt ℝ f (x t)) (hx : Differentiable ℝ x) :
     ∂ₜ (fun t => f (x t)) t = ⟪(∇ f) (x t), ∂ₜᵥ x t⟫_ℝ := by
@@ -85,7 +86,8 @@ lemma deriv_comp_path {d : ℕ} {x : Time → Space d} {f : Space d → ℝ} {t 
     ← Time.deriv_eq, Space.fderiv_eq_sum_deriv, Space.grad_inner_eq]
   simp only [smul_eq_mul, derivVec_space hx, deriv_space hx]
 
-/-- The velocity of a trajectory displaced by a time-dependent vector. -/
+/-- The velocity of a path `x` displaced by a time-dependent vector `w` is the sum of the rate of
+change of `w` and the velocity of `x`. -/
 lemma derivVec_vadd {d : ℕ} {w : Time → EuclideanSpace ℝ (Fin d)} {x : Time → Space d}
     (hw : Differentiable ℝ w) (hx : Differentiable ℝ x) (t : Time) :
     ∂ₜᵥ (fun t => w t +ᵥ x t) t = ∂ₜ w t + ∂ₜᵥ x t := by
