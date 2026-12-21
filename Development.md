@@ -179,10 +179,13 @@ this project.
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
-- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, under review.
+- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, approved and queued to merge.
   Vector calculus with the cross product in PhyslibAlpha: derivatives of cross products, the curl
   of a cross product and of a scalar times a field, and the divergence of a scalar times a field.
   Part of CALC.1.
+- **[Pull request 2441](https://github.com/leanprover-community/physlib/pull/2441)**, under review.
+  The smoothness of the divergence, in any dimension, and of the curl: a field of class `n + 1` has
+  a divergence and a curl of class `n`. Part of CALC.1.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -576,9 +579,9 @@ Before a port:
     `Time/Derivatives`, for all of time, follows from it in one line. PhyslibAlpha has a private
     copy of it in `ClassicalMechanics/ChargedParticle/Energy.lean`.
   - *Dimension.* Physlib states results in `Space d` where it can, and this project fixes three
-    dimensions. The cross product and the curl need three. The divergence theorem on a box, the
-    results at a fixed time and the smoothness of the divergence hold in every dimension, and
-    should be stated so.
+    dimensions. The cross product and the curl need three. The divergence theorem on a box and
+    the results at a fixed time hold in every dimension, and should be stated so, as the
+    smoothness of the divergence already is.
 - Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
   or role. None is in the pull requests of Section 6.
 - Enter each `[ref: key]` in the upstream bibliography file.

@@ -9,55 +9,73 @@ public import Physlib.SpaceAndTime.Space.Derivatives.Curl
 public import Physlib.SpaceAndTime.Space.Derivatives.Div
 /-!
 
-# The differentiability of the curl and the divergence
+# The smoothness of the divergence and the curl
 
-The curl and the divergence of a vector field have one derivative less than the field.
+The divergence and the curl of a vector field have one derivative less than the field.
 
 ## i. Overview
 
-If a vector field on space is `n + 1` times continuously differentiable, then its curl and its
-divergence are `n` times continuously differentiable.
+The divergence `∇ ⬝ f` and the curl `∇ ⨯ f` of a vector field `f` on space are sums of first
+partial derivatives of its components. If `f` is `n + 1` times continuously differentiable, they
+are therefore `n` times continuously differentiable. This is the regularity needed to apply the
+identities of vector calculus, such as `∇ ⬝ (∇ ⨯ f) = 0`, to fields that arise from other fields,
+for example to the magnetic field `B = ∇ ⨯ A` of a vector potential `A`.
+
+The divergence is treated in any dimension `d` and the curl in three dimensions, where it is
+defined. The order `n` may be infinite, so that the divergence and the curl of a smooth field are
+smooth.
 
 ## ii. Key results
 
-- `Space.contDiff_curl` : The curl.
-- `Space.contDiff_div` : The divergence.
+- `Space.contDiff_div` : The divergence of a field of class `n + 1` is of class `n`.
+- `Space.contDiff_curl` : The curl of a field of class `n + 1` is of class `n`.
 
 ## iii. Table of contents
 
-- A. The curl and the divergence
+- A. The divergence
+- B. The curl
 
 ## iv. References
 
-The results are standard calculus.
+* None.
 -/
 
 @[expose] public section
 
 namespace Space
 
+variable {n : WithTop ℕ∞}
+
 /-!
 
-## A. The curl and the divergence
+## A. The divergence
 
 -/
 
-/-- The curl of a vector field has one derivative less. -/
-lemma contDiff_curl {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
-    (hf : ContDiff ℝ (n + 1 : ℕ) f) : ContDiff ℝ n (∇ ⨯ f) := by
-  have h1 (i j : Fin 3) : ContDiff ℝ n (∂[i] fun x => f x j) :=
-    ((contDiff_euclidean.mp hf j).fderiv_right (by norm_cast)).clm_apply contDiff_const
+/-- If a vector field `f` on `d`-dimensional space is `n + 1` times continuously differentiable,
+then its divergence `∇ ⬝ f` is `n` times continuously differentiable. -/
+lemma contDiff_div {d : ℕ} {f : Space d → EuclideanSpace ℝ (Fin d)}
+    (hf : ContDiff ℝ (n + 1) f) : ContDiff ℝ n (∇ ⬝ f) := by
+  have h (i : Fin d) : ContDiff ℝ n (∂[i] fun x => f x i) :=
+    ((contDiff_euclidean.mp hf i).fderiv_right le_rfl).clm_apply contDiff_const
+  exact ContDiff.sum (f := fun i x => ∂[i] (fun x => f x i) x) fun i _ => h i
+
+/-!
+
+## B. The curl
+
+-/
+
+/-- If a vector field `f` on space is `n + 1` times continuously differentiable, then its curl
+`∇ ⨯ f` is `n` times continuously differentiable. -/
+lemma contDiff_curl {f : Space → EuclideanSpace ℝ (Fin 3)} (hf : ContDiff ℝ (n + 1) f) :
+    ContDiff ℝ n (∇ ⨯ f) := by
+  have h (i j : Fin 3) : ContDiff ℝ n (∂[i] fun x => f x j) :=
+    ((contDiff_euclidean.mp hf j).fderiv_right le_rfl).clm_apply contDiff_const
   refine contDiff_euclidean.mpr fun i => ?_
   fin_cases i
-  · exact (h1 1 2).sub (h1 2 1)
-  · exact (h1 2 0).sub (h1 0 2)
-  · exact (h1 0 1).sub (h1 1 0)
-
-/-- The divergence of a vector field has one derivative less. -/
-lemma contDiff_div {n : ℕ} {f : Space → EuclideanSpace ℝ (Fin 3)}
-    (hf : ContDiff ℝ (n + 1 : ℕ) f) : ContDiff ℝ n (∇ ⬝ f) := by
-  have h1 (i : Fin 3) : ContDiff ℝ n (∂[i] fun x => f x i) :=
-    ((contDiff_euclidean.mp hf i).fderiv_right (by norm_cast)).clm_apply contDiff_const
-  exact ContDiff.sum (f := fun i x => ∂[i] (fun x => f x i) x) fun i _ => h1 i
+  · exact (h 1 2).sub (h 2 1)
+  · exact (h 2 0).sub (h 0 2)
+  · exact (h 0 1).sub (h 1 0)
 
 end Space
