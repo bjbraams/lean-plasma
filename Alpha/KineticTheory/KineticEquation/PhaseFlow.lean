@@ -75,7 +75,7 @@ structure IsPhaseFlow (s : ChargedParticle)
   /-- The flow at each time is bijective. -/
   bijective : ∀ t, Function.Bijective (Φ t)
   /-- The position of each particle follows a trajectory under the force `F`. -/
-  trajectory : ∀ z, s.IsTrajectory F fun t => (Φ t z).1
+  trajectory : ∀ z, IsNewtonianTrajectory s.mass F fun t => (Φ t z).1
   /-- The second component of the flow is the velocity of the particle. -/
   velocity : ∀ z t, ∂ₜᵥ (fun t => (Φ t z).1) t = (Φ t z).2
 

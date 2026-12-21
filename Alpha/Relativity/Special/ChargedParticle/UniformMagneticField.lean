@@ -29,8 +29,8 @@ momentum perpendicular to the field.
 
 - `ClassicalMechanics.ChargedParticle.withRelativisticMass` : The particle with the mass `γ m` and
   the same charge.
-- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isTrajectory_withRelativisticMass` :
-  A relativistic trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isNewtonianTrajectory` : A
+  relativistic trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
 - `ClassicalMechanics.ChargedParticle.isRelativisticTrajectory_of_withRelativisticMass` : The
   converse.
 - `ClassicalMechanics.ChargedParticle.gyrofrequency_withRelativisticMass` : The gyrofrequency is
@@ -117,9 +117,9 @@ lemma IsRelativisticTrajectory.momentum_eq_smul_derivVec {B : MagneticField}
 
 /-- A relativistic trajectory in a magnetic field without an electric field is a nonrelativistic
 trajectory of a particle with the mass `γ m`. -/
-lemma IsRelativisticTrajectory.isTrajectory_withRelativisticMass {B : MagneticField}
+lemma IsRelativisticTrajectory.isNewtonianTrajectory {B : MagneticField}
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t₀ : Time) :
-    (s.withRelativisticMass c (p t₀)).IsTrajectory (s.lorentzForce 0 B) x := by
+    IsNewtonianTrajectory (s.withRelativisticMass c (p t₀)).mass (s.lorentzForce 0 B) x := by
   have hM := (s.withRelativisticMass c (p t₀)).mass_ne_zero
   have hv : ∂ₜᵥ x = fun t => (s.withRelativisticMass c (p t₀)).mass⁻¹ • p t := by
     funext t
@@ -136,14 +136,14 @@ relativistic trajectory, if `γ` is the Lorentz factor at a momentum `p₀` and 
 time is that of a particle with the momentum `p₀`. -/
 lemma isRelativisticTrajectory_of_withRelativisticMass {B : MagneticField}
     {p₀ : EuclideanSpace ℝ (Fin 3)} {t₀ : Time}
-    (h : (s.withRelativisticMass c p₀).IsTrajectory (s.lorentzForce 0 B) x)
+    (h : IsNewtonianTrajectory (s.withRelativisticMass c p₀).mass (s.lorentzForce 0 B) x)
     (hv : ∂ₜᵥ x t₀ = s.relativisticVelocity c p₀) :
     s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x
       fun t => (s.lorentzFactor c p₀ * s.mass) • ∂ₜᵥ x t := by
   have hM := (s.withRelativisticMass c p₀).mass_ne_zero
   have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = ‖s.relativisticVelocity c p₀‖ := by
     rw [← hv]
-    exact (isTrajectory_lorentzForce_iff.mp h).norm_velocity_conserved t t₀
+    exact (isNewtonianTrajectory_lorentzForce_iff.mp h).norm_velocity_conserved t t₀
   have hγ (t : Time) :
       s.lorentzFactor c ((s.lorentzFactor c p₀ * s.mass) • ∂ₜᵥ x t) = s.lorentzFactor c p₀ := by
     rw [lorentzFactor_eq_iff, norm_smul, hspeed, ← norm_smul,
@@ -203,7 +203,7 @@ lemma IsRelativisticTrajectory.eq_uniformFieldPosition (hb : ‖b‖ = 1) (hq : 
     (hB : B ≠ 0) (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 fun _ _ => B • b) x p) :
     x = (s.withRelativisticMass c (p 0)).uniformFieldPosition 0 b B (x 0)
       (s.relativisticVelocity c (p 0)) := by
-  have h1 := h.isTrajectory_withRelativisticMass 0
+  have h1 := h.isNewtonianTrajectory 0
   rw [← lorentzForce_withRelativisticMass s c (p 0), lorentzForce_zero_eq_uniformFieldForce] at h1
   rw [← h.velocity_eq]
   exact h1.eq_uniformFieldPosition hb hq hB
@@ -218,8 +218,8 @@ lemma uniformFieldPosition_isRelativisticTrajectory (hb : ‖b‖ = 1) (hq : s.c
         0 b B (s.relativisticVelocity c p₀) t.val := by
   have hvel := derivVec_uniformFieldPosition (s := s.withRelativisticMass c p₀) (G := 0) (b := b)
     hq hB x₀ (s.relativisticVelocity c p₀)
-  have h := uniformFieldPosition_isTrajectory (s := s.withRelativisticMass c p₀) (G := 0) hb hq hB
-    x₀ (s.relativisticVelocity c p₀)
+  have h := uniformFieldPosition_isNewtonianTrajectory (s := s.withRelativisticMass c p₀) (G := 0)
+    hb hq hB x₀ (s.relativisticVelocity c p₀)
   rw [← lorentzForce_zero_eq_uniformFieldForce, lorentzForce_withRelativisticMass] at h
   have h1 := isRelativisticTrajectory_of_withRelativisticMass (t₀ := 0) h (by simp [hvel])
   simpa only [hvel] using h1

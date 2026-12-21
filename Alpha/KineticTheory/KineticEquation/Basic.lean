@@ -40,7 +40,7 @@ different values at velocities with equal energy.
 ## ii. Key results
 
 - `ClassicalMechanics.ChargedParticle.kineticDeriv` : The left side of the kinetic equation.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_comp_phaseSpace` : It is the rate of change
+- `ClassicalMechanics.IsNewtonianTrajectory.deriv_comp_phaseSpace` : It is the rate of change
   along a trajectory.
 - `ClassicalMechanics.ChargedParticle.IsVlasovSolution` : Solutions of the kinetic equation without
   collisions.
@@ -129,8 +129,8 @@ variable {s}
 
 /-- The left side of the kinetic equation is the rate of change along the trajectory of a
 particle. -/
-lemma _root_.ClassicalMechanics.ChargedParticle.IsTrajectory.deriv_comp_phaseSpace
-    {x : Time → Space} (h : s.IsTrajectory F x)
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.deriv_comp_phaseSpace
+    {x : Time → Space} (h : IsNewtonianTrajectory s.mass F x)
     {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M} (hf : Differentiable ℝ ↿f) (t : Time) :
     ∂ₜ (fun t => f t (x t) (∂ₜᵥ x t)) t = s.kineticDeriv F f t (x t) (∂ₜᵥ x t) := by
   have hx := h.differentiable_position
@@ -179,7 +179,7 @@ lemma IsVlasovSolution.isKineticSolution {f : Time → Space → EuclideanSpace 
 /-- A solution of the Vlasov equation is constant on every trajectory. -/
 lemma IsVlasovSolution.eq_on_trajectory {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M}
     (hf : s.IsVlasovSolution F f) {x : Time → Space}
-    (h : s.IsTrajectory F x) (t t' : Time) :
+    (h : IsNewtonianTrajectory s.mass F x) (t t' : Time) :
     f t (x t) (∂ₜᵥ x t) = f t' (x t') (∂ₜᵥ x t') := by
   have hfd := hf.differentiable
   have hd : Differentiable ℝ fun t => f t (x t) (∂ₜᵥ x t) :=

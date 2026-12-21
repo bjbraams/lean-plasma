@@ -35,19 +35,19 @@ velocity and the drift velocity, and the distance of the particle from it is the
 - `ClassicalMechanics.ChargedParticle.uniformFieldForce` : The constant force together with the
   magnetic force.
 - `ClassicalMechanics.ChargedParticle.driftVelocity` : The drift velocity.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.derivVec_gyrocenter` : The velocity of the
+- `ClassicalMechanics.IsNewtonianTrajectory.derivVec_gyrocenter` : The velocity of the
   gyrocenter.
 - `ClassicalMechanics.ChargedParticle.norm_gyrocenter_vsub` : The distance from the particle to the
   gyrocenter.
-- `ClassicalMechanics.ChargedParticle.uniformFieldPosition_isTrajectory` : The explicit solution
-  satisfies Newton's equation.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.eq_uniformFieldPosition` : Every solution is the
+- `ClassicalMechanics.ChargedParticle.uniformFieldPosition_isNewtonianTrajectory` : The explicit
+  solution satisfies Newton's equation.
+- `ClassicalMechanics.IsNewtonianTrajectory.eq_uniformFieldPosition` : Every solution is the
   explicit one.
 - `ClassicalMechanics.ChargedParticle.uniformFieldVelocity_add_gyroperiod` : Without a force along
   the magnetic field the velocity is periodic with the gyroperiod.
 - `ClassicalMechanics.ChargedParticle.uniformFieldDisplacement_add_gyroperiod` : Without a constant
   force the displacement in one gyroperiod is along the magnetic field.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.eq_of_fieldStrength_zero` : The motion without a
+- `ClassicalMechanics.IsNewtonianTrajectory.eq_of_fieldStrength_zero` : The motion without a
   magnetic field.
 
 ## iii. Table of contents
@@ -137,8 +137,8 @@ variable {s G b B} {x : Time → Space}
 
 /-- The acceleration `dv/dt = G / m + Ω v ⨯ b` along a trajectory in the uniform magnetic field
 `B b` under the constant force `G`, with the gyrofrequency `Ω`. -/
-lemma IsTrajectory.deriv_derivVec_uniformFieldForce
-    (h : s.IsTrajectory (s.uniformFieldForce G b B) x) (t : Time) :
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.deriv_derivVec_uniformFieldForce
+    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x) (t : Time) :
     ∂ₜ (∂ₜᵥ x) t = s.mass⁻¹ • G + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
   rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton_second_law, uniformFieldForce,
     smul_add, smul_smul, gyrofrequency_eq, inv_mul_eq_div]
@@ -165,8 +165,9 @@ lemma norm_gyrocenter_vsub (hb : ‖b‖ = 1) (x : Space) (v : EuclideanSpace �
 
 /-- The velocity of the gyrocenter is the sum of the parallel velocity of the particle and the drift
 velocity. -/
-lemma IsTrajectory.derivVec_gyrocenter (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
-    (h : s.IsTrajectory (s.uniformFieldForce G b B) x) (t : Time) :
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.derivVec_gyrocenter (hb : ‖b‖ = 1)
+    (hq : s.charge ≠ 0) (hB : B ≠ 0)
+    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x) (t : Time) :
     ∂ₜᵥ (fun t => s.gyrocenter b B (x t) (∂ₜᵥ x t)) t =
       ⟪∂ₜᵥ x t, b⟫_ℝ • b + s.driftVelocity G b B := by
   have hΩ := s.gyrofrequency_ne_zero hq hB
@@ -324,9 +325,10 @@ lemma derivVec_uniformFieldPosition (hq : s.charge ≠ 0) (hB : B ≠ 0) (x₀ :
   exact deriv_comp_val (hasDerivAt_uniformFieldDisplacement hq hB v₀ t.val)
 
 /-- The explicit trajectory satisfies Newton's equation. -/
-lemma uniformFieldPosition_isTrajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
+lemma uniformFieldPosition_isNewtonianTrajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
     (x₀ : Space) (v₀ : EuclideanSpace ℝ (Fin 3)) :
-    s.IsTrajectory (s.uniformFieldForce G b B) (s.uniformFieldPosition G b B x₀ v₀) where
+    IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B)
+      (s.uniformFieldPosition G b B x₀ v₀) where
   differentiable_position := by
     have hd : Differentiable ℝ (s.uniformFieldDisplacement G b B v₀) := fun t =>
       (hasDerivAt_uniformFieldDisplacement hq hB v₀ t).differentiableAt
@@ -350,9 +352,10 @@ lemma uniformFieldPosition_isTrajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0)
 /-- Two trajectories in the same uniform magnetic field and under the same constant force agree if
 their positions and velocities agree at one time. The difference of the velocities rotates about
 the field and therefore has constant length. -/
-lemma IsTrajectory.eq_of_eq_of_derivVec_eq {y : Time → Space}
-    (hx : s.IsTrajectory (s.uniformFieldForce G b B) x)
-    (hy : s.IsTrajectory (s.uniformFieldForce G b B) y) {t₀ : Time} (hpos : x t₀ = y t₀)
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.eq_of_eq_of_derivVec_eq {y : Time → Space}
+    (hx : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x)
+    (hy : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) y) {t₀ : Time}
+    (hpos : x t₀ = y t₀)
     (hvel : ∂ₜᵥ x t₀ = ∂ₜᵥ y t₀) : x = y := by
   have hvx := hx.differentiable_velocity
   have hvy := hy.differentiable_velocity
@@ -387,10 +390,12 @@ lemma IsTrajectory.eq_of_eq_of_derivVec_eq {y : Time → Space}
 
 /-- Every trajectory in a uniform magnetic field under a constant force is the explicit one
 determined by its position and velocity at time zero. -/
-lemma IsTrajectory.eq_uniformFieldPosition (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
-    (h : s.IsTrajectory (s.uniformFieldForce G b B) x) :
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.eq_uniformFieldPosition (hb : ‖b‖ = 1)
+    (hq : s.charge ≠ 0) (hB : B ≠ 0)
+    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x) :
     x = s.uniformFieldPosition G b B (x 0) (∂ₜᵥ x 0) := by
-  refine h.eq_of_eq_of_derivVec_eq (t₀ := 0) (uniformFieldPosition_isTrajectory hb hq hB _ _) ?_ ?_
+  refine h.eq_of_eq_of_derivVec_eq (t₀ := 0)
+    (uniformFieldPosition_isNewtonianTrajectory hb hq hB _ _) ?_ ?_
   · rw [uniformFieldPosition_zero]
   · rw [derivVec_uniformFieldPosition hq hB]
     simp
@@ -438,7 +443,8 @@ lemma uniformFieldDisplacement_add_gyroperiod (hq : s.charge ≠ 0) (hB : B ≠ 
 /-- Without a magnetic field, that is with the field strength `B = 0`, a particle under a constant
 force moves with uniform acceleration. The formulas with the gyrofrequency do not cover this case.
 -/
-lemma IsTrajectory.eq_of_fieldStrength_zero (h : s.IsTrajectory (s.uniformFieldForce G b 0) x) :
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.eq_of_fieldStrength_zero
+    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b 0) x) :
     x = fun t => (t.val • ∂ₜᵥ x 0 + (t.val ^ 2 / 2) • s.mass⁻¹ • G) +ᵥ x 0 := by
   set v₀ := ∂ₜᵥ x 0 with hv₀
   have hsq (t : ℝ) : HasDerivAt (fun t : ℝ => t ^ 2 / 2) t t := by

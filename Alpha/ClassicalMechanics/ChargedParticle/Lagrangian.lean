@@ -31,7 +31,7 @@ affect the equation of motion.
   Lorentz force is equivalent to the Euler–Lagrange equations.
 - `ClassicalMechanics.magneticFieldOfPotential_gauge`,
   `ClassicalMechanics.electricFieldOfPotentials_gauge` : The fields do not depend on the gauge.
-- `ClassicalMechanics.ChargedParticle.IsTrajectory.lagrangian_gauge` : The change of the Lagrangian
+- `ClassicalMechanics.IsNewtonianTrajectory.lagrangian_gauge` : The change of the Lagrangian
   under a gauge transformation is a total time derivative.
 
 ## iii. Table of contents
@@ -135,7 +135,8 @@ private lemma deriv_canonicalMomentum_path (hA : Differentiable ℝ ↿A) (hx : 
     hAi.comp (differentiable_id.prodMk hx)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
     differentiable_fixedPosition hA _
-  have h : s.IsTrajectory (fun t _ _ => s.mass • ∂ₜ (∂ₜᵥ x) t) x := ⟨hx, hv, fun _ => rfl⟩
+  have h : IsNewtonianTrajectory s.mass (fun t _ _ => s.mass • ∂ₜ (∂ₜᵥ x) t) x :=
+    ⟨hx, hv, fun _ => rfl⟩
   simp only [canonicalMomentum, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Time.deriv_eq, fderiv_fun_add ((hvi t).const_mul _) ((hAx t).const_mul _),
     fderiv_const_mul (hvi t), fderiv_const_mul (hAx t), _root_.add_apply, _root_.smul_apply,
@@ -152,7 +153,7 @@ lemma isSolution_iff_eulerLagrange (hφ : Differentiable ℝ ↿φ) (hA : Differ
         ∂[i] (fun y => s.lagrangian φ A t y (∂ₜᵥ x t)) (x t) := by
   simp only [deriv_lagrangian_position hφ hA]
   refine ⟨fun h t i => h.deriv_canonicalMomentum hA t i, fun h =>
-    isTrajectory_lorentzForce_iff.mp ⟨hx, hv, fun t => ?_⟩⟩
+    isNewtonianTrajectory_lorentzForce_iff.mp ⟨hx, hv, fun t => ?_⟩⟩
   ext i
   have hi := h t i
   rw [deriv_canonicalMomentum_path hA hx hv] at hi
@@ -218,9 +219,9 @@ lemma electricFieldOfPotentials_gauge (hφ : Differentiable ℝ ↿φ) (hA : Dif
   ring
 
 /-- A gauge transformation adds to the Lagrangian the derivative of `q χ` along the trajectory. -/
-lemma ChargedParticle.IsTrajectory.lagrangian_gauge
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.lagrangian_gauge
     {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
-    (h : s.IsTrajectory F x) (hχ : Differentiable ℝ ↿χ) (t : Time) :
+    (h : IsNewtonianTrajectory s.mass F x) (hχ : Differentiable ℝ ↿χ) (t : Time) :
     s.lagrangian (fun t x => φ t x - ∂ₜ (fun t => χ t x) t) (fun t x => A t x + ∇ (χ t) x)
       t (x t) (∂ₜᵥ x t) = s.lagrangian φ A t (x t) (∂ₜᵥ x t) +
         s.charge * ∂ₜ (fun t => χ t (x t)) t := by

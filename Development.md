@@ -16,7 +16,7 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 - **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 351 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
+consists of 352 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -173,11 +173,16 @@ this project.
 - **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, a draft.
   Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
   GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
-  equation for a general force, uses only the mass, and its place is a question to the
-  maintainers (see below).
+  equation for a general force, uses only the mass. In this project it is now
+  `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, and its place is a question to
+  the maintainers (see below).
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
+- **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, under review.
+  Vector calculus with the cross product in PhyslibAlpha: derivatives of cross products, the curl
+  of a cross product and of a scalar times a field, and the divergence of a scalar times a field.
+  Part of CALC.1.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -238,7 +243,8 @@ Physlib maintainers together with the preferred choice.
 - **Newton's equation for a force field.** The trajectories of a particle of mass `m` under a force
   `F(t, x, v)` are the characteristics of the kinetic equation. Physlib's
   `ReferenceFrame.Particle` describes one given motion, and not a force field. Preferred: a
-  definition in `ClassicalMechanics` with a plain mass, outside the namespace `ChargedParticle`.
+  definition in `ClassicalMechanics` with a plain mass, outside the namespace `ChargedParticle`,
+  as `ClassicalMechanics.IsNewtonianTrajectory` in `ClassicalMechanics/NewtonianTrajectory/`.
   This decides the revision of pull request 2421.
 - **The kinetic equation with a plain mass.** Preferred: a mass `m : ℝ` and a force `F`, without a
   structure for the particle (Section 8). Kinetic theory serves neutral gases and galactic
@@ -365,8 +371,9 @@ general mathematics in `Alpha/Mathematics/`.
   `TimeAndSpace`.
 - **`Units/`, `Thermodynamics/`** (2 modules). The electron volt and the temperature of a thermal
   energy. Namespace: `DimEnergy`, `Temperature`.
-- **`ClassicalMechanics/`** (28 modules). Charged particles with gyration, guiding centers,
-  magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral. Namespace:
+- **`ClassicalMechanics/`** (29 modules). Charged particles with gyration, guiding centers,
+  magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral; Newtonian
+  trajectories in a force field. Namespace:
   `ClassicalMechanics`, mostly `ClassicalMechanics.ChargedParticle`.
 - **`Relativity/`** (8 modules). Relativistic motion of a charged particle, worldlines, the
   covariant equation of motion. Namespace: `ClassicalMechanics.ChargedParticle`,
@@ -488,9 +495,12 @@ relative motion, is open also.
 - A plasma species is a `ClassicalMechanics.ChargedParticle`, with a mass and a charge. Properties
   of a species such as `plasmaFrequency` are declared in that namespace, also by modules in
   `Alpha/Plasma/`. Density and temperature are separate arguments.
-- `IsSolution` states the motion of a particle under the Lorentz force, and `IsTrajectory` that
-  under a general force. `isTrajectory_lorentzForce_iff` connects them. The module
-  `NewtonianSystem` shows that a trajectory is a Newtonian system in the sense of Physlib.
+- `ChargedParticle.IsSolution` states the motion of a charged particle under the Lorentz force.
+  `IsNewtonianTrajectory m F x` states Newton's second law `m dv/dt = F(t, x, v)` for a plain
+  mass `m` in a force field `F`, and `isNewtonianTrajectory_lorentzForce_iff` connects the two.
+  Both are in the namespace `ClassicalMechanics`; the general one is in
+  `ClassicalMechanics/NewtonianTrajectory/`, whose module `NewtonianSystem` shows that a
+  trajectory of positive mass is a Newtonian system in the sense of Physlib.
 - The relativistic motion is linked to Physlib's `Lorentz.Velocity` in `FourVelocity.lean`.
   `CovariantEquation.lean` states the equation of motion with Physlib's field-strength tensor on
   a `SpaceTime.Worldline`, a curve in `SpaceTime d` parametrized by proper time.

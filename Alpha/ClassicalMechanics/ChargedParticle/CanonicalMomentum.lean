@@ -85,9 +85,10 @@ lemma deriv_field_path {x : Time → Space} (hx : Differentiable ℝ x) {f : Tim
     ← fderiv_space_eq_fderiv_curry f t (x t) _ hf, hsum, Time.deriv_eq]
 
 /-- The rate of change of a time-dependent scalar field along a trajectory. -/
-lemma IsTrajectory.deriv_field
+lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.deriv_field
     {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
-    (h : s.IsTrajectory F x) {f : Time → Space → ℝ} (hf : Differentiable ℝ ↿f) (t : Time) :
+    (h : IsNewtonianTrajectory s.mass F x) {f : Time → Space → ℝ} (hf : Differentiable ℝ ↿f)
+    (t : Time) :
     ∂ₜ (fun t => f t (x t)) t =
       ∂ₜ (fun t' => f t' (x t)) t + ∑ j, ∂ₜᵥ x t j * ∂[j] (f t) (x t) :=
   deriv_field_path h.differentiable_position hf t
@@ -126,7 +127,7 @@ lemma IsSolution.deriv_canonicalMomentum (hA : Differentiable ℝ ↿A)
   simp only [canonicalMomentum, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Time.deriv_eq, fderiv_fun_add ((hvi t).const_mul _) ((hAx t).const_mul _),
     fderiv_const_mul (hvi t), fderiv_const_mul (hAx t), _root_.add_apply, _root_.smul_apply,
-    _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, h.isTrajectory.deriv_field hAi,
+    _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, h.isNewtonianTrajectory.deriv_field hAi,
     smul_eq_mul, smul_eq_mul, Time.deriv_euclid hv, hnewton, hgrad, Time.deriv_euclid hAt]
   ring
 

@@ -101,7 +101,7 @@ lemma IsRelativisticTrajectory.acceleration_of_magnetic {c : SpeedOfLight} {B : 
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t : Time) :
     ∂ₜ (∂ₜᵥ x) t =
       (s.charge / (s.lorentzFactor c (p t) * s.mass)) • (∂ₜᵥ x t ⨯ₑ₃ B t (x t)) := by
-  have h1 := (h.isTrajectory_withRelativisticMass t).newton_second_law t
+  have h1 := (h.isNewtonianTrajectory t).newton_second_law t
   have hM := (s.withRelativisticMass c (p t)).mass_ne_zero
   rw [← inv_smul_smul₀ hM (∂ₜ (∂ₜᵥ x) t), h1, lorentzForce, Pi.zero_apply, Pi.zero_apply, zero_add,
     smul_smul, inv_mul_eq_div]

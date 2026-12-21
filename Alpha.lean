@@ -21,10 +21,11 @@ public import Alpha.ClassicalMechanics.ChargedParticle.Lagrangian
 public import Alpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import Alpha.ClassicalMechanics.ChargedParticle.MagneticMirror
 public import Alpha.ClassicalMechanics.ChargedParticle.Momentum
-public import Alpha.ClassicalMechanics.ChargedParticle.NewtonianSystem
 public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
 public import Alpha.ClassicalMechanics.ChargedParticle.TrajectoryCurve
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
+public import Alpha.ClassicalMechanics.NewtonianTrajectory.Basic
+public import Alpha.ClassicalMechanics.NewtonianTrajectory.NewtonianSystem
 public import Alpha.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
 public import Alpha.ClassicalMechanics.Scattering.CoulombOrbit
 public import Alpha.ClassicalMechanics.Scattering.CoulombScattering
