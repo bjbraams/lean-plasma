@@ -220,6 +220,9 @@ this project.
 - **[Pull request 2466](https://github.com/leanprover-community/physlib/pull/2466)**, under review.
   Trapping in a magnetic mirror, for the motion along a field line with constant magnetic moment
   and energy. Target: BOUNCE.1.
+- **[Pull request 2473](https://github.com/leanprover-community/physlib/pull/2473)**, under review.
+  The relative entropy of velocity distributions, and the Maxwellian as the unique maximizer of
+  the entropy at fixed density, momentum and energy. Targets: MAXW.5 and MAXW.6.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -242,8 +245,8 @@ Two further contributions need an answer from the maintainers.
 
 ### Further pull requests for Part I
 
-Beyond the open pull requests above, about 16 more are needed to bring Part I of
-[Topics.md](Topics.md) into PhyslibAlpha, probably between 14 and 20. The estimate groups the
+Beyond the open pull requests above, about 15 more are needed to bring Part I of
+[Topics.md](Topics.md) into PhyslibAlpha, probably between 13 and 19. The estimate groups the
 modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 lines in all. It
 leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of
 Part I are formalized, so that the work is porting.
@@ -252,7 +255,6 @@ Part I are formalized, so that the work is porting.
   the remaining vector identities.
 - **§2, Charged particles**, 4 pull requests. Canonical momentum and Lagrangian; covariant
   equation; radiated power and reaction; radiative decay and orbits.
-- **§3, Distributions and the Maxwellian**, 1 pull request. Entropy and relative entropy.
 - **§4, Kinetic equations and moments**, 4–5 pull requests. Kinetic equation and phase
   flow; moment equations; momentum and pressure equations of a species; closures; Vlasov–Maxwell
   and Vlasov–Poisson.
