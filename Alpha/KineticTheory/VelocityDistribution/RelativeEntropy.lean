@@ -20,12 +20,11 @@ constant reference value that makes the argument of the logarithm dimensionless.
 increase the entropy at fixed density, momentum and energy. The Maxwellian is the unique state of
 maximal entropy under these constraints.
 
-The proof uses the relative entropy `∫ f log (f / g) dv`. Let `f` be
-nonnegative and `g` positive, with equal densities, and let the integrals converge. The relative
-entropy is then not negative, and it vanishes only if the distributions agree at almost every
-velocity. The
-logarithm of a Maxwellian is a quadratic function of the velocity, so that its mean is the same for
-all distributions with the same density, mean velocity and pressure.
+The proof uses the relative entropy `∫ f log (f / g) dv`. Let `f` be nonnegative and `g`
+positive, with equal densities, and let the integrals converge. The relative entropy is then not
+negative, and it vanishes only if the distributions agree at almost every velocity. The logarithm
+of a Maxwellian is a quadratic function of the velocity, so that its mean is the same for all
+distributions with the same density, mean velocity and pressure.
 
 Wherever `f` vanishes the product `f log f` is zero.
 
@@ -47,8 +46,10 @@ Wherever `f` vanishes the product `f log f` is zero.
 
 ## iv. References
 
-* S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, third edition, on
-  the uniform steady state of a gas. [ref: chapman_cowling_1970]
+* S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, third edition,
+  Cambridge University Press, 1970: Boltzmann's `H = ∫ f ln f dc`, equation (4.1,2) on page 67,
+  the Maxwellian state, equation (4.1,9) on page 68, and the entropy `S = -k H` of a gas,
+  equation (4.2,1) on pages 78 and 79. [ref: chapman_cowling_1970]
 -/
 
 @[expose] public section
@@ -141,24 +142,6 @@ open VelocityDistribution
 variable {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant) {T : Temperature} {n f₀ : ℝ}
   {u : EuclideanSpace ℝ (Fin 3)} {f : VelocityDistribution}
 include hm
-
-/-- The Maxwellian of positive density is positive at every velocity. -/
-lemma maxwellian_pos (hT : 0 < (T : ℝ)) (hn : 0 < n) (v : EuclideanSpace ℝ (Fin 3)) :
-    0 < maxwellian m kB T n u v := by
-  have h := thermalSpeed_pos hm kB T hT
-  rw [maxwellian]
-  positivity
-
-/-- A Maxwellian is integrable. -/
-lemma integrable_maxwellian (hT : 0 < (T : ℝ)) : Integrable (maxwellian m kB T n u) := by
-  rw [maxwellian_eq_gaussianDistribution hm]
-  exact integrable_gaussianDistribution fun _ => velocityVariance_ne_zero hm kB hT
-
-/-- The kinetic energy of a Maxwellian is finite. -/
-lemma integrable_norm_sq_mul_maxwellian (hT : 0 < (T : ℝ)) :
-    Integrable fun v => ‖v‖ ^ 2 * maxwellian m kB T n u v := by
-  rw [maxwellian_eq_gaussianDistribution hm]
-  exact integrable_norm_sq_mul_gaussianDistribution fun _ => velocityVariance_ne_zero hm kB hT
 
 /-- The logarithm of a Maxwellian is a quadratic function of the velocity. -/
 lemma log_maxwellian_div (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀)

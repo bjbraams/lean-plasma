@@ -46,6 +46,7 @@ and the lemmas assume `0 < m`.
 
 - A. The velocity variance
 - B. The Maxwellian
+  - B.1. Positivity and integrability
 - C. The moments of the Maxwellian
 
 ## iv. References
@@ -144,16 +145,41 @@ lemma maxwellian_eq_gaussianDistribution (n : ℝ) (u : EuclideanSpace ℝ (Fin 
   rw [add_div, add_div, neg_add, neg_add, Real.exp_add, Real.exp_add, neg_div, neg_div, neg_div]
   ring
 
+section Moments
+
+variable {m} {T} {n : ℝ} {u : EuclideanSpace ℝ (Fin 3)}
+include hm
+
+/-!
+
+### B.1. Positivity and integrability
+
+-/
+
+/-- The Maxwellian of positive density is positive at every velocity. -/
+lemma maxwellian_pos (hT : 0 < (T : ℝ)) (hn : 0 < n) (v : EuclideanSpace ℝ (Fin 3)) :
+    0 < maxwellian m kB T n u v := by
+  have h := thermalSpeed_pos hm kB T hT
+  rw [maxwellian_apply]
+  positivity
+
+/-- The Maxwellian is integrable over velocity space. -/
+lemma integrable_maxwellian (hT : 0 < (T : ℝ)) :
+    MeasureTheory.Integrable (maxwellian m kB T n u) := by
+  rw [maxwellian_eq_gaussianDistribution hm]
+  exact integrable_gaussianDistribution fun _ => velocityVariance_ne_zero hm kB hT
+
+/-- The kinetic energy of a Maxwellian is finite. -/
+lemma integrable_norm_sq_mul_maxwellian (hT : 0 < (T : ℝ)) :
+    MeasureTheory.Integrable fun v => ‖v‖ ^ 2 * maxwellian m kB T n u v := by
+  rw [maxwellian_eq_gaussianDistribution hm]
+  exact integrable_norm_sq_mul_gaussianDistribution fun _ => velocityVariance_ne_zero hm kB hT
+
 /-!
 
 ## C. The moments of the Maxwellian
 
 -/
-
-section Moments
-
-variable {m} {T} {n : ℝ} {u : EuclideanSpace ℝ (Fin 3)}
-include hm
 
 /-- The number density of a Maxwellian is the parameter `n`. -/
 lemma density_maxwellian (hT : 0 < (T : ℝ)) : density (maxwellian m kB T n u) = n := by
@@ -194,15 +220,8 @@ the mean motion and the thermal energy `3 k_B T / 2`. -/
 lemma kineticEnergyDensity_maxwellian (hT : 0 < (T : ℝ)) (hn : n ≠ 0) :
     kineticEnergyDensity (maxwellian m kB T n u) m =
       n * (1 / 2 * m * ‖u‖ ^ 2 + 3 / 2 * (kB * T)) := by
-  have hw : ∀ _ : Fin 3, velocityVariance m kB T ≠ 0 :=
-    fun _ => velocityVariance_ne_zero hm kB hT
-  have h0 : MeasureTheory.Integrable (maxwellian m kB T n u) := by
-    rw [maxwellian_eq_gaussianDistribution hm]
-    exact integrable_gaussianDistribution hw
-  have h2 : MeasureTheory.Integrable fun v => ‖v‖ ^ 2 * maxwellian m kB T n u v := by
-    rw [maxwellian_eq_gaussianDistribution hm]
-    exact integrable_norm_sq_mul_gaussianDistribution hw
-  rw [kineticEnergyDensity_eq m h0 h2 (by rwa [density_maxwellian hm kB hT]),
+  rw [kineticEnergyDensity_eq m (integrable_maxwellian hm kB hT)
+      (integrable_norm_sq_mul_maxwellian hm kB hT) (by rwa [density_maxwellian hm kB hT]),
     density_maxwellian hm kB hT, meanVelocity_maxwellian hm kB hT hn,
     pressure_maxwellian hm kB hT hn]
   ring

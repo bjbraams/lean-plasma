@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.VelocityDistribution.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Alpha.KineticTheory.VelocityDistribution.Basic
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 /-!

@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.VelocityDistribution.Moments
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Alpha.KineticTheory.VelocityDistribution.Moments
 /-!
 
 # Gaussian velocity distributions

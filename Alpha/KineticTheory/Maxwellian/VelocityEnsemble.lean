@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.Basic
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic
+public import Alpha.KineticTheory.Maxwellian.Basic
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-!
 

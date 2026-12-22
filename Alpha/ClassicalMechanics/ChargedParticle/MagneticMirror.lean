@@ -18,9 +18,11 @@ The condition for the reflection of a particle by a strong magnetic field.
 ## i. Overview
 
 A particle moves along a magnetic field line with the arclength `l` and the parallel velocity `u`.
-There is no electric field. The magnetic moment `μ` and the energy `ℰ = m u² / 2 + μ B(l)` are
-constant. The field strength has the value `B_max` at both ends of a well and is smaller between
-them.
+There is no electric field. In the guiding-center approximation the magnetic moment `μ` is an
+adiabatic invariant, and the motion along the line obeys `m du/dt = -μ dB/dl`, so that the
+energy `ℰ = m u² / 2 + μ B(l)` is constant. This module takes the constant magnetic moment and
+energy as its model of the motion; it does not derive them from the motion in three dimensions.
+The field strength has the value `B_max` at both ends of a well and is smaller between them.
 
 The angle `θ₀` between the velocity and the magnetic field at a point with field strength `B₀`
 determines the fate of the particle. The energy of the motion across the field is `ℰ sin² θ₀`, so at
@@ -44,7 +46,14 @@ only at the ends of the well, and the particle does not turn back between them.
 
 ## iv. References
 
-* T. G. Northrop, The Adiabatic Motion of Charged Particles. [ref: northrop_1963]
+* T. G. Northrop, The Adiabatic Motion of Charged Particles, Interscience, 1963, Chapter 1: the
+  energy `m v∥² / 2 + M B` of the guiding-center motion on page 23, and the mirror force
+  `-M ∂B/∂s` in the parallel equation of motion (1.20) on pages 26 and 27. [ref: northrop_1963]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, Cambridge
+  University Press, 2017, Section 3.4: the parallel motion and its energy, equations (3.4.17) to
+  (3.4.19) on page 42, and the pitch angle `sin² α = B / B_m` and the loss cone
+  `sin² α₀ = B₀ / B_max`, equations (3.4.21) to (3.4.23) on page 43.
+  [ref: gurnett_bhattacharjee_2017]
 -/
 
 @[expose] public section

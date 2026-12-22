@@ -175,7 +175,7 @@ this project.
   GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
   equation for a general force, uses only the mass. It is replaced by
   `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, proposed in pull request 2443.
-- **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, under review.
+- **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, merged.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
 - **[Pull request 2440](https://github.com/leanprover-community/physlib/pull/2440)**, merged.
@@ -217,6 +217,9 @@ this project.
   orbit, `Scattering/CoulombOrbit.lean`, is to follow once 2443 is merged.
 - **[Pull request 2464](https://github.com/leanprover-community/physlib/pull/2464)**, under review.
   Worldlines parametrized by proper time, with their four-velocity.
+- **[Pull request 2466](https://github.com/leanprover-community/physlib/pull/2466)**, under review.
+  Trapping in a magnetic mirror, for the motion along a field line with constant magnetic moment
+  and energy. Target: BOUNCE.1.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -258,7 +261,7 @@ Part I are formalized, so that the work is porting.
 - **§6, From two fluids to one**, 2 pull requests. Ohm's law and total momentum; reduced
   field equations and induction.
 
-Order. The entropy depends on 2420. The canonical momentum with the Lagrangian, and the kinetic
+Order. The canonical momentum with the Lagrangian, and the kinetic
 equation, both need 2421. Sections 4 to 6 largely form a chain, from the kinetic equation
 through the moments and the fluid equations to Ohm's law. Sections 1 and 2 are more independent
 and can go alongside.
@@ -266,8 +269,6 @@ and can go alongside.
 Open points:
 
 - The entropy growth of CAS.2 uses the heat kernel of TauCeti, which Physlib cannot import.
-- The version of the entropy prepared for submission is split into three files, and calls
-  `entropyDensity f kB f₀` what is `entropy kB f₀ f` here.
 
 ### Questions for the maintainers
 
