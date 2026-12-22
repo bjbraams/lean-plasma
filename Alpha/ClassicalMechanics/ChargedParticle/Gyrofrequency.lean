@@ -23,8 +23,8 @@ use its absolute value.
 
 The velocity rotates through the angle `-Ω t` about the fixed direction. Positive particles
 therefore rotate clockwise when the field points towards the observer. This module defines the
-quantities and proves their algebraic properties. The rotation is derived from the equation of
-motion in the module `UniformMagneticField` of this directory.
+quantities and proves their algebraic properties. It does not solve the equation of motion; the
+rotation of the velocity is stated here as the motivation for the definitions.
 
 ## ii. Key results
 

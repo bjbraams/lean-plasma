@@ -175,6 +175,7 @@ this project.
   GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
   equation for a general force, uses only the mass. It is replaced by
   `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, proposed in pull request 2443.
+  Its gyrofrequency is now in 2474, and the revision keeps the two `UniformMagneticField` modules.
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, merged.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
@@ -208,7 +209,7 @@ this project.
 - **[Pull request 2461](https://github.com/leanprover-community/physlib/pull/2461)**, under review.
   The plasma frequency, the Debye length, the inertial length and the plasma beta, in a new
   directory `Plasma/`. Part of SCALE.1; the relation of the thermal gyroradius to the inertial
-  length and beta waits for 2421.
+  length and beta waits for 2474.
 - **[Pull request 2462](https://github.com/leanprover-community/physlib/pull/2462)**, under review.
   The screened potential of a point charge, with its equation as a distribution.
 - **[Pull request 2463](https://github.com/leanprover-community/physlib/pull/2463)**, under review.
@@ -223,6 +224,10 @@ this project.
 - **[Pull request 2473](https://github.com/leanprover-community/physlib/pull/2473)**, under review.
   The relative entropy of velocity distributions, and the Maxwellian as the unique maximizer of
   the entropy at fixed density, momentum and energy. Targets: MAXW.5 and MAXW.6.
+- **[Pull request 2474](https://github.com/leanprover-community/physlib/pull/2474)**, under review.
+  The gyrofrequency, the gyroperiod and the gyroradius, and the thermal gyroradius. It takes
+  `Gyrofrequency.lean` out of the draft 2421, which keeps the gyration in a uniform magnetic
+  field.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -251,8 +256,8 @@ modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 line
 leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of
 Part I are formalized, so that the work is porting.
 
-- **§1, Conventions and scales**, 1 pull request. Thermal gyroradius and its relation to beta;
-  the remaining vector identities.
+- **§1, Conventions and scales**, 1 pull request. The relation of the thermal gyroradius to
+  beta; the remaining vector identities.
 - **§2, Charged particles**, 4 pull requests. Canonical momentum and Lagrangian; covariant
   equation; radiated power and reaction; radiative decay and orbits.
 - **§4, Kinetic equations and moments**, 4–5 pull requests. Kinetic equation and phase
