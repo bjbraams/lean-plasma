@@ -22,7 +22,8 @@ The screened potential as the solution for a point source.
 The potential `φ = Q exp (-k r) / (4 π ε₀ r)` of a point charge `Q` in a plasma is singular at the
 position of the charge. As a distribution on space it satisfies `(-Δ + k²) φ = (Q / ε₀) δ`, where
 `δ` is the Dirac distribution at the charge. For `k = 0` this is Poisson's equation for the Coulomb
-potential.
+potential, whose electromagnetic potential Physlib gives as
+`Electromagnetism.TempDistElectromagneticPotential.threeDimPointParticle`.
 
 The proof has two steps. The gradient of `φ` as a distribution is the integrable function found by
 differentiation away from the charge. The divergence of this function is calculated by integration
@@ -42,7 +43,12 @@ along rays, where the boundary term at the charge gives the Dirac distribution.
 
 ## iv. References
 
-* D. R. Nicholson, Introduction to Plasma Theory, on Debye shielding. [ref: nicholson_1983]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, Cambridge
+  University Press, 2017, Section 2.2 on page 7: the linearized equation (2.2.5), its radial form
+  (2.2.6) and the Debye–Hückel potential (2.2.9). [ref: gurnett_bhattacharjee_2017]
+* D. R. Nicholson, Introduction to Plasma Theory, Wiley, 1983, Section 1.2 on pages 2 and 3:
+  Poisson's equation with the test charge (1.1) and the shielded potential (1.8), in Gaussian
+  units. [ref: nicholson_1983]
 -/
 
 @[expose] public section

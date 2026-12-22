@@ -5,9 +5,11 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Equilibrium.PlasmaBeta
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Alpha.KineticTheory.ThermalGyroradius
+public import Alpha.Plasma.Equilibrium.PlasmaBeta
 public import Physlib.Electromagnetism.Dynamics.Basic
+public import Physlib.Thermodynamics.Temperature.Basic
 /-!
 
 # The plasma frequency and the characteristic lengths of a plasma
@@ -20,7 +22,9 @@ The electrons of a plasma that are displaced from a neutralizing background osci
 frequency `√(n q² / (ε₀ m))`. Together with the thermal speed and the speed of light this frequency
 determines the Debye length, over which charges are screened, and the inertial length or skin
 depth, over which electromagnetic fields are screened. This module defines these quantities for one
-species of number density `n` and proves the relations between them.
+species of charge `q`, mass `m` and number density `n`, at the temperature `T`, and proves the
+relations between them. The quantities are in SI units, with the permittivity `ε₀`, the
+permeability `μ₀` and the speed of light `c` of the free space `𝓕`.
 
 ## ii. Key results
 
@@ -29,6 +33,8 @@ species of number density `n` and proves the relations between them.
 - `ClassicalMechanics.ChargedParticle.inertialLength` : The inertial length `c / ω_p`.
 - `ClassicalMechanics.ChargedParticle.debyeLength_mul_plasmaFrequency` : The product of the Debye
   length and the plasma frequency is the root mean square `√(k_B T / m)` of one velocity component.
+- `ClassicalMechanics.ChargedParticle.inertialLength_sq` : The squared inertial length is
+  `m / (μ₀ n q²)`.
 - `ClassicalMechanics.ChargedParticle.thermalGyroradius_div_inertialLength_sq` : The squared ratio
   of the thermal gyroradius to the inertial length is the plasma beta.
 
@@ -41,15 +47,17 @@ species of number density `n` and proves the relations between them.
 
 ## iv. References
 
-* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
-  characteristic parameters of a plasma. [ref: gurnett_bhattacharjee_2017]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, Cambridge
+  University Press, 2017, Chapter 2: the Debye length in Section 2.2, equation (2.2.8) on page 7;
+  the plasma frequency of a species in Section 2.3, equation (2.3.6) on page 11; and the relation
+  `ω_p λ_D = C_s` with the thermal speed `C_s = √(k_B T / m)` of equation (2.1.3), equation (2.3.7)
+  on page 11. [ref: gurnett_bhattacharjee_2017]
 * A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 28, for the plasma
   frequency, the Debye length and the inertial length in Gaussian units. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
 
-open KineticTheory
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 open Electromagnetism
 
@@ -98,10 +106,10 @@ noncomputable def debyeLength (n : ℝ) : ℝ := √(𝓕.ε₀ * (kB * T) / (n 
 /-- The Debye length times the plasma frequency is the root mean square `√(k_B T / m)` of one
 component of the velocity. -/
 lemma debyeLength_mul_plasmaFrequency (hq : s.charge ≠ 0) (hn : 0 < n) :
-    s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n = rmsVelocityComponent s.mass kB T := by
+    s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n = √(kB * T / s.mass) := by
   have hT : 0 ≤ (kB : ℝ) * T := mul_nonneg kB.val_nonneg T.val.2
   have hε := 𝓕.ε₀_pos
-  rw [debyeLength, plasmaFrequency, rmsVelocityComponent, ← Real.sqrt_mul (by positivity)]
+  rw [debyeLength, plasmaFrequency, ← Real.sqrt_mul (by positivity)]
   congr 1
   field_simp [s.mass_ne_zero]
 

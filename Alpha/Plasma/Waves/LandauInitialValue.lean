@@ -524,7 +524,7 @@ lemma IsLinearMode.exists_norm_field_le (hq : s.charge ≠ 0) (hn : 0 < n) (hT :
   have hal : a ^ 2 = 2 * l ^ 2 * Ω := by
     have h1 : a = √2 * (l * s.plasmaFrequency 𝓕 n) := by
       rw [hl, s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, ha',
-        thermalSpeed_eq_sqrt_two_mul]
+        thermalSpeed_eq_sqrt_two_mul, rmsVelocityComponent]
     rw [h1, mul_pow, Real.sq_sqrt (by norm_num), hΩ]
     ring
   have hΩ0 : 0 < Ω := by positivity

@@ -205,6 +205,12 @@ this project.
   relations.
 - **[Pull request 2447](https://github.com/leanprover-community/physlib/pull/2447)**, under review.
   The curvature `(b ⬝ ∇) b` of field lines and its relation to the curl. Part of CALC.1.
+- **[Pull request 2461](https://github.com/leanprover-community/physlib/pull/2461)**, under review.
+  The plasma frequency, the Debye length, the inertial length and the plasma beta, in a new
+  directory `Plasma/`. Part of SCALE.1; the relation of the thermal gyroradius to the inertial
+  length and beta waits for 2421.
+- **[Pull request 2462](https://github.com/leanprover-community/physlib/pull/2462)**, under review.
+  The screened potential of a point charge, with its equation as a distribution.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in
@@ -233,8 +239,8 @@ modules into pull requests of about 300 to 1,000 lines, some 8,000 to 9,000 line
 leaves out RADN.4, a separate project, and SCALE.2, which is a convention. The other targets of
 Part I are formalized, so that the work is porting.
 
-- **§1, Conventions and scales**, 1–2 pull requests. Plasma frequency, thermal gyroradius,
-  thermal energy and beta; the remaining vector identities.
+- **§1, Conventions and scales**, 1 pull request. Thermal gyroradius and its relation to beta;
+  the remaining vector identities.
 - **§2, Charged particles**, 4 pull requests. Canonical momentum and Lagrangian; worldline
   and covariant equation; radiated power and reaction; radiative decay and orbits.
 - **§3, Distributions and the Maxwellian**, 1 pull request. Entropy and relative entropy.

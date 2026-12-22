@@ -44,8 +44,12 @@ with the point charge, in the sense of distributions, is in
 
 ## iv. References
 
-* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on Debye
-  shielding. [ref: gurnett_bhattacharjee_2017]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, Cambridge
+  University Press, 2017, Section 2.2 on page 7: the linearized equation (2.2.5), its radial form
+  (2.2.6) and the Debye–Hückel potential (2.2.9). [ref: gurnett_bhattacharjee_2017]
+* D. R. Nicholson, Introduction to Plasma Theory, Wiley, 1983, Section 1.2 on pages 2 and 3:
+  Poisson's equation with the test charge (1.1) and the shielded potential (1.8), in Gaussian
+  units. [ref: nicholson_1983]
 -/
 
 @[expose] public section

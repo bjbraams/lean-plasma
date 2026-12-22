@@ -130,7 +130,8 @@ private lemma mul_thermalSpeed_eq (hq : s.charge ≠ 0) (hn : 0 < n) (k : ℝ) :
     k * thermalSpeed s.mass kB T =
       √2 * (k * s.debyeLength 𝓕 kB T n) * s.plasmaFrequency 𝓕 n := by
   have hvT : thermalSpeed s.mass kB T = √2 * (s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n) := by
-    rw [s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, thermalSpeed_eq_sqrt_two_mul]
+    rw [s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, thermalSpeed_eq_sqrt_two_mul,
+      rmsVelocityComponent]
   rw [hvT]
   ring
 

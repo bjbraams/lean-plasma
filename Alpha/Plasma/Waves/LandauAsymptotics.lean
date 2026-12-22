@@ -92,8 +92,8 @@ variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : 
 /-- The thermal speed in terms of the Debye length and the plasma frequency. -/
 private lemma thermalSpeed_sq_eq (hq : s.charge ≠ 0) (hn : 0 < n) :
     thermalSpeed s.mass kB T ^ 2 = 2 * s.debyeLength 𝓕 kB T n ^ 2 * s.plasmaFrequency 𝓕 n ^ 2 := by
-  rw [thermalSpeed_eq_sqrt_two_mul, ← s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn,
-    mul_pow, Real.sq_sqrt (by norm_num)]
+  rw [thermalSpeed_eq_sqrt_two_mul, rmsVelocityComponent,
+    ← s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, mul_pow, Real.sq_sqrt (by norm_num)]
   ring
 
 /-- The kernel in terms of the first moment of a Gaussian function. -/

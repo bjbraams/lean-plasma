@@ -16,9 +16,8 @@ The ratio of the plasma pressure to the magnetic pressure.
 
 The plasma beta is the ratio of the pressure of a plasma to the magnetic pressure `B² / (2 μ₀)`. It
 measures how well a magnetic field confines the plasma, and it determines whether the plasma
-changes the field appreciably. The relation to the gyroradius and the inertial length of a species
-is `ClassicalMechanics.ChargedParticle.thermalGyroradius_div_inertialLength_sq` in
-`Alpha.Plasma.Species.PlasmaFrequency`.
+changes the field appreciably. The pressure `p`, the field strength `B` and the permeability `μ₀`
+of the free space `𝓕` are in SI units, and the plasma beta is dimensionless.
 
 ## ii. Key results
 
@@ -31,8 +30,9 @@ is `ClassicalMechanics.ChargedParticle.thermalGyroradius_div_inertialLength_sq` 
 
 ## iv. References
 
-* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, on the
-  characteristic parameters of a plasma. [ref: gurnett_bhattacharjee_2017]
+* D. A. Gurnett and A. Bhattacharjee, Introduction to Plasma Physics, second edition, Cambridge
+  University Press, 2017, Section 6.2, equation (6.2.10) on page 196.
+  [ref: gurnett_bhattacharjee_2017]
 * A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 29, for the ratio
   of thermal to magnetic energy in Gaussian units. [ref: beresnyak_2023]
 -/
