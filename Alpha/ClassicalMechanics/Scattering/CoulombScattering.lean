@@ -19,7 +19,10 @@ The loss of parallel momentum in a Coulomb collision and the Coulomb logarithm.
 
 In a Coulomb collision with impact parameter `b` the relative velocity is deflected by the angle
 `χ` with `tan (χ / 2) = b₉₀ / b`, where `b₉₀` is the impact parameter for a deflection by a right
-angle. The component of the momentum along the initial direction decreases by the fraction
+angle. For particles of charges `q_a` and `q_b`, reduced mass `μ` and relative speed `u`, in SI
+units, `b₉₀ = |q_a q_b| / (4 π ε₀ μ u²)`; the deflection is the same for attraction and repulsion.
+This module takes `b₉₀` as given and treats the deflection as a function of the impact parameter.
+The component of the momentum along the initial direction decreases by the fraction
 `1 - cos χ`. The cross section for the transfer of momentum is the integral of `2 π b (1 - cos χ)`.
 
 The integral over impact parameters between `b₁` and `b₂` is
@@ -46,7 +49,15 @@ plasma the upper cutoff is of the order of the Debye length, which is a separate
 
 ## iv. References
 
-* P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas.
+* R. Fitzpatrick, Plasma Physics: An Introduction, second edition, CRC Press, 2022: the
+  deflection law `cot (χ / 2) = 4 π ε₀ μ u² b / (q_a q_b)` in Section 3.6, equation (3.64) on
+  page 52; the cross section `2 π b db` of an annulus of impact parameters in Section 3.7, page 53;
+  and the Coulomb logarithm `ln (b_max / b_min)` in Section 3.8, equations (3.83) to (3.86) on
+  page 55. [ref: fitzpatrick_2022]
+* P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas, Cambridge University
+  Press, 2002: the small-angle deflection, the cutoffs of the impact parameter and the Coulomb
+  logarithm in Section 1.1, equations (1.2) and (1.3) on pages 3 and 4; and the change
+  `u (cos α - 1)` of the parallel relative velocity in Section 3.1, equation (3.8) on page 26.
   [ref: helander_sigmar_2002]
 * A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 34, for the Coulomb
   logarithm in Gaussian units. [ref: beresnyak_2023]

@@ -49,7 +49,12 @@ is the same for attraction and repulsion.
 
 ## iv. References
 
-* P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas, on Coulomb encounters.
+* R. Fitzpatrick, Plasma Physics: An Introduction, second edition, CRC Press, 2022, Section 3.6
+  on pages 49 to 52: the relative motion with the reduced mass, its conserved quantities, and the
+  deflection law (3.64). [ref: fitzpatrick_2022]
+* P. Helander and D. J. Sigmar, Collisional Transport in Magnetized Plasmas, Cambridge University
+  Press, 2002, Section 3.1 on pages 25 and 26: the reduction to the reduced mass `m_a m_b / (m_a +
+  m_b)` in the Lagrangian (3.6), and the deflection of the relative velocity (3.7).
   [ref: helander_sigmar_2002]
 -/
 
