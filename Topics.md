@@ -952,6 +952,11 @@ Hamiltonian; [Littlejohn (1983)](#ref-littlejohn1983), variational equations.
 In a static magnetic well without electric field, with $\mathcal E$ and $\mu$ conserved,
 motion along arclength $l$ is confined to $\mathcal E\ge\mu B(l)$.
 
+*Library.* [PlasmaLean](#ref-gadgil) bounds the change in a single-passage bounce action
+when the lengths of the sublevel sets of $B$ along a field line change, and treats the
+first mirror points of particular stellarator field lines with certified bounds on their
+actions and flight times.
+
 - **BOUNCE.1** [I1] For equal bounding maxima prove trapping exactly when the pitch angle
   at field $B_0$ satisfies $\sin^2\theta_0>B_0/B_{\max}$. Classify equality separately.
   *Needs* GC.3.
@@ -1405,6 +1410,12 @@ transport; [Chirikov (1979)](#ref-chirikov), resonance overlap;
 [Rechester and Rosenbluth (1978)](#ref-rechester), transport in stochastic fields.
 
 ### 32. Stellarator geometry and orbit confinement
+
+*Library.* [PlasmaLean](#ref-gadgil) takes the design of a stellarator as its aim. It proves
+rotational transform without plasma current on certified nested tori of Dommaschk and
+rational vacuum fields, with bounds on quasi-axisymmetry, and confinement of guiding-centre
+orbits in a certified flux tube over a finite time. Omnigenity in its sense is still open
+there.
 
 - **QS.1** [D1] For coprime integers $M,N$, not both zero, define quasisymmetry by
   $B=\mathcal B(\Phi,M\theta_B-N\zeta_B)$ and name the quasi-axisymmetric, quasi-helical
