@@ -18,9 +18,9 @@ Continuity in convective form, the balance of a quantity carried by the fluid an
 ## i. Overview
 
 The rate of change of a quantity `g` seen by an observer who moves with a fluid of velocity `u`
-is the material derivative `D_t g = ∂g/∂t + u ⬝ ∇ g`. Its rules are in
-`Alpha.FluidDynamics.FluidFlow.MaterialDerivative`. For a fluid that satisfies the equation of
-continuity `∂ρ/∂t + ∇ ⬝ (ρ u) = 0`, the material derivative of the density is `-ρ ∇ ⬝ u`, and the
+is the material derivative `D_t g = ∂g/∂t + u ⬝ ∇ g`. Its rules are in the module
+`MaterialDerivative` of this directory. For a fluid that satisfies the equation of continuity
+`∂ρ/∂t + ∇ ⬝ (ρ u) = 0`, the material derivative of the density is `-ρ ∇ ⬝ u`, and the
 conservative form `∂(ρ w)/∂t + ∇ ⬝ (ρ w u)` of the balance of a quantity with the amount `w` per
 unit mass is `ρ D_t w`.
 
@@ -47,7 +47,10 @@ All statements are pointwise and assume the differentiability that they need at 
 ## iv. References
 
 * J. P. Goedbloed, R. Keppens and S. Poedts, Magnetohydrodynamics of Laboratory and Astrophysical
-  Plasmas, on the equations of gas dynamics. [ref: goedbloed_keppens_poedts_2019]
+  Plasmas, Cambridge University Press, 2019, Section 4.1.1: the equation of continuity and the
+  pressure equation, equations (4.5) and (4.6) on page 106, and the constancy of `p ρ^(-γ)` in
+  the moving fluid, equations (4.17) and (4.18) on page 108.
+  [ref: goedbloed_keppens_poedts_2019]
 -/
 
 @[expose] public section

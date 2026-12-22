@@ -228,6 +228,10 @@ this project.
   The gyrofrequency, the gyroperiod and the gyroradius, and the thermal gyroradius. It takes
   `Gyrofrequency.lean` out of the draft 2421, which keeps the gyration in a uniform magnetic
   field.
+- **[Pull request 2475](https://github.com/leanprover-community/physlib/pull/2475)**, under review.
+  Fields at a fixed time or position, the material derivative with its product and chain rules,
+  the equation of continuity in convective form, and the pressure equation of the adiabatic law.
+  Parts of HIER.5 and IDEAL.1.
 
 The placement of these contributions is agreed with the Physlib maintainers: the motion of a
 charged particle in `ClassicalMechanics/ChargedParticle/`, its relativistic kinematics in

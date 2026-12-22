@@ -45,7 +45,10 @@ All statements are pointwise and assume the differentiability that they need at 
 ## iv. References
 
 * J. P. Goedbloed, R. Keppens and S. Poedts, Magnetohydrodynamics of Laboratory and Astrophysical
-  Plasmas, on the equations of gas dynamics. [ref: goedbloed_keppens_poedts_2019]
+  Plasmas, Cambridge University Press, 2019, Section 4.1.1 on page 106: the Lagrangian time
+  derivative `D/Dt ≡ ∂/∂t + v ⬝ ∇`, introduced with equations (4.5) and (4.6), and the
+  acceleration `Dv/Dt` of a fluid element in equation (4.7).
+  [ref: goedbloed_keppens_poedts_2019]
 -/
 
 @[expose] public section

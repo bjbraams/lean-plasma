@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.SpaceAndTime.Space.Module
-public import Physlib.SpaceAndTime.Time.Derivatives
+public import Physlib.SpaceAndTime.Time.InnerProductSpace
+public import Aesop
 /-!
 
 # Fields at a fixed time or at a fixed position
