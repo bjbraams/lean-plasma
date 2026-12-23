@@ -540,9 +540,14 @@ relative motion, is open also.
 
 ### Definitions shared by many modules
 
-- A plasma species is a `ClassicalMechanics.ChargedParticle`, with a mass and a charge. Properties
-  of a species such as `plasmaFrequency` are declared in that namespace, also by modules in
-  `Alpha/Plasma/`. Density and temperature are separate arguments.
+- A plasma species is a `PlasmaSpecies`: a `ClassicalMechanics.ChargedParticle`, with a mass and a
+  charge that is not zero, together with a positive number density. Properties of a species such as
+  `plasmaFrequency` are declared in the namespace `PlasmaSpecies`. The temperature is a separate
+  argument, because in kinetic theory a species need not be in thermal equilibrium. Properties of a
+  single particle, which do not depend on the density, stay with `ChargedParticle`. The structure is
+  on the local Physlib branch `plasma-frequency`, not yet submitted. Until it is merged, the modules
+  here still declare these properties in the namespace `ClassicalMechanics.ChargedParticle`, with
+  the density as a separate argument.
 - `ChargedParticle.IsSolution` states the motion of a charged particle under the Lorentz force.
   `IsNewtonianTrajectory m F x` states Newton's second law `m dv/dt = F(t, x, v)` for a plain
   mass `m` in a force field `F`, and `isNewtonianTrajectory_lorentzForce_iff` connects the two.
