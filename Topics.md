@@ -1841,7 +1841,7 @@ matching; [Franklin (2003)](#ref-franklin2003), joining of plasma and sheath;
 ### A.0. What the libraries already provide
 
 This inventory is based on source and keyword searches in the versions that the project uses.
-These are Mathlib and TauCeti `v4.37.0` and Physlib at commit `77df206755` of 19 December 2026.
+These are Mathlib and Physlib `v4.37.1` and TauCeti `v4.37.0`.
 A missing match is provisional, since a result may be phrased in other terms. Recheck before
 implementing a gap.
 

@@ -13,7 +13,7 @@ name = "Alpha"
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.37.0"
+rev = "v4.37.1"
 
 [[require]]
 name = "TauCeti"
@@ -23,4 +23,4 @@ rev = "v4.37.0"
 [[require]]
 name = "Physlib"
 git = "https://github.com/leanprover-community/physlib"
-rev = "77df206755b5bb3e631f2d59d7ad2127ff4a9881"
+rev = "v4.37.1"

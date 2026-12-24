@@ -39,7 +39,7 @@ Other authors have formalized related parts of plasma physics. See
 
 ## Building
 
-Lean, Mathlib and TauCeti are pinned to `v4.37.0`, and Physlib to a commit for that version.
+Lean, Mathlib and Physlib are pinned to `v4.37.1`, and TauCeti to `v4.37.0`.
 
 ```bash
 git clone https://github.com/bjbraams/lean-plasma.git
