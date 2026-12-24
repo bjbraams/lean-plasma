@@ -1,7 +1,9 @@
 # Scan for integration with PhyslibAlpha, 23 December 2026
 
 Scan by script of the 354 files in `Alpha/` at commit 0d52307, compared with the upstream master
-branch of Physlib at commit 133f3179. Not yet acted upon. The counts come from pattern matching on
+branch of Physlib at commit 133f3179. The three modules on the reactivity have since moved from
+`Plasma/Fusion` to `KineticTheory/RateCoefficient`, and `exists_heating_iff` is now
+`lawson_criterion`. Otherwise not yet acted upon. The counts come from pattern matching on
 the source text. They show where to look and do not replace a review.
 
 The review of the content is in [Review-criteria.md](Review-criteria.md).
@@ -48,11 +50,20 @@ The number of files that import the given file, directly or indirectly.
 - `Equilibrium/PlasmaBeta`: 31.
 - `Species/PlasmaFrequency`: 29. The pending version uses `PlasmaSpecies`.
 
-## 4. Candidates for pull requests
+## 4. Files without the issues
 
 These 47 files have none of the issues of Section 2, except possibly many real arguments, and
 import only files that have a counterpart upstream. Some are in pull requests that are open or were
 closed.
+
+The list is not a list of files that are ready. The scan does not see whether a file uses the
+definitions of Physlib. The first three files that were reviewed, `Reactivity`, `FuelMixture` and
+`LawsonCriterion` in `Plasma/Fusion`, all needed changes: a second definition of the Maxwellian, a
+temperature as a real number, statements of algebra without a physical quantity, and a reactivity
+that was not related to its definition. Each file needs such a review before a pull request.
+
+The list can also miss files. `KineticTheory/Maxwellian/RelativeVelocity` builds on merged
+definitions and is not in it.
 
 - ClassicalMechanics/Scattering: CoulombScattering.
 - Electromagnetism/Kinematics: FieldsOfPotentials.

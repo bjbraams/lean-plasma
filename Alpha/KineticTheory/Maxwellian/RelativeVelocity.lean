@@ -29,8 +29,8 @@ distribution for the temperature `T` and the reduced mass `m₁ m₂ / (m₁ + m
 - `KineticTheory.integral_relative_gaussianDistribution` : The distribution of the
   relative velocity.
 - `KineticTheory.integral_relative_maxwellian` : Maxwellians with two temperatures.
-- `KineticTheory.velocityVariance_add` : The variance for equal temperatures is that of the
-  reduced mass.
+- `KineticTheory.integral_relative_maxwellian_reducedMass` : For equal temperatures the relative
+  velocity has the Maxwellian distribution for the reduced mass.
 
 ## iii. Table of contents
 
@@ -40,7 +40,9 @@ distribution for the temperature `T` and the reduced mass `m₁ m₂ / (m₁ + m
 
 ## iv. References
 
-* None.
+* S. Chapman and T. G. Cowling, The Mathematical Theory of Non-Uniform Gases, third edition, section
+  5.3, equation (5.3, 1) on page 89, for the distribution of the relative speed in collisions of
+  molecules at one temperature. [ref: chapman_cowling_1970]
 -/
 
 @[expose] public section
@@ -226,13 +228,28 @@ lemma reducedMass_pos : 0 < reducedMass m₁ m₂ :=
 include hm₁ hm₂ in
 /-- For equal temperatures the sum of the velocity variances is that for the reduced mass. -/
 lemma velocityVariance_add (T : Temperature) :
-    (velocityVariance m₁ kB T + velocityVariance m₂ kB T : ℝ) = kB * T / reducedMass m₁ m₂ := by
+    velocityVariance m₁ kB T + velocityVariance m₂ kB T =
+      velocityVariance (reducedMass m₁ m₂) kB T := by
   have ha := hm₁.ne'
   have hb := hm₂.ne'
   have hab := (add_pos hm₁ hm₂).ne'
-  rw [coe_velocityVariance hm₁, coe_velocityVariance hm₂, reducedMass]
+  rw [← NNReal.coe_inj, NNReal.coe_add, coe_velocityVariance hm₁, coe_velocityVariance hm₂,
+    coe_velocityVariance (reducedMass_pos hm₁ hm₂), reducedMass]
   field_simp
   ring
 
+include hm₁ hm₂ in
+/-- For two Maxwellian distributions with the same temperature the relative velocity has the
+Maxwellian distribution of particles with the reduced mass. Its mean is the difference of the mean
+velocities. -/
+lemma integral_relative_maxwellian_reducedMass {T : Temperature} (hT : 0 < (T : ℝ)) {n₁ n₂ : ℝ}
+    {u₁ u₂ : EuclideanSpace ℝ (Fin 3)} {g : EuclideanSpace ℝ (Fin 3) → ℝ}
+    (hg : AEStronglyMeasurable g volume)
+    (hint : Integrable fun v => g v * maxwellian (reducedMass m₁ m₂) kB T 1 (u₁ - u₂) v) :
+    ∫ v', ∫ v, g (v - v') * maxwellian m₁ kB T n₁ u₁ v * maxwellian m₂ kB T n₂ u₂ v' =
+      n₁ * n₂ * ∫ v, g v * maxwellian (reducedMass m₁ m₂) kB T 1 (u₁ - u₂) v := by
+  rw [maxwellian_eq_gaussianDistribution (reducedMass_pos hm₁ hm₂)] at hint ⊢
+  simp only [← velocityVariance_add hm₁ hm₂] at hint ⊢
+  exact integral_relative_maxwellian hm₁ hm₂ kB hT hT hg hint
 
 end KineticTheory

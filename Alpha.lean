@@ -71,6 +71,9 @@ public import Alpha.KineticTheory.Maxwellian.BiMaxwellian
 public import Alpha.KineticTheory.Maxwellian.RelativeVelocity
 public import Alpha.KineticTheory.Maxwellian.SpeedMoments
 public import Alpha.KineticTheory.Maxwellian.VelocityEnsemble
+public import Alpha.KineticTheory.RateCoefficient.ReactionRate
+public import Alpha.KineticTheory.RateCoefficient.Reactivity
+public import Alpha.KineticTheory.RateCoefficient.ReactivityBounds
 public import Alpha.KineticTheory.ThermalGyroradius
 public import Alpha.KineticTheory.ThermalSpeed
 public import Alpha.KineticTheory.VelocityDistribution.Basic
@@ -195,9 +198,6 @@ public import Alpha.Plasma.Fusion.LawsonCriterion
 public import Alpha.Plasma.Fusion.PowerBalance
 public import Alpha.Plasma.Fusion.PressureLimit
 public import Alpha.Plasma.Fusion.PulsedBurn
-public import Alpha.Plasma.Fusion.ReactionRate
-public import Alpha.Plasma.Fusion.Reactivity
-public import Alpha.Plasma.Fusion.ReactivityBounds
 public import Alpha.Plasma.Fusion.SlowingDown
 public import Alpha.Plasma.Fusion.ThermalStability
 public import Alpha.Plasma.KineticEquation.AngularMomentum

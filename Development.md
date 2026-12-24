@@ -20,8 +20,7 @@ consists of 354 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Se
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
-Nine modules, on charged particles and on velocity distributions, are also in PhyslibAlpha.
-Further contributions are under review (Section 6).
+Of these, 28 modules have a counterpart in PhyslibAlpha. Section 6 lists the contributions.
 
 Two longer examples connect several parts of the project.
 
@@ -174,8 +173,10 @@ this project.
   Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
   GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
   equation for a general force, uses only the mass. It is replaced by
-  `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, proposed in pull request 2443.
-  Its gyrofrequency is now in 2474, and the revision keeps the two `UniformMagneticField` modules.
+  `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, proposed in pull request 2443, which
+  was closed. Two local branches replace the nonrelativistic part and 2474. They take the magnetic
+  field as a vector and use the merged `ChargedParticle.IsSolution`: `gyrocenter-uniform-field` and,
+  built on it, `helical-motion-uniform-field`. Both build on 2444, which is merged.
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, merged.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
@@ -183,52 +184,57 @@ this project.
   Vector calculus with the cross product in PhyslibAlpha: derivatives of cross
   products, the curl of a cross product and of a scalar times a field, and the divergence of a
   scalar times a field. Part of CALC.1.
-- **[Pull request 2441](https://github.com/leanprover-community/physlib/pull/2441)**, under review.
+- **[Pull request 2441](https://github.com/leanprover-community/physlib/pull/2441)**, closed.
   The smoothness of the divergence, in any dimension, and of the curl: a field of class `n + 1` has
-  a divergence and a curl of class `n`. Part of CALC.1.
-- **[Pull request 2442](https://github.com/leanprover-community/physlib/pull/2442)**, under review.
+  a divergence and a curl of class `n`. Part of CALC.1. The lemmas are to be part of a pull
+  request that uses them.
+- **[Pull request 2442](https://github.com/leanprover-community/physlib/pull/2442)**, merged.
   The temperature at which `k_B T` equals a given energy, and the temperature of one electron volt,
   between 11604 and 11605 K.
-- **[Pull request 2443](https://github.com/leanprover-community/physlib/pull/2443)**, under review.
+- **[Pull request 2443](https://github.com/leanprover-community/physlib/pull/2443)**, closed.
   Newton's second law `m dv/dt = F(t, x, v)` in a force field, as
   `ClassicalMechanics.IsNewtonianTrajectory`, with the rate of change of the kinetic energy, and its
-  agreement with the equation of motion of a charged particle under the Lorentz force.
-- **[Pull request 2444](https://github.com/leanprover-community/physlib/pull/2444)**, under review.
+  agreement with the equation of motion of a charged particle under the Lorentz force. The general
+  force law is to come with the kinetic equation. The local branch
+  `charged-particle-newtonian-system` relates the motion of a charged particle to Physlib's
+  `NewtonianSystem`. It builds on 2444, which is merged.
+- **[Pull request 2444](https://github.com/leanprover-community/physlib/pull/2444)**, merged.
   Rules for time derivatives: a function of time with vanishing derivative is constant, the
   derivative of a function of the real time coordinate, the rate of change of a function of
   position along a path, and the velocity of a displaced path. Part of CALC.1.
-- **[Pull request 2445](https://github.com/leanprover-community/physlib/pull/2445)**, under review.
+- **[Pull request 2445](https://github.com/leanprover-community/physlib/pull/2445)**, merged.
   Cylindrical coordinates: the frame, the gradient, divergence and curl, and regularity on the
   axis. Target: CALC.2.
-- **[Pull request 2446](https://github.com/leanprover-community/physlib/pull/2446)**, under review.
+- **[Pull request 2446](https://github.com/leanprover-community/physlib/pull/2446)**, merged.
   Fields with symmetry about an axis, and the linear maps that commute with the rotations about
   an axis: parallel, perpendicular and cross-product parts, as in Braginskii's transport
   relations.
-- **[Pull request 2447](https://github.com/leanprover-community/physlib/pull/2447)**, under review.
+- **[Pull request 2447](https://github.com/leanprover-community/physlib/pull/2447)**, merged.
   The curvature `(b ⬝ ∇) b` of field lines and its relation to the curl. Part of CALC.1.
-- **[Pull request 2461](https://github.com/leanprover-community/physlib/pull/2461)**, under review.
+- **[Pull request 2461](https://github.com/leanprover-community/physlib/pull/2461)**, closed.
   The plasma frequency, the Debye length, the inertial length and the plasma beta, in a new
-  directory `Plasma/`. Part of SCALE.1; the relation of the thermal gyroradius to the inertial
-  length and beta waits for 2474.
-- **[Pull request 2462](https://github.com/leanprover-community/physlib/pull/2462)**, under review.
+  directory `Plasma/`. Part of SCALE.1. The stated reason was that it was not well integrated, since
+  the magnetic field was a real number. The local branch `plasma-frequency` replaces it, with the
+  structure `PlasmaSpecies` and without beta.
+- **[Pull request 2462](https://github.com/leanprover-community/physlib/pull/2462)**, merged.
   The screened potential of a point charge, with its equation as a distribution.
-- **[Pull request 2463](https://github.com/leanprover-community/physlib/pull/2463)**, under review.
+- **[Pull request 2463](https://github.com/leanprover-community/physlib/pull/2463)**, closed.
   The momentum transfer in Coulomb scattering: the deflection angle, the momentum-transfer cross
   section with cutoffs and the Coulomb logarithm. The derivation of the deflection from the
-  orbit, `Scattering/CoulombOrbit.lean`, is to follow once 2443 is merged.
-- **[Pull request 2464](https://github.com/leanprover-community/physlib/pull/2464)**, under review.
+  orbit, `Scattering/CoulombOrbit.lean`, needs the general force law. To be revised later.
+- **[Pull request 2464](https://github.com/leanprover-community/physlib/pull/2464)**, merged.
   Worldlines parametrized by proper time, with their four-velocity.
-- **[Pull request 2466](https://github.com/leanprover-community/physlib/pull/2466)**, under review.
+- **[Pull request 2466](https://github.com/leanprover-community/physlib/pull/2466)**, closed.
   Trapping in a magnetic mirror, for the motion along a field line with constant magnetic moment
-  and energy. Target: BOUNCE.1.
-- **[Pull request 2473](https://github.com/leanprover-community/physlib/pull/2473)**, under review.
+  and energy. Target: BOUNCE.1. To be revised later.
+- **[Pull request 2473](https://github.com/leanprover-community/physlib/pull/2473)**, merged.
   The relative entropy of velocity distributions, and the Maxwellian as the unique maximizer of
   the entropy at fixed density, momentum and energy. Targets: MAXW.5 and MAXW.6.
-- **[Pull request 2474](https://github.com/leanprover-community/physlib/pull/2474)**, under review.
+- **[Pull request 2474](https://github.com/leanprover-community/physlib/pull/2474)**, closed.
   The gyrofrequency, the gyroperiod and the gyroradius, and the thermal gyroradius. It takes
   `Gyrofrequency.lean` out of the draft 2421, which keeps the gyration in a uniform magnetic
-  field.
-- **[Pull request 2475](https://github.com/leanprover-community/physlib/pull/2475)**, under review.
+  field. See 2421 for its replacement. The thermal gyroradius is to follow separately.
+- **[Pull request 2475](https://github.com/leanprover-community/physlib/pull/2475)**, merged.
   Fields at a fixed time or position, the material derivative with its product and chain rules,
   the equation of continuity in convective form, and the pressure equation of the adiabatic law.
   Parts of HIER.5 and IDEAL.1.
@@ -273,8 +279,8 @@ Part I are formalized, so that the work is porting.
   field equations and induction.
 
 Order. The canonical momentum with the Lagrangian, and the kinetic
-equation, both need 2421. Sections 4 to 6 largely form a chain, from the kinetic equation
-through the moments and the fluid equations to Ohm's law. Sections 1 and 2 are more independent
+equation, both need the general force law. Sections 4 to 6 largely form a chain, from the kinetic
+equation through the moments and the fluid equations to Ohm's law. Sections 1 and 2 are more independent
 and can go alongside.
 
 Open points:
@@ -291,7 +297,7 @@ Physlib maintainers together with the preferred choice.
   `ReferenceFrame.Particle` describes one given motion, and not a force field. Preferred: a
   definition in `ClassicalMechanics` with a plain mass, outside the namespace `ChargedParticle`,
   as `ClassicalMechanics.IsNewtonianTrajectory` in `ClassicalMechanics/NewtonianTrajectory/`.
-  Pull request 2443 proposes it, and the revision of pull request 2421 builds on it.
+  Pull request 2443 proposed it and was closed without a specific comment.
 - **The kinetic equation with a plain mass.** Preferred: a mass `m : ℝ` and a force `F`, without a
   structure for the particle (Section 8). Kinetic theory serves neutral gases and galactic
   dynamics as well as plasmas, and the force form carries over to relativity.
@@ -459,7 +465,7 @@ These are the directories in `Alpha/Plasma/`.
   ambipolarity, impurities, current drive.
 - **`DriftWaves/`** (16 modules). Hasegawa–Mima and Hasegawa–Wakatani equations,
   temperature-gradient modes, zonal flows.
-- **`Fusion/`, `Exhaust/`, `Sheath/`** (23 modules). Reactivity, power balance, slowing down,
+- **`Fusion/`, `Exhaust/`, `Sheath/`** (20 modules). Power balance, slowing down,
   parallel heat conduction, Bohm criterion.
 
 ### Intended layout of kinetic theory
@@ -474,8 +480,7 @@ neutral gases as well as plasmas. Its intended layout is the following.
 - **`KineticEquation/`** Kinetic and Vlasov equations, phase flow, moment equations. *In this
   project:* present.
 - **`RateCoefficient/`** The average $\langle\sigma v\rangle$, reaction rates, detailed balance.
-  *In this project:* `Reactivity`, `ReactivityBounds` and `ReactionRate` in `Plasma/Fusion/`, to
-  be moved.
+  *In this project:* `Reactivity`, `ReactivityBounds` and `ReactionRate`.
 - **`CollisionOperator/`** Boltzmann and BGK operators, collision invariants, the H-theorem. *In
   this project:* not present.
 - **`Transport/`** Chapman–Enskog expansion, viscosity, heat conduction, diffusion. *In this
@@ -513,8 +518,8 @@ Three conventions apply to the definitions.
   operator. Lemmas give the form as a function of the energy of the relative motion, which is usual
   for reaction data.
 
-The move of `Reactivity` includes a change from a temperature in units of energy to Physlib's
-`Temperature`.
+The definition of `reactivity` does not follow the third convention yet. Its cross section is a
+function of the energy of the relative motion.
 
 ### Intended layout of scattering
 
