@@ -7,34 +7,40 @@ modulation, and for convolution and product with a Schwartz function, and takes 
 dilation rules from Tau Ceti. It defines homogeneity and the tempered distribution of a function
 integrable against a power of `(1 + |x|²)⁻¹`, proves that the Fourier transform exchanges the
 degrees `γ` and `−n − γ`, and constructs the Riesz family `u_z`, the normalized powers `|x|^z`
-continued analytically to all complex `z`, with `𝓕 u_z = u_{−n−z}`, the endpoint `u_{−n}`, a
-multiple of the Dirac mass, and the rules for its gradient and Laplacian. It treats the
-distributions of the critical degree `−n` given by a function on the unit sphere: their finite parts
-and principal values, their Fourier transforms, and the multiple of the Dirac mass that appears when
-a function homogeneous of degree `1 − n` is differentiated, as in the second derivatives of the
-Newtonian kernel. It also proves the exchange and integration by parts rules for double integrals of
-a singular kernel against two decaying densities. On the line it defines the principal value of
-`1/x` as the derivative of `log |x|`, identifies it with the symmetric and truncated integrals and
-its convolution with a Schwartz function with the odd-difference integral of the Hilbert transform,
-computes its transform `−iπ sgn ξ` and proves the Sokhotski–Plemelj limits for `1/(x ± iε)`. It
-proves that a compactly supported distribution has an entire transform of temperate growth, the
-Paley–Wiener–Schwartz theorem on the line, the Phragmén–Lindelöf step behind its equivalent forms,
-the Paley–Wiener theorem for a strip, the smooth representative of a bounded function whose
-transform has compact support, and the transform of the Dirac comb of a lattice.
+continued analytically to all complex `z`, with `𝓕 u_z = u_{−n−z}` and the endpoint `u_{−n}`, a
+multiple of the Dirac mass.
+
+It also proves the rules for the gradient and the Laplacian of the Riesz family, and the exchange
+and integration by parts rules for a double integral of a singular kernel against two decaying
+densities. For a function `Ω` integrable on the unit sphere it constructs the finite part of
+`Ω(x/|x|) |x|^{−n}`, which is the principal value when `Ω` has integral `0`, finds its behaviour
+under dilations and its Fourier transform, and computes the multiple of the Dirac mass that appears
+when a function homogeneous of degree `1 − n` is differentiated, as in the second derivatives of the
+Newtonian kernel.
+
+On the line it defines the principal value of `1/x` as the derivative of
+`log |x|`, identifies it with the symmetric and truncated integrals and its convolution with a
+Schwartz function with the odd-difference integral of the Hilbert transform, computes its transform
+`−iπ sgn ξ` and proves the Sokhotski–Plemelj limits for `1/(x ± iε)`. It proves that a compactly
+supported distribution has an entire transform of temperate growth, the Paley–Wiener–Schwartz
+theorem on the line, the Phragmén–Lindelöf step behind its equivalent forms, the Paley–Wiener
+theorem for a strip, the smooth representative of a bounded function whose transform has compact
+support, and the transform of the Dirac comb of a lattice.
 
 The roadmap is a synthesis of several sources: Grafakos for the rules, homogeneity, the Riesz
 family, the distributions of degree `−n`, compact support and the comb; Hörmander for derivatives of
-homogeneous functions; Serov for homogeneity and the Sokhotski–Plemelj formulas; Zayed for the
-Paley–Wiener theorems of the strip and of Schwartz; Bracewell for the comb on the line. It consumes
-the entire extension and the compact-support theorem for integrable functions of the companion
-roadmap FourierTransformPositivityInversionAndClassicalPairs (§3.3), the Fourier transform of the
-Riesz kernel for real exponents from [RieszPotentialTheory](../RieszPotentialTheory/README.md) §1.2,
-which it continues to complex exponents, Poisson summation over a lattice from
+homogeneous functions; Serov for homogeneity and the Sokhotski–Plemelj formulas;
+Zayed for the Paley–Wiener theorems of the strip and of Schwartz; Bracewell for the comb on the
+line. It consumes the entire extension and the compact-support theorem for integrable functions of
+the companion roadmap FourierTransformPositivityInversionAndClassicalPairs (§3.3), the Fourier
+transform of the Riesz kernel for real exponents from
+[RieszPotentialTheory](../RieszPotentialTheory/README.md) §1.2, which it continues to complex
+exponents, Poisson summation over a lattice from
 [ThetaSeries](../ThetaSeries/README.md) §1.1, and the Euclidean Paley–Wiener theorem for smooth
 functions from [AutomorphicSpectralTheory](../AutomorphicSpectralTheory/README.md) §1.6. From Tau
 Ceti it consumes the Fourier rules for linear changes of variables, Phragmén–Lindelöf for functions
-bounded on the line, the Bernstein inequalities and the localized Fourier transform. The Hilbert
-transform as an operator is
+bounded on the line, the Bernstein inequalities and the localized Fourier transform. The
+Hilbert transform as an operator is
 [HilbertTransformAndLittlewoodPaleyTheory](../HilbertTransformAndLittlewoodPaleyTheory/README.md)
 §2.2; here the principal value is a distribution.
 
@@ -45,15 +51,15 @@ Fourier rules (1.1, 1.2), and convolution and product with a Schwartz function (
 homogeneity: the distribution of a function of polynomial growth (2.1), homogeneity and its
 behaviour under `𝓕` (2.2), the Riesz family (2.3) and its derivatives (2.5), kernels paired with two
 densities (2.4), and the critical degree `−n`: finite parts (2.6), derivatives of functions of
-degree `1 − n` (2.7) and transforms (2.8). Layer 3 is the principal value of `1/x`: its definition
-and two integral forms (3.1), its transform (3.2) and the Sokhotski–Plemelj limits (3.3). Layer 4 is
-about support and growth: compactly supported distributions (4.1), the Paley–Wiener–Schwartz theorem
-(4.2) and the strip (4.3). Layer 5 has the smooth representative of a band-limited bounded function
-(5.1) and the Dirac comb (5.2).
+degree `1 − n` (2.7) and transforms (2.8). Layer 3 is the principal value of `1/x`: its
+definition and two integral forms (3.1), its transform (3.2) and the Sokhotski–Plemelj limits
+(3.3). Layer 4 is about support and growth: compactly supported distributions (4.1), the
+Paley–Wiener–Schwartz theorem (4.2) and the strip (4.3). Layer 5 has the smooth representative of a
+band-limited bounded function (5.1) and the Dirac comb (5.2).
 
-The layers are in build order: each layer needs only earlier layers and the suppliers, except that
-2.8 uses 4.1, which uses only Layer 1. Layer 3 uses 2.1 for `log |x|` and `sgn`, and 1.3 for the
-convolution of 3.1; 4.2 uses 1.3 for mollified transforms; Layer 5 uses no earlier section.
+The layers are in build order: each layer needs only earlier layers and the suppliers. Layer 3
+uses 2.1 for `log |x|` and `sgn`, and 1.3 for the convolution of 3.1; 4.2 uses 1.3 for mollified
+transforms; Layer 5 uses no earlier section.
 
 ## Conventions
 
@@ -160,12 +166,13 @@ variables in the Fourier integral; then `TemperedDistribution.fourier_apply` and
   2.3.22 (12), p. 131).
 
 *Proof route.* Tau Ceti's regularization theorem gives `g ∗ u` as a function of temperate growth
-(`TemperedDistribution.hasTemperateGrowth_schwartzConvolution`) with `∫ φ (g ∗ u) = u(g(−·) ⋆ φ)`
-(`TauCeti/Analysis/Distribution/TemperedDistribution/Regularization.lean`). With `φ` replaced by
-`𝓕 φ`, the Schwartz identity `g(−·) ⋆ 𝓕 φ = 𝓕((𝓕 g) φ)` (Mathlib's convolution theorem on `𝓢`,
-`SchwartzMap.fourier_convolution`, applied to `𝓕 g` and `φ`, with `𝓕 𝓕 g = g(−·)`) turns the right
-side into `(𝓕 u)((𝓕 g) φ)`. The product rule follows by applying the convolution rule to `𝓕 u` and
-`𝓕 g` and the reflection rule of 1.2, since `𝓕 𝓕 = reflect`.
+(`TemperedDistribution.hasTemperateGrowth_schwartzConvolution`) with
+`∫ φ (g ∗ u) = u(g(−·) ⋆ φ)`
+(`TauCeti/Analysis/Distribution/TemperedDistribution/Regularization.lean`).
+With `φ` replaced by `𝓕 φ`, the Schwartz identity `g(−·) ⋆ 𝓕 φ = 𝓕((𝓕 g) φ)` (Mathlib's
+convolution theorem on `𝓢`, `SchwartzMap.fourier_convolution`, applied to `𝓕 g` and `φ`, with
+`𝓕 𝓕 g = g(−·)`) turns the right side into `(𝓕 u)((𝓕 g) φ)`. The product rule follows by applying
+the convolution rule to `𝓕 u` and `𝓕 g` and the reflection rule of 1.2, since `𝓕 𝓕 = reflect`.
 
 *Needs:* 1.2; Mathlib `SchwartzMap.fourier_convolution`; Tau Ceti
 `TemperedDistribution.schwartzConvolution`,
@@ -230,7 +237,8 @@ the dilation rule of 1.2 (Tau Ceti's rule through `dilate_eq`) with `a` and `a�
 homogeneity equations, since `|a|^{−n} (a⁻¹)^{−n−γ} = a^γ` for `a > 0`. For `δ₀`,
 `δ₀(a ·)(φ) = a^{−n} φ(0)`.
 
-*Needs:* 1.2, 2.1; Tau Ceti `TemperedDistribution.fourier_compCLMOfContinuousLinearEquiv_eq_smul`.
+*Needs:* 1.2, 2.1; Tau Ceti
+`TemperedDistribution.fourier_compCLMOfContinuousLinearEquiv_eq_smul`.
 
 **Checks.**
 - `δ₀` has degree `−n`, its transform `1` has degree `0 = −n − (−n)`.
@@ -270,24 +278,25 @@ homogeneity equations, since `|a|^{−n} (a⁻¹)^{−n−γ} = a^γ` for `a > 0
   `∫ |x|^z φ = π^{−(z+n)/2} Γ((z+n)/2) u_z(φ)`: `Γ((z+n)/2)` has residue `2(−1)^k/k!` in `z` at
   `z = −n − 2k`, and `u_{−n−2k} = 𝓕 u_{2k}` with `𝓕(|x|^{2k}) = (−(4π²)⁻¹ Δ)^k δ₀`.
 
-*Proof route.* For `Re z > −n`, `|x|^{Re z}` is locally integrable and `(1 + |x|²)^{−k} |x|^{Re z}`
-is integrable for `2k > Re z + n`, which the exponent `⌈Re z⌉₊ + n` of the definition satisfies (Tau
-Ceti's singular-weight integrability,
+*Proof route.* For `Re z > −n`, `|x|^{Re z}` is locally integrable and
+`(1 + |x|²)^{−k} |x|^{Re z}` is integrable for `2k > Re z + n`, which the exponent
+`⌈Re z⌉₊ + n` of the definition satisfies (Tau Ceti's singular-weight integrability,
 `TauCeti/Analysis/Distribution/SchwartzSpace/SingularWeight.lean`). On the half-plane `Re z > −n`,
 `z ↦ ∫ φ(x) u_z(x) dx` is holomorphic by differentiation under the integral
-(`hasDerivAt_integral_of_dominated_loc_of_deriv_le`, with the bound `|log |x|| |x|^{Re z}` on
-compact sets of `z`), and on `Re z < 0` the second formula `z ↦ u_{−n−z}(𝓕 φ)` is holomorphic for
-the same reason. On the strip `−n < Re z < 0` both formulas agree: for real `z = α − n` with
-`0 < α < n` this is RieszPotentialTheory §1.2 transported from `EuclideanSpace ℝ (Fin n)` to `V` by
-a linear isometry (whose Fourier rule is Tau Ceti's,
+(`hasDerivAt_integral_of_dominated_loc_of_deriv_le`, with the bound
+`|log |x|| |x|^{Re z}` on compact sets of `z`), and on `Re z < 0` the second formula
+`z ↦ u_{−n−z}(𝓕 φ)` is holomorphic for the same reason. On the strip `−n < Re z < 0` both formulas
+agree: for real `z = α − n` with `0 < α < n` this is RieszPotentialTheory §1.2 transported from
+`EuclideanSpace ℝ (Fin n)` to `V` by a linear isometry (whose Fourier rule is Tau Ceti's,
 `TauCeti/Analysis/Distribution/TemperedDistribution/LinearEquiv.lean`), with the constants
 `π^{α/2} Γ(α/2)⁻¹` and `π^{(n−α)/2} Γ((n−α)/2)⁻¹` whose ratio is `A(n, α)⁻¹`; the identity theorem
 (`AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`) extends it to the strip. So the two formulas
 glue to an entire function, and the transform identity holds on the strip; for `Re z ≤ −n` and for
 `Re z ≥ 0` it is the definition combined with `𝓕 𝓕 u = ũ` and the evenness of `|x|^w`. Homogeneity
-follows from 2.2: directly for `Re z > −n` and through `isHomogeneous_fourier_iff` otherwise. The
-endpoint is the definition at `z = −n`: `u_{−n} = 𝓕 u₀ = π^{n/2} Γ(n/2)⁻¹ 𝓕 1`. Grafakos's own route
-(pp. 138–140) determines the constant by the Gaussian `e^{−π|x|²}` instead of RieszPotentialTheory.
+follows from 2.2: directly for `Re z > −n` and through `isHomogeneous_fourier_iff` otherwise.
+The endpoint is the definition at `z = −n`: `u_{−n} = 𝓕 u₀ = π^{n/2} Γ(n/2)⁻¹ 𝓕 1`. Grafakos's
+own route (pp. 138–140) determines the constant by the Gaussian `e^{−π|x|²}` instead of
+RieszPotentialTheory.
 
 *Needs:* 1.2, 2.1, 2.2; RieszPotentialTheory §1.2; Mathlib
 `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
@@ -296,10 +305,10 @@ Tau Ceti `TauCeti/Analysis/Distribution/SchwartzSpace/SingularWeight.lean`,
 `TauCeti/Analysis/Distribution/TemperedDistribution/LinearEquiv.lean`.
 
 **Checks.**
-- Gaussian values: for `Re z > −n`, `u_z(e^{−πa|x|²}) = π^{n/2} a^{−(z+n)/2} Γ(n/2)⁻¹`, confirmed by
-  radial quadrature at `(n, z, a) = (1, −1/2, 2)`: `0.84089 64153 = 2^{−1/4}`; at
-  `(2, −0.3 + 0.7i, 3)`: `1.14463 62965 − 0.46318 47260 i`; at `(3, 1.2 − 0.4i, 1/2)`:
-  `26.67818 38899 − 3.72225 71242 i`.
+- Gaussian values: for `Re z > −n`,
+  `u_z(e^{−πa|x|²}) = π^{n/2} a^{−(z+n)/2} Γ(n/2)⁻¹`, confirmed by radial quadrature at
+  `(n, z, a) = (1, −1/2, 2)`: `0.84089 64153 = 2^{−1/4}`; at `(2, −0.3 + 0.7i, 3)`:
+  `1.14463 62965 − 0.46318 47260 i`; at `(3, 1.2 − 0.4i, 1/2)`: `26.67818 38899 − 3.72225 71242 i`.
 - The transform on Gaussians, `u_z(𝓕 e^{−πa|x|²}) = u_{−n−z}(e^{−πa|x|²})`: at
   `(n, z, a) = (3, −1.2 − 0.4i, 1/2)` both are `9.43216 23691 + 1.31601 66269 i`. Negative control:
   without the factor `π^{(z+n)/2}` the two sides are `3.17204 + 1.22148 i` and
@@ -316,7 +325,8 @@ Tau Ceti `TauCeti/Analysis/Distribution/SchwartzSpace/SingularWeight.lean`,
   `e^{−πa|x|²}` this is `π^{n/2} a Γ(n/2)⁻¹`, the Gaussian value above at `z = −n − 2`: `2` at
   `(n, a) = (1, 2)` and `4.39822 97150` at `(3, 0.7)`.
 - Powers: `n = 3`, `α = 1`: the constant is `1/π = 0.31830 98862`, so `𝓕(1/|x|) = 1/(π|ξ|²)` on
-  `ℝ³`; `n = 2`, `α = 1 + 0.5i`: `0.09350 54895 + 0.99561 87641 i`, confirmed on `e^{−2π|x|²}`.
+  `ℝ³`;
+  `n = 2`, `α = 1 + 0.5i`: `0.09350 54895 + 0.99561 87641 i`, confirmed on `e^{−2π|x|²}`.
 - The constant of RieszPotentialTheory §1.2: for `(n, α) = (3, 1.7)` both sides of its Fourier
   formula on `e^{−2π|x|²}` are `1.46561 75309`.
 
@@ -324,29 +334,32 @@ Tau Ceti `TauCeti/Analysis/Distribution/SchwartzSpace/SingularWeight.lean`,
 
 A kernel `K` on `V` that is integrable against `w_k(x)⁻¹`, `w_k(x) = (1 + |x|²)^k`, is a tempered
 distribution by 2.1. Here it is paired with two functions that decay but need not be Schwartz. `K`,
-`f` and `g` are real- or complex-valued.
+`f` and `g` are real- or complex-valued, and `k`, `m` and `j` are natural numbers.
 
-- **Absolute convergence** (`integrable_prod_mul_kernel_mul`): if `w_k⁻¹ K ∈ L¹`,
-  `|f| ≤ A w_k⁻¹` and `w_k g ∈ L¹`, then `(x, y) ↦ f(x) K(x − y) g(y)` is integrable on `V × V`,
-  and the integral of its absolute value is at most `2^k A ‖w_k⁻¹ K‖₁ ‖w_k g‖₁`.
+- **Absolute convergence** (`integrable_prod_mul_kernel_mul`): if `w_k⁻¹ K ∈ L¹`, `f` is almost
+  everywhere strongly measurable with `|f| ≤ A w_k⁻¹`, and `w_k g ∈ L¹`, then
+  `(x, y) ↦ f(x) K(x − y) g(y)` is integrable on `V × V`, and the integral of its absolute value is
+  at most `2^k A ‖w_k⁻¹ K‖₁ ‖w_k g‖₁`.
 - **Exchange** (`integral_mul_integral_kernel_comm`): under these hypotheses
   `∫ f (K ∗ g) = ∫ g (Ǩ ∗ f)` with `Ǩ(x) = K(−x)`. So the pairing is symmetric in `f` and `g` for an
   even kernel and antisymmetric for an odd one.
-- **Differentiation** (`contDiff_integral_kernel_mul`): if `f` is of class `C¹` and `|f|` and `‖Df‖`
-  are at most `A w_k⁻¹`, then `K ∗ f` is of class `C¹` and `∂_v (K ∗ f) = K ∗ ∂_v f`.
-- **Integration by parts** (`integral_fderiv_mul_integral_kernel`): if `m > k + n/2` and `f`, `g`
-  are of class `C¹` with `|f|`, `‖Df‖`, `|g|`, `‖Dg‖` at most `A w_m⁻¹`, then
-  `∫ ∂_v f (K ∗ g) = −∫ f (K ∗ ∂_v g)`.
+- **Differentiation** (`contDiff_integral_kernel_mul`): if `w_k⁻¹ K ∈ L¹`, `f` is of class `C¹` and
+  `|f|` and `‖Df‖` are at most `A w_k⁻¹`, then `K ∗ f` is of class `C¹` and
+  `∂_v (K ∗ f) = K ∗ ∂_v f`.
+- **Integration by parts** (`integral_fderiv_mul_integral_kernel`): if `w_k⁻¹ K ∈ L¹`,
+  `m > k + n/2`, and `f`, `g` are of class `C¹` with `|f|`, `‖Df‖`, `|g|`, `‖Dg‖` at most
+  `A w_m⁻¹`, then `∫ ∂_v f (K ∗ g) = −∫ f (K ∗ ∂_v g)`.
 - **Polynomial and logarithmic factors** (prose): let `f` and `ψ` be of class `C¹`, with `|f|`,
   `‖Df‖` at most `A w_m⁻¹` and `|ψ|`, `‖Dψ‖` at most `B w_j`, `j ≤ m`. Then `|ψ f|` and `‖D(ψ f)‖`
-  are at most `2AB w_{m−j}⁻¹`; this covers polynomials `ψ` of degree at most `2j`. If
-  `0 < f ≤ A w_m⁻¹` and `0 < δ < 1`, then `|f log f| ≤ C(A, δ) w_m^{−(1−δ)}`. If moreover
-  `‖Df‖ ≤ A w_m⁻¹` and `|log f| ≤ B w_j`, as for `f ≥ c e^{−b|x|²}` with `j = 1`, then
-  `(1 + log f) Df`, the derivative of `f log f`, is bounded by a multiple of `w_{m−j}⁻¹`. So the
-  four statements above apply to `ψ f` and to `f log f` with `m − j` in place of `m`; integration by
-  parts then needs `m − j > k + n/2`.
-- **Distributions** (prose): for `u ∈ 𝓢'(V, ℂ)` and Schwartz `φ`, `g`,
-  `∫ φ (g ∗ u) = ∫ g (φ ∗ ũ)`, `ũ` the reflection of 1.1.
+  are at most `2AB w_{m−j}⁻¹`; polynomials `ψ` of degree at most `2j` are of this kind. If moreover
+  `f > 0` and `|log f| ≤ B w_j`, as holds with `j = 1` when `f(x) ≥ c e^{−b|x|²}` with `b, c > 0`,
+  then `|f log f|` and `‖D(f log f)‖ = ‖(1 + log f) Df‖` are at most `A(1 + B) w_{m−j}⁻¹`. So
+  `ψ f` and `f log f` satisfy the hypotheses on `f` of the first three statements when `m − j ≥ k`,
+  and those of the integration by parts when `m − j > k + n/2`.
+
+For a distribution `u ∈ 𝓢'(V, ℂ)` in place of `K` and Schwartz `φ`, `g`, the exchange rule
+`∫ φ (g ∗ u) = ∫ g (φ ∗ ũ)`, `ũ` the reflection of 1.1, is a corollary of Tau Ceti's
+`TemperedDistribution.integral_smul_schwartzConvolution`: both sides are `u(g(−·) ⋆ φ)`.
 
 *Proof route (proved here).* `1 + |x − y|² ≤ 2 (1 + |x|²)(1 + |y|²)` gives
 `w_k(x)⁻¹ ≤ 2^k w_k(x − y)⁻¹ w_k(y)`. So the integrand is at most
@@ -355,11 +368,9 @@ Fubini. For the derivative write `(K ∗ f)(x) = ∫ K(z) f(x − z) dz`; for `|
 the integrand is at most `2^k A (1 + R²)^k w_k(z)⁻¹ |K(z)|`, so differentiation under the integral
 applies. For the integration by parts, `|K ∗ g|` and `‖D(K ∗ g)‖` are at most a multiple of `w_k`,
 so `f (K ∗ g)`, `Df (K ∗ g)` and `f D(K ∗ g)` are at most a multiple of `w_{m−k}⁻¹`, which is
-integrable because `2(m − k) > n`, and Mathlib's integration by parts on `V` applies. The
-logarithmic bound is `t |log t| ≤ C(A, δ) t^{1−δ}` on `(0, A]`. For distributions, both sides are
-`u(g(−·) ⋆ φ)` by Tau Ceti's `TemperedDistribution.integral_smul_schwartzConvolution`.
+integrable because `2(m − k) > n`, and Mathlib's integration by parts on `V` applies.
 
-*Needs:* 1.1, 1.3, 2.1; Mathlib `MeasureTheory.integral_integral_swap`,
+*Needs:* §§1.1, 1.3, 2.1; Mathlib `MeasureTheory.integral_integral_swap`,
 `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
 `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`; Tau Ceti
 `TemperedDistribution.integral_smul_schwartzConvolution`.
@@ -374,10 +385,14 @@ logarithmic bound is `t |log t| ≤ C(A, δ) t^{1−δ}` on `(0, A]`. For distri
 - Negative control (the exponent): `n = 3`, `K = 1/|x|`, `f = g = (1 + |x|²)⁻¹`. The double integral
   restricted to `|y| ≤ |x| ≤ R`, and doubled, is `1861.30` at `R = 10` and `29145.85` at `R = 100`,
   and diverges; `f` satisfies the first bound only for `k ≤ 1`, and `w_k⁻¹ K ∈ L¹` needs `k > 1`.
+- Negative control (measurability): on the line with `k = 0` and `K = g = e^{−x²}`, the indicator
+  `f` of a subset of `[0, 1]` that is not Lebesgue measurable satisfies `|f| ≤ 1`, but
+  `f(x) K(x − y) g(y)` is not measurable on `ℝ²`, since its sections in `x` are `f` times a positive
+  continuous function.
 - Negative control (derivative bounds): on the line `f = e^{−x²}(2 + sin e^{x⁴})/3` satisfies
   `0 < f ≤ A w_m⁻¹` and `|log f| ≤ B w_1`, but `(1 + log f) f′` is unbounded.
-- Negative control (parity): for `K = x/|x|` on the line and `f = g`, `∫ f (K ∗ f) = 0`, which a
-  symmetric rule would not force.
+- Parity: for `K = x/|x|` on the line and `f = g = e^{−x²}`, `∫ f (K ∗ f) = 0`. Negative control:
+  for `K = 1`, which is even, it is `(∫ f)² = π`.
 
 ### 2.5 Derivatives of the Riesz family
 
@@ -386,9 +401,10 @@ For every `z ∈ ℂ` and `v ∈ V`:
 - **Multiplication** (`smulLeftCLM_norm_sq_rieszDistribution`): `|x|² u_z = (z + n)/(2π) u_{z+2}`.
 - **The gradient** (`lineDerivOp_rieszDistribution`): `(z + n − 2) ∂_v u_z = 2πz ⟨x, v⟩ u_{z−2}`.
 - **The Laplacian** (`laplacian_rieszDistribution`): `Δ u_z = 2πz u_{z−2}`.
-- **Powers of the Laplacian** (prose): `Δ^k u_{2k−n} = (2π)^k ∏_{j=1}^{k} (2j − n) · u_{−n}`. For
-  odd `n`, or for `2k < n`, the product is not `0`, and with the endpoint of 2.3 a multiple of
-  `|x|^{2k−n}` is a fundamental solution of `Δ^k`. In particular `Δ² |x| = −8π δ₀` on `ℝ³`.
+- **Powers of the Laplacian** (prose): for `k ≥ 1`,
+  `Δ^k u_{2k−n} = (2π)^k ∏_{j=1}^{k} (2j − n) · u_{−n}`. For odd `n`, or for `2k < n`, the product
+  is not `0`, and with the endpoint of 2.3 a multiple of `|x|^{2k−n}` is a fundamental solution of
+  `Δ^k`. In particular `Δ² |x| = −8π δ₀` on `ℝ³`.
 - **The logarithm** (prose): for `n ≥ 1`, `Δ log |x| = 2 π^{1−n/2} Γ(n/2) u_{−2}`, which is `2π δ₀`
   for `n = 2`.
 
@@ -401,7 +417,7 @@ tests by density. Both sides of each rule, applied to a fixed `φ`, are entire i
 from the first rule and 2.3: `𝓕 Δu_z = −4π²|ξ|² u_{−n−z} = 2πz u_{−n−z+2} = 2πz 𝓕 u_{z−2}`. Iterate
 it for the powers. Differentiate it in `z` at `z = 0`, where `u_0` is constant, for the logarithm.
 
-*Needs:* 2.3; Mathlib `Complex.Gamma_add_one`, `TemperedDistribution.laplacian_apply_apply`,
+*Needs:* §2.3; Mathlib `Complex.Gamma_add_one`, `TemperedDistribution.laplacian_apply_apply`,
 `TemperedDistribution.laplacian_eq_fourierMultiplierCLM`; Tau Ceti
 `TauCeti/Analysis/Sobolev/WeakDeriv/NormRpow.lean`.
 
@@ -409,46 +425,60 @@ it for the powers. Differentiate it in `z` at `z = 0`, where `u_0` is constant, 
 - On `φ = e^{−πa|x|²}`, by the Gaussian values of 2.3: `⟨Δu_z, φ⟩ = 56.39773 94348` at
   `(n, z, a) = (3, 1, 0.7)` and `−66.48480 34989` at `(5, −1.4, 2)`, on both sides.
 - The gradient on `⟨x, v⟩ φ`, `|v| = 1`, at `(n, z, a) = (5, 0.8, 1.3)`: both sides are
-  `3.73857 70838`.
+  `3.73857 70839`.
 - `n = 3`: `∫ |x| Δ²φ dx = −8π = −25.13274 12287` for `φ = e^{−π|x|²}`.
 - `n = 2`: `∫ log |x| Δφ dx = 2π` for the same `φ`.
 - `z = 2 − n`: the gradient rule reads `0 = 2π(2 − n) ⟨x, v⟩ u_{−n}`, true since `⟨x, v⟩ δ₀ = 0`.
-  Negative control: divided by `z + n − 2` the rule has no meaning there, although
-  `∂_v |x|^{2−n} ≠ 0`.
+  Negative control: divided by `z + n − 2` the rule has no meaning there, although for `n ≥ 3`
+  `∂_v |x|^{2−n} ≠ 0` when `v ≠ 0`.
 - Negative control: for `n = 4`, `k = 2` the product is `0`, since `u_0` is constant; the
   fundamental solution of `Δ²` on `ℝ⁴` is a multiple of `log |x|`.
 
 ### 2.6 Principal values and finite parts of degree `−n`
 
-- **The finite part** (`sphericalFinitePart`): for `Ω` integrable on the unit sphere `S`, the
-  tempered distribution `W_Ω = Σ_i ∂_i (x_i |x|^{−n} log |x| Ω(x/|x|))`; the functions under the
-  derivatives are integrable against `(1 + |x|²)⁻¹`. The definition is given.
-- **Integral form** (`sphericalFinitePart_apply`): with `K_Ω(x) = Ω(x/|x|) |x|^{−n}`
-  (`sphericalKernel`), `W_Ω(φ) = ∫_{|x|<1} (φ(x) − φ(0)) K_Ω(x) dx + ∫_{|x|≥1} φ(x) K_Ω(x) dx`.
+`S` is the unit sphere of `V` with the surface measure `σ`, Mathlib's `toSphere` of `volume`; its
+total mass is `n ω_n`, `ω_n` the volume of the unit ball. For `Ω` integrable on `S`, with values in
+a complex Banach space, `K_Ω(x) = Ω(x/|x|) |x|^{−n}` (`sphericalKernel`); the definition is given.
+
+- **The finite part** (`sphericalFinitePart`): the tempered distribution
+  `W_Ω = Σ_i ∂_i (x_i |x|^{−n} log |x| Ω(x/|x|))`, `x_i` the coordinates in an orthonormal basis.
+  The functions under the derivatives are integrable against `(1 + |x|²)⁻¹`. The definition is
+  given.
+- **Integral form** (`sphericalFinitePart_apply`):
+  `W_Ω(φ) = ∫_{|x|<1} (φ(x) − φ(0)) K_Ω(x) dx + ∫_{|x|≥1} φ(x) K_Ω(x) dx`.
 - **Truncated integrals** (`tendsto_integral_sphericalFinitePart`): as `ε → 0⁺`,
-  `∫_{|x|≥ε} φ K_Ω dx + log ε (∫_S Ω dσ) φ(0) → W_Ω(φ)`. If `∫_S Ω = 0` this is the principal value
-  (Grafakos, (2.4.12), p. 140, and (5.2.2), p. 333).
+  `∫_{|x|≥ε} φ K_Ω dx + log ε (∫_S Ω dσ) φ(0) → W_Ω(φ)`. If `∫_S Ω dσ = 0` this is the principal
+  value (Grafakos, (2.4.12), p. 140, and (5.2.2), p. 333).
 - **Dilation** (`dilate_sphericalFinitePart`): `W_Ω(a ·) = a^{−n} (W_Ω + log a (∫_S Ω dσ) δ₀)` for
   `a > 0`.
 - **Homogeneity** (`isHomogeneous_sphericalFinitePart_iff`): `W_Ω` is homogeneous of degree `−n` if
   and only if `∫_S Ω dσ = 0`; the reverse implication is stated by Grafakos, p. 140.
-- **The Riesz family at its first pole** (prose): `W_1` is the constant term of the family `|x|^z`
-  at `z = −n`: `∫ |x|^z φ dx − σ(S) φ(0)/(z + n) → W_1(φ)` as `z → −n`.
-- **Convolution** (prose): for Schwartz `φ` and `∫_S Ω = 0`, `(φ ∗ W_Ω)(x)` of 1.3 is
-  `lim_{ε→0⁺} ∫_{|x−y|≥ε} K_Ω(x − y) φ(y) dy`.
+- **The radius of subtraction** (prose): the integral form with the radius `ρ > 0` in place of `1`
+  is `W_Ω − log ρ (∫_S Ω dσ) δ₀`; it does not depend on `ρ` exactly when `∫_S Ω dσ = 0`.
+- **The Riesz family at its first pole** (prose): for `n ≥ 1`, `W_1` is the constant term at
+  `z = −n` of the meromorphic continuation in 2.3 of `z ↦ ∫ |x|^z φ dx`. So
+  `∫ |x|^z φ dx − σ(S) φ(0)/(z + n) → W_1(φ)` as `z → −n` with `Re z > −n`, where the integral
+  converges, and for `z → −n` without restriction when the integral is read as its continuation.
+- **Convolution** (prose): for Schwartz `φ` and scalar `Ω` with `∫_S Ω dσ = 0`, `(φ ∗ W_Ω)(x)` of
+  1.3 is `lim_{ε→0⁺} ∫_{|x−y|≥ε} K_Ω(x − y) φ(y) dy` for every `x`.
 
 *Proof route (proved here).* In polar coordinates the definition gives
 `W_Ω(φ) = −∫_S Ω(θ) ∫_0^∞ log r ∂_r φ(rθ) dr dσ(θ)`. Integrating by parts in `r` on `(0, 1)`, with
 `φ(rθ) − φ(0)` as primitive, and on `(1, ∞)` gives the integral form; both integrals converge
 absolutely since `|φ(x) − φ(0)| ≤ |x| sup ‖Dφ‖`. The truncated form splits the integral at `|x| = 1`
-and uses `∫_{ε≤|x|<1} K_Ω = log(1/ε) ∫_S Ω`. For the dilation, substitute in the truncated form,
-which changes `ε` to `ε/a`. Homogeneity is the case `log a ≠ 0`, `φ(0) ≠ 0` of the dilation law.
+and uses `∫_{ε≤|x|<1} K_Ω = log(1/ε) ∫_S Ω`; the same identity gives the change of radius. For the
+dilation, substitute in the truncated form, which changes `ε` to `ε/a`. Homogeneity is the case
+`log a ≠ 0`, `φ(0) ≠ 0` of the dilation law. At the first pole split the integral at `|x| = 1` too:
+for `Re z > −n` the part of `φ(0)` in the ball is `σ(S) φ(0)/(z + n)`, and what is left is
+holomorphic on `Re z > −n − 1`, with the value `W_1(φ)` at `−n`. The convolution is the truncated
+form at `φ(x − ·)`.
 
-*Needs:* 1.1, 1.3, 2.1, 2.2; Mathlib
-`MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`.
+*Needs:* §§1.1, 1.3, 2.1, 2.2, 2.3; Mathlib
+`MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`; Tau Ceti
+`TauCeti/MeasureTheory/Constructions/HaarToSphere.lean`.
 
 **Checks.**
-- `n = 1`, `Ω = sgn`: the definition is `d/dx log |x|`, the distribution `p.v. 1/x` of 3.1.
+- `n = 1`, `Ω = sgn`: the definition is `d/dx log |x|`, the definition of `p.v. 1/x` in Layer 3.
 - `n = 1`, `Ω = 1`, `φ = e^{−πx²}`: the finite part of `1/|x|` gives
   `−(γ + log π) = −1.72194 55508`, `γ` Euler's constant.
 - `n = 2`, `Ω(θ) = 1/2 + cos 2θ + sin θ`, `φ(x) = e^{−π|x−c|²}`, `c = (0.6, 0.3)`: the definition
@@ -458,25 +488,28 @@ which changes `ε` to `ε/a`. Homogeneity is the case `log a ≠ 0`, `φ(0) ≠ 
 - For these data and `a = 3`, `W_Ω(φ(·/a)) = W_Ω(φ) + π φ(0) log a = 2.64293 33442`.
 - Negative control: `W_1` is not homogeneous, and `|x|^{−n}` is not locally integrable; no choice of
   finite part removes `log a`, since a multiple of `δ₀` is itself homogeneous of degree `−n`.
+- Negative control (the side of the pole): for real `z < −n` and `φ(0) > 0` the integral
+  `∫ |x|^z φ dx` diverges, so the first-pole limit from that side is one of the continuation only.
 
 ### 2.7 Derivatives of functions of degree `1 − n`
 
-Let `K : V → F` be of class `C¹` on `V ∖ {0}` with `K(ax) = a^{1−n} K(x)` for `a > 0`. It is
-integrable against `(1 + |x|²)⁻¹`, and `∂_v K` has degree `−n` off the origin.
+With `S`, `σ` and `ω_n` as in 2.6, let `K : V → F`, `F` a complex Banach space, be of class `C¹` on
+`V ∖ {0}` with `K(ax) = a^{1−n} K(x)` for `a > 0` and `x ≠ 0`. It is integrable against
+`(1 + |x|²)⁻¹`, and `∂_v K` has degree `−n` off the origin.
 
 - **Mean zero** (`integral_toSphere_fderiv_eq_zero`): `∫_S ∂_v K dσ = 0`.
 - **The jump formula** (`lineDerivOp_ofIntegrableWeighted_of_homogeneous`): as distributions,
-  `∂_v K = p.v. ∂_v K + (∫_S ⟨θ, v⟩ K(θ) dσ(θ)) δ₀` (Hörmander, Theorem 3.2.5, p. 79, is the case of
-  a divergence that vanishes off the origin; Grafakos, Exercise 5.1.10, p. 332, the case
-  `K = |x|^{1−n}`).
+  `∂_v K = p.v. ∂_v K + (∫_S ⟨θ, v⟩ K(θ) dσ(θ)) δ₀`, `p.v. ∂_v K` being `W_Ω` for `Ω = ∂_v K` on
+  `S` (Hörmander, Theorem 3.2.5, p. 79, is the case of a divergence that vanishes off the origin;
+  Grafakos, Exercise 5.1.10, p. 332, the case `K = |x|^{1−n}`).
 - **The kernel of the second derivatives** (`lineDerivOp_inner_div_norm_pow`):
-  `∂_v (⟨x, w⟩ |x|^{−n}) = p.v. (⟨v, w⟩ − n ⟨x, v⟩⟨x, w⟩ |x|⁻²) |x|^{−n} + ω_n ⟨v, w⟩ δ₀`, with
-  `ω_n` the volume of the unit ball.
-- **The Newtonian kernel** (prose): for `n ≥ 2` let `G` be the fundamental solution of `−Δ`, a
-  multiple of `|x|^{2−n}`, or `−(2π)⁻¹ log |x|` for `n = 2`. Its gradient is `−x/(n ω_n |x|^n)`, so
-  `∂_v ∂_w G = p.v. ∂_v ∂_w G − n⁻¹ ⟨v, w⟩ δ₀`. For Schwartz `f` the second derivatives of `G ∗ f`
-  are `lim_{ε→0⁺} ∫_{|x−y|≥ε} D²G(x − y)(v, w) f(y) dy − n⁻¹ ⟨v, w⟩ f(x)` (Gilbarg–Trudinger, Lemma
-  4.2, p. 55, in the form for bounded Hölder continuous `f` on a domain).
+  `∂_v (⟨x, w⟩ |x|^{−n}) = p.v. (⟨v, w⟩ − n ⟨x, v⟩⟨x, w⟩ |x|⁻²) |x|^{−n} + ω_n ⟨v, w⟩ δ₀`.
+- **The Newtonian kernel** (prose): let `G(x) = |x|^{2−n}/(n(n − 2)ω_n)` for `n ≥ 3` and
+  `G(x) = −(2π)⁻¹ log |x|` for `n = 2`, so that `−ΔG = δ₀`. Its distributional gradient is the
+  function `−x/(n ω_n |x|^n)`, so `∂_v ∂_w G = p.v. ∂_v ∂_w G − n⁻¹ ⟨v, w⟩ δ₀`. For Schwartz `f` the
+  second derivatives of `G ∗ f` are
+  `lim_{ε→0⁺} ∫_{|x−y|≥ε} D²G(x − y)(v, w) f(y) dy − n⁻¹ ⟨v, w⟩ f(x)` (Gilbarg–Trudinger, Lemma 4.2,
+  p. 55, in the form for bounded locally Hölder continuous `f` on a domain).
 - **The projection kernel** (prose): on `ℝ³` let `a(x) = (|x|² I − x ⊗ x) |x|⁻³`. As distributions
   `a` is the Hessian of `|x|`, `Σ_j ∂_j a_ij = −2 x_i |x|⁻³` and `Σ_ij ∂_i ∂_j a_ij = −8π δ₀`; the
   first two have no point mass, their right sides having degrees `−1` and `−2`.
@@ -487,13 +520,25 @@ integrable against `(1 + |x|²)⁻¹`, and `∂_v K` has degree `−n` off the o
 term is `∫_S ⟨θ, v⟩ K(θ) ∫_0^∞ χ′(r/ε) ε⁻¹ φ(rθ) dr dσ(θ)`, which tends to `φ(0) ∫_S ⟨θ, v⟩ K`. The
 left side converges. The first term on the right is a convergent quantity plus
 `φ(0) (∫_S ∂_v K) ∫_0^1 χ(r/ε) dr/r`, and the last integral tends to `∞`; so `∫_S ∂_v K = 0`, and
-the limit is the integral form of 2.6. For `⟨x, w⟩ |x|^{−n}` use `∫_S ⟨θ, v⟩⟨θ, w⟩ dσ = ω_n ⟨v, w⟩`.
-The Hessian of `|x|` is Tau Ceti's weak derivative of `|x|^s ⟨x, v⟩` at `s = −1`
-(`TauCeti/Analysis/Sobolev/WeakDeriv/NormRpow.lean`).
+the limit is the integral form of 2.6. For `⟨x, w⟩ |x|^{−n}` use `∫_S ⟨θ, v⟩⟨θ, w⟩ dσ = ω_n ⟨v, w⟩`,
+which rotation invariance gives from its trace `σ(S) = n ω_n`.
+The gradient of `G` is Tau Ceti's weak derivative of `|x|^s` at `s = 2 − n` for `n ≥ 3`
+(`TauCeti/Analysis/Sobolev/WeakDeriv/NormRpow.lean`), and for `n = 2` its weak derivative of the
+planar kernel (`TauCeti/Analysis/PDE/FundamentalSolution/Planar/DistributionalLaplacian.lean`),
+carried from `ℂ` to `V` by a linear isometry. The second derivatives of `G ∗ f` are the convolutions
+of `f` with those of `G` (Tau Ceti `TemperedDistribution.fderiv_schwartzConvolution_apply` and
+`TemperedDistribution.schwartzConvolution_lineDerivOp_left`), and the convolution rule of 2.6 gives
+the limit. The Hessian of `|x|` is Tau Ceti's weak derivative of `|x|^s ⟨x, v⟩` at `s = −1`; the two
+divergences are the gradient of `Δ|x| = 2/|x|` and `2Δ(1/|x|) = −8π δ₀`, by 2.5.
 
-*Needs:* 1.3, 2.1, 2.6; Mathlib `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`,
+*Needs:* §§1.3, 2.1, 2.5, 2.6; Mathlib
+`MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`,
 `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`; Tau Ceti
-`TauCeti/Analysis/Sobolev/WeakDeriv/NormRpow.lean`.
+`TemperedDistribution.fderiv_schwartzConvolution_apply`,
+`TemperedDistribution.schwartzConvolution_lineDerivOp_left`,
+`TauCeti/MeasureTheory/Constructions/HaarToSphere.lean`,
+`TauCeti/Analysis/Sobolev/WeakDeriv/NormRpow.lean`,
+`TauCeti/Analysis/PDE/FundamentalSolution/Planar/DistributionalLaplacian.lean`.
 
 **Checks.**
 - `n = 1`: `K = c₊` on `(0, ∞)` and `c₋` on `(−∞, 0)`; `K′ = (c₊ − c₋) δ₀`.
@@ -510,46 +555,64 @@ The Hessian of `|x|` is Tau Ceti's weak derivative of `|x|^s ⟨x, v⟩` at `s =
 
 ### 2.8 Fourier transforms of the distributions of degree `−n`
 
-- **The transform** (`fourier_sphericalFinitePart`): for `Ω` integrable on `S`, `𝓕 W_Ω` is the
-  function `m_Ω(ξ) = −∫_S (γ + log(2π|⟨ξ, θ⟩|) + (iπ/2) sgn⟨ξ, θ⟩) Ω(θ) dσ(θ)` (`sphericalSymbol`),
-  `γ` Euler's constant. The integral converges absolutely for almost every `ξ`. If `∫_S Ω = 0`, then
-  `γ + log 2π` drops out and `m_Ω` is homogeneous of degree `0` (Grafakos, Proposition 5.2.3, p.
-  336, for `n ≥ 2` and `∫_S Ω = 0`).
-- **Smoothness off the origin** (`IsHomogeneous.isSmoothOffZero_fourier`): if `u` is homogeneous and
-  is a `C^∞` function off the origin (`IsSmoothOffZero`), so is `𝓕 u` (Grafakos, Proposition 2.4.8,
-  p. 141, proof pp. 141–142).
-- **Multipliers of degree zero** (`exists_fourierInv_eq_add_sphericalFinitePart`): if `m` is
-  homogeneous of degree `0` and `C^∞` off the origin, there is `Ω`, `C^∞` off the origin with
-  `∫_S Ω = 0`, such that `𝓕⁻¹ m = m̄ δ₀ + W_Ω`, `m̄` the mean of `m` over `S` (Grafakos,
-  Proposition 2.4.7, pp. 140–141, with a constant that is not identified).
+`S`, `σ`, `K_Ω` and `W_Ω` are those of 2.6, and `γ` is Euler's constant.
 
-*Proof route.* The transform (proved here for general `Ω`). In the truncated form of 2.6 applied to
-`𝓕 φ`, cut the integral off at `|x| ≤ N` as well, and use Fubini and polar coordinates. What is left
-is the limit, for `s = ⟨ξ, θ⟩ ≠ 0`, of `log ε + ∫_ε^N e^{−2πirs} dr/r`, which is
+- **The transform** (`fourier_sphericalFinitePart`): for `Ω` integrable on `S`, put
+  `m_Ω(ξ) = −∫_S (γ + log(2π|⟨ξ, θ⟩|) + (iπ/2) sgn⟨ξ, θ⟩) Ω(θ) dσ(θ)` (`sphericalSymbol`, whose
+  definition is given). For almost every `ξ` the function `θ ↦ log|⟨ξ, θ⟩| Ω(θ)` is integrable on
+  `S`, so the integral converges absolutely; `(1 + |ξ|²)^{−(n+1)} m_Ω` is integrable on `V`; and
+  `𝓕 W_Ω` is the distribution of the function `m_Ω` (Grafakos, Proposition 5.2.3, p. 336, for
+  `n ≥ 2` and `∫_S Ω dσ = 0`).
+- **Mean zero** (prose): if `∫_S Ω dσ = 0`, the constant `γ + log 2π` drops out of `m_Ω`, and
+  `m_Ω(aξ) = m_Ω(ξ)` for `a > 0`.
+- **Smooth off the origin** (`IsSmoothOffZero`): `u ∈ 𝓢'(V, F)` is smooth off the origin if there is
+  a function `g`, of class `C^∞` on `V ∖ {0}`, with `u(φ) = ∫ φ g` for every Schwartz `φ` with
+  compact support in `V ∖ {0}`. The definition is given.
+- **Smoothness of the transform** (`IsHomogeneous.isSmoothOffZero_fourier`): if `u ∈ 𝓢'(V, ℂ)` is
+  homogeneous, of any complex degree, and smooth off the origin, so is `𝓕 u` smooth off the origin
+  (Grafakos, Proposition 2.4.8, p. 141, proof pp. 141–142).
+- **Multipliers of degree zero** (`exists_fourierInv_eq_add_sphericalFinitePart`): for `n ≥ 1`, if
+  `m : V → ℂ` is homogeneous of degree `0` and `C^∞` off the origin, there is `Ω`, `C^∞` off the
+  origin with `∫_S Ω dσ = 0`, such that `𝓕⁻¹ m = m̄ δ₀ + W_Ω`, `m̄` the mean of `m` over `S`
+  (Grafakos, Proposition 2.4.7, pp. 140–141, with a constant that is not identified).
+
+*Proof route.* The bounds for `m_Ω` (proved here). By rotation invariance
+`∫_V (1 + |ξ|²)^{−(n+1)} |log|⟨ξ, θ⟩|| dξ` is finite and does not depend on `θ ∈ S`. Integrate first
+in `ξ` and then in `θ` against `|Ω(θ)|`: by Tonelli's theorem `(ξ, θ) ↦ log|⟨ξ, θ⟩| Ω(θ)` is
+integrable for the weight, and Fubini's theorem gives both statements. This has to be proved, since
+the distribution of 2.1 is `0` for a function that is not integrable against the weight.
+
+The transform (proved here for general `Ω`). In the truncated form of 2.6 applied to `𝓕 φ`, cut the
+integral off at `|x| ≤ N` as well, and use Fubini and polar coordinates. What is left is the limit,
+for `s = ⟨ξ, θ⟩ ≠ 0`, of `log ε + ∫_ε^N e^{−2πirs} dr/r` as `ε → 0⁺` and `N → ∞`, which is
 `−γ − log(2π|s|) − (iπ/2) sgn s`, with a bound by a multiple of `1 + |log|s||` uniform in
 `0 < ε ≤ 1 ≤ N` (Grafakos, Lemma 5.2.5, pp. 336–337, gives the dependence on `s`). The constant is
-the value on `e^{−πx²}` for `n = 1`, computed from `Γ′(1) = −γ`. Domination:
-`∫_S |log|⟨ξ/|ξ|, θ⟩|| dσ(ξ/|ξ|)` is finite and does not depend on `θ`, and `log |ξ|` is integrable
-against a Schwartz function.
+the value on `e^{−πx²}` for `n = 1`, computed from `Γ′(1) = −γ`. The bounds for `m_Ω` give the
+domination, a Schwartz function being at most a multiple of `(1 + |ξ|²)^{−(n+1)}`.
 
-Smoothness is Grafakos's proof, for `u` of degree `z`: cut `∂^α u` into a compactly supported part,
-whose transform is smooth by 4.1, carried from `EuclideanSpace ℝ ι` to `V` by a linear isometry, and
-a part bounded by a multiple of `(1 + |x|)^{Re z − |α|}`, whose transform is of class `C^M` once
-`|α| > n + M + Re z`; then divide by `(2πiξ)^α` where a coordinate of `ξ` is not `0`.
+Smoothness is Grafakos's proof, for `u` of degree `z`. Off the origin `u` is a homogeneous function,
+so `∂^α u` is there a function bounded by a multiple of `|x|^{Re z − |α|}`. Cut `∂^α u` with a
+compactly supported smooth `χ` equal to `1` near `0`. The transform of `χ ∂^α u` is
+`𝓕 χ ∗ 𝓕(∂^α u)` by the product rule of 1.3, a smooth function. The rest `(1 − χ) ∂^α u` is a
+function bounded by a multiple of `(1 + |x|)^{Re z − |α|}`, whose transform is of class `C^M` once
+`|α| > n + M + Re z`. Where a coordinate of `ξ` is not `0`, take `α` a multiple of that coordinate
+direction and divide by `(2πiξ)^α`. As `M` is arbitrary, `𝓕 u` is smooth off the origin.
 
 For the multipliers, `𝓕⁻¹(m − m̄)` is homogeneous of degree `−n` by 2.2 and a function
 `Ω(x/|x|) |x|^{−n}` off the origin by the smoothness. It vanishes on radial test functions, because
 their transforms are radial and `m − m̄` has mean `0`. A radial test function supported in an
-annulus gives `∫_S Ω = 0`. The difference `𝓕⁻¹(m − m̄) − W_Ω` is supported at `0` and homogeneous of
-degree `−n`, so it is `c δ₀` by the structure of distributions supported at a point; `W_Ω` vanishes
-on radial functions too, so `c = 0`.
+annulus gives `∫_S Ω dσ = 0`. The difference `𝓕⁻¹(m − m̄) − W_Ω` is supported at `0` and homogeneous
+of degree `−n`, so it is `c δ₀` by the structure of distributions supported at a point; `W_Ω`
+vanishes on radial functions too, so `c = 0`.
 
-*Needs:* 2.2, 2.6, 4.1; Mathlib `Real.eulerMascheroniConstant_eq_neg_deriv`,
+*Needs:* §§1.3, 2.1, 2.2, 2.6; Mathlib `Real.eulerMascheroniConstant_eq_neg_deriv`,
 `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`; Tau Ceti
+`TemperedDistribution.contDiff_schwartzConvolution`,
+`TauCeti/MeasureTheory/Constructions/HaarToSphere.lean`,
 `TauCeti/Analysis/Distribution/TemperedDistribution/Support.lean`.
 
 **Checks.**
-- `n = 1`, `Ω = sgn`: `m_Ω = −iπ sgn ξ`, the transform of `p.v. 1/x` in 3.2.
+- `n = 1`, `Ω = sgn`: `m_Ω = −iπ sgn ξ`, the transform of `p.v. 1/x` in Layer 3.
 - `n = 1`, `Ω = 1`: `m_Ω = −2(γ + log(2π|ξ|))`; its integral against `e^{−πξ²}` is `−1.72194 55508`,
   the value of `W_1` on the same function in 2.6.
 - `n = 2`, `Ω` and `φ` of the third Check of 2.6: `W_Ω(𝓕 φ)` and `∫ m_Ω φ` are both
@@ -558,6 +621,9 @@ on radial functions too, so `c = 0`.
   term `−δ₀/3` of 2.7 this is `−ξ₃²/|ξ|²`, the transform of `∂_3 ∂_3 G`.
 - Negative control: the sign of the logarithm. With `+log|⟨ξ, θ⟩|` the last example would give
   `ξ₃²/|ξ|² − 1/3`, and the trace over the three directions would still be `0`.
+- `IsSmoothOffZero`: `δ₀` satisfies it with `g = 0`, and its transform `1` with `g = 1`.
+- Negative control (homogeneity): `u = e^{2πi⟨x, a⟩}` with `a ≠ 0` is a smooth function, and its
+  transform `δ_a` is not smooth off the origin.
 - `m = 1`: `m̄ = 1`, `Ω = 0` and `𝓕⁻¹ 1 = δ₀`.
 
 ## Layer 3: the principal value of `1/x`
@@ -567,11 +633,11 @@ on radial functions too, so `c = 0`.
 - **Definition** (`principalValueInv`): `p.v. 1/x` is the distributional derivative of
   `log |x|` (Grafakos, Exercise 2.3.4(d), p. 132; Serov, Example 18.12, p. 155). The definition is
   given.
-- **Symmetric form** (`principalValueInv_apply`): `p.v. 1/x (φ) = ∫_0^∞ (φ(x) − φ(−x))/x dx`
-  (Grafakos, (5.1.1), p. 314).
+- **Symmetric form** (`principalValueInv_apply`):
+  `p.v. 1/x (φ) = ∫_0^∞ (φ(x) − φ(−x))/x dx` (Grafakos, (5.1.1), p. 314).
 - **Truncated integrals** (`tendsto_integral_principalValueInv`):
-  `∫_{|x| ≥ ε} φ(x)/x dx → p.v. 1/x (φ)` as `ε → 0⁺` (Grafakos, (5.1.1), p. 314; Serov, Definition
-  18.6, p. 154).
+  `∫_{|x| ≥ ε} φ(x)/x dx → p.v. 1/x (φ)` as `ε → 0⁺` (Grafakos, (5.1.1), p. 314; Serov,
+  Definition 18.6, p. 154).
 - **Convolution with a Schwartz function** (`schwartzConvolution_principalValueInv_apply`): for
   Schwartz `φ` and every `x`, the function `p.v. 1/x ∗ φ` of 1.3 has the value
   `∫_0^∞ (φ(x − t) − φ(x + t))/t dt` at `x`, and it is the limit as `ε → 0⁺` of
@@ -614,17 +680,17 @@ substitution `y ↦ x − y`, gives the limit.
   They follow from the first bullet by `𝓕 𝓕 u = ũ`, the oddness of `p.v. 1/x`, and
   `1_{[0,∞)} = (1 + sgn)/2` with `𝓕 1 = δ₀`.
 
-*Proof route.* On `ℝ`, `TemperedDistribution.derivCLM` is the line derivative `∂₁` in the direction
-`1` (both are `⟨u′, φ⟩ = −⟨u, φ′⟩`). `x · p.v. 1/x = 1` (3.1), so by Mathlib's rule for the
-derivative of a transform (`TemperedDistribution.lineDerivOp_fourier_eq`,
+*Proof route.* On `ℝ`, `TemperedDistribution.derivCLM` is the line derivative `∂₁` in the
+direction `1` (both are `⟨u′, φ⟩ = −⟨u, φ′⟩`). `x · p.v. 1/x = 1` (3.1), so by Mathlib's rule for
+the derivative of a transform (`TemperedDistribution.lineDerivOp_fourier_eq`,
 `∂_m (𝓕 u) = 𝓕(−2πi ⟨·, m⟩ u)`) `v = 𝓕(p.v. 1/x)` satisfies `v′ = −2πi 𝓕 1 = −2πi δ₀`. The
-distribution `w = v + 2πi 1_{[0,∞)}` has derivative `0`, so `ξ 𝓕⁻ w = 0`, `𝓕⁻ w` is supported at the
-origin, `w` is a polynomial (Tau Ceti's description of the tempered distributions whose transform is
-supported at the origin as the polynomials,
+distribution `w = v + 2πi 1_{[0,∞)}` has derivative `0`, so `ξ 𝓕⁻ w = 0`, `𝓕⁻ w` is supported at
+the origin, `w` is a polynomial (Tau Ceti's description of the tempered distributions whose
+transform is supported at the origin as the polynomials,
 `TauCeti/Analysis/Distribution/TemperedDistribution/Polynomial.lean`), and `w′ = 0` makes it a
-constant `c`. `p.v. 1/x` is odd, hence so is `v`, which forces `c = iπ` and
-`v = −2πi 1_{[0,∞)} + iπ = −iπ sgn`. Grafakos's route through the Dirichlet integral
-`∫_0^∞ sin(t)/t dt = π/2` is an alternative.
+constant `c`. `p.v. 1/x` is odd, hence
+so is `v`, which forces `c = iπ` and `v = −2πi 1_{[0,∞)} + iπ = −iπ sgn`. Grafakos's route through
+the Dirichlet integral `∫_0^∞ sin(t)/t dt = π/2` is an alternative.
 
 *Needs:* 2.1, 3.1; Mathlib `TemperedDistribution.lineDerivOp_fourier_eq`; Tau Ceti
 `TauCeti/Analysis/Distribution/TemperedDistribution/Polynomial.lean`.
@@ -685,13 +751,14 @@ gives the second limit.
 `η ↦ u(χ e_{−η})` of the distribution `u` restricted to an open set containing the support
 (`TauCeti/Analysis/Distribution/WaveFrontSet/Basic.lean`, through the restriction of tempered
 distributions in `TauCeti/Analysis/Distribution/TemperedDistribution/TestFunction.lean`). Tau Ceti
-proves its polynomial bound on `ℝⁿ` (`TauCeti/Analysis/Distribution/WaveFrontSet/Localization.lean`)
-and the pairing formula `u(χ ψ) = ∫ 𝓕⁻ψ(η) U(η) dη`
-(`TauCeti/Analysis/Distribution/WaveFrontSet/Sobolev/Tempered.lean`); with `ψ = 𝓕 φ`, and `χ 𝓕 φ` in
-place of `𝓕 φ` because `χ = 1` near the support, it gives `𝓕 u = U` on `ℝⁿ`. What is owned here is
-the extension to `ℂⁿ` and the growth of the derivatives: difference quotients of `ζ ↦ χ e_{−ζ}`
-converge in `𝓢`, so `U` is holomorphic in each variable, and `∂^α U(ζ) = u(χ (−2πix)^α e_{−ζ})`.
-Since `u` has finite order (Tau Ceti's bound by finitely many Schwartz seminorms, used in
+proves its polynomial bound on `ℝⁿ`
+(`TauCeti/Analysis/Distribution/WaveFrontSet/Localization.lean`) and the pairing formula
+`u(χ ψ) = ∫ 𝓕⁻ψ(η) U(η) dη` (`TauCeti/Analysis/Distribution/WaveFrontSet/Sobolev/Tempered.lean`);
+with `ψ = 𝓕 φ`, and `χ 𝓕 φ` in place of `𝓕 φ` because `χ = 1` near the support, it gives
+`𝓕 u = U` on `ℝⁿ`. What is owned here is the extension to `ℂⁿ` and the growth of the derivatives:
+difference quotients of `ζ ↦ χ e_{−ζ}` converge in `𝓢`, so `U` is holomorphic in each variable,
+and `∂^α U(ζ) = u(χ (−2πix)^α e_{−ζ})`. Since `u` has finite order (Tau Ceti's bound by finitely
+many Schwartz seminorms, used in
 `TauCeti/Analysis/Distribution/TemperedDistribution/Regularization.lean`), each derivative grows
 polynomially on `ℝⁿ`.
 
@@ -734,19 +801,19 @@ polynomially on `ℝⁿ`.
 supported in `[−R − ε, R + ε]`, finite order gives
 `|U(ζ)| ≤ C (1 + |ζ|)^N ε^{−N} e^{2π(R+ε)|Im ζ|}`; the choice `ε = (1 + |ζ|)⁻¹` gives the bound.
 Sufficiency: `F` has polynomial growth on `ℝ`, so `u = 𝓕⁻¹ F` is tempered. For a mollifier `ρ`
-supported in `[−ε, ε]`, `𝓕 ρ` is entire and decays faster than any power times `e^{2πε|Im ζ|}` (the
-necessity half of the Euclidean Paley–Wiener theorem of AutomorphicSpectralTheory §1.6, with
-`λ = 2πiζ`), so `F 𝓕 ρ` is the transform of a smooth function supported in `[−R − ε, R + ε]` by the
-sufficiency half of the same theorem; that function is `u ∗ ρ` by 1.3, and letting `ε → 0` gives
-`dsupport u ⊆ [−R, R]`. For `R = 0` the bound says `F` is a polynomial and the support is `{0}`, Tau
-Ceti's description of distributions whose transform is supported at the origin
-(`TauCeti/Analysis/Distribution/TemperedDistribution/Polynomial.lean`). Phragmén–Lindelöf,
+supported in `[−ε, ε]`, `𝓕 ρ` is entire and decays faster than any power times `e^{2πε|Im ζ|}`
+(the necessity half of the Euclidean Paley–Wiener theorem of AutomorphicSpectralTheory §1.6, with
+`λ = 2πiζ`), so `F 𝓕 ρ` is the transform of a smooth function supported in `[−R − ε, R + ε]` by
+the sufficiency half of the same theorem; that function is `u ∗ ρ` by 1.3, and letting
+`ε → 0` gives `dsupport u ⊆ [−R, R]`. For `R = 0` the bound says `F` is a polynomial and the
+support is `{0}`, Tau Ceti's description of distributions whose transform is supported at the
+origin (`TauCeti/Analysis/Distribution/TemperedDistribution/Polynomial.lean`). Phragmén–Lindelöf,
 polynomial case, by Taylor division: let `m = ⌈max N 0⌉₊` and let `P` be the Taylor polynomial of
-`F` at `0` of degree `m`. Then `G(ζ) = (F(ζ) − P(ζ))/ζ^{m+1}`, with the removable singularity at `0`
-filled in, is entire, of exponential type at most `2πR`, and bounded on `ℝ` (by the growth of `F`
-for `|x| ≥ 1` and by continuity on `[−1, 1]`). The bounded case gives `|G(ζ)| ≤ C₁ e^{2πR|Im ζ|}`,
-and `F = P + ζ^{m+1} G` gives the bound with `N′ = m + 1`. For `R < 0` the bounded case forces
-`G = 0`, so `F = P`; the statement holds for every real `R`.
+`F` at `0` of degree `m`. Then `G(ζ) = (F(ζ) − P(ζ))/ζ^{m+1}`, with the removable singularity at
+`0` filled in, is entire, of exponential type at most `2πR`, and bounded on `ℝ` (by the growth of
+`F` for `|x| ≥ 1` and by continuity on `[−1, 1]`). The bounded case gives
+`|G(ζ)| ≤ C₁ e^{2πR|Im ζ|}`, and `F = P + ζ^{m+1} G` gives the bound with `N′ = m + 1`. For `R < 0`
+the bounded case forces `G = 0`, so `F = P`; the statement holds for every real `R`.
 
 *Needs:* 1.3, 4.1; AutomorphicSpectralTheory §1.6; Tau Ceti
 `TauCeti.PhragmenLindelof.norm_le_mul_exp_abs_im_of_forall_pos_norm_le_exp` and
@@ -886,7 +953,7 @@ No roadmap on main consumes this roadmap. Its natural consumers are:
   §6.8, whose Coulomb normalization is the identity `Σ_ij ∂_i ∂_j a_ij = −8π δ₀` of 2.7;
 - [GeneralEllipticBoundaryProblems](../GeneralEllipticBoundaryProblems/README.md) §3.1, whose
   multipliers homogeneous of degree `0` are a multiple of the identity plus an operator with a
-  kernel of degree `−n` and mean zero; this is the third target of 2.8 read as a convolution;
+  kernel of degree `−n` and mean zero; this is the last target of 2.8 read as a convolution;
 - collision integrals of kinetic theory with a singular kernel, in which 2.4 gives the exchange of
   the two particles and the integration by parts against polynomials and `log f`.
 
@@ -899,11 +966,11 @@ Owned here: the elementary operations and the translation and modulation rules (
 convolution and product with a Schwartz function (1.3); the distribution of a function of polynomial
 growth (2.1); homogeneity, its exchange under `𝓕` and the homogeneity of `δ₀` (2.2); the Riesz
 family, its analytic continuation, homogeneity, transform and endpoint, and the transform of
-`|x|^{−α}` for complex `0 < Re α < n`, and the residues of `∫ |x|^z φ` (2.3); the exchange and
-integration by parts rules for a kernel paired with two decaying densities (2.4); the gradient and
-Laplacian of the Riesz family (2.5); the finite parts and principal values of degree `−n` on `V`,
-their behaviour under dilations, the distributional derivatives of functions homogeneous of degree
-`1 − n`, and the transforms of these distributions (2.6–2.8); `p.v. 1/x`, its
+`|x|^{−α}` for complex `0 < Re α < n`, and the residues of `∫ |x|^z φ` (2.3); the exchange,
+differentiation and integration by parts rules for a kernel paired with two decaying densities
+(2.4); the gradient and Laplacian of the Riesz family (2.5); the finite parts and principal values
+of degree `−n` on `V`, their behaviour under dilations, the distributional derivatives of functions
+homogeneous of degree `1 − n`, and the transforms of these distributions (2.6–2.8); `p.v. 1/x`, its
 integral forms, its convolution with a Schwartz function and its transform, the transforms of `sgn`
 and the Heaviside function, and the Sokhotski–Plemelj formulas with the transforms of `(x ± i0)⁻¹`
 (Layer 3); the entire extension of the transform of a compactly supported distribution (4.1); the
@@ -936,19 +1003,20 @@ this roadmap.
   of 2.3 at `n = 2`, `α = 2 − 2s`, is [NoncompactQuantumSymmetry][nqs] M4.Riesz. Their carriers
   are compactly supported tests and a planar quadratic form; 2.2 and 2.3 work with tempered
   distributions on `V`, and nothing is owned twice.
+- The extension of homogeneous distributions from `ℝⁿ ∖ {0}` to `ℝⁿ` on compactly supported tests,
+  with its obstruction in degree `−n`, is RelativisticQuantumFieldTheory §6.7 too. 2.6 is the
+  explicit tempered extension by a finite part, for integrable `Ω`. On compactly supported tests,
+  and with the unit ball as the region of subtraction, `W_Ω` is the finite part there; another
+  normalization adds a multiple of `δ₀` (*The radius of subtraction* in 2.6). The dilation law and
+  the criterion for homogeneity agree on the common domain, and the distribution
+  `∂_x(sgn x · log |x|)` there is `W_1` for `n = 1`.
+- For `n = 1` and `Ω = sgn`, 2.6 and 2.8 contain the truncated integrals and the transform of
+  `p.v. 1/x`. Layer 3 owns these under its own names, with what is special to the line.
 - The bounds on `L²` and `Lᵖ` of the singular integral operators whose kernels are those of 2.6 are
   not stated here: the Calderón–Zygmund theory is [PDE](../PDE/README.md) §2.3, and rough kernels
   `Ω(x/|x|) |x|^{−n}` with a Lipschitz graph are
-  [RealVariableHarmonicAnalysis](../RealVariableHarmonicAnalysis/README.md) §9.4. The extension of
-  homogeneous distributions from `ℝⁿ ∖ {0}` to `ℝⁿ` on compactly supported tests, with its
-  obstruction in degree `−n`, is
-  [RelativisticQuantumFieldTheory](../RelativisticQuantumFieldTheory/README.md) §6.7; 2.6 is the
-  explicit tempered extension by a finite part, for integrable `Ω`. The dilation law and the
-  criterion for homogeneity there agree with 2.6 on the common domain, and its distribution
-  `∂_x(sgn x · log |x|)` is `W_1` for `n = 1`.
-- For `n = 1` and `Ω = sgn`, 2.6 and 2.8 contain the truncated integrals and the transform of
-  `p.v. 1/x`. Layer 3 keeps its names for them and adds what is special to the line.
-- The kernel of a multiplier of degree `0` is owned here (2.8). The Hölder bound of the operator is
+  [RealVariableHarmonicAnalysis](../RealVariableHarmonicAnalysis/README.md) §9.4. The kernel of a
+  multiplier of degree `0` is owned here (2.8); the Hölder bound of the operator is
   GeneralEllipticBoundaryProblems §3.1.
 - The Newtonian kernel with its distributional Laplacian, its pointwise Hessian, the estimates of
   that Hessian and its representation as a Fourier multiplier off the support are Tau Ceti's
@@ -959,12 +1027,13 @@ this roadmap.
   decay and its limit as `m → 0` are RelativisticQuantumFieldTheory §§7.1 and 7.3. It is not
   homogeneous.
 - The Hilbert transform as an operator, with symbol `−i sgn ξ` on inverse transforms of `L¹`, is
-  HilbertTransformAndLittlewoodPaleyTheory §2.2. In Tau Ceti, the Riesz transform in dimension one
-  is the Hilbert transform on `L²(ℝ)`, with symbol `−i sgn ξ`, the isometry property and the kernel
-  `1/(πx)` (`TauCeti/Analysis/Fourier/RieszTransform/Hilbert.lean`). The principal-value transform
-  on the line, with its `Lᵖ` theory, is HilbertTransformOnTheLine (Layers 1 and 3). Layer 3 owns the
-  distribution `p.v. 1/x`, its transform and the identity `H φ = π⁻¹ (p.v. 1/x ∗ φ)` for Schwartz
-  `φ`.
+  HilbertTransformAndLittlewoodPaleyTheory §2.2. In Tau Ceti, the Riesz transform
+  in dimension one is the Hilbert transform on `L²(ℝ)`, with symbol
+  `−i sgn ξ`, the isometry property and the kernel `1/(πx)`
+  (`TauCeti/Analysis/Fourier/RieszTransform/Hilbert.lean`). The principal-value transform on the
+  line, with its `Lᵖ` theory, is HilbertTransformOnTheLine (Layers 1 and 3).
+  Layer 3 owns the distribution `p.v. 1/x`, its transform and the identity
+  `H φ = π⁻¹ (p.v. 1/x ∗ φ)` for Schwartz `φ`.
 - The `L²` Paley–Wiener theorems on the line, for a half-line (Hardy space) and for a finite
   interval, are [DiracScatteringAndNonlinearFourierTransform][dirac] §§2.6, 2.7; the Euclidean
   Paley–Wiener theorem for smooth compactly supported functions is AutomorphicSpectralTheory §1.6.
@@ -991,13 +1060,6 @@ this roadmap.
 - `TemperedDistribution.fourier_apply`, `TemperedDistribution.fourier_delta_zero`,
   `TemperedDistribution.lineDerivOp_fourier_eq`: the transform on `𝓢′`, `𝓕 δ₀ = 1` and the
   derivative of a transform (1.2, 2.3, 3.2).
-- `TemperedDistribution.laplacian_apply_apply`, `Complex.Gamma_add_one`: the Laplacian on `𝓢′` and
-  the recursion of `Γ` (2.5).
-- `MeasureTheory.integral_integral_swap`, `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
-  `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`: Fubini, differentiation under the integral
-  and integration by parts on `V` (2.4, 2.7).
-- `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`: polar coordinates (2.6–2.8).
-- `Real.eulerMascheroniConstant_eq_neg_deriv`: `Γ′(1) = −γ` (2.8).
 - `SchwartzMap.fourier_convolution`: the convolution theorem on `𝓢` (1.3).
 - `TemperedDistribution.smulLeftCLM`, `TemperedDistribution.derivCLM`, `TemperedDistribution.delta`,
   `MeasureTheory.Lp.toTemperedDistribution`, `Function.HasTemperateGrowth.toTemperedDistribution`,
@@ -1006,6 +1068,14 @@ this roadmap.
 - `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
   `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`: holomorphy of parameter integrals and the
   identity theorem (2.3).
+- `TemperedDistribution.laplacian_apply_apply`,
+  `TemperedDistribution.laplacian_eq_fourierMultiplierCLM`, `Complex.Gamma_add_one`: the Laplacian
+  on `𝓢′`, its Fourier multiplier and the recursion of `Γ` (2.5).
+- `MeasureTheory.integral_integral_swap`, `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
+  `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`: Fubini, differentiation under the integral
+  and integration by parts on `V` (2.4, 2.7).
+- `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`: polar coordinates (2.6–2.8).
+- `Real.eulerMascheroniConstant_eq_neg_deriv`: `Γ′(1) = −γ` (2.8).
 - `ProbabilityTheory.cauchyPDFReal`, `MeasureTheory.tendsto_integral_of_dominated_convergence`: the
   Poisson kernel of the line and dominated convergence (3.3).
 - `MeasureTheory.Lp.fourierTransformₗᵢ`,
@@ -1032,8 +1102,17 @@ this roadmap.
   `TauCeti/Analysis/Distribution/TemperedDistribution/Regularization.lean`: regularization, its
   smoothness and its value on `Lᵖ` functions, and finite order (1.3, 4.1, 5.1).
 - `TemperedDistribution.integral_smul_schwartzConvolution`: `∫ φ (g ∗ u) = u(g(−·) ⋆ φ)` (2.4).
+- `TemperedDistribution.fderiv_schwartzConvolution_apply`,
+  `TemperedDistribution.schwartzConvolution_lineDerivOp_left`: a derivative of `g ∗ u` falls on `g`
+  or on `u` (2.7); `TemperedDistribution.contDiff_schwartzConvolution` is also used in 2.8.
 - `TauCeti/Analysis/Sobolev/WeakDeriv/NormRpow.lean`: the weak derivatives of `|x|^s` for
   `s > 1 − n` and of `|x|^s ⟨x, v⟩` for `s > −n` (2.5, 2.7).
+- `TauCeti/MeasureTheory/Constructions/HaarToSphere.lean`: integrals over `V` in polar coordinates
+  for the surface measure of the unit sphere, and its invariance under linear isometries (2.6–2.8).
+- `TauCeti/Analysis/PDE/FundamentalSolution/Planar/DistributionalLaplacian.lean`: the weak
+  derivative of the logarithmic kernel of the plane (2.7).
+- `TauCeti/Analysis/Distribution/TemperedDistribution/Support.lean`: the distributions supported at
+  a point are the finite combinations of derivatives of its Dirac mass (2.8).
 - `TauCeti/Analysis/Distribution/WaveFrontSet/Basic.lean`,
   `TauCeti/Analysis/Distribution/WaveFrontSet/Localization.lean`,
   `TauCeti/Analysis/Distribution/WaveFrontSet/Sobolev/Tempered.lean` and
@@ -1049,8 +1128,9 @@ this roadmap.
   `|x|^t φ` for `t > −n` (2.3).
 - `TauCeti/Analysis/Distribution/TemperedDistribution/Polynomial.lean`: the tempered distributions
   whose transform is supported at the origin are the polynomials (3.2, 4.2).
-- `ContDiffBump.lowPassSchwartz`, `TauCeti/Analysis/Distribution/TemperedDistribution/Support.lean`
-  and `TauCeti/Analysis/Distribution/TemperedDistribution/Convolution.lean`: low-pass Schwartz
+- `ContDiffBump.lowPassSchwartz`,
+  `TauCeti/Analysis/Distribution/TemperedDistribution/Support.lean` and
+  `TauCeti/Analysis/Distribution/TemperedDistribution/Convolution.lean`: low-pass Schwartz
   functions, the localization principle for the support, and the reproducing convolution
   `f = 𝓕⁻σ ⋆ f` of an `Lᵖ` function whose transform vanishes where `σ ≠ 1` (5.1).
 - `TauCeti/Analysis/Distribution/TemperedDistribution/Bernstein.lean`: the Bernstein inequalities
@@ -1120,12 +1200,12 @@ without `sorry` the transforms of `sgn` and of the Heaviside function, with `sgn
 `DLMFMathlib/Analysis/Fourier/Sign.lean`), the normalization-converted prose items of 3.2;
 `#print axioms` reports only the three standard axioms for them.
 
-The project [lean-plasma](https://github.com/bjbraams/lean-plasma) proves without `sorry`, for
-Schwartz densities on a three-dimensional space, special cases of Layer 2 in
-`Alpha/Mathematics/ForMathlib/NewtonPotential.lean`: the derivatives of `K ∗ f` for a kernel
-integrable against a weight, the Hessian of `|x| ∗ f` as the integral of the projection kernel, and
-`Δ(|x| ∗ f) = 2 |x|⁻¹ ∗ f`, `Δ(|x|⁻¹ ∗ f) = −4π f`; and, in
-`Alpha/Plasma/Collisions/SpeciesExchange.lean`, the exchange and integration by parts rules of 2.4
+The project [lean-plasma](https://github.com/bjbraams/lean-plasma) (Apache 2.0), commit `800389f`,
+proves without `sorry`, for Schwartz densities on a three-dimensional space, special cases of
+Layer 2: in `Alpha/Mathematics/ForMathlib/NewtonPotential.lean` the derivatives of `K ∗ f` for a
+kernel integrable against a weight, the Hessian of `|x| ∗ f` as the integral of the projection
+kernel, and `Δ(|x| ∗ f) = 2 |x|⁻¹ ∗ f`, `Δ(|x|⁻¹ ∗ f) = −4π f`; and in
+`Alpha/Plasma/Collisions/SpeciesExchange.lean` the exchange and integration by parts rules of 2.4
 for `K = |x|⁻¹`.
 
 ## References
@@ -1133,10 +1213,10 @@ for `K = |x|⁻¹`.
 The locators refer to these editions; page numbers are printed page numbers.
 
 - R. N. Bracewell, *The Fourier Transform and Its Applications*, 2nd ed., McGraw-Hill, 1978.
-- L. Grafakos, *Classical Fourier Analysis*, 3rd ed., Graduate Texts in Mathematics 249, Springer,
-  2014.
 - D. Gilbarg and N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*,
   Classics in Mathematics, Springer, 2001.
+- L. Grafakos, *Classical Fourier Analysis*, 3rd ed., Graduate Texts in Mathematics 249, Springer,
+  2014.
 - L. Hörmander, *The Analysis of Linear Partial Differential Operators I*, Grundlehren der
   mathematischen Wissenschaften 256, Springer, 1983.
 - V. Serov, *Fourier Series, Fourier Transform and Their Applications to Mathematical Physics*,

@@ -9,7 +9,7 @@ Working notes, not part of the submission. Draft of 28 December 2026. Covers tas
   no roadmap. It is owned by OperatorTheory/UnboundedOperators §§4.7, 4.8 and 4.10, and density of
   fields with a vanishing normal trace by SobolevDifferentialForms §§3.3, 3.6 and 5.3.
 - Open pull request #3530, RegularSturmLiouvilleProblems, treats regular problems and excludes
-  singular ones. It is cited by name. If it is not merged, the README has to be changed.
+  singular ones. The README does not name it; it belongs in the PR description.
 - No roadmap has criteria for a double zero of the leading coefficient or a jump at a simple pole.
 
 ## What goes beyond lean-plasma
@@ -20,9 +20,8 @@ Harris. Beyond it are Layer 1, §§2.3, 3.1 to 3.3, existence in §4.2, and §§
 ## Locators
 
 Printed page = page of the file minus: Freidberg 20, Goedbloed et al. 20, Giaquinta–Hildebrandt 24,
-Biskamp 14, Van Brunt 8. The cited passages were read, with two exceptions: of Van Brunt
-§10.4 only the headings and pages were compared, and of Theorems 1 and 2 of Giaquinta–Hildebrandt,
-pp. 283–284, only the first lines. Newcomb 1960, Suydam 1958 and Furth et al. 1963 are not available
+Biskamp 14, Van Brunt 8. The cited passages were read; Van Brunt is in
+`~/lean-CKMA/ReferencesSuppl/`, Giaquinta–Hildebrandt in `~/lean-CKMA/References/`. Newcomb 1960, Suydam 1958 and Furth et al. 1963 are not available
 here and are cited through these books.
 
 ## Own arguments, to be checked by a reviewer
@@ -62,3 +61,78 @@ A second independent reader reviewed the parts that were rewritten after the fir
 definition of a principal solution allowed `v(d) = 0`, which made the criterion in §3.2 false (`cos
 x` on `(0, π)`); it now asks for `v ≠ 0` on `(a, d]`. The routes of §§4.3 and 4.4 were completed.
 The general power was confirmed for every real `α`.
+
+## Revision after the review, 28 December 2026
+
+Pins: Lean 4.37.0-rc1, Mathlib 9a422c5, Tau Ceti f98bd9c. `Suggested.lean` elaborates there, with 25
+`sorry` and one proved bridge (`isSolution_iff_isJacobi`). `check_sections.py --strict` on a copy of
+the roadmap tree reports nothing. The scripts are in
+`/export/scratch1/braams/claude-tmp/plasma/QuadraticFunctionalsWithSingularEndpoints/`.
+
+### Review items
+
+- §2.3, division by the solution: done. §§2.1, 1.3 and 1.1 give a positive solution near the singular
+  point, so a nonzero solution has at most one zero there (step 1 of the route).
+- §2.3, the branch with exponent `p₁` under limits only: done, without a trapping argument. The
+  Riccati equation gives a dichotomy for `t → −∞`. Existence is by reduction of order from a solution
+  of the other kind. Uniqueness is by the Wronskian, which is `x^{ν+o(1)}`. The dichotomy is a new
+  headline, `isSmall_and_tendsto_or`.
+- §2.3, asymptotic forms: the rate is kept. The contraction argument is replaced by one integration
+  of the Riccati equation and reduction of order, so `ContractingWith` is no longer a supplier. A new
+  check (`g = 1/log x`, solution `−log x`) shows that limits alone do not suffice.
+- §3.1: done. The hypotheses of the Lean form are in the README. The target is density in the
+  weighted norm (`exists_isTrial_weighted_lt`, replacing `exists_trial_sub_energy_lt`), and the
+  corollary is `energy_nonneg_of_isNonneg`, which is what §4.3 uses.
+- §4.1: done. The route passes from the pointwise equation to the integral system on `[ε, b']` with
+  `integral_eq_sub_of_hasDerivAt`, and then uses `Analysis/ODE/Caratheodory`.
+- Outer solution: called the normalized two-sided Dirichlet solution where it is introduced.
+- Reuse: the names, exponents and constants of `hardy_rpow_weight_le` and `hardy_tail_rpow_weight_le`
+  were checked at the pin (`p = 2`, `ε = α/2`, constant `4/(α − 1)²`). `radialHardy_weighted_remainder`
+  exists at the pin and is for `α = m + 2`; it is named in the scope section, with its sharpness
+  companion, and not used, since the general inequality is needed anyway.
+  `mul_wronskian_eq_of_sturmLiouville` exists at the pin and needs a differentiable coefficient, as
+  the review says.
+- Citing #3530 as pending: not done in the README, by the rule that open PRs are not named there.
+- UnboundedOperators is on main, not in `Completed/`. §4.8 has the half-line Hardy inequality, its
+  failure below `−1/4`, and the comparison of the principal-solution boundary condition with the
+  Friedrichs extension. It does not state a criterion for the sign of the form.
+
+### Own findings
+
+- §3.3 rested on §3.1, which needs `f > 0`, while §3.3 has only `f ≥ 0`. The route now uses a smooth
+  logarithmic cutoff and needs no smoothing step.
+- The smoothing of functions with a corner was used in §§1.2 and 3.1 without an owner. It is now the
+  headline `exists_isTrial_approx` in §1.1.
+- The route of §4.3 said that the terms `c/x` cancel. For `L₁ ≠ L₂` they leave `c log(L₂/L₁)`.
+- §3.2 had a definition of principal solutions without existence and uniqueness; both are now the
+  headline `exists_isPrincipal`.
+- §4.4: that outer solutions exist for nearby parameters is now a headline,
+  `eventually_exists_isOuterSolution`.
+- The prose consequence in §1.1 had no hypotheses. The check on `(0, 4)` there now uses the closed
+  interval, on which `sin(πx/4)` can be inserted in the identity.
+- The closing list of Mathlib `#check`s was removed.
+- Locators: Newcomb's criterion in Goedbloed et al. is on p. 289; Van Brunt, Theorems 10.4.3 and
+  10.4.6, pp. 236 and 237.
+- No statement of the draft was found to be false.
+
+### For the PR description
+
+- Open PR #3530, RegularSturmLiouvilleProblems (§§1.3–1.4 there: Sturm comparison and Picone's
+  identity for regular equations, as the review reports). No target is shared; §§1.2 and 1.3 here are
+  adjacent.
+- Open Mathlib PRs: a search of titles and descriptions for "Sturm-Liouville", "Riccati", "Picone"
+  and "second order linear ODE" on 28 December 2026 gave nothing.
+- Tau Ceti after the pin (main at `5b28ce2a597`), related and not a target here:
+  `Analysis/ODE/Sturm` (comparison, separation and simple zeros for a differentiable coefficient),
+  `Analysis/Calculus/Hardy/Radial/LogProfile` (`TauCeti.radialLogProfile`, the test functions of
+  §2.1), `Analysis/Calculus/Hardy/GroundState` and `Analysis/Calculus/Hardy/LogRemainder`
+  (the exact inverse-square weight in `n` dimensions), and `Analysis/Inequalities/Hardy/Interval`
+  (`TauCeti.hardy_integrableOn_Ioc_div_sq`, the step of §4.3 without extension by zero). Only the
+  module descriptions were read.
+
+### Not checked
+
+- §§2.3, 3.1, 3.2, 3.3, 4.3 and 4.4 rest on own arguments, checked by hand; nothing is proved in Lean.
+- The numbers were recomputed for §4.1 (Bessel functions), `q = 1/x`, the example of Harris, `e^{2π}`,
+  the zero of `J₀` and the energy in §1.1. The Riccati identity of §2.3 was checked with sympy.
+- #3530 itself was not read.

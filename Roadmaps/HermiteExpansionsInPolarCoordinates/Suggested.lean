@@ -1,44 +1,49 @@
 import Mathlib
+import TauCeti.Analysis.Matrix.CovariancePseudoInverse
+import TauCeti.RingTheory.MvPolynomial.Harmonic
+import TauCeti.RingTheory.MvPolynomial.JetPairing.Basic
+import TauCeti.RingTheory.Polynomial.Laguerre.Basic
 
 /-!
-Suggested statements for the roadmap `HermiteExpansionsInPolarCoordinates`.
-The roadmap is `README.md`; this file fixes the form of its main statements.
+# Suggested statements: Hermite expansions in polar coordinates
+
+`README.md` is the definitive specification of this roadmap. This file gives suggested forms of its
+definitions and main statements; it is not an exhaustive checklist, and the targets that the README
+states without a Lean name are targets of the same standing.
+
+The Laplacian, the polynomial `r²`, the harmonic polynomials, the Fischer pairing, the Laguerre
+polynomials and the pseudoinverse of a covariance matrix are those of Tau Ceti:
+`MvPolynomial.laplacian`, `MvPolynomial.normSq`, `MvPolynomial.harmonicSubmodule`,
+`MvPolynomial.jetPairing`, `Polynomial.laguerre` and `Matrix.covariancePseudoInverse`.
+
+The README also uses, from Mathlib, `Matrix.toMvPolynomial`,
+`MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`,
+`MeasureTheory.Measure.toSphere`, `MvPolynomial.IsHomogeneous`, `MvPolynomial.pderiv`,
+`ProbabilityTheory.HasGaussianLaw.indepFun_of_covariance_inner`, `ProbabilityTheory.HasLaw`,
+`ProbabilityTheory.IndepFun.hasGaussianLaw`, `ProbabilityTheory.map_pi_eq_stdGaussian`,
+`ProbabilityTheory.multivariateGaussian`, `ProbabilityTheory.stdGaussian`,
+`ProbabilityTheory.stdGaussian_map` and `fourierIntegral_gaussian`; and from Tau Ceti,
+`MvPolynomial.IsHomogeneous.laplacian_normSq_pow_mul`,
+`MvPolynomial.existsUnique_sum_normSq_pow_mul_eq`, `MvPolynomial.finrank_harmonicSubmodule`,
+`MvPolynomial.jetPairing_mul_X`, `MvPolynomial.jetPairing_subst_toMvPolynomial`,
+`MvPolynomial.laplacian_linearSubst_of_mul_transpose_eq_one`,
+`MvPolynomial.laplacian_normSq_pow_mul`, `Polynomial.hermite_aeval_mul_add_mul`,
+`Polynomial.integral_hermite_mul_hermite_gaussianReal`,
+`ProbabilityTheory.HasLaw.indepFun_gaussianResidual`,
+`TauCeti.Probability.integral_sub_smul_eq_sum_smul_integral_fderiv_multivariateGaussian`,
+`TauCeti.gaussianHermitePiBasis`, `TauCeti.hermiteHeat` and
+`TauCeti.laplaceBeltrami_harmonicSphereRestriction`.
+
+Three statements of §§1.1 and 1.2 have their proofs here, to be moved as they stand:
+`laplacian_pow_eq_zero`, `heatMap_eq_sum` and `jetPairing_normSq_mul`.
 -/
 
 open MeasureTheory ProbabilityTheory MvPolynomial
-open scoped ENNReal FourierTransform Matrix
+open scoped FourierTransform Matrix
 
 noncomputable section
 
 namespace TauCetiRoadmap.HermiteExpansionsInPolarCoordinates
-
-/-! ## Definitions of Tau Ceti, copied -/
-
-section Copied
-
-variable {σ R : Type*} [Fintype σ] [CommSemiring R]
-
-/-- Tau Ceti `MvPolynomial.laplacian`. -/
-def laplacian : MvPolynomial σ R →ₗ[R] MvPolynomial σ R :=
-  ∑ i, (pderiv i).toLinearMap ∘ₗ (pderiv i).toLinearMap
-
-variable (σ R) in
-/-- Tau Ceti `MvPolynomial.normSq`. -/
-def normSq : MvPolynomial σ R :=
-  ∑ i, X i ^ 2
-
-variable (σ R) in
-/-- Tau Ceti `MvPolynomial.harmonicSubmodule`. -/
-def harmonicSubmodule (d : ℕ) : Submodule R (MvPolynomial σ R) :=
-  homogeneousSubmodule σ R d ⊓ LinearMap.ker laplacian
-
-/-- Tau Ceti `Polynomial.laguerre`. -/
-def laguerre {R : Type*} [CommRing R] [Algebra ℚ R] (α : R) (n : ℕ) : Polynomial R :=
-  ∑ k ∈ Finset.range (n + 1),
-    ((-1 : R) ^ k * (((1 : ℚ) / ((n - k).factorial * k.factorial)) •
-      (ascPochhammer R (n - k)).smeval (α + k + 1))) • Polynomial.X ^ k
-
-end Copied
 
 /-! ## Layer 1: the heat operator on polynomials -/
 
@@ -46,14 +51,62 @@ section Algebra
 
 variable {σ τ R : Type*} [Fintype σ] [Fintype τ] [CommRing R] [Algebra ℚ R]
 
-/-- The operator `exp (t Δ)` on polynomials. The sum is finite, since `Δ` lowers the degree. -/
-def heatMap (t : R) (p : MvPolynomial σ R) : MvPolynomial σ R :=
-  ∑ k ∈ Finset.range (p.totalDegree + 1),
-    (((1 : ℚ) / k.factorial) • t ^ k) • (laplacian ^ k) p
+/-- The operator `exp (t Δ)` on polynomials. On a monomial of degree `n` the powers `Δ ^ k` with
+`k > n` vanish, so the exponential series is finite. -/
+def heatMap (t : R) : MvPolynomial σ R →ₗ[R] MvPolynomial σ R :=
+  (basisMonomials σ R).constr R fun d =>
+    ∑ k ∈ Finset.range (d.degree + 1),
+      (((1 : ℚ) / k.factorial) • t ^ k) • (laplacian ^ k) (monomial d 1)
 
 /-- The Hermite map `exp (-Δ / 2)`. -/
-def hermiteMap (p : MvPolynomial σ R) : MvPolynomial σ R :=
-  heatMap (algebraMap ℚ R (-1 / 2)) p
+def hermiteMap : MvPolynomial σ R →ₗ[R] MvPolynomial σ R :=
+  heatMap (algebraMap ℚ R (-1 / 2))
+
+omit [Algebra ℚ R] in
+/-- §1.1. The Laplacian is nilpotent on the polynomials of bounded degree. -/
+theorem laplacian_pow_eq_zero {p : MvPolynomial σ R} {n k : ℕ} (hp : p.IsHomogeneous n)
+    (hk : n < k) : (laplacian ^ k) p = 0 := by
+  induction k generalizing n p with
+  | zero => omega
+  | succ k ih =>
+    rw [pow_succ, mul_apply_eq_comp]
+    rcases Nat.lt_or_ge n 2 with h | h
+    · rw [hp.laplacian_eq_zero_of_le_one (by omega), map_zero]
+    · exact ih hp.laplacian (by omega)
+
+/-- §1.1. The exponential series, cut at any bound for the degree. -/
+theorem heatMap_eq_sum (t : R) {N : ℕ} {p : MvPolynomial σ R} (hp : p.totalDegree ≤ N) :
+    heatMap t p = ∑ k ∈ Finset.range (N + 1),
+      (((1 : ℚ) / k.factorial) • t ^ k) • (laplacian ^ k) p := by
+  have key : ∀ d : σ →₀ ℕ, d.degree ≤ N → heatMap t (monomial d (1 : R)) =
+      ∑ k ∈ Finset.range (N + 1),
+        (((1 : ℚ) / k.factorial) • t ^ k) • (laplacian ^ k) (monomial d (1 : R)) := by
+    intro d hd
+    have h1 : heatMap t (monomial d (1 : R)) = ∑ k ∈ Finset.range (d.degree + 1),
+        (((1 : ℚ) / k.factorial) • t ^ k) • (laplacian ^ k) (monomial d (1 : R)) := by
+      have := (basisMonomials σ R).constr_basis R (fun d : σ →₀ ℕ =>
+        ∑ k ∈ Finset.range (d.degree + 1),
+          (((1 : ℚ) / k.factorial) • t ^ k) • (laplacian ^ k) (monomial d (1 : R))) d
+      rwa [coe_basisMonomials] at this
+    rw [h1]
+    refine Finset.sum_subset (Finset.range_mono (by omega)) fun k _ hk => ?_
+    rw [laplacian_pow_eq_zero (isHomogeneous_monomial (n := d.degree) (1 : R) rfl)
+      (by simpa using hk), smul_zero]
+  have hdeg : ∀ d ∈ p.support, d.degree ≤ N := fun d hd =>
+    (show d.degree ≤ p.totalDegree from le_totalDegree hd).trans hp
+  have hsum : ∀ L : MvPolynomial σ R →ₗ[R] MvPolynomial σ R,
+      L p = ∑ d ∈ p.support, p.coeff d • L (monomial d 1) := by
+    intro L
+    conv_lhs => rw [p.as_sum]
+    simp only [map_sum]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [← map_smul, smul_monomial, smul_eq_mul, mul_one]
+  rw [hsum (heatMap t), Finset.sum_congr rfl fun d hd => by rw [key d (hdeg d hd)]]
+  simp only [Finset.smul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [hsum (laplacian ^ k), Finset.smul_sum]
+  exact Finset.sum_congr rfl fun d _ => smul_comm _ _ _
 
 /-- §1.1. The group law. -/
 theorem heatMap_heatMap (s t : R) (p : MvPolynomial σ R) :
@@ -66,21 +119,30 @@ theorem hermiteMap_prod_X_pow (α : σ → ℕ) :
       ∏ i, Polynomial.aeval (X i) (Polynomial.hermite (α i)) := by
   sorry
 
-/-- §1.1. Matrices with orthonormal rows commute with the Hermite map. -/
-theorem hermiteMap_aeval_of_mul_transpose_eq_one [DecidableEq σ] (A : Matrix σ τ R)
-    (hA : A * Aᵀ = 1) (p : MvPolynomial σ R) :
-    hermiteMap (aeval (fun i => ∑ j, C (A i j) * X j : σ → MvPolynomial τ R) p) =
-      aeval (fun i => ∑ j, C (A i j) * X j : σ → MvPolynomial τ R) (hermiteMap p) := by
+/-- §1.1. Substitutions along a matrix with orthonormal rows commute with the Hermite map. -/
+theorem hermiteMap_aeval_toMvPolynomial [DecidableEq σ] (A : Matrix σ τ R) (hA : A * Aᵀ = 1)
+    (p : MvPolynomial σ R) :
+    hermiteMap (aeval A.toMvPolynomial p) = aeval A.toMvPolynomial (hermiteMap p) := by
   sorry
 
-/-- The Fischer pairing `p(∂) q` at the origin. -/
-def fischer (p q : MvPolynomial σ R) : R :=
-  ∑ m ∈ p.support, p.coeff m * q.coeff m * ((∏ i, (m i).factorial : ℕ) : R)
-
-/-- §1.2. Multiplication by `r²` is adjoint to the Laplacian. -/
-theorem fischer_normSq_mul (p q : MvPolynomial σ R) :
-    fischer (normSq σ R * p) q = fischer p (laplacian q) := by
-  sorry
+omit [Algebra ℚ R] in
+/-- §1.2. Multiplication by `r²` is adjoint to the Laplacian for the Fischer pairing. -/
+theorem jetPairing_normSq_mul (p q : MvPolynomial σ R) :
+    jetPairing (normSq σ R * p) (q : MvPowerSeries σ R) =
+      jetPairing p (laplacian q : MvPolynomial σ R) := by
+  have h : ∀ i : σ, jetPairing (X i ^ 2 * p) (q : MvPowerSeries σ R) =
+      jetPairing p ((pderiv i (pderiv i q) : MvPolynomial σ R) : MvPowerSeries σ R) := by
+    intro i
+    rw [show X i ^ 2 * p = p * X i * X i by ring, jetPairing_mul_X, jetPairing_mul_X]
+    congr 2
+    ext d
+    simp [MvPowerSeries.coeff_pderiv, MvPolynomial.coeff_pderiv]
+  rw [normSq_def, Finset.sum_mul, map_sum, LinearMap.sum_apply, laplacian_apply]
+  simp only [h]
+  rw [← map_sum]
+  congr 1
+  ext d
+  simp
 
 /-- §1.3. The Hermite map of `r^(2n) h` for a harmonic polynomial `h`. -/
 theorem hermiteMap_normSq_pow_mul (n l : ℕ) {h : MvPolynomial σ R}
@@ -88,13 +150,13 @@ theorem hermiteMap_normSq_pow_mul (n l : ℕ) {h : MvPolynomial σ R}
     hermiteMap (normSq σ R ^ n * h) =
       C ((-2) ^ n * (n.factorial : R)) *
         (Polynomial.aeval (C (algebraMap ℚ R (1 / 2)) * normSq σ R)
-          (laguerre (algebraMap ℚ R (l + (Fintype.card σ : ℚ) / 2 - 1)) n) * h) := by
+          (Polynomial.laguerre (algebraMap ℚ R (l + (Fintype.card σ : ℚ) / 2 - 1)) n) * h) := by
   sorry
 
 /-- §1.4. The radial Laguerre polynomial as a sum of products of Hermite polynomials. -/
 theorem laguerre_normSq_eq_sum_hermite [DecidableEq σ] (n : ℕ) :
     C ((-2) ^ n) * Polynomial.aeval (C (algebraMap ℚ R (1 / 2)) * normSq σ R)
-        (laguerre (algebraMap ℚ R ((Fintype.card σ : ℚ) / 2 - 1)) n) =
+        (Polynomial.laguerre (algebraMap ℚ R ((Fintype.card σ : ℚ) / 2 - 1)) n) =
       ∑ β ∈ Finset.piAntidiag (Finset.univ : Finset σ) n,
         ∏ i, C (algebraMap ℚ R (1 / (β i).factorial)) *
           Polynomial.aeval (X i) (Polynomial.hermite (2 * β i)) := by
@@ -110,7 +172,7 @@ variable {σ : Type*} [Fintype σ]
 
 /-- The function `L_n^{(l + d/2 - 1)}(|x|²/2) h(x)`. -/
 def laguerreHarmonic (n l : ℕ) (h : MvPolynomial σ ℝ) (x : EuclideanSpace ℝ σ) : ℝ :=
-  (laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval (‖x‖ ^ 2 / 2) * eval x.ofLp h
+  (Polynomial.laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval (‖x‖ ^ 2 / 2) * eval x.ofLp h
 
 /-- §1.2. The heat operator as a Gaussian average. -/
 theorem integral_eval_add_stdGaussian (p : MvPolynomial σ ℝ) {t : ℝ} (ht : 0 ≤ t)
@@ -122,7 +184,7 @@ theorem integral_eval_add_stdGaussian (p : MvPolynomial σ ℝ) {t : ℝ} (ht : 
 /-- §1.2. The Hermite map is isometric from the Fischer pairing to the Gaussian `L²`. -/
 theorem integral_hermiteMap_mul_hermiteMap (p q : MvPolynomial σ ℝ) :
     ∫ x, eval x.ofLp (hermiteMap p) * eval x.ofLp (hermiteMap q)
-      ∂stdGaussian (EuclideanSpace ℝ σ) = fischer p q := by
+      ∂stdGaussian (EuclideanSpace ℝ σ) = jetPairing p (q : MvPowerSeries σ ℝ) := by
   sorry
 
 /-- §2.1. Orthogonality and norms, with the mean over the unit sphere. -/
@@ -140,16 +202,34 @@ theorem integral_laguerreHarmonic_mul [Nonempty σ] (n m l l' : ℕ) {h h' : MvP
 
 /-- §2.2. The polar Hilbert basis. -/
 theorem exists_hilbertBasis_laguerreHarmonic (𝕜 : Type*) [RCLike 𝕜] [Nonempty σ] {κ : ℕ → Type*}
-    (b : ∀ l, Module.Basis (κ l) ℝ (harmonicSubmodule σ ℝ l))
+    [∀ l, DecidableEq (κ l)] (b : ∀ l, Module.Basis (κ l) ℝ (harmonicSubmodule σ ℝ l))
     (hb : ∀ l i j, ⨍ y : Metric.sphere (0 : EuclideanSpace ℝ σ) 1,
       eval y.1.ofLp (b l i : MvPolynomial σ ℝ) * eval y.1.ofLp (b l j : MvPolynomial σ ℝ)
         ∂(volume : Measure (EuclideanSpace ℝ σ)).toSphere =
-      Set.indicator {i} (fun _ => (1 : ℝ)) j) :
+      if i = j then 1 else 0) :
     ∃ B : HilbertBasis (ℕ × Σ l, κ l) 𝕜 (Lp 𝕜 2 (stdGaussian (EuclideanSpace ℝ σ))),
       ∀ n l i, B (n, ⟨l, i⟩) =ᵐ[stdGaussian (EuclideanSpace ℝ σ)] fun x =>
         ((√(n.factorial * Real.Gamma (Fintype.card σ / 2) /
             (2 ^ l * Real.Gamma (n + l + Fintype.card σ / 2))) *
           laguerreHarmonic n l (b l i) x : ℝ) : 𝕜) := by
+  sorry
+
+/-- §2.3. The polar Hilbert basis for Lebesgue measure. -/
+theorem exists_hilbertBasis_laguerreHarmonic_volume (𝕜 : Type*) [RCLike 𝕜] [Nonempty σ]
+    {κ : ℕ → Type*} [∀ l, DecidableEq (κ l)]
+    (b : ∀ l, Module.Basis (κ l) ℝ (harmonicSubmodule σ ℝ l))
+    (hb : ∀ l i j, ⨍ y : Metric.sphere (0 : EuclideanSpace ℝ σ) 1,
+      eval y.1.ofLp (b l i : MvPolynomial σ ℝ) * eval y.1.ofLp (b l j : MvPolynomial σ ℝ)
+        ∂(volume : Measure (EuclideanSpace ℝ σ)).toSphere =
+      if i = j then 1 else 0) :
+    ∃ B : HilbertBasis (ℕ × Σ l, κ l) 𝕜 (Lp 𝕜 2 (volume : Measure (EuclideanSpace ℝ σ))),
+      ∀ n l i, B (n, ⟨l, i⟩) =ᵐ[volume] fun x =>
+        ((√(2 ^ ((Fintype.card σ : ℝ) / 2) * (4 * Real.pi) ^ l * n.factorial *
+            Real.Gamma (Fintype.card σ / 2) /
+            (2 ^ l * Real.Gamma (n + l + Fintype.card σ / 2))) *
+          ((Polynomial.laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval
+              (2 * Real.pi * ‖x‖ ^ 2) *
+            eval x.ofLp (b l i : MvPolynomial σ ℝ) * Real.exp (-Real.pi * ‖x‖ ^ 2)) : ℝ) : 𝕜) := by
   sorry
 
 end Gaussian
@@ -174,58 +254,60 @@ theorem eigen_iff_exists_laguerre_mul_harmonic [Nonempty σ] (n l : ℕ) (p : Mv
         angularLaplacian p = -C ((l : ℝ) * (l + Fintype.card σ - 2)) * p) ↔
       ∃ h ∈ harmonicSubmodule σ ℝ l, p =
         Polynomial.aeval (C (1 / 2 : ℝ) * normSq σ ℝ)
-          (laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n) * h := by
+          (Polynomial.laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n) * h := by
   sorry
 
-/-- §3.2. The exponential moments of a Hermite polynomial. -/
-theorem integral_hermiteMap_mul_cexp {k : ℕ} {p : MvPolynomial σ ℝ} (hp : p.IsHomogeneous k)
-    (ξ : EuclideanSpace ℝ σ) :
-    ∫ x, (eval x.ofLp (hermiteMap p) : ℂ) * Complex.exp (-(inner ℝ ξ x : ℂ) * Complex.I)
+/-- §3.2. The exponential moments of a Hermite polynomial, for complex frequencies. -/
+theorem integral_hermiteMap_mul_cexp (p : MvPolynomial σ ℝ) (ζ : σ → ℂ) :
+    ∫ x, (eval x.ofLp (hermiteMap p) : ℂ) * Complex.exp (∑ i, ζ i * (x i : ℂ))
         ∂stdGaussian (EuclideanSpace ℝ σ) =
-      (-Complex.I) ^ k * (eval ξ.ofLp p : ℂ) * Complex.exp (-(‖ξ‖ : ℂ) ^ 2 / 2) := by
+      aeval ζ p * Complex.exp ((∑ i, ζ i ^ 2) / 2) := by
   sorry
 
 /-- §3.2. The polar Hermite functions are eigenfunctions of the Fourier transform. -/
 theorem fourier_laguerre_mul_harmonic (n l : ℕ) {h : MvPolynomial σ ℝ}
     (hh : h ∈ harmonicSubmodule σ ℝ l) (ξ : EuclideanSpace ℝ σ) :
     𝓕 (fun x : EuclideanSpace ℝ σ =>
-        (((laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval (2 * Real.pi * ‖x‖ ^ 2) *
+        (((Polynomial.laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval (2 * Real.pi * ‖x‖ ^ 2) *
           eval x.ofLp h * Real.exp (-Real.pi * ‖x‖ ^ 2) : ℝ) : ℂ)) ξ =
       (-Complex.I) ^ (2 * n + l) *
-        (((laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval (2 * Real.pi * ‖ξ‖ ^ 2) *
+        (((Polynomial.laguerre ((l : ℝ) + Fintype.card σ / 2 - 1) n).eval (2 * Real.pi * ‖ξ‖ ^ 2) *
           eval ξ.ofLp h * Real.exp (-Real.pi * ‖ξ‖ ^ 2) : ℝ) : ℂ) := by
   sorry
 
 /-- §3.3. The generating function of the Laguerre polynomials. -/
 theorem hasSum_laguerre_mul_pow {a r x : ℝ} (hr : |r| < 1) :
-    HasSum (fun n : ℕ => (laguerre a n).eval x * r ^ n)
+    HasSum (fun n : ℕ => (Polynomial.laguerre a n).eval x * r ^ n)
       ((1 - r) ^ (-a - 1) * Real.exp (-x * r / (1 - r))) := by
   sorry
 
-/-- §3.3. The Hille–Hardy formula, with the series of the modified Bessel function written out. -/
+/-- §3.3. The Hille–Hardy formula, with the series of the modified Bessel function written out.
+`Real.Gamma` is `0` at its poles, so the terms with a pole vanish. -/
 theorem hasSum_hilleHardy {a r x y : ℝ} (hr : |r| < 1) :
-    HasSum (fun n : ℕ => (n.factorial : ℝ) / Real.Gamma (n + a + 1) *
-        (laguerre a n).eval x * (laguerre a n).eval y * r ^ n)
-      ((1 - r) ^ (-a - 1) * Real.exp (-(x + y) * r / (1 - r)) *
-        ∑' m : ℕ, (x * y * r / (1 - r) ^ 2) ^ m /
-          ((m.factorial : ℝ) * Real.Gamma (m + a + 1))) := by
+    Summable (fun m : ℕ => (x * y * r / (1 - r) ^ 2) ^ m /
+        ((m.factorial : ℝ) * Real.Gamma (m + a + 1))) ∧
+      HasSum (fun n : ℕ => (n.factorial : ℝ) / Real.Gamma (n + a + 1) *
+          (Polynomial.laguerre a n).eval x * (Polynomial.laguerre a n).eval y * r ^ n)
+        ((1 - r) ^ (-a - 1) * Real.exp (-(x + y) * r / (1 - r)) *
+          ∑' m : ℕ, (x * y * r / (1 - r) ^ 2) ^ m /
+            ((m.factorial : ℝ) * Real.Gamma (m + a + 1))) := by
   sorry
 
 end Operators
 
 /-! ## Layer 4: two Gaussian vectors -/
 
-section Two
+section Brackets
 
-variable {σ : Type*} [Fintype σ]
+variable {R : Type*} [CommRing R]
 
 /-- The coefficient of `x^j y^(m+n-j)` in `(c x + s y)^m (-s x + c y)^n`. -/
-def rotationBracket (c s : ℝ) (m n j : ℕ) : ℝ :=
+def rotationBracket (c s : R) (m n j : ℕ) : R :=
   ((Polynomial.C c * Polynomial.X + Polynomial.C s) ^ m *
     (-Polynomial.C s * Polynomial.X + Polynomial.C c) ^ n).coeff j
 
 /-- §4.1. The product of two Hermite polynomials in rotated variables. -/
-theorem hermite_mul_hermite_rotation {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1) (m n : ℕ) (x y : ℝ) :
+theorem hermite_mul_hermite_rotation {c s : R} (hcs : c ^ 2 + s ^ 2 = 1) (m n : ℕ) (x y : R) :
     Polynomial.aeval (c * x + s * y) (Polynomial.hermite m) *
         Polynomial.aeval (-s * x + c * y) (Polynomial.hermite n) =
       ∑ j ∈ Finset.range (m + n + 1), rotationBracket c s m n j *
@@ -234,12 +316,18 @@ theorem hermite_mul_hermite_rotation {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1) (m n 
   sorry
 
 /-- §4.1. The brackets of a fixed total degree form an orthogonal matrix, after normalization. -/
-theorem sum_rotationBracket_mul {c s : ℝ} (hcs : c ^ 2 + s ^ 2 = 1) {N m m' : ℕ} (hm : m ≤ N)
+theorem sum_rotationBracket_mul {c s : R} (hcs : c ^ 2 + s ^ 2 = 1) {N m m' : ℕ} (hm : m ≤ N)
     (hm' : m' ≤ N) :
-    ∑ j ∈ Finset.range (N + 1), (j.factorial * (N - j).factorial : ℝ) *
+    ∑ j ∈ Finset.range (N + 1), (j.factorial * (N - j).factorial : R) *
         rotationBracket c s m (N - m) j * rotationBracket c s m' (N - m') j =
-      if m = m' then (m.factorial * (N - m).factorial : ℝ) else 0 := by
+      if m = m' then (m.factorial * (N - m).factorial : R) else 0 := by
   sorry
+
+end Brackets
+
+section Two
+
+variable {σ : Type*} [Fintype σ]
 
 /-- §4.2. A function of the difference, integrated against two Hermite polynomials. -/
 theorem integral_comp_sub_mul_hermiteMap {j k : ℕ} {p q : MvPolynomial σ ℝ}
@@ -255,23 +343,23 @@ theorem integral_comp_sub_mul_hermiteMap {j k : ℕ} {p q : MvPolynomial σ ℝ}
 variable [DecidableEq σ] {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {U V : Ω → EuclideanSpace ℝ σ}
 
-/-- §4.3. The barycentre of two independent Gaussian vectors is independent of their difference. -/
-theorem indepFun_barycentre_sub {m₁ m₂ : EuclideanSpace ℝ σ} {S₁ S₂ : Matrix σ σ ℝ}
-    (hS₁ : S₁.PosSemidef) (hS₂ : S₂.PosSemidef) (hS : (S₁ + S₂).PosDef)
-    (hU : HasLaw U (multivariateGaussian m₁ S₁) P) (hV : HasLaw V (multivariateGaussian m₂ S₂) P)
+/-- §4.3. The barycentre of two independent Gaussian vectors: its law, and its independence of the
+difference. The covariance matrices, and their sum, may be singular. -/
+theorem indepFun_barycentre_sub {u₁ u₂ : EuclideanSpace ℝ σ} {S₁ S₂ K : Matrix σ σ ℝ}
+    (hS₁ : S₁.PosSemidef) (hS₂ : S₂.PosSemidef)
+    (hK : K = S₁ * (S₁ + S₂).covariancePseudoInverse)
+    (hU : HasLaw U (multivariateGaussian u₁ S₁) P) (hV : HasLaw V (multivariateGaussian u₂ S₂) P)
     (hUV : IndepFun U V P) :
-    IndepFun (fun ω => U ω - Matrix.toEuclideanLin (S₁ * (S₁ + S₂)⁻¹) (U ω - V ω))
-        (fun ω => U ω - V ω) P ∧
-      HasLaw (fun ω => U ω - Matrix.toEuclideanLin (S₁ * (S₁ + S₂)⁻¹) (U ω - V ω))
-        (multivariateGaussian (m₁ - Matrix.toEuclideanLin (S₁ * (S₁ + S₂)⁻¹) (m₁ - m₂))
-          (S₁ - S₁ * (S₁ + S₂)⁻¹ * S₁)) P := by
+    IndepFun (fun ω => U ω - K.toEuclideanLin (U ω - V ω)) (fun ω => U ω - V ω) P ∧
+      HasLaw (fun ω => U ω - K.toEuclideanLin (U ω - V ω))
+        (multivariateGaussian (u₁ - K.toEuclideanLin (u₁ - u₂)) (S₁ - K * S₁)) P := by
   sorry
 
-/-- §4.3. Only the weights inverse to the variances give independence. -/
-theorem indepFun_smul_add_smul_sub_iff [Nonempty σ] {m₁ m₂ : EuclideanSpace ℝ σ} {v₁ v₂ : ℝ}
+/-- §4.3. For scalar covariances `a U + b V` is independent of `U - V` only if `a v₁ = b v₂`. -/
+theorem indepFun_smul_add_smul_sub_iff [Nonempty σ] {u₁ u₂ : EuclideanSpace ℝ σ} {v₁ v₂ : ℝ}
     (hv₁ : 0 ≤ v₁) (hv₂ : 0 ≤ v₂)
-    (hU : HasLaw U (multivariateGaussian m₁ (v₁ • (1 : Matrix σ σ ℝ))) P)
-    (hV : HasLaw V (multivariateGaussian m₂ (v₂ • (1 : Matrix σ σ ℝ))) P)
+    (hU : HasLaw U (multivariateGaussian u₁ (v₁ • (1 : Matrix σ σ ℝ))) P)
+    (hV : HasLaw V (multivariateGaussian u₂ (v₂ • (1 : Matrix σ σ ℝ))) P)
     (hUV : IndepFun U V P) (a b : ℝ) :
     IndepFun (fun ω => a • U ω + b • V ω) (fun ω => U ω - V ω) P ↔ a * v₁ = b * v₂ := by
   sorry
@@ -308,24 +396,5 @@ theorem harmonicProjection_spec {R : Type*} [CommRing R] [Algebra ℚ R] [Nonemp
   sorry
 
 end Tensors
-
-/-! ## Names used from Mathlib -/
-
-#check @ProbabilityTheory.stdGaussian
-#check @ProbabilityTheory.multivariateGaussian
-#check @ProbabilityTheory.multivariateGaussian_of_not_posSemidef
-#check @ProbabilityTheory.stdGaussian_map
-#check @ProbabilityTheory.HasGaussianLaw.iIndepFun_of_covariance_inner
-#check @ProbabilityTheory.HasLaw
-#check @MeasureTheory.Measure.toSphere
-#check @MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd
-#check @MvPolynomial.IsHomogeneous
-#check @MvPolynomial.pderiv
-#check @Polynomial.hermite
-#check @HilbertBasis
-#check @iteratedFDeriv
-#check @fourierIntegral_gaussian
-#check @Real.Gamma
-#check @Complex.besselJ
 
 end TauCetiRoadmap.HermiteExpansionsInPolarCoordinates

@@ -53,13 +53,14 @@ reflection and dilation rules.
 The prose headlines of the README, and why each is prose: the transform of `|x|^{−α}` for
 complex `0 < Re α < n` and the value `u₀` (one instance each of `fourier_rieszDistribution` and of
 the definition); the residues of `∫ |x|^z φ` (a corollary of `rieszDistribution_apply` and
-`differentiable_rieszDistribution_apply` with the poles of `Γ`); polynomial and
-logarithmic factors and the exchange rule for
-distributions (instances of the statements of 2.4 and of
-`TemperedDistribution.integral_smul_schwartzConvolution`); the powers of the Laplacian and the
-logarithm (iteration and the derivative in `z` of `laplacian_rieszDistribution`); convolution with
-a principal value (`tendsto_integral_sphericalFinitePart` at a translate); the second derivatives
-of the Newtonian kernel and the projection kernel (`lineDerivOp_inner_div_norm_pow` with constants);
+`differentiable_rieszDistribution_apply` with the poles of `Γ`); polynomial and logarithmic
+factors (elementary bounds that give the hypotheses of the theorems of §2.4); the powers of the
+Laplacian and the logarithm (iteration and the derivative in `z` of
+`laplacian_rieszDistribution`); the radius of subtraction, the first pole of `|x|^z` and convolution
+with a principal value (corollaries of `sphericalFinitePart_apply` and
+`tendsto_integral_sphericalFinitePart`); the second derivatives of the Newtonian kernel and the
+projection kernel (`lineDerivOp_inner_div_norm_pow` with constants, and Tau Ceti's weak
+derivatives); the homogeneity of the symbol for `∫ Ω = 0` (a property of `log`);
 the transforms of `sgn`, of the
 Heaviside function and of `(x ± i0)⁻¹` (linear combinations of `fourier_principalValueInv`, the
 transforms of `δ₀` and `1`, and the Sokhotski–Plemelj limits); the explicit formula for the entire
@@ -72,7 +73,7 @@ roadmap.
 noncomputable section
 
 open MeasureTheory Filter Topology Module Set Complex
-open scoped Real FourierTransform InnerProductSpace SchwartzMap ContDiff ENNReal LineDeriv Laplacian
+open scoped Real FourierTransform InnerProductSpace SchwartzMap ContDiff ENNReal
 
 namespace TauCetiRoadmap.TemperedDistributionsHomogeneousAndPrincipalValue
 
@@ -353,6 +354,10 @@ end Paired
 
 /-! ### 2.5 Derivatives of the Riesz family -/
 
+section RieszDerivatives
+
+open scoped LineDeriv Laplacian
+
 /-- **Multiplication by `|x|²`** (README §2.5): `|x|² u_z = (z + n)/(2π) u_{z+2}`. -/
 theorem smulLeftCLM_norm_sq_rieszDistribution (z : ℂ) :
     smulLeftCLM ℂ (fun x : V => ((‖x‖ ^ 2 : ℝ) : ℂ)) (rieszDistribution V z) =
@@ -372,9 +377,13 @@ theorem laplacian_rieszDistribution (z : ℂ) :
     Δ (rieszDistribution V z) = (2 * π * z) • rieszDistribution V (z - 2) := by
   sorry
 
-/-! ### 2.6 Distributions of degree `−n` -/
+end RieszDerivatives
+
+/-! ### 2.6 Principal values and finite parts of degree `−n` -/
 
 section Degree
+
+open scoped LineDeriv
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [CompleteSpace F]
 
@@ -471,10 +480,15 @@ def sphericalSymbol (ξ : V) : F :=
       (π / 2 * SignType.sign ⟪ξ, (θ : V)⟫_ℝ : ℝ) * I : ℂ) • Ω θ ∂(volume : Measure V).toSphere
 
 include hΩ in
-/-- **The transform** (README §2.8): `𝓕` of the finite part is the function `sphericalSymbol Ω`. -/
+/-- **The transform** (README §2.8): the integral that defines `sphericalSymbol Ω ξ` converges
+absolutely for almost every `ξ`, the function `sphericalSymbol Ω` is integrable against
+`(1 + |ξ|²)^{−(n+1)}`, and its distribution is `𝓕` of the finite part. -/
 theorem fourier_sphericalFinitePart :
-    𝓕 (sphericalFinitePart Ω) =
-      ofIntegrableWeighted (sphericalSymbol Ω) (finrank ℝ V + 1) := by
+    (∀ᵐ ξ : V, Integrable (fun θ : Metric.sphere (0 : V) 1 =>
+        ((Real.log |⟪ξ, (θ : V)⟫_ℝ| : ℝ) : ℂ) • Ω θ) (volume : Measure V).toSphere) ∧
+      Integrable (fun ξ : V => ((1 + ‖ξ‖ ^ 2) ^ (finrank ℝ V + 1))⁻¹ • sphericalSymbol Ω ξ) ∧
+      𝓕 (sphericalFinitePart Ω) =
+        ofIntegrableWeighted (sphericalSymbol Ω) (finrank ℝ V + 1) := by
   sorry
 
 /-- **Smoothness off the origin** (README §2.8): away from `0` the distribution is a function of
@@ -674,6 +688,8 @@ end Comb
 #check @MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd
 #check @Real.eulerMascheroniConstant_eq_neg_deriv
 #check @TemperedDistribution.integral_smul_schwartzConvolution
+#check @TemperedDistribution.fderiv_schwartzConvolution_apply
+#check @TemperedDistribution.schwartzConvolution_lineDerivOp_left
 #check @TemperedDistribution.fourier_apply
 #check @TemperedDistribution.fourier_delta_zero
 #check @TemperedDistribution.lineDerivOp_fourier_eq

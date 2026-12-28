@@ -1,10 +1,13 @@
 import Mathlib
+import TauCeti.Analysis.Calculus.FDeriv.Adjugate
 
 /-!
-# Suggested statements: transport theorems for moving domains and level sets
+# Transport theorems for moving domains and level sets: suggested statements
 
-`README.md` is the roadmap. This file records possible Lean forms of its headline statements, to
-show that they can be stated over Mathlib. Names and forms are suggestions.
+The roadmap is `README.md`, and it is definitive. This file gives suggested Lean forms of the
+statements that carry a Lean name there. It is not an exhaustive checklist: the other statements
+of the README are targets as well. The one declaration with a proof is the form of Tau Ceti's
+identity that §1.1 uses.
 -/
 
 noncomputable section
@@ -37,7 +40,31 @@ def cube (n : ℕ) : Set (Fin n → ℝ) := Icc 0 1
 
 /-! ## Layer 1: cofactors and moving coordinates -/
 
-/-- §1.1 -/
+/-- §1.1. Piola's identity for the derivative of a map, from Tau Ceti. -/
+theorem sum_fderiv_adjugate_jacobian {X : (ι → ℝ) → ι → ℝ} {z : ι → ℝ}
+    (hX : ContDiffAt ℝ 2 X z) (i : ι) :
+    ∑ j, fderiv ℝ (fun y ↦ (jacobian X y).adjugate j i) z (Pi.single j 1) = 0 := by
+  have hd : DifferentiableAt ℝ (fderiv ℝ X) z :=
+    (hX.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hA (k l : ι) : HasFDerivAt (fun y ↦ fderiv ℝ X y (Pi.single k 1) l)
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) l).comp
+        (ContinuousLinearMap.apply ℝ (ι → ℝ) (Pi.single k (1 : ℝ)))).comp
+          (fderiv ℝ (fderiv ℝ X) z)) z := by
+    have := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) l).comp
+      (ContinuousLinearMap.apply ℝ (ι → ℝ) (Pi.single k (1 : ℝ)))).hasFDerivAt.comp z
+        hd.hasFDerivAt
+    exact this
+  have hs := hX.isSymmSndFDerivAt (by simp)
+  have h := Matrix.sum_fderiv_adjugate_eq_zero_of_comm (fun y ↦ (jacobian X y).transpose)
+    (fun j ↦ Pi.single j (1 : ℝ)) z (fun k l ↦ (hA k l).differentiableAt)
+    (fun j k l ↦ by
+      change fderiv ℝ (fun y ↦ fderiv ℝ X y (Pi.single k 1) l) z _ =
+        fderiv ℝ (fun y ↦ fderiv ℝ X y (Pi.single j 1) l) z _
+      rw [(hA k l).fderiv, (hA j l).fderiv]
+      exact congrFun (hs.eq (Pi.single j 1) (Pi.single k 1)) l) i
+  simpa only [← Matrix.adjugate_transpose, Matrix.transpose_apply] using h
+
+/-- §1.1. The Piola transform. -/
 theorem dv_adjugate_mulVec {X a : (ι → ℝ) → ι → ℝ} {z : ι → ℝ} (hX : ContDiffAt ℝ 2 X z)
     (ha : DifferentiableAt ℝ a (X z)) :
     dv (fun z ↦ (jacobian X z).adjugate *ᵥ a (X z)) z = (jacobian X z).det * dv a (X z) := by
@@ -90,7 +117,7 @@ structure IsMotion {P F : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] [Nor
 section Forms
 
 variable {k : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
-  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
   {X V : ℝ → (Fin k → ℝ) → F} {S : Set ℝ} {W : Set (ℝ × F)} {η : ℝ → F → F [⋀^Fin k]→L[ℝ] G}
 
 /-- §3.1. The integral of a form over a moving cube; the last sum is over the pairs of faces. -/
@@ -175,7 +202,8 @@ section LevelSets
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- The integral of `f / |∇Φ|` over the level set `Φ = c`. -/
+/-- The integral of `f / |∇Φ|` over the level set `Φ = c`, with the Hausdorff measure of codimension
+one. -/
 def levelIntegral (Φ f : E → ℝ) (c : ℝ) : ℝ :=
   ∫ x in Φ ⁻¹' {c}, f x / ‖gradient Φ x‖
     ∂(Measure.euclideanHausdorffMeasure (Module.finrank ℝ E - 1))
@@ -260,7 +288,7 @@ end Moving
 
 end LevelSets
 
-/-! ## Layer 5: nested surfaces in periodic coordinates -/
+/-! ## Layer 5: families of tori in periodic coordinates -/
 
 /-- The Jacobian determinant of a family of hypersurfaces with the parameter `r`. -/
 def shellJacobian (X : ℝ → (Fin n → ℝ) → Fin (n + 1) → ℝ) (r : ℝ) (z : Fin n → ℝ) : ℝ :=
@@ -285,38 +313,48 @@ theorem hasDerivAt_flux_shell {X V : ℝ → (Fin n → ℝ) → Fin (n + 1) →
       (∫ z in cube n, shellJacobian X r z * dv a (X r z)) r := by
   sorry
 
-/-- §5.2. `O` is an open set of pairs `(t, r)`. -/
-theorem deriv_add_deriv_eq_of_moving_shell {X : ℝ → ℝ → (Fin n → ℝ) → Fin (n + 1) → ℝ}
-    {O : Set (ℝ × ℝ)} {W : Set (ℝ × (Fin (n + 1) → ℝ))} (hO : IsOpen O) (hW : IsOpen W)
+/-- The flux through the surface `r` at the time `t` of `Γ` relative to the motion of the surface,
+that is of `Γ - ρ ∂ₜX`. -/
+def relativeFlux (X : ℝ → ℝ → (Fin n → ℝ) → Fin (n + 1) → ℝ)
+    (ρ : ℝ → (Fin (n + 1) → ℝ) → ℝ) (Γ : ℝ → (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ) (t r : ℝ) : ℝ :=
+  ∫ z in cube n, fluxDensity (X t r) z
+    (Γ t (X t r z) - ρ t (X t r z) • deriv (fun s ↦ X s r z) t)
+
+section MovingShell
+
+variable {X : ℝ → ℝ → (Fin n → ℝ) → Fin (n + 1) → ℝ} {O : Set (ℝ × ℝ)}
+  {W : Set (ℝ × (Fin (n + 1) → ℝ))} {ρ : ℝ → (Fin (n + 1) → ℝ) → ℝ}
+  {Γ : ℝ → (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ}
+
+/-- §5.2. The averaged balance on one surface. `O` is an open set of pairs `(t, r)`. -/
+theorem deriv_add_deriv_eq_of_moving_shell (hO : IsOpen O) (hW : IsOpen W)
     (hX : ContDiffOn ℝ 2 (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ X p.1.1 p.1.2 p.2) (O ×ˢ univ))
     (hper : ∀ t r, (t, r) ∈ O → IsPeriodic (X t r))
     (hXW : ∀ t r, (t, r) ∈ O → ∀ z, (t, X t r z) ∈ W)
-    {ρ : ℝ → (Fin (n + 1) → ℝ) → ℝ} {Γ : ℝ → (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ}
     (hρ : ContDiffOn ℝ 1 (Function.uncurry ρ) W) (hΓ : ContDiffOn ℝ 1 (Function.uncurry Γ) W)
     {t r : ℝ} (htr : (t, r) ∈ O) :
     ∃ p q : ℝ,
       HasDerivAt (fun t ↦ ∫ z in cube n, shellJacobian (X t) r z * ρ t (X t r z)) p t ∧
-      HasDerivAt (fun r ↦ ∫ z in cube n, fluxDensity (X t r) z
-        (Γ t (X t r z) - ρ t (X t r z) • deriv (fun s ↦ X s r z) t)) q r ∧
+      HasDerivAt (relativeFlux X ρ Γ t) q r ∧
       p + q = ∫ z in cube n, shellJacobian (X t) r z *
         (deriv (fun s ↦ ρ s (X t r z)) t + dv (Γ t) (X t r z)) := by
   sorry
 
-/-! ## Names of Mathlib used in the README -/
+/-- §5.2. The balance between two surfaces: the content changes by the integrated source and by the
+relative flux through both surfaces. -/
+theorem hasDerivAt_content_moving_shell (hO : IsOpen O) (hW : IsOpen W)
+    (hX : ContDiffOn ℝ 2 (fun p : (ℝ × ℝ) × (Fin n → ℝ) ↦ X p.1.1 p.1.2 p.2) (O ×ˢ univ))
+    (hper : ∀ t r, (t, r) ∈ O → IsPeriodic (X t r))
+    (hXW : ∀ t r, (t, r) ∈ O → ∀ z, (t, X t r z) ∈ W)
+    (hρ : ContDiffOn ℝ 1 (Function.uncurry ρ) W) (hΓ : ContDiffOn ℝ 1 (Function.uncurry Γ) W)
+    {t r₀ r₁ : ℝ} (htr : ∀ r ∈ uIcc r₀ r₁, (t, r) ∈ O) :
+    HasDerivAt
+      (fun t ↦ ∫ r in r₀..r₁, ∫ z in cube n, shellJacobian (X t) r z * ρ t (X t r z))
+      ((∫ r in r₀..r₁, ∫ z in cube n, shellJacobian (X t) r z *
+          (deriv (fun s ↦ ρ s (X t r z)) t + dv (Γ t) (X t r z))) -
+        (relativeFlux X ρ Γ t r₁ - relativeFlux X ρ Γ t r₀)) t := by
+  sorry
 
-#check @Matrix.mul_adjugate
-#check @ContDiffAt.isSymmSndFDerivAt
-#check @ContDiffBump
-#check @extDeriv
-#check @intervalIntegral.integral_hasDerivAt_right
-#check @intervalIntegral.integral_eq_sub_of_hasDerivAt
-#check @SmoothPartitionOfUnity
-#check @HasStrictFDerivAt.implicitFunction
-#check @Matrix.adjugate
-#check @MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul
-#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
-#check @MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable
-#check @MeasureTheory.Measure.euclideanHausdorffMeasure
-#check @gradient
+end MovingShell
 
 end TauCetiRoadmap.TransportTheoremsForMovingDomainsAndLevelSets

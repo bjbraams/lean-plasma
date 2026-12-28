@@ -1,23 +1,29 @@
 import Mathlib
 import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
+import TauCeti.Dynamics.HardSphere.Scattering
 
 /-!
-# Collision invariants, the H-theorem and linear transport: target signatures
+# Suggested statements: collision invariants and the H-theorem
 
-The roadmap is `README.md`; this file is not the roadmap. It suggests forms, against the pinned
-Mathlib and Tau Ceti, for the headline targets that carry a Lean name in the README, each with
-`sorry`, together with the definitions that those statements need. It is not an exhaustive
-checklist: the other targets of the README have the same standing and are stated there in prose.
+`README.md` is the definitive specification of this roadmap. This file gives suggested forms of its
+definitions and of the headline theorems that carry a Lean name; it is not an exhaustive checklist,
+and the targets that the README states without a Lean name are targets of the same standing.
 
-* Layer 1: maps with parallel increments, for all pairs, for almost all pairs, and for families.
-* Layer 2: collision invariants and products of densities that are invariant under collisions.
-* Layer 3: the equality case of the H-theorem for the Boltzmann and Landau operators.
-* Layer 4: the kernel and the coercivity of the linearized collision forms.
-* Layer 5: the response of a coercive form with a skew part.
-* Layer 6: linear maps that commute with the rotations about an axis.
+`postCollision_eq_scatter` has its proof here, to be moved as it stands. Prose targets that need a
+construction first are the finite-energy space of §4.1 and the operators in weak form of Layer 3.
+
+The README also uses, from Mathlib and Tau Ceti, `AnalyticOnNhd`, `InformationTheory.klDiv`,
+`InformationTheory.klDiv_eq_zero_iff`,
+`LinearMap.exists_mem_center_apply_eq_smul_of_forall_notLinearIndependent`, `MeasureTheory.Lp`,
+`MeasureTheory.Measure.IsAddHaarMeasure`, `MeasureTheory.Measure.addHaar_affineSubspace`,
+`MeasureTheory.Measure.ae_ae_of_ae_prod`, `MeasureTheory.Measure.toSphere`,
+`MeasureTheory.TendstoInMeasure`, `MeasureTheory.convolution`, `MeasureTheory.lintegral`,
+`Module.finrank`, `Real.log`, `Submodule.reflection`, `TauCeti.HasWeakFDerivOn.exists_ae_eq_const`,
+`TauCeti.W1p.gradient_ae_eq_zero_on_level_set`, `fourierIntegral_gaussian` and
+`hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
 -/
 
-namespace TauCetiRoadmap.CollisionInvariantsHTheoremLinearTransport
+namespace TauCetiRoadmap.CollisionInvariantsAndHTheorem
 
 open MeasureTheory Real Module
 open scoped ENNReal RealInnerProductSpace Matrix
@@ -67,6 +73,26 @@ noncomputable def postCollision (m m' : ℝ) (σ v w : EuclideanSpace ℝ (Fin d
     EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) :=
   ((m + m')⁻¹ • (m • v + m' • w) + (m' / (m + m') * ‖v - w‖) • σ,
     (m + m')⁻¹ • (m • v + m' • w) - (m / (m + m') * ‖v - w‖) • σ)
+
+/-- For equal masses and `σ = k - 2⟪k, ω⟫ω`, with `k` the direction of `v - w`, the collision is the
+scattering map of Tau Ceti with the normal `ω` (README §2.1). -/
+theorem postCollision_eq_scatter {m : ℝ} (hm : 0 < m) (ω v w : EuclideanSpace ℝ (Fin d)) :
+    postCollision m m
+        (‖v - w‖⁻¹ • (v - w) - (2 * ⟪‖v - w‖⁻¹ • (v - w), ω⟫) • ω) v w =
+      TauCeti.HardSphere.scatter ω (v, w) := by
+  have h₂ : m / (m + m) = 1 / 2 := by field_simp; ring
+  have h₁ : (m + m)⁻¹ • (m • v + m • w) = (1 / 2 : ℝ) • (v + w) := by
+    rw [← smul_add, smul_smul, ← h₂]; congr 1; ring
+  have h₃ : ‖v - w‖ • (‖v - w‖⁻¹ • (v - w) - (2 * ⟪‖v - w‖⁻¹ • (v - w), ω⟫) • ω) =
+      (v - w) - (2 * ⟪v - w, ω⟫) • ω := by
+    rcases eq_or_ne v w with rfl | hvw
+    · simp
+    · have h : ‖v - w‖ ≠ 0 := norm_ne_zero_iff.2 (sub_ne_zero.2 hvw)
+      rw [smul_sub, smul_smul, smul_smul, real_inner_smul_left, mul_inv_cancel₀ h, one_smul]
+      congr 2
+      field_simp
+  rw [TauCeti.HardSphere.scatter_apply, postCollision, h₁, h₂, mul_smul, h₃]
+  ext i <;> simp <;> ring
 
 /-- The space of two velocities and a direction, over which the collision integrals are taken. -/
 abbrev CollisionSpace (d : ℕ) : Type :=
@@ -240,7 +266,7 @@ theorem landauEntropyProduction_eq_zero_iff [Fintype ι] (hd : 2 ≤ d) {m : ι 
     landauEntropyProduction m α f G = 0 ↔ IsCommonMaxwellian m f := by
   sorry
 
-/-! ## Layer 4: the linearized collision operators -/
+/-! ## Layer 4: the linearized collision forms -/
 
 /-- The quadratic form of the linearized Boltzmann operators about the densities `M i`
 (README §4.1). -/
@@ -284,178 +310,4 @@ theorem landauForm_eq_zero_iff [Fintype ι] (hd : 2 ≤ d) {m : ι → ℝ} (hm 
     landauForm m α M G = 0 ↔ ∃ x, ∀ i, h i =ᵐ[volume] collisionInvariant m x i := by
   sorry
 
-/-- A function on the velocity space of one gas with particles of unit mass that is square
-integrable for the Maxwellian weight `M` and orthogonal to the collision invariants. -/
-structure IsOrthogonalPerturbation (M h : EuclideanSpace ℝ (Fin d) → ℝ) : Prop where
-  /-- The function is measurable. -/
-  aestronglyMeasurable : AEStronglyMeasurable h
-  /-- The function is square integrable for the weight. -/
-  integrable_sq : Integrable fun v => h v ^ 2 * M v
-  /-- The function is orthogonal to the collision invariants. -/
-  integral_eq_zero : ∀ x, ∫ v, h v * collisionInvariant (fun _ : Unit => 1) x () v * M v = 0
-
-/-- **The spectral gap of the linearized Boltzmann operator for Maxwell molecules**
-(README §4.4), for one gas of unit density. The constant is half the momentum-transfer integral of
-the angular kernel. -/
-theorem boltzmannForm_gap_maxwellMolecules (hd : 2 ≤ d) {b : ℝ → ℝ≥0∞} (hb : Measurable b)
-    {β : ℝ} (hβ : 0 < β) {u e : EuclideanSpace ℝ (Fin d)} (he : ‖e‖ = 1)
-    {h : EuclideanSpace ℝ (Fin d) → ℝ} (hh : IsOrthogonalPerturbation (maxwellian 1 1 β u) h) :
-    2⁻¹ * (∫⁻ σ : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1,
-          ENNReal.ofReal (1 - ⟪e, (σ : EuclideanSpace ℝ (Fin d))⟫ ^ 2) *
-            b ⟪e, (σ : EuclideanSpace ℝ (Fin d))⟫ ∂volume.toSphere) *
-        ENNReal.ofReal (∫ v, h v ^ 2 * maxwellian 1 1 β u v) ≤
-      boltzmannForm (ι := Unit) (fun _ => 1) (fun _ _ _ => b) (fun _ => maxwellian 1 1 β u)
-        fun _ => h := by
-  sorry
-
-/-- **The spectral gap of the linearized Landau operator for Maxwell molecules** (README §4.4), for
-one gas of unit density and the weight `α = 1`. -/
-theorem landauForm_gap_maxwellMolecules (hd : 2 ≤ d) {β : ℝ} (hβ : 0 < β)
-    {u : EuclideanSpace ℝ (Fin d)} {h : EuclideanSpace ℝ (Fin d) → ℝ}
-    {G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hh : IsOrthogonalPerturbation (maxwellian 1 1 β u) h)
-    (hG : TauCeti.HasWeakFDerivOn volume ⊤ h fun v => innerSL ℝ (G v)) :
-    ENNReal.ofReal (4 * (d - 1) * ∫ v, h v ^ 2 * maxwellian 1 1 β u v) ≤
-      landauForm (ι := Unit) (fun _ => 1) (fun _ _ _ => 1) (fun _ => maxwellian 1 1 β u)
-        fun _ => G := by
-  sorry
-
-/-- **The spectral gap of the linearized Boltzmann operator for hard potentials** (README §4.5;
-Baranger–Mouhot, Theorem 1.1). -/
-theorem boltzmannForm_gap_hardPotentials (hd : 2 ≤ d) {β : ℝ} (hβ : 0 < β) (R : ℝ)
-    {c₀ κ : ℝ≥0∞} (hc₀ : c₀ ≠ 0) (hκ : κ ≠ 0) :
-    ∃ c : ℝ, 0 < c ∧ ∀ Φ b : ℝ → ℝ≥0∞, Measurable Φ → Measurable b →
-      (∀ s, R ≤ s → c₀ ≤ Φ s) →
-      (κ ≤ ⨅ (σ₁ : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1)
-        (σ₂ : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1),
-      ∫⁻ σ : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1,
-        min (b ⟪(σ₁ : EuclideanSpace ℝ (Fin d)), (σ : EuclideanSpace ℝ (Fin d))⟫)
-          (b ⟪(σ₂ : EuclideanSpace ℝ (Fin d)), (σ : EuclideanSpace ℝ (Fin d))⟫)
-        ∂volume.toSphere) →
-      ∀ (u : EuclideanSpace ℝ (Fin d)) (h : EuclideanSpace ℝ (Fin d) → ℝ),
-        IsOrthogonalPerturbation (maxwellian 1 1 β u) h →
-      ENNReal.ofReal (c * ∫ v, h v ^ 2 * maxwellian 1 1 β u v) ≤
-        boltzmannForm (ι := Unit) (fun _ => 1) (fun _ _ s t => Φ s * b t)
-          (fun _ => maxwellian 1 1 β u) fun _ => h := by
-  sorry
-
-/-! ## Layer 5: the response of a coercive form -/
-
-section Response
-
-variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
-
-/-- The response operator of a coercive form `B`: `response hB b` is the element `x` with
-`B x y = ⟪b, y⟫` for every `y` (README §5.1). -/
-noncomputable def response {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B) : V →L[ℝ] V :=
-  (hB.continuousLinearEquivOfBilin.symm : V →L[ℝ] V)
-
-/-- **Reciprocity** (README §5.2): the response operators of a form and of the form with its
-arguments exchanged are adjoint. For `B = A + M` with `A` symmetric and `M` skew the second form
-is `A - M`. -/
-theorem inner_response_flip {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B) (hB' : IsCoercive B.flip)
-    (a b : V) : ⟪a, response hB b⟫ = ⟪b, response hB' a⟫ := by
-  sorry
-
-/-- **A skew part lowers the diagonal response** (README §5.3). -/
-theorem inner_response_add_le {A M : V →L[ℝ] V →L[ℝ] ℝ} (hA : IsCoercive A)
-    (hAs : ∀ x y, A x y = A y x) (hM : ∀ x, M x x = 0) (hAM : IsCoercive (A + M)) (b : V) :
-    ⟪b, response hAM b⟫ ≤ ⟪b, response hA b⟫ := by
-  sorry
-
-/-- **The maximum principle with a skew part** (README §5.3). The vector `y` represents the
-functional `M x` in the inner product `A`. -/
-theorem isGreatest_inner_response {A M : V →L[ℝ] V →L[ℝ] ℝ} (hA : IsCoercive A)
-    (hAs : ∀ x y, A x y = A y x) (hM : ∀ x, M x x = 0) (hAM : IsCoercive (A + M)) (b : V) :
-    IsGreatest {q : ℝ | ∃ x y, (∀ z, A y z = M x z) ∧ q = 2 * ⟪b, x⟫ - A x x - A y y}
-      ⟪b, response hAM b⟫ := by
-  sorry
-
-end Response
-
-/-! ## Layer 6: rotations about an axis -/
-
-/-- The cross product of `ℝ³` on `EuclideanSpace ℝ (Fin 3)`. -/
-noncomputable def cross (e v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
-  WithLp.toLp 2 (crossProduct (WithLp.ofLp e) (WithLp.ofLp v))
-
-/-- **Linear maps of vectors that commute with the rotations about an axis** (README §6.1). -/
-theorem commute_rotations_iff {e : EuclideanSpace ℝ (Fin 3)} (he : ‖e‖ = 1)
-    (L : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) :
-    (∀ R : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3),
-        LinearMap.det (R.toLinearEquiv : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] _) = 1 → R e = e →
-          ∀ v, L (R v) = R (L v)) ↔
-      ∃ κ : Fin 3 → ℝ, ∀ v, L v =
-        κ 0 • (⟪e, v⟫ • e) + κ 1 • (v - ⟪e, v⟫ • e) + κ 2 • cross e v := by
-  sorry
-
-/-- The matrix `K` of the map `v ↦ e × v`. -/
-def axialMatrix (e : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  !![0, -e 2, e 1; e 2, 0, -e 0; -e 1, e 0, 0]
-
-/-- The part of weight `0` about the axis `e` of a symmetric trace-free matrix. -/
-noncomputable def axialPart₀ (e : Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ) :
-    Matrix (Fin 3) (Fin 3) ℝ :=
-  (3 / 2 * (e ⬝ᵥ W *ᵥ e)) • (Matrix.vecMulVec e e - (1 / 3 : ℝ) • 1)
-
-/-- The part of weight `1` about the axis `e` of a symmetric trace-free matrix. -/
-def axialPart₁ (e : Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.vecMulVec e e * W * (1 - Matrix.vecMulVec e e) +
-    (1 - Matrix.vecMulVec e e) * W * Matrix.vecMulVec e e
-
-/-- The part of weight `2` about the axis `e` of a symmetric trace-free matrix. -/
-noncomputable def axialPart₂ (e : Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ) :
-    Matrix (Fin 3) (Fin 3) ℝ :=
-  (1 - Matrix.vecMulVec e e) * W * (1 - Matrix.vecMulVec e e) +
-    (1 / 2 * (e ⬝ᵥ W *ᵥ e)) • (1 - Matrix.vecMulVec e e)
-
-/-- **The five viscosity coefficients** (README §6.2). A linear map of the symmetric trace-free
-matrices commutes with the rotations about an axis exactly when it is a combination of the three
-weight projections and of two quarter-turns. -/
-theorem commute_rotations_symm_iff {e : Fin 3 → ℝ} (he : e ⬝ᵥ e = 1)
-    {S : Submodule ℝ (Matrix (Fin 3) (Fin 3) ℝ)} (hS : ∀ W, W ∈ S ↔ Wᵀ = W ∧ W.trace = 0)
-    (L : S →ₗ[ℝ] S) :
-    (∀ Q ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, Q *ᵥ e = e → ∀ W W' : S,
-        (W' : Matrix (Fin 3) (Fin 3) ℝ) = Q * W * Qᵀ →
-          (L W' : Matrix (Fin 3) (Fin 3) ℝ) = Q * L W * Qᵀ) ↔
-      ∃ η : Fin 5 → ℝ, ∀ W : S, (L W : Matrix (Fin 3) (Fin 3) ℝ) =
-        η 0 • axialPart₀ e W + η 1 • axialPart₁ e W + η 2 • axialPart₂ e W +
-          η 3 • (axialMatrix e * axialPart₁ e W - axialPart₁ e W * axialMatrix e) +
-          η 4 • (axialMatrix e * axialPart₂ e W) := by
-  sorry
-
-/-! ## Library declarations named in the README -/
-
-#check @AnalyticOnNhd
-#check @ContinuousLinearMap.flip
-#check @InformationTheory.klDiv
-#check @InformationTheory.klDiv_eq_zero_iff
-#check @IsCoercive
-#check @IsCoercive.continuousLinearEquivOfBilin
-#check @LinearIsometryEquiv
-#check @LinearMap.exists_mem_center_apply_eq_smul_of_forall_notLinearIndependent
-#check @Matrix.PosDef
-#check @Matrix.specialOrthogonalGroup
-#check @Matrix.trace
-#check @MeasureTheory.Lp
-#check @MeasureTheory.Measure.IsAddHaarMeasure
-#check @MeasureTheory.Measure.addHaar_affineSubspace
-#check @MeasureTheory.Measure.ae_ae_of_ae_prod
-#check @MeasureTheory.Measure.toSphere
-#check @MeasureTheory.TendstoInMeasure
-#check @MeasureTheory.convolution
-#check @MeasureTheory.lintegral
-#check @Module.finrank
-#check @Module.rank
-#check @Polynomial.hermite
-#check @Real.log
-#check @Relation.EqvGen
-#check @Submodule.orthogonal
-#check @Submodule.reflection
-#check @crossProduct
-#check @fourierIntegral_gaussian
-#check @gradient
-#check @gronwallBound
-#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
-
-end TauCetiRoadmap.CollisionInvariantsHTheoremLinearTransport
+end TauCetiRoadmap.CollisionInvariantsAndHTheorem

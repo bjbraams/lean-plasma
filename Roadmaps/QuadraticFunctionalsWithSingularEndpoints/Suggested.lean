@@ -3,8 +3,14 @@ import Mathlib
 /-!
 # Suggested statements: quadratic functionals with singular endpoints
 
-`README.md` is the roadmap. This file records possible Lean forms of its headline statements, to
-show that they can be stated over Mathlib. Names and forms are suggestions.
+This file is not the roadmap: the roadmap is `README.md`, which is definitive. The file gives
+suggested forms of the headlines that carry a Lean name there, each with every conclusion the README
+attaches to it, and the definitions they need. It is not an exhaustive checklist. The other targets
+are stated in the README in prose: the consequence of the Riccati inequality in §1.1, the uniqueness
+of the outer solution in §4.2 and the monotonicity in §4.4 are corollaries of headlines given here.
+
+The proofs use Tau Ceti's Hardy inequalities and its linear equations with integrable coefficients.
+No statement needs a Tau Ceti name, so only Mathlib is imported.
 -/
 
 noncomputable section
@@ -47,6 +53,14 @@ theorem energy_eq_integral_sq_add {w u : ℝ → ℝ} (hab : a ≤ b) (hf : Cont
 theorem exists_wronskian_eq {I : Set ℝ} (hI : IsOpen I) (hI' : I.OrdConnected) {u v : ℝ → ℝ}
     (hu : IsJacobi f g u I) (hv : IsJacobi f g v I) :
     ∃ k, ∀ x ∈ I, f x * (u x * deriv v x - deriv u x * v x) = k := by
+  sorry
+
+/-- §1.1. The function `w` is absolutely continuous, with the derivative `w'`, and vanishes outside
+`[c, d]`. -/
+theorem exists_isTrial_approx {w w' : ℝ → ℝ} {c d c' d' : ℝ} (hcd : c ≤ d) (hc : c' < c)
+    (hd : d < d') (hw' : MemLp w' 2) (hw : ∀ x, w x = ∫ t in c..x, w' t) (hwc : ∀ x ≤ c, w x = 0)
+    (hwd : ∀ x ≥ d, w x = 0) {η : ℝ} (hη : 0 < η) :
+    ∃ φ, IsTrial φ c' d' ∧ (∀ x, |φ x - w x| < η) ∧ ∫ x, (deriv φ x - w' x) ^ 2 < η := by
   sorry
 
 /-- §1.2 -/
@@ -101,6 +115,18 @@ theorem exists_isNonneg_near_of_critical {α A M σ : ℝ} (hA : 0 < A) (hσ : 0
 def IsSmall (α : ℝ) (v : ℝ → ℝ) : Prop :=
   IntegrableAtFilter (fun x ↦ x ^ (α - 2) * v x ^ 2) (𝓝[>] 0)
 
+/-- §2.3. The exponents are the roots of `p ^ 2 + (α - 1) * p + C / A = 0`. -/
+theorem isSmall_and_tendsto_or {α A C : ℝ} (hA : 0 < A) (hAC : 4 * C < (α - 1) ^ 2 * A)
+    (hb : 0 < b) (hf : ContinuousOn f (Ioo 0 b)) (hf0 : ∀ x ∈ Ioo 0 b, 0 < f x)
+    (hg : ContinuousOn g (Ioo 0 b)) (hfA : Tendsto (fun x ↦ f x / x ^ α) (𝓝[>] 0) (𝓝 A))
+    (hgC : Tendsto (fun x ↦ g x / x ^ (α - 2)) (𝓝[>] 0) (𝓝 (-C))) {v : ℝ → ℝ}
+    (hv : IsJacobi f g v (Ioo 0 b)) (hne : ∃ x ∈ Ioo 0 b, v x ≠ 0) :
+    (IsSmall α v ∧ Tendsto (fun x ↦ x * deriv v x / v x) (𝓝[>] 0)
+      (𝓝 ((1 - α + √((α - 1) ^ 2 - 4 * C / A)) / 2))) ∨
+    (¬ IsSmall α v ∧ Tendsto (fun x ↦ x * deriv v x / v x) (𝓝[>] 0)
+      (𝓝 ((1 - α - √((α - 1) ^ 2 - 4 * C / A)) / 2))) := by
+  sorry
+
 /-- §2.3 -/
 theorem exists_small_solution {α A C : ℝ} (hA : 0 < A) (hAC : 4 * C < (α - 1) ^ 2 * A)
     (hb : 0 < b) (hf : ContinuousOn f (Ioo 0 b)) (hf0 : ∀ x ∈ Ioo 0 b, 0 < f x)
@@ -125,20 +151,42 @@ theorem exists_small_and_large_solution {α A C σ : ℝ} (hA : 0 < A)
 
 /-- §3.1. The function `u` is absolutely continuous on compact subsets of `(0, b]`, with the
 derivative `u'` and `u b = 0`. -/
-theorem exists_trial_sub_energy_lt {α M : ℝ} (hb : 0 < b) (hf : ContinuousOn f (Ioc 0 b))
-    (hf0 : ∀ x ∈ Ioc 0 b, 0 < f x) (hfM : ∀ x ∈ Ioc 0 b, f x ≤ M * x ^ α)
-    (hg : ContinuousOn g (Ioc 0 b)) (hgM : ∀ x ∈ Ioc 0 b, |g x| ≤ M * x ^ (α - 2)) {u u' : ℝ → ℝ}
+theorem exists_isTrial_weighted_lt {α M : ℝ} (hb : 0 < b) (hf : ContinuousOn f (Ioc 0 b))
+    (hf0 : ∀ x ∈ Ioc 0 b, 0 < f x) (hfM : ∀ x ∈ Ioc 0 b, f x ≤ M * x ^ α) {u u' : ℝ → ℝ}
     (hu' : ∀ x ∈ Ioc 0 b, IntervalIntegrable u' volume x b)
     (hu : ∀ x ∈ Ioc 0 b, u x = -∫ t in x..b, u' t)
     (h₁ : IntegrableOn (fun x ↦ f x * u' x ^ 2) (Ioo 0 b))
     (h₂ : IntegrableOn (fun x ↦ x ^ (α - 2) * u x ^ 2) (Ioo 0 b)) {η : ℝ} (hη : 0 < η) :
-    ∃ φ, IsTrial φ 0 b ∧ |energy f g φ 0 b - energy f g u 0 b| < η := by
+    ∃ φ, IsTrial φ 0 b ∧
+      IntegrableOn (fun x ↦ f x * (u' x - deriv φ x) ^ 2 + x ^ (α - 2) * (u x - φ x) ^ 2)
+        (Ioo 0 b) ∧
+      ∫ x in Ioo 0 b, (f x * (u' x - deriv φ x) ^ 2 + x ^ (α - 2) * (u x - φ x) ^ 2) < η := by
+  sorry
+
+/-- §3.1 -/
+theorem energy_nonneg_of_isNonneg {α M : ℝ} (hb : 0 < b) (hf : ContinuousOn f (Ioc 0 b))
+    (hf0 : ∀ x ∈ Ioc 0 b, 0 < f x) (hfM : ∀ x ∈ Ioc 0 b, f x ≤ M * x ^ α)
+    (hg : ContinuousOn g (Ioc 0 b)) (hgM : ∀ x ∈ Ioc 0 b, |g x| ≤ M * x ^ (α - 2))
+    (h : IsNonneg f g 0 b) {u u' : ℝ → ℝ}
+    (hu' : ∀ x ∈ Ioc 0 b, IntervalIntegrable u' volume x b)
+    (hu : ∀ x ∈ Ioc 0 b, u x = -∫ t in x..b, u' t)
+    (h₁ : IntegrableOn (fun x ↦ f x * u' x ^ 2) (Ioo 0 b))
+    (h₂ : IntegrableOn (fun x ↦ x ^ (α - 2) * u x ^ 2) (Ioo 0 b)) :
+    0 ≤ energy f g u 0 b := by
   sorry
 
 /-- §3.2. The solution `v` is principal at `a`. As `v d ≠ 0`, the integral diverges at `a`. -/
 def IsPrincipal (f v : ℝ → ℝ) (a b : ℝ) : Prop :=
   ∃ d ∈ Ioo a b, (∀ x ∈ Ioc a d, v x ≠ 0) ∧
     ¬ IntegrableOn (fun x ↦ (f x * v x ^ 2)⁻¹) (Ioo a d)
+
+/-- §3.2 -/
+theorem exists_isPrincipal {d : ℝ} (hd : d ∈ Ioc a b) (hf : ContinuousOn f (Ioo a b))
+    (hf0 : ∀ x ∈ Ioo a b, 0 < f x) (hg : ContinuousOn g (Ioo a b)) (h : IsNonneg f g a d) :
+    ∃ v, IsJacobi f g v (Ioo a b) ∧ IsPrincipal f v a b ∧
+      ∀ w, IsJacobi f g w (Ioo a b) → IsPrincipal f w a b →
+        ∃ k : ℝ, ∀ x ∈ Ioo a b, w x = k * v x := by
+  sorry
 
 /-- §3.2 -/
 theorem isNonneg_iff_principal_ne_zero (hf : ContinuousOn f (Ioo a b))
@@ -168,6 +216,11 @@ theorem isNonneg_iff_left_and_right {c M : ℝ} (hc : c ∈ Ioo a b) (hf : Conti
 def IsSolution (q y : ℝ → ℝ) (s : Set ℝ) : Prop :=
   ∀ x ∈ s, DifferentiableAt ℝ y x ∧ HasDerivAt (deriv y) (q x * y x) x
 
+/-- `y'' = q y` is the equation `(f y')' = q y` for `f = 1`. -/
+theorem isSolution_iff_isJacobi {q y : ℝ → ℝ} {s : Set ℝ} :
+    IsSolution q y s ↔ IsJacobi 1 q y s := by
+  simp [IsSolution, IsJacobi]
+
 /-- §4.1 -/
 theorem exists_tendsto_sub_log {q r y : ℝ → ℝ} {c : ℝ} (hb : 0 < b)
     (hq : ∀ x ∈ Ioo 0 b, q x = c / x + r x) (hr : IntegrableOn r (Ioo 0 b))
@@ -186,8 +239,9 @@ theorem exists_solution_of_data {q r : ℝ → ℝ} {c : ℝ} (hb : 0 < b)
         Tendsto (fun x ↦ deriv z x - c * y₀ * Real.log x) (𝓝[>] 0) (𝓝 y₁) → EqOn z y (Ioo 0 b) := by
   sorry
 
-/-- An outer solution on `[-L₁, L₂]`: it solves the equation away from `0`, vanishes at both ends,
-is continuous with the value one at `0`, and `D` is the limit of `y'(x) - y'(-x)`. -/
+/-- An outer solution, the normalized two-sided Dirichlet solution on `[-L₁, L₂]`: it solves the
+equation away from `0`, vanishes at both ends, is continuous with the value one at `0`, and `D` is
+the limit of `y'(x) - y'(-x)`. -/
 structure IsOuterSolution (q y : ℝ → ℝ) (L₁ L₂ D : ℝ) : Prop where
   solution : IsSolution q y (Ioo (-L₁) 0 ∪ Ioo 0 L₂)
   continuousOn : ContinuousOn y (Icc (-L₁) L₂)
@@ -232,6 +286,13 @@ theorem exists_neg_jump_le_outerEnergy {y u u' : ℝ → ℝ} {D : ℝ} (hL₁ :
   sorry
 
 /-- §4.4 -/
+theorem eventually_exists_isOuterSolution {y : ℝ → ℝ} {D : ℝ} (hL₁ : 0 < L₁) (hL₂ : 0 < L₂)
+    (hq : ∀ x ∈ Icc (-L₁) L₂, x ≠ 0 → q x = c / x + r x) (hr : ContinuousOn r (Icc (-L₁) L₂))
+    (hy : IsOuterSolution q y L₁ L₂ D) :
+    ∀ᶠ l in 𝓝 (0 : ℝ), ∃ z E, IsOuterSolution (fun x ↦ q x + l) z L₁ L₂ E := by
+  sorry
+
+/-- §4.4 -/
 theorem hasDerivAt_jump (hL₁ : 0 < L₁) (hL₂ : 0 < L₂)
     (hq : ∀ x ∈ Icc (-L₁) L₂, x ≠ 0 → q x = c / x + r x) (hr : ContinuousOn r (Icc (-L₁) L₂))
     {y : ℝ → ℝ → ℝ} {D : ℝ → ℝ} {κ : ℝ}
@@ -240,12 +301,5 @@ theorem hasDerivAt_jump (hL₁ : 0 < L₁) (hL₂ : 0 < L₂)
   sorry
 
 end Pole
-
-/-! ## Names of Mathlib used in the README -/
-
-#check @intervalIntegral.integral_eq_sub_of_hasDerivAt
-#check @intervalIntegral.integral_mul_deriv_eq_deriv_mul
-#check @ContractingWith.exists_fixedPoint
-#check @ContDiffBump
 
 end TauCetiRoadmap.QuadraticFunctionalsWithSingularEndpoints

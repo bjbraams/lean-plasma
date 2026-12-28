@@ -27,7 +27,8 @@ Tau Ceti at the pin `f98bd9c`.
 
 - The local zero theorem alone is too small for a roadmap. NewtonAndQuasiNewtonMethods has
   Newton–Kantorovich, and Tau Ceti has `ApproximatesLinearOn.exists_eq_zero_of_two_mul_norm_le`,
-  with the condition `2Cc ≤ 1` and the error `2C‖f b‖`, without the first Newton step.
+  with the condition `2Cc ≤ 1` and the error `2C‖f b‖`, without the first Newton step. The first
+  target of §4.5 is Mathlib's a priori estimate for contractions; see the last section.
 - AsymptoticExpansions Layer 2 (DLMF §2.2) is about real roots and expansions in powers. An amendment
   there was considered. The displacement across the line is the quantitative form of §4.2 here, and
   the application needs §5.4, so it was placed here.
@@ -97,7 +98,6 @@ Done with mpmath and by summing phase increments of the boundary curve on `x = t
 
 - Title, `topic = "math.CV"` and `core = true` are proposals.
 - Layer 1 could be moved to HilbertTransformOnTheLine as an amendment if a reviewer prefers it.
-- lean-plasma must be pushed before the roadmap is submitted, because the README cites it.
 - No `body.md` yet.
 
 ## Independent review, December 2026
@@ -109,3 +109,74 @@ title in the README and the Lean names are mathematical: `HasDiniDeriv`, `cauchy
 real parameters.
 
 The directory and the namespace were renamed from `HalfPlaneZeroCountingAndPenroseCriterion`.
+
+## Revision after the review, 28 December 2026
+
+Review items:
+
+- Finiteness of the critical set. It was missing in three bullets of the README: "All levels" (§5.2),
+  "The range of levels" and "A single positive value" (§5.3). Added; the Lean statements had it.
+- The bump `max(0, 1 − v²)²`. Confirmed: `P(2) = 0.2999717`, `P(1.0001) = 2.66034`, `P(1) = 8/3`; `P`
+  exceeds `1/2` for `1 ≤ |w| < 1.60875`. The Check in §5.3 states the failure of the criterion and of
+  the range of levels. Without `hfin` the Lean count of §5.2 would read `0 + 0 = 0` for this `F` and
+  `0 < κ < 8/3`, only because `Set.ncard` of an infinite set is `0`.
+- `finitePartIntegral` is renamed `invSqDifferenceIntegral`, since it is no finite part where
+  `F'(w) ≠ 0`. The README and the docstring say where it is used.
+- `ContractingWith.apriori_dist_iterate_fixedPoint_le`. Confirmed at the pin; at the first iterate it
+  is the bound of §4.5. The first target of §4.5 is proved in `Suggested.lean` with it, and the
+  README says so.
+- The loop index. At the pin Tau Ceti has `ContinuousMap.windingNumber` for loops without zeros on
+  `AddCircle` (`Analysis/Fourier/Winding`), with product rule, homotopy, stability and comparison with
+  the integral. §2.1 is now based on it, with the target `hasLineIndex_windingNumber` in place of the
+  prose comparison with `continuousIndex`. §2.2 no longer needs ConformalMapping. §§4.2 and 4.4 still
+  need ConformalMapping §§5.4, 5.5 and 5.7 for half-discs; Tau Ceti has no declaration for these
+  sections at the pin or on main at `5b28ce2a597`.
+- `rouche_symm`: used in §4.2, and its form for one simple zero in §5.5.
+- The three copied definitions of the Hilbert transform. Not replaced: the module
+  `Analysis/Fourier/RieszTransform/Hilbert/Pointwise/Basic` does not exist at the pin `f98bd9c`. The
+  copies agree with the text on main. `hasHilbertTransformAt_of_holderOnWith` is a target of
+  HilbertTransformOnTheLine §1.1 at the pin; the boundary in the scope section says so.
+- `erfc` and `faddeeva` were copied although Tau Ceti has them at the pin; now imported.
+
+Own findings:
+
+- §1.2: holomorphy of the Cauchy integral for densities with `g(t)/(1 + |t|)` integrable was used and
+  not stated. New target `hasDerivAt_cauchyIntegral`. Tau Ceti has it for `L²` only.
+- §1.3, local form: the README gave the imaginary part of the derivative, which the Lean statement did
+  not have. Both now state the derivative `iπ (g'(x) + i (H g)'(x))`.
+- §1.1, lower half-plane: "conjugation of the variable" has no meaning for values in a Banach space;
+  the reflection `t ↦ −t` is used.
+- §1.3 homogeneity needs `λ > 0`. §1.2 route: `U` need not be open; the route says how to reduce.
+- §4.3 negative control: needs a point of `W` with `P(x) ∈ J`.
+- §2.3 Nyquist: hypotheses are those of the first target. §5.5: "Two of them approach the line" was a
+  claim without a target and is replaced.
+- §1.2 has a Check for the Dini condition itself.
+- The closing list of `#check` lines is replaced by `#check` lines after the statements whose route
+  uses the lemma.
+
+For the pull request description:
+
+- Mathlib #47841 (open, last changed 27 December 2026): the argument principle on a closed disc for
+  meromorphic functions, and the count for `f z = w`. It overlaps with what §2.2 takes from Tau Ceti,
+  not with a target.
+- Open roadmap pull requests: #6096 (Stieltjes transform; §3.2 has the mean of the two limits for data
+  on the half-line), #4688 (Routh–Hurwitz), #4789 (robust stability of polynomial families).
+- Tau Ceti after the pin: `Analysis/Fourier/RieszTransform/Hilbert/Pointwise/` has the three copied
+  definitions, `hasHilbertTransformAt_of_holderOnWith` and the transform of `1/(t − z)`;
+  `Analysis/SpecialFunctions/Erf/IntegralRepresentation` has `faddeeva_eq_integral`, the Cauchy
+  integral of the Gaussian used in §5.5.
+- lean-plasma: the cited files are committed and contain no `sorry`; the README cites no commit.
+
+Checked: all Checks of Layers 1 and 5 with numbers, those of §4.5, and `Z(u) = −(1 + i√π z w(z))`, were
+recomputed with mpmath; the indices of §§2.1–2.4 and 3.1
+numerically, and the other examples of Layers 2 to 4 by hand. Locators read again: Garnett
+Ch. III 1.3 and 1.4; Ablowitz–Fokas 4.4.1, 7.2.1, (7.2.10); King (3.164); Mouhot–Villani 2.2, (2.11);
+Nicholson (6.49), (6.53), (6.119), (6.132). `check_sections.py --strict` has no finding, and
+`Suggested.lean` compiles at the pins with 33 `sorry`.
+
+Not checked: the other locators; the proof routes beyond reading them (no formal proof of the targets
+that go beyond lean-plasma); the 480 open roadmap pull requests by content (titles only).
+
+## Decision of the owner, 28 December 2026
+
+Layer 1 stays in this roadmap. It is not moved to HilbertTransformOnTheLine.

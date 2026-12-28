@@ -86,3 +86,25 @@ scalars are `𝕜`, the Hille–Hardy formula is for all real parameters, §5.1 
 
 Remaining: CollisionInvariantsHTheoremLinearTransport cites §§2.2 and 3.2 of this draft, so this
 draft has to be submitted first.
+
+## Revision after the review, 28 December 2026
+
+Section numbers are unchanged. This section supersedes the statements above where they differ.
+
+- `Suggested.lean`: no copied definitions; `heatMap` and `hermiteMap` are linear maps; three statements
+  are proved. The Fischer pairing is Tau Ceti's `MvPolynomial.jetPairing`.
+- §2.3: the Lebesgue basis has a Lean form. §3.2: exponential moments for any polynomial and complex
+  frequency. §3.3: convergence of both series is part of the statement, and the extension from `a > -1`
+  to all real `a` has a route with estimates. §4.1: any commutative ring; the orthogonality has an
+  algebraic proof by `jetPairing_subst_toMvPolynomial`. §4.3: the sum of the covariances may be
+  singular (`Matrix.covariancePseudoInverse`), and independence follows from Tau Ceti's
+  `indepFun_gaussianResidual`. The Check for `S₂ = 0` was wrong for singular `S₁` and is corrected.
+- *Needs* paragraphs precede the Checks and hold only what is used; supplier contracts match them.
+- Upstream main `ece7efb6978` and Tau Ceti main `5b28ce2a597` searched again: no owner of a target.
+- All numbers recomputed (sympy, mpmath). `check_sections.py --strict` reports no errors.
+- `body.md` is the PR description; `../filing1/push-and-open.sh` pushes and opens the PR.
+- A second independent reading found no false headline. Its eight points are applied: the kernel in the
+  route of §3.2, the last steps of the Hille–Hardy route, the factor in the check `d = 2` of §1.3,
+  suppliers for §§1.1, 4.3 and 5.1, module paths, and three neighbours in Scope.
+
+- Submitted as pull request 9844 on 28 December 2026.

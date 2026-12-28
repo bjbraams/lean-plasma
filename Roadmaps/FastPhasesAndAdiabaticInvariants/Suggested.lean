@@ -1,24 +1,26 @@
 import Mathlib
+import TauCeti.Analysis.Calculus.IntervalIntegral.ParametricPrimitive
+import TauCeti.Analysis.ODE.Maximal
+import TauCeti.Analysis.ODE.PeriodicAveraging.Primitive
+import TauCeti.Geometry.Symplectic.Hamiltonian.Oscillator.ActionAngle
 
 /-!
 # Suggested statements: fast phases and adiabatic invariants
 
-`README.md` is the roadmap. This file records possible Lean forms of its headline statements, to
-show that they can be stated over Mathlib. Names and forms are suggestions.
+`README.md` is the roadmap and is definitive. This file gives suggested Lean forms of the headline
+statements that carry a Lean name there. It is not an exhaustive checklist: the README
+also states targets in prose. Names and forms are suggestions. The `#check` lines
+name the library results that the proof routes of the sections apply.
 -/
 
 noncomputable section
 
-open Filter MeasureTheory Set Topology
+open Filter MeasureTheory Set TauCeti Topology
 open scoped Matrix ContDiff Real RealInnerProductSpace
 
 namespace TauCetiRoadmap.FastPhasesAndAdiabaticInvariants
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The mean of a function of the phase. -/
-def phaseMean {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (f : ℝ → F) : F :=
-  (2 * π)⁻¹ • ∫ θ in (0 : ℝ)..(2 * π), f θ
 
 /-- The data of a system `x' = ε f(ε, x, θ)`, `θ' = Ω(x) + ε g(ε, x, θ)` with one fast phase, for
 slow variables `x` in an open set `U`. -/
@@ -46,12 +48,19 @@ def FastPhaseSystem.IsSolution (S : FastPhaseSystem E) (ε T : ℝ) (x : ℝ →
 
 /-! ## Layer 1: averaging over one fast phase -/
 
+-- §§1.1, 1.2: the corrector, the comparison of solutions, and continuation in a compact set
+#check @PeriodicAveraging.centeredPrimitive
+#check @Convex.contDiffOn_parametric_primitive
+#check @dist_le_of_approx_trajectories_ODE_of_mem
+#check @mem_odeMaximalInterval_of_isCompact_of_mapsTo_Ico
+#check @ContDiffOn.parametric_integral
+
 /-- §1.1 -/
 theorem exists_norm_sub_averaged_le [FiniteDimensional ℝ E] (S : FastPhaseSystem E) {K : Set E}
     (hK : IsCompact K) (hKU : K ⊆ S.U) {T : ℝ} (hT : 0 < T) :
     ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioc 0 ε₀, ∀ y : ℝ → E,
       (∀ t ∈ Icc 0 (T / ε), y t ∈ K ∧
-        HasDerivWithinAt y (ε • phaseMean (S.f 0 (y t))) (Icc 0 (T / ε)) t) →
+        HasDerivWithinAt y (ε • PeriodicAveraging.mean (2 * π) (S.f 0 (y t))) (Icc 0 (T / ε)) t) →
       (∀ θ₀, ∃ x θ, S.IsSolution ε (T / ε) x θ ∧ x 0 = y 0 ∧ θ 0 = θ₀) ∧
       ∀ x θ, S.IsSolution ε (T / ε) x θ → x 0 = y 0 →
         ∀ t ∈ Icc 0 (T / ε), ‖x t - y t‖ ≤ C * ε := by
@@ -73,7 +82,8 @@ theorem IsCircleAction.exists_norm_sub_le [FiniteDimensional ℝ E] {W : Type*}
     (hΩΦ : ∀ s, ∀ z ∈ O, Ω (Φ s z) = Ω z) (hF : ContDiffOn ℝ 1 F O) (hψ : ContDiffOn ℝ 2 ψ O)
     (hψΦ : ∀ s, ∀ z ∈ O, ψ (Φ s z) = ψ z) (hP : IsOpen P) (hG : ContDiffOn ℝ 1 G P)
     (hψP : MapsTo ψ O P)
-    (hmean : ∀ z ∈ O, phaseMean (fun s ↦ fderiv ℝ ψ (Φ s z) (F (Φ s z))) = G (ψ z))
+    (hmean : ∀ z ∈ O,
+      PeriodicAveraging.mean (2 * π) (fun s ↦ fderiv ℝ ψ (Φ s z) (F (Φ s z))) = G (ψ z))
     (hK : IsCompact K) (hKO : K ⊆ O) (hK' : IsCompact K') (hKP : K' ⊆ P) {T : ℝ} (hT : 0 < T) :
     ∃ C, ∀ ε > 0, ∀ (z : ℝ → E) (y : ℝ → W),
       (∀ t ∈ Icc 0 T, z t ∈ K ∧
@@ -94,7 +104,7 @@ structure IsElimination (S : FastPhaseSystem E) (N : ℕ) (u : ℝ → E → ℝ
   contDiffOn_G : ContDiffOn ℝ ∞ ↿G {p | p.2 ∈ S.U}
   periodic_u : ∀ ε, ∀ x ∈ S.U, Function.Periodic (u ε x) (2 * π)
   periodic_v : ∀ ε, ∀ x ∈ S.U, Function.Periodic (v ε x) (2 * π)
-  F_zero : ∀ x ∈ S.U, F 0 x = phaseMean (S.f 0 x)
+  F_zero : ∀ x ∈ S.U, F 0 x = PeriodicAveraging.mean (2 * π) (S.f 0 x)
   G_zero : ∀ x ∈ S.U, G 0 x = S.Ω x
   remainder : ∀ K ⊆ S.U, IsCompact K → ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioc 0 ε₀,
     ∀ (T : ℝ) (x : ℝ → E) (θ : ℝ → ℝ), S.IsSolution ε T x θ → (∀ t ∈ Icc 0 T, x t ∈ K) →
@@ -137,6 +147,9 @@ def IsPhaseSpaceVelocity (A : ℝ → (ι → ℝ) → ι → ℝ) (H : ℝ → 
     (V : ℝ → (ι → ℝ) → ι → ℝ) (t : ℝ) (z : ι → ℝ) : Prop :=
   ∀ i, (lagrangeMatrix (A t) z *ᵥ V t z) i =
     fderiv ℝ (H t) z (Pi.single i 1) + deriv (fun s ↦ A s z i) t
+
+-- §3.1: the second derivatives of the one-form at a point
+#check @ContDiffAt.isSymmSndFDerivAt
 
 /-- §3.1 -/
 theorem deriv_sqrt_det_add_div_eq_zero {A V : ℝ → (ι → ℝ) → ι → ℝ} {H : ℝ → (ι → ℝ) → ℝ} {t : ℝ}
@@ -209,26 +222,32 @@ theorem SlowHamiltonian.exists_invariant_to_order (S : SlowHamiltonian) (N : ℕ
           |(I t + ε * w ε (ε * t) (I t) (θ t)) - (I 0 + ε * w ε 0 (I 0) (θ 0))| ≤ C * ε ^ N := by
   sorry
 
-/-- The energy of an oscillator divided by its frequency. -/
-def oscillatorAction (w x : ℝ → ℝ) (t : ℝ) : ℝ := (deriv x t ^ 2 + w t ^ 2 * x t ^ 2) / (2 * w t)
+/-- §4.3: the action `(x'² + w² x²) / (2 w)` at the time `t` of an oscillator of mass one with the
+frequency `w t` and the position `x t`. -/
+def instantaneousAction (w x : ℝ → ℝ) (t : ℝ) : ℝ := oscillatorAction 1 (w t) (x t, deriv x t)
+
+-- §4.3: the action–angle parametrization for a fixed frequency, and integration by parts
+#check @oscillatorActionAngle
+#check @intervalIntegral.integral_mul_deriv_eq_deriv_mul
 
 /-- §4.3 -/
-theorem abs_oscillatorAction_sub_le {w x : ℝ → ℝ} (hw : ContDiff ℝ 2 w) (hpos : ∀ t, 0 < w t)
+theorem abs_instantaneousAction_sub_le {w x : ℝ → ℝ} (hw : ContDiff ℝ 2 w) (hpos : ∀ t, 0 < w t)
     (hx : ContDiff ℝ 2 x) (hode : ∀ t, deriv (deriv x) t = -w t ^ 2 * x t) {t : ℝ} (ht : 0 ≤ t) :
-    |oscillatorAction w x t - oscillatorAction w x 0| ≤
-      |deriv w t / (2 * w t ^ 2)| * oscillatorAction w x t +
-      |deriv w 0 / (2 * w 0 ^ 2)| * oscillatorAction w x 0 +
+    |instantaneousAction w x t - instantaneousAction w x 0| ≤
+      |deriv w t / (2 * w t ^ 2)| * instantaneousAction w x t +
+      |deriv w 0 / (2 * w 0 ^ 2)| * instantaneousAction w x 0 +
       ∫ s in (0 : ℝ)..t,
-        |deriv (fun r ↦ deriv w r / (2 * w r ^ 2)) s| * oscillatorAction w x s := by
+        |deriv (fun r ↦ deriv w r / (2 * w r ^ 2)) s| * instantaneousAction w x s := by
   sorry
 
 /-- §4.3 -/
-theorem exists_abs_oscillatorAction_sub_le_pow {w : ℝ → ℝ} (hw : ContDiff ℝ ∞ w)
+theorem exists_abs_instantaneousAction_sub_le_pow {w : ℝ → ℝ} (hw : ContDiff ℝ ∞ w)
     (hpos : ∀ l, 0 < w l) (h₀ : ∀ᶠ l in 𝓝 0, w l = w 0) (h₁ : ∀ᶠ l in 𝓝 1, w l = w 1) (N : ℕ) :
     ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioc 0 ε₀, ∀ x : ℝ → ℝ, ContDiff ℝ 2 x →
       (∀ t, deriv (deriv x) t = -w (ε * t) ^ 2 * x t) →
-      |oscillatorAction (fun t ↦ w (ε * t)) x (1 / ε) - oscillatorAction (fun t ↦ w (ε * t)) x 0| ≤
-        C * ε ^ N * oscillatorAction (fun t ↦ w (ε * t)) x 0 := by
+      |instantaneousAction (fun t ↦ w (ε * t)) x (1 / ε) -
+          instantaneousAction (fun t ↦ w (ε * t)) x 0| ≤
+        C * ε ^ N * instantaneousAction (fun t ↦ w (ε * t)) x 0 := by
   sorry
 
 /-! ## Layer 5: fast rotation of the velocity about a vector field in three dimensions -/
@@ -277,14 +296,5 @@ theorem exists_norm_sub_fieldLineMotion_le (hU : IsOpen U) (hB : ContDiffOn ℝ 
   sorry
 
 end Rotation
-
-/-! ## Names of Mathlib used in the README -/
-
-#check @second_derivative_symmetric
-#check @dist_le_of_approx_trajectories_ODE_of_mem
-#check @ContDiffOn.parametric_integral
-#check @Matrix.det_transpose
-#check @crossProduct
-#check @intervalIntegral.integral_mul_deriv_eq_deriv_mul
 
 end TauCetiRoadmap.FastPhasesAndAdiabaticInvariants

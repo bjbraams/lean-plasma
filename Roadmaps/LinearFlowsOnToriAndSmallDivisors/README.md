@@ -7,10 +7,34 @@ at `n ∈ ℤᵈ` is that of `g` divided by `2πi` times `n · w`. A divisor tha
 on `g`. Divisors that are small, but not zero, make `f` less regular than `g`, or prevent a solution
 altogether. How small they are is a question of Diophantine approximation.
 
+The main theorems concern a vector `w` that is Diophantine: there are `c > 0` and `τ` with
+`|n · w| ≥ c ‖n‖^{−τ}` for all integer vectors `n ≠ 0`. For such `w` every smooth `g` with mean zero
+is the derivative of a smooth `f`, and if `g` is bounded and analytic on a complex strip, so is `f`
+on every narrower strip, with an explicit bound. The condition is necessary: if every smooth `g`
+with mean zero has a smooth solution, then `w` is Diophantine. If `w` is not Diophantine and no
+`n · w` with `n ≠ 0` is zero, there is a smooth `g` with mean zero whose integrals along every orbit
+are unbounded. Almost all vectors are Diophantine, but for `d ≥ 2` the generic vector is not. When
+`w(x)` and `g(x, ·)` depend smoothly on a real parameter `x`, and
+`|n · w(x)| + |n · w'(x)| ≥ c ‖n‖^{−τ}` for all `n ≠ 0`, with `c > 0` and `τ` uniform on compact
+intervals, there is a solution that is smooth in all variables as soon as the coefficient of
+`g(x, ·)` at `n` vanishes whenever `n · w(x) = 0`. Some of the vectors `w(x)` may then be resonant
+or not Diophantine. For a flow on a compact Hausdorff space with all orbits dense, a continuous real
+function is a derivative along the flow if its integrals along one forward orbit are bounded; this
+is the theorem of Gottschalk and Hedlund.
+
 The equation is the linear step in the perturbation theory of integrable systems. It is also the
 question of straightening a flow on a torus by a change of the time, and in plasma physics it is the
 equation for a function with a given derivative along the magnetic field lines of a toroidal
 surface.
+
+The roadmap builds on the Fourier analysis of the torus in Tau Ceti, which supplies the coefficients
+of a derivative along `w` and smooth functions from rapidly decreasing coefficients. From
+PeriodicAveragingForODEs it takes the mean and the periodic primitive of a function of one variable,
+which solve the equation on a closed orbit, and from DiophantineApproximationAndTranscendence the
+exponent of a linear form, which for a vector without resonances is finite exactly when the vector
+is Diophantine. ClassicalErgodicTheory treats the ergodic properties of the same flows.
+NoncommutativeGeometry uses the small divisor condition for the cohomology of the noncommutative
+torus.
 
 Layer 1 describes the invariant functions and the time averages, for every `w`. Layer 2 has the
 criteria that use no arithmetic: bounded integrals for minimal flows, closed orbits for periodic
@@ -22,12 +46,6 @@ the smooth case. Layer 5 is the obstruction for the other vectors. Layer 6 trans
 translations and to flows with variable speed. Layer 7 lets `w` depend on a parameter and solves
 across the resonances.
 
-The nearest roadmaps are ClassicalErgodicTheory, on ergodic and mixing properties of flows;
-PeriodicAveragingForODEs, on the averaging of equations with one fast phase;
-HyperbolicDynamicsAndThermodynamicFormalism, where flow derivatives occur as coboundaries; and
-DiophantineApproximationAndTranscendence, on exponents of approximation. Fourier series of smooth
-functions on the torus are in Tau Ceti.
-
 ## Conventions
 
 - `d` is a finite type; in formulas `d` is also its number of elements. The torus `𝕋ᵈ` is Mathlib's
@@ -37,12 +55,13 @@ functions on the torus are in Tau Ceti.
   these are Tau Ceti's smooth functions on the torus.
 - `e_n(z)` is `mFourier n z`, which is `e^{2πi n·x}` at `z = toTorus x`, and `f̂(n)` is
   `mFourierCoeff f n`. The norm `‖n‖` of `n ∈ ℤᵈ` is the maximum of the `|nᵢ|`.
-- The linear flow is `torusFlow w t z`, the point `z + tw`. It is Tau Ceti's `linearTorusFlow`.
+- The linear flow is Tau Ceti's `linearTorusFlow w t z`, the point `z + tw`.
 - `divisor w n` is `n · w`. A vector `n ≠ 0` with `n · w = 0` is a resonance, and `w` is nonresonant
-  when there is none.
+  when there is none. The mean of a function on the torus is its integral, `f̂(0)`.
 - `IsFlowSolution w f g` says that for every `z` the function `t ↦ f(z + tw)` has the derivative
-  `g(z)` at `t = 0`. For `f` of class `C¹` this is `∂_w f = g`. By the group law it holds then at
-  every `t`. The solution `f` need not be differentiable in other directions.
+  `g(z)` at `t = 0`. For `f` of class `C¹` this is `∂_w f = g`. By Tau Ceti's
+  `Flow.hasDerivAt_apply_flow_iff` it holds then at every `t`. The solution `f` need not be
+  differentiable in other directions.
 - For `d = 2` the vector is often `(ι, 1)`, with the coordinates `(θ, ζ)`. The equation is then
   `(∂_ζ + ι ∂_θ) f = g` and the divisors are `mι + k`.
 - For real `g` the real part of a solution is a solution, so statements for complex functions also
@@ -55,19 +74,21 @@ functions on the torus are in Tau Ceti.
 - **Finite criterion** (`exists_trigPoly_isFlowSolution_iff`): for a trigonometric polynomial `g`
   the equation has a trigonometric polynomial as a solution if and only if `ĝ(n) = 0` for all `n`
   with `n · w = 0`.
-- **Necessity in general** (prose): if `f` and `g` are continuous and `IsFlowSolution w f g`, then
-  `ĝ(n) = 2πi (n · w) f̂(n)` for all `n`. So `ĝ(n) = 0` whenever `n · w = 0`; in particular `g` has
-  the mean zero.
-- **Invariant functions** (`forall_torusFlow_eq_iff`): a continuous function is constant along the
-  flow if and only if `f̂(n) = 0` for all `n` with `n · w ≠ 0`. For nonresonant `w` it is constant,
-  so continuous solutions are unique up to a constant.
+- **Invariant functions** (`forall_linearTorusFlow_eq_iff`): a continuous function is constant along
+  the flow if and only if `f̂(n) = 0` for all `n` with `n · w ≠ 0`. For nonresonant `w` it is
+  constant, so continuous solutions are unique up to a constant.
 
-*Proof route.* `e_n(z + tw) = e^{2πi t (n·w)} e_n(z)`. The formula for the coefficients is Tau
-Ceti's `mFourierCoeff_eq_smul_of_hasDerivAt`. For invariant functions use the coefficients of a
-translate and the uniqueness of Fourier coefficients of continuous functions.
+The necessary condition for continuous functions is an input, not a target. If `f` and `g` are
+continuous and `IsFlowSolution w f g`, then `ĝ(n) = 2πi (n · w) f̂(n)` for all `n`, by Tau Ceti's
+`mFourierCoeff_eq_smul_of_hasDerivAt`. So `ĝ(n) = 0` whenever `n · w = 0`; in particular `g` has the
+mean zero.
+
+*Proof route.* `e_n(z + tw) = e^{2πi t (n·w)} e_n(z)`. For invariant functions use the coefficients
+of a translate, Tau Ceti's `mFourierCoeff_comp_add`, and the uniqueness of the Fourier coefficients
+of a continuous function, `Continuous.eq_of_mFourierCoeff_eq`.
 
 *Needs:* Mathlib `UnitAddTorus.mFourierCoeff`; Tau Ceti `Analysis/Fourier/Torus/Decay`,
-`Analysis/Fourier/Torus/Uniqueness`.
+`Analysis/Fourier/Torus/Uniqueness`, `Dynamics/Ergodic/LinearTorusFlow`, `Dynamics/Flow/Deriv`.
 
 **Checks.**
 - `w = (1, 1)` and `g = sin 2π(θ − ζ)`: the mean is zero, but `n = (1, −1)` is a resonance with
@@ -84,8 +105,9 @@ translate and the uniqueness of Fourier coefficients of continuous functions.
 - **Projection** (prose): `Pf` is constant along the flow, `P(Pf) = Pf`, and `sup |Pf| ≤ sup |f|`.
 
 For nonresonant `w` and one orbit the limit is the mean of `f`, which is Tau Ceti's
-`tendsto_inv_smul_intervalIntegral`. The present target has no condition on `w` (Siegel–Moser, §36,
-p. 259, for the mean value of quasi-periodic functions).
+`tendsto_inv_smul_intervalIntegral`. The present target has no condition on `w`, identifies the
+limit as the projection on all resonant modes, and is uniform in `z` (Siegel–Moser, §36, p. 259, for
+the mean value of quasi-periodic functions).
 
 *Proof route.* For a trigonometric polynomial the average of `e_n` with `n · w ≠ 0` is at most
 `1/(π T |n · w|)`. The averages are contractions for the supremum norm, and trigonometric
@@ -104,7 +126,8 @@ polynomials are dense.
 
 ### 2.1 Bounded integrals
 
-Let `X` be a compact Hausdorff space.
+Let `X` be a compact Hausdorff space. The two targets of this section do not involve the torus, and
+belong in a module that does not import it.
 
 - **Homeomorphisms** (`exists_continuous_sub_eq_of_bounded`): let every orbit of the homeomorphism
   `φ` be dense, let `g` be continuous and real, and let the sums `Σ_{i<n} g(φⁱ x₀)` be bounded for
@@ -115,18 +138,20 @@ Let `X` be a compact Hausdorff space.
   is a continuous `u` whose derivative along the flow is `g`.
 
 For the linear flow of a nonresonant `w` all orbits are dense, by Tau Ceti's
-`denseRange_coe_add_mul_iff`. So a continuous solution exists if and only if the integrals of `g`
-along one orbit are bounded.
+`denseRange_coe_add_mul_iff`. So for continuous real `g` a continuous solution exists if and only if
+the integrals of `g` along one orbit are bounded.
 
-*Proof route.* For flows: the closure of a forward orbit contains a closed invariant set that is not
-empty, hence it is `X`. So `|∫₀ᵗ g(φ_s x) ds| ≤ 2C` for all `x` and all real `t`. Put
-`u(x) = sup_t (−∫₀ᵗ g(φ_s x) ds)`, with `t` over the real line; then
-`u(φ_h x) − u(x) = ∫₀ʰ g(φ_s x) ds`. The function `u` is a supremum of countably many continuous
-functions. By Baire's theorem it has a point of continuity. The set of points with oscillation at
-least `ε` is closed and invariant, so it is empty. The proof for homeomorphisms is the same with
-sums.
+*Proof route.* For flows: the limit points of `φ_s x₀` for `s → ∞` form a closed invariant set that
+is not empty (`omegaLimit`), hence it is `X`. An integral over `[0, t]` from a limit point `x` is a
+limit of integrals along the forward orbit of `x₀` over intervals of length `|t|`, and so
+`|∫₀ᵗ g(φ_s x) ds| ≤ 2C` for all `x` and all real `t`. Put `u(x) = sup_t (−∫₀ᵗ g(φ_s x) ds)`, with
+`t` over the real line; then `u(φ_h x) − u(x) = ∫₀ʰ g(φ_s x) ds`. The function `u` is a supremum of
+countably many continuous functions, those with rational `t`. By Baire's theorem it has a point of
+continuity. The set of points with oscillation at least `ε` is closed and invariant, so it is empty.
+The proof for homeomorphisms is the same with sums.
 
-*Needs:* Mathlib `Flow`, `dense_iInter_of_isOpen`, `LowerSemicontinuous`.
+*Needs:* Mathlib `nonempty_omegaLimit`, `Flow.isInvariant_omegaLimit`, `dense_iInter_of_isOpen`,
+`lowerSemicontinuous_ciSup`.
 
 **Checks.**
 - The flow `z + t` on the circle and `g = cos 2πz`: the integrals are bounded by `1/π`, and
@@ -137,6 +162,13 @@ sums.
 
 ### 2.2 Periodic flows
 
+- **The weighted integral over a period** (`inv_smul_integral_smul_add_eq_centeredPrimitive`): let
+  `T > 0`, and let `h : ℝ → E` be continuous with period `T` and values in a real Banach space. For
+  every `t`, `T⁻¹ ∫₀ᵀ s h(s + t) ds` is the sum of Tau Ceti's `centeredPrimitive T h t` and `T/2`
+  times the mean of `h`.
+- **Derivative along the orbit** (prose): so the derivative of `T⁻¹ ∫₀ᵀ s h(s + t) ds` in `t` is
+  `h(t)` minus the mean of `h`, and when the mean is zero the weighted integral is the periodic
+  primitive of `h` with mean zero.
 - **Continuous solutions** (`exists_continuous_hasDerivAt_iff_of_periodic`): let `φ` be a flow on
   any topological space with `φ_T = id`, `T > 0`, and `g` continuous with values in a real Banach
   space. A continuous `u` with the derivative `g` along the flow exists if and only if
@@ -149,18 +181,32 @@ sums.
 For `w = (p/q, 1)` one can take `T = q`. In the theory of magnetic fields the condition is known as
 Newcomb's (D'haeseleer et al., (4.10.4), p. 94, and p. 95).
 
-*Proof route.* A solution is `u(x) = T⁻¹ ∫₀ᵀ s g(φ_s x) ds`, because
-`u(φ_t x) = T⁻¹ ∫_t^{t+T} (r − t) g(φ_r x) dr`, whose derivative at `t = 0` is
-`g(x) − T⁻¹ ∫₀ᵀ g(φ_r x) dr`. On the torus differentiate under the integral.
+The weighted integral is a formula on the points of the space: with `h(s) = g(φ_s x)` it gives a
+function of `x` without the choice of a starting point on each orbit. This is why the solution
+inherits continuity and smoothness from `g` and `φ`, also at fixed points of the flow. For a
+homeomorphism with `φᵐ = id` the corresponding weighted sum is Tau Ceti's `cyclicCorrection`.
 
-*Needs:* Mathlib `Flow`, the fundamental theorem of calculus for interval integrals.
+*Proof route.* For the first target, `T⁻¹ ∫₀ᵀ s h(s + t) ds = T⁻¹ ∫_t^{t+T} (r − t) h(r) dr`, whose
+derivative is `h(t + T) − T⁻¹ ∫_t^{t+T} h(r) dr`, that is `h(t)` minus the mean. By Fubini's theorem
+its mean over a period is `T/2` times the mean of `h`. Conclude with Tau Ceti's
+`eq_centeredPrimitive_of_hasDerivAt`. A solution for a flow is `u(x) = T⁻¹ ∫₀ᵀ s g(φ_s x) ds`, since
+`u(φ_t x)` is the weighted integral of `h(s) = g(φ_s x)` at `t`. It is continuous on every
+topological space by Mathlib's
+`intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'`. Conversely,
+`∫₀ᵀ g(φ_s x) ds = u(φ_T x) − u(x) = 0`. On the torus differentiate under the integral.
+
+*Needs:* Mathlib `intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'`,
+`ContDiff.parametric_integral`; Tau Ceti `Analysis/ODE/PeriodicAveraging/Primitive`,
+`Dynamics/Ergodic/LinearTorusFlow`.
 
 **Checks.**
+- `h = 1`: the weighted integral is `T/2` for every `t`, and the centered primitive is zero. The
+  term with the mean cannot be left out.
 - `w = (1, 1)`, `T = 1`, `g = sin 2π(2θ − ζ)`: the formula gives `−cos 2π(2θ − ζ)/(2π)`; at
   `(0.13, 0.41)` both are `−0.0935489`.
 - `w = (1, 1)`, `g = sin 2π(θ − ζ)`: the integral over the orbit of `(θ, ζ)` is `sin 2π(θ − ζ)`, not
   zero.
-- The number `T` need not be the least period: for `T = 2` in the first check the formula gives the
+- The number `T` need not be the least period: for `T = 2` in the second check the formula gives the
   same solution.
 
 ### 2.3 Square integrable solutions
@@ -183,31 +229,32 @@ In the other direction define `f` by its coefficients.
 
 ## Layer 3: Diophantine vectors
 
+### 3.1 The exponent
+
 A vector `w` satisfies `IsDiophantine c τ w` when `|n · w| ≥ c ‖n‖^{−τ}` for all `n ≠ 0`
 (Broer–Takens, Definition 5.4, p. 193; Siegel–Moser, §36, (3), p. 260). It is called Diophantine
 when this holds for some `c > 0` and some `τ`.
 
-### 3.1 The exponent
-
 - **Lower bound** (`card_sub_one_le_of_isDiophantine`): if `d ≥ 2`, `c > 0` and
   `IsDiophantine c τ w`, then `τ ≥ d − 1`.
-- **Two dimensions** (`exists_isDiophantine_iff_not_liouville`): for irrational `ι` the vector
-  `(ι, 1)` is Diophantine if and only if `ι` is not a Liouville number.
-- **Relation to the exponent of linear forms** (prose): for nonresonant `(1, θ)` the vector is
-  Diophantine if and only if the exponent of the linear form with the coefficients `θ`, as defined
-  in Tau Ceti, is finite. This follows from the equivalence in §6.1.
+- **Exponent of a linear form** (`exists_isDiophantine_option_iff_linearFormExponent_ne_top`): if
+  `(1, θ)` is nonresonant, it is Diophantine if and only if Tau Ceti's `linearFormExponent θ`, an
+  element of `[0, ∞]`, is finite.
+- **Two dimensions** (prose): for irrational `ι` the vector `(ι, 1)` is Diophantine if and only if
+  `ι` is not a Liouville number. This is the preceding target with Tau Ceti's
+  `linearFormExponent_eq_top_iff`.
 - **Invariance** (prose): `sw` is Diophantine for `s ≠ 0`, with the constant `|s| c`, and so is `Aw`
   for an integer matrix `A` with nonzero determinant, with the same exponent and another constant.
   The second statement holds because `n · Aw = Aᵀn · w`.
 
-*Proof route.* For the first target divide by a coordinate of `w` that is not zero and apply
-Dirichlet's theorem for one linear form in `d − 1` variables; this is Tau Ceti's lower bound for the
-exponent in the present normalization. For the second, `|mι + k| ≥ c ‖(m, k)‖^{−τ}` is a bound for
-`|ι + k/m|` by a power of `m`; when `|k|` is large against `|m|` the divisor is large.
+*Proof route.* A Diophantine vector is nonresonant. For the first target divide by a coordinate of
+`w` that is not zero; the lower bound `d − 1` for the exponent of a linear form in `d − 1` variables
+is Tau Ceti's `card_le_linearFormExponent`, and with `|n · w| ≥ c ‖n‖^{−τ}` no exponent above
+`max(τ, 0)` has infinitely many solutions. This is also one half of the second target. For the other
+half let the exponent be less than a real number `σ`. Then `0 < |n · (1, θ)| ≤ ‖n‖^{−σ}` has
+finitely many solutions, and on these the divisor is not zero, so a small `c` serves for all `n`.
 
-*Needs:* Mathlib `Liouville`, `LiouvilleWith`, `forall_liouvilleWith_iff`; Tau Ceti
-`NumberTheory/DiophantineApproximation/Dirichlet`,
-`NumberTheory/DiophantineApproximation/LinearFormExponent`.
+*Needs:* Mathlib `Liouville`; Tau Ceti `NumberTheory/DiophantineApproximation/LinearFormExponent`.
 
 **Checks.**
 - `(√2, 1)` satisfies the condition with `τ = 1` and `c = √2 − 1`, because `|k² − 2m²| ≥ 1` and
@@ -229,10 +276,13 @@ exponent in the present normalization. For the second, `|mι + k| ≥ c ‖(m, k
 *Proof route.* In a ball of radius `R` the set where `|n · w| < c ‖n‖^{−τ}` has measure at most
 `C R^{d−1} c ‖n‖^{−τ−1}`. The sum over `n ≠ 0` is finite for `τ + 1 > d`, and it tends to zero with
 `c`. For the second target, the set of `w` with `0 < |n · w| < ‖n‖^{−j}/j` for some `n` is open. It
-is dense, since it has points near every vector with a resonance, and these vectors are dense.
+is dense, since it has points near every vector with a resonance, and these vectors are dense for
+`d ≥ 2`. A vector in all these sets, `j ≥ 1`, is not Diophantine, but it may still have a resonance
+`n'` other than the vectors `n` that were used. So intersect also with the complements of the
+countably many hyperplanes `n · w = 0`, `n ≠ 0`, which are open and dense.
 
-*Needs:* Mathlib `residual`, `dense_iInter_of_isOpen`,
-`MeasureTheory.measure_limsup_cofinite_eq_zero`; Tau Ceti `Algebra/Module/ZLattice/Summable`.
+*Needs:* §3.1; Mathlib `residual`, `dense_iInter_of_isOpen`; Tau Ceti
+`Algebra/Module/ZLattice/Summable`.
 
 **Checks.**
 - `d = 1`: every `w ≠ 0` is Diophantine with `τ = 0`, `c = |w|`, and the second target fails, which
@@ -240,6 +290,8 @@ is dense, since it has points near every vector with a resonance, and these vect
 - `d = 2`: with §3.1 the two targets say that the Liouville numbers are a null set and residual, as
   in Mathlib.
 - Negative control for `τ > d − 1`: for `τ < d − 1` and `d ≥ 2` no vector qualifies, by §3.1.
+- Negative control for the hyperplanes: with `ι = Σ 10^{−j!}` the vector `(ι, 1, 1)` has arbitrarily
+  small nonzero divisors of every order, and the resonance `(0, 1, −1)`.
 
 ### 3.3 Algebraic vectors
 
@@ -250,7 +302,8 @@ is dense, since it has points near every vector with a resonance, and these vect
 If the coordinates are a basis of `F`, then `D = d` and the exponent is the least possible one. The
 Subspace theorem of DiophantineApproximationAndTranscendence gives every exponent above `d − 1`,
 without an effective constant; the present target is elementary. For `w = (1, α, …, α^{d−1})` it is
-Liouville's inequality for integer polynomials, which is in Tau Ceti.
+Liouville's inequality for integer polynomials, Tau Ceti's
+`IsAlgebraic.exists_pos_le_norm_aeval_mul_supNorm_pow`.
 
 *Proof route.* Let `M` be a common denominator, so that `γ = M (n · w)` is an algebraic integer, not
 zero for `n ≠ 0`. The product of its `D` conjugates is a nonzero integer, and each of the other
@@ -271,14 +324,15 @@ zero for `n ≠ 0`. The product of its `D` conjugates is a nonzero integer, and 
 
 Let `IsDiophantine c τ w` with `c > 0`.
 
-- **Finitely many derivatives** (`exists_contDiff_isFlowSolution`): let `k < K` and
+- **Finitely many derivatives** (`exists_contDiff_isFlowSolution`): let `0 ≤ k < K` be integers with
   `K > k + τ + d/2`. Every `g ∈ C^K` with mean zero has a solution `f ∈ C^k` with mean zero, and the
   derivatives of `f` of order at most `k` are bounded by `C` times the supremum of the `K`-th
   derivative of `g`. The constant `C` depends on `c`, `τ`, `d`, `k` and `K` only.
 - **Smooth data** (`exists_smooth_isFlowSolution_iff`): a smooth `g` has a smooth solution if and
   only if its mean is zero (Katok–Hasselblatt, proof of Proposition 2.9.5, pp. 103–104, for
   translations of the circle).
-- **Sobolev norms** (prose): for `τ ≥ 0` and real `s`, with `|n|` the Euclidean norm,
+- **Sobolev norms** (prose): let `τ ≥ 0`, let `g` be smooth with mean zero, and let `f` be the
+  smooth solution with mean zero. For every real `s`, with `|n|` the Euclidean norm,
   `Σ (1 + |n|²)^s |f̂(n)|² ≤ (2πc)⁻² Σ (1 + |n|²)^{s+τ} |ĝ(n)|²`. In this scale the loss is `τ`
   derivatives.
 
@@ -288,16 +342,24 @@ the supremum of the `K`-th derivative. The terms of the series for a derivative 
 at most a constant times `‖n‖^{k+τ} |ĝ(n)|`. By the Cauchy–Schwarz inequality their sum is finite,
 since `‖n‖^{2(k+τ−K)}` is summable over `ℤᵈ`, `n ≠ 0`.
 
-*Needs:* §§1.1, 3.1; Mathlib `contDiff_tsum`, `UnitAddTorus.hasSum_sq_mFourierCoeff`; Tau Ceti
-`Analysis/Fourier/Torus/Smooth`, `Analysis/Fourier/Torus/Decay`, `Algebra/Module/ZLattice/Summable`,
-`Analysis/Sobolev/Torus/Basic`.
+For `k = 0` the function `f` is only continuous, and its derivative along `w` is found on the
+orbits. The sum of `|ĝ(n)|` is finite, since `K > d/2`, so the Fourier series of `g` converges to
+`g` absolutely and uniformly. For fixed `z` the terms `f̂(n) e_n(z + tw)` have the derivatives
+`ĝ(n) e_n(z + tw)` in `t`, with absolute values at most `|ĝ(n)|`, and Mathlib's `hasDerivAt_tsum`
+gives the derivative `g(z)` of `t ↦ f(z + tw)` at `t = 0`.
+
+*Needs:* §§1.1, 3.1; Mathlib `contDiff_tsum`, `hasDerivAt_tsum`,
+`UnitAddTorus.hasSum_sq_mFourierCoeff`; Tau Ceti `Analysis/Fourier/Torus/Smooth`,
+`Analysis/Fourier/Torus/Decay`, `Algebra/Module/ZLattice/Summable`.
 
 **Checks.**
 - `d = 1`, `w = 1`: the solution is the periodic primitive with mean zero.
 - For `w = ((1 + √5)/2, 1)` and the mode `n = (610, −987)` the amplitude of `f` is `217.1` times
   that of `g`; for `(8, −13)` it is `2.86` times. The ratio grows like `‖n‖`, so the loss of one
   derivative in the Sobolev scale is attained.
-- Negative control for the mean: `g = 1` satisfies all other hypotheses and has no solution.
+- Negative control for the mean of `g`: `g = 1` satisfies all other hypotheses and has no solution.
+- Negative control for the mean of `f`: for `g = 0` every constant is a solution, and a constant
+  that is not zero violates the bounds for `f`.
 
 ### 4.2 Analytic data
 
@@ -362,9 +424,12 @@ integrals along the orbit of `0`.
 *Proof route.* Choose distinct `n_j`, no two of them opposite, with `0 < |n_j · w| < ‖n_j‖^{−j}`,
 and put `g = Σ 2 (n_j · w) cos 2π(n_j · x)`. The coefficients decrease faster than every power. For
 a solution `f` the numbers `|f̂(n_j)|` are all `1/(2π)`, against the Riemann–Lebesgue lemma. If the
-integrals at one `z` were bounded, §2.1 would give a continuous solution.
+integrals at one `z` were bounded, §2.1 would give a continuous solution. The Riemann–Lebesgue lemma
+on the torus follows from the density of the trigonometric polynomials in `L¹`, Mathlib's
+`UnitAddTorus.span_mFourierLp_closure_eq_top`, and `|f̂(n)| ≤ ‖f‖₁`.
 
-*Needs:* §§1.1, 2.1, 3.1; Tau Ceti `Analysis/Fourier/Torus/Smooth`, `Analysis/Fourier/Kronecker`.
+*Needs:* §§1.1, 2.1, 3.1; Mathlib `UnitAddTorus.span_mFourierLp_closure_eq_top`; Tau Ceti
+`Analysis/Fourier/Torus/Smooth`, `Analysis/Fourier/Kronecker`.
 
 **Checks.**
 - `ι = Σ 10^{−j!}`, `w = (ι, 1)`: the pairs `(10^{j!}, −k_j)` with `k_j` the integer nearest to
@@ -409,13 +474,22 @@ all `n ≠ 0` and all integers `k`.
   `g` is smooth, then a smooth `f` with `f(z + α) − f(z) = g(z)` exists if and only if the mean of
   `g` is zero (Katok–Hasselblatt, (2.9.7), p. 103; Broer–Takens, Exercises 5.12 to 5.14, pp.
   202–204).
-- **Other results** (prose): §§4.2, 5.1 and 5.2 have the same form for translations, with the
-  divisor `e^{2πi n·α} − 1` instead of `2πi n·w`.
+- **Analytic data** (prose): if `IsDiophantineMod c τ α` with `c > 0` and `τ ≥ 0`, the target of
+  §4.2 holds with the equation `F(z + α) − F(z) = G(z)` in place of `∂_w F = G`.
+- **Obstruction** (prose): let `n · α` be an integer for `n = 0` only, and let `α` satisfy
+  `IsDiophantineMod c τ α` for no `c > 0` and `τ`. There is a real smooth `g` with mean zero such
+  that no integrable `f` satisfies `ĝ(n) = (e^{2πi n·α} − 1) f̂(n)` for all `n`, and such that for
+  every `z` the sums `Σ_{i<m} g(z + iα)`, `m ≥ 0`, are unbounded.
 
-*Proof route.* `|e^{2πi x} − 1| ≥ 4 |x − k|` for the integer `k` nearest to `x`. Continue as in
-§4.1.
+*Proof route.* For the suspension, a divisor `n · α − k` with `|k|` large against `‖n‖` is at least
+one, and otherwise the norms of `(k, n)` and `n` are comparable. For the solutions,
+`|e^{2πi x} − 1| ≥ 4 |x − k|` for the integer `k` nearest to `x`; continue as in §§4.1 and 4.2. For
+the obstruction put `g = Σ_j (e^{2πi n_j·α} − 1) e_{n_j}` plus its complex conjugate, where the
+`n_j` are distinct, no two opposite, and `0 < |e^{2πi n_j·α} − 1| < ‖n_j‖^{−j}`, and use the target
+for homeomorphisms in §2.1. The orbits of the translation are dense by Tau Ceti's
+`denseRange_mul_sub_intCast_iff`.
 
-*Needs:* §§2.1, 3.1, 4.1.
+*Needs:* §§2.1, 3.1, 4.1, 4.2, 5.1; Tau Ceti `NumberTheory/DiophantineApproximation/Kronecker`.
 
 **Checks.**
 - The constant `4` is attained at `x = 1/2`.
@@ -465,8 +539,8 @@ smooth in all variables.
   of `λ` and of `q` up to the order `j + 1`, and `C` depends on `j` only.
 - **Transversal families** (`exists_contDiffOn_family_solution`): suppose that for every compact
   interval in `I` there are `c > 0` and `τ` with `|n · w(x)| + |n · w'(x)| ≥ c ‖n‖^{−τ}` for all `x`
-  in it and all `n ≠ 0`. If `ĝ(x, n) = 0` whenever `n · w(x) = 0`, then there is a solution
-  `f(x, ·)` for every `x`, with mean zero, that is smooth in all variables on `I × 𝕋ᵈ`.
+  in it and all `n ≠ 0`. If `ĝ(x, n) = 0` whenever `n · w(x) = 0`, also for `n = 0`, then there is a
+  solution `f(x, ·)` for every `x`, with mean zero, that is smooth in all variables on `I × 𝕋ᵈ`.
 - **Two dimensions** (`exists_contDiffOn_solution_of_deriv_ne_zero`): let `w(x) = (ι(x), 1)` with
   `ι' ≠ 0` on `I`. A solution that is smooth in all variables exists if and only if for every `x`
   with `ι(x) = p/q` rational the integrals of `g(x, ·)` over all closed orbits are zero.
@@ -520,6 +594,8 @@ has `g = 0`.
 
 - The perturbation theory of integrable Hamiltonian systems and of maps close to a rotation: §§4.2
   and 6.1 are its linear step.
+- Averaging along the orbits of a circle action: the weighted integral of §2.2 is the corrector, and
+  it is smooth in the starting point, also at fixed points of the action.
 - NoncommutativeGeometry, whose Hochschild cohomology of the smooth noncommutative torus uses the
   same condition on `|1 − λⁿ|`: §§3.1 and 6.1.
 - Toroidal magnetic fields: the equation for a function with a given derivative along the field on a
@@ -529,19 +605,21 @@ has `g = 0`.
 ## Scope and ownership
 
 This roadmap owns the equation `∂_w f = g` on the torus with its solvability and regularity,
-Diophantine vectors as a condition on `w`, the theorem of Gottschalk and Hedlund, and the
-applications of these in Layers 6 and 7. It does not own the following.
+Diophantine vectors as a condition on `w`, the theorem of Gottschalk and Hedlund, the formula of
+§2.2 for the periodic primitive as a weighted integral over a period, and the applications of these
+in Layers 6 and 7. It does not own the following.
 
-- Fourier series of smooth functions, the linear flow, its dense orbits and the time average of a
-  nonresonant orbit are in Tau Ceti.
+- Fourier series of smooth functions, the coefficients of a derivative along `w`, the linear flow,
+  its dense orbits and the time average of a nonresonant orbit are in Tau Ceti.
 - Ergodicity, mixing and unique ergodicity of flows, and coboundaries as perturbations of
   potentials, are ClassicalErgodicTheory §§0.3, 3.1–3.4 and 8.5. Cocycles over hyperbolic flows are
   HyperbolicDynamicsAndThermodynamicFormalism.
-- Exponents of approximation and badly approximable numbers are
+- Dirichlet's theorem, exponents of approximation and badly approximable numbers are
   DiophantineApproximationAndTranscendence §§0.4–0.6, and Liouville's inequality for polynomials is
   SubspaceTheorem §1.2. Irrational points of the torus and Weyl's theorem are
   ProbabilisticAndMetricNumberTheory §§2.3–2.6, and discrepancy is RotationDiscrepancy.
-- Averaging of differential equations with one fast phase is PeriodicAveragingForODEs.
+- The mean over a period, the periodic primitives of a function of one variable, and the averaging
+  of differential equations with a periodic dependence on a fast time are PeriodicAveragingForODEs.
 - Nonlinear problems, such as the linearization of diffeomorphisms of the circle and the persistence
   of invariant tori, are not treated.
 
@@ -550,28 +628,39 @@ applications of these in Layers 6 and 7. It does not own the following.
 ### From Mathlib
 
 - `UnitAddTorus.mFourierCoeff`, `UnitAddTorus.mFourierBasis`,
-  `UnitAddTorus.hasSum_sq_mFourierCoeff`, `UnitAddTorus.span_mFourier_closure_eq_top`,
-  `hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
-- `Flow`, `Liouville`, `LiouvilleWith`, `forall_liouvilleWith_iff`, `residual`,
-  `dense_iInter_of_isOpen`, `LowerSemicontinuous`, `contDiff_tsum`,
-  `MeasureTheory.measure_limsup_cofinite_eq_zero`.
+  `UnitAddTorus.hasSum_sq_mFourierCoeff`, `UnitAddTorus.span_mFourier_closure_eq_top` and
+  `UnitAddTorus.span_mFourierLp_closure_eq_top`: Fourier series, Parseval's identity and the density
+  of the trigonometric polynomials (§§1.1, 1.2, 2.3, 4.1, 4.2, 5.1).
+- `nonempty_omegaLimit`, `Flow.isInvariant_omegaLimit`, `lowerSemicontinuous_ciSup`, `residual` and
+  `dense_iInter_of_isOpen`: limit sets and Baire category (§§2.1, 3.2).
+- `Liouville` (§3.1).
+- `intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'`,
+  `ContDiff.parametric_integral`, `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
+  `contDiff_tsum` and `hasDerivAt_tsum`: integrals and series with a parameter (§§2.2, 4.1, 7.1).
 
 ### From Tau Ceti
 
-- `Analysis/Fourier/Torus/Decay`: the coefficients of a derivative along `w` (§1.1) and the bound of
-  the coefficients of a `C^K` function (§4.1).
-- `Analysis/Fourier/Torus/Smooth`: smooth functions on the torus, their directional derivatives, and
-  series with rapidly decreasing coefficients (§§4.1, 5.1, 6.1).
+- `Analysis/Fourier/Torus/Decay`: `mFourierCoeff_eq_smul_of_hasDerivAt`, the coefficients of a
+  derivative along `w`; `mFourierCoeff_comp_add`, those of a translate; and the bounds of the
+  coefficients of a `C^K` function (§§1.1, 4.1).
+- `Analysis/Fourier/Torus/Smooth`: smooth functions on the torus, and
+  `tsum_smul_mFourier_mem_smoothFunctions`, series with rapidly decreasing coefficients (§§4.1,
+  5.1).
 - `Analysis/Fourier/Torus/Uniqueness`: a continuous function is determined by its coefficients
   (§1.1).
-- `Analysis/Fourier/Kronecker`: dense orbits of the linear flow and the time average along one orbit
-  (§§1.2, 2.1, 5.1).
-- `Dynamics/Ergodic/LinearTorusFlow`: the linear flow; the formula is copied in `Suggested.lean`.
-- `Algebra/Module/ZLattice/Summable`: sums of negative powers of `1 + ‖n‖` (§§3.2, 4.1).
-- `NumberTheory/DiophantineApproximation/Dirichlet`: Dirichlet's theorem for linear forms (§3.1).
-- `NumberTheory/DiophantineApproximation/LinearFormExponent`: the exponent of a linear form and its
-  lower bound (§3.1).
-- `Analysis/Sobolev/Torus/Basic`: Sobolev spaces through coefficients (§4.1, prose).
+- `Analysis/Fourier/Kronecker`: `denseRange_coe_add_mul_iff`, dense orbits of the linear flow, and
+  `tendsto_inv_smul_intervalIntegral`, the time average along one orbit (§§1.2, 2.1, 5.1).
+- `Analysis/ODE/PeriodicAveraging/Primitive`: `centeredPrimitive` and
+  `eq_centeredPrimitive_of_hasDerivAt`, the periodic primitive with mean zero (§2.2).
+- `Dynamics/Ergodic/LinearTorusFlow`: `linearTorusFlow`, the flow itself (all layers).
+- `Dynamics/Flow/Deriv`: `Flow.hasDerivAt_apply_flow_iff`, derivatives along an orbit at every time
+  (§1.1).
+- `Algebra/Module/ZLattice/Summable`: `summable_pi_int_norm_rpow`, sums of negative powers of `‖n‖`
+  (§§3.2, 4.1).
+- `NumberTheory/DiophantineApproximation/LinearFormExponent`: `linearFormExponent`,
+  `card_le_linearFormExponent` and `linearFormExponent_eq_top_iff` (§3.1).
+- `NumberTheory/DiophantineApproximation/Kronecker`: `denseRange_mul_sub_intCast_iff`, dense orbits
+  of translations (§6.1).
 
 ## Beyond this roadmap
 
@@ -590,7 +679,7 @@ with functions on the plane of period `2π`, without `sorry`. Module names are r
 
 - `TorusTransport`: the finite criterion of §1.1, and uniqueness of continuous solutions for
   irrational `ι`.
-- `RationalTransport`: the second target of §2.2.
+- `RationalTransport`: the target of §2.2 for differentiable solutions on the torus.
 - `TorusSmallDivisor`: the targets of §4.1 for a real `g`, without the bound.
 - `LiouvilleTransport`: for a Liouville number `ι` a smooth `g` without a bounded solution.
 - `TorusShear`: the second target of §7.1 for `w(x) = (x, 1)`, for data given by their Fourier

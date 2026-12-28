@@ -1,12 +1,26 @@
 # Roadmap: transport theorems for moving domains and level sets
 
-**Summary.** How does an integral change when its domain moves? For a volume carried by a flow the
-answer is Reynolds' transport theorem. For the integral of a differential form over a moving
-parametrized set there is a similar formula, which contains the flux through a moving surface and
-the circulation along a moving curve, and it is used to describe the vector fields that are
-transported by a flow. A second kind of motion is that of the level sets of a function: the level
-moves, or the function changes in time. The derivative of the flux through a level set is then an
-integral of the divergence over the same level set.
+**Summary.** How does an integral change when its domain moves? The domain may be a set that is
+carried by a flow, a cube or torus with a moving parametrization, or a level set of a function,
+where the level moves or the function changes in time. The main theorems are the following.
+
+- Let `X(t, ·)` be a motion of class `C¹` with the velocity field `u` of class `C¹`, injective and
+  with a positive Jacobian determinant on a compact set `K`. The derivative of `∫_{X(t, K)} f dx` is
+  `∫_{X(t, K)} (∂ₜf + div(fu)) dx`, for `f` of class `C¹` and without conditions on the boundary of
+  `K`. This is Reynolds' transport theorem.
+- For a torus with a moving parametrization `X(t, z)`, which need not be an embedding, the
+  derivative of the integral of `X*η`, for a form `η` of class `C¹`, is the integral of
+  `X*(∂ₜη + ι_V dη)`, with `V = ∂ₜX`. For a cube there are additional integrals over the faces. The
+  derivatives of the flux through a moving closed hypersurface and of the circulation along a moving
+  loop are special cases.
+- Let `Φ` be a function of class `C¹` near a compact set `{α ≤ Φ ≤ β}` in a Euclidean space, and let
+  `c`, between `α` and `β`, be a level without critical points. The derivative in `c` of the flux of
+  a field `a` of class `C¹` through the level set is the integral of `div a / |∇Φ|` over it. If `Φ`
+  depends on the time, the derivative of the integral of a density over `{Φ < c}` contains the flux
+  relative to the moving level set.
+- For a density `ρ` and a flux `Γ` with the source `S = ∂ₜρ + div Γ`, and a moving family of tori
+  with periodic coordinates, the content between two of the tori changes at a rate equal to the
+  integral of `S` between them minus the difference of the fluxes relative to the tori.
 
 Layer 1 starts from Piola's identity, which says that the rows of the cofactor matrix of a
 derivative have divergence zero, and derives the conservation form of a balance law in moving
@@ -47,9 +61,10 @@ IncompressibleFluids, which has the theorems of Cauchy and Kelvin for the Euler 
 
 ### 1.1 Piola's identity
 
-- **Piola's identity** (consumed): for `X : ℝⁿ → ℝⁿ` of class `C²` and each `i`,
-  `∑ⱼ ∂ⱼ (adj DX)ⱼᵢ = 0`. Tau Ceti has it for a matrix field that satisfies the symmetry
-  `∂ⱼA_kl = ∂ₖA_jl`, here `A = (DX)ᵀ`.
+- **Piola's identity** (`sum_fderiv_adjugate_jacobian`, consumed): for `X : ℝⁿ → ℝⁿ` of class `C²`
+  and each `i`, `∑ⱼ ∂ⱼ (adj DX)ⱼᵢ = 0`. Tau Ceti has it as
+  `Matrix.sum_fderiv_adjugate_eq_zero_of_comm`, for a matrix field that satisfies the symmetry
+  `∂ⱼA_kl = ∂ₖA_jl`, here `A = (DX)ᵀ`. `Suggested.lean` derives the present form from it.
 - **Piola transform** (`dv_adjugate_mulVec`): if `X` is of class `C²` near `z` and `a` is
   differentiable at `X(z)`, then `div (adj(DX) · a∘X) (z) = det DX(z) · (div a)(X(z))`.
 
@@ -102,8 +117,9 @@ divergence. The second formula is the product rule with §1.1 for `Γ` and the f
   class `C¹`, and for `t ∈ S` let `X(t, ·)` be injective on `K` with `det DX > 0` there. Let `f` be
   of class `C¹`. Then for `t ∈ S` the derivative of `∫_{X(t, K)} f(t, x) dx` is
   `∫_{X(t, K)} (∂ₜf + div(fu)) dx`.
-- **Volume** (prose): for `f = 1` the derivative of the volume is the integral of `div u`, so the
-  volume of every `K` is constant if `div u = 0`.
+- **Volume** (prose): for `f = 1` the derivative of the volume is the integral of `div u`. So if
+  `div u = 0`, the volume of `X(t, K)` is constant on each connected component of `S`. It may differ
+  between components.
 
 No condition on the boundary of `K` is needed. The theorem is in Chorin–Marsden, p. 10, and
 Majda–Bertozzi, Proposition 1.3, p. 5.
@@ -119,6 +135,9 @@ equation for `X` in `z` gives `∂ₜDX = Du(t, X) DX`, although `X` is only of 
 - `X = tz` for `t > 0`, with the unit ball of volume `cₙ`: `u = x/t`, and both sides are `n cₙ tⁿ⁻¹`
   for `f = 1`. At `t = 0` the map is not injective and `u` is not defined.
 - A rotation of the plane: `div u = 0`, and areas are constant.
+- `S = (0, 1) ∪ (2, 3)`, `X(t, z) = z` for `t < 1` and `X(t, z) = 2z` for `t > 2`: all hypotheses
+  hold with `u = 0`, and the volume of `X(t, K)` is `|K|` on the first interval and `2ⁿ|K|` on the
+  second.
 - With `∂ₜf` alone the first example would give zero. The term `div(fu)` contains the motion of the
   boundary.
 
@@ -126,7 +145,7 @@ equation for `X` in `z` gives `∂ₜDX = Du(t, X) DX`, although `X` is only of 
 
 ### 3.1 Integrals of forms over moving cubes and tori
 
-For `X : ℝᵏ → F` and a `k`-form `η` on a Banach space `F`, with values in a normed space, the
+For `X : ℝᵏ → F` and a `k`-form `η` on a Banach space `F`, with values in a Banach space `G`, the
 integral of the pullback `X*η` over the unit cube is `∫ η(X)(∂₁X, …, ∂ₖX) dz`.
 
 - **Closed parameter spaces** (`hasDerivAt_integral_pullback`): let `X(t, z)` be a motion with the
@@ -147,7 +166,8 @@ time it remains to show that the integral of `(D_Vη)(∂₁X, …, ∂ₖX)` pl
 class `C²` in `z` the difference of the integrands is the sum over `i` of `∂ᵢ` of `η` with `∂ᵢX`
 replaced by `V`, since the terms with `∂ᵢ∂ⱼX` cancel, and the divergence theorem gives the faces. In
 general approximate `X` and `V` by convolution in `z`, which converges locally uniformly with the
-first derivatives. Here `F` is complete.
+first derivatives. This uses that `F` is complete. The space `G` is complete because the integrals
+are Bochner integrals with values in `G`, which are zero by definition in an incomplete space.
 
 *Needs:* §2.1; Mathlib `extDeriv`, `ContDiffBump`,
 `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
@@ -169,11 +189,17 @@ first derivatives. Here `F` is complete.
 - **Circulation along a moving loop** (`hasDerivAt_circulation`): for loops `γ(t, s)` with the
   velocity `V` in an inner product space and a field `A` of class `C¹`, the derivative of
   `∮ A · ∂ₛγ ds` is `∮ (∂ₜA · ∂ₛγ + (DA V) · ∂ₛγ − (DA ∂ₛγ) · V) ds`.
-- **Surfaces with a boundary** (prose): for `n = 2` the faces in §3.1 give `−∮ (V × a) · dx`, so
-  that the integrand on the surface becomes `∂ₜa + (div a) V − curl(V × a)`.
+- **Surfaces with a boundary** (prose): for `n = 2`, a motion on the unit square and `a` of class
+  `C¹`, the derivative of the flux is the flux of `∂ₜa + (div a) V` minus `∮ (V × a) · ∂X`, the
+  integral over the boundary of the square in the positive direction, with `V` the velocity at the
+  points of the parametrization. This is the formula for the faces in §3.1, and it holds for every
+  motion, also when the surface intersects itself. If in addition `V(t, z) = v(t, X(t, z))` with a
+  field `v` that is of class `C¹` on an open set of space, Stokes' theorem turns the line integral
+  into the flux of `curl(v × a)`, and the integrand becomes `∂ₜa + (div a) v − curl(v × a)`. Without
+  such a field `v` the curl has no meaning.
 
-The two targets are §3.1 for `k = n` and `k = 1`. For `n = 2` the first is Frankel, Problem 4.3(2),
-p. 143, and Martinec, (2.42), p. 44. In `ℝ³` the last two terms of the second are
+The first two targets are §3.1 for `k = n` and `k = 1`. For `n = 2` the first is Frankel, Problem
+4.3(2), p. 143, and Martinec, (2.42), p. 44. In `ℝ³` the last two terms of the second are
 `(curl A × V) · ∂ₛγ`; this is Frankel, Problem 4.3(1), p. 143, and the kinematic part of Kelvin's
 theorem (Chorin–Marsden, pp. 21–22).
 
@@ -252,7 +278,8 @@ closed, so in `Ω`, where `Φ` is continuous, and they are on the given level se
 finitely many such neighbourhoods cover all level sets near the given one. With a partition of unity
 and the area formula for graphs the integral is a finite sum of integrals over fixed sets with
 continuous integrands. For the second target the coarea formula gives the integral of
-`levelIntegral Φ f` over an interval near `c`, and the first target its derivative.
+`levelIntegral Φ f` over an interval near `c`. This determines the derivative only at almost every
+level; the continuity in the first target gives it at the given regular level.
 
 *Needs:* Mathlib `HasStrictFDerivAt.implicitFunction`, `SmoothPartitionOfUnity`,
 `intervalIntegral.integral_hasDerivAt_right`; Tau Ceti `MeasureTheory/Function/AreaFormula/Graph`,
@@ -331,16 +358,20 @@ integrated form of the statement, with a continuous integrand.
 ### 5.1 Volume and flux
 
 - **Volume** (`hasDerivAt_volume_shell`): for `r` in an open interval `I` let `X(r, z)` be of class
-  `C¹`, with positive Jacobian and injective on `I × [0, 1)ⁿ`. The volume between the surfaces `r₀`
-  and `r` has the derivative `∫ J dz`, which is called `V'(r)`.
+  `C¹`, with positive Jacobian and injective on `I × [0, 1)ⁿ`. Let `r₀ < r` in `I`. The volume of
+  the image of `(r₀, r] × [0, 1)ⁿ` has the derivative `∫ J dz` in `r`, which is called `V'(r)`.
 - **Flux** (`hasDerivAt_flux_shell`): if `X` is a motion in the variable `r` in the sense of the
   Conventions and is periodic in `z`, the derivative in `r` of the flux of `a` through the surface
   `r` is `∫ J (div a)∘X dz`, without conditions on `J`.
 
-`J` is `shellJacobian X r z`, the determinant with the rows `∂ᵣX, ∂₁X, …, ∂ₙX`. With
-`⟨f⟩ = (1/V') ∫ J f∘X dz` the flux of `a` is `V' ⟨a · ∇r⟩`, and the second target is the formula for
-`⟨div a⟩` of §4.2 (Jardin, §6.2.2, p. 154). It does not need that the surfaces are level sets, and
-it remains true where `J` vanishes.
+`J` is `shellJacobian X r z`, the determinant with the rows `∂ᵣX, ∂₁X, …, ∂ₙX`. The second target
+does not need that the surfaces are level sets, and it remains true where `J` vanishes.
+
+- **Averages** (prose): at a point where `J ≠ 0` the map `(r, z) ↦ X(r, z)` has a local inverse of
+  class `C¹`, `∇r` is the gradient of its first component, and the flux density of `a` is
+  `J a · ∇r`. If `J ≠ 0` for all `z` and `V' = ∫ J dz ≠ 0`, put `⟨f⟩ = (1/V') ∫ J f∘X dz`. Then the
+  flux of `a` is `V' ⟨a · ∇r⟩`, and the second target is the formula for `⟨div a⟩` of §4.2 (Jardin,
+  §6.2.2, p. 154).
 
 *Proof route.* The volume is a change of variables and Fubini's theorem. The flux is §3.2 with `r`
 in place of the time, since the determinant with the rows `(div a) ∂ᵣX, ∂₁X, …` is `J div a`.
@@ -357,26 +388,50 @@ in place of the time, since the determinant with the rows `(div a) ∂ᵣX, ∂�
 
 ### 5.2 Balance laws on moving surfaces
 
-- **Averaged balance** (`deriv_add_deriv_eq_of_moving_shell`): for `X(t, r, z)` of class `C²` with
-  `(t, r)` in an open set, periodic in `z`, and `ρ`, `Γ` of class `C¹`, both derivatives in the
-  following formula exist, and `∂ₜ ∫ Jρ dz + ∂ᵣ (flux of Γ − ρẊ) = ∫ J (∂ₜρ + div Γ) dz`.
-- **Surface functions** (prose): if `∂ₜρ + div Γ = S`, then
-  `∂ₜ(V' ⟨ρ⟩) + ∂ᵣ(V' ⟨(Γ − ρẊ) · ∇r⟩) = V' ⟨S⟩`. If the parameter `r` is chosen so that an enclosed
-  quantity is fixed on each surface, its relative flux is zero.
+Let `X(t, r, z)` be of class `C²` with `(t, r)` in an open set `O`, periodic in `z`, and let `ρ` and
+`Γ` be of class `C¹`. Write `F(t, r)` for the flux of `Γ − ρẊ` through the surface `r`
+(`relativeFlux`), the flux relative to the moving surface. The time derivative `Ẋ` is taken with `r`
+and `z` fixed. No condition on `J` is needed in the first two targets.
+
+- **Averaged balance** (`deriv_add_deriv_eq_of_moving_shell`): both derivatives in the following
+  formula exist, and `∂ₜ ∫ Jρ dz + ∂ᵣF = ∫ J (∂ₜρ + div Γ) dz`.
+- **Balance between two surfaces** (`hasDerivAt_content_moving_shell`): if `(t, r) ∈ O` for all `r`
+  between `r₀` and `r₁`, the derivative in `t` of the content `∫_{r₀}^{r₁} ∫ Jρ dz dr` is
+  `∫_{r₀}^{r₁} ∫ J (∂ₜρ + div Γ) dz dr − (F(t, r₁) − F(t, r₀))`.
+- **Averages** (prose): let `∂ₜρ + div Γ = S`. If `J ≠ 0` for all `z` and `V' = ∫ J dz ≠ 0`, the
+  first target is `∂ₜ(V' ⟨ρ⟩) + ∂ᵣ(V' ⟨(Γ − ρẊ) · ∇r⟩) = V' ⟨S⟩`, with `∇r` and the averages as in
+  §5.1. The form with determinants holds also where these are not defined.
+- **Surfaces that enclose a fixed content** (prose): let the family be such that the content between
+  `r₀` and `r₁` does not depend on the time. Then `F(t, r₁) = F(t, r₀) + ∫_{r₀}^{r₁} ∫ J S dz dr`.
+  Let `F(t, r₀) = 0`, for example because the surface `r₀` is degenerate and has the flux density
+  zero. Then `F(t, r₁) = 0` if and only if the integral of the source between the two surfaces is
+  zero. So with a source the relative flux through a surface with fixed content need not vanish.
 
 In plasma physics these are the transport equations of a toroidal plasma, Jardin, (6.25)–(6.28), p.
-154, with choices of the parameter in (6.31)–(6.33), p. 155.
+154, with the source of particles in (6.26). Jardin's choices (6.31)–(6.33), p. 155, prescribe the
+relative velocity. The choice (6.33), that the averaged relative flux of the mass is zero, keeps the
+enclosed mass fixed if there is no source of mass.
 
-*Proof route.* Integrate the conservation form of §1.2, with the coordinates `(r, z)`, over the
-periods of `z`.
+*Proof route.* For the first target integrate the conservation form of §1.2, with the coordinates
+`(r, z)`, over the periods of `z`. For the second integrate the first over `r`. The derivative
+`∂ₜ ∫ Jρ dz` is continuous in `(t, r)`, and `[r₀, r₁]` is compact, so one may differentiate under
+the integral.
 
-*Needs:* §1.2; Mathlib `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`.
+*Needs:* §§1.2 and 5.1; Mathlib `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
+`hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
+`intervalIntegral.integral_eq_sub_of_hasDerivAt`.
 
 **Checks.**
 - Circles of radius `tr`, `t, r > 0`, `ρ = 1` and `Γ = 0`: `∫ J dz = 2πt²r`, the flux of `−Ẋ` is
   `−2πtr²`, and `4πtr − 4πtr = 0`.
 - Without the velocity of the surfaces the same example leaves `4πtr`.
 - `X` independent of `t`: the formula is the second target of §5.1 for `Γ`.
+- Fixed circles `r(cos 2πz, sin 2πz)`, `ρ = 1`, `Γ(x) = x` and `S = 2`, with `r₀ = 0`: the content
+  `πr²` is constant, `F(t, 0) = 0`, and `F(t, r) = 2πr²` is the integral of `S` over the disk. The
+  relative flux is not zero.
+- Circles of radius `e^{t/2}√(r/π)`, `r > 0`, with `ρ = e^{−t}` and `Γ = 0`: the content between
+  `r₀` and `r₁` is `r₁ − r₀`, `S = −e^{−t}`, and `F(t, r) = −r`. Both sides of the formula with
+  fixed content are `r₀ − r₁`.
 
 ## Downstream consumers
 
@@ -390,13 +445,17 @@ periods of `z`.
 
 ## Scope and ownership
 
-This roadmap owns the Piola transform, balance laws in moving coordinates, the derivatives of
-integrals over moving domains, of forms over moving cubes and tori, and over regular level sets, and
-the averaged balance laws of Layer 5. It does not own the following.
+This roadmap owns the Piola transform for maps that are not affine, balance laws in moving
+coordinates, the derivatives of integrals over moving domains, of forms over moving cubes and tori,
+and over regular level sets, and the averaged balance laws of Layer 5. It does not own the
+following.
 
 - Piola's identity is Tau Ceti's (`Analysis/Calculus/FDeriv/Adjugate`), as are the transform for
   affine maps (`MeasureTheory/Integral/DivergenceTheorem/Affine`) and the derivative of the pullback
   of a form along a flow on a manifold (`Geometry/Manifold/DifferentialForm/Flow/TimeDependent`).
+- The derivative of the measure of `{Φ > c}` at almost every level is Tau Ceti's
+  (`MeasureTheory/Function/Coarea/DistributionFunction`). §4.1 is about every regular level, about
+  integrals of a continuous function, and about continuity in the level and the time.
 - The coarea formula, regular levels of functions of bounded variation, and the divergence theorem
   on Lipschitz domains are GeometricMeasureTheory §§2.4, 4.3 and 6.2.
 - Liouville's formula and the continuity equation for a density are FlowMatching §§1.2–1.4. Theorem
@@ -424,15 +483,16 @@ the averaged balance laws of Layer 5. It does not own the following.
 
 ### From Tau Ceti
 
-- `Analysis/Calculus/FDeriv/Adjugate`: Piola's identity (§1.1).
-
+- `Analysis/Calculus/FDeriv/Adjugate`: Piola's identity,
+  `Matrix.sum_fderiv_adjugate_eq_zero_of_comm` (§1.1).
 - `MeasureTheory/Function/AreaFormula/Graph`: the area formula for graphs (§4.1).
 - `MeasureTheory/Integral/DivergenceTheorem/CompactSupport`: the integral of the divergence of a
   field with compact support is zero, in coordinates of an orthonormal basis (§§4.2, 4.3).
 - `Analysis/Sobolev/WeakDeriv/Interval`: a function with an integrable weak derivative is a
   primitive of it (§4.2).
 - `MeasureTheory/Function/Coarea/Integral`: the coarea formula with an integrable weight on the
-  regular part (§§4.1–4.3).
+  regular part,
+  `MeasureTheory.integral_normDet_adjoint_fderiv_smul_eq_integral_setIntegral_fiber` (§§4.1–4.3).
 
 ## Beyond this roadmap
 
@@ -448,8 +508,8 @@ The Lean project lean-plasma (Braams, Apache 2.0) proves the following without `
 - `Alpha/Mathematics/ForMathlib/PiolaIdentity`: the derivatives of determinants and inverses along a
   path, and the Piola transform where the derivative is invertible.
 - `Alpha/Mathematics/ForMathlib/FlowCarriedField`: one direction of the first target of §3.3.
-- `Alpha/Plasma/MagneticSurface/SurfaceDivergence`: the conservation form of §1.2 and the second
-  targets of §§5.1 and 5.2 in dimension three, for periodic charts.
+- `Alpha/Plasma/MagneticSurface/SurfaceDivergence`: the conservation form of §1.2, the second target
+  of §5.1 and the first target of §5.2 in dimension three, for periodic charts.
 - `Alpha/Plasma/MagneticSurface/SurfaceVolume`: the first target of §5.1 in dimension three.
 
 Piola's identity in Tau Ceti is adapted, according to its file, from the KLS formalization in Lean.

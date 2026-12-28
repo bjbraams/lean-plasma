@@ -6,29 +6,41 @@ gyrates in a strong magnetic field. Averaging over the angle gives a simpler sys
 variables. This roadmap states how good the simpler system is, how it can be improved to any order
 in the small parameter, and why some quantities, called adiabatic invariants, hardly change at all.
 
-Layer 1 is the averaging theorem for one fast phase whose frequency depends on the slow variables:
-the error is of the order `ε` over a time of the order `1/ε`. It also has a form without
-coordinates, for a fast motion along the orbits of a circle action, which may have fixed points.
-Layer 2 constructs changes of variables, close to the identity, that remove the phase to every
-order, and derives error estimates of every order. Layer 3 treats Lagrangians that are linear in the
-velocities. They give Hamiltonian equations in arbitrary coordinates, and it is in this form that
-averaged equations of motion are usually derived. Layer 4 proves that the action of a system with
-one degree of freedom and slowly changing parameters is an adiabatic invariant, to every order.
-Layer 5 applies the theorem on circle actions to motions in three dimensions whose velocity rotates
-fast about a vector field without divergence. The square of the transverse velocity divided by the
-length of the field is an adiabatic invariant, and the motion follows a field line. This is the
-motion of a charged particle in a strong magnetic field.
+The setting is a system `x' = ε f(ε, x, θ)`, `θ' = Ω(x) + ε g(ε, x, θ)` with smooth data of period
+`2π` in `θ`, and a frequency `Ω` without zeros. If a solution of the averaged system stays in a
+compact set over the time `T/ε`, then the solution of the full system with the same initial `x` is
+within `Cε` of it over this time. After a change of variables that is periodic in `θ` and close to
+the identity, the error is `Cε^N`, for every `N`. The same estimate of the first order holds without
+an angle coordinate, for a fast motion along the orbits of a circle action, and for functions that
+are constant on the orbits; the action may have fixed points. For a Hamiltonian system with one
+degree of freedom and a slowly changing parameter, the action changes by at most `Cε` over the time
+`T/ε`, and a corrected action by at most `Cε^N`, as long as the frequency is not zero. For a motion
+in `ℝ³` whose velocity `v` rotates with the rate `|B(x)|/ε` about a vector field `B` without zeros
+and without divergence, `|v_⊥|²/(2|B|)` changes by at most `Cε` over a fixed time, and the position
+is within `Cε` of a motion along one field line, as long as the positions stay in a compact set.
+This is the motion of a charged particle in a strong magnetic field.
 
-The nearest roadmaps are PeriodicAveragingForODEs, on equations with a given periodic dependence on
-the fast time; SymplecticGeometry/IntegrableSystems, on action–angle variables;
-SymplecticGeometry/HamiltonianReduction, on symmetries; and OneStepMethodsForODEs, on numerical
-errors over long times.
+The roadmap builds on PeriodicAveragingForODEs, which treats equations with a given periodic
+dependence on the fast time and supplies the mean and the periodic primitive, and on
+LinearFlowsOnToriAndSmallDivisors, whose formula for the periodic primitive on a closed orbit is the
+corrector for circle actions. SymplecticGeometry/IntegrableSystems constructs the action–angle
+variables in which the Hamiltonian systems of this roadmap are written, and
+SymplecticGeometry/HamiltonianReduction treats exact symmetries, of which an adiabatic invariant is
+the approximate counterpart.
+
+Layer 1 has the averaging theorem for one fast phase, and its form for circle actions. Layer 2
+constructs the changes of variables that remove the phase to every order, and derives the error
+estimates of every order. Layer 3 treats Lagrangians that are linear in the velocities, the form in
+which averaged equations of motion are usually derived, and proves that their equations preserve a
+density that may depend on the time. Layer 4 proves the adiabatic invariance of the action, to every
+order, with the harmonic oscillator as an example. Layer 5 applies the theorem on circle actions to
+the fast rotation of the velocity in `ℝ³`.
 
 ## Conventions
 
 - `E` is a finite-dimensional real normed space, the space of the slow variables. The phase `θ` is
-  real, and functions of the phase have the period `2π`. `phaseMean f` is the mean of `f` over a
-  period, which is Tau Ceti's mean (`Analysis/ODE/PeriodicAveraging/Mean`) for this period.
+  real, and functions of the phase have the period `2π`. The mean of `f` over
+  a period is Tau Ceti's `PeriodicAveraging.mean (2π) f`.
 - A `FastPhaseSystem` is the system `x' = ε f(ε, x, θ)`, `θ' = Ω(x) + ε g(ε, x, θ)` with `Ω`, `f`
   and `g` smooth for `x` in an open set `U`, and with `Ω ≠ 0` on `U`. Witness: for a pendulum `U`
   does not contain the separatrix, where the frequency tends to zero. `S.IsSolution ε T x θ` says
@@ -56,13 +68,15 @@ This is Arnold–Kozlov–Neishtadt, Theorem 6.1, p. 218, and the theorem of §5
 Sanders–Verhulst–Murdock, §2.8, Theorem 2.8.1.
 
 *Proof route.* Let `u(x, θ)` be the periodic function with mean zero and `Ω ∂_θu = F − f(0, ·)`.
-Then `x + εu` satisfies the averaged equation up to `O(ε²)`, as long as `x` is in a compact
-neighbourhood of `K` in `U`. Gronwall's inequality over the time `T/ε` gives the estimate, and with
-it `x` cannot leave the neighbourhood if `ε` is small. As `θ` is bounded in finite time, `(x, θ)`
-stays in a compact set, so the solution exists on the whole interval.
+It is `−1/Ω(x)` times Tau Ceti's `centeredPrimitive` of `f(0, x, ·)`. Then `x + εu` satisfies the
+averaged equation up to `O(ε²)`, as long as `x` is in a compact neighbourhood of `K` in `U`.
+Gronwall's inequality over the time `T/ε` gives the estimate, and with it `x` cannot leave the
+neighbourhood if `ε` is small. As `θ` is bounded in finite time, `(x, θ)` stays in a compact set, so
+the solution exists on the whole interval.
 
 *Needs:* Mathlib `dist_le_of_approx_trajectories_ODE_of_mem`; Tau Ceti
-`Analysis/ODE/PeriodicAveraging/Primitive`, `Analysis/ODE/Maximal`.
+`Analysis/ODE/PeriodicAveraging/Primitive`, `Analysis/ODE/Maximal`,
+`Analysis/Calculus/IntervalIntegral/ParametricPrimitive`.
 
 **Checks.**
 - `x' = ε(−2x cos²θ + sin θ)`, `θ' = 1 + x² + ε cos θ`, `x(0) = 1`, `θ(0) = 0` and `T = 1`:
@@ -76,27 +90,31 @@ stays in a compact set, so the solution exists on the whole interval.
 ### 1.2 Fast motion along the orbits of a circle action
 
 Let `Φ` be an action of `ℝ/2πℤ` of class `C¹` on an open set `O` of a finite-dimensional space
-(`IsCircleAction`), with the generator `R(z) = d/ds Φ_s(z)` at `s = 0`. Let `Ω ≠ 0` be a function of
-class `C¹` and `ψ` a map of class `C²` into a finite-dimensional space, both invariant under `Φ`,
-and let `F` be a vector field of class `C¹`.
+(`IsCircleAction`), with the generator `R(z) = d/ds Φ_s(z)` at `s = 0`. Let `Ω` be a function of
+class `C¹` without zeros on `O`, and `ψ` a map of class `C²` from `O` into an open set `P` of a
+finite-dimensional space, both invariant under `Φ`, and let `F` be a vector field of class `C¹` on
+`O`.
 
 - **Averaging over orbits** (`IsCircleAction.exists_norm_sub_le`): let the mean of `Dψ · F` over the
-  orbit of `z` be `G(ψ(z))`, with `G` of class `C¹`. If `z' = ε⁻¹Ω(z)R(z) + F(z)` stays in a compact
-  subset of `O` for `0 ≤ t ≤ T`, and `y' = G(y)` with `y(0) = ψ(z(0))` stays in a compact subset of
-  the domain of `G`, then `|ψ(z(t)) − y(t)| ≤ Cε` for these `t` and every `ε > 0`.
+  orbit of `z` be `G(ψ(z))`, with `G` of class `C¹` on `P`. If `z' = ε⁻¹Ω(z)R(z) + F(z)` stays in a
+  compact subset of `O` for `0 ≤ t ≤ T`, and `y' = G(y)` with `y(0) = ψ(z(0))` stays in a compact
+  subset of `P`, then `|ψ(z(t)) − y(t)| ≤ Cε` for these `t` and every `ε > 0`.
 
 The time is that of the slow motion, so `T` is of the order `1/ε` in units of the period. No
 coordinates for the orbits are used, and the action may have fixed points.
 
-*Proof route.* Since `Dψ · R = 0`, `ψ(z)' = Dψ(z) · F(z)`. The difference between `Dψ · F` and
-`G ∘ ψ` has mean zero on each orbit, so it is `Dm · R` with
-`m(z) = (2π)⁻¹ ∫₀^{2π} s (Dψ · F − G ∘ ψ)(Φ_s z) ds`, which is of class `C¹`. As `Ω` is constant on
+*Proof route.* Since `Dψ · R = 0`, `ψ(z)' = Dψ(z) · F(z)`. The function
+`h_z(s) = (Dψ · F − G ∘ ψ)(Φ_s z)` has the period `2π` and mean zero. Let `m(z)` be the weighted
+integral `(2π)⁻¹ ∫₀^{2π} s h_z(s) ds`. It is of class `C¹` in `z`, by differentiation under the
+integral. By LinearFlowsOnToriAndSmallDivisors §2.2, applied to `h_z`, the derivative of `m(Φ_t z)`
+at `t = 0` is `h_z(0)`, so `Dm · R = Dψ · F − G ∘ ψ`. As `Ω` is constant on
 orbits, `ψ(z) − ε m(z)/Ω(z)` satisfies the equation of `y` up to `O(ε)`. Gronwall's inequality gives
 the estimate for small `ε`. For larger `ε` the difference is bounded, since `ψ(z)` and `y` stay in
 compact sets, and it suffices to increase `C`.
 
-*Needs:* Mathlib `dist_le_of_approx_trajectories_ODE_of_mem`, `ContDiffOn.parametric_integral`.
-
+*Needs:* LinearFlowsOnToriAndSmallDivisors §2.2; Mathlib
+`dist_le_of_approx_trajectories_ODE_of_mem`, `ContDiffOn.parametric_integral`; Tau Ceti
+`Analysis/ODE/PeriodicAveraging/Mean`.
 
 **Checks.**
 - Rotations of the plane, `Ω = 1`, `ψ = |z|²/2` and `F(z) = z`: the mean of `z · F` is `2ψ`, and
@@ -144,11 +162,17 @@ with mean zero. Taylor's theorem in `ε` on a compact set gives the remainder.
 
 For a constant frequency see Sanders–Verhulst–Murdock, Lemma 2.9.1 and Theorem 2.9.2, §2.9.
 
-*Proof route.* For `N ≥ 1` use §2.1 with the remainder `O(ε^{N+1})` and Gronwall's inequality over
-the time `T/ε`, as in §1.1. For `N = 0` the claim is that the difference is bounded, which follows
-from §1.1.
+*Proof route.* First `x` stays near `y`. Let `ȳ' = εF(0, ȳ)` with `ȳ(0) = x(0)`; this is the
+averaged system of §1.1. The initial values of `ȳ` and `y` differ by `O(ε)`, and the velocities at
+the same point of a compact neighbourhood of `K` in `U` by `O(ε²)`. Gronwall's inequality over the
+time `T/ε` shows that for small `ε` the solution `ȳ` exists, stays in this neighbourhood, and
+differs from `y` by `O(ε)`. Then §1.1, for the neighbourhood instead of `K`, gives `|x − ȳ| = O(ε)`.
+So `|x + εu − y| = O(ε)`, which is more than the claim for `N = 0`, and `x` stays in a compact
+subset of `U`. For `N ≥ 1` the remainder of §2.1 is now `O(ε^{N+1})` on the whole interval, and
+Gronwall's inequality for `x + εu` and `y` gives `O(ε^N)`.
 
-*Needs:* §§1.1, 2.1; Mathlib `dist_le_of_approx_trajectories_ODE_of_mem`.
+*Needs:* §§1.1, 2.1; Mathlib `dist_le_of_approx_trajectories_ODE_of_mem`; Tau Ceti
+`Analysis/ODE/Maximal`.
 
 **Checks.**
 - `x' = ε cos θ`, `θ' = 1` with `θ(0) = π/2`: `y = x(0) − ε`, and `x − ε sin θ = y` for all `t`.
@@ -159,8 +183,17 @@ from §1.1.
   `F(ε, x) = −ε/2 + O(ε²)`. If `u` were not required to be periodic, one could take the value of `x`
   at phase `0` on the same orbit as the transformed variable, with `F = 0`, and the statement would
   say nothing.
+- `N = 0` and `x' = ε`, `θ' = 1`, `u = 0`, `F(ε, x) = 1 + ε`: the remainder is `ε²`, and
+  `y − x = ε²t` is `O(ε)` at `t = T/ε`. The terms of `F` after the first one do not matter for
+  `N = 0`.
 
 ## Layer 3: Lagrangians that are linear in the velocities
+
+This layer does not use Layers 1 and 2, and Layers 4 and 5 do not use it. After the elimination of a
+fast phase the equations for the slow variables are Hamiltonian, but in general not in canonical
+coordinates, and their one-form may depend on the time. The density of this layer replaces the
+volume `dq dp`: with it a kinetic equation for the averaged motion can be written as a conservation
+law.
 
 ### 3.1 Equations of motion and the invariant density
 
@@ -172,8 +205,13 @@ such `V`.
 - **Liouville's theorem** (`deriv_sqrt_det_add_div_eq_zero`): let `A` and `H` be of class `C²` near
   `(t, z)`, let `V` solve the equations there, and let `det ω ≠ 0` at `(t, z)`. Then
   `∂ₜ√(det ω) + div(√(det ω) V) = 0` at `(t, z)`.
-- **Conserved quantities** (prose): if `A` and `H` do not depend on the time, `H` is constant along
-  solutions. If they do not depend on the coordinate `zᵢ`, then `Aᵢ` is constant.
+- **Two elementary conserved quantities** (prose): if `A` and `H` do not depend on the time, `H` is
+  constant along solutions. If they do not depend on the coordinate `zᵢ`, then `Aᵢ` is constant
+  along solutions.
+
+When `A` does not depend on the time and `ω` is constant, this is the preservation of the volume by
+a Hamiltonian flow. The term `∂ₜA` in the equations and the derivative `∂ₜ√(det ω)` are what the
+present form adds.
 
 The equations are in Cary–Brizard, (2.23)–(2.25), p. 699; the conserved quantities and Liouville's
 theorem on p. 700, with (2.39).
@@ -182,8 +220,10 @@ theorem on p. 700, with (2.39).
 With the equations of motion it gives `(∂ₜ + V · ∇)ω = −(DV)ᵀω − ω DV`. Half the trace of `ω⁻¹`
 times this is `(∂ₜ + V · ∇) log √(det ω) = −div V`.
 
-*Needs:* Mathlib `Matrix.det_transpose`, `second_derivative_symmetric`; Tau Ceti
-`Analysis/Calculus/FDeriv/Det/Basic`.
+The matrix `ω` is antisymmetric, so `det ω ≥ 0`, and near `(t, z)` it is positive and `V` is
+determined by the equations and of class `C¹`.
+
+*Needs:* Mathlib `ContDiffAt.isSymmSndFDerivAt`; Tau Ceti `Analysis/Calculus/FDeriv/Det/Basic`.
 
 **Checks.**
 - `z = (q, p)`, `A = (p, 0)`: the equations are `q' = ∂H/∂p` and `p' = −∂H/∂q`, and `det ω = 1`.
@@ -194,12 +234,13 @@ times this is `(∂ₜ + V · ∇) log √(det ω) = −div V`.
 - `A = (tr²/2, 0)` and `H = 0`: `r' = −r/(2t)`, the density is `tr`, and `r − r = 0`.
 - An odd number of coordinates: `det ω = 0`, and the condition is never satisfied.
 
-### 3.2 The one-form `𝐀 + u𝐛` on `ℝ³ × ℝ`
+### 3.2 Worked example: the one-form `𝐀 + u𝐛` on `ℝ³ × ℝ`
 
 - **Density** (`det_lagrangeMatrix_addSMulForm`): for the one-form `𝐀(X) + u𝐛(X)` in the four
   coordinates `(X, u)`, `det ω = (𝐛 · 𝐁*)²`, where `𝐁* = curl 𝐀 + u curl 𝐛`.
 - **Equations of motion** (prose): if `𝐛 · 𝐁* ≠ 0`, the solution for `H(X, u)` is
-  `(𝐛 · 𝐁*) X' = (∂H/∂u) 𝐁* + 𝐛 × ∇H` and `(𝐛 · 𝐁*) u' = −𝐁* · ∇H`.
+  `(𝐛 · 𝐁*) X' = (∂H/∂u) 𝐁* + 𝐛 × ∇H` and `(𝐛 · 𝐁*) u' = −𝐁* · ∇H`. By §3.1 these equations
+  preserve the density `|𝐛 · 𝐁*|`.
 
 With `𝐛 = curl 𝐀/|curl 𝐀|` this is the averaged Lagrangian of a charged particle in a magnetic
 field, in units with charge and mass one (Cary–Brizard, (3.48)–(3.49)).
@@ -248,11 +289,11 @@ with the slow variables `(λ, I)`.
 ### 4.2 Invariance to every order
 
 - **Improved invariants** (`SlowHamiltonian.exists_invariant_to_order`): for every `N` there is a
-  smooth `w(ε, λ, I, θ)`, periodic in `θ`, such that `I + εw` changes by at most `Cε^N` over the
-  time `T/ε`. It can be chosen with `w = 0` at each `λ` near which `k` vanishes for all `ε`, `I` and
-  `θ`.
-- **Total change** (prose): if `k` vanishes for `λ` near `0` and near `T`, the total change of `I`
-  is `O(ε^N)` for every `N`.
+  smooth `w(ε, λ, I, θ)`, periodic in `θ`, such that for all `T` and `K` as in §4.1 and `I(0) ∈ K`
+  the function `I + εw` changes by at most `Cε^N` for `0 ≤ t ≤ T/ε`. It can be chosen with `w = 0`
+  at each `λ` near which `k` vanishes for all `ε`, `I` and `θ`.
+- **Total change** (prose): if `k` vanishes for `λ` near `0` and near `T`, then
+  `|I(T/ε) − I(0)| ≤ Cε^N` for every `N`, for `I(0) ∈ K`.
 
 The invariance to every order is Arnold–Kozlov–Neishtadt, Corollary 6.6, p. 333, and Remark 6.23, p.
 334; for charged particles see Northrop, p. 42.
@@ -278,21 +319,27 @@ the Taylor polynomial in `ε`, of degree `N − 1`, of the function so obtained,
 
 ### 4.3 The harmonic oscillator
 
-- **An explicit bound** (`abs_oscillatorAction_sub_le`): let `x'' = −w(t)² x` with `w > 0` of class
-  `C²`, let `J = (x'² + w²x²)/(2w)` and `a = w'/(2w²)`. Then
+For a solution of `x'' = −w(t)² x` with `w > 0` let `J(t) = (x'² + w²x²)/(2w)`. This is Tau Ceti's
+`oscillatorAction` for the mass `1` and the frequency `w(t)`, at the point `(x(t), x'(t))`; it is
+abbreviated `instantaneousAction w x t`.
+
+- **An explicit bound** (`abs_instantaneousAction_sub_le`): let `w` be of class `C²` and
+  `a = w'/(2w²)`. For `t ≥ 0`,
   `|J(t) − J(0)| ≤ |a(t)| J(t) + |a(0)| J(0) + ∫₀ᵗ |a'| J ds`.
-- **Smooth transitions** (`exists_abs_oscillatorAction_sub_le_pow`): if the frequency is `w(εt)`
-  with `w` smooth and constant near `0` and near `1`, then `|J(1/ε) − J(0)| ≤ Cε^N J(0)` for every
-  `N`.
+- **Smooth transitions** (`exists_abs_instantaneousAction_sub_le_pow`): if the frequency is `w(εt)`
+  with `w > 0` smooth and constant near `0` and near `1`, then `|J(1/ε) − J(0)| ≤ Cε^N J(0)` for
+  every `N`.
 
 The oscillator is Arnold–Kozlov–Neishtadt, Example 6.25, p. 315. The first bound has no small
 parameter.
 
-*Proof route.* `J' = −a (xx')'` and `|xx'| ≤ J`; integrate by parts. The second target is §4.2 with
-`h = w(λ)I`, `k = (w'/(2w)) I sin 2θ` and the fact that `J` is homogeneous of the second degree in
-the solution.
+*Proof route.* `J' = −a (xx')'` and `|xx'| ≤ J`; integrate by parts. The second target is §4.2 for
+`I > 0`, with `h = w(λ)I` and `k = (w'/(2w)) I sin 2θ`, in the variables of Tau Ceti's
+`oscillatorActionAngle 1 (w λ)`. Since `J` is homogeneous of the second degree in the solution,
+`K = {1}` suffices, and for `J(0) = 0` the solution is zero.
 
-*Needs:* §4.2; Mathlib `intervalIntegral.integral_mul_deriv_eq_deriv_mul`.
+*Needs:* §4.2; Mathlib `intervalIntegral.integral_mul_deriv_eq_deriv_mul`; Tau Ceti
+`Geometry/Symplectic/Hamiltonian/Oscillator/ActionAngle`.
 
 **Checks.**
 - Let `w = 1 + e^{−1/s}/(e^{−1/s} + e^{−1/(1−s)})` with `s = (λ − 0.1)/0.8` for `0 < s < 1`, and
@@ -345,8 +392,10 @@ are fixed points of the action and need no separate treatment.
   `u(0) = v(0) · b(x(0))`. While `x` and `y` stay in the compact set `K`, `|x − y| ≤ Cε` and
   `|v · b(x) − u| ≤ Cε` for `0 ≤ t ≤ T`.
 - **Energy and reflection** (prose): `u²/2 + μ|B(y)|` is constant, so the motion is that of a
-  particle on the field line with the potential `μ|B|`, and it is reflected where `μ|B|` is equal to
-  the energy.
+  particle on the field line with the potential `μ|B|`. It stays where `μ|B|` is at most the energy,
+  and `u = 0` exactly when they are equal. If this happens at a time when `μ b · ∇|B| ≠ 0` at `y`,
+  `u` changes its sign and the motion is reversed. If `μ b · ∇|B| = 0` there, `y` is constant for
+  all times, by uniqueness.
 
 *Proof route.* The constant `u²/2 + μ|B(y)|` bounds `u`. Apply §1.2 with
 `ψ = (x, v · b, |v_⊥|²/(2|B|))`. The means of the derivatives of the first two components are
@@ -362,6 +411,8 @@ system is `y' = ub(y)`, `u' = −μ b(y) · ∇|B|(y)`, `μ' = 0`.
   `0.808` for each of the three values of `ε`.
 - With `u' = 0` the limit would be wrong in this field: a motion would not be reflected where the
   field is strong.
+- A constant field and `v(0)` orthogonal to it: `u = 0` and `μ|B|` is equal to the energy for all
+  times, and there is no reflection. Equality alone does not suffice for a reversal.
 
 ## Downstream consumers
 
@@ -376,40 +427,61 @@ system is `y' = ub(y)`, `u' = −μ b(y) · ∇|B|(y)`, `μ' = 0`.
 
 This roadmap owns averaging over one phase with a frequency that depends on the slow variables,
 averaging over the orbits of a circle action, elimination of the phase to every order, adiabatic
-invariants, the invariant density of a Lagrangian that is linear in the velocities, and the limit of
-a fast rotation of the velocity about a vector field in `ℝ³`. It does not own the following.
+invariants, the density preserved by the equations of a Lagrangian that is linear in the velocities
+and may depend on the time, and the limit of a fast rotation of the velocity about a vector field in
+`ℝ³`. It does not own the following.
 
-- Averaging of `x' = f(t/ε, x)` with a fixed period, its correctors and constants are
-  PeriodicAveragingForODEs, which excludes higher orders. With the phase as the independent
+- The mean and the periodic primitives of a function of one variable, and the averaging of
+  `x' = f(t/ε, x)` with a fixed period, its correctors and constants, are PeriodicAveragingForODEs,
+  which excludes higher orders. With the phase as the independent
   variable, the estimate in §1.1 can also be derived from the theorems there; the proof here is
   direct.
+- The periodic primitive as a weighted integral over a period, and the solution of the equation
+  `Dm · R = q` along the orbits of a periodic flow, are LinearFlowsOnToriAndSmallDivisors §2.2. The
+  smooth dependence on the point in §1.2 and the estimates are here.
 - Action–angle variables, Legendre transforms and Noether's theorem are
   SymplecticGeometry/IntegrableSystems §§2.4, 2.5 and 3.1–3.3, and moment maps are
   SymplecticGeometry/HamiltonianReduction. Layer 4 starts from the Hamiltonian in action–angle
   variables. The change of variables that leads to it from a Hamiltonian `E(p, q, λ)`
-  (Arnold–Kozlov–Neishtadt, Proposition 6.3) is not treated.
-- Hamiltonian flows, the extended phase space, and the curl on Riemannian manifolds of dimension
+  (Arnold–Kozlov–Neishtadt, Proposition 6.3) is not treated. The two conserved quantities of §3.1
+  are direct computations, not a form of Noether's theorem.
+- Hamiltonian flows, the extended phase space, the action–angle variables of the harmonic oscillator
+  with a fixed frequency, and the curl on Riemannian manifolds of dimension
   three are in Tau Ceti. `curl` here is the case of `ℝ³` in coordinates.
 - Small divisors, which occur with two or more phases, are not treated.
 
 ## Exact supplier contracts
 
+### From LinearFlowsOnToriAndSmallDivisors
+
+- §2.2: for a continuous function `h` with period `T` and mean zero, `T⁻¹ ∫₀ᵀ s h(s + t) ds` has the
+  derivative `h(t)` in `t`. It is used in §1.2 with `T = 2π`, for `h` with values in a
+  finite-dimensional space.
+
 ### From Mathlib
 
-- `dist_le_of_approx_trajectories_ODE_of_mem`, `ContDiffOn.parametric_integral`, `ContDiff`,
-  `second_derivative_symmetric`, `Matrix.det_transpose`, `crossProduct`,
-  `intervalIntegral.integral_mul_deriv_eq_deriv_mul`.
+- `dist_le_of_approx_trajectories_ODE_of_mem`: Gronwall's inequality for approximate solutions
+  (§§1.1, 1.2, 2.2).
+- `ContDiffOn.parametric_integral`: smooth integrals with a parameter (§1.2).
+- `ContDiffAt.isSymmSndFDerivAt`: the symmetry of the second derivative at a point (§3.1).
+- `crossProduct` (§§3.2, 5.1).
+- `intervalIntegral.integral_mul_deriv_eq_deriv_mul`: integration by parts (§4.3).
 
 ### From Tau Ceti
 
-- `Analysis/ODE/PeriodicAveraging/Mean`, `Analysis/ODE/PeriodicAveraging/Primitive`: means, and
-  periodic primitives of functions with mean zero (§§1.1, 2.1).
-- `Analysis/ODE/Maximal`: a solution that stays in a compact set can be continued (§1.1).
-- `Analysis/Calculus/IntervalIntegral/ParametricPrimitive`: smooth dependence of primitives on
-  parameters (§2.1).
+- `Analysis/ODE/PeriodicAveraging/Mean`: `PeriodicAveraging.mean` (§§1.1, 1.2, 2.1).
+- `Analysis/ODE/PeriodicAveraging/Primitive`: `PeriodicAveraging.centeredPrimitive`, the periodic
+  primitive with mean zero (§§1.1, 2.1).
+- `Analysis/ODE/Maximal`: `mem_odeMaximalInterval_of_isCompact_of_mapsTo_Ico`, a solution that stays
+  in a compact set can be continued (§§1.1, 2.2).
+- `Analysis/Calculus/IntervalIntegral/ParametricPrimitive`:
+  `Convex.contDiffOn_parametric_primitive`, smooth dependence of primitives on parameters, applied
+  on balls in `U` (§§1.1, 2.1).
 - `Analysis/Calculus/FDeriv/Det/Basic`: the derivative of a determinant (§3.1).
 - `Geometry/Symplectic/Hamiltonian/ExtendedPhaseSpace`: a Hamiltonian that depends on time as an
   autonomous one (§4.2).
+- `Geometry/Symplectic/Hamiltonian/Oscillator/ActionAngle`: `oscillatorAction` and
+  `oscillatorActionAngle` (§4.3).
 
 ## Beyond this roadmap
 

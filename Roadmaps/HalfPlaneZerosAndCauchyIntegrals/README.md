@@ -24,7 +24,7 @@ damping.
 The nearest roadmaps are [HilbertTransformOnTheLine](../HilbertTransformOnTheLine/README.md), which
 has the principal value and the almost everywhere boundary values,
 [ConjugateFunctionAndFiniteHilbertTransform][CF] for the circle and the interval, ConformalMapping,
-which has the argument principle on Jordan domains, and
+which has the argument principle on Jordan domains, used here for half-discs, and
 [TemperedDistributionsHomogeneousAndPrincipalValue][TD], which has the limits of `1/(x ± iε)` as
 distributions. Layer 1 concerns Cauchy integrals. Layers 2 to 4 concern general functions on the
 half-plane: the argument principle, crossings of a ray, and dependence on a parameter. These two
@@ -63,8 +63,9 @@ parts are independent of each other. Layer 5 combines them, for the Cauchy integ
   `H g(x)` exists, and for every `a` the Cauchy integral tends to `iπ (g(x) + i H g(x))` as `z → x`
   with `|Re z − x| ≤ a Im z` (the formula is that of Ablowitz–Fokas, Lemma 7.2.1, p. 518, and King,
   (3.164), p. 111, for Hölder densities on curves).
-- **From below** (prose): the limit from the lower half-plane is `−iπ (g(x) − i H g(x))`, by complex
-  conjugation of the variable, so the jump is `2πi g(x)` and the sum of the two limits is
+- **From below** (prose): under the same hypotheses, for `z → x` with `|Re z − x| ≤ −a Im z` the
+  limit is `−iπ (g(x) − i H g(x))`. This is the first target for `t ↦ g(−t)`, whose Cauchy integral
+  at `−z` is `−cauchyIntegral g z`. So the jump is `2πi g(x)` and the sum of the two limits is
   `−2π H g(x)` (Ablowitz–Fokas, (7.2.10), p. 520).
 
 *Proof route.* Split the integral at `|t − x| = 1`. The far part is continuous at `x` by dominated
@@ -87,6 +88,8 @@ the same limit without the term `iπ g(x)`, because `1/(t − x)` is odd about `
 
 ### 1.2 Continuity on the closed half-plane
 
+- **Holomorphy** (`hasDerivAt_cauchyIntegral`): if `g(t)/(1 + |t|)` is integrable, then at every
+  `z ∉ ℝ` the Cauchy integral has the derivative `∫ g(t)/(t − z)² dt`.
 - **Local extension** (`continuousOn_cauchyUpper`): if `g(t)/(1 + |t|)` is integrable and `g`
   satisfies a Dini condition near each point of `U ⊆ ℝ`, then `cauchyUpper g` is continuous on the
   union of the open upper half-plane and `U`. In particular the convergence to the boundary values
@@ -95,12 +98,14 @@ the same limit without the term `iπ g(x)`, because `1/(t − x)` is odd about `
 - **Limit at infinity** (`tendsto_cauchyUpper_cobounded`): if `g ∈ Lᵖ`, `1 ≤ p < ∞`, satisfies one
   Dini condition on the whole line, then `cauchyUpper g z → 0` as `|z| → ∞` in the closed
   half-plane.
-- **Half-plane functions** (prose): under the hypotheses of the second target a scalar
+- **Half-plane functions** (prose): under the hypotheses of the limit at infinity a scalar
   `cauchyUpper g` is an `IsHalfPlaneFunction` with limit `0`.
 
-*Proof route.* Let `K ⊆ U` be compact and let `ω` be a modulus valid near `K`. For `x ∈ K` and
-`0 < η`, `y` small, the difference of `cauchyIntegral g (x + iy)` and the boundary value at `x` is
-at most `4 ∫_0^η ω(s)/s ds` from `|t − x| < η` after subtraction of `g(x)`, plus `‖g(x)‖` times the
+*Proof route.* For the first target differentiate under the integral. For the second, `g` satisfies
+a Dini condition near each point of an open set that contains `U`, so let `U` be open. Let `K ⊆ U`
+be compact and let `ω` be a modulus valid near `K`. For `x ∈ K` and `0 < η`, `y` small, the
+difference of `cauchyIntegral g (x + iy)` and the boundary value at `x` is at most
+`4 ∫_0^η ω(s)/s ds` from `|t − x| < η` after subtraction of `g(x)`, plus `‖g(x)‖` times the
 deviation of `2 arctan(η/y)` from `π`, plus a term `O_η(y)` from `|t − x| ≥ η`. So the convergence
 is uniform on `K`, the boundary function is continuous there, and the two facts give joint
 continuity. For the limit at infinity, `g` is uniformly continuous and in `Lᵖ`, so `g → 0` at `±∞`.
@@ -109,13 +114,17 @@ small when `|x|` or `y` is large. In the part `|t − x| ≥ η` let `R` be larg
 `|t| > R` is at most `C_η ‖g 1_{|t|>R}‖_p` by Hölder's inequality, and that of `|t| ≤ R` tends to
 `0`.
 
-*Needs:* §1.1; Mathlib `TendstoUniformlyOn.continuousOn`,
-`MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg`.
+*Needs:* §1.1; Mathlib `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
+`TendstoUniformlyOn.continuousOn`, `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg`.
 
 **Checks.**
 - `g(t) = 1/(1 + t²)`: `−π/(z + i)` is continuous for `Im z ≥ 0`, with limit `0`.
 - `g = 1_{[0,1]}` and `U = ℝ ∖ {0, 1}`: `log((1 − z)/(−z))` extends continuously to `U` and to no
   larger subset of the line.
+- The Dini condition: on `[−1/e, 1/e]`, with `u(t) = log(e²/|t|)` and the value `0` at `0`, the
+  function `u⁻²` satisfies it with the modulus `log(e²/s)⁻²`, since
+  `∫_0^{1/e} ds/(s log²(e²/s)) = 1/3`, and `u⁻¹` does not, since `ω(s) ≥ 1/log(e²/s)` for every
+  modulus and `∫_0 ds/(s log(e²/s)) = ∞`.
 - Negative control for the uniform condition: let `g` be a sum of bumps of height `1` and width `1`
   at the points `2ⁿ`. Then `g(t)/(1 + |t|)` is integrable and `g` is Lipschitz, but
   `Im cauchyUpper g (2ⁿ) = π`, so there is no limit `0` at infinity; `g` is in no `Lᵖ`, `p < ∞`.
@@ -131,8 +140,9 @@ small when `|x|` or `y` is large. In the part `|t − x| ≥ η` let `R` be larg
   `n` continuous derivatives of `cauchyUpper g` up to the boundary.
 - **Local form** (`exists_hasDerivWithinAt_cauchyUpper_of_local`): let `g(t)/(1 + |t|)` be
   integrable, and near a real `x` let `g` be differentiable with a derivative that satisfies a Dini
-  condition. Then `cauchyUpper g` has a derivative at `x` within the closed half-plane. For real `g`
-  its imaginary part is `π g'(x)`.
+  condition. Then `H g` has a derivative at `x`, and `cauchyUpper g` has at `x` the derivative
+  `iπ (g'(x) + i (H g)'(x))` within the closed half-plane. For real `g` its imaginary part is
+  `π g'(x)`.
 - **Hölder classes** (`exists_forall_holderOnWith_cauchyUpper`): for `0 < α < 1` there is a constant
   `C` such that, if `g(t)/(1 + |t|)` is integrable and `g` is Hölder continuous of order `α` with
   constant `K`, then `cauchyUpper g` is Hölder continuous of order `α` on the closed half-plane with
@@ -144,8 +154,9 @@ along a sequence `R → ∞`, because `∫ ‖g(t)‖/(1 + |t|) dt < ∞` forces
 `‖g(R)‖ + ‖g(−R)‖`. So the derivative is `cauchyIntegral g'`, which extends continuously by §1.2,
 and Mathlib's theorem on the extension of a derivative to the closure of a convex open set gives the
 claim at boundary points. For the local form multiply `g` by a smooth function that is `1` near `x`
-and has its support near `x`; the Cauchy integral of the rest is holomorphic near `x`. For the
-Hölder bound use `∫ (t − z)⁻² dt = 0`: with `x = Re z` and `y = Im z` the derivative is
+and has its support near `x`; the Cauchy integral of the rest is holomorphic near `x`, and on the
+line near `x` it is the extension of the rest. The derivative along the line gives `(H g)'(x)`. For
+the Hölder bound use `∫ (t − z)⁻² dt = 0`: with `x = Re z` and `y = Im z` the derivative is
 `∫ (g(t) − g(x))/(t − z)² dt`, at most `K ∫ |t − x|^α/((t − x)² + y²) dt = C_α K y^(α−1)`. Two
 points at distance `δ` are joined by going up by `δ`, across, and down, and each piece contributes
 at most `C K δ^α`. Continuity gives the boundary points.
@@ -156,8 +167,8 @@ at most `C K δ^α`. Continuity gives the boundary points.
 **Checks.**
 - `g(t) = 1/(1 + t²)`: the derivative `π/(z + i)²` is at `z = 0` equal to `−π`, and
   `cauchyUpper g' 0 = ∫ −2/(1 + t²)² dt = −π`.
-- Homogeneity: for `g_λ(t) = g(λt)` one has `cauchyUpper g_λ z = cauchyUpper g (λz)`, and both sides
-  of the Hölder bound scale by `λ^α`.
+- Homogeneity: for `λ > 0` and `g_λ(t) = g(λt)` one has `cauchyUpper g_λ z = cauchyUpper g (λz)`,
+  and both sides of the Hölder bound scale by `λ^α`.
 - Negative control for `α = 1`: for `g(t) = max(0, 1 − |t|)` the real part of
   `cauchyUpper g h − cauchyUpper g 0`, divided by `h`, is `−11.21` at `h = 10⁻²` and `−20.42` at
   `h = 10⁻⁴`; the density is Lipschitz and the extension is not.
@@ -191,19 +202,22 @@ in `(0, ∞)`.
 
 ### 2.1 The index on the line
 
+- **The index as a winding number** (`hasLineIndex_windingNumber`): let `ψ` be a continuous function
+  without zeros on the circle `ℝ/ℤ`. Then `φ(x) = ψ(1/2 + π⁻¹ arctan x)` has as its index Tau Ceti's
+  `ContinuousMap.windingNumber` of `ψ`.
 - **Existence and uniqueness** (`existsUnique_hasLineIndex`): a continuous `φ : ℝ → ℂ` without
   zeros, with the same limit `L ≠ 0` at `+∞` and `−∞`, has exactly one index.
 - **Rules** (prose): the index of a product is the sum of the indices, that of `1/φ` or of the
   complex conjugate is the negative, a constant has index `0`, and the index is unchanged under a
   continuous deformation of `φ` through such functions that is uniform on the line.
-- **Comparison** (prose): with `ψ(s) = φ(tan(π(s − 1/2)))` for `0 < s < 1` and `ψ(0) = ψ(1) = L`,
-  the index is the `continuousIndex` of ConformalMapping §5.4 of the loop `ψ` about `0`.
 
-*Proof route.* The loop `ψ` is continuous on `[0, 1]`; lift it through the exponential. The two end
-values of the lift are logarithms of `L`, so they differ by a multiple of `2πi`. Two lifts of `φ`
-differ by a constant because `ℝ` is connected.
+*Proof route.* By `ContinuousMap.exists_eq_fourier_mul_exp` a function `ψ` with the winding number
+`n` is `e^{2πins} e^{G(s)}` with `G` continuous on the circle, so `2πi n s + G(s)` at
+`s = 1/2 + π⁻¹ arctan x` is a continuous logarithm of `φ`, with the increment `2πi n`. Every `φ` in
+the second target is of this form, with `ψ(0) = L`. Two continuous logarithms of `φ` differ by a
+constant because `ℝ` is connected. The rules follow from those for the winding number.
 
-*Needs:* ConformalMapping §5.4; Mathlib `Complex.exists_continuousOn_eqOn_exp_comp`.
+*Needs:* Tau Ceti `ContinuousMap.windingNumber`, `ContinuousMap.exists_eq_fourier_mul_exp`.
 
 **Checks.**
 - `φ(x) = (x − i)/(x + i)` has index `1`, and its square has index `2`.
@@ -228,9 +242,13 @@ continuous on the closed disc, holomorphic inside and without zeros on the circl
 lie in a disc of radius `ρ < 1`. On a circle of radius `r`, `ρ < r < 1`, the winding number of the
 image is the number of zeros. As `r → 1` the image loops converge uniformly and stay away from `0`,
 so their index is constant. The multiplicity does not change under the Cayley map, whose derivative
-has no zeros. The boundary of the disc from `ζ = 1` counterclockwise is the line from `−∞` to `+∞`.
+has no zeros. The boundary of the disc from `ζ = 1` counterclockwise is the line from `−∞` to `+∞`,
+with `ζ = e^{2πis}` at `x = tan(π(s − 1/2))`.
 
-*Needs:* §2.1; ConformalMapping §§0.2, 5.5; Tau Ceti `Analysis/Complex/Conformal/ArgumentPrinciple`.
+*Needs:* §2.1; Tau Ceti
+`TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset`,
+`ContinuousMap.coe_windingNumber_eq_contour_windingNumber_unitAddCircle`,
+`ContinuousMap.windingNumber_eq_of_norm_sub_lt`; Mathlib `analyticOrderAt_comp_of_deriv_ne_zero`.
 
 **Checks.**
 - `f(z) = (z − i)(z − 2i)/(z + i)²`: two zeros, and the index of the boundary curve is `2`.
@@ -247,9 +265,9 @@ has no zeros. The boundary of the disc from `ζ = 1` counterclockwise is the lin
   half-plane where it is meromorphic. Let `f → L ≠ 0` at infinity and let `f` have no zeros on the
   real line. Then the index of `x ↦ f(x)` is the number of zeros minus the number of poles, with
   multiplicity.
-- **Nyquist's criterion** (prose): for `f = 1 + G`, where `G` has `P` poles in the open half-plane
-  and `L ≠ 0`, the equation `G(z) = −1` has `P + n` solutions there, where `n` is the index of the
-  curve `G(x)` about `−1`.
+- **Nyquist's criterion** (prose): let `f = 1 + G` be as in the first target, and let `G` have `P`
+  poles in the open half-plane, with multiplicity. Then the equation `G(z) = −1` has `P + n`
+  solutions there, where `n` is the index of the curve `G(x)` about `−1`.
 
 *Proof route.* Multiply `f` by `Π ((z − p)/(z + i))^{m_p}` over the poles `p` of order `m_p`. The
 product extends to a half-plane function with the same limit, §2.2 applies to it, and each factor
@@ -429,9 +447,9 @@ and `Im(d/c) ≠ 0`; on its arc the same holds once `t − t₀` is small agains
 remainder is smaller than this bound, so by Rouché's theorem on `D` the function `f_t` has as many
 zeros in `D` as the linear function. For `t = t₀` there are none in `D`. Outside the half-discs
 `f_{t₀}` has a positive lower bound near the boundary, and the count does not change there, by the
-argument principle on discs about the interior zeros and uniform convergence elsewhere.
+Rouché's theorem on discs about the interior zeros and uniform convergence elsewhere.
 
-*Needs:* §§3.3, 4.1; ConformalMapping §§5.5, 5.7.
+*Needs:* §§3.3, 4.1; ConformalMapping §§5.4, 5.5, 5.7; Tau Ceti `TauCeti.rouche_symm`.
 
 **Checks.**
 - `f_t(z) = (z − (1 + i)t)/(z + i)`, `t₀ = 0`: `d/c = −(1 + i)`, so the count is `1` for `t > 0` and
@@ -464,8 +482,8 @@ counted; it moves into the open half-plane for smaller `κ` if `Im c(x) > 0`, an
 - `f(z) = i/(z + i)`: `W = {0}`, `P = 1`, `c = i`. The count is `1` for `κ < 1` and `0` for `κ ≥ 1`;
   with `κ ≤ P` on the right side the count at `κ = 1` would be `1`, but `f(z) = 1` only at `z = 0`.
 - Two minima and a maximum with positive values: the last example of §5.2.
-- Negative control: `W` cannot consist only of points with `Im c(x) < 0`, since the count would be
-  negative.
+- Negative control: the points of `W` with `P(x) ∈ J` cannot all have `Im c(x) < 0`, since the count
+  at a level below one of these `P(x)` would be negative.
 
 ### 4.4 A crossing on the line gives solutions nearby
 
@@ -499,11 +517,11 @@ one. Both indices are numbers of solutions, hence nonnegative, and the first is 
 
 ### 4.5 The displacement of a simple zero
 
-- **Newton's first step** (`exists_unique_zero_norm_sub_newton_le`): let `A` be a continuous linear
-  equivalence of a Banach space `E` with a normed space `F`, and on a closed ball of centre `x` and
-  radius `r` let `A⁻¹ ∘ f` differ from the identity by a map with Lipschitz constant `q < 1`. If
-  `‖A⁻¹ f(x)‖ ≤ (1 − q) r`, then `f` has exactly one zero `z` in the ball, and
-  `‖z − (x − A⁻¹ f(x))‖ ≤ q/(1 − q) ‖A⁻¹ f(x)‖`.
+- **Newton's first step** (`exists_unique_zero_norm_sub_newton_le`; `Suggested.lean` has the proof,
+  to be moved as it stands): let `A` be a continuous linear equivalence of a Banach space `E` with a
+  normed space `F`, and on a closed ball of centre `x` and radius `r` let `A⁻¹ ∘ f` differ from the
+  identity by a map with Lipschitz constant `q < 1`. If `‖A⁻¹ f(x)‖ ≤ (1 − q) r`, then `f` has
+  exactly one zero `z` in the ball, and `‖z − (x − A⁻¹ f(x))‖ ≤ q/(1 − q) ‖A⁻¹ f(x)‖`.
 - **Displacement across the line** (`exists_unique_zero_abs_im_add_le`): let `f` be differentiable
   on the closed disc of radius `r` about a real `x`, with `|f' − a| ≤ q |a|` there, `a ≠ 0`,
   `q < 1`. Let `f(x) = iη` with `η` real and `|η| ≤ (1 − q)|a| r`. Then `f` has exactly one zero `z`
@@ -518,12 +536,12 @@ on the line. An approximate one, with `f(x') = ρ + iη`, gives an error of orde
 nothing about `Im z` when `q|ρ|` is larger than `|η|`.
 
 *Proof route.* The map `z ↦ z − A⁻¹ f(z)` is a contraction of the ball with constant `q`, so it has
-one fixed point. Then `z − x + A⁻¹ f(x) = z − x − A⁻¹(f(z) − f(x))` has at most the norm
-`q ‖z − x‖`, and `‖z − x‖ ≤ ‖A⁻¹ f(x)‖/(1 − q)`. For the second target the mean value inequality on
-the disc gives the hypothesis, with `A` the multiplication by `a`, and `−iη/a` has the real part
-`−η Im a/|a|²` and the imaginary part `−η Re a/|a|²`.
+one fixed point. Its first iterate from `x` is `x − A⁻¹ f(x)`, and Mathlib's a priori estimate for
+the iterates, taken at the first one, is the bound with the factor `q/(1 − q)`. For the second
+target the mean value inequality on the disc gives the hypothesis, with `A` the multiplication by
+`a`, and `−iη/a` has the real part `−η Im a/|a|²` and the imaginary part `−η Re a/|a|²`.
 
-*Needs:* Mathlib `ContractingWith.exists_fixedPoint'`,
+*Needs:* Mathlib `ContractingWith.apriori_dist_iterate_fixedPoint_le`,
 `Convex.norm_image_sub_le_of_norm_hasDerivWithin_le`.
 
 **Checks.**
@@ -554,7 +572,7 @@ power. The two parts of `z_t` are then found separately: the first from the real
 *Proof route.* Apply §4.5 for each `t`: the error is at most `q_t/(1 − q_t) · |η_t/a_t|`. For the
 Cauchy estimate, `|f_t''| ≤ 2 M_t/R_t²` on the disc of radius `R_t`.
 
-*Needs:* §4.5; Mathlib `Asymptotics.IsEquivalent`,
+*Needs:* §4.5; Mathlib
 `Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le`.
 
 **Checks.**
@@ -568,8 +586,10 @@ Cauchy estimate, `|f_t''| ≤ 2 M_t/R_t²` on the disc of radius `R_t`.
 
 Let `F : ℝ → ℝ` be differentiable, with an integrable derivative that satisfies a Dini condition on
 the line (`HasDiniDeriv`). Write `Z(z)` for `cauchyDeriv F`, the Cauchy integral of `F'` extended to
-the closed half-plane, and `P(w) = ∫ (F(v) − F(w))/(v − w)² dv` for `finitePartIntegral F w`. The
-question is for which `κ > 0` the equation `Z(z) = κ` has solutions with `Im z > 0`.
+the closed half-plane, and `P(w) = ∫ (F(v) − F(w))/(v − w)² dv` for `invSqDifferenceIntegral F w`.
+The integral `P(w)` is used only where `F'(w) = 0`, and there it converges absolutely; elsewhere it
+diverges, and no finite part is meant. The question is for which `κ > 0` the equation `Z(z) = κ` has
+solutions with `Im z > 0`.
 
 ### 5.1 Real values on the line
 
@@ -601,13 +621,14 @@ the boundary terms are at most `2ω(ε)` and tend to `0`.
   open half-plane, with multiplicity, is the number of local minima `w` of `F` with `P(w) > κ` minus
   the number of local maxima `w` with `P(w) > κ` (the method is Nicholson, §6.9, pp. 97–105, and
   Stix, §8-11, pp. 193–196).
-- **All levels** (`zeroCount_cauchyDeriv_sub_add_ncard_of_ne`): at each `w` with `F'(w) = 0` and
-  `P(w) = κ` let `F''` exist near `w`, satisfy a Dini condition there, and let `F''(w) ≠ 0`. Then
-  the number of solutions is the number of local minima with `P(w) > κ` minus the number of local
-  maxima with `P(w) ≥ κ`.
+- **All levels** (`zeroCount_cauchyDeriv_sub_add_ncard_of_ne`): let `F'` have finitely many zeros
+  and let `κ > 0`. At each `w` with `F'(w) = 0` and `P(w) = κ` let `F''` exist near `w`, satisfy a
+  Dini condition there, and let `F''(w) ≠ 0`. Then the number of solutions is the number of local
+  minima with `P(w) > κ` minus the number of local maxima with `P(w) ≥ κ`.
 
-The first target allows critical points of any order. A zero of `F'` without a change of sign is
-neither a minimum nor a maximum and does not contribute.
+The sets of minima and maxima are finite because the zeros of `F'` are. The first target allows
+critical points of any order. A zero of `F'` without a change of sign is neither a minimum nor a
+maximum and does not contribute.
 
 *Proof route.* For the first, §3.2: since `F'` has finitely many zeros, `w` is a local minimum
 exactly when `F'` changes from negative to positive there. For the second, `Z` has a derivative at
@@ -633,12 +654,12 @@ at the level `κ` and the first target at nearby levels.
   minimum `w` of `F` (Nicholson, (6.132), pp. 103–104, for a function with two maxima;
   Mouhot–Villani, (2.11), p. 17, for a condition for stability at all critical points, with a remark
   on its sharpness for nondegenerate ones).
-- **The range of levels** (`isLUB_setOf_cauchyDeriv_eq`): if the largest value `M` of `P` at the
-  local minima is positive, then `M` is the least upper bound of the levels `κ > 0` with a solution,
-  and it is not such a level.
-- **A single positive value** (prose): if `P` is positive at exactly one critical point of `F`, and
-  this point is a local minimum, then the levels with a solution are exactly the numbers in
-  `(0, M)`.
+- **The range of levels** (`isLUB_setOf_cauchyDeriv_eq`): let `F'` have finitely many zeros. If the
+  largest value `M` of `P` at the local minima is positive, then `M` is the least upper bound of the
+  levels `κ > 0` with a solution, and it is not such a level.
+- **A single positive value** (prose): let `F'` have finitely many zeros. If `P` is positive at
+  exactly one critical point of `F`, and this point is a local minimum, then the levels with a
+  solution are exactly the numbers in `(0, M)`.
 
 *Proof route.* If `Z(z₀) = κ` with `Im z₀ > 0`, the open mapping theorem gives a solution at nearby
 levels different from all `P(w)`, and §5.2 gives a minimum with `P(w) > κ`. Conversely let `M₁` be
@@ -657,9 +678,12 @@ only at minima, `M₁ = M` whenever `M > 0`, and §4.4 at such a minimum gives s
   boundary curve of `Z − κ` is `1` for `κ = 0.88` and `0` for `κ = 0.89`.
 - A minimum with `F(w) = 0 ≤ F` and `F ≠ 0` has `P(w) > 0` (Nicholson, Exercise, p. 104).
 - Negative control for finitely many zeros of `F'`: `F(v) = max(0, 1 − v²)²` has an integrable
-  Lipschitz derivative. The point `w = 2` is a local minimum, since `F` is constant near it, and
-  `P(2) = 0.29997`, but by §5.4 there is no solution. So the criterion does not hold in this form
-  for `F` of compact support.
+  Lipschitz derivative. Every `w` with `|w| > 1` is a local minimum and a local maximum, since `F`
+  is constant near it, with `P(w) > 0`; for example `P(2) = 0.29997`. As `w → 1` from the right
+  `P(w) → P(1) = ∫_{−1}^1 (1 + v)² dv = 8/3`, which is the largest value at the local minima. By
+  §5.4 there is no solution at any `κ > 0`. So without finiteness the criterion and the range of
+  levels both fail, and in §5.2 infinitely many minima and maxima have `P(w) > κ` for every
+  `κ < 8/3`.
 - Negative control for the sign of `κ`: the equation `Z(z) = −κ`, `κ > 0`, is the case of `−F`,
   whose minima are the maxima of `F`, and one maximum gives solutions: for `F = π⁻¹/(1 + v²)`,
   `(z + i)⁻² = −κ` has the solution `i(κ^{−1/2} − 1)` for `κ < 1`.
@@ -685,8 +709,7 @@ the marginal, polar coordinates in `ℝⁿ` and `s = v² + r²` give
 `c_n ∫_{v²}^∞ G(s)(s − v²)^{(n−2)/2} ds` with `c_n > 0`, and for `n ≥ 2` both the domain and the
 integrand decrease as `v` increases.
 
-*Needs:* Mathlib `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`,
-`MeasureTheory.lintegral_mono`.
+*Needs:* Mathlib `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`.
 
 **Checks.**
 - `F(v) = π⁻¹/(1 + v²)`: `Z(z) = (z + i)⁻²`, whose positive values are taken at `z = −i ± κ^{−1/2}`.
@@ -700,8 +723,8 @@ integrand decrease as `v` increases.
 Let `F(v) = (2π)^{−1/2} e^{−v²/2}` and let `w` be the function `faddeeva`. For `Im u > 0` the
 equation `Z(u) = −(1 + i√π z w(z))` holds with `z = u/√2`, and its right side is entire. By §5.4 the
 equation `Z(u) = d²` has no solution with `Im u > 0`. The continued equation has solutions below the
-line. If `z` is one of them, so is `−z̄`, since `w(−z̄)` is the complex conjugate of `w(z)`. Two of
-them approach the line as `d → 0`, and the target describes the one with `Re z > 0`.
+line. If `z` is one of them, so is `−z̄`, since `w(−z̄)` is the complex conjugate of `w(z)`. The
+target describes a solution with `Re z > 0` that approaches the line as `d → 0`.
 
 - **The root** (`exists_gaussian_root`): there are `d₀, C > 0` such that for `0 < d < d₀` the
   equation `d² + 1 + i√π z w(z) = 0` has exactly one solution `z` with `|√2 d z − 1| ≤ 1/20`. It is
@@ -724,11 +747,12 @@ expansion of the derivative by Cauchy's estimate. The real part has a zero `x_d`
 `1/(√2 d)`, with `2d² x_d² = 1 + 3d² + O(d⁴)`. Apply §4.5 at `x_d` with the radius `1/x_d`, where
 `a = f'(x_d) = x_d⁻³ (1 + O(d²))` and `q = O(d²)`: there `|f''| = O(x_d⁻⁴)`. Then
 `Im z = −√π x_d⁴ e^{−x_d²}(1 + O(d²))`, and `x_d² = 1/(2d²) + 3/2 + O(d²)`. The change of `Re z` is
-exponentially small. Uniqueness in the larger disc follows from Rouché's theorem for `f` and
-`d² − 1/(2z²)`.
+exponentially small. Uniqueness and simplicity in the larger disc follow from Rouché's theorem for
+`f` and `d² − 1/(2z²)`, in the form for one simple zero.
 
 *Needs:* §§4.5, 5.4; SpecialFunctionsEiLiErfIncompleteGamma §§12.1, 13.1; Tau Ceti
-`Analysis/SpecialFunctions/Erf/Complex`, `Analysis/Complex/Conformal/Rouche`.
+`TauCeti.faddeeva`, `TauCeti.faddeeva_neg_conj`,
+`TauCeti.rouche_symm_existsUnique_eq_zero_and_deriv_ne_zero_iff`.
 
 **Checks.**
 - `d = 0.1`: `Im ζ = −2.6120778·10⁻²⁰`, which is `0.96855` times the leading term, and
@@ -766,8 +790,9 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
 
 - The principal value on the line, its existence at Hölder points and almost everywhere, the
   conjugate Poisson integral and the almost everywhere boundary values of Cauchy integrals of `Lᵖ`
-  functions are HilbertTransformOnTheLine §§1.1–2.1. §1.1 here is the limit at one given point under
-  an integral condition.
+  functions are HilbertTransformOnTheLine §§1.1–2.1. At a point of Hölder continuity the existence
+  of `H g(x)` is proved there, in its §1.1. Here §1.1 has the limit of the Cauchy integral at one
+  given point, under an integral condition.
 - The principal value on the circle is ConjugateFunctionAndFiniteHilbertTransform §§1.1–1.2, and the
   finite Hilbert transform is §§3.1–4.2 of that roadmap.
 - The limits of `1/(x ± iε)` as tempered distributions are
@@ -780,20 +805,24 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
 - The Hölder theorem for holomorphic functions on a disc with Hölder boundary values is Tau Ceti's
   (`Analysis/Complex/BoundaryHolder`); §1.3 here starts from a density and includes the bound for
   the principal value.
-- The index of a loop, its comparison with the integral winding number and the argument principle on
-  Jordan domains are ConformalMapping §§5.4–5.9, and the argument principle for cycles is §0.1 there
-  and in ContourIntegration.
+- The winding number of a loop without zeros on `AddCircle`, with its rules, and the argument
+  principle and Rouché's theorem on discs are Tau Ceti's. The index of a loop on an interval, its
+  comparison with the integral winding number and the argument principle on Jordan domains are
+  ConformalMapping §§5.4–5.9, and the argument principle for cycles is §0.1 there and in
+  ContourIntegration.
 - The Cauchy index of a rational function and Sturm chains are RealAlgebraicGeometry's.
 - The functions `erfc` and `w(z)` are Tau Ceti's, and the expansion of `erfc` and Dawson's integral
   are SpecialFunctionsEiLiErfIncompleteGamma's.
 - Cauchy integrals of `L²` densities, the Poisson integral with its boundary values at points of
   continuity, nontangential limits and the Cayley maps are Tau Ceti's
   (`Analysis/Complex/UpperHalfPlane`).
-- Convergence of Newton's method and the Newton–Kantorovich theorem are
+- The contraction principle with its estimates for the iterates is Mathlib's. Convergence of
+  Newton's method and the Newton–Kantorovich theorem are
   [NewtonAndQuasiNewtonMethods](../NewtonAndQuasiNewtonMethods/README.md) §§1.4, 2.1, 2.2, and
   verified enclosures of zeros are IntervalArithmeticAndVerifiedEnclosures §§6.1–7.1. Tau Ceti's
   `Analysis/Calculus/ApproximatesLinearOn/Basic` gives existence and uniqueness of a zero near an
-  approximate one. §4.5 here adds the relative error of the first Newton step.
+  approximate one. §4.5 here has the relative error of the first Newton step, and its content is the
+  displacement across the line.
 - The expansion of the roots of real equations in powers of a parameter is AsymptoticExpansions
   §§2.1–2.3.
 - Nonlinear stability and damping are not treated.
@@ -802,25 +831,31 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
 
 ### From Mathlib
 
-- Dominated convergence, Fubini's theorem, integration by parts on the line and
-  `MeasureTheory.integral_of_hasDerivAt_of_tendsto`.
+- Dominated convergence, differentiation under the integral, Fubini's theorem, integration by parts
+  on the line and `MeasureTheory.integral_of_hasDerivAt_of_tendsto`.
 - `hasFDerivWithinAt_closure_of_tendsto_fderiv` for §1.3.
-- `analyticOrderNatAt` and `meromorphicOrderAt`, the identity theorem and
-  `AnalyticOnNhd.is_constant_or_isOpen`.
-- `Complex.exists_continuousOn_eqOn_exp_comp`, continuous logarithms on simply connected sets.
+- `analyticOrderNatAt` and `meromorphicOrderAt`, their invariance under a change of variable with
+  nonzero derivative, the identity theorem and `AnalyticOnNhd.is_constant_or_isOpen`.
+- `ContractingWith.apriori_dist_iterate_fixedPoint_le` for §4.5.
 
 ### From Tau Ceti
 
-- `Analysis/Complex/Conformal/ArgumentPrinciple`: the winding number of the image of a circle is the
-  number of zeros inside, with multiplicity.
-- `Analysis/SpecialFunctions/Erf/Complex`: `erfc` and `faddeeva`, which are entire, and
-  `w(−z̄) = conj w(z)`; the definitions are copied in `Suggested.lean` (§5.5).
-- `Analysis/Complex/UpperHalfPlane/Poisson/Boundary/Value`: the boundary values of the Poisson
-  integral at points of continuity, which is the imaginary part of §1.2 for bounded real densities;
-  `Analysis/Complex/UpperHalfPlane/Nontangential`: cones at a boundary point (§1.1);
-  `Analysis/Complex/UpperHalfPlane/Cayley`: the maps between the half-plane and the disc (§2.2).
-- `Analysis/Complex/ContinuousLog/Basic` and `Analysis/Complex/ContinuousLog/AddCircle`: continuous
-  logarithms and the degree of a loop without zeros.
+- `Analysis/Fourier/Winding`: `ContinuousMap.windingNumber` of a loop without zeros, its rules, its
+  factorization through the exponential, its stability and its comparison with the integral winding
+  number (§§2.1, 2.2).
+- `Analysis/Complex/Conformal/ArgumentPrinciple`:
+  `TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset`, by which the winding number
+  of the image of a circle is the number of zeros inside, with multiplicity (§2.2).
+- `Analysis/Complex/Conformal/Rouche`: `TauCeti.rouche_symm` on discs (§4.2) and its form for one
+  simple zero (§5.5).
+- `Analysis/SpecialFunctions/Erf/Complex`: `erfc` and `TauCeti.faddeeva`, which are entire, and
+  `w(−z̄) = conj w(z)` (§5.5).
+- `Analysis/Complex/UpperHalfPlane/Cayley`: the maps between the half-plane and the disc (§2.2).
+
+Two results of Tau Ceti agree with cases of Layer 1 and are not used: the boundary values of the
+Poisson integral at points of continuity (`Analysis/Complex/UpperHalfPlane/Poisson/Boundary/Value`),
+which are the imaginary part of §1.2 for bounded real densities, and the holomorphy of the Cauchy
+integral of an `L²` density (`Analysis/Complex/UpperHalfPlane/Hardy/Cauchy`).
 
 ### From [HilbertTransformOnTheLine](../HilbertTransformOnTheLine/README.md)
 
@@ -839,10 +874,10 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
 
 ### From ConformalMapping
 
-- §0.2: multiplicities under conformal maps.
-- §§5.4–5.5: `continuousIndex`, its homotopy invariance and the proximity criterion.
+- §§5.4–5.5: the index of a loop on an interval, its homotopy invariance and the proximity
+  criterion, used for the boundaries of half-discs in §§4.2 and 4.4.
 - §5.7: the argument principle for a function continuous on a closed Jordan domain, used for
-  half-discs in §§4.2 and 4.4.
+  the same half-discs.
 
 ## Beyond this roadmap
 
@@ -866,8 +901,9 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
   scalar case of the first target of §4.5 and the first target of §5.5, by the route given there
   (`Alpha/Mathematics/ForMathlib/QuantitativeZero`,
   `Alpha/Mathematics/SpecialFunctions/PlasmaDispersionRoot`).
-- **Tau Ceti** proves the argument principle on circles and for null-homologous curves, and the
-  distributional jump of the Cauchy transform.
+- **Tau Ceti** proves the argument principle on circles and for null-homologous curves, the theory
+  of the winding number of a loop without zeros, and the distributional jump of the Cauchy
+  transform.
 
 ## References
 

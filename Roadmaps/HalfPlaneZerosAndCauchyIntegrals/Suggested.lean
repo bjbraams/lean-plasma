@@ -1,9 +1,23 @@
 import Mathlib
+import TauCeti.Analysis.Complex.Conformal.ArgumentPrinciple
+import TauCeti.Analysis.Complex.Conformal.Rouche
+import TauCeti.Analysis.Fourier.Winding
+import TauCeti.Analysis.SpecialFunctions.Erf.Complex
 
 /-!
-Suggested statements for the roadmap `HalfPlaneZerosAndCauchyIntegrals`.
-The roadmap is `README.md`, which is authoritative; this file fixes the form of its main statements
-and does not list all targets.
+# Zeros of holomorphic functions in a half-plane and positive values of Cauchy integrals
+
+**This file is not the roadmap.** The roadmap is `README.md`, which is definitive. The statements
+below are suggested forms of its targets, and the file is not an exhaustive checklist: the README
+has further targets, stated in prose. The theorem `exists_unique_zero_norm_sub_newton_le` (§4.5) is
+given with its proof; the other theorems have the proof `sorry`.
+
+The Faddeeva function is Tau Ceti's `TauCeti.faddeeva`, and the winding number of a loop without
+zeros on `UnitAddCircle` is Tau Ceti's `ContinuousMap.windingNumber`. The definitions of the
+pointwise Hilbert transform are copied from the roadmap `HilbertTransformOnTheLine`, which owns
+them.
+
+The `#check` lines after a theorem name the library results that its proof route uses.
 -/
 
 open MeasureTheory Filter Topology Set Complex Bornology Asymptotics
@@ -13,7 +27,7 @@ noncomputable section
 
 namespace TauCetiRoadmap.HalfPlaneZerosAndCauchyIntegrals
 
-/-! ## Definitions of the roadmap `HilbertTransformOnTheLine` §1.1, copied -/
+/-! ## Definitions of the roadmap `HilbertTransformOnTheLine` §1.1, copied verbatim -/
 
 section Copied
 
@@ -33,14 +47,6 @@ def hilbertTransform (f : ℝ → E) (x : ℝ) : E :=
   if h : ∃ L, HasHilbertTransformAt f L x then h.choose else 0
 
 end Copied
-
-/-- Tau Ceti `TauCeti.Complex.erfc`, with the integral for `erf` written out. -/
-def erfc (z : ℂ) : ℂ :=
-  1 - 2 / (√π : ℂ) * ∫ s in (0 : ℝ)..1, z * exp (-((s : ℂ) * z) ^ 2)
-
-/-- Tau Ceti `TauCeti.faddeeva`. -/
-def faddeeva (z : ℂ) : ℂ :=
-  exp (-z ^ 2) * erfc (-I * z)
 
 /-! ## Layer 1: boundary values of Cauchy integrals -/
 
@@ -76,17 +82,31 @@ theorem exists_hasHilbertTransformAt_tendsto_cauchyIntegral {g : ℝ → E}
         (𝓝 ((π * I : ℂ) • (g x + I • L))) := by
   sorry
 
+#check @MeasureTheory.tendsto_integral_filter_of_dominated_convergence
+
+/-- §1.2 -/
+theorem hasDerivAt_cauchyIntegral {g : ℝ → E} (hg : Integrable fun t : ℝ => (1 + |t|)⁻¹ • g t)
+    {z : ℂ} (hz : z.im ≠ 0) :
+    HasDerivAt (cauchyIntegral g) (∫ t : ℝ, (((t : ℂ) - z) ^ 2)⁻¹ • g t) z := by
+  sorry
+
+#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
+
 /-- §1.2 -/
 theorem continuousOn_cauchyUpper {g : ℝ → E}
     (hg : Integrable fun t : ℝ => (1 + |t|)⁻¹ • g t) {U : Set ℝ} (hU : IsLocallyDiniOn g U) :
     ContinuousOn (cauchyUpper g) {z : ℂ | 0 < z.im ∨ z.im = 0 ∧ z.re ∈ U} := by
   sorry
 
+#check @TendstoUniformlyOn.continuousOn
+
 /-- §1.2 -/
 theorem tendsto_cauchyUpper_cobounded {g : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ⊤)
     (hg : MemLp g p) (hD : IsDiniOn g univ) :
     Tendsto (cauchyUpper g) (cobounded ℂ ⊓ 𝓟 {z | 0 ≤ z.im}) (𝓝 0) := by
   sorry
+
+#check @MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg
 
 /-- §1.3 -/
 theorem hasDerivWithinAt_cauchyUpper {g g' : ℝ → E} (hd : ∀ t, HasDerivAt g (g' t) t)
@@ -96,11 +116,15 @@ theorem hasDerivWithinAt_cauchyUpper {g g' : ℝ → E} (hd : ∀ t, HasDerivAt 
     HasDerivWithinAt (cauchyUpper g) (cauchyUpper g' z) {z | 0 ≤ z.im} z := by
   sorry
 
+#check @MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
+#check @hasFDerivWithinAt_closure_of_tendsto_fderiv
+
 /-- §1.3 -/
 theorem exists_hasDerivWithinAt_cauchyUpper_of_local {g g' : ℝ → E}
     (hg : Integrable fun t : ℝ => (1 + |t|)⁻¹ • g t) {x : ℝ} {V : Set ℝ} (hV : V ∈ 𝓝 x)
     (hd : ∀ t ∈ V, HasDerivAt g (g' t) t) (hD : IsDiniOn g' V) :
-    ∃ c : E, HasDerivWithinAt (cauchyUpper g) c {z | 0 ≤ z.im} x := by
+    ∃ L : E, HasDerivAt (hilbertTransform g) L x ∧
+      HasDerivWithinAt (cauchyUpper g) ((π * I : ℂ) • (g' x + I • L)) {z | 0 ≤ z.im} x := by
   sorry
 
 /-- §1.3 -/
@@ -114,6 +138,9 @@ theorem cauchyUpper_eq_integral_fourier {g : ℝ → E} (hc : Continuous g) (hg 
     (hF : Integrable (𝓕 g)) {z : ℂ} (hz : 0 ≤ z.im) :
     cauchyUpper g z = (2 * π * I : ℂ) • ∫ s in Ioi (0 : ℝ), exp (2 * π * I * s * z) • 𝓕 g s := by
   sorry
+
+#check @MeasureTheory.Integrable.fourierInv_fourier_eq
+#check @MeasureTheory.integral_integral_swap
 
 end Cauchy
 
@@ -137,6 +164,14 @@ def HasLineIndex (φ : ℝ → ℂ) (n : ℤ) : Prop :=
     Tendsto l atBot (𝓝 a) ∧ Tendsto l atTop (𝓝 b) ∧ b - a = 2 * π * I * n
 
 /-- §2.1 -/
+theorem hasLineIndex_windingNumber (ψ : C(UnitAddCircle, ℂ)) (hψ : ∀ s, ψ s ≠ 0) :
+    HasLineIndex (fun x : ℝ => ψ ((Real.arctan x / π + 1 / 2 : ℝ) : UnitAddCircle))
+      (ψ.windingNumber hψ) := by
+  sorry
+
+#check @ContinuousMap.exists_eq_fourier_mul_exp
+
+/-- §2.1 -/
 theorem existsUnique_hasLineIndex {φ : ℝ → ℂ} (hc : Continuous φ) (h0 : ∀ x, φ x ≠ 0) {L : ℂ}
     (hL : L ≠ 0) (hφ : Tendsto φ (cobounded ℝ) (𝓝 L)) : ∃! n : ℤ, HasLineIndex φ n := by
   sorry
@@ -146,6 +181,11 @@ theorem hasLineIndex_zeroCount {f : ℂ → ℂ} {L : ℂ} (hf : IsHalfPlaneFunc
     (h0 : ∀ x : ℝ, f x ≠ 0) :
     {z : ℂ | 0 < z.im ∧ f z = 0}.Finite ∧ HasLineIndex (fun x : ℝ => f x) (zeroCount f) := by
   sorry
+
+#check @TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset
+#check @ContinuousMap.coe_windingNumber_eq_contour_windingNumber_unitAddCircle
+#check @ContinuousMap.windingNumber_eq_of_norm_sub_lt
+#check @analyticOrderAt_comp_of_deriv_ne_zero
 
 /-- §2.3 -/
 theorem hasLineIndex_finsum_meromorphicOrderAt {f : ℂ → ℂ} {L : ℂ} (hL : L ≠ 0) (S : Finset ℂ)
@@ -171,6 +211,8 @@ theorem integral_div_eq_zeroCount {f : ℂ → ℂ} {L : ℂ} (hf : IsHalfPlaneF
     ∫ x : ℝ, f' x / f x = 2 * π * I * zeroCount f := by
   sorry
 
+#check @MeasureTheory.integral_of_hasDerivAt_of_tendsto
+
 /-- §2.5 -/
 theorem zeroCount_eq_of_norm_sub_lt_add {f h : ℂ → ℂ} {L M : ℂ} (hf : IsHalfPlaneFunction f L)
     (hh : IsHalfPlaneFunction h M) (hLM : ‖L - M‖ < ‖L‖ + ‖M‖)
@@ -187,6 +229,9 @@ theorem HasLineIndex.two_mul_eq_sum_sign {φ : ℝ → ℂ} {n : ℤ} (hn : HasL
     (hr : ∀ x ∈ S, ∀ᶠ y in 𝓝[>] x, SignType.sign (φ y).im = r x) :
     2 * n = ∑ x ∈ S, ((l x : ℤ) - (r x : ℤ)) := by
   sorry
+
+#check @continuousAt_clog
+#check @Complex.arg_eq_pi_iff
 
 /-- §3.2 -/
 theorem two_mul_zeroCount_sub_eq_sum_sign {f : ℂ → ℂ} {L : ℂ} (hf : IsHalfPlaneFunction f L)
@@ -226,6 +271,9 @@ theorem zeroCount_sub_eq_of_isPreconnected {f : ℂ → ℂ} {L : ℂ} (hf : IsH
     zeroCount (fun z => f z - w) = zeroCount (fun z => f z - w') := by
   sorry
 
+#check @IsPreconnected.constant
+#check @AnalyticOnNhd.is_constant_or_isOpen
+
 /-- §4.2 -/
 theorem eventually_zeroCount_eq_add_card {f : ℝ → ℂ → ℂ} {L : ℝ → ℂ} {t₀ : ℝ}
     (hf : ∀ᶠ t in 𝓝 t₀, IsHalfPlaneFunction (f t) (L t))
@@ -237,6 +285,8 @@ theorem eventually_zeroCount_eq_add_card {f : ℝ → ℂ → ℂ} {L : ℝ → 
     ∀ᶠ t in 𝓝 t₀, zeroCount (f t) =
       zeroCount (f t₀) + (W.filter fun x => (t - t₀) * (d x / c x).im < 0).card := by
   sorry
+
+#check @TauCeti.rouche_symm
 
 /-- §4.3 -/
 theorem zeroCount_sub_add_card {f : ℂ → ℂ} {L : ℂ} (hf : IsHalfPlaneFunction f L) (W : Finset ℝ)
@@ -266,7 +316,37 @@ theorem exists_unique_zero_norm_sub_newton_le {𝕜 E F : Type*} [NontriviallyNo
     (h0 : ‖A.symm (f x)‖ ≤ (1 - q) * r) :
     ∃ z ∈ Metric.closedBall x r, f z = 0 ∧ (∀ w ∈ Metric.closedBall x r, f w = 0 → w = z) ∧
       ‖z - (x - A.symm (f x))‖ ≤ q / (1 - q) * ‖A.symm (f x)‖ := by
-  sorry
+  set T : E → E := fun z => z - A.symm (f z) with hT
+  have hLip : ∀ z ∈ Metric.closedBall x r, ∀ w ∈ Metric.closedBall x r,
+      ‖T z - T w‖ ≤ q * ‖z - w‖ := fun z hz w hw => by
+    have h1 : T z - T w = -(A.symm (f z - f w) - (z - w)) := by
+      simp only [hT, map_sub]
+      abel
+    rw [h1, norm_neg]
+    exact hf z hz w hw
+  have hx : x ∈ Metric.closedBall x r := Metric.mem_closedBall_self hr
+  have hmaps : MapsTo T (Metric.closedBall x r) (Metric.closedBall x r) := fun z hz => by
+    have h1 := hLip z hz x hx
+    have h2 : ‖T x - x‖ ≤ (1 - q) * r := by simpa [hT] using h0
+    rw [Metric.mem_closedBall, dist_eq_norm] at hz ⊢
+    have h3 := norm_sub_le_norm_sub_add_norm_sub (T z) (T x) x
+    nlinarith [mul_le_mul_of_nonneg_left hz hq]
+  have : CompleteSpace (Metric.closedBall x r) := Metric.isClosed_closedBall.completeSpace_coe
+  have : Nonempty (Metric.closedBall x r) := ⟨⟨x, hx⟩⟩
+  have hcon : ContractingWith ⟨q, hq⟩ (hmaps.restrict T _ _) :=
+    ⟨by exact_mod_cast hq', LipschitzWith.of_dist_le_mul fun z w => by
+      rw [Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm]
+      exact hLip z z.2 w w.2⟩
+  have hzero {w : E} : T w = w ↔ f w = 0 := by simp [hT]
+  refine ⟨hcon.fixedPoint, hcon.fixedPoint.2,
+    hzero.mp (congrArg Subtype.val hcon.fixedPoint_isFixedPt), fun w hw hw0 => ?_, ?_⟩
+  · exact congrArg Subtype.val
+      (hcon.fixedPoint_unique (x := ⟨w, hw⟩) (Subtype.ext (hzero.mpr hw0)))
+  have h1 := hcon.apriori_dist_iterate_fixedPoint_le ⟨x, hx⟩ 1
+  rw [Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm, norm_sub_rev] at h1
+  simp only [Function.iterate_one, MapsTo.val_restrict_apply, pow_one, hT, sub_sub_cancel] at h1
+  calc _ ≤ ‖A.symm (f x)‖ * q / (1 - q) := h1
+    _ = q / (1 - q) * ‖A.symm (f x)‖ := by ring
 
 /-- §4.5 -/
 theorem exists_unique_zero_abs_im_add_le {f f' : ℂ → ℂ} {x η r q : ℝ} {a : ℂ} (hr : 0 ≤ r)
@@ -280,6 +360,8 @@ theorem exists_unique_zero_abs_im_add_le {f f' : ℂ → ℂ} {x η r q : ℝ} {
       |z.re - x + η * a.im / ‖a‖ ^ 2| ≤ q / (1 - q) * (|η| / ‖a‖) := by
   sorry
 
+#check @Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+
 /-- §4.6 -/
 theorem isEquivalent_zero_sub {T : Type*} {l : Filter T} {f f' : T → ℂ → ℂ} {x η r q : T → ℝ}
     {a : T → ℂ} (hr : ∀ᶠ t in l, 0 < r t) (ha : ∀ᶠ t in l, a t ≠ 0)
@@ -291,6 +373,8 @@ theorem isEquivalent_zero_sub {T : Type*} {l : Filter T} {f f' : T → ℂ → �
       ∀ z : T → ℂ, (∀ᶠ t in l, z t ∈ Metric.closedBall (x t : ℂ) (r t) ∧ f t (z t) = 0) →
         (fun t => z t - x t) ~[l] fun t => -(η t * I / a t) := by
   sorry
+
+#check @Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
 
 /-! ## Layer 5: positive values of the Cauchy integral of a derivative -/
 
@@ -305,46 +389,50 @@ structure HasDiniDeriv (F : ℝ → ℝ) : Prop where
 def cauchyDeriv (F : ℝ → ℝ) : ℂ → ℂ :=
   cauchyUpper fun v => ((deriv F v : ℝ) : ℂ)
 
-/-- The integral `∫ (F(v) - F(w)) / (v - w)² dv`. -/
-def finitePartIntegral (F : ℝ → ℝ) (w : ℝ) : ℝ :=
+/-- The integral `∫ (F(v) - F(w)) / (v - w)² dv`. It is used only at points `w` with `F'(w) = 0`,
+where it converges absolutely if `HasDiniDeriv F`. Where `F'(w) ≠ 0` the integrand is not integrable
+and the value is `0`; it is not the finite part of the divergent integral. -/
+def invSqDifferenceIntegral (F : ℝ → ℝ) (w : ℝ) : ℝ :=
   ∫ v : ℝ, (F v - F w) / (v - w) ^ 2
 
 /-- §5.1 -/
 theorem cauchyDeriv_ofReal_eq_iff {F : ℝ → ℝ} (hF : HasDiniDeriv F) {w κ : ℝ} :
-    cauchyDeriv F w = κ ↔ deriv F w = 0 ∧ finitePartIntegral F w = κ := by
+    cauchyDeriv F w = κ ↔ deriv F w = 0 ∧ invSqDifferenceIntegral F w = κ := by
   sorry
+
+#check @intervalIntegral.integral_mul_deriv_eq_deriv_mul
 
 /-- §5.2 -/
 theorem zeroCount_cauchyDeriv_sub_add_ncard {F : ℝ → ℝ} (hF : HasDiniDeriv F)
     (hfin : {w | deriv F w = 0}.Finite) {κ : ℝ} (hκ : 0 < κ)
-    (hne : ∀ w, deriv F w = 0 → finitePartIntegral F w ≠ κ) :
+    (hne : ∀ w, deriv F w = 0 → invSqDifferenceIntegral F w ≠ κ) :
     zeroCount (fun z => cauchyDeriv F z - κ) +
-        {w | IsLocalMax F w ∧ κ < finitePartIntegral F w}.ncard =
-      {w | IsLocalMin F w ∧ κ < finitePartIntegral F w}.ncard := by
+        {w | IsLocalMax F w ∧ κ < invSqDifferenceIntegral F w}.ncard =
+      {w | IsLocalMin F w ∧ κ < invSqDifferenceIntegral F w}.ncard := by
   sorry
 
 /-- §5.2 -/
 theorem zeroCount_cauchyDeriv_sub_add_ncard_of_ne {F : ℝ → ℝ} (hF : HasDiniDeriv F)
     (hfin : {w | deriv F w = 0}.Finite) {κ : ℝ} (hκ : 0 < κ)
-    (hne : ∀ w, deriv F w = 0 → finitePartIntegral F w = κ → deriv (deriv F) w ≠ 0 ∧
+    (hne : ∀ w, deriv F w = 0 → invSqDifferenceIntegral F w = κ → deriv (deriv F) w ≠ 0 ∧
       ∃ V ∈ 𝓝 w, (∀ v ∈ V, DifferentiableAt ℝ (deriv F) v) ∧
         IsDiniOn (fun v => ((deriv (deriv F) v : ℝ) : ℂ)) V) :
     zeroCount (fun z => cauchyDeriv F z - κ) +
-        {w | IsLocalMax F w ∧ κ ≤ finitePartIntegral F w}.ncard =
-      {w | IsLocalMin F w ∧ κ < finitePartIntegral F w}.ncard := by
+        {w | IsLocalMax F w ∧ κ ≤ invSqDifferenceIntegral F w}.ncard =
+      {w | IsLocalMin F w ∧ κ < invSqDifferenceIntegral F w}.ncard := by
   sorry
 
 /-- §5.3 -/
 theorem exists_cauchyDeriv_eq_iff {F : ℝ → ℝ} (hF : HasDiniDeriv F)
     (hfin : {w | deriv F w = 0}.Finite) :
     (∃ κ : ℝ, 0 < κ ∧ ∃ z : ℂ, 0 < z.im ∧ cauchyDeriv F z = κ) ↔
-      ∃ w, IsLocalMin F w ∧ 0 < finitePartIntegral F w := by
+      ∃ w, IsLocalMin F w ∧ 0 < invSqDifferenceIntegral F w := by
   sorry
 
 /-- §5.3 -/
 theorem isLUB_setOf_cauchyDeriv_eq {F : ℝ → ℝ} (hF : HasDiniDeriv F)
     (hfin : {w | deriv F w = 0}.Finite) {M : ℝ} (hM : 0 < M)
-    (hmax : IsGreatest (finitePartIntegral F '' {w | IsLocalMin F w}) M) :
+    (hmax : IsGreatest (invSqDifferenceIntegral F '' {w | IsLocalMin F w}) M) :
     IsLUB {κ : ℝ | 0 < κ ∧ ∃ z : ℂ, 0 < z.im ∧ cauchyDeriv F z = κ} M ∧
       ∀ z : ℂ, 0 < z.im → cauchyDeriv F z ≠ M := by
   sorry
@@ -360,39 +448,21 @@ theorem antitoneOn_lintegral_marginal {n : ℕ} (hn : 2 ≤ n) {G : ℝ → ℝ�
     AntitoneOn (fun v : ℝ => ∫⁻ w : EuclideanSpace ℝ (Fin n), G (v ^ 2 + ‖w‖ ^ 2)) (Ici 0) := by
   sorry
 
+#check @MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd
+
 /-- §5.5 -/
 theorem exists_gaussian_root :
     ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ d : ℝ, 0 < d → d < d₀ → ∃ z : ℂ,
-      d ^ 2 + 1 + I * √π * z * faddeeva z = 0 ∧
-      deriv (fun w : ℂ => I * √π * w * faddeeva w) z ≠ 0 ∧ ‖(√2 * d : ℝ) * z - 1‖ ≤ 1 / 20 ∧
+      d ^ 2 + 1 + I * √π * z * TauCeti.faddeeva z = 0 ∧
+      deriv (fun w : ℂ => I * √π * w * TauCeti.faddeeva w) z ≠ 0 ∧ ‖(√2 * d : ℝ) * z - 1‖ ≤ 1 / 20 ∧
       (∀ w : ℂ, ‖(√2 * d : ℝ) * w - 1‖ ≤ 1 / 20 →
-        d ^ 2 + 1 + I * √π * w * faddeeva w = 0 → w = z) ∧
+        d ^ 2 + 1 + I * √π * w * TauCeti.faddeeva w = 0 → w = z) ∧
       |(√2 * d * z.re) ^ 2 - (1 + 3 * d ^ 2)| ≤ C * d ^ 4 ∧
       |√2 * d * z.im + √(π / 8) / d ^ 3 * Real.exp (-1 / (2 * d ^ 2) - 3 / 2)| ≤
         C * d ^ 2 * (√(π / 8) / d ^ 3 * Real.exp (-1 / (2 * d ^ 2) - 3 / 2)) := by
   sorry
 
+#check @TauCeti.faddeeva_neg_conj
+#check @TauCeti.rouche_symm_existsUnique_eq_zero_and_deriv_ne_zero_iff
+
 end TauCetiRoadmap.HalfPlaneZerosAndCauchyIntegrals
-
-/-! ## Mathlib declarations named in the README -/
-
-#check @AnalyticOnNhd.is_constant_or_isOpen
-#check @Complex.arg_eq_pi_iff
-#check @continuousAt_clog
-#check @Complex.exists_continuousOn_eqOn_exp_comp
-#check @IsPreconnected.constant
-#check @MeasureTheory.Integrable.fourierInv_fourier_eq
-#check @MeasureTheory.integral_integral_swap
-#check @MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
-#check @MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg
-#check @MeasureTheory.integral_of_hasDerivAt_of_tendsto
-#check @MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd
-#check @MeasureTheory.lintegral_mono
-#check @MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-#check @TendstoUniformlyOn.continuousOn
-#check @hasFDerivWithinAt_closure_of_tendsto_fderiv
-#check @intervalIntegral.integral_mul_deriv_eq_deriv_mul
-#check @Asymptotics.IsEquivalent
-#check @Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le
-#check @ContractingWith.exists_fixedPoint'
-#check @Convex.norm_image_sub_le_of_norm_hasDerivWithin_le

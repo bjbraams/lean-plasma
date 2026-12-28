@@ -1,8 +1,17 @@
 import Mathlib
+import TauCeti.Geometry.Symplectic.Hamiltonian.CentralForce.Oscillation
 
 /-!
-Suggested statements for the roadmap `PeriodAndActionIntegralsOfPotentialWells`.
-The roadmap is `README.md`; this file fixes the form of its main statements.
+# Period and action integrals of potential wells: suggested statements
+
+The roadmap is `README.md`, and it is definitive. This file gives suggested Lean forms of the
+statements that carry a Lean name there. It is not an exhaustive checklist: the other statements
+of the README are targets as well.
+
+`sublevelPowerIntegral` and `eWellPeriod` have values in `ℝ≥0∞` and are meaningful at every energy.
+`wellPeriod` and `wellIntegral` are real Bochner integrals, with the value `0` where the integral
+diverges. The two are compared by `ofReal_wellPeriod` where the period is finite. The three
+declarations with a proof are interface lemmas, to be moved as they stand.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -12,33 +21,40 @@ noncomputable section
 
 namespace TauCetiRoadmap.PeriodAndActionIntegralsOfPotentialWells
 
-/-! ## Layer 1: level integrals -/
+/-! ## Layer 1: integrals over sublevel sets -/
 
-section Level
+section Sublevel
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
-/-- The level integral `Γ(α)⁻¹ ∫_{U < E} (E - U)^(α - 1) dμ`, with values in `[0, ∞]`. -/
-def levelIntegral (α : ℝ) (μ : Measure X) (U : X → ℝ) (E : ℝ) : ℝ≥0∞ :=
+/-- The sublevel power integral `Γ(α)⁻¹ ∫_{U < E} (E - U)^(α - 1) dμ`, with values in `[0, ∞]`. -/
+def sublevelPowerIntegral (α : ℝ) (μ : Measure X) (U : X → ℝ) (E : ℝ) : ℝ≥0∞ :=
   ∫⁻ x in {x | U x < E}, ENNReal.ofReal ((E - U x) ^ (α - 1) / Real.Gamma α) ∂μ
 
 /-- §1.1. The semigroup law. -/
-theorem lintegral_levelIntegral {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (μ : Measure X) [SFinite μ]
-    {U : X → ℝ} (hU : Measurable U) (E : ℝ) :
-    ∫⁻ s in Iio E, ENNReal.ofReal ((E - s) ^ (β - 1) / Real.Gamma β) * levelIntegral α μ U s =
-      levelIntegral (α + β) μ U E := by
+theorem lintegral_sublevelPowerIntegral {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) (μ : Measure X)
+    [SFinite μ] {U : X → ℝ} (hU : Measurable U) (E : ℝ) :
+    ∫⁻ s in Iio E,
+        ENNReal.ofReal ((E - s) ^ (β - 1) / Real.Gamma β) * sublevelPowerIntegral α μ U s =
+      sublevelPowerIntegral (α + β) μ U E := by
   sorry
 
-/-- §1.2. Level integrals of one order determine the measures of the sublevel sets. -/
-theorem measure_sublevel_eq_of_levelIntegral_eq {α c E₁ : ℝ} (hα : 0 < α)
+/-- §1.1. Sublevel power integrals are lower semicontinuous in the energy. -/
+theorem lowerSemicontinuous_sublevelPowerIntegral (α : ℝ) (μ : Measure X) {U : X → ℝ}
+    (hU : Measurable U) : LowerSemicontinuous (sublevelPowerIntegral α μ U) := by
+  sorry
+
+/-- §1.2. The integrals of one order determine the measures of the sublevel sets. -/
+theorem measure_sublevel_eq_of_sublevelPowerIntegral_eq {α c E₁ : ℝ} (hα : 0 < α)
     {μ : Measure X} {ν : Measure Y} {U : X → ℝ} {V : Y → ℝ} (hU : Measurable U)
     (hV : Measurable V) (hcU : ∀ x, c ≤ U x) (hcV : ∀ y, c ≤ V y)
     (hμ : ∀ z < E₁, μ {x | U x < z} ≠ ⊤) (hν : ∀ z < E₁, ν {y | V y < z} ≠ ⊤)
-    (h : ∀ᵐ E ∂volume.restrict (Iio E₁), levelIntegral α μ U E = levelIntegral α ν V E)
+    (h : ∀ᵐ E ∂volume.restrict (Iio E₁),
+      sublevelPowerIntegral α μ U E = sublevelPowerIntegral α ν V E)
     {z : ℝ} (hz : z ≤ E₁) : μ {x | U x < z} = ν {y | V y < z} := by
   sorry
 
-end Level
+end Sublevel
 
 /-! ## Layer 2: wells -/
 
@@ -61,11 +77,15 @@ def turningLeft (U : ℝ → ℝ) (I : Set ℝ) (E : ℝ) : ℝ := sInf {x ∈ I
 /-- The right turning point. -/
 def turningRight (U : ℝ → ℝ) (I : Set ℝ) (E : ℝ) : ℝ := sSup {x ∈ I | U x < E}
 
-/-- The weighted time integral `√2 ∫_{U < E} f / √(E - U)`. -/
+/-- The extended period `√2 ∫_{U < E} dx / √(E - U)`, with values in `[0, ∞]`. -/
+def eWellPeriod (U : ℝ → ℝ) (I : Set ℝ) (E : ℝ) : ℝ≥0∞ :=
+  ∫⁻ x in {x ∈ I | U x < E}, ENNReal.ofReal (√2 / √(E - U x))
+
+/-- The weighted time integral `√2 ∫_{U < E} f / √(E - U)`, a Bochner integral. -/
 def wellIntegral (U : ℝ → ℝ) (I : Set ℝ) (f : ℝ → ℝ) (E : ℝ) : ℝ :=
   √2 * ∫ x in {x ∈ I | U x < E}, f x / √(E - U x)
 
-/-- The period. -/
+/-- The period as a real number. It is `0` where `eWellPeriod` is infinite. -/
 def wellPeriod (U : ℝ → ℝ) (I : Set ℝ) (E : ℝ) : ℝ := wellIntegral U I (fun _ => 1) E
 
 /-- The action `2 ∫_{U < E} √(2(E - U))`. -/
@@ -73,6 +93,51 @@ def wellAction (U : ℝ → ℝ) (I : Set ℝ) (E : ℝ) : ℝ :=
   2 * ∫ x in {x ∈ I | U x < E}, √(2 * (E - U x))
 
 variable {E : ℝ} {U : ℝ → ℝ} {I : Set ℝ} {x₀ : ℝ}
+
+/-- §2.2. The extended period is the sublevel power integral of order one half. -/
+theorem eWellPeriod_eq_sublevelPowerIntegral (hI : MeasurableSet I) :
+    eWellPeriod U I E =
+      ENNReal.ofReal √(2 * Real.pi) * sublevelPowerIntegral (1 / 2) (volume.restrict I) U E := by
+  rw [eWellPeriod, sublevelPowerIntegral, Measure.restrict_restrict' hI,
+    ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  have hs : {x ∈ I | U x < E} = {x | U x < E} ∩ I := by ext; simp [and_comm]
+  rw [hs]
+  refine lintegral_congr fun x => ?_
+  rw [← ENNReal.ofReal_mul (by positivity)]
+  congr 1
+  rw [Real.Gamma_one_half_eq, Real.sqrt_mul zero_le_two]
+  have hπ : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
+  have h : (E - U x) ^ ((1 : ℝ) / 2 - 1) = (√(E - U x))⁻¹ := by
+    rcases le_or_gt 0 (E - U x) with h | h
+    · rw [Real.sqrt_eq_rpow, ← Real.rpow_neg h]
+      norm_num
+    · rw [Real.sqrt_eq_zero_of_nonpos h.le, inv_zero, Real.rpow_def_of_neg h,
+        show ((1 : ℝ) / 2 - 1) * Real.pi = -(Real.pi / 2) by ring, Real.cos_neg,
+        Real.cos_pi_div_two, mul_zero]
+  rw [h]
+  field_simp
+
+/-- §2.2. The real period from the extended one, at every energy. -/
+theorem wellPeriod_eq_toReal (hI : MeasurableSet I) (hU : ContinuousOn U I) :
+    wellPeriod U I E = (eWellPeriod U I E).toReal := by
+  have hm : AEMeasurable (fun x => √2 / √(E - U x)) (volume.restrict {x ∈ I | U x < E}) := by
+    have : AEMeasurable U (volume.restrict I) := hU.aemeasurable hI
+    have := this.mono_measure (Measure.restrict_mono (sep_subset I fun x => U x < E) le_rfl)
+    fun_prop
+  rw [wellPeriod, wellIntegral, ← integral_const_mul, eWellPeriod,
+    ← integral_eq_lintegral_of_nonneg_ae (.of_forall fun x => by positivity)
+      hm.aestronglyMeasurable]
+  simp [div_eq_mul_inv]
+
+/-- §2.2. Where the extended period is finite it is the real one. -/
+theorem ofReal_wellPeriod (hI : MeasurableSet I) (hU : ContinuousOn U I)
+    (h : eWellPeriod U I E ≠ ⊤) : ENNReal.ofReal (wellPeriod U I E) = eWellPeriod U I E := by
+  rw [wellPeriod_eq_toReal hI hU, ENNReal.ofReal_toReal h]
+/-- §2.2. The extended period is finite at a regular energy. -/
+theorem eWellPeriod_ne_top (hw : IsWell U I x₀) (hE : E ∈ wellEnergies U I x₀)
+    (hl : deriv U (turningLeft U I E) ≠ 0) (hr : deriv U (turningRight U I E) ≠ 0) :
+    eWellPeriod U I E ≠ ⊤ := by
+  sorry
 
 /-- §2.2. Differentiability in the energy. -/
 theorem contDiffAt_wellIntegral (n : ℕ) (hw : IsWell U I x₀) (hE : E ∈ wellEnergies U I x₀)
@@ -114,6 +179,16 @@ theorem hasDerivAt_wellAction_param {W : ℝ → ℝ → ℝ} {b : ℝ → ℝ} 
       (-wellIntegral (W s) I (fun x => deriv (fun t => W t x) s) E) s := by
   sorry
 
+/-- §2.4. The period is Tau Ceti's radial period of the translated well, for the mass one and the
+angular momentum zero. -/
+theorem wellPeriod_eq_radialPeriod (hw : IsWell U I x₀) (hE : E ∈ wellEnergies U I x₀) (a : ℝ) :
+    wellPeriod U I E = TauCeti.radialPeriod 1 (fun r => U (r - a)) 0 E
+      (turningLeft U I E + a) (turningRight U I E + a) := by
+  sorry
+
+#check @TauCeti.periodic_of_forall_hasDerivAt_effectivePotential
+#check @TauCeti.exists_mem_Ioo_fst_eq_of_forall_hasDerivAt_effectivePotential
+
 /-- §2.4. Motions in the well have the least period `wellPeriod`. -/
 theorem isLeast_period (hw : IsWell U I x₀) (hU : ContDiffOn ℝ 1 U I)
     (hE : E ∈ wellEnergies U I x₀) (hl : deriv U (turningLeft U I E) ≠ 0)
@@ -131,7 +206,8 @@ theorem tendsto_wellPeriod_bottom (hw : IsWell U I x₀) (hU : ContDiffAt ℝ 2 
     Tendsto (wellPeriod U I) (𝓝[>] (U x₀)) (𝓝 (2 * Real.pi * (√(iteratedDeriv 2 U x₀))⁻¹)) := by
   sorry
 
-/-- §3.1. For an analytic potential the period is analytic up to the bottom. -/
+/-- §3.1. Above the bottom the period of an analytic well agrees with a function that is analytic at
+the bottom. -/
 theorem exists_analyticAt_wellPeriod (hw : IsWell U I x₀) (hU : AnalyticAt ℝ U x₀)
     (hk : 0 < iteratedDeriv 2 U x₀) :
     ∃ P : ℝ → ℝ, AnalyticAt ℝ P (U x₀) ∧ ∀ᶠ E in 𝓝[>] (U x₀), wellPeriod U I E = P E := by
@@ -161,28 +237,43 @@ theorem tendsto_integral_inv_sqrt_degenerate {V : ℝ → ℝ} {c p L : ℝ} (hL
 
 /-! ## Layer 4: the inverse problem -/
 
-/-- §4.1. The width of the well from the period. -/
-theorem turningRight_sub_turningLeft (hw : IsWell U I x₀)
-    (hE : E ∈ wellEnergies U I x₀) :
+/-- §4.1. The width of the well from the extended period. -/
+theorem lintegral_eWellPeriod (hw : IsWell U I x₀) (hE : E ∈ wellEnergies U I x₀) :
+    ∫⁻ s in Ioo (U x₀) E, ENNReal.ofReal (1 / √(E - s)) * eWellPeriod U I s =
+      ENNReal.ofReal (Real.pi * √2 * (turningRight U I E - turningLeft U I E)) := by
+  sorry
+
+/-- §4.1. The period is finite at almost every energy of the well. -/
+theorem ae_eWellPeriod_ne_top (hw : IsWell U I x₀) :
+    ∀ᵐ E : ℝ, E ∈ wellEnergies U I x₀ → eWellPeriod U I E ≠ ⊤ := by
+  sorry
+
+/-- §4.1. The width of the well from the real period. -/
+theorem turningRight_sub_turningLeft (hw : IsWell U I x₀) (hE : E ∈ wellEnergies U I x₀) :
     turningRight U I E - turningLeft U I E =
       (Real.pi * √2)⁻¹ * ∫ s in (U x₀)..E, wellPeriod U I s / √(E - s) := by
   sorry
 
-/-- §4.2. Two wells have the same periods if and only if they have the same widths. -/
-theorem wellPeriod_eq_iff_width_eq {V : ℝ → ℝ} {J : Set ℝ} {y₀ E₁ : ℝ}
+/-- §4.2. Equality of the real periods almost everywhere, equality of the extended periods
+everywhere, and equality of the widths are equivalent. -/
+theorem wellPeriod_width_tfae {V : ℝ → ℝ} {J : Set ℝ} {y₀ E₁ : ℝ}
     (hU : IsWell U I x₀) (hV : IsWell V J y₀) (h0 : U x₀ = V y₀)
     (hEU : Ioo (U x₀) E₁ ⊆ wellEnergies U I x₀) (hEV : Ioo (U x₀) E₁ ⊆ wellEnergies V J y₀) :
-    (∀ E ∈ Ioo (U x₀) E₁, wellPeriod U I E = wellPeriod V J E) ↔
+    List.TFAE [
+      ∀ᵐ E ∂volume.restrict (Ioo (U x₀) E₁), wellPeriod U I E = wellPeriod V J E,
+      ∀ E ∈ Ioo (U x₀) E₁, eWellPeriod U I E = eWellPeriod V J E,
       ∀ E ∈ Ioo (U x₀) E₁, turningRight U I E - turningLeft U I E =
-        turningRight V J E - turningLeft V J E := by
+        turningRight V J E - turningLeft V J E] := by
   sorry
 
 /-- §4.3. Isochronous wells. -/
-theorem wellPeriod_const_iff {T E₁ : ℝ} (hT : 0 < T) (hw : IsWell U I x₀)
+theorem wellPeriod_const_tfae {T E₁ : ℝ} (hT : 0 < T) (hw : IsWell U I x₀)
     (hE : Ioo (U x₀) E₁ ⊆ wellEnergies U I x₀) :
-    (∀ E ∈ Ioo (U x₀) E₁, wellPeriod U I E = T) ↔
+    List.TFAE [
+      ∀ᵐ E ∂volume.restrict (Ioo (U x₀) E₁), wellPeriod U I E = T,
+      ∀ E ∈ Ioo (U x₀) E₁, eWellPeriod U I E = ENNReal.ofReal T,
       ∀ E ∈ Ioo (U x₀) E₁,
-        turningRight U I E - turningLeft U I E = T / Real.pi * √(2 * (E - U x₀)) := by
+        turningRight U I E - turningLeft U I E = T / Real.pi * √(2 * (E - U x₀))] := by
   sorry
 
 /-- §4.4. An even well with a prescribed period. -/
@@ -192,7 +283,7 @@ theorem exists_even_well {T : ℝ → ℝ} {E₁ : ℝ} (hE₁ : 0 < E₁)
     (hzero : Tendsto (fun s => √s * T s) (𝓝[>] 0) (𝓝 0)) :
     ∃ (V : ℝ → ℝ) (J : Set ℝ), IsWell V J 0 ∧ V 0 = 0 ∧ (∀ x, V (-x) = V x) ∧
       Ioo 0 E₁ ⊆ wellEnergies V J 0 ∧
-      ∀ s ∈ Ioo 0 E₁, wellPeriod V J s = T s := by
+      ∀ s ∈ Ioo 0 E₁, eWellPeriod V J s = ENNReal.ofReal (T s) := by
   sorry
 
 /-! ## Layer 5: integrals over balls -/
@@ -214,30 +305,6 @@ theorem eqOn_of_integral_energy_eq {d : ℕ} (hd : 0 < d) {G₁ G₂ : ℝ → �
     EqOn G₁ G₂ (Icc 0 ψ) := by
   sorry
 
-/-! ## Library declarations named in the README -/
-
-#check @AnalyticAt
-#check @Complex.betaIntegral
-#check @ContDiffAt
-#check @ContDiffAt.toOpenPartialHomeomorph
-#check @EuclideanSpace.volume_ball
-#check @Function.Periodic
-#check @HasStrictFDerivAt.toOpenPartialHomeomorph
-#check @IntervalIntegrable.ae_hasDerivAt_integral
-#check @MeasureTheory.Measure.map
-#check @MeasureTheory.Measure.prod_apply
-#check @MeasureTheory.Measure.toSphere
-#check @MeasureTheory.Measure.withDensity
-#check @MeasureTheory.integral_image_eq_integral_abs_deriv_smul
-#check @MeasureTheory.lintegral
-#check @MeasureTheory.tendsto_integral_filter_of_dominated_convergence
-#check @Monotone
-#check @Real.Gamma
-#check @Real.arsinh
-#check @Real.volume_Ioo
-#check @StrictMonoOn
-#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
-#check @hasFDerivAt_integral_of_dominated_loc_of_lip'
-#check @intermediate_value_Icc
+#check @MeasureTheory.integral_fun_norm_addHaar
 
 end TauCetiRoadmap.PeriodAndActionIntegralsOfPotentialWells
