@@ -21,6 +21,9 @@ locators and numerical checks, is at the end of this file; section numbers there
   is in Tau Ceti after the pin.
 - No `body.md` yet, and no independent reading of the two parts since the split.
 
+- To correct before submission: §1.2 names `fourierIntegral_gaussian`, which is for dimension one;
+  Mathlib has `fourier_gaussian_innerProductSpace'` for `E`.
+
 ## Points to verify
 
 - Own arguments, derived by hand only: §1.3 (comparison of the forms), §1.4 (extension of the weighted

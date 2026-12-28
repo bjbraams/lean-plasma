@@ -11,10 +11,11 @@ Boltzmann operator for general kernels and the Landau operator for general weigh
 every dimension `d ≥ 2`. Its main theorems are the following.
 
 - Let `g` be a map of a vector space of dimension at least two into itself such that `g(v) − g(w)`
-  is a multiple of `v − w` for all `v` and `w`. Then `g(v) = a + cv`. The same holds almost
-  everywhere when the hypothesis holds for almost all pairs and the measure charges no line. It
-  holds for a family of maps on `ℝ^d`, for Lebesgue measure, in which only members `g_i(v)` and
-  `g_j(w)` of a connected set of pairs are compared, even when no member is compared with itself.
+  is a multiple of `v − w` for all `v` and `w`. Then `g(v) = a + cv`. On a real vector space with an
+  s-finite measure that charges no line, the same holds almost everywhere when the hypothesis holds
+  for almost all pairs. It holds for a family of maps on `ℝ^d`, for Lebesgue measure, in which only
+  members `g_i(v)` and `g_j(w)` of a connected set of pairs are compared, even when no member is
+  compared with itself.
 - Let the measurable functions `ψ_i` satisfy `ψ_i(v′) + ψ_j(w′) = ψ_i(v) + ψ_j(w)` for almost all
   collisions, for the pairs `(i, j)` of a set in which every index occurs and which connects all
   indices. Then `ψ_i(v) = α_i + m_i(b·v + c|v|²)` almost everywhere, with `b` and `c` independent of
@@ -143,10 +144,11 @@ operators, with their finite-energy space, and determines their kernel.
   increments and §1.2 applies to `h`, and likewise to `g`. Route, dimension two, with an area form
   `[·,·]`: for generic `w₀, w₁, w₂` the equations `[g(v) − h(w_k), v − w_k] = 0`, `k = 0, 1, 2`,
   have differences that are linear in `g(v)` with the independent coefficient vectors `w₁ − w₀` and
-  `w₂ − w₀`, and affine in `v`; so `g` is affine almost everywhere, and likewise `h`. For affine
-  `g(v) = Lv + a` and `h(w) = L′w + a′` the relation holds for all pairs by continuity; writing
-  `v = w + su` and taking the terms of first and second order in `s` gives `L = L′`, `a = a′`, and
-  `Lu ∥ u` for every `u`, and §1.1 applies.
+  `w₂ − w₀`, and affine in `v`; so `g` is affine almost everywhere, and likewise `h`. Conclusion, in
+  every dimension: `g` and `h` are now affine almost everywhere. For affine `g(v) = Lv + a` and
+  `h(w) = L′w + a′` the relation holds for all pairs by continuity; writing `v = w + su` and taking
+  the terms of first and second order in `s` gives `L = L′`, `a = a′`, and `Lu ∥ u` for every `u`,
+  and §1.1 applies.
 - **All pairs.** If the hypothesis holds for all pairs `v ≠ w`, the conclusion holds for every `v`:
   for fixed `v` the vector `g_i(v) − a − cv` is parallel to `v − w` for almost every `w`, hence
   zero.
@@ -179,8 +181,10 @@ unit vector `ω`.
   unique if `v ≠ w`.
 - **The linear map.** `S_ω` is linear and an involution of determinant `−1`; it is the reflection of
   `E × E`, with the inner product `m⟨v, v₁⟩ + m′⟨w, w₁⟩`, in the hyperplane orthogonal to
-  `(ω/m, −ω/m′)`. So it preserves Lebesgue measure. It commutes with `(v, w) ↦ (v + u, w + u)` and
-  with `(v, w) ↦ (Rv, Rw)` for `R ∈ O(d)`.
+  `(ω/m, −ω/m′)`. So it preserves Lebesgue measure. It commutes with `(v, w) ↦ (v + u, w + u)`.
+- **Orthogonal maps.** Let `R ∈ O(d)`. If `S_ω(v, w) = (v′, w′)`, then
+  `S_{Rω}(Rv, Rw) = (Rv′, Rw′)`; and if `postCollision m m′ σ v w = (v′, w′)`, then
+  `postCollision m m′ (Rσ) (Rv) (Rw) = (Rv′, Rw′)`.
 - **Equal masses.** For `m = m′` it is the scattering map of HardSphereDynamicsAndKineticLimits
   §2.1, Tau Ceti's `TauCeti.HardSphere.scatter ω`, whose conservation laws, involution, determinant
   and measure preservation are in Tau Ceti; for this case nothing is to be proved but the identity
@@ -199,7 +203,8 @@ unit vector `ω`.
   `(−(2μ/m)|z|²ω₀, (2μ/m′)|z|²ω₀)`.
 
 *Needs:* HardSphereDynamicsAndKineticLimits §§2.1 and 2.2; FluidMechanicsAndKineticTheoryDictionary
-§6.1; Tau Ceti `TauCeti.HardSphere.scatter`; Mathlib `MeasureTheory.Measure.toSphere`,
+§6.1; Tau Ceti `TauCeti.HardSphere.scatter`, `TauCeti.HardSphere.det_scatter`,
+`TauCeti.HardSphere.measurePreserving_scatter`; Mathlib `MeasureTheory.Measure.toSphere`,
 `Submodule.reflection`.
 
 **Checks.**
@@ -274,8 +279,9 @@ Define the linear map `collisionInvariant m` that takes `(α, b, c)`, with `α �
   `{σ : ⟨e, σ⟩ ∈ A}` has positive measure in `S^(d−1)`, `d ≥ 2`, for a unit vector `e`. If a
   measurable `g` on the sphere satisfies `g(k) = g(σ)` for almost every pair with `⟨k, σ⟩ ∈ A`, then
   `g` is almost everywhere constant. So the hypothesis of the theorem for almost every `(v, w, σ)`
-  follows from the same relation for almost every `(v, w, σ)` in a set that contains, for almost
-  every `(v, w)`, a set of `σ` of positive measure that depends on `|v − w|` and `cos θ` only.
+  follows from the same relation for almost every `(v, w, σ)` in a measurable set that contains, for
+  almost every `(v, w)`, a set of `σ` of positive measure that depends on `|v − w|` and `cos θ`
+  only.
 
 *Route for sets of angles.* Replace `g` by the bounded function `h = arctan ∘ g`. By the Funk–Hecke
 formula the operator with the kernel `1_A(⟨k, σ⟩)` has on harmonics of degree `l` the eigenvalue
@@ -298,9 +304,11 @@ the general proof does not use it.
   measure-preserving linear map `S_ω`, so the convolutions `F_i` satisfy the same relation, for all
   collisions; they are real analytic and not identically zero.
   - *No `F_i` has a zero.* Let `F_i(v₀) = 0` and `r i j` (or `r j i`). For every `w` the product
-    `F_i(v′)F_j(w′)` vanishes for all `σ`, and by analyticity on the connected sphere `S^(d−1)` one
-    factor vanishes for all `σ`. The two closed sets of `w` so defined cover `E`, so one of them has
-    interior. If it is that of `F_i`, the choice `σ = −z/|z|`, for which `v′` is a nonconstant
+    `F_i(v′)F_j(w′)` vanishes for all `σ`, and one factor vanishes for all `σ`: otherwise take `σ₁`
+    and `σ₂` where the first and the second are not zero, and restrict both to a great circle
+    through `σ₁` and `σ₂`. This gives two analytic functions on `ℝ` with product zero, neither of
+    them zero, which is impossible. The two closed sets of `w` so defined cover `E`, so one of them
+    has interior. If it is that of `F_i`, the choice `σ = −z/|z|`, for which `v′` is a nonconstant
     affine function of `w`, shows that `F_i` vanishes on an open set; if it is that of `F_j`, the
     choice `σ = z/|z|`, for which `w′ = w`, shows the same for `F_j`. Both contradict analyticity.
   - *Logarithms.* So `F_i = e^{θ_i}` with `θ_i` smooth on the simply connected `E`. The function
@@ -321,8 +329,9 @@ the general proof does not use it.
     given by `(α_i, b, c)`, and `ψ_i = q_i` almost everywhere.
 
 *Needs:* §§2.1, 2.2 and 2.3; SpecialFunctionsHigherSpheres §§2.2, 3.1, 4.1 and 4.3; Mathlib
-`MeasureTheory.convolution`, `fourierIntegral_gaussian`, `AnalyticOnNhd`,
-`MeasureTheory.TendstoInMeasure`, `MeasureTheory.Measure.toSphere`.
+`MeasureTheory.convolution`, `fourier_gaussian_innerProductSpace'`,
+`GaussianFourier.integral_cexp_neg_mul_sq_norm_add`, `MeasureTheory.Lp.fourierTransformₗᵢ`,
+`AnalyticOnNhd`, `MeasureTheory.TendstoInMeasure`, `MeasureTheory.Measure.toSphere`.
 
 **Checks.**
 
@@ -351,7 +360,8 @@ the general proof does not use it.
   conservation laws of §2.1.
 
 *Needs:* §§2.1, 2.3 and 2.4; HardSphereDynamicsAndKineticLimits §9.7; Mathlib
-`MeasureTheory.convolution`, `fourierIntegral_gaussian`.
+`MeasureTheory.convolution`, `fourier_gaussian_innerProductSpace'`,
+`MeasureTheory.Measure.ext_of_charFun`.
 
 **Checks.**
 
@@ -360,8 +370,8 @@ the general proof does not use it.
   `f(v′)g(w′) ≈ 0.023930`.
 - Integrability is needed: `f = 1` and `f(v) = e^{⟨b, v⟩ + |v|²}` satisfy the relation.
 - `f_i = 0` for all `i` satisfies the relation, so the densities are assumed nonzero. If one `f_i`
-  is zero and `r` relates `i` to every other species and no others to each other, the others are
-  arbitrary.
+  is zero and `r` relates `i` to every other species and contains no other pair, in particular no
+  other species related to itself, the others are arbitrary.
 
 ### 2.6 Densities with parallel Landau drift
 
@@ -483,7 +493,8 @@ For one species in three dimensions the first statement is the H-theorem's chara
 equilibrium, Chapman–Cowling §4.1, p. 68, (4.1, 5)–(4.1, 9), where `log f` is treated as a
 summational invariant.
 
-*Needs:* §§2.5, 2.6, 3.1 and 3.2; Tau Ceti `TauCeti.W1p.gradient_ae_eq_zero_on_level_set`.
+*Needs:* §§2.4, 2.5, 2.6, 3.1 and 3.2; Tau Ceti `TauCeti.HasWeakFDerivOn`,
+`TauCeti.W1p.gradient_ae_eq_zero_on_level_set`.
 
 **Checks.**
 
@@ -514,9 +525,9 @@ summational invariant.
   for given densities, total momentum and total energy. Route: `log M_i` is a collision invariant of
   §2.2, so `Σ ∫ f_i log M_i = Σ ∫ M_i log M_i`.
 
-*Needs:* §§2.2, 3.1, 3.2 and 3.3; FluidMechanicsAndKineticTheoryDictionary §§6.2 and 6.8; Mathlib
-`InformationTheory.klDiv`, `InformationTheory.klDiv_eq_zero_iff`,
-`hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
+*Needs:* §§2.2, 3.1 and 3.2; HardSphereDynamicsAndKineticLimits §9.7;
+FluidMechanicsAndKineticTheoryDictionary §§6.2 and 6.8; Mathlib `InformationTheory.klDiv`,
+`InformationTheory.klDiv_eq_zero_iff`, `hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
 
 **Checks.**
 
@@ -538,12 +549,12 @@ Let `M_i` be common Maxwellians, and write a perturbation as `f_i = M_i(1 + εh_
   `[0, ∞]`: `𝓔(h, h) = ¼ Σ_ij ∫∫∫ B_ij M_i(v)M_j(w)(h_i(v′) + h_j(w′) − h_i(v) − h_j(w))² dσ dw dv`.
 - **The Landau form** (`landauForm`), defined for weakly differentiable `h_i` with gradients `G_i`:
   `𝓔(h, h) = ½ Σ_ij ∫∫ M_i(v)M_j(w)⟨η_ij, a_ij(v − w)η_ij⟩ dw dv`, `η_ij = G_i(v)/m_i − G_j(w)/m_j`.
-- **Linearization.** For `h_i` bounded, in the Boltzmann case with `∫∫∫ B_ij M_i M_j < ∞`, and in
-  the Landau case for `h_i ∈ C¹` with `h_i` and `∇h_i` of polynomial growth and weights as in §3.1,
-  the collision terms of `M_i(1 + εh_i)`, tested with functions `k_i` of the same class, are
-  `−ε𝓔(h, k)` plus a term in `ε²`, where `𝓔(h, k)` is the symmetric bilinear form of `𝓔`. The term
-  in `ε²` is the collision term of the densities `M_i h_i`.
-- **The finite-energy space.** Let `𝓓` be the set of `h ∈ H = ⊕_i L²(M_i dv)` with `𝓔(h, h) < ∞`,
+- **Linearization.** Let `B_ij = B_ji` and `α_ij = α_ji`. In the Boltzmann case for `h_i` bounded
+  and `∫∫∫ B_ij M_i M_j < ∞`, and in the Landau case for `h_i ∈ C¹` with `h_i` and `∇h_i` of
+  polynomial growth and weights as in §3.1, the collision terms of `M_i(1 + εh_i)`, tested with
+  functions `k_i` of the same class, are `−ε𝓔(h, k)` plus a term in `ε²`, where `𝓔(h, k)` is the
+  symmetric bilinear form of `𝓔`. The term in `ε²` is the collision term of the densities `M_i h_i`.
+- **The finite-energy space.** Let `𝓓` be the set of `h ∈ 𝓗 = ⊕_i L²(M_i dv)` with `𝓔(h, h) < ∞`,
   where for the Landau form `h` is weakly differentiable. It is a subspace, and with the norm
   `(‖h‖² + 𝓔(h, h))^(1/2)` it is complete; for the Landau form this is stated for weights `α_ii`
   that are bounded below by positive constants on compact subsets of `(0, ∞)`. Nothing is claimed
@@ -566,7 +577,8 @@ Mathlib `MeasureTheory.Lp`.
 
 - The forms are the second-order terms of the entropy production: replacing `f_i` by `M_i(1 + εh_i)`
   in the entropy productions of §§3.1 and 3.2 gives `ε²𝓔(h, h) + O(ε³)` for bounded `h_i` with
-  bounded gradients, when `∫∫∫ B_ij M_i M_j < ∞`.
+  bounded gradients, when `∫∫∫ B_ij M_i M_j < ∞` in the Boltzmann case, and
+  `∫∫ α_ij(|v − w|)|v − w|² M_i(v)M_j(w) dv dw < ∞` in the Landau case.
 - For one species with `m = 1` the forms are `D^{Bo}` and `D^{La}` of Baranger–Mouhot, pp. 2–3.
 - `𝓓` need not be dense: for one species and `B = ∞` everywhere, `𝓔(h, h) < ∞` holds only for the
   collision invariants, by §4.2.
@@ -580,7 +592,7 @@ as in §3.3.
   `(h_i)` is almost everywhere a collision invariant of §2.2. This is §2.4. For one species in three
   dimensions it is Chapman–Cowling §4.41, p. 84, (4.41, 3)–(4.41, 4).
 - **Landau** (`landauForm_eq_zero_iff`). The same for weakly differentiable `h_i`. This is §2.3.
-- So for common Maxwellians and a nonempty finite `ι` the kernel `N` of `𝓔` in `H` has dimension
+- So for common Maxwellians and a nonempty finite `ι` the kernel `N` of `𝓔` in `𝓗` has dimension
   `|ι| + d + 1`.
 
 *Needs:* §§2.2, 2.3, 2.4 and 4.1.
@@ -634,8 +646,10 @@ Boundaries with other roadmaps:
   coercivity to exponential decay for spatially inhomogeneous equations. No spatial variable occurs
   here, and no coercivity is claimed.
 - [DifferentialEntropyAndEntropyPower](../DifferentialEntropyAndEntropyPower/README.md) §1.3 owns
-  the maximum of the differential entropy for a given covariance. §3.4 concerns several species with
-  given total momentum and energy.
+  the divergence from a Gaussian and the maximum of the differential entropy for a given covariance
+  or a bound on the second moment. For one species the inequality of §3.4 follows from it. The
+  target here is for several species, of which only the densities, the total momentum and the total
+  energy are given.
 - SpecialFunctionsHigherSpheres owns spherical harmonics, zonal polynomials and the Funk–Hecke
   formula in every dimension.
 - [QuantumFoundations](../QuantumFoundations/README.md) (§0.1) owns the fundamental theorem of
@@ -657,25 +671,34 @@ freedom.
   `MeasureTheory.Measure.toSphere` (§§2.1 and 2.4), `MeasureTheory.convolution` (§§2.4 and 2.5),
   `MeasureTheory.TendstoInMeasure` (§2.4).
 - `Relation.EqvGen`: the connection hypothesis (§1.3).
-- `fourierIntegral_gaussian`, with the Fourier transform of integrable functions and its inversion
-  (§§2.4 and 2.5).
+- `fourier_gaussian_innerProductSpace'` (§§2.4 and 2.5) and
+  `GaussianFourier.integral_cexp_neg_mul_sq_norm_add` (§2.4): Gaussian integrals on `E` with complex
+  coefficients and a linear term; `MeasureTheory.Lp.fourierTransformₗᵢ`: the Fourier transform on
+  `L²` is injective (§2.4); `MeasureTheory.Measure.ext_of_charFun`: a finite measure is determined
+  by its characteristic function (§2.5).
+- `Module.rank` (§1.1), `MeasureTheory.Measure.IsAddHaarMeasure` (§1.3), `Submodule.reflection`
+  (§2.1), `Module.finrank` and `gradient` (§2.2), `AnalyticOnNhd` (§2.4), `Real.log` and
+  `MeasureTheory.lintegral` (§3.2), `MeasureTheory.Lp` (§4.1).
 - `InformationTheory.klDiv`, `InformationTheory.klDiv_eq_zero_iff` and
   `hasDerivAt_integral_of_dominated_loc_of_deriv_le` (§3.4).
 
 ### From Tau Ceti
 
-- `TauCeti.HardSphere.scatter`: the collision map for equal masses, with its conservation laws and
-  measure preservation (§2.1).
-- `TauCeti.HasWeakFDerivOn`: weak derivatives on open sets (§§2.3, 2.6, 3.1 and 4.1);
-  `TauCeti.HasWeakFDerivOn.exists_ae_eq_const`: a function with zero weak derivative on a connected
-  open set is almost everywhere constant (§2.3); `TauCeti.W1p.gradient_ae_eq_zero_on_level_set`: a
+- `Dynamics/HardSphere/Scattering`: `TauCeti.HardSphere.scatter`, the collision map for equal
+  masses, with its conservation laws; `Dynamics/HardSphere/Scattering/Reflection`:
+  `TauCeti.HardSphere.det_scatter` and `TauCeti.HardSphere.measurePreserving_scatter` (§2.1).
+- `Analysis/Sobolev/WeakDeriv/Basic`: `TauCeti.HasWeakFDerivOn`, weak derivatives on open sets
+  (§§2.3, 2.6, 3.1, 3.3 and 4.1).
+- `Analysis/Sobolev/WeakDeriv/Connected`: `TauCeti.HasWeakFDerivOn.exists_ae_eq_const`, a function
+  with zero weak derivative on a connected open set is almost everywhere constant (§2.3).
+- `Analysis/Sobolev/W1p/LevelSet`: `TauCeti.W1p.gradient_ae_eq_zero_on_level_set`, a
   weak gradient vanishes almost everywhere on a level set of the function (§3.3).
 
 ### From TauCetiRoadmap.HardSphereDynamicsAndKineticLimits
 
 - §§2.1 and 2.2: the collision map for equal masses and the change of variables, generalized in
   §2.1.
-- §9.7: Maxwellians of unit particle mass (§§2.5 and 4.1).
+- §9.7: Maxwellians of unit particle mass and their moments (§§2.5, 3.4 and 4.1).
 
 ### From TauCetiRoadmap.FluidMechanicsAndKineticTheoryDictionary
 
@@ -697,9 +720,10 @@ freedom.
 
 [lean-plasma](https://github.com/bjbraams/lean-plasma) (B. Braams, Apache 2.0), at the commit
 `800389f`, proves the following cases, for `d = 3`, the Coulomb weight and finitely many species,
-without `sorry`. Module names are relative to `Alpha/`.
+with every species related to itself, without `sorry`. The results on §§3.3 and 4.2 also assume that
+the integrals converge. Module names are relative to `Alpha/`.
 
-- §1.1 and §1.3, for all pairs and with every species related to itself:
+- §1.1 and §1.3, for all pairs:
   `Mathematics/ForMathlib/ParallelIncrements`, `Mathematics/ForMathlib/ParallelIncrementsFamily`.
 - §2.2 (dimension `|ι| + 4`) and §4.2 for the Landau form: `Plasma/Collisions/LinearizedLandau`,
   `Plasma/Collisions/WeakCollisionInvariants`.

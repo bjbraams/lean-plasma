@@ -20,7 +20,6 @@ locators and numerical checks, is at the end of this file; section numbers there
   leaves the converse for collision invariants to another roadmap.
 - For the pull request description: the later Tau Ceti results `TauCeti.HardSphere.maxwellian`,
   `maxwellian_apply` and `maxwellian_scatter_mul`, which are not at the pin.
-- No `body.md` yet, and no independent reading of the two parts since the split.
 
 ## Points to verify
 
@@ -28,6 +27,16 @@ locators and numerical checks, is at the end of this file; section numbers there
   angles; §1.3, two maps in dimension two; §2.4, the general measurable case.
 - Locators read in the text: Chapman–Cowling §3.2, p. 50, §4.1, pp. 67–68, §4.41, p. 84;
   Lifshitz–Pitaevskii §4, pp. 11–13; Baranger–Mouhot, pp. 2–3; Villani, p. 18.
+
+## Independent review after the split, 28 December 2026
+
+A reader who had not seen the notes derived the routes of §§1.2, 1.3, 2.4 to 2.6, 3.3 and 4.1 by hand,
+compared the Lean statements with the README and opened the suppliers. No Lean statement was false.
+Corrected: the behaviour of `S_ω` under `O(d)` in §2.1, which was false for a fixed `ω`; symmetry of the
+kernels in the linearization of §4.1; the last step for two maps in §1.3, and the step on zeros in §2.4;
+the Gaussian integrals on `E`, for which a lemma in dimension one had been named; the boundary with
+DifferentialEntropyAndEntropyPower; the hypotheses of the results in lean-plasma; the supplier contracts.
+The Hilbert space of §4.1 is written `𝓗`, since `H` is the entropy functional.
 
 ## History before the split
 
@@ -209,3 +218,5 @@ and omit it for B.
 - The own arguments listed under "Points to decide or verify" were derived by hand only. The
   extension of Mouhot's Theorem 1.1 to all `h` for `γ > 0` uses Grad's estimates for truncated
   kernels, with bounds uniform in the truncation; these were not looked up in a source.
+
+Submitted as pull request 9846 on 28 December 2026.

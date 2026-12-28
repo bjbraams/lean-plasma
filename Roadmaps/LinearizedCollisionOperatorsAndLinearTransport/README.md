@@ -277,8 +277,9 @@ FluidMechanicsAndKineticTheoryDictionary §§6.1 and 6.4; Tau Ceti `TauCeti.HasW
 
 ### 1.5 Finite energy, the operators and harmonic components
 
-Let the `M_i` be common Maxwellians, `H` and `𝓓` as in CollisionInvariantsAndHTheorem §4.1, and let
-the weights of a Landau form satisfy the condition stated there for completeness.
+Let the `M_i` be common Maxwellians, `H = ⊕_i L²(M_i dv)`, and `𝓓` the finite-energy space of
+CollisionInvariantsAndHTheorem §4.1, and let the weights of a Landau form satisfy the condition
+stated there for completeness.
 
 - **Polynomials have finite energy.** For a unit vector `e` let
   `Λ_ij(r) = ∫ B_ij(r, ⟨e, σ⟩) sin²(θ/2) dσ`, `cos θ = ⟨e, σ⟩`, the half-angle moment of

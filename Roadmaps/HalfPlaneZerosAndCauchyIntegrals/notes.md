@@ -97,8 +97,6 @@ Done with mpmath and by summing phase increments of the boundary curve on `x = t
 ## Open points
 
 - Title, `topic = "math.CV"` and `core = true` are proposals.
-- Layer 1 could be moved to HilbertTransformOnTheLine as an amendment if a reviewer prefers it.
-- No `body.md` yet.
 
 ## Independent review, December 2026
 
@@ -180,3 +178,15 @@ that go beyond lean-plasma); the 480 open roadmap pull requests by content (titl
 ## Decision of the owner, 28 December 2026
 
 Layer 1 stays in this roadmap. It is not moved to HilbertTransformOnTheLine.
+
+## Second independent review, 28 December 2026
+
+A reader who had not seen the notes went through all proof routes, compared the Lean statements with the
+README and recomputed the numbers. No Lean-named target was false. Corrected: the word "nonnegative" was
+missing in the corollary of §5.4; the change of the index in §4.4 now follows from §3.1; integration by
+parts in §1.3 uses the bilinear form of the lemma, without boundary terms; `p = 1` in §1.2; the control for
+one Dini condition on the whole line; the boundary with Tau Ceti's `Analysis/Complex/UnitDisc/CauchyIntegralHolder`,
+which has the Hölder theorem for densities on the circle; higher derivatives in §1.3 are a separate
+bullet. Locators were not read again.
+
+Submitted as pull request 9847 on 28 December 2026.

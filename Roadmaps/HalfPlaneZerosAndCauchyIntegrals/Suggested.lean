@@ -1,6 +1,4 @@
 import Mathlib
-import TauCeti.Analysis.Complex.Conformal.ArgumentPrinciple
-import TauCeti.Analysis.Complex.Conformal.Rouche
 import TauCeti.Analysis.Fourier.Winding
 import TauCeti.Analysis.SpecialFunctions.Erf.Complex
 
@@ -18,6 +16,11 @@ pointwise Hilbert transform are copied from the roadmap `HilbertTransformOnTheLi
 them.
 
 The `#check` lines after a theorem name the library results that its proof route uses.
+The routes also use, from Tau Ceti modules that no statement here needs,
+`TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset`, `TauCeti.rouche_symm` and
+`TauCeti.rouche_symm_existsUnique_eq_zero_and_deriv_ne_zero_iff`.
+The README also names Mathlib's `Complex.slitPlane` and
+`ContractingWith.apriori_dist_iterate_fixedPoint_le`.
 -/
 
 open MeasureTheory Filter Topology Set Complex Bornology Asymptotics
@@ -116,7 +119,7 @@ theorem hasDerivWithinAt_cauchyUpper {g g' : ℝ → E} (hd : ∀ t, HasDerivAt 
     HasDerivWithinAt (cauchyUpper g) (cauchyUpper g' z) {z | 0 ≤ z.im} z := by
   sorry
 
-#check @MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
+#check @MeasureTheory.integral_bilinear_hasDerivAt_right_eq_neg_left_of_integrable
 #check @hasFDerivWithinAt_closure_of_tendsto_fderiv
 
 /-- §1.3 -/
@@ -182,7 +185,6 @@ theorem hasLineIndex_zeroCount {f : ℂ → ℂ} {L : ℂ} (hf : IsHalfPlaneFunc
     {z : ℂ | 0 < z.im ∧ f z = 0}.Finite ∧ HasLineIndex (fun x : ℝ => f x) (zeroCount f) := by
   sorry
 
-#check @TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset
 #check @ContinuousMap.coe_windingNumber_eq_contour_windingNumber_unitAddCircle
 #check @ContinuousMap.windingNumber_eq_of_norm_sub_lt
 #check @analyticOrderAt_comp_of_deriv_ne_zero
@@ -286,7 +288,6 @@ theorem eventually_zeroCount_eq_add_card {f : ℝ → ℂ → ℂ} {L : ℝ → 
       zeroCount (f t₀) + (W.filter fun x => (t - t₀) * (d x / c x).im < 0).card := by
   sorry
 
-#check @TauCeti.rouche_symm
 
 /-- §4.3 -/
 theorem zeroCount_sub_add_card {f : ℂ → ℂ} {L : ℂ} (hf : IsHalfPlaneFunction f L) (W : Finset ℝ)
@@ -463,6 +464,5 @@ theorem exists_gaussian_root :
   sorry
 
 #check @TauCeti.faddeeva_neg_conj
-#check @TauCeti.rouche_symm_existsUnique_eq_zero_and_deriv_ne_zero_iff
 
 end TauCetiRoadmap.HalfPlaneZerosAndCauchyIntegrals

@@ -12,15 +12,18 @@ and the targets that the README states without a Lean name are targets of the sa
 `postCollision_eq_scatter` has its proof here, to be moved as it stands. Prose targets that need a
 construction first are the finite-energy space of §4.1 and the operators in weak form of Layer 3.
 
-The README also uses, from Mathlib and Tau Ceti, `AnalyticOnNhd`, `InformationTheory.klDiv`,
+The README also uses, from Mathlib and Tau Ceti, `AnalyticOnNhd`,
+`GaussianFourier.integral_cexp_neg_mul_sq_norm_add`, `InformationTheory.klDiv`,
 `InformationTheory.klDiv_eq_zero_iff`,
 `LinearMap.exists_mem_center_apply_eq_smul_of_forall_notLinearIndependent`, `MeasureTheory.Lp`,
-`MeasureTheory.Measure.IsAddHaarMeasure`, `MeasureTheory.Measure.addHaar_affineSubspace`,
-`MeasureTheory.Measure.ae_ae_of_ae_prod`, `MeasureTheory.Measure.toSphere`,
+`MeasureTheory.Lp.fourierTransformₗᵢ`, `MeasureTheory.Measure.IsAddHaarMeasure`,
+`MeasureTheory.Measure.addHaar_affineSubspace`, `MeasureTheory.Measure.ae_ae_of_ae_prod`,
+`MeasureTheory.Measure.ext_of_charFun`, `MeasureTheory.Measure.toSphere`,
 `MeasureTheory.TendstoInMeasure`, `MeasureTheory.convolution`, `MeasureTheory.lintegral`,
-`Module.finrank`, `Real.log`, `Submodule.reflection`, `TauCeti.HasWeakFDerivOn.exists_ae_eq_const`,
-`TauCeti.W1p.gradient_ae_eq_zero_on_level_set`, `fourierIntegral_gaussian` and
-`hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
+`Module.finrank`, `Real.log`, `Submodule.reflection`, `TauCeti.HardSphere.det_scatter`,
+`TauCeti.HardSphere.measurePreserving_scatter`, `TauCeti.HasWeakFDerivOn.exists_ae_eq_const`,
+`TauCeti.W1p.gradient_ae_eq_zero_on_level_set`, `fourier_gaussian_innerProductSpace'`, `gradient`
+and `hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
 -/
 
 namespace TauCetiRoadmap.CollisionInvariantsAndHTheorem

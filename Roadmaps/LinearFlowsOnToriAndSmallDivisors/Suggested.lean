@@ -4,12 +4,10 @@ import TauCeti.Analysis.Fourier.Torus.Decay
 import TauCeti.Analysis.Fourier.Torus.Smooth
 import TauCeti.Analysis.Fourier.Torus.Uniqueness
 import TauCeti.Analysis.ODE.PeriodicAveraging.Primitive
-import TauCeti.Dynamics.BirkhoffSum.Cyclic
 import TauCeti.Dynamics.Ergodic.LinearTorusFlow
 import TauCeti.Dynamics.Flow.Deriv
 import TauCeti.NumberTheory.DiophantineApproximation.Kronecker
 import TauCeti.NumberTheory.DiophantineApproximation.LinearFormExponent
-import TauCeti.NumberTheory.DiophantineApproximation.Mahler.Exponent
 
 /-!
 # Suggested statements: linear flows on tori and small divisors
@@ -58,6 +56,8 @@ def strip (d : Type*) (r : ℝ) : Set (d → ℂ) := {z | ∀ i, |(z i).im| < r}
 
 -- §1.1: derivatives along the flow at every time, and the necessary condition
 #check @Flow.hasDerivAt_apply_flow_iff
+#check @UnitAddTorus.lineDeriv
+#check @UnitAddTorus.hasDerivAt_lineDeriv
 #check @TauCeti.UnitAddTorus.mFourierCoeff_eq_smul_of_hasDerivAt
 #check @UnitAddTorus.mFourierCoeff_comp_add
 #check @Continuous.eq_of_mFourierCoeff_eq
@@ -110,7 +110,6 @@ theorem exists_continuous_hasDerivAt_of_bounded {X : Type*} [TopologicalSpace X]
 
 -- §2.2: the primitive with mean zero, the discrete analogue, and integrals with a parameter
 #check @PeriodicAveraging.eq_centeredPrimitive_of_hasDerivAt
-#check @TauCeti.cyclicCorrection
 #check @intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
 #check @ContDiff.parametric_integral
 
@@ -162,7 +161,8 @@ theorem exists_memLp_two_solution_iff (w : d → ℝ) {g : UnitAddTorus d → �
 -- §3.2: sums over the integer vectors
 #check @summable_pi_int_norm_rpow
 -- §3.3: the case of the powers of one algebraic number
-#check @IsAlgebraic.exists_pos_le_norm_aeval_mul_supNorm_pow
+#check @Algebra.norm_eq_prod_embeddings
+#check @Algebra.isIntegral_norm
 
 /-- §3.1 -/
 theorem card_sub_one_le_of_isDiophantine (hd : 2 ≤ Fintype.card d) {c τ : ℝ} (hc : 0 < c)
@@ -199,6 +199,8 @@ theorem exists_isDiophantine_of_mem_intermediateField (F : IntermediateField ℚ
 #check @contDiff_tsum
 #check @TauCeti.UnitAddTorus.tsum_smul_mFourier_mem_smoothFunctions
 #check @hasDerivAt_tsum
+#check @UnitAddTorus.hasSum_mFourier_series_of_summable
+#check @Complex.integral_boundary_rect_eq_zero_of_differentiableOn
 
 /-- §4.1 -/
 theorem exists_contDiff_isFlowSolution {c τ : ℝ} (hc : 0 < c) {k K : ℕ}

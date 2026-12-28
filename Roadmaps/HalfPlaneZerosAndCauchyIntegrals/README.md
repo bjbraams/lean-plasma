@@ -111,8 +111,8 @@ is uniform on `K`, the boundary function is continuous there, and the two facts 
 continuity. For the limit at infinity, `g` is uniformly continuous and in `Lᵖ`, so `g → 0` at `±∞`.
 The part `|t − x| < η` is at most `2 ∫_0^η ω(s)/s ds + 2 ‖g(x)‖ arctan(η/y)`, whose second term is
 small when `|x|` or `y` is large. In the part `|t − x| ≥ η` let `R` be large: the contribution of
-`|t| > R` is at most `C_η ‖g 1_{|t|>R}‖_p` by Hölder's inequality, and that of `|t| ≤ R` tends to
-`0`.
+`|t| > R` is at most `C_η ‖g 1_{|t|>R}‖_p` by Hölder's inequality, with `C_η = η⁻¹` for `p = 1`, and
+that of `|t| ≤ R` tends to `0`.
 
 *Needs:* §1.1; Mathlib `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
 `TendstoUniformlyOn.continuousOn`, `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg`.
@@ -125,9 +125,12 @@ small when `|x|` or `y` is large. In the part `|t − x| ≥ η` let `R` be larg
   function `u⁻²` satisfies it with the modulus `log(e²/s)⁻²`, since
   `∫_0^{1/e} ds/(s log²(e²/s)) = 1/3`, and `u⁻¹` does not, since `ω(s) ≥ 1/log(e²/s)` for every
   modulus and `∫_0 ds/(s log(e²/s)) = ∞`.
-- Negative control for the uniform condition: let `g` be a sum of bumps of height `1` and width `1`
+- Negative control for `g ∈ Lᵖ`: let `g` be a sum of bumps of height `1` and width `1`
   at the points `2ⁿ`. Then `g(t)/(1 + |t|)` is integrable and `g` is Lipschitz, but
   `Im cauchyUpper g (2ⁿ) = π`, so there is no limit `0` at infinity; `g` is in no `Lᵖ`, `p < ∞`.
+- Negative control for one Dini condition on the whole line: `g(t) = Σ_{n≥1} max(0, 1 − 4ⁿ|t − 2ⁿ|)`
+  has `0 ≤ g ≤ 1` and `‖g‖₁ = Σ 4⁻ⁿ = 1/3`, so it is in every `Lᵖ`, and it satisfies a Dini
+  condition near each point, but `Im cauchyUpper g (2ⁿ) = π`.
 - Negative control for continuity alone: there are continuous densities whose conjugate function is
   unbounded (Garnett, Ch. III §1, p. 101), so the Dini condition cannot be replaced by continuity.
 
@@ -136,8 +139,10 @@ small when `|x|` or `y` is large. In the part `|t − x| ≥ η` let `R` be larg
 - **Derivative up to the boundary** (`hasDerivWithinAt_cauchyUpper`): let `g` be differentiable, let
   `g(t)/(1 + |t|)` and `g'(t)/(1 + |t|)` be integrable, and let `g'` satisfy a Dini condition near
   each point. Then at every `z` with `Im z ≥ 0` the function `cauchyUpper g` has the derivative
-  `cauchyUpper g' z` within the closed half-plane. By induction, `n` such derivatives of `g` give
-  `n` continuous derivatives of `cauchyUpper g` up to the boundary.
+  `cauchyUpper g' z` within the closed half-plane.
+- **Higher derivatives** (prose): if `g` is `n` times differentiable, `g⁽ʲ⁾(t)/(1 + |t|)` is
+  integrable for `0 ≤ j ≤ n`, and `g⁽ⁿ⁾` satisfies a Dini condition near each point, then
+  `cauchyUpper g` has `n` continuous derivatives up to the boundary, by induction.
 - **Local form** (`exists_hasDerivWithinAt_cauchyUpper_of_local`): let `g(t)/(1 + |t|)` be
   integrable, and near a real `x` let `g` be differentiable with a derivative that satisfies a Dini
   condition. Then `H g` has a derivative at `x`, and `cauchyUpper g` has at `x` the derivative
@@ -149,20 +154,20 @@ small when `|x|` or `y` is large. In the part `|t − x| ≥ η` let `R` be larg
   constant `C K` (King, §3.4.1, p. 98, for `H g` on the line, and §6.16, pp. 316–317, with a proof
   for the circle; Garnett, Ch. III §1, p. 102).
 
-*Proof route.* For `Im z > 0` integrate `∫ g(t)/(t − z)² dt` by parts. The boundary terms vanish
-along a sequence `R → ∞`, because `∫ ‖g(t)‖/(1 + |t|) dt < ∞` forces `lim inf ‖g(±R)‖ = 0` for
-`‖g(R)‖ + ‖g(−R)‖`. So the derivative is `cauchyIntegral g'`, which extends continuously by §1.2,
-and Mathlib's theorem on the extension of a derivative to the closure of a convex open set gives the
-claim at boundary points. For the local form multiply `g` by a smooth function that is `1` near `x`
-and has its support near `x`; the Cauchy integral of the rest is holomorphic near `x`, and on the
-line near `x` it is the extension of the rest. The derivative along the line gives `(H g)'(x)`. For
-the Hölder bound use `∫ (t − z)⁻² dt = 0`: with `x = Re z` and `y = Im z` the derivative is
+*Proof route.* For `Im z > 0` integrate `∫ g(t)/(t − z)² dt` by parts. There are no boundary terms,
+because `g/(t − z)`, `g/(t − z)²` and `g'/(t − z)` are integrable. So the derivative is
+`cauchyIntegral g'`, which extends continuously by §1.2, and Mathlib's theorem on the extension of a
+derivative to the closure of a convex open set gives the claim at boundary points. For the local
+form multiply `g` by a smooth function that is `1` near `x` and has its support near `x`; the Cauchy
+integral of the rest is holomorphic near `x`, and on the line near `x` it is the extension of the
+rest. The derivative along the line gives `(H g)'(x)`. For the Hölder bound use
+`∫ (t − z)⁻² dt = 0`: with `x = Re z` and `y = Im z` the derivative is
 `∫ (g(t) − g(x))/(t − z)² dt`, at most `K ∫ |t − x|^α/((t − x)² + y²) dt = C_α K y^(α−1)`. Two
 points at distance `δ` are joined by going up by `δ`, across, and down, and each piece contributes
 at most `C K δ^α`. Continuity gives the boundary points.
 
 *Needs:* §1.2; Mathlib `hasFDerivWithinAt_closure_of_tendsto_fderiv`,
-`MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable`.
+`MeasureTheory.integral_bilinear_hasDerivAt_right_eq_neg_left_of_integrable`.
 
 **Checks.**
 - `g(t) = 1/(1 + t²)`: the derivative `π/(z + i)²` is at `z = 0` equal to `−π`, and
@@ -245,10 +250,10 @@ so their index is constant. The multiplicity does not change under the Cayley ma
 has no zeros. The boundary of the disc from `ζ = 1` counterclockwise is the line from `−∞` to `+∞`,
 with `ζ = e^{2πis}` at `x = tan(π(s − 1/2))`.
 
-*Needs:* §2.1; Tau Ceti
-`TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset`,
+*Needs:* §2.1; Tau Ceti `TauCeti.Contour.windingNumber_comp_circleMap_eq_card_zeroMultiset`,
 `ContinuousMap.coe_windingNumber_eq_contour_windingNumber_unitAddCircle`,
-`ContinuousMap.windingNumber_eq_of_norm_sub_lt`; Mathlib `analyticOrderAt_comp_of_deriv_ne_zero`.
+`ContinuousMap.windingNumber_eq_of_norm_sub_lt`, `Analysis/Complex/UpperHalfPlane/Cayley`; Mathlib
+`analyticOrderAt_comp_of_deriv_ne_zero`.
 
 **Checks.**
 - `f(z) = (z − i)(z − 2i)/(z + i)²`: two zeros, and the index of the boundary curve is `2`.
@@ -446,7 +451,7 @@ diameter `|c(z − x) + d(t − t₀)| ≥ c₁(|z − x| + |t − t₀|)` with 
 and `Im(d/c) ≠ 0`; on its arc the same holds once `t − t₀` is small against the radius. The
 remainder is smaller than this bound, so by Rouché's theorem on `D` the function `f_t` has as many
 zeros in `D` as the linear function. For `t = t₀` there are none in `D`. Outside the half-discs
-`f_{t₀}` has a positive lower bound near the boundary, and the count does not change there, by the
+`f_{t₀}` has a positive lower bound near the boundary, and the count does not change there, by
 Rouché's theorem on discs about the interior zeros and uniform convergence elsewhere.
 
 *Needs:* §§3.3, 4.1; ConformalMapping §§5.4, 5.5, 5.7; Tau Ceti `TauCeti.rouche_symm`.
@@ -482,8 +487,8 @@ counted; it moves into the open half-plane for smaller `κ` if `Im c(x) > 0`, an
 - `f(z) = i/(z + i)`: `W = {0}`, `P = 1`, `c = i`. The count is `1` for `κ < 1` and `0` for `κ ≥ 1`;
   with `κ ≤ P` on the right side the count at `κ = 1` would be `1`, but `f(z) = 1` only at `z = 0`.
 - Two minima and a maximum with positive values: the last example of §5.2.
-- Negative control: the points of `W` with `P(x) ∈ J` cannot all have `Im c(x) < 0`, since the count
-  at a level below one of these `P(x)` would be negative.
+- Negative control: the points of `W` with `P(x) ∈ J`, if there are any, cannot all have
+  `Im c(x) < 0`, since the count at a level below one of these `P(x)` would be negative.
 
 ### 4.4 A crossing on the line gives solutions nearby
 
@@ -501,10 +506,15 @@ No derivative at `x₀` is assumed, so the zero of `Im f` may be of any order.
 `ρ < r` for which `f ≠ κ₀` on the arc, and `ρ` can be so small that `x₀` is the only point of the
 diameter where `f` is real. For small `ε > 0` the values of `f` on the arc have a distance from `κ₀`
 larger than `ε`. The boundary loop of the half-disc then crosses the segment `[κ₀ − ε, κ₀ + ε]`
-once, at `x₀`, from below to above. So its index about `κ₀ − ε` exceeds its index about `κ₀ + ε` by
-one. Both indices are numbers of solutions, hence nonnegative, and the first is at least `1`.
+once, at `x₀`, from below to above. Read this loop `γ` on the line, with its base point on the arc,
+and let `φ = (γ − (κ₀ − ε))/(γ − (κ₀ + ε))`. The index of `φ` is the difference of the indices of
+`γ` about `κ₀ − ε` and `κ₀ + ε`. The value of `φ` is in `(−∞, 0]` exactly where
+`γ ∈ [κ₀ − ε, κ₀ + ε)`, so only at `x₀`, and there `Im φ` changes from positive to negative, since
+it has the sign of `−Im γ`. By §3.1 the index of `φ` is `1`, so the index of `γ` about `κ₀ − ε`
+exceeds that about `κ₀ + ε` by one. Both indices are numbers of solutions, hence nonnegative, and
+the first is at least `1`.
 
-*Needs:* ConformalMapping §§5.4, 5.7.
+*Needs:* §3.1; ConformalMapping §§5.4–5.7.
 
 **Checks.**
 - Negative control: `f(z) = z` at `x₀ = 0` does not satisfy the condition, since `Im f = 0` on the
@@ -696,12 +706,12 @@ only at minima, `M₁ = M` whenever `M > 0`, and §4.4 at such a minimum gives s
   then decreases. No condition of Dini type and no finiteness is needed (Stix, §8-11, p. 193;
   Nicholson, p. 101, where the result is called Gardner's theorem).
 - **Marginals of radial functions** (`antitoneOn_lintegral_marginal`): for a measurable
-  `G : ℝ → [0, ∞]` and `n ≥ 2`, `v ↦ ∫_{ℝⁿ} G(v² + |w|²) dw` is decreasing on `[0, ∞)`
+  `G : ℝ → [0, ∞]` and `n ≥ 2`, `v ↦ ∫_{ℝⁿ} G(v² + |w|²) dw` is nonincreasing on `[0, ∞)`
   (Mouhot–Villani, Remark 2.2, p. 16, with `d = n + 1 ≥ 3` and by differentiation).
 
-So if `F` is a marginal on a line of a radial function on `ℝᵈ`, `d ≥ 3`, and `F` is differentiable
-with integrable derivative, then `Z(z) = κ` has no solution with `κ > 0` and `Im z > 0`, whether or
-not the radial function is decreasing.
+So if `F` is a marginal on a line of a nonnegative radial function on `ℝᵈ`, `d ≥ 3`, and `F` is
+differentiable with integrable derivative, then `Z(z) = κ` has no solution with `κ > 0` and
+`Im z > 0`, whether or not the radial function is decreasing.
 
 *Proof route.* Let `z = x + iy` and let the integral have the real value `κ`. Then
 `∫ g(v)/|v − z|² dv = 0`, so `κ = ∫ g(v)(v − x)/|v − z|² dv = ∫ g(v)(v − w₀)/|v − z|² dv ≤ 0`. For
@@ -750,7 +760,10 @@ expansion of the derivative by Cauchy's estimate. The real part has a zero `x_d`
 exponentially small. Uniqueness and simplicity in the larger disc follow from Rouché's theorem for
 `f` and `d² − 1/(2z²)`, in the form for one simple zero.
 
-*Needs:* §§4.5, 5.4; SpecialFunctionsEiLiErfIncompleteGamma §§12.1, 13.1; Tau Ceti
+For other functions move the path of integration, near `x`, into the lower half-plane. For
+`Im z > 0` the integral is unchanged, and the new integral is holomorphic near `x`.
+
+*Needs:* §§4.5, 5.1, 5.4; SpecialFunctionsEiLiErfIncompleteGamma §§12.1, 13.1; Tau Ceti
 `TauCeti.faddeeva`, `TauCeti.faddeeva_neg_conj`,
 `TauCeti.rouche_symm_existsUnique_eq_zero_and_deriv_ne_zero_iff`.
 
@@ -790,9 +803,10 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
 
 - The principal value on the line, its existence at Hölder points and almost everywhere, the
   conjugate Poisson integral and the almost everywhere boundary values of Cauchy integrals of `Lᵖ`
-  functions are HilbertTransformOnTheLine §§1.1–2.1. At a point of Hölder continuity the existence
-  of `H g(x)` is proved there, in its §1.1. Here §1.1 has the limit of the Cauchy integral at one
-  given point, under an integral condition.
+  functions are HilbertTransformOnTheLine §§1.1–2.1. For integrable functions, at a point of Hölder
+  continuity, the existence of `H g(x)` is proved there, in its §1.1. Here §1.1 has the limit of the
+  Cauchy integral at one given point, and with it the existence of `H g(x)`, when `g(t)/(1 + |t|)`
+  is integrable and `(g(t) − g(x))/(t − x)` is integrable near `x`.
 - The principal value on the circle is ConjugateFunctionAndFiniteHilbertTransform §§1.1–1.2, and the
   finite Hilbert transform is §§3.1–4.2 of that roadmap.
 - The limits of `1/(x ± iε)` as tempered distributions are
@@ -802,9 +816,12 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
   (`Analysis/Hyperfunction/Plemelj`), and Hyperfunctions develops that theory.
 - Hardy spaces of the half-plane and nontangential limits almost everywhere of bounded holomorphic
   functions are DiracScatteringAndNonlinearFourierTransform §§2.3–2.6.
-- The Hölder theorem for holomorphic functions on a disc with Hölder boundary values is Tau Ceti's
-  (`Analysis/Complex/BoundaryHolder`); §1.3 here starts from a density and includes the bound for
-  the principal value.
+- The Hölder theorem on the disc is Tau Ceti's, for holomorphic functions with Hölder boundary
+  values (`Analysis/Complex/BoundaryHolder`) and for Cauchy integrals of Hölder densities on the
+  circle, with the derivative along the circle (`Analysis/Complex/UnitDisc/CauchyIntegralHolder`).
+  §1.3 is the case of the line, for densities that need not be bounded, with the principal value in
+  the boundary function. A global Hölder condition on the line is not carried to one on the circle
+  by the Cayley map.
 - The winding number of a loop without zeros on `AddCircle`, with its rules, and the argument
   principle and Rouché's theorem on discs are Tau Ceti's. The index of a loop on an interval, its
   comparison with the integral winding number and the argument principle on Jordan domains are
@@ -852,10 +869,12 @@ of solutions, the criterion of Penrose and the root of §5.5 (Layer 5).
   `w(−z̄) = conj w(z)` (§5.5).
 - `Analysis/Complex/UpperHalfPlane/Cayley`: the maps between the half-plane and the disc (§2.2).
 
-Two results of Tau Ceti agree with cases of Layer 1 and are not used: the boundary values of the
+Three results of Tau Ceti are close to parts of Layer 1 and are not used: the boundary values of the
 Poisson integral at points of continuity (`Analysis/Complex/UpperHalfPlane/Poisson/Boundary/Value`),
-which are the imaginary part of §1.2 for bounded real densities, and the holomorphy of the Cauchy
-integral of an `L²` density (`Analysis/Complex/UpperHalfPlane/Hardy/Cauchy`).
+which are the imaginary part of §1.2 for bounded real densities; the holomorphy of the Cauchy
+integral of an `L²` density (`Analysis/Complex/UpperHalfPlane/Hardy/Cauchy`); and the Hölder theorem
+for Cauchy integrals on the circle (`Analysis/Complex/UnitDisc/CauchyIntegralHolder`), whose proof
+is a model for §1.3.
 
 ### From [HilbertTransformOnTheLine](../HilbertTransformOnTheLine/README.md)
 
@@ -874,8 +893,8 @@ integral of an `L²` density (`Analysis/Complex/UpperHalfPlane/Hardy/Cauchy`).
 
 ### From ConformalMapping
 
-- §§5.4–5.5: the index of a loop on an interval, its homotopy invariance and the proximity
-  criterion, used for the boundaries of half-discs in §§4.2 and 4.4.
+- §§5.4–5.6: the index of a loop on an interval, its homotopy invariance, the proximity criterion
+  and the orientation of the boundary, used for the boundaries of half-discs in §§4.2 and 4.4.
 - §5.7: the argument principle for a function continuous on a closed Jordan domain, used for
   the same half-discs.
 
@@ -891,12 +910,13 @@ integral of an `L²` density (`Analysis/Complex/UpperHalfPlane/Hardy/Cauchy`).
 
 ## Prior formalization
 
-- **lean-plasma** (Lean 4, Mathlib) proves without `sorry`, for densities with integrable Fourier
-  transform, the representation of §1.4, the continuity, the limit at infinity and the derivative up
-  to the boundary (`Alpha/Mathematics/ForMathlib/CauchyIntegralFourier`); the formula of §4.3 under
-  strict differentiability at the boundary points, by continuation in the level and without the
-  index (`HalfPlaneRootCount` in the same directory); and the second target of §5.2 and the first of
-  §5.3 for profiles with four integrable derivatives and simple zeros of `F'`
+- [lean-plasma](https://github.com/bjbraams/lean-plasma) (B. Braams, Apache 2.0), at commit
+  `800389f`, proves without `sorry`, for densities with integrable Fourier transform, the
+  representation of §1.4, the continuity, the limit at infinity and the derivative up to the
+  boundary (`Alpha/Mathematics/ForMathlib/CauchyIntegralFourier`); the formula of §4.3 under strict
+  differentiability at the boundary points, by continuation in the level and without the index
+  (`HalfPlaneRootCount` in the same directory); and the second target of §5.2 and the first of §5.3
+  for profiles with four integrable derivatives and simple zeros of `F'`
   (`Alpha/Plasma/Waves/PenroseCriterion`, `Alpha/Plasma/Waves/PenroseRootCount`). It also proves the
   scalar case of the first target of §4.5 and the first target of §5.5, by the route given there
   (`Alpha/Mathematics/ForMathlib/QuantitativeZero`,

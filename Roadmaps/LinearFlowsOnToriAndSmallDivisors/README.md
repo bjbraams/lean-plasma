@@ -61,7 +61,9 @@ across the resonances.
 - `IsFlowSolution w f g` says that for every `z` the function `t ↦ f(z + tw)` has the derivative
   `g(z)` at `t = 0`. For `f` of class `C¹` this is `∂_w f = g`. By Tau Ceti's
   `Flow.hasDerivAt_apply_flow_iff` it holds then at every `t`. The solution `f` need not be
-  differentiable in other directions.
+  differentiable in other directions. For complex `f` of class `C¹` the statement is
+  `UnitAddTorus.lineDeriv f w = g`, with Tau Ceti's derivative along a line, by
+  `UnitAddTorus.hasDerivAt_lineDeriv`.
 - For `d = 2` the vector is often `(ι, 1)`, with the coordinates `(θ, ζ)`. The equation is then
   `(∂_ζ + ι ∂_θ) f = g` and the divisors are `mι + k`.
 - For real `g` the real part of a solution is a solution, so statements for complex functions also
@@ -75,8 +77,9 @@ across the resonances.
   the equation has a trigonometric polynomial as a solution if and only if `ĝ(n) = 0` for all `n`
   with `n · w = 0`.
 - **Invariant functions** (`forall_linearTorusFlow_eq_iff`): a continuous function is constant along
-  the flow if and only if `f̂(n) = 0` for all `n` with `n · w ≠ 0`. For nonresonant `w` it is
-  constant, so continuous solutions are unique up to a constant.
+  the flow if and only if `f̂(n) = 0` for all `n` with `n · w ≠ 0`.
+- **Uniqueness** (prose): for nonresonant `w` a continuous function that is constant along the flow
+  is constant, so continuous solutions are unique up to a constant.
 
 The necessary condition for continuous functions is an input, not a target. If `f` and `g` are
 continuous and `IsFlowSolution w f g`, then `ĝ(n) = 2πi (n · w) f̂(n)` for all `n`, by Tau Ceti's
@@ -184,7 +187,8 @@ Newcomb's (D'haeseleer et al., (4.10.4), p. 94, and p. 95).
 The weighted integral is a formula on the points of the space: with `h(s) = g(φ_s x)` it gives a
 function of `x` without the choice of a starting point on each orbit. This is why the solution
 inherits continuity and smoothness from `g` and `φ`, also at fixed points of the flow. For a
-homeomorphism with `φᵐ = id` the corresponding weighted sum is Tau Ceti's `cyclicCorrection`.
+homeomorphism with `φᵐ = id` the corresponding weighted sum is in Tau Ceti,
+`Dynamics/BirkhoffSum/Cyclic`.
 
 *Proof route.* For the first target, `T⁻¹ ∫₀ᵀ s h(s + t) ds = T⁻¹ ∫_t^{t+T} (r − t) h(r) dr`, whose
 derivative is `h(t + T) − T⁻¹ ∫_t^{t+T} h(r) dr`, that is `h(t)` minus the mean. By Fubini's theorem
@@ -299,17 +303,17 @@ countably many hyperplanes `n · w = 0`, `n ≠ 0`, which are open and dense.
   finite degree `D` over `ℚ`, and let the coordinates of `w` be elements of `F` that are linearly
   independent over `ℚ`. Then `w` is Diophantine with `τ = D − 1`.
 
-If the coordinates are a basis of `F`, then `D = d` and the exponent is the least possible one. The
-Subspace theorem of DiophantineApproximationAndTranscendence gives every exponent above `d − 1`,
-without an effective constant; the present target is elementary. For `w = (1, α, …, α^{d−1})` it is
-Liouville's inequality for integer polynomials, Tau Ceti's
-`IsAlgebraic.exists_pos_le_norm_aeval_mul_supNorm_pow`.
+If `d ≥ 2` and the coordinates are a basis of `F`, then `D = d` and the exponent is the least
+possible one. The Subspace theorem of DiophantineApproximationAndTranscendence gives every exponent
+above `d − 1`, without an effective constant; the present target is elementary. For
+`w = (1, α, …, α^{d−1})` it is Liouville's inequality for integer polynomials, in Tau Ceti
+`NumberTheory/DiophantineApproximation/Mahler/Exponent`.
 
 *Proof route.* Let `M` be a common denominator, so that `γ = M (n · w)` is an algebraic integer, not
 zero for `n ≠ 0`. The product of its `D` conjugates is a nonzero integer, and each of the other
 `D − 1` conjugates is at most `C ‖n‖`.
 
-*Needs:* §3.1; Mathlib's norm of algebraic integers.
+*Needs:* §3.1; Mathlib `Algebra.norm_eq_prod_embeddings`, `Algebra.isIntegral_norm`.
 
 **Checks.**
 - `(1, ∛2, ∛4)`: `D = 3` and `τ = 2`. For coefficients up to `150` the least value of `|n · w| ‖n‖²`
@@ -343,14 +347,15 @@ at most a constant times `‖n‖^{k+τ} |ĝ(n)|`. By the Cauchy–Schwarz inequ
 since `‖n‖^{2(k+τ−K)}` is summable over `ℤᵈ`, `n ≠ 0`.
 
 For `k = 0` the function `f` is only continuous, and its derivative along `w` is found on the
-orbits. The sum of `|ĝ(n)|` is finite, since `K > d/2`, so the Fourier series of `g` converges to
-`g` absolutely and uniformly. For fixed `z` the terms `f̂(n) e_n(z + tw)` have the derivatives
-`ĝ(n) e_n(z + tw)` in `t`, with absolute values at most `|ĝ(n)|`, and Mathlib's `hasDerivAt_tsum`
-gives the derivative `g(z)` of `t ↦ f(z + tw)` at `t = 0`.
+orbits. The sum of `|ĝ(n)|` is finite, since `K > d/2`: for `d ≥ 2` one has `τ ≥ d − 1` by §3.1, and
+for `d ≤ 1` one has `K ≥ 1`. So the Fourier series of `g` converges to `g` absolutely and uniformly,
+by `UnitAddTorus.hasSum_mFourier_series_of_summable`. For fixed `z` the terms `f̂(n) e_n(z + tw)`
+have the derivatives `ĝ(n) e_n(z + tw)` in `t`, with absolute values at most `|ĝ(n)|`, and Mathlib's
+`hasDerivAt_tsum` gives the derivative `g(z)` of `t ↦ f(z + tw)` at `t = 0`.
 
 *Needs:* §§1.1, 3.1; Mathlib `contDiff_tsum`, `hasDerivAt_tsum`,
-`UnitAddTorus.hasSum_sq_mFourierCoeff`; Tau Ceti `Analysis/Fourier/Torus/Smooth`,
-`Analysis/Fourier/Torus/Decay`, `Algebra/Module/ZLattice/Summable`.
+`UnitAddTorus.hasSum_sq_mFourierCoeff`, `UnitAddTorus.hasSum_mFourier_series_of_summable`; Tau Ceti
+`Analysis/Fourier/Torus/Smooth`, `Analysis/Fourier/Torus/Decay`, `Algebra/Module/ZLattice/Summable`.
 
 **Checks.**
 - `d = 1`, `w = 1`: the solution is the periodic primitive with mean zero.
@@ -378,9 +383,13 @@ of `x ↦ G(x + iy)`. Parseval's identity for `yᵢ = ±ρ'`, `ρ' < ρ`, and th
 of the signs give `Σ |Ĝ(n)|² e^{4πρ|n|₁} ≤ 2ᵈ M²`, with `|n|₁` the sum of the `|nᵢ|`. On the smaller
 strip the terms of the series for `F` are at most `|Ĝ(n)| e^{2π(ρ−δ)|n|₁} ‖n‖^τ/(2πc)`. By the
 Cauchy–Schwarz inequality it remains that the sum of `‖n‖^{2τ} e^{−4πδ|n|₁}` over `n ≠ 0` is at most
-`C δ^{−(2τ+d)}`, for every `δ > 0`.
+`C δ^{−(2τ+d)}`, for every `δ > 0`. For fixed `y` in the smaller strip the coefficients
+`Ĝ(n) e^{−2πn·y}` of `x ↦ G(x + iy)` are summable by the same estimate. So the Fourier series of `G`
+converges to `G` there, and the series of `F` may be differentiated term by term.
 
-*Needs:* §4.1; Mathlib `UnitAddTorus.hasSum_sq_mFourierCoeff` and Cauchy's theorem on rectangles.
+*Needs:* §4.1; Mathlib `UnitAddTorus.hasSum_sq_mFourierCoeff`,
+`UnitAddTorus.hasSum_mFourier_series_of_summable`,
+`Complex.integral_boundary_rect_eq_zero_of_differentiableOn`.
 
 **Checks.**
 - For `d = 1` and `τ = 1` the sum of `n² e^{−4πδ|n|}` over `n ≠ 0`, times `δ³`, is `0.002014` at
@@ -486,7 +495,8 @@ one, and otherwise the norms of `(k, n)` and `n` are comparable. For the solutio
 `|e^{2πi x} − 1| ≥ 4 |x − k|` for the integer `k` nearest to `x`; continue as in §§4.1 and 4.2. For
 the obstruction put `g = Σ_j (e^{2πi n_j·α} − 1) e_{n_j}` plus its complex conjugate, where the
 `n_j` are distinct, no two opposite, and `0 < |e^{2πi n_j·α} − 1| < ‖n_j‖^{−j}`, and use the target
-for homeomorphisms in §2.1. The orbits of the translation are dense by Tau Ceti's
+for homeomorphisms in §2.1. The condition on `n · α` is the irrationality of the point `toTorus α`
+in ProbabilisticAndMetricNumberTheory §2.3. The orbits of the translation are dense by Tau Ceti's
 `denseRange_mul_sub_intCast_iff`.
 
 *Needs:* §§2.1, 3.1, 4.1, 4.2, 5.1; Tau Ceti `NumberTheory/DiophantineApproximation/Kronecker`.
@@ -513,7 +523,9 @@ invariant density is constant.
 
 *Proof route.* Solve `∂_w h = κ/u − 1`, whose mean is zero, by §4.1. Along a solution `x(t)` the
 derivative of `x + h(x) w` is `u (1 + ∂_w h) w = κ w`. On each orbit `s ↦ s + h(z + sw)` is an
-increasing bijection of the line.
+increasing bijection of the line, so `Φ` is surjective. It is injective: for `d ≥ 2` the vector `w`
+has no period, so the parameter on an orbit is unique, and for `d = 1` the map commutes with the
+shift of `s` by the period `1/|w|`.
 
 *Needs:* §4.1; Tau Ceti `Dynamics/Ergodic/LinearTorusFlow`.
 
@@ -551,15 +563,21 @@ where `ι(x)` is a Liouville number.
 
 *Proof route.* For the first target write `q(x) = (x − x₀) ∫₀¹ q'(x₀ + s(x − x₀)) ds`, and `λ` in
 the same way, and differentiate the quotient of the two integrals; the second has the absolute value
-at least `β`. For the second target write `λₙ(x) = n · w(x)`, and use the hypothesis on a compact
-interval that is slightly larger than the one on which `f` is estimated. Where
-`|λₙ| < c ‖n‖^{−τ}/2`, `|λₙ'|` is at least `c ‖n‖^{−τ}/2`. So where `|λₙ|` is below a certain higher
-power of `1/‖n‖`, it has a zero nearby in the larger interval, and the first target applies to
-`ĝ(x, n)/λₙ(x)`; elsewhere `|λₙ|` is bounded below by that power. Each derivative of the quotient is
-bounded by finitely many derivatives of `ĝ(·, n)` times a power of `‖n‖`. Since the coefficients of
-`g` and all their derivatives in `x` decrease faster than every power, so do those of `f`. To apply
-`contDiff_tsum`, which is for the whole space, multiply by a cutoff function of `x`. In two
-dimensions `|m ι'|` is bounded below for `m ≠ 0`, and for `m = 0` the divisor is a nonzero integer.
+at least `β`.
+
+For the second target write `λₙ(x) = n · w(x)`, and use the hypothesis on a compact interval that is
+slightly larger than the one on which `f` is estimated. One may take `τ ≥ 0`. Let `ε = c ‖n‖^{−τ}`,
+and let `B ‖n‖`, with `B > 0`, bound `|λₙ''|` on the larger interval. If `|λₙ(x)| < ε/2`, then
+`|λₙ'| ≥ ε/4` at all points of the larger interval at distance less than `r = ε/(4B‖n‖)` from `x`.
+Decrease `r` by a constant factor, the same for all `n`, so that `r` is less than the distance
+between the end points of the two intervals. If also `|λₙ(x)| < εr/8`, there is a zero of `λₙ` at
+distance less than `r` from `x`, and the first target applies to `ĝ(·, n)/λₙ` on the interval of
+radius `r` about `x`, with `β = ε/4`. Elsewhere `|λₙ| ≥ εr/8`, a lower bound by a power of `1/‖n‖`.
+Each derivative of the quotient is bounded by finitely many derivatives of `ĝ(·, n)` times a power
+of `‖n‖`. Since the coefficients of `g` and all their derivatives in `x` decrease faster than every
+power, so do those of `f`. To apply `contDiff_tsum`, which is for the whole space, multiply by a
+cutoff function of `x`. In two dimensions `|m ι'|` is bounded below for `m ≠ 0`, and for `m = 0` the
+divisor is a nonzero integer.
 
 *Needs:* §§1.1, 2.2, 4.1; Mathlib `contDiff_tsum`,
 `hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
@@ -574,8 +592,8 @@ dimensions `|m ι'|` is bounded below for `m ≠ 0`, and for `m = 0` the divisor
 ### 7.2 Families with a critical point
 
 - **Counterexample** (`not_exists_continuous_solution_of_critical_point`): for `w(x) = (x², 1)` and
-  `g = x cos 2πθ` there is a smooth solution for every single `x`, but no family of solutions is
-  continuous in all variables.
+  `g = x cos 2πθ` no family of solutions is continuous in all variables.
+- **Single parameters** (prose): for every single `x` the same equation has a smooth solution.
 
 *Proof route.* For `x ≠ 0` the solution is `sin(2πθ)/(2πx)` plus a function constant along the flow.
 The mode `(1, 0)` has the coefficient `1/(4πi x)`, which is unbounded as `x → 0`. For `x = 0` one
@@ -611,9 +629,9 @@ in Layers 6 and 7. It does not own the following.
 
 - Fourier series of smooth functions, the coefficients of a derivative along `w`, the linear flow,
   its dense orbits and the time average of a nonresonant orbit are in Tau Ceti.
-- Ergodicity, mixing and unique ergodicity of flows, and coboundaries as perturbations of
-  potentials, are ClassicalErgodicTheory §§0.3, 3.1–3.4 and 8.5. Cocycles over hyperbolic flows are
-  HyperbolicDynamicsAndThermodynamicFormalism.
+- Ergodicity, mixing and unique ergodicity of flows are ClassicalErgodicTheory §§0.3 and 3.1–3.4.
+  Flow coboundaries as perturbations of potentials are ClassicalErgodicTheory §8.5 and
+  HyperbolicDynamicsAndThermodynamicFormalism §4.1.
 - Dirichlet's theorem, exponents of approximation and badly approximable numbers are
   DiophantineApproximationAndTranscendence §§0.4–0.6, and Liouville's inequality for polynomials is
   SubspaceTheorem §1.2. Irrational points of the torus and Weyl's theorem are
@@ -628,12 +646,17 @@ in Layers 6 and 7. It does not own the following.
 ### From Mathlib
 
 - `UnitAddTorus.mFourierCoeff`, `UnitAddTorus.mFourierBasis`,
-  `UnitAddTorus.hasSum_sq_mFourierCoeff`, `UnitAddTorus.span_mFourier_closure_eq_top` and
-  `UnitAddTorus.span_mFourierLp_closure_eq_top`: Fourier series, Parseval's identity and the density
-  of the trigonometric polynomials (§§1.1, 1.2, 2.3, 4.1, 4.2, 5.1).
+  `UnitAddTorus.hasSum_sq_mFourierCoeff`, `UnitAddTorus.hasSum_mFourier_series_of_summable`,
+  `UnitAddTorus.span_mFourier_closure_eq_top` and `UnitAddTorus.span_mFourierLp_closure_eq_top`:
+  Fourier series and their convergence, Parseval's identity, and the density of the trigonometric
+  polynomials (§§1.1, 1.2, 2.3, 4.1, 4.2, 5.1).
 - `nonempty_omegaLimit`, `Flow.isInvariant_omegaLimit`, `lowerSemicontinuous_ciSup`, `residual` and
   `dense_iInter_of_isOpen`: limit sets and Baire category (§§2.1, 3.2).
 - `Liouville` (§3.1).
+- `Algebra.norm_eq_prod_embeddings` and `Algebra.isIntegral_norm`: the norm of an algebraic integer
+  (§3.3).
+- `Complex.integral_boundary_rect_eq_zero_of_differentiableOn`: Cauchy's theorem on rectangles
+  (§4.2).
 - `intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'`,
   `ContDiff.parametric_integral`, `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
   `contDiff_tsum` and `hasDerivAt_tsum`: integrals and series with a parameter (§§2.2, 4.1, 7.1).
@@ -643,22 +666,24 @@ in Layers 6 and 7. It does not own the following.
 - `Analysis/Fourier/Torus/Decay`: `mFourierCoeff_eq_smul_of_hasDerivAt`, the coefficients of a
   derivative along `w`; `mFourierCoeff_comp_add`, those of a translate; and the bounds of the
   coefficients of a `C^K` function (§§1.1, 4.1).
-- `Analysis/Fourier/Torus/Smooth`: smooth functions on the torus, and
-  `tsum_smul_mFourier_mem_smoothFunctions`, series with rapidly decreasing coefficients (§§4.1,
-  5.1).
+- `Analysis/Fourier/Torus/Smooth`: smooth functions on the torus, their derivative `lineDeriv` along
+  a line, and `tsum_smul_mFourier_mem_smoothFunctions`, series with rapidly decreasing coefficients
+  (§§4.1, 5.1).
 - `Analysis/Fourier/Torus/Uniqueness`: a continuous function is determined by its coefficients
   (§1.1).
 - `Analysis/Fourier/Kronecker`: `denseRange_coe_add_mul_iff`, dense orbits of the linear flow, and
-  `tendsto_inv_smul_intervalIntegral`, the time average along one orbit (§§1.2, 2.1, 5.1).
-- `Analysis/ODE/PeriodicAveraging/Primitive`: `centeredPrimitive` and
-  `eq_centeredPrimitive_of_hasDerivAt`, the periodic primitive with mean zero (§2.2).
-- `Dynamics/Ergodic/LinearTorusFlow`: `linearTorusFlow`, the flow itself (all layers).
+  `tendsto_inv_smul_intervalIntegral`, the time average along one orbit (§5.1).
+- `Analysis/ODE/PeriodicAveraging/Primitive`: `PeriodicAveraging.mean`, `centeredPrimitive` and
+  `eq_centeredPrimitive_of_hasDerivAt`, the mean and the periodic primitive with mean zero, which
+  are PeriodicAveragingForODEs, Layer 1 (§2.2).
+- `Dynamics/Ergodic/LinearTorusFlow`: `linearTorusFlow`, the flow itself (§§1.1, 2.2, 6.2).
 - `Dynamics/Flow/Deriv`: `Flow.hasDerivAt_apply_flow_iff`, derivatives along an orbit at every time
   (§1.1).
 - `Algebra/Module/ZLattice/Summable`: `summable_pi_int_norm_rpow`, sums of negative powers of `‖n‖`
   (§§3.2, 4.1).
 - `NumberTheory/DiophantineApproximation/LinearFormExponent`: `linearFormExponent`,
-  `card_le_linearFormExponent` and `linearFormExponent_eq_top_iff` (§3.1).
+  `card_le_linearFormExponent` and `linearFormExponent_eq_top_iff`, the exponent of
+  DiophantineApproximationAndTranscendence §0.5 (§3.1).
 - `NumberTheory/DiophantineApproximation/Kronecker`: `denseRange_mul_sub_intCast_iff`, dense orbits
   of translations (§6.1).
 
@@ -673,14 +698,15 @@ in Layers 6 and 7. It does not own the following.
 
 ## Prior formalization
 
-The Lean project lean-plasma (Braams, Apache 2.0) proves the following for `d = 2` and `w = (ι, 1)`,
-with functions on the plane of period `2π`, without `sorry`. Module names are relative to
-`Alpha/Mathematics/ForMathlib/`.
+The Lean project lean-plasma (Braams, Apache 2.0), at commit `800389f`, proves the following for
+`d = 2` and `w = (ι, 1)`, with functions on the plane of period `2π`, without `sorry`. Module names
+are relative to `Alpha/Mathematics/ForMathlib/`.
 
 - `TorusTransport`: the finite criterion of §1.1, and uniqueness of continuous solutions for
   irrational `ι`.
-- `RationalTransport`: the target of §2.2 for differentiable solutions on the torus.
-- `TorusSmallDivisor`: the targets of §4.1 for a real `g`, without the bound.
+- `RationalTransport`: the target of §2.2 for differentiable solutions on the torus, for a real `g`.
+- `TorusSmallDivisor`: for a real `g` and a natural number `τ`, the smooth case of §4.1, and a
+  solution of class `C^k` for `g` of class `C^{k+τ+3}`, without the bound.
 - `LiouvilleTransport`: for a Liouville number `ι` a smooth `g` without a bounded solution.
 - `TorusShear`: the second target of §7.1 for `w(x) = (x, 1)`, for data given by their Fourier
   coefficients, and §7.2.

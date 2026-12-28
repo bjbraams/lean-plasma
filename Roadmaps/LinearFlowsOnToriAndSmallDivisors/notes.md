@@ -132,3 +132,14 @@ For the PR description.
 Not checked: the locators were not read again; nothing is proved in Lean. The least written-out
 argument is still the zero of a small divisor near the end of the compact interval in §7.1; it was
 gone through by hand for this revision and no gap was found.
+
+## Second independent review, 28 December 2026
+
+A reader who had not seen the notes went through every proof route, compared the Lean statements with the
+README, recomputed the numbers and opened the cited sections of the suppliers and the books. No headline
+was false. Corrected: the route of §7.1 for a zero near the end of the interval; convergence of the
+Fourier series in §§4.1 and 4.2; injectivity in §6.2; the case `d = 1` of the remark in §3.3; two
+conclusions that were in a bullet with a Lean name but not in the theorem (§§1.1, 7.2); the description of
+`TorusSmallDivisor`; the boundary with HyperbolicDynamicsAndThermodynamicFormalism; the supplier contracts.
+
+Submitted as pull request 9848 on 28 December 2026.
