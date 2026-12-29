@@ -4,6 +4,8 @@ import TauCeti.Analysis.Distribution.TemperedDistribution.Regularization
 import TauCeti.Analysis.Fourier.Poisson.Lattice
 import TauCeti.Analysis.Distribution.TemperedDistribution.LinearEquiv
 import TauCeti.Analysis.Complex.PhragmenLindelof.Basic
+import TauCeti.Analysis.Distribution.SingularSupport
+import TauCeti.Analysis.Distribution.TemperedDistribution.TestFunction
 
 /-!
 # Tempered distributions: homogeneous distributions, principal value, Paley–Wiener–Schwartz
@@ -31,7 +33,7 @@ The headline theorems are `fourier_translate`, `fourier_smulLeftCLM_exp_inner`,
 `tendsto_integral_sphericalFinitePart`, `dilate_sphericalFinitePart`,
 `isHomogeneous_sphericalFinitePart_iff`, `integral_toSphere_fderiv_eq_zero`,
 `lineDerivOp_ofIntegrableWeighted_of_homogeneous`, `lineDerivOp_inner_div_norm_pow`,
-`fourier_sphericalFinitePart`, `IsHomogeneous.isSmoothOffZero_fourier`,
+`fourier_sphericalFinitePart`, `IsHomogeneous.singularSupport_fourier_subset`,
 `exists_fourierInv_eq_add_sphericalFinitePart`, `principalValueInv_apply`,
 `tendsto_integral_principalValueInv`,
 `schwartzConvolution_principalValueInv_apply`, `fourier_principalValueInv`,
@@ -41,7 +43,7 @@ The headline theorems are `fourier_translate`, `fourier_smulLeftCLM_exp_inner`,
 `hasTemperateGrowth_latticeMeasure`, `diracComb_apply` and `fourier_diracComb`; each has a `sorry`
 proof. The definitions `dilationEquiv`, `translate`, `reflect`, `dilate`, `IsHomogeneous`,
 `HasExponentialTypeLE`, `ofIntegrableWeighted`, `rieszFun`, `rieszDistribution`,
-`sphericalFinitePart`, `sphericalKernel`, `sphericalSymbol`, `IsSmoothOffZero`,
+`sphericalFinitePart`, `sphericalKernel`, `sphericalSymbol`,
 `principalValueInv`, `latticeMeasure` and `diracComb` are owned here and complete. The
 lemmas `reflect_eq`, `dilate_eq`, `ofIntegrableWeighted_apply` and
 `norm_le_mul_exp_of_hasExponentialTypeLE_of_bounded` are proved;
@@ -491,16 +493,12 @@ theorem fourier_sphericalFinitePart :
         ofIntegrableWeighted (sphericalSymbol Ω) (finrank ℝ V + 1) := by
   sorry
 
-/-- **Smoothness off the origin** (README §2.8): away from `0` the distribution is a function of
-class `C^∞`. -/
-def IsSmoothOffZero (u : 𝓢'(V, F)) : Prop :=
-  ∃ g : V → F, ContDiffOn ℝ ∞ g {0}ᶜ ∧
-    ∀ φ : 𝓢(V, ℂ), HasCompactSupport φ → (0 : V) ∉ tsupport φ → u φ = ∫ x, φ x • g x
-
 /-- **Smoothness of the transform** (README §2.8): the Fourier transform of a homogeneous
-distribution smooth off the origin is smooth off the origin. -/
-theorem IsHomogeneous.isSmoothOffZero_fourier {u : 𝓢'(V, ℂ)} {γ : ℂ} (hu : IsHomogeneous u γ)
-    (hs : IsSmoothOffZero u) : IsSmoothOffZero (𝓕 u) := by
+distribution that is smooth off the origin is smooth off the origin. -/
+theorem IsHomogeneous.singularSupport_fourier_subset {u : 𝓢'(V, ℂ)} {γ : ℂ}
+    (hu : IsHomogeneous u γ)
+    (hs : (TemperedDistribution.toDistribution ⊤ u).singularSupport ⊆ {0}) :
+    (TemperedDistribution.toDistribution ⊤ (𝓕 u)).singularSupport ⊆ {0} := by
   sorry
 
 /-- **Multipliers of degree zero** (README §2.8): the inverse transform of a function homogeneous
@@ -687,6 +685,11 @@ end Comb
 #check @integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
 #check @MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd
 #check @Real.eulerMascheroniConstant_eq_neg_deriv
+#check @Real.hasDerivAt_Gamma_one_half
+#check @integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable
+#check @Distribution.singularSupport
+#check @Distribution.exists_contDiffOn_apply_eq_integral
+#check @TemperedDistribution.toDistribution
 #check @TemperedDistribution.integral_smul_schwartzConvolution
 #check @TemperedDistribution.fderiv_schwartzConvolution_apply
 #check @TemperedDistribution.schwartzConvolution_lineDerivOp_left

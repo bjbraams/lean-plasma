@@ -136,3 +136,17 @@ the roadmap tree reports nothing. The scripts are in
 - The numbers were recomputed for §4.1 (Bessel functions), `q = 1/x`, the example of Harris, `e^{2π}`,
   the zero of `J₀` and the energy in §1.1. The Riccati identity of §2.3 was checked with sympy.
 - #3530 itself was not read.
+
+## Pre-review and submission, 29 December 2026
+
+Main is at `35371276c7f`, with Tau Ceti `9843f4f` (Lean and Mathlib unchanged), and has
+RegularSturmLiouvilleProblems (pull request 3530, merged). It owns no target of this roadmap; it is
+named in the overview and in Scope. It has no Picone identity (the note above is wrong on this): its
+§1.4 is a comparison theorem proved with Prüfer angles.
+
+An independent reviewer found no false statement. Applied:
+- solutions with given data are a target of §1.1 with a route; the later sections need only §1.1.
+  The reviewer proposed to take uniqueness from RegularSturmLiouvilleProblems §1.1. Tau Ceti's linear
+  theory, used anyway for existence, gives it, so there is no dependence on that roadmap;
+- §3.3 asks for `|f| ≤ M|x − c|` near `c` only, without a sign of `f`;
+- §4.3 uses Tau Ceti's Hardy inequality on a bounded interval.

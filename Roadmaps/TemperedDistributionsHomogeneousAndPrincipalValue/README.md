@@ -370,10 +370,9 @@ applies. For the integration by parts, `|K ∗ g|` and `‖D(K ∗ g)‖` are at
 so `f (K ∗ g)`, `Df (K ∗ g)` and `f D(K ∗ g)` are at most a multiple of `w_{m−k}⁻¹`, which is
 integrable because `2(m − k) > n`, and Mathlib's integration by parts on `V` applies.
 
-*Needs:* §§1.1, 1.3, 2.1; Mathlib `MeasureTheory.integral_integral_swap`,
+*Needs:* Mathlib `MeasureTheory.integral_integral_swap`,
 `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
-`integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`; Tau Ceti
-`TemperedDistribution.integral_smul_schwartzConvolution`.
+`integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`.
 
 **Checks.**
 - `n = 3`, `K = 1/|x|`, `f = e^{−|x|²}`, `g = e^{−2|x|²}`: the double integral is
@@ -509,13 +508,13 @@ With `S`, `σ` and `ω_n` as in 2.6, let `K : V → F`, `F` a complex Banach spa
   function `−x/(n ω_n |x|^n)`, so `∂_v ∂_w G = p.v. ∂_v ∂_w G − n⁻¹ ⟨v, w⟩ δ₀`. For Schwartz `f` the
   second derivatives of `G ∗ f` are
   `lim_{ε→0⁺} ∫_{|x−y|≥ε} D²G(x − y)(v, w) f(y) dy − n⁻¹ ⟨v, w⟩ f(x)` (Gilbarg–Trudinger, Lemma 4.2,
-  p. 55, in the form for bounded locally Hölder continuous `f` on a domain).
+  p. 55, in the form for bounded locally Hölder continuous `f` on a domain; their `Γ` is `−G`).
 - **The projection kernel** (prose): on `ℝ³` let `a(x) = (|x|² I − x ⊗ x) |x|⁻³`. As distributions
   `a` is the Hessian of `|x|`, `Σ_j ∂_j a_ij = −2 x_i |x|⁻³` and `Σ_ij ∂_i ∂_j a_ij = −8π δ₀`; the
   first two have no point mass, their right sides having degrees `−1` and `−2`.
 
 *Proof route (proved here).* Let `χ` be smooth on `[0, ∞)`, `0` near `0` and `1` on `[1, ∞)`, and
-`χ_ε = χ(|x|/ε)`. The integral of `∂_v(χ_ε K φ)` vanishes, so
+`χ_ε = χ(|x|/ε)`. Integration by parts for the scalar `φ` and the vector-valued `χ_ε K` gives
 `−∫ χ_ε K ∂_v φ = ∫ χ_ε (∂_v K) φ + ∫ χ′(|x|/ε) ε⁻¹ ⟨x/|x|, v⟩ K φ`. In polar coordinates the last
 term is `∫_S ⟨θ, v⟩ K(θ) ∫_0^∞ χ′(r/ε) ε⁻¹ φ(rθ) dr dσ(θ)`, which tends to `φ(0) ∫_S ⟨θ, v⟩ K`. The
 left side converges. The first term on the right is a convergent quantity plus
@@ -533,7 +532,7 @@ divergences are the gradient of `Δ|x| = 2/|x|` and `2Δ(1/|x|) = −8π δ₀`,
 
 *Needs:* §§1.3, 2.1, 2.5, 2.6; Mathlib
 `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`,
-`integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`; Tau Ceti
+`integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable`; Tau Ceti
 `TemperedDistribution.fderiv_schwartzConvolution_apply`,
 `TemperedDistribution.schwartzConvolution_lineDerivOp_left`,
 `TauCeti/MeasureTheory/Constructions/HaarToSphere.lean`,
@@ -565,12 +564,12 @@ divergences are the gradient of `Δ|x| = 2/|x|` and `2Δ(1/|x|) = −8π δ₀`,
   `n ≥ 2` and `∫_S Ω dσ = 0`).
 - **Mean zero** (prose): if `∫_S Ω dσ = 0`, the constant `γ + log 2π` drops out of `m_Ω`, and
   `m_Ω(aξ) = m_Ω(ξ)` for `a > 0`.
-- **Smooth off the origin** (`IsSmoothOffZero`): `u ∈ 𝓢'(V, F)` is smooth off the origin if there is
-  a function `g`, of class `C^∞` on `V ∖ {0}`, with `u(φ) = ∫ φ g` for every Schwartz `φ` with
-  compact support in `V ∖ {0}`. The definition is given.
-- **Smoothness of the transform** (`IsHomogeneous.isSmoothOffZero_fourier`): if `u ∈ 𝓢'(V, ℂ)` is
-  homogeneous, of any complex degree, and smooth off the origin, so is `𝓕 u` smooth off the origin
-  (Grafakos, Proposition 2.4.8, p. 141, proof pp. 141–142).
+- **Smoothness of the transform** (`IsHomogeneous.singularSupport_fourier_subset`): call
+  `u ∈ 𝓢'(V, ℂ)` *smooth off the origin* if its singular support, Tau Ceti's
+  `Distribution.singularSupport` of the restriction `TemperedDistribution.toDistribution` of `u` to
+  test functions, is contained in `{0}`. If `u` is homogeneous, of any complex degree, and smooth
+  off the origin, then `𝓕 u` is smooth off the origin (Grafakos, Proposition 2.4.8, p. 141, proof
+  pp. 141–142).
 - **Multipliers of degree zero** (`exists_fourierInv_eq_add_sphericalFinitePart`): for `n ≥ 1`, if
   `m : V → ℂ` is homogeneous of degree `0` and `C^∞` off the origin, there is `Ω`, `C^∞` off the
   origin with `∫_S Ω dσ = 0`, such that `𝓕⁻¹ m = m̄ δ₀ + W_Ω`, `m̄` the mean of `m` over `S`
@@ -587,16 +586,19 @@ integral off at `|x| ≤ N` as well, and use Fubini and polar coordinates. What 
 for `s = ⟨ξ, θ⟩ ≠ 0`, of `log ε + ∫_ε^N e^{−2πirs} dr/r` as `ε → 0⁺` and `N → ∞`, which is
 `−γ − log(2π|s|) − (iπ/2) sgn s`, with a bound by a multiple of `1 + |log|s||` uniform in
 `0 < ε ≤ 1 ≤ N` (Grafakos, Lemma 5.2.5, pp. 336–337, gives the dependence on `s`). The constant is
-the value on `e^{−πx²}` for `n = 1`, computed from `Γ′(1) = −γ`. The bounds for `m_Ω` give the
-domination, a Schwartz function being at most a multiple of `(1 + |ξ|²)^{−(n+1)}`.
+found by pairing with `e^{−πx²}` for `n = 1` and `Ω = 1`: the left side is `−(γ + log π)` by
+`Γ′(1) = −γ`, and `∫ log|ξ| e^{−πξ²} dξ = −(γ + log 4π)/2` by `Γ′(1/2) = −√π(γ + 2 log 2)`. The
+bounds for `m_Ω` give the domination, a Schwartz function being at most a multiple of
+`(1 + |ξ|²)^{−(n+1)}`.
 
-Smoothness is Grafakos's proof, for `u` of degree `z`. Off the origin `u` is a homogeneous function,
-so `∂^α u` is there a function bounded by a multiple of `|x|^{Re z − |α|}`. Cut `∂^α u` with a
-compactly supported smooth `χ` equal to `1` near `0`. The transform of `χ ∂^α u` is
-`𝓕 χ ∗ 𝓕(∂^α u)` by the product rule of 1.3, a smooth function. The rest `(1 − χ) ∂^α u` is a
-function bounded by a multiple of `(1 + |x|)^{Re z − |α|}`, whose transform is of class `C^M` once
-`|α| > n + M + Re z`. Where a coordinate of `ξ` is not `0`, take `α` a multiple of that coordinate
-direction and divide by `(2πiξ)^α`. As `M` is arbitrary, `𝓕 u` is smooth off the origin.
+Smoothness is Grafakos's proof, for `u` of degree `z`. Off the origin `u` is a smooth function, by
+Tau Ceti's `Distribution.exists_contDiffOn_apply_eq_integral`, and it is homogeneous, so `∂^α u` is
+there a function bounded by a multiple of `|x|^{Re z − |α|}`. Cut `∂^α u` with a compactly supported
+smooth `χ` equal to `1` near `0`. The transform of `χ ∂^α u` is `𝓕 χ ∗ 𝓕(∂^α u)` by the product rule
+of 1.3, a smooth function. The rest `(1 − χ) ∂^α u` is a function bounded by a multiple of
+`(1 + |x|)^{Re z − |α|}`, whose transform is of class `C^M` once `|α| > n + M + Re z`. Where a
+coordinate of `ξ` is not `0`, take `α` a multiple of that coordinate direction and divide by
+`(2πiξ)^α`. As `M` is arbitrary, `𝓕 u` is smooth off the origin.
 
 For the multipliers, `𝓕⁻¹(m − m̄)` is homogeneous of degree `−n` by 2.2 and a function
 `Ω(x/|x|) |x|^{−n}` off the origin by the smoothness. It vanishes on radial test functions, because
@@ -606,8 +608,11 @@ of degree `−n`, so it is `c δ₀` by the structure of distributions supported
 vanishes on radial functions too, so `c = 0`.
 
 *Needs:* §§1.3, 2.1, 2.2, 2.6; Mathlib `Real.eulerMascheroniConstant_eq_neg_deriv`,
+`Real.hasDerivAt_Gamma_one_half`,
 `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`; Tau Ceti
 `TemperedDistribution.contDiff_schwartzConvolution`,
+`TauCeti/Analysis/Distribution/SingularSupport.lean`,
+`TauCeti/Analysis/Distribution/TemperedDistribution/TestFunction.lean`,
 `TauCeti/MeasureTheory/Constructions/HaarToSphere.lean`,
 `TauCeti/Analysis/Distribution/TemperedDistribution/Support.lean`.
 
@@ -621,7 +626,7 @@ vanishes on radial functions too, so `c = 0`.
   term `−δ₀/3` of 2.7 this is `−ξ₃²/|ξ|²`, the transform of `∂_3 ∂_3 G`.
 - Negative control: the sign of the logarithm. With `+log|⟨ξ, θ⟩|` the last example would give
   `ξ₃²/|ξ|² − 1/3`, and the trace over the three directions would still be `0`.
-- `IsSmoothOffZero`: `δ₀` satisfies it with `g = 0`, and its transform `1` with `g = 1`.
+- `u = δ₀`: its singular support is `{0}`, and that of its transform `1` is empty.
 - Negative control (homogeneity): `u = e^{2πi⟨x, a⟩}` with `a ≠ 0` is a smooth function, and its
   transform `δ_a` is not smooth off the origin.
 - `m = 1`: `m̄ = 1`, `Ω = 0` and `𝓕⁻¹ 1 = δ₀`.
@@ -1016,8 +1021,12 @@ this roadmap.
   not stated here: the Calderón–Zygmund theory is [PDE](../PDE/README.md) §2.3, and rough kernels
   `Ω(x/|x|) |x|^{−n}` with a Lipschitz graph are
   [RealVariableHarmonicAnalysis](../RealVariableHarmonicAnalysis/README.md) §9.4. The kernel of a
-  multiplier of degree `0` is owned here (2.8); the Hölder bound of the operator is
-  GeneralEllipticBoundaryProblems §3.1.
+  multiplier of degree `0`, as an identity of tempered distributions with the constant and the mean
+  zero, is owned here (2.8). GeneralEllipticBoundaryProblems §3.1 states the same decomposition to
+  introduce its operator `T`, and owns the Hölder bound of `T`, which is not treated here.
+- The singular support of a distribution and its representation by a smooth function off the
+  singular support are Tau Ceti's (`TauCeti/Analysis/Distribution/SingularSupport.lean`); 2.8 is
+  about the singular support of the transform.
 - The Newtonian kernel with its distributional Laplacian, its pointwise Hessian, the estimates of
   that Hessian and its representation as a Fourier multiplier off the support are Tau Ceti's
   (`TauCeti/Analysis/PDE/FundamentalSolution/Euclidean/`); 2.7 adds the distribution on all of `V`,
@@ -1073,9 +1082,12 @@ this roadmap.
   on `𝓢′`, its Fourier multiplier and the recursion of `Γ` (2.5).
 - `MeasureTheory.integral_integral_swap`, `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
   `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`: Fubini, differentiation under the integral
-  and integration by parts on `V` (2.4, 2.7).
+  and integration by parts on `V` (2.4).
+- `integral_smul_fderiv_eq_neg_fderiv_smul_of_integrable`: integration by parts on `V` for a scalar
+  and a vector-valued function (2.7).
 - `MeasureTheory.Measure.measurePreserving_homeomorphUnitSphereProd`: polar coordinates (2.6–2.8).
-- `Real.eulerMascheroniConstant_eq_neg_deriv`: `Γ′(1) = −γ` (2.8).
+- `Real.eulerMascheroniConstant_eq_neg_deriv`, `Real.hasDerivAt_Gamma_one_half`: `Γ′(1) = −γ` and
+  `Γ′(1/2) = −√π(γ + 2 log 2)` (2.8).
 - `ProbabilityTheory.cauchyPDFReal`, `MeasureTheory.tendsto_integral_of_dominated_convergence`: the
   Poisson kernel of the line and dominated convergence (3.3).
 - `MeasureTheory.Lp.fourierTransformₗᵢ`,
@@ -1101,7 +1113,8 @@ this roadmap.
   `MeasureTheory.Lp.schwartzConvolution_toTemperedDistribution` and
   `TauCeti/Analysis/Distribution/TemperedDistribution/Regularization.lean`: regularization, its
   smoothness and its value on `Lᵖ` functions, and finite order (1.3, 4.1, 5.1).
-- `TemperedDistribution.integral_smul_schwartzConvolution`: `∫ φ (g ∗ u) = u(g(−·) ⋆ φ)` (2.4).
+- `TemperedDistribution.integral_smul_schwartzConvolution`: `∫ φ (g ∗ u) = u(g(−·) ⋆ φ)`, for the
+  remark on distributions in 2.4; no target uses it.
 - `TemperedDistribution.fderiv_schwartzConvolution_apply`,
   `TemperedDistribution.schwartzConvolution_lineDerivOp_left`: a derivative of `g ∗ u` falls on `g`
   or on `u` (2.7); `TemperedDistribution.contDiff_schwartzConvolution` is also used in 2.8.
@@ -1113,6 +1126,11 @@ this roadmap.
   derivative of the logarithmic kernel of the plane (2.7).
 - `TauCeti/Analysis/Distribution/TemperedDistribution/Support.lean`: the distributions supported at
   a point are the finite combinations of derivatives of its Dirac mass (2.8).
+- `Distribution.singularSupport` and `Distribution.exists_contDiffOn_apply_eq_integral`
+  (`TauCeti/Analysis/Distribution/SingularSupport.lean`), `TemperedDistribution.toDistribution`
+  (`TauCeti/Analysis/Distribution/TemperedDistribution/TestFunction.lean`): the singular support,
+  the smooth function off it, and the restriction of a tempered distribution to test functions
+  (2.8).
 - `TauCeti/Analysis/Distribution/WaveFrontSet/Basic.lean`,
   `TauCeti/Analysis/Distribution/WaveFrontSet/Localization.lean`,
   `TauCeti/Analysis/Distribution/WaveFrontSet/Sobolev/Tempered.lean` and

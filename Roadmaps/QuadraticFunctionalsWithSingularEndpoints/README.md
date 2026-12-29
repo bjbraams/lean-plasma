@@ -22,8 +22,10 @@ derivative, and the jump with the opposite sign is the minimum of the energy amo
 continuous functions with square integrable derivative and these three values, when functions that
 vanish at the pole have nonnegative energy.
 
-The nearest roadmaps are OperatorTheory/UnboundedOperators, which builds the self-adjoint operators
-of singular Sturm–Liouville expressions and compares the Friedrichs extension with the boundary
+The nearest roadmaps are RegularSturmLiouvilleProblems, which has the eigenvalues, the Prüfer angle
+and the comparison and oscillation theorems for the same equation with coefficients that are regular
+up to both ends; OperatorTheory/UnboundedOperators, which builds the self-adjoint operators of
+singular Sturm–Liouville expressions and compares the Friedrichs extension with the boundary
 condition given by principal solutions, while the criteria for the sign of the form are here;
 HardyHilbertAndCarlemanInequalities, whose power-weighted Hardy inequalities are used at a singular
 point of power type; and RiemannianGeometry, whose index form along a geodesic is the regular
@@ -45,7 +47,7 @@ in the theory of tearing modes.
   differentiable, so `f` need not be. For `f > 0` and `g` continuous on an open interval this is the
   system `v' = p/f`, `p' = gv` for the pair of `v` and `p = fv'`, so a solution is determined by the
   values of `v` and `fv'` at one point, these can be prescribed, and a solution on a smaller
-  interval extends.
+  interval extends (§1.1).
 - In Layers 2 and 3 a singular endpoint of power type is `0`.
 - In Layer 4 the equation is `y'' = q y`, and `IsSolution q y s` says that `y` solves it on `s`. The
   potential has the form `q(x) = c/x + r(x)`. This is the case `f = 1` of the equation above
@@ -68,6 +70,10 @@ in the theory of tearing modes.
 - **Approximation by trial functions** (`exists_isTrial_approx`): let `w` be absolutely continuous
   with `w' ∈ L²`, and zero outside `[c, d]`. For `c' < c`, `d < d'` and `η > 0` there is a trial
   function `φ` on `(c', d')` with `|φ − w| < η` everywhere and `∫ (φ' − w')² < η`.
+- **Solutions with given data** (prose): let `f > 0` and `g` be continuous on an open interval `I`.
+  For `m ∈ I` and real numbers `y₀` and `p₀` there is exactly one solution `v` on `I` with
+  `v(m) = y₀` and `(fv')(m) = p₀`. A solution on an open subinterval is the restriction of a
+  solution on `I`. So `v` and `fv'` have no common zero, unless `v = 0`.
 - **Consequence** (prose): let `f > 0` and `g` be continuous on `(a, b)`. If there is `w` of class
   `C¹` with `w' + w²/f ≤ g` in `(a, b)`, the functional is nonnegative.
 
@@ -79,8 +85,16 @@ its support in `(c', d')`, and subtract the multiple of a fixed bump function th
 integral zero. This multiple is small because `∫ w' = 0`. The integral of the result is `φ`, and
 `|φ − w|` is at most `(d' − c')^{1/2}` times the `L²` distance of the derivatives.
 
+For the fourth target let `p = fv'`. On a compact subinterval that contains `m` in its interior the
+coefficients of the system `v' = p/f`, `p' = gv` are continuous, and Tau Ceti's theorem gives a
+continuous solution of its integral form with the given values at `m`. The integrands are
+continuous, so the integral equations can be differentiated inside the subinterval. Conversely,
+`v' = p/f` and `p' = gv` are continuous for a solution `v`, so it satisfies the integral form, and
+Tau Ceti's uniqueness theorem applies. So the solutions on an increasing sequence of compact
+subintervals agree and define one on `I`.
+
 *Needs:* Mathlib `intervalIntegral.integral_eq_sub_of_hasDerivAt`,
-`MeasureTheory.MemLp.exists_hasCompactSupport_eLpNorm_sub_le`.
+`MeasureTheory.MemLp.exists_hasCompactSupport_eLpNorm_sub_le`; Tau Ceti `Analysis/ODE/Caratheodory`.
 
 **Checks.**
 - `f = 1`, `g = −1` and `w = −tan x` on an interval inside `(−π/2, π/2)`: `w' + w² = −1`, and the
@@ -103,13 +117,14 @@ the theorem on p. 280 and the remark on Hilbert's necessary condition on p. 281,
 in Theorems 1 and 2, pp. 283–284. See also Van Brunt, Theorem 10.4.3, p. 236, and Theorem 10.4.6,
 p. 237. These books treat smooth coefficients on a closed interval.
 
-*Proof route.* If `v > 0`, a support lies in `[a', b']` with `a' > a`, and §1.1 applies with
+*Proof route.* With `f` and `g` extended to the left of `a` by their values at `a`, §1.1 gives the
+solution `v`. If `v > 0`, a support lies in `[a', b']` with `a' > a`, and §1.1 applies with
 `w = fv'/v`. If `v(c) = 0` with `c < b`, take `v` on `(a, c)` and zero after `c`. Its energy is
 zero. It has a corner at `c`: adding `εψ` with a smooth `ψ` that has its support near `c` changes
-the energy by `2ε(fv')(c)ψ(c) + O(ε²)`, and `(fv')(c) ≠ 0`, so the energy can be made negative.
-Since `f` and `g` are bounded near `a`, `v' = O(1)` and `v = O(x − a)`, a linear cutoff between
-`a + ε` and `a + 2ε` changes the energy by `O(ε)`. The result has compact support in `(a, b)` and is
-approximated by trial functions with §1.1.
+the energy by `2ε(fv')(c)ψ(c) + O(ε²)`, and `(fv')(c) ≠ 0` by uniqueness, so the energy can be made
+negative. Since `f` and `g` are bounded near `a`, `v' = O(1)` and `v = O(x − a)`, a linear cutoff
+between `a + ε` and `a + 2ε` changes the energy by `O(ε)`. The result has compact support in
+`(a, b)` and is approximated by trial functions with §1.1.
 
 *Needs:* §1.1.
 
@@ -139,7 +154,7 @@ each side of `m` bounds `s_n` from both sides. For a limit `s` of a subsequence 
 `v(m) = 1`. At an interior zero of `v` also `v'` would vanish, and then `v = 0`; so `v > 0`. Then
 `w = fv'/v` satisfies the Riccati equation. The converse is §1.1.
 
-*Needs:* §§1.1, 1.2; Tau Ceti `Analysis/ODE/Caratheodory`.
+*Needs:* §§1.1, 1.2.
 
 **Checks.**
 - `f = 1`, `g = −1` on `(0, π)`: `v = sin x` and `w = cot x`.
@@ -255,7 +270,7 @@ The first two targets assume only the limits of `f/x^α` and `g/x^{α−2}`. The
    `v₂(x) = Aν v₁(x) ∫ₓ^d ds/(fv₁²)` is a solution, and it is `~ x^{p₁−ν} = x^{p₂}` because the
    integrand is `~ s^{−1−ν}/A`. Both continue to `(0, b)`.
 
-*Needs:* §§1.1, 1.3, 2.1; Tau Ceti `Analysis/ODE/Caratheodory`.
+*Needs:* §§1.1, 1.3, 2.1.
 
 **Checks.**
 - `f = x²`, `g = 0`: `v₁ = 1` and `v₂ = 1/x`.
@@ -341,7 +356,7 @@ For small solutions, if the functional is nonnegative and `w > 0` is a solution,
 or strictly monotone, so `v` has no zero near `0`. The integral is infinite because
 `(∫ dx/x)² ≤ ∫ x^{α−2}v² dx · ∫ dx/(x^α v²)`, so `v` is principal.
 
-*Needs:* §§1.1, 1.3; Tau Ceti `Analysis/ODE/Caratheodory`.
+*Needs:* §§1.1, 1.3.
 
 **Checks.**
 - `f = x²`, `g = 0` on `(0, b)`: `v = 1` is principal at `0`, since `∫ dx/x²` diverges, and
@@ -360,20 +375,21 @@ or strictly monotone, so `v` has no zero near `0`. The integral is infinite beca
 ### 3.3 Singular points inside the interval
 
 - **Separation** (`isNonneg_iff_left_and_right`): let `f` and `g` be continuous on `(a, b)`, with
-  `0 ≤ f ≤ M|x − c|` for a point `c` inside. The functional is nonnegative on `(a, b)` if and only
-  if it is on `(a, c)` and on `(c, b)`.
+  `|f| ≤ M|x − c|` near a point `c` inside. The functional is nonnegative on `(a, b)` if and only if
+  it is on `(a, c)` and on `(c, b)`.
 
 So with finitely many zeros of `f` of this kind, the intervals between them are tested one by one
 with §3.2. On an interval with two singular ends it is enough to test the principal solution of one
 end.
 
 *Proof route.* One direction holds since trial functions on a part are trial functions on the whole.
-For the other let `u` be a trial function on `(a, b)`, and multiply it by `θ(2 − log|x − c|/log η)`,
-where `0 < η < 1` and `θ` is a smooth function that is `0` on `(−∞, 0]` and `1` on `[1, ∞)`. This
-factor is smooth, `0` for `|x − c| ≤ η²` and `1` for `|x − c| ≥ η`, and its derivative is at most a
-constant divided by `|x − c| log(1/η)`. The product is the sum of a trial function on `(a, c)` and
-one on `(c, b)`. Since `f ≤ M|x − c|` and `u`, `u'` and `g` are bounded on the support of `u`, the
-change of the energy is `O(1/log(1/η))`. The coefficient `f` may have other zeros here.
+For the other let `u` be a trial function on `(a, b)`, and multiply it by the factor that is
+`θ(2 − log|x − c|/log η)` for `x ≠ c` and `0` for `x = c`, where `0 < η < 1` and `θ` is a smooth
+function that is `0` on `(−∞, 0]` and `1` on `[1, ∞)`. This factor is smooth, `0` for `|x − c| ≤ η²`
+and `1` for `|x − c| ≥ η`, and its derivative is at most a constant divided by `|x − c| log(1/η)`.
+The product is the sum of a trial function on `(a, c)` and one on `(c, b)`. Since `|f| ≤ M|x − c|`
+near `c` and `u`, `u'` and `g` are bounded there, the change of the energy is `O(1/log(1/η))`. The
+coefficient `f` may have other zeros here, and it need not be bounded near `a` or `b`.
 
 *Needs:* Mathlib `Real.smoothTransition`.
 
@@ -470,10 +486,10 @@ the constant `c log(L₂/L₁)`. So the energy has a limit. By §4.1 `y'` is at 
 multiple of `|log|x||`, so `y' ∈ L²`. Let `h = u − y`, so that `h = O(√|x|)`. Expand the energy of
 `u = y + h`. The mixed terms are the boundary terms `∓2y'(±δ)h(±δ)`, which tend to zero. The energy
 of `h` is nonnegative on each side by the energy inequality of §3.1 with `f = 1` and `α = 0`, after
-a reflection on the left. It needs `x^{−2}h²` to be integrable, which is Hardy's inequality for `h`,
-extended by zero, since `h` vanishes at zero and `h' ∈ L²`.
+a reflection on the left. It needs `x^{−2}h²` to be integrable, which is Hardy's inequality on
+`(0, L₂]`, and on `(0, L₁]` after the reflection, since `h` vanishes at zero and `h' ∈ L²`.
 
-*Needs:* §§3.1, 4.1, 4.2; Tau Ceti `TauCeti.hardy_deriv_le`.
+*Needs:* §§3.1, 4.1, 4.2; Tau Ceti `TauCeti.hardy_integrableOn_Ioc_div_sq`.
 
 **Checks.**
 - `q = 0` and `L₁ = L₂ = 1`: `−D = 2`, and `u = 1 − x²` has the energy `8/3`.
@@ -533,8 +549,13 @@ endpoints, by means of principal solutions, the asymptotic forms of the small an
 a singular point of power type, and the jump of the derivative at a simple pole of the potential. It
 does not own the following.
 
-- Eigenvalue problems for regular equations, Prüfer angles, and comparison and oscillation theorems
-  for two different equations are not treated. Layer 1 uses only the solutions of one equation.
+- Regular eigenvalue problems, Prüfer angles, the count of zeros, and Sturm's comparison and
+  oscillation theorems are RegularSturmLiouvilleProblems §§1.1–1.4 and 2.1–2.4, on a compact
+  interval with coefficients that are continuous up to both ends. Its equation `−(pu')' + qu = λru`
+  is the one here for `p = f`, `q = g`, `r = 1` and `λ = 0`. It treats neither the sign of the
+  quadratic form nor singular ends. Sturm's separation theorem is the case of two equal equations in
+  its §1.4. Here the quotient of two solutions is used directly, because the sign of its derivative
+  is needed at a singular end.
 - Closed forms, form domains, self-adjoint extensions and Weyl's alternative are
   OperatorTheory/UnboundedOperators §§4.7, 4.8 and 4.10. For the exact potential `−C/x²` on the
   half-line the case `α = 0` of §2.1 is Hardy's inequality of §4.8 there, with the failure of a
@@ -547,6 +568,10 @@ does not own the following.
 - Tau Ceti's `TauCeti.mul_wronskian_eq_of_sturmLiouville` is the constancy of the Wronskian for a
   differentiable leading coefficient and solutions with two derivatives. The target of §1.1 has
   only `fv'` differentiable, which is what the later sections need.
+- Tau Ceti's `TauCeti.scalarIndex` is the form `∫ (u'² + Buu' + Cu²)` on `[0, c]`, with its
+  polarization, and `TauCeti.hasDerivAt_jacobi_logDeriv` is the Riccati equation for operator
+  solutions of `J'' = −KJ` (`Analysis/Calculus/Variational/ScalarIndex`,
+  `Analysis/ODE/Jacobi/Basic`). Neither comes with a criterion for the sign of the form.
 - Index forms and conjugate points of geodesics are RiemannianGeometry, and the direct method for
   the minimization of functionals is VariationalMethods.
 - The derivation of the functionals from the equations of magnetohydrodynamics is not treated.
@@ -556,9 +581,10 @@ does not own the following.
 ### From Mathlib
 
 - `intervalIntegral.integral_eq_sub_of_hasDerivAt`: the fundamental theorem of calculus for a
-  derivative that exists at every point and is integrable (§§1.1, 4.1).
+  derivative that exists at every point and is integrable (§§1.1, 4.1), in
+  `Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean`.
 - `MeasureTheory.MemLp.exists_hasCompactSupport_eLpNorm_sub_le`: density of the continuous functions
-  with compact support in `L²` (§1.1).
+  with compact support in `L²` (§1.1), in `Mathlib/MeasureTheory/Function/ContinuousMapDense.lean`.
 - `Real.smoothTransition`: the function `θ` of §3.3.
 
 ### From Tau Ceti
@@ -566,12 +592,13 @@ does not own the following.
 - `Analysis/ODE/Caratheodory`: linear equations with integrable coefficients. Used are
   `TauCeti.exists_continuousOn_forall_mem_Icc_eq_picard` and
   `TauCeti.eqOn_of_forall_mem_Icc_eq_picard`, existence and uniqueness for the integral equation
-  (§§1.3, 2.3, 3.2, 4.1), and `TauCeti.norm_le_mul_exp_of_forall_mem_Icc_eq_picard`, the bound of a
-  solution by its data and the right side (§4.4).
+  (§§1.1, 4.1), and `TauCeti.norm_le_mul_exp_of_forall_mem_Icc_eq_picard`, the bound of a solution
+  by its data and the right side (§4.4).
 - `MeasureTheory/Integral/Hardy`: `TauCeti.hardy_rpow_weight_le` (§2.1) and
   `TauCeti.hardy_tail_rpow_weight_le` (§§2.1, 2.2), Hardy's inequality with a power as weight.
-- `Analysis/Inequalities/Hardy/Integral`: `TauCeti.hardy_deriv_le`, Hardy's inequality for a locally
-  absolutely continuous function that vanishes at zero (§4.3).
+- `Analysis/Inequalities/Hardy/Interval`: `TauCeti.hardy_integrableOn_Ioc_div_sq`, the integrability
+  of `(h/x)²` on `(0, a]` for an absolutely continuous function `h` that vanishes at zero, with
+  `h' ∈ L²` (§4.3).
 
 ## Beyond this roadmap
 
@@ -583,8 +610,8 @@ does not own the following.
 
 ## Prior formalization
 
-The Lean project lean-plasma (Braams, Apache 2.0) proves the following without `sorry`. Module names
-are relative to `Alpha/Plasma/`.
+The Lean project lean-plasma (Braams, Apache 2.0), at commit `800389f`, proves the following without
+`sorry`. Module names are relative to `Alpha/Plasma/`.
 
 - `Magnetohydrodynamics/SuydamCriterion`: the first target of §2.1 for `α = 2`.
 - `Magnetohydrodynamics/SuydamMarginal`: the target of §2.2 for `α = 2` and `σ = 1`.

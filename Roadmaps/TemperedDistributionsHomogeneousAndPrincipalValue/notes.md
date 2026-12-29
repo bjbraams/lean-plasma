@@ -118,3 +118,23 @@ Found in this revision:
 
 The amendment may change the overview of the roadmap on main, so that the Summary and the layer guide
 name §§2.4–2.8. `fingerprint-changes.toml` goes with it.
+
+## Pre-review and submission, 29 December 2026
+
+Main is at `35371276c7f`, with Tau Ceti `9843f4f` (Lean and Mathlib unchanged); main's copy of this
+roadmap has not changed. An independent reviewer found no false statement and no wrong constant.
+Applied:
+- `IsSmoothOffZero` is removed. 2.8 uses Tau Ceti's `Distribution.singularSupport`, and the theorem
+  is `IsHomogeneous.singularSupport_fourier_subset`;
+- 2.7 uses integration by parts for a scalar and a vector-valued function;
+- the constant in 2.8 also needs `Γ′(1/2)`;
+- *Needs* of 2.4 without what no target uses.
+
+GeneralEllipticBoundaryProblems §3.1 states the decomposition of a multiplier of degree `0` under
+"prove", without a reference. Scope draws the boundary; that roadmap is not edited. A later edit there
+could cite 2.8.
+
+Tau Ceti at the new pin has `principalValueInv` and the Sokhotski–Plemelj limits
+(`TemperedDistribution/PrincipalValue.lean`), which are targets of main's Layer 3.
+
+There are now 17 new theorems with `sorry` and 3 new definitions.

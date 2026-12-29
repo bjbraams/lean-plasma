@@ -90,7 +90,8 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
   follows from that of `J_α`. This is the case `β = 1` of the composition law.
 
 *Needs:* Mathlib `MeasureTheory.lintegral`, `MeasureTheory.lintegral_lintegral_swap`,
-`MeasureTheory.lintegral_liminf_le`, `MeasureTheory.Measure.map`, `Complex.betaIntegral`.
+`MeasureTheory.lintegral_liminf_le`, `MeasureTheory.Measure.map`, `Complex.betaIntegral`,
+`IntervalIntegrable.ae_hasDerivAt_integral`.
 
 **Checks.**
 
@@ -120,7 +121,7 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
   `μ{U < z} = ν{V < z}` for `z ≤ E₁`. Route: apply the theorem to the measures with densities `w(U)`
   and `w(V)`, and recover the images of `μ` and `ν` by dividing by `w`.
 
-*Needs:* §1.1; Mathlib `MeasureTheory.Measure.withDensity`, `Monotone`,
+*Needs:* §1.1; Mathlib `MeasureTheory.Measure.withDensity`,
 `IntervalIntegrable.ae_hasDerivAt_integral`.
 
 **Checks.**
@@ -144,7 +145,8 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
 - If `U` is of class `C^n`, `n ≥ 1`, and `E` is regular, then `x₋` and `x₊` are of class `C^n` near
   `E`, with derivative `1/U′(x±(E))`. The same holds with "analytic".
 
-*Needs:* Mathlib `StrictMonoOn`, `ContDiffAt.toOpenPartialHomeomorph`, `intermediate_value_Icc`.
+*Needs:* Mathlib `ContDiffAt.toOpenPartialHomeomorph`, `OpenPartialHomeomorph.analyticAt_symm`,
+`intermediate_value_Icc`.
 
 **Checks.**
 
@@ -162,28 +164,35 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
   continuous on `I`, `wellPeriod` is the real number that corresponds to `T(E)`, with `0` for `∞`
   (`wellPeriod_eq_toReal`), and where `T(E) < ∞` the two are equal (`ofReal_wellPeriod`).
   `Suggested.lean` has the proofs of these three statements.
-- **Convergence** (`eWellPeriod_ne_top`). `T(E) < ∞` at a regular energy. So there the integral of
-  `|f|/√(E − U)` over the well converges for every `f` that is continuous on `I`. Smoothness of `U`
-  and `f` is needed only near the two turning points; between them `U` and `f` need only be
-  continuous.
+- **Convergence** (`eWellPeriod_ne_top`). `T(E) < ∞` at a regular energy. After the translation of
+  §2.4 this is Tau Ceti's `TauCeti.intervalIntegrable_div_absRadialMomentum`; the direct proof
+  bounds `E − U` below by a multiple of the distance to the nearest turning point.
+- **Weights.** At a regular energy the integral of `|f|/√(E − U)` over the well converges for every
+  `f` that is continuous on `I`. Smoothness of `U` and `f` is needed only near the two turning
+  points; between them `U` and `f` need only be continuous.
 - **Differentiability** (`contDiffAt_wellIntegral`). Let `E` be a regular energy, `U` of class
   `C^(n+1)` and `f` of class `C^n` near `x±(E)`, `n ≥ 0`, and `f` continuous on `I`. Then `T_f` is
-  of class `C^n` near `E`. If `U` and `f` are analytic, so is `T_f`. Route: choose `c` close to
-  `x₊(E)`, such that `U′ ≠ 0` between `c` and `x₊(E)`. With `g = (f/U′) ∘ x₊`, of class `C^n`, the
-  substitution `U(x) = E − (E − U(c))σ²` gives
+  of class `C^n` near `E`. Route: choose `c` close to `x₊(E)`, such that `U′ ≠ 0` between `c` and
+  `x₊(E)`. With `g = (f/U′) ∘ x₊`, of class `C^n`, the substitution `U(x) = E − (E − U(c))σ²` gives
 
       ∫_c^{x₊(E)} f/√(E − U) dx = 2√(E − U(c)) ∫_0^1 g(E − (E − U(c))σ²) dσ,
 
-  an integral over a fixed interval with an integrand of class `C^n` in `E`. The same is done at
-  `x₋(E)`, and on the interval between the two cuts `E − U` is bounded below.
+  an integral over a fixed interval with an integrand of class `C^n` in `(E, σ)`, so
+  `ContDiffOn.parametric_integral` applies. The same is done at `x₋(E)`, and on the interval between
+  the two cuts `E − U` is bounded below, and one may differentiate under the integral.
+- **Analytic dependence.** Let `E` be a regular energy, `f` continuous on `I`, and `U` and `f`
+  analytic near `x±(E)`. Then `T_f` is analytic near `E`. Route: the same substitution. Here `g`
+  extends to a holomorphic function near the compact segment `[U(c), E]`, and the integrals, also
+  the one between the two cuts, are complex differentiable in `E` near the given real value, by
+  differentiation under the integral over `ℂ`.
 - **Parameters** (`contDiffAt_wellIntegral_param`). If `U_s(x)` is of class `C^(n+1)` and `f_s(x)`
   of class `C^n` in `(s, x)`, and `U_s` is a well on `I` for each `s`, then `T_f` is of class `C^n`
   in `(E, s)` near a regular energy. The route is the same.
 
-*Needs:* §§1.1 and 2.1; Mathlib `ContDiffAt`,
-`MeasureTheory.integral_eq_lintegral_of_nonneg_ae`,
-`MeasureTheory.integral_image_eq_integral_abs_deriv_smul`,
-`hasDerivAt_integral_of_dominated_loc_of_deriv_le`.
+*Needs:* §§1.1 and 2.1; Mathlib `MeasureTheory.integral_eq_lintegral_of_nonneg_ae`,
+`MeasureTheory.integral_image_eq_integral_abs_deriv_smul`, `ContDiffOn.parametric_integral`,
+`hasDerivAt_integral_of_dominated_loc_of_deriv_le`; Tau Ceti
+`Geometry/Symplectic/Hamiltonian/CentralForce/TurningPoint`.
 
 **Checks.**
 
@@ -199,11 +208,14 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
 
 ### 2.3 The action
 
-- **Area.** `J(E)` is the Lebesgue measure of `{(x, p) : x ∈ I, p²/2 + U(x) < E}`.
+- **Area.** For an energy `E` of the well, `J(E)` is the Lebesgue measure of
+  `{(x, p) : x ∈ I, p²/2 + U(x) < E}`.
 - **Derivative in the energy** (`hasDerivAt_wellAction`). At a regular energy, with `U` of class
-  `C¹` near the turning points, `J′(E) = T(E)`. For every energy of a well, regular or not,
+  `C¹` near the turning points, `J′(E) = T(E)`. Route: the next target and the continuity of `T`
+  from §2.2.
+- **The action as an integral of the period.** For every energy of a well, regular or not,
   `J(E) = ∫_{U(x₀)}^E T(s) ds`, an integral of the extended period that is finite. Route:
-  `J = √(2π) J_(3/2)`, §1.1 with `α = 1/2`, `β = 1`, and the continuity of `T` from §2.2.
+  `J = √(2π) J_(3/2)`, and §1.1 with `α = 1/2`, `β = 1`.
 - **Derivative in a parameter** (`hasDerivAt_wellAction_param`). Let `U_s(x)` be of class `C¹` in
   `(s, x)`, a well on `I` for each `s`, with bottom depending on `s`. At a regular energy,
   `∂J/∂s = −T_f(E)` with `f = ∂U_s/∂s`. Route: with `√y = 0` for `y < 0`, the inequality
@@ -221,6 +233,8 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
 
 **Checks.**
 
+- For `U = x²/(1 + x²)` on `ℝ` and `E = 2`, which is not an energy of the well, the region in the
+  first target has infinite measure, and the Bochner integral `wellAction` is `0`.
 - `U = kx²/2`: `J = 2πE/√k`, `∂J/∂k = −πE k^(−3/2)`, and `⟨x²/2⟩ = E/(2k)`.
 - `U = x²/2 + 0.3x³ + 0.2x⁴`, `E = 0.4`: the difference quotient of `J` and the integral `T` are
   both `5.764135`.
@@ -228,9 +242,11 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
 
 ### 2.4 The motion
 
-- **Period** (`isLeast_period`). Let `U` be a `C¹` well, `E` a regular energy, and `x : ℝ → I` a
-  solution of `x″ = −U′(x)` of energy `E`. Then `x` is periodic with least period `T(E)`, and its
-  range is `[x₋(E), x₊(E)]`. Only continuity of `U′` is assumed.
+Except in the comparison, `U` is a `C¹` well, `E` is a regular energy, and a solution is a function
+`x : ℝ → I` with `x″ = −U′(x)`. Only continuity of `U′` is assumed.
+
+- **Period** (`isLeast_period`). A solution of energy `E` is periodic with least period `T(E)`.
+- **Range.** The range of a solution of energy `E` is `[x₋(E), x₊(E)]`.
 - **Comparison** (`wellPeriod_eq_radialPeriod`). For a continuous well, an energy `E` of it and
   every real `a`, `wellPeriod` at `E` is `TauCeti.radialPeriod` for the potential `r ↦ U(r − a)`,
   the mass `1`, the angular momentum `0`, the energy `E` and the turning points `x±(E) + a`.
@@ -241,20 +257,25 @@ power integral* of order `α` is `J_α(E) = Γ(α)⁻¹ ∫_{U < E} (E − U)^(�
 the energy `x(t)` stays in `[x₋(E), x₊(E)]`. Choose `a` with `x₋(E) + a > 0`. Then `r = x + a`,
 `p = x′` is a motion in the effective potential `U(r − a)` with mass one and angular momentum zero,
 and `TauCeti.periodic_of_forall_hasDerivAt_effectivePotential` gives the period, which is `T(E)` by
-the comparison. That it is the least one is not in Tau Ceti: by
+the comparison. That it is the least one is not in Tau Ceti. The motion reaches `x₋(E)` at some time
+by `TauCeti.exists_fst_eq_of_forall_hasDerivAt_effectivePotential`, and by
 `TauCeti.exists_mem_Ioo_fst_eq_of_forall_hasDerivAt_effectivePotential`, `x` increases strictly from
 `x₋(E)` to `x₊(E)` and then decreases strictly to `x₋(E)` in one period, so it does not return to
 `x₋(E)` earlier. The time from `x₋(E)` to a point on either part is an integral that determines the
-point. This gives uniqueness, and with the substitution `dt = dx/x′` the time averages.
+point, by `TauCeti.sub_eq_integral_div_absRadialMomentum`. This gives uniqueness, and with the
+substitution `dt = dx/x′` the time averages.
 
-*Needs:* §§2.1 and 2.2; Tau Ceti `Geometry/Symplectic/Hamiltonian/CentralForce/Oscillation` and
-`Geometry/Symplectic/Hamiltonian/CentralForce/RadialAction`; Mathlib `Function.Periodic`.
+*Needs:* §§2.1 and 2.2; Tau Ceti `Geometry/Symplectic/Hamiltonian/CentralForce/Oscillation`,
+`Geometry/Symplectic/Hamiltonian/CentralForce/RadialAction` and
+`Geometry/Symplectic/Hamiltonian/CentralForce/TurningPoint`; Mathlib `Function.Periodic`.
 
 **Checks.**
 
 - `x(t) = a cos(ωt)` with `U = ω²x²/2`: least period `2π/ω`, independent of `a`.
 - The energy must be regular: in the well `U = 1 + (x − 1)³` for `x ≥ 0`, `U = −x` for `x < 0` of
-  §2.2, `x = 1` is a constant solution of energy `1`, which has no least period.
+  §2.2, `x = 1` is a constant solution of energy `1`, which has no least period. So uniqueness up to
+  a translation of time fails at this energy too. Only the well near `x = 1` matters here, and the
+  corner at `0` can be smoothed.
 - The number `T(E)/2` is the time between turning points and not a period.
 
 ## Layer 3: critical energies
@@ -264,20 +285,26 @@ point. This gives uniqueness, and with the substitution `dt = dx/x′` the time 
 Let `U` be twice continuously differentiable near `x₀` with `k = U″(x₀) > 0`.
 
 - **Small oscillations** (`tendsto_wellPeriod_bottom`). `T(E) → 2π/√k` as `E ↓ U(x₀)`, through
-  energies above the bottom, and `T_f(E)/T(E) → f(x₀)` for `f` continuous near `x₀`.
+  energies above the bottom.
+- **Averages at the bottom.** `T_f(E)/T(E) → f(x₀)` as `E ↓ U(x₀)`, for `f` continuous near `x₀`.
 - **Quadratic coordinate.** If `U` is analytic near `x₀`, there is an analytic function `X` near `0`
   with `X(0) = x₀`, `X′(0) > 0` and `U(X(z)) = U(x₀) + z²`. So `x±(E) = X(±√(E − U(x₀)))`. Route:
   `U(x) − U(x₀) = (x − x₀)²h(x)` with `h` analytic and `h(x₀) = k/2`; invert `(x − x₀)√(h(x))`.
 - **Analyticity** (`exists_analyticAt_wellPeriod`). If `U` is analytic near `x₀`, there is a
   function that is analytic at `U(x₀)` and equal to `T(E)` for `E > U(x₀)` close to `U(x₀)`. Its
   value at `U(x₀)` is `2π/√k`. Route: with `e = E − U(x₀)`,
-  `T(E) = √2 ∫_{−π/2}^{π/2} X′(√e sin t) dt`, and only the even powers in the series of `X′`
-  contribute.
+  `T(E) = √2 ∫_{−π/2}^{π/2} X′(√e sin t) dt`. The function `z ↦ ∫_{−π/2}^{π/2} X′(z sin t) dt` is
+  analytic at `0`, by Tau Ceti's `AnalyticAt.intervalIntegral_comp`, and even, so it is an analytic
+  function of `z²`.
 - **The first correction.** If `U` is of class `C⁴` near `x₀`, then, as `e = E − U(x₀) ↓ 0`,
   `T(E) = (2π/√k)(1 + (5U₃² − 3U₂U₄)/(24U₂³) · e + o(e))`, where `U_j` is the derivative of order
-  `j` at `x₀`.
+  `j` at `x₀`. Route: put `z(x) = √(U(x) − U(x₀))` for `x ≥ x₀` and `z(x) = −√(U(x) − U(x₀))` for
+  `x < x₀`, so that `z′ = |U′|/(2|z|)` for `x ≠ x₀`. Taylor's formula for `U` and `U′` gives
+  `X′(z) = a₀ + a₁z + a₂z² + o(z²)` for the inverse function `X`, with `a₀ = √(2/U₂)`. The formula
+  for `T` of the previous target holds for this `X`, so `T(E) = √2 (πa₀ + (π/2)a₂e + o(e))`.
 
-*Needs:* §§2.1, 2.2 and 2.3; Mathlib `AnalyticAt`, `HasStrictFDerivAt.toOpenPartialHomeomorph`.
+*Needs:* §§2.1, 2.2 and 2.3; Mathlib `HasStrictFDerivAt.toOpenPartialHomeomorph`,
+`OpenPartialHomeomorph.analyticAt_symm`; Tau Ceti `Analysis/Analytic/IntervalIntegral`.
 
 **Checks.**
 
@@ -299,11 +326,16 @@ converges.
 - **Both sides** (`tendsto_integral_inv_sqrt_add_log`). As `ε → 0+`,
   `∫_{V > ε} (V − ε)^(−1/2) dy = (2k)^(−1/2) log(1/ε) + C + o(1)` and
   `∫_0^L (V + ε)^(−1/2) dy = (2k)^(−1/2) log(1/ε) + C + o(1)`. Route: compare with `V = ky²/2`, for
-  which the integrals are `(2/k)^(1/2) arcosh(L√(k/(2ε)))` and `(2/k)^(1/2) arsinh(L√(k/(2ε)))`. The
-  substitution `V = ku²/2`, of class `C²` in `y`, reduces the difference to an integral with a
-  bounded factor.
+  which the integrals are `(2/k)^(1/2) arcosh(L√(k/(2ε)))` and `(2/k)^(1/2) arsinh(L√(k/(2ε)))`.
+  Choose `δ > 0` with `V′ > 0` on `(0, δ]`. On `[δ, L]` the function `V` has a positive lower bound,
+  and both integrands converge uniformly to `V^(−1/2)`, which contributes `∫_δ^L V^(−1/2) dy`, the
+  difference between `C` for `L` and for `δ`. On `[0, δ]` use the substitution `V = ku²/2`, where
+  `u` is of class `C²` in `y` with `u′(0) = 1`. The integrals become those of the comparison with
+  the factor `y′(u)`, and `y′(u) − 1` is at most a multiple of `u`. So the integrals with the factor
+  `y′(u) − 1` converge, by dominated convergence, to `(2/k)^(1/2) ∫ (y′(u) − 1)/u du`.
 - **The leading term.** If `V` is only of class `C²`, both integrals divided by `log(1/ε)` tend to
-  `(2k)^(−1/2)`.
+  `(2k)^(−1/2)`. Route: the same cut at `δ`. With `Y` the inverse of `V` on `(0, δ]`,
+  `Y′(v)√(2kv) → 1` as `v → 0`, so the integrals over `(0, δ]` are asymptotic to those for `ky²/2`.
 - **Divergence of the period.** Let `U` be of class `C³` up to the ends of the well, let one end be
   a nondegenerate maximum `x₁` of `U` with `U″(x₁) = −κ` and `U(x₁) = E₁`, and let `U` take the
   value `E₁` at the other end with derivative not zero. Then
@@ -321,6 +353,8 @@ converges.
   `V = ky²/2` the integral in `C` vanishes.
 - `V = 1 − cos y`, `L = 2`: `C = 1.595637`. At `ε = 10^(−4)` the two integrals plus `2^(−1/2) log ε`
   are `1.595707` and `1.595566`.
+- `V` need not be increasing: for `V = y²((y − 1)² + 0.1)` and `L = 2`, `C = 3.653521`, and at
+  `ε = 10^(−8)` the first integral plus `(2k)^(−1/2) log ε`, with `k = 2.2`, is `3.653521`.
 - Pendulum: `T(2 − ε) = 2 log(32/ε) + o(1)`, in agreement with `4K(√(1 − ε/2))` and
   `K = log(4/√(1 − k²)) + o(1)` of EllipticIntegrals §3.1. At `ε = 10^(−6)` the values are
   `34.562493` and `34.562497`.
@@ -465,23 +499,25 @@ The formula is in Landau–Lifshitz, §12, pp. 27–29, with the conclusion for 
 
 - `T(s) = s^(−1/2)`: the integral is `π` for every `E`, and there is no well. Here `√s · T(s)` does
   not tend to `0`.
-- `T(s) = s^(−1/4)`: the width is a multiple of `E^(1/4)`, and the well is a multiple of `x⁴`.
-- Every positive nondecreasing continuous `T` that is bounded near `0` is the period of a well.
+- `T(s) = s^(−1/4)`: the width is a multiple of `E^(1/4)`, and the even well is a multiple of `x⁴`.
+- Every positive nondecreasing continuous `T` is the period of a well.
 
 ## Layer 5: integrals over balls of functions of `|v|²`
 
 ### 5.1 The integral as a fractional integral
 
 For a function `G` on `[0, ψ]` put `r(φ) = ∫_{|v|²/2 < φ} G(φ − |v|²/2) dv`, an integral over a ball
-in `ℝ^d`, for `0 < φ ≤ ψ`. In kinetic theory `G(φ − |v|²/2)` is a stationary distribution of
-velocities in a potential `−φ`, and `r` is its density as a function of the potential.
+in `ℝ^d`, for `d ≥ 1` and `0 < φ ≤ ψ`. In kinetic theory `G(φ − |v|²/2)` is a stationary
+distribution of velocities in a potential `−φ`, and `r` is its density as a function of the
+potential.
 
 - **The formula** (`integral_energy_eq`). For `φ > 0` and `G` continuous on `[0, φ]`,
   `∫ G(φ − |v|²/2) dv = ((2π)^(d/2)/Γ(d/2)) ∫_0^φ (φ − y)^(d/2−1) G(y) dy`, the first integral over
-  `|v|²/2 < φ`. So `r` is `(2π)^(d/2)` times the fractional integral of order `d/2` of `G`. The same
-  formula holds in `[0, ∞]` for measurable `G ≥ 0`, and for integrable `G` on `(0, ψ)` it holds for
-  almost every `φ`. Route: Mathlib's `MeasureTheory.integral_fun_norm_addHaar` reduces the integral
-  to one over the radius `ρ = |v|`, and `y = φ − ρ²/2` gives the right side.
+  `|v|²/2 < φ`. So `r` is `(2π)^(d/2)` times the fractional integral of order `d/2` of `G`. Route:
+  Mathlib's `MeasureTheory.integral_fun_norm_addHaar` reduces the integral to one over the radius
+  `ρ = |v|`, and `y = φ − ρ²/2` gives the right side.
+- **Measurable and integrable functions.** The same formula holds in `[0, ∞]` for measurable
+  `G ≥ 0`, and for integrable `G` on `(0, ψ)` it holds for almost every `φ`. The route is the same.
 - **Stationarity.** If `Φ : ℝ^d → ℝ` is differentiable and `x′ = v`, `v′ = ∇Φ(x)`, then
   `Φ(x) − |v|²/2` is constant.
 
@@ -497,9 +533,9 @@ velocities in a potential `−φ`, and `r` is its density as a function of the p
 ### 5.2 The function from its integrals
 
 - **Uniqueness** (`eqOn_of_integral_energy_eq`). If `ψ > 0`, and `G₁` and `G₂` are continuous on
-  `[0, ψ]` and have the same integrals `r(φ)` for `0 < φ < ψ`, they are equal. If they are only
-  integrable on `(0, ψ)`, and the integrals agree for almost every `φ`, they are equal almost
-  everywhere.
+  `[0, ψ]` and have the same integrals `r(φ)` for `0 < φ < ψ`, they are equal.
+- **Uniqueness for integrable functions.** If `G₁` and `G₂` are integrable on `(0, ψ)`, and the
+  integrals agree for almost every `φ`, they are equal almost everywhere.
 - **Dimension one.** If `r` is absolutely continuous on `[0, ψ]`, then
   `G(y) = (π√2)⁻¹ (r(0)y^(−1/2) + ∫_0^y r′(s)(y − s)^(−1/2) ds)` is integrable on `(0, ψ)`, its
   integrals are `r(φ)` for almost every `φ`, and it is the only such function up to null sets.
@@ -508,7 +544,9 @@ velocities in a potential `−φ`, and `r` is its density as a function of the p
   almost everywhere equal to a continuous function on `[0, ψ]`: the first term is unbounded at `0`.
 - **Dimension three.** If `r` is of class `C¹` with `r(0) = 0`, then
   `G(y) = (2√2 π²)⁻¹ d/dy ∫_0^y r′(s)(y − s)^(−1/2) ds` almost everywhere, whenever a solution
-  integrable on `(0, ψ)` exists.
+  integrable on `(0, ψ)` exists. Route: by the composition law `r′ = (2π)^(3/2) I^(1/2) G` almost
+  everywhere, with the fractional integral `I^(1/2)` of order one half, and the formula is its left
+  inverse.
 
 The case `d = 1` occurs in the construction of Bernstein–Greene–Kruskal waves, Davidson §4.3, pp.
 75–76, (90)–(93).
@@ -583,8 +621,8 @@ Boundaries with other roadmaps:
 - AsymptoticExpansions owns Laplace's method, stationary phase and the Morse lemma in integral form
   (§5.8). The analytic coordinate of §3.1 is for one variable.
 - PoincareBendixson owns periodic orbits of general flows.
-- FluidMechanicsAndKineticTheoryDictionary owns the equations of kinetic theory, which are not used
-  in Layer 5.
+- FluidMechanicsAndKineticTheoryDictionary owns the collisional kinetic equations (Layer 6), which
+  are not used in Layer 5.
 
 Not treated: several degrees of freedom, monotonicity criteria for the period, quantization,
 adiabatic invariance, passage through a separatrix, and stability of the inversion under errors in
@@ -599,24 +637,35 @@ the data.
   `MeasureTheory.Measure.map`, `MeasureTheory.Measure.withDensity`,
   `MeasureTheory.Measure.prod_apply`, `MeasureTheory.integral_fun_norm_addHaar`,
   `EuclideanSpace.volume_ball`.
-- `Complex.betaIntegral`, `Real.Gamma`, `Real.arsinh`.
+- `Complex.betaIntegral`, `Real.Gamma`, `Real.arsinh`, `Real.volume_Ioo`, `intermediate_value_Icc`,
+  `Function.Periodic`.
 - `IntervalIntegrable.ae_hasDerivAt_integral`, `hasDerivAt_integral_of_dominated_loc_of_deriv_le`,
   `hasFDerivAt_integral_of_dominated_loc_of_lip'`,
   `MeasureTheory.tendsto_integral_filter_of_dominated_convergence`,
   `MeasureTheory.integral_image_eq_integral_abs_deriv_smul`.
-- `ContDiffAt.toOpenPartialHomeomorph`, `HasStrictFDerivAt.toOpenPartialHomeomorph`: §§2.1 and 3.1.
+- `ContDiffOn.parametric_integral` (§2.2).
+- `ContDiffAt.toOpenPartialHomeomorph`, `HasStrictFDerivAt.toOpenPartialHomeomorph`,
+  `OpenPartialHomeomorph.analyticAt_symm`: §§2.1 and 3.1.
 
 ### From Tau Ceti
 
 - `Geometry/Symplectic/Hamiltonian/CentralForce/Oscillation`: periodicity of radial motion between
-  simple turning points, and the two monotone parts of one oscillation (§2.4).
+  simple turning points, the passage through the inner turning point, and the two monotone parts of
+  one oscillation (§2.4).
+- `Geometry/Symplectic/Hamiltonian/CentralForce/TurningPoint`:
+  `TauCeti.intervalIntegrable_div_absRadialMomentum`, convergence of the time integral at simple
+  turning points (§2.2), and `TauCeti.sub_eq_integral_div_absRadialMomentum`, the time between two
+  radii as an integral (§2.4).
+- `Analysis/Analytic/IntervalIntegral`: `AnalyticAt.intervalIntegral_comp`, analyticity of an
+  integral of an analytic function along contractions (§3.1).
 - `Geometry/Symplectic/Hamiltonian/CentralForce/RadialAction`: the definition `TauCeti.radialPeriod`
   (§2.4).
 
 ### From TauCetiRoadmap.FractionalIntegralsAndAbelIntegralEquations
 
 - §1.1: the integral of order `α` on an interval (§5.1); §1.2: the composition law; §2.1:
-  injectivity; §3.1: the solution of Abel's equation for absolutely continuous data (§5.2).
+  injectivity and the left inverse; §3.1: the solution of Abel's equation for absolutely continuous
+  data (§5.2).
 
 ### From TauCetiRoadmap.EllipticIntegrals
 
@@ -632,8 +681,8 @@ the data.
 
 ## Prior formalization
 
-The Lean project lean-plasma (Braams, Apache 2.0) proves the following without `sorry`. Module names
-are relative to `Alpha/`.
+The Lean project lean-plasma (Braams, Apache 2.0), at commit `800389f`, proves the following without
+`sorry`. Module names are relative to `Alpha/`.
 
 - `Mathematics/ForMathlib/AbelTransform`: §1.1 for order one half and functions on an interval, and
   the inversion for continuous functions.
@@ -643,7 +692,7 @@ are relative to `Alpha/`.
   simple zeros, and the leading term in §3.2 below the maximum.
 - `Mathematics/ForMathlib/AnalyticMaximum`: the quadratic coordinate of §3.1, at a maximum.
 - `Plasma/KineticEquation/TrappedParticles` and `Plasma/KineticEquation/SinusoidalWell`: §5.2 for
-  `d = 1` and its first Check.
+  `d = 1` and its Check on a sinusoidal potential.
 
 ## References
 

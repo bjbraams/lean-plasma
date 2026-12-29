@@ -6,11 +6,14 @@ import Mathlib
 This file is not the roadmap: the roadmap is `README.md`, which is definitive. The file gives
 suggested forms of the headlines that carry a Lean name there, each with every conclusion the README
 attaches to it, and the definitions they need. It is not an exhaustive checklist. The other targets
-are stated in the README in prose: the consequence of the Riccati inequality in §1.1, the uniqueness
-of the outer solution in §4.2 and the monotonicity in §4.4 are corollaries of headlines given here.
+are stated in the README in prose: the solutions with given data in §1.1, which are Tau Ceti's
+linear theory for the system of `v` and `f v'`, and the consequence of the Riccati inequality in
+§1.1, the uniqueness of the outer solution in §4.2 and the monotonicity in §4.4, which are
+corollaries of headlines here.
 
 The proofs use Tau Ceti's Hardy inequalities and its linear equations with integrable coefficients.
-No statement needs a Tau Ceti name, so only Mathlib is imported.
+No statement needs a Tau Ceti name, so only Mathlib is imported; the README names the Tau Ceti
+results by module. The `#check` lines after a theorem name Mathlib results that its route uses.
 -/
 
 noncomputable section
@@ -62,6 +65,9 @@ theorem exists_isTrial_approx {w w' : ℝ → ℝ} {c d c' d' : ℝ} (hcd : c �
     (hwd : ∀ x ≥ d, w x = 0) {η : ℝ} (hη : 0 < η) :
     ∃ φ, IsTrial φ c' d' ∧ (∀ x, |φ x - w x| < η) ∧ ∫ x, (deriv φ x - w' x) ^ 2 < η := by
   sorry
+
+#check @intervalIntegral.integral_eq_sub_of_hasDerivAt
+#check @MeasureTheory.MemLp.exists_hasCompactSupport_eLpNorm_sub_le
 
 /-- §1.2 -/
 theorem isNonneg_iff_ne_zero (hab : a < b) (hf : ContinuousOn f (Ico a b))
@@ -205,10 +211,12 @@ theorem isNonneg_iff_small_solution_ne_zero {α M : ℝ} (hf : ContinuousOn f (I
 
 /-- §3.3 -/
 theorem isNonneg_iff_left_and_right {c M : ℝ} (hc : c ∈ Ioo a b) (hf : ContinuousOn f (Ioo a b))
-    (hf0 : ∀ x ∈ Ioo a b, 0 ≤ f x) (hfM : ∀ x ∈ Ioo a b, f x ≤ M * |x - c|)
+    (hfM : ∀ᶠ x in 𝓝 c, |f x| ≤ M * |x - c|)
     (hg : ContinuousOn g (Ioo a b)) :
     IsNonneg f g a b ↔ IsNonneg f g a c ∧ IsNonneg f g c b := by
   sorry
+
+#check @Real.smoothTransition
 
 /-! ## Layer 4: a simple pole of the potential -/
 

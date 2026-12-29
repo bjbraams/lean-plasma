@@ -126,3 +126,19 @@ proved declaration. `check_sections.py --strict` reports nothing.
   differential forms on manifolds.
 - The routes of §§4.1 and 4.3 were reread but have no
   source.
+
+## Pre-review and submission, 29 December 2026
+
+Main is at `35371276c7f`, with Tau Ceti `9843f4f` (Lean and Mathlib unchanged). An independent
+reviewer found no false headline and no wrong sign or number. All findings were applied:
+- §2.1 no longer asks for a positive determinant; §5.1 (volume) asks for `J ≥ 0`;
+- hypotheses of §4.3 and the bullet on whole sublevel sets in §4.1 agree with Lean;
+- `∂ₜDX` is Tau Ceti's `TauCeti.hasDerivAt_fderiv_slice_of_contDiffAt_velocity` in §§2.1 and 3.3,
+  but not in §3.1, where the velocity is not `C¹` in the time;
+- Kelvin's and Cauchy's theorems for Euler flows are in Tau Ceti; consumers and Scope say so.
+
+Not applied: the reviewer proved `dv_adjugate_mulVec` and `fluxDensity_comp_eq`, about 35 lines each.
+They stay targets, since a proof in `Suggested.lean` does not put them in the library. The proofs are
+in `proofs-short-targets.lean` here, for later use.
+
+The cofactor form of Piola's identity (`FDeriv/Cofactor`) is still not at the pin.

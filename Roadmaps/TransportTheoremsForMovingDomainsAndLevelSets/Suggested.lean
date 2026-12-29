@@ -7,7 +7,8 @@ import TauCeti.Analysis.Calculus.FDeriv.Adjugate
 The roadmap is `README.md`, and it is definitive. This file gives suggested Lean forms of the
 statements that carry a Lean name there. It is not an exhaustive checklist: the other statements
 of the README are targets as well. The one declaration with a proof is the form of Tau Ceti's
-identity that §1.1 uses.
+identity that §1.1 uses. The `#check` lines after a theorem name the Mathlib results that its proof
+route uses; the results of Tau Ceti are named by module in the README.
 -/
 
 noncomputable section
@@ -70,6 +71,8 @@ theorem dv_adjugate_mulVec {X a : (ι → ℝ) → ι → ℝ} {z : ι → ℝ} 
     dv (fun z ↦ (jacobian X z).adjugate *ᵥ a (X z)) z = (jacobian X z).det * dv a (X z) := by
   sorry
 
+#check @Matrix.mul_adjugate
+
 /-- §1.2 -/
 theorem hasDerivAt_det_jacobian {X : ℝ → (ι → ℝ) → ι → ℝ} {t : ℝ} {z : ι → ℝ}
     (hX : ContDiffAt ℝ 2 (Function.uncurry X) (t, z)) :
@@ -97,11 +100,14 @@ theorem hasDerivAt_integral_image {X u : ℝ → (ι → ℝ) → ι → ℝ} {S
     (hKU : K ⊆ U) (hXW : ∀ t ∈ S, ∀ z ∈ U, (t, X t z) ∈ W)
     (hX : ContDiffOn ℝ 1 (Function.uncurry X) (S ×ˢ U)) (hu : ContDiffOn ℝ 1 (Function.uncurry u) W)
     (hXu : ∀ t ∈ S, ∀ z ∈ U, HasDerivAt (fun s ↦ X s z) (u t (X t z)) t)
-    (hinj : ∀ t ∈ S, InjOn (X t) K) (hdet : ∀ t ∈ S, ∀ z ∈ K, 0 < (jacobian (X t) z).det)
+    (hinj : ∀ t ∈ S, InjOn (X t) K)
     {f : ℝ → (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 1 (Function.uncurry f) W) {t : ℝ} (ht : t ∈ S) :
     HasDerivAt (fun t ↦ ∫ x in X t '' K, f t x)
       (∫ x in X t '' K, (deriv (fun s ↦ f s x) t + dv (fun y ↦ f t y • u t y) x)) t := by
   sorry
+
+#check @MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul
+#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
 
 /-! ## Layer 3: moving hypersurfaces and curves -/
 
@@ -137,6 +143,10 @@ theorem hasDerivAt_integral_pullback_cube (hS : IsOpen S) (hW : IsOpen W) (hX : 
               (fun j ↦ fderiv ℝ (X t) (Function.update z i 0) (Pi.single j 1)) i
               (V t (Function.update z i 0))))) t := by
   sorry
+
+#check @ContDiffBump
+#check @MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable
+#check @intervalIntegral.integral_hasDerivAt_right
 
 /-- §3.1. The integral of a form over a moving torus. -/
 theorem hasDerivAt_integral_pullback (hS : IsOpen S) (hW : IsOpen W) (hX : IsMotion X V S)
@@ -174,6 +184,8 @@ theorem hasDerivAt_circulation {E : Type*} [NormedAddCommGroup E] [InnerProductS
         ⟪fderiv ℝ (A t) (γ t s) (deriv (γ t) s), V t s⟫)) t := by
   sorry
 
+#check @intervalIntegral.integral_eq_sub_of_hasDerivAt
+
 /-- §3.3 -/
 theorem det_smul_eq_jacobian_mulVec {X u a : ℝ → (ι → ℝ) → ι → ℝ} {S : Set ℝ} {U : Set (ι → ℝ)}
     {W : Set (ℝ × (ι → ℝ))} (hS : IsOpen S) (hS' : S.OrdConnected) (h0 : 0 ∈ S) (hU : IsOpen U)
@@ -187,6 +199,8 @@ theorem det_smul_eq_jacobian_mulVec {X u a : ℝ → (ι → ℝ) → ι → ℝ
           fderiv ℝ (u t) (X t z) (a t (X t z)) - dv (u t) (X t z) • a t (X t z) := by
   sorry
 
+#check @ODE_solution_unique_of_mem_Ioo
+
 /-- §3.3 -/
 theorem fluxDensity_comp_eq {Y : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ}
     {Z : (Fin n → ℝ) → Fin (n + 1) → ℝ} {y : Fin n → ℝ} (hY : DifferentiableAt ℝ Y (Z y))
@@ -194,6 +208,8 @@ theorem fluxDensity_comp_eq {Y : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ}
     (hv : (jacobian Y (Z y)).det • v' = jacobian Y (Z y) *ᵥ v) :
     fluxDensity (Y ∘ Z) y v' = fluxDensity Z y v := by
   sorry
+
+#check @Matrix.det_mul
 
 /-! ## Layer 4: level sets -/
 
@@ -220,6 +236,9 @@ theorem continuousAt_levelIntegral [Nontrivial E] {Φ f : ℝ → E → ℝ} {S 
     {t c : ℝ} (ht : t ∈ S) (hc : c ∈ Ioo α β) (hreg : ∀ x, Φ t x = c → gradient (Φ t) x ≠ 0) :
     ContinuousAt (fun p : ℝ × ℝ ↦ levelIntegral (Φ p.1) (f p.1) p.2) (t, c) := by
   sorry
+
+#check @HasStrictFDerivAt.implicitFunction
+#check @SmoothPartitionOfUnity
 
 section Fixed
 
@@ -297,7 +316,7 @@ def shellJacobian (X : ℝ → (Fin n → ℝ) → Fin (n + 1) → ℝ) (r : ℝ
 /-- §5.1 -/
 theorem hasDerivAt_volume_shell {X : ℝ → (Fin n → ℝ) → Fin (n + 1) → ℝ} {I : Set ℝ} (hI : IsOpen I)
     (hI' : I.OrdConnected) (hX : ContDiffOn ℝ 1 (Function.uncurry X) (I ×ˢ univ))
-    (hJ : ∀ r ∈ I, ∀ z, 0 < shellJacobian X r z)
+    (hJ : ∀ r ∈ I, ∀ z, 0 ≤ shellJacobian X r z)
     (hinj : InjOn (fun p : ℝ × (Fin n → ℝ) ↦ X p.1 p.2) (I ×ˢ univ.pi fun _ ↦ Ico 0 1))
     {r₀ r : ℝ} (h₀ : r₀ ∈ I) (h₁ : r ∈ I) (hr : r₀ < r) :
     HasDerivAt (fun r ↦ volume.real ((fun p : ℝ × (Fin n → ℝ) ↦ X p.1 p.2) ''

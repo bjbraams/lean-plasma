@@ -132,3 +132,15 @@ other numbers were not recomputed in this revision.
   Riemann–Liouville, Abel integral equation, potential well, period): none overlaps.
 - The arguments for §3.2 (class `C³`) and for the precise
   condition in §4.4 were reread but have no source.
+
+## Pre-review and submission, 29 December 2026
+
+Main is at `35371276c7f`, with Tau Ceti `9843f4f` (Lean and Mathlib unchanged). An independent
+reviewer found no false Lean statement and no wrong number. All findings were applied:
+- conclusions that the Lean theorems do not have are now bullets of their own (§§2.2, 2.3, 2.4, 3.1,
+  5.1, 5.2); `exists_analyticAt_wellPeriod` has the value at the bottom as a conjunct;
+- §2.3, area: for energies of the well only (`x²/(1+x²)` at `E = 2` is a Check);
+- routes completed: the first correction (§3.1), the cut at `δ` in §3.2, analytic dependence (§2.2);
+- suppliers: `ContDiffOn.parametric_integral`, `OpenPartialHomeomorph.analyticAt_symm`,
+  `AnalyticAt.intervalIntegral_comp`, and the module `CentralForce/TurningPoint`;
+- `#check` lines follow the theorem they serve.
