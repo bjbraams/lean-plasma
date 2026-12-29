@@ -1,5 +1,6 @@
 import Mathlib
 import TauCeti.Analysis.InnerProductSpace.LaxMilgram
+import TauCeti.Analysis.InnerProductSpace.LinearPMap.ClosedForm.Basic
 import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 
 /-!
@@ -9,17 +10,11 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Basic
 definitions and of the headline theorems that carry a Lean name; it is not an exhaustive checklist,
 and the targets that the README states without a Lean name are targets of the same standing.
 
-Three facts have their proofs here, to be moved as they stand: `isCoercive_flip`, `isCoercive_add`
-and `inner_response_flip`. Among the targets in prose are the diagonalization for Maxwell molecules
-(§1.1), which needs the polar basis of HermiteExpansionsInPolarCoordinates; the operators on the
-finite-energy space and their harmonic components (§1.5), and with them the coefficients of §3.4,
-whose Hilbert spaces have to be constructed first; and the transport tensors (§3.3).
-
-The README also uses, from Mathlib and Tau Ceti, `ContinuousLinearMap.closedFormOperator`,
-`ContinuousLinearMap.norm_ringInverse_apply_le_of_coercive`,
-`InnerProductSpace.formSolutionOperator`, `IsCoercive.continuousLinearEquivOfBilin`,
-`LinearIsometryEquiv`, `Matrix.trace`, `MeasureTheory.Measure.toSphere`, `Polynomial.hermite`,
-`Submodule.orthogonal`, `fourierIntegral_gaussian` and `gronwallBound`.
+Among the targets in prose are the diagonalization for Maxwell molecules (§1.1), which needs the
+polar basis of HermiteExpansionsInPolarCoordinates; the finite energy of polynomials, the operators
+on the finite-energy space and their harmonic components (§1.5); and the coefficients of Layer 2,
+whose Hilbert spaces have to be constructed first and which are transport tensors of
+LinearResponseOfCoerciveForms.
 -/
 
 namespace TauCetiRoadmap.LinearizedCollisionOperatorsAndLinearTransport
@@ -112,6 +107,10 @@ structure IsOrthogonalPerturbation (M h : EuclideanSpace ℝ (Fin d) → ℝ) : 
   integrable_sq : Integrable fun v => h v ^ 2 * M v
   /-- The function is orthogonal to the collision invariants. -/
   integral_eq_zero : ∀ x, ∫ v, h v * collisionInvariant (fun _ : Unit => 1) x () v * M v = 0
+
+-- The Gaussian factor of the Fourier transforms in the diagonalization for Maxwell molecules
+-- (README §1.1), from which the constants of the next two theorems are computed.
+#check @fourier_gaussian_innerProductSpace'
 
 /-- **The spectral gap of the linearized Boltzmann operator for Maxwell molecules**
 (README §1.2), for one gas of unit density. The constant is half the momentum-transfer integral of
@@ -223,6 +222,22 @@ theorem landauForm_ge_weighted (hd : 2 ≤ d) {β : ℝ} (hβ : 0 < β) (u : Euc
           fun _ => G := by
   sorry
 
+/-- **A form core of the Landau form** (README §1.4): for the weight `s ^ γ`, a function of finite
+energy is approximated by smooth compactly supported functions, in the Gaussian `L²` and for the
+form. -/
+theorem exists_landauForm_sub_lt (hd : 2 ≤ d) {β : ℝ} (hβ : 0 < β) (u : EuclideanSpace ℝ (Fin d))
+    {γ : ℝ} (hγ : -(d : ℝ) ≤ γ) (hγ' : γ ≤ 1) {h : EuclideanSpace ℝ (Fin d) → ℝ}
+    {G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hh : AEStronglyMeasurable h)
+    (hh' : Integrable fun v => h v ^ 2 * maxwellian 1 1 β u v)
+    (hG : TauCeti.HasWeakFDerivOn volume ⊤ h fun v => innerSL ℝ (G v))
+    (hfin : landauForm (ι := Unit) (fun _ => 1) (fun _ _ s => s ^ γ) (fun _ => maxwellian 1 1 β u)
+      (fun _ => G) ≠ ∞) {ε : ℝ} (hε : 0 < ε) :
+    ∃ k : EuclideanSpace ℝ (Fin d) → ℝ, ContDiff ℝ (⊤ : ℕ∞) k ∧ HasCompactSupport k ∧
+      ∫ v, (h v - k v) ^ 2 * maxwellian 1 1 β u v < ε ∧
+      landauForm (ι := Unit) (fun _ => 1) (fun _ _ s => s ^ γ) (fun _ => maxwellian 1 1 β u)
+        (fun _ v => G v - gradient k v) < ENNReal.ofReal ε := by
+  sorry
+
 /-- **No spectral gap for soft potentials** (README §1.4): for the Landau form with the weight
 `s ^ γ`, `γ < -2`, which includes the Coulomb interaction in dimension three. -/
 theorem landauForm_no_gap {β : ℝ} (hβ : 0 < β) (u : EuclideanSpace ℝ (Fin d)) {γ : ℝ}
@@ -234,98 +249,10 @@ theorem landauForm_no_gap {β : ℝ} (hβ : 0 < β) (u : EuclideanSpace ℝ (Fin
         ENNReal.ofReal (c * ∫ v, h v ^ 2 * maxwellian 1 1 β u v) := by
   sorry
 
-/-! ## Layer 2: the response of a coercive form -/
-
-section Response
-
-variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-
-/-- The form with its arguments exchanged is coercive (README §2.1). -/
-theorem isCoercive_flip {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B) : IsCoercive B.flip :=
-  let ⟨c, hc, h⟩ := hB
-  ⟨c, hc, fun x => h x⟩
-
-/-- A skew part does not affect coercivity (README §2.1). -/
-theorem isCoercive_add {A M : V →L[ℝ] V →L[ℝ] ℝ} (hA : IsCoercive A) (hM : ∀ x, M x x = 0) :
-    IsCoercive (A + M) :=
-  let ⟨c, hc, h⟩ := hA
-  ⟨c, hc, fun x => by simpa [hM x] using h x⟩
-
-variable [CompleteSpace V]
-
-/-- **Reciprocity** (README §2.2): the response operators of a form and of the form with its
-arguments exchanged are adjoint. For `B = A + M` with `A` symmetric and `M` skew the second form
-is `A - M`. The response operator of `B` is `IsCoercive.solutionOfInner`. -/
-theorem inner_response_flip {B : V →L[ℝ] V →L[ℝ] ℝ} (hB : IsCoercive B)
-    (a b : V) : ⟪a, hB.solutionOfInner b⟫ = ⟪b, (isCoercive_flip hB).solutionOfInner a⟫ := by
-  have h := (isCoercive_flip hB).apply_solutionOfInner_eq_inner a (hB.solutionOfInner b)
-  rw [← h, ContinuousLinearMap.flip_apply, hB.apply_solutionOfInner_eq_inner]
-
-/-- **A skew part lowers the diagonal response** (README §2.3). -/
-theorem inner_response_add_le {A M : V →L[ℝ] V →L[ℝ] ℝ} (hA : IsCoercive A)
-    (hAs : ∀ x y, A x y = A y x) (hM : ∀ x, M x x = 0) (b : V) :
-    ⟪b, (isCoercive_add hA hM).solutionOfInner b⟫ ≤ ⟪b, hA.solutionOfInner b⟫ := by
-  sorry
-
-/-- **The maximum principle with a skew part** (README §2.3). The vector `y` represents the
-functional `M x` in the inner product `A`. -/
-theorem isGreatest_inner_response {A M : V →L[ℝ] V →L[ℝ] ℝ} (hA : IsCoercive A)
-    (hAs : ∀ x y, A x y = A y x) (hM : ∀ x, M x x = 0) (b : V) :
-    IsGreatest {q : ℝ | ∃ x y, (∀ z, A y z = M x z) ∧ q = 2 * ⟪b, x⟫ - A x x - A y y}
-      ⟪b, (isCoercive_add hA hM).solutionOfInner b⟫ := by
-  sorry
-
-end Response
-
-/-! ## Layer 3: rotations about an axis -/
-
-/-- The cross product of `ℝ³` on `EuclideanSpace ℝ (Fin 3)`. -/
-noncomputable def cross (e v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
-  WithLp.toLp 2 (crossProduct (WithLp.ofLp e) (WithLp.ofLp v))
-
-/-- **Linear maps of vectors that commute with the rotations about an axis** (README §3.1). -/
-theorem commute_rotations_iff {e : EuclideanSpace ℝ (Fin 3)} (he : ‖e‖ = 1)
-    (L : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) :
-    (∀ R : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3),
-        LinearMap.det (R.toLinearEquiv : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] _) = 1 → R e = e →
-          ∀ v, L (R v) = R (L v)) ↔
-      ∃! κ : Fin 3 → ℝ, ∀ v, L v =
-        κ 0 • (⟪e, v⟫ • e) + κ 1 • (v - ⟪e, v⟫ • e) + κ 2 • cross e v := by
-  sorry
-
-/-- The matrix `K` of the map `v ↦ e × v`. -/
-def axialMatrix (e : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  !![0, -e 2, e 1; e 2, 0, -e 0; -e 1, e 0, 0]
-
-/-- The part of weight `0` about the axis `e` of a symmetric trace-free matrix. -/
-noncomputable def axialPart₀ (e : Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ) :
-    Matrix (Fin 3) (Fin 3) ℝ :=
-  (3 / 2 * (e ⬝ᵥ W *ᵥ e)) • (Matrix.vecMulVec e e - (1 / 3 : ℝ) • 1)
-
-/-- The part of weight `1` about the axis `e` of a symmetric trace-free matrix. -/
-def axialPart₁ (e : Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.vecMulVec e e * W * (1 - Matrix.vecMulVec e e) +
-    (1 - Matrix.vecMulVec e e) * W * Matrix.vecMulVec e e
-
-/-- The part of weight `2` about the axis `e` of a symmetric trace-free matrix. -/
-noncomputable def axialPart₂ (e : Fin 3 → ℝ) (W : Matrix (Fin 3) (Fin 3) ℝ) :
-    Matrix (Fin 3) (Fin 3) ℝ :=
-  (1 - Matrix.vecMulVec e e) * W * (1 - Matrix.vecMulVec e e) +
-    (1 / 2 * (e ⬝ᵥ W *ᵥ e)) • (1 - Matrix.vecMulVec e e)
-
-/-- **The five viscosity coefficients** (README §3.2). A linear map of the symmetric trace-free
-matrices commutes with the rotations about an axis exactly when it is a combination of the three
-weight projections and of two quarter-turns. -/
-theorem commute_rotations_symm_iff {e : Fin 3 → ℝ} (he : e ⬝ᵥ e = 1)
-    {S : Submodule ℝ (Matrix (Fin 3) (Fin 3) ℝ)} (hS : ∀ W, W ∈ S ↔ Wᵀ = W ∧ W.trace = 0)
-    (L : S →ₗ[ℝ] S) :
-    (∀ Q ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, Q *ᵥ e = e → ∀ W W' : S,
-        (W' : Matrix (Fin 3) (Fin 3) ℝ) = Q * W * Qᵀ →
-          (L W' : Matrix (Fin 3) (Fin 3) ℝ) = Q * L W * Qᵀ) ↔
-      ∃! η : Fin 5 → ℝ, ∀ W : S, (L W : Matrix (Fin 3) (Fin 3) ℝ) =
-        η 0 • axialPart₀ e W + η 1 • axialPart₁ e W + η 2 • axialPart₂ e W +
-          η 3 • (axialMatrix e * axialPart₁ e W - axialPart₁ e W * axialMatrix e) +
-          η 4 • (axialMatrix e * axialPart₂ e W) := by
-  sorry
+-- The self-adjoint operator of a form on the space of finite energy, and the operator `G` in the
+-- route for the harmonic components (README §1.5).
+#check @ContinuousLinearMap.closedFormOperator
+#check @ContinuousLinearMap.isSelfAdjoint_closedFormOperator
+#check @InnerProductSpace.formSolutionMap
 
 end TauCetiRoadmap.LinearizedCollisionOperatorsAndLinearTransport

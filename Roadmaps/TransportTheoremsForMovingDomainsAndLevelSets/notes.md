@@ -142,3 +142,9 @@ They stay targets, since a proof in `Suggested.lean` does not put them in the li
 in `proofs-short-targets.lean` here, for later use.
 
 The cofactor form of Piola's identity (`FDeriv/Cofactor`) is still not at the pin.
+
+## First review of pull request 9999, 29 December 2026
+
+F01: §3.3 needs `det DX ≠ 0`, which was only in a proof route. §2.1 has three new targets (derivative
+of the determinant along a `C¹` motion, exponential formula, positivity; the last is proved from the
+second). C01 (hypotheses in §§3.3, 4.2) and N01 (docstrings) are fixed. Now 22 `sorry`, 2 proved.

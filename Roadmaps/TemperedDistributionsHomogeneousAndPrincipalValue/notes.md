@@ -138,3 +138,15 @@ Tau Ceti at the new pin has `principalValueInv` and the Sokhotski–Plemelj limi
 (`TemperedDistribution/PrincipalValue.lean`), which are targets of main's Layer 3.
 
 There are now 17 new theorems with `sorry` and 3 new definitions.
+
+## Scope flag on pull request 9997, 29 December 2026
+
+The first review put the label `possibly-out-of-scope`: §2.4 (two densities) had no published source
+and cited lean-plasma for special cases. With the owner's approval:
+- §2.4 is removed; §§2.5–2.8 are now §§2.4–2.7 (section numbers above are the old ones). 13 new
+  theorems with `sorry`, 38 in the file.
+- Locators are added, read in the books: Mitrea (2nd ed. 2018), Duistermaat–Kolk, Problem 14.60,
+  Hörmander, (3.2.24)′ and Theorems 3.2.4 and 7.1.18. "Proved here" no longer occurs; the README says
+  where a target is more general than its source.
+- Weighted Young inequality, if §2.4 is wanted later: Brandolese, IMRN, Proposition 3.2
+  (arXiv 1202.0718). No source was found for the differentiation and integration by parts rules.

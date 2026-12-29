@@ -5,35 +5,32 @@ CollisionInvariantsHTheoremLinearTransport was split on 28 December 2026, by dec
 The other part is CollisionInvariantsAndHTheorem. The history before the split, with the two reviews and the full list of
 locators and numerical checks, is at the end of this file; section numbers there are the old ones.
 
-## The split
+## Second split, 29 December 2026
 
-- This part has the old §§4.3 to 4.7, now §§1.1 to 1.5; the old Layer 5, now Layer 2; and the
-  old Layer 6, now Layer 3, with the old §6.4 as §3.4. No `core` key.
-- The mathematical text and the Lean statements are those of the undivided draft. New are the
-  overview, the conventions, Scope, consumers, supplier contracts and worked examples of each part.
-- `Suggested.lean` has copies of nine definitions of the other part, unchanged.
+- The former Layer 2 and §§3.1–3.3 are now LinearResponseOfCoerciveForms, which is filed first. The
+  former §3.4 is Layer 2 here. Layer 1 has the old §§4.3 to 4.7 of the undivided draft.
+- Section numbers in the history below are the old ones.
 
 ## Submission
 
-- After CollisionInvariantsAndHTheorem and HermiteExpansionsInPolarCoordinates (pull request 9844) are on main. The
-  README links to both.
-- For the pull request description: `ContinuousLinearMap.exists_mem_sub_mem_orthogonal_of_coercive`
-  is in Tau Ceti after the pin.
-- No `body.md` yet, and no independent reading of the two parts since the split.
-
-- To correct before submission: §1.2 names `fourierIntegral_gaussian`, which is for dimension one;
-  Mathlib has `fourier_gaussian_innerProductSpace'` for `E`.
+- Depends on 9844, 9846 and the pull request of LinearResponseOfCoerciveForms.
+- `sections` fails in CI until these are on main; label `awaiting-dependencies`.
 
 ## Points to verify
 
-- Own arguments, derived by hand only: §1.3 (comparison of the forms), §1.4 (extension of the weighted
-  inequalities to all `h`, form core, absence of a gap), §1.5 (harmonic components). For `γ > 0` the
-  extension in §1.4 uses Grad's estimates for truncated kernels, uniform in the truncation; these were
-  not looked up in a source.
-- §3.4 excludes the Coulomb interaction with a rotation term on the whole space, for lack of a gap. It
-  is the case of most interest for plasma physics.
-- Locators read in the text: Lifshitz–Pitaevskii §9, pp. 27–28, §10, pp. 33–34, §13, pp. 44–46;
-  Baranger–Mouhot, pp. 3, 5, 6, 7; Mouhot, pp. 5, 8, 10. The proofs in the last two were not checked.
+- Own arguments: §1.3 (comparison of the forms), §1.4 (extension to all `h`, form core, absence of a
+  gap), §1.5 (harmonic components). The route of §1.4 for `γ > 0` no longer uses Grad's estimates: it
+  integrates over `|w| ≤ 1`. The bound it needs was tested by sampling for `d = 2, 3`, `|v| ≤ 100`.
+- Layer 2 excludes the Coulomb interaction with a rotation term on the whole space, for lack of a gap.
+- Locators read in the text: Baranger–Mouhot, pp. 3, 5, 6, 7; Mouhot, pp. 5, 8, 10; Mouhot–Strain,
+  p. 8; Lerner and others, pp. 5, 6; Bobylev, pp. 53–59; Lifshitz–Pitaevskii, §§9 and 13.
+
+## Independent review, 29 December 2026
+
+Twelve findings, all applied; no false statement. Added after it: the eigenvalues without cutoff and
+for all Maxwellians (§1.1), which §2.2 uses, and `exists_landauForm_sub_lt` for the form core. The
+reviewer rederived the own arguments listed above by hand and agrees with them. These additions have
+not been read by anyone else.
 
 ## History before the split
 

@@ -119,3 +119,20 @@ For the PR description.
 
 Not checked: the locators were not read again; nothing is proved in Lean. The order-by-order
 canonical construction in §4.2, with the locality of `w` in `λ`, deserves a specialist's reading.
+
+## Revision for submission, 29 December 2026
+
+Pins: Lean 4.37.0-rc1, Mathlib `9a422c5`, Tau Ceti `9843f4f`; 12 `sorry`. An independent reader found
+no false statement and recomputed all numbers.
+
+- *LinearFlowsOnToriAndSmallDivisors is no longer a supplier.* §1.2 uses Tau Ceti's
+  `centeredPrimitive`. The reader proved in Lean the shift identity and the `C¹` dependence on the
+  point. A citation in *Needs* of a roadmap that is not on main fails the `sections` check.
+- *§4.2.* The route by canonical maps used generating functions that no supplier has. It now uses Lie
+  series, and does not need §2.1. Checked with sympy for `h = (2 + λ)I + I²/2`, a `k` with two
+  coefficients, and `N = 2`.
+- *§4.3.* The passage from `x` to a real angle is written out.
+- *Locators.* Added: Sanders–Verhulst–Murdock §§7.8, 7.9; Arnold–Kozlov–Neishtadt Theorems 6.30 and
+  6.32, §6.4.5 and Example 6.28; Northrop, pp. 42–44. All were read. Kruskal's paper of 1962 was not
+  read, and is mentioned through Northrop.
+- The overview has two hypotheses that it lacked. The docstrings state the mathematics.

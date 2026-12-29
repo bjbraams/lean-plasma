@@ -50,12 +50,16 @@ def FastPhaseSystem.IsSolution (S : FastPhaseSystem E) (ε T : ℝ) (x : ℝ →
 
 -- §§1.1, 1.2: the corrector, the comparison of solutions, and continuation in a compact set
 #check @PeriodicAveraging.centeredPrimitive
+#check @PeriodicAveraging.eq_centeredPrimitive_of_hasDerivAt
 #check @Convex.contDiffOn_parametric_primitive
 #check @dist_le_of_approx_trajectories_ODE_of_mem
 #check @mem_odeMaximalInterval_of_isCompact_of_mapsTo_Ico
-#check @ContDiffOn.parametric_integral
+#check @LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+#check @Function.Periodic.intervalIntegral_add_eq
 
-/-- §1.1 -/
+/-- §1.1. Averaging over one fast phase: if a solution `y` of the averaged system stays in the
+compact set `K` for `0 ≤ t ≤ T / ε`, the solutions of the full system with `x 0 = y 0` exist for
+these `t`, and `‖x t - y t‖ ≤ C ε`. -/
 theorem exists_norm_sub_averaged_le [FiniteDimensional ℝ E] (S : FastPhaseSystem E) {K : Set E}
     (hK : IsCompact K) (hKU : K ⊆ S.U) {T : ℝ} (hT : 0 < T) :
     ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioc 0 ε₀, ∀ y : ℝ → E,
@@ -66,7 +70,7 @@ theorem exists_norm_sub_averaged_le [FiniteDimensional ℝ E] (S : FastPhaseSyst
         ∀ t ∈ Icc 0 (T / ε), ‖x t - y t‖ ≤ C * ε := by
   sorry
 
-/-- §1.2. `Φ` is an action of the circle `ℝ / 2πℤ` on the open set `O`. -/
+/-- §1.2: `Φ` is an action of the circle `ℝ / 2πℤ` on the open set `O`. -/
 structure IsCircleAction (Φ : ℝ → E → E) (O : Set E) : Prop where
   contDiffOn : ContDiffOn ℝ 1 (Function.uncurry Φ) (univ ×ˢ O)
   mapsTo : ∀ s, MapsTo (Φ s) O O
@@ -74,7 +78,8 @@ structure IsCircleAction (Φ : ℝ → E → E) (O : Set E) : Prop where
   add : ∀ s t, ∀ z ∈ O, Φ (s + t) z = Φ s (Φ t z)
   period : ∀ z ∈ O, Φ (2 * π) z = z
 
-/-- §1.2 -/
+/-- §1.2. Averaging over the orbits of a circle action: for a fast motion along the orbits, the
+invariant functions `ψ` follow the averaged equation `y' = G y` with an error of at most `C ε`. -/
 theorem IsCircleAction.exists_norm_sub_le [FiniteDimensional ℝ E] {W : Type*}
     [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W] {Φ : ℝ → E → E} {O K : Set E}
     {P K' : Set W} (hO : IsOpen O) (hΦ : IsCircleAction Φ O) {Ω : E → ℝ} {F : E → E} {ψ : E → W}
@@ -94,7 +99,7 @@ theorem IsCircleAction.exists_norm_sub_le [FiniteDimensional ℝ E] {W : Type*}
 
 /-! ## Layer 2: elimination of the phase to every order -/
 
-/-- §2.1. The functions `u`, `v` define a change of variables that eliminates the phase from the
+/-- §2.1: the functions `u`, `v` define a change of variables that eliminates the phase from the
 system up to the order `N`, and `F`, `G` are the right sides of the new system. -/
 structure IsElimination (S : FastPhaseSystem E) (N : ℕ) (u : ℝ → E → ℝ → E) (v : ℝ → E → ℝ → ℝ)
     (F : ℝ → E → E) (G : ℝ → E → ℝ) : Prop where
@@ -114,12 +119,14 @@ structure IsElimination (S : FastPhaseSystem E) (N : ℕ) (u : ℝ → E → ℝ
         ‖X' - ε • F ε (x t + ε • u ε (x t) (θ t))‖ ≤ C * ε ^ (N + 1) ∧
         |Θ' - G ε (x t + ε • u ε (x t) (θ t))| ≤ C * ε ^ (N + 1)
 
-/-- §2.1 -/
+/-- §2.1. For every order `N` there is a smooth change of variables, periodic in the phase and
+close to the identity, that eliminates the phase up to the order `N`. -/
 theorem exists_isElimination [FiniteDimensional ℝ E] (S : FastPhaseSystem E) (N : ℕ) :
     ∃ u v F G, IsElimination S N u v F G := by
   sorry
 
-/-- §2.2 -/
+/-- §2.2. Averaging of the order `N`: in the variables of an elimination up to the order `N`, the
+slow variables follow `y' = ε F(ε, y)` for `0 ≤ t ≤ T / ε` with an error of at most `C ε ^ N`. -/
 theorem IsElimination.exists_norm_sub_le_pow [FiniteDimensional ℝ E] {S : FastPhaseSystem E}
     {N : ℕ} {u : ℝ → E → ℝ → E} {v : ℝ → E → ℝ → ℝ} {F : ℝ → E → E} {G : ℝ → E → ℝ}
     (h : IsElimination S N u v F G) {K : Set E} (hK : IsCompact K) (hKU : K ⊆ S.U) {T : ℝ}
@@ -151,7 +158,8 @@ def IsPhaseSpaceVelocity (A : ℝ → (ι → ℝ) → ι → ℝ) (H : ℝ → 
 -- §3.1: the second derivatives of the one-form at a point
 #check @ContDiffAt.isSymmSndFDerivAt
 
-/-- §3.1 -/
+/-- §3.1. Liouville's theorem: the equations of motion of a Lagrangian that is linear in the
+velocities preserve the density `√(det ω)`, which may depend on the time. -/
 theorem deriv_sqrt_det_add_div_eq_zero {A V : ℝ → (ι → ℝ) → ι → ℝ} {H : ℝ → (ι → ℝ) → ℝ} {t : ℝ}
     {z : ι → ℝ} (hA : ContDiffAt ℝ 2 (Function.uncurry A) (t, z))
     (hH : ContDiffAt ℝ 2 (Function.uncurry H) (t, z))
@@ -172,7 +180,7 @@ def curl (a : (Fin 3 → ℝ) → Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 →
   let D (i j : Fin 3) : ℝ := fderiv ℝ a x (Pi.single i 1) j
   ![D 1 2 - D 2 1, D 2 0 - D 0 2, D 0 1 - D 1 0]
 
-/-- §3.2 -/
+/-- §3.2. The determinant of the Lagrange matrix of `𝐀 + u 𝐛` is `(𝐛 · (curl 𝐀 + u curl 𝐛))²`. -/
 theorem det_lagrangeMatrix_addSMulForm {a b : (Fin 3 → ℝ) → Fin 3 → ℝ}
     (z : Fin 4 → ℝ)
     (ha : DifferentiableAt ℝ a (Fin.init z)) (hb : DifferentiableAt ℝ b (Fin.init z)) :
@@ -204,14 +212,16 @@ def SlowHamiltonian.IsSolution (S : SlowHamiltonian) (ε T : ℝ) (I θ : ℝ �
     HasDerivWithinAt θ (deriv (S.h (ε * t)) (I t) +
       ε * deriv (fun J ↦ S.k ε (ε * t) J (θ t)) (I t)) (Icc 0 (T / ε)) t
 
-/-- §4.1 -/
+/-- §4.1. The action is an adiabatic invariant: it changes by at most `C ε` for
+`0 ≤ t ≤ T / ε`. -/
 theorem SlowHamiltonian.exists_abs_action_sub_le (S : SlowHamiltonian) {T : ℝ} (hT : 0 < T)
     {K : Set ℝ} (hK : IsCompact K) (hKD : Icc 0 T ×ˢ K ⊆ S.D) :
     ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioc 0 ε₀, ∀ I θ : ℝ → ℝ, S.IsSolution ε T I θ → I 0 ∈ K →
       ∀ t ∈ Icc 0 (T / ε), |I t - I 0| ≤ C * ε := by
   sorry
 
-/-- §4.2 -/
+/-- §4.2. For every `N` there is a corrected action `I + ε w` that changes by at most `C ε ^ N`
+for `0 ≤ t ≤ T / ε`. The correction is zero at each parameter near which `k` vanishes. -/
 theorem SlowHamiltonian.exists_invariant_to_order (S : SlowHamiltonian) (N : ℕ) :
     ∃ w : ℝ → ℝ → ℝ → ℝ → ℝ, ContDiffOn ℝ ∞ ↿w {p | (p.2.1, p.2.2.1) ∈ S.D} ∧
       (∀ ε l I, (l, I) ∈ S.D → Function.Periodic (w ε l I) (2 * π)) ∧
@@ -226,11 +236,13 @@ theorem SlowHamiltonian.exists_invariant_to_order (S : SlowHamiltonian) (N : ℕ
 frequency `w t` and the position `x t`. -/
 def instantaneousAction (w x : ℝ → ℝ) (t : ℝ) : ℝ := oscillatorAction 1 (w t) (x t, deriv x t)
 
--- §4.3: the action–angle parametrization for a fixed frequency, and integration by parts
+-- §4.3: the action–angle parametrization for a fixed frequency, integration by parts, uniqueness
 #check @oscillatorActionAngle
 #check @intervalIntegral.integral_mul_deriv_eq_deriv_mul
+#check @ODE_solution_unique_of_mem_Icc_right
 
-/-- §4.3 -/
+/-- §4.3. A bound for the change of the action of an oscillator whose frequency depends on the
+time, without a small parameter. -/
 theorem abs_instantaneousAction_sub_le {w x : ℝ → ℝ} (hw : ContDiff ℝ 2 w) (hpos : ∀ t, 0 < w t)
     (hx : ContDiff ℝ 2 x) (hode : ∀ t, deriv (deriv x) t = -w t ^ 2 * x t) {t : ℝ} (ht : 0 ≤ t) :
     |instantaneousAction w x t - instantaneousAction w x 0| ≤
@@ -240,7 +252,8 @@ theorem abs_instantaneousAction_sub_le {w x : ℝ → ℝ} (hw : ContDiff ℝ 2 
         |deriv (fun r ↦ deriv w r / (2 * w r ^ 2)) s| * instantaneousAction w x s := by
   sorry
 
-/-- §4.3 -/
+/-- §4.3. If the frequency changes smoothly and slowly from one constant value to another, the
+total change of the action is smaller than every power of `ε`. -/
 theorem exists_abs_instantaneousAction_sub_le_pow {w : ℝ → ℝ} (hw : ContDiff ℝ ∞ w)
     (hpos : ∀ l, 0 < w l) (h₀ : ∀ᶠ l in 𝓝 0, w l = w 0) (h₁ : ∀ᶠ l in 𝓝 1, w l = w 1) (N : ℕ) :
     ∃ C, ∃ ε₀ > 0, ∀ ε ∈ Ioc 0 ε₀, ∀ x : ℝ → ℝ, ContDiff ℝ 2 x →
@@ -271,7 +284,8 @@ def IsFastRotation (B : E3 → E3) (ε T : ℝ) (x v : ℝ → E3) : Prop :=
 
 variable {B : E3 → E3} {U K : Set E3}
 
-/-- §5.1 -/
+/-- §5.1. The function `|v_⊥|² / (2 |B|)` is an adiabatic invariant: it changes by at most `C ε`
+for `0 ≤ t ≤ T`, while the position stays in a compact set. -/
 theorem exists_abs_transverseAction_sub_le (hU : IsOpen U) (hB : ContDiffOn ℝ 2 B U)
     (hne : ∀ x ∈ U, B x ≠ 0)
     (hdiv : ∀ x ∈ U, LinearMap.trace ℝ E3 (fderiv ℝ B x : E3 →ₗ[ℝ] E3) = 0)
@@ -281,7 +295,8 @@ theorem exists_abs_transverseAction_sub_le (hU : IsOpen U) (hB : ContDiffOn ℝ 
       ∀ t ∈ Icc 0 T, |transverseAction B (x t) (v t) - transverseAction B (x 0) (v 0)| ≤ C * ε := by
   sorry
 
-/-- §5.2 -/
+/-- §5.2. The position and the parallel velocity are within `C ε` of a motion along one field line
+with the potential `μ |B|`, where `μ` is the initial value of `|v_⊥|² / (2 |B|)`. -/
 theorem exists_norm_sub_fieldLineMotion_le (hU : IsOpen U) (hB : ContDiffOn ℝ 2 B U)
     (hne : ∀ x ∈ U, B x ≠ 0)
     (hdiv : ∀ x ∈ U, LinearMap.trace ℝ E3 (fderiv ℝ B x : E3 →ₗ[ℝ] E3) = 0)
