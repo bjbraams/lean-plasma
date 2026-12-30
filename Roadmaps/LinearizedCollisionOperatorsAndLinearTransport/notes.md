@@ -212,3 +212,9 @@ and omit it for B.
 - The own arguments listed under "Points to decide or verify" were derived by hand only. The
   extension of Mouhot's Theorem 1.1 to all `h` for `γ > 0` uses Grad's estimates for truncated
   kernels, with bounds uniform in the truncation; these were not looked up in a source.
+
+## Scope check of #10046, 30 December 2026
+
+- The comparison `boltzmannForm_le_landauForm` with the constant `1/(8(d − 1))` was flagged for want of a published source.
+  None was found, and it is no longer a target. Its argument, for a constant angular kernel, is a step in the route for the
+  Landau gap (§1.3). The removed statement and its sharpness argument are in the git history of this file's directory.
