@@ -6,6 +6,9 @@ branch of Physlib at commit 133f3179. The three modules on the reactivity have s
 `lawson_criterion`. Otherwise not yet acted upon. The counts come from pattern matching on
 the source text. They show where to look and do not replace a review.
 
+The code was revised on 31 December 2026, and `IsNewtonianTrajectory` was removed. The counts below
+are those of the earlier state.
+
 The review of the content is in [Review-criteria.md](Review-criteria.md).
 
 ## 1. Summary

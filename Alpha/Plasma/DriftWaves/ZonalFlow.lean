@@ -32,6 +32,8 @@ velocity is `(-∂_yφ, ∂ₓφ)`, so that the right-hand side is minus the div
 - `Plasma.IsModifiedHasegawaMima` : The modified equation.
 - `Plasma.IsModifiedHasegawaMima.energy_eq`, `Plasma.IsModifiedHasegawaMima.enstrophy_eq` : The
   invariants.
+- `Plasma.zonalEnergy`, `Plasma.fluctuationEnergy` : The energies of the zonal flow and of the
+  fluctuations.
 - `Plasma.IsModifiedHasegawaMima.dt_zonalVelocity` : The equation for the zonal velocity.
 - `Plasma.IsModifiedHasegawaMima.hasDerivAt_zonalEnergy`,
   `Plasma.IsModifiedHasegawaMima.hasDerivAt_fluctuationEnergy` : The exchange of energy.
@@ -80,24 +82,35 @@ def IsModifiedHasegawaMima (σ κ : ℝ) (φ : PeriodicPlane) : Prop :=
 @[simp] lemma average_fluctuation (φ : PeriodicPlane) : average (fluctuation φ) = 0 := by
   rw [fluctuation, map_sub, average_average, sub_self]
 
-/-- The integral of the product of an average and a function with zero average is zero. -/
-lemma integral_average_mul_eq_zero (f : PeriodicPlane) {g : PeriodicPlane} (hg : average g = 0)
-    (t : ℝ) : integral t (average f * g) = 0 := by
-  rw [← integral_average, average_average_mul, hg, mul_zero, map_zero]
-
 /-!
 
 ## B. The invariants
 
 -/
 
+/-- The energy `∫ (|∇φ|² + σ (φ - ⟨φ⟩)²) / 2` at the time `t`. -/
+noncomputable def modifiedHasegawaMimaEnergy (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  integral t (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2
+
+/-- The enstrophy `∫ w² / 2` at the time `t`, where `w` is the modified vorticity. -/
+noncomputable def modifiedHasegawaMimaEnstrophy (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  integral t (modifiedVorticity σ φ * modifiedVorticity σ φ) / 2
+
+/-- The energy `∫ V² / 2` of the zonal flow at the time `t`. -/
+noncomputable def zonalEnergy (φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  integral t (zonalVelocity φ * zonalVelocity φ) / 2
+
+/-- The energy of the fluctuations at the time `t`. -/
+noncomputable def fluctuationEnergy (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  integral t (dx (fluctuation φ) * dx (fluctuation φ) + dy (fluctuation φ) * dy (fluctuation φ) +
+    σ • (fluctuation φ * fluctuation φ)) / 2
+
 namespace IsModifiedHasegawaMima
 
 /-- The energy `∫ (|∇φ|² + σ (φ - ⟨φ⟩)²) / 2` is constant. -/
 lemma energy_eq (h : IsModifiedHasegawaMima σ κ φ) (t t' : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2 =
-      integral t' (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2 := by
-  congr 1
+    modifiedHasegawaMimaEnergy σ φ t = modifiedHasegawaMimaEnergy σ φ t' := by
+  refine congrArg (· / 2) ?_
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   set K := algebraMap ℝ PeriodicPlane κ
   have hK : dy K = 0 := dy.map_algebraMap κ
@@ -125,9 +138,8 @@ lemma energy_eq (h : IsModifiedHasegawaMima σ κ φ) (t t' : ℝ) :
 
 /-- The enstrophy `∫ w² / 2` is constant. -/
 lemma enstrophy_eq (h : IsModifiedHasegawaMima σ κ φ) (t t' : ℝ) :
-    integral t (modifiedVorticity σ φ * modifiedVorticity σ φ) / 2 =
-      integral t' (modifiedVorticity σ φ * modifiedVorticity σ φ) / 2 := by
-  congr 1
+    modifiedHasegawaMimaEnstrophy σ φ t = modifiedHasegawaMimaEnstrophy σ φ t' := by
+  refine congrArg (· / 2) ?_
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   set K := algebraMap ℝ PeriodicPlane κ
   have hK : dy K = 0 := dy.map_algebraMap κ
@@ -204,7 +216,7 @@ lemma dt_zonalVelocity (h : IsModifiedHasegawaMima σ κ φ) :
 
 /-- The energy `∫ V² / 2` of the zonal flow changes by the work of the Reynolds stress. -/
 lemma hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima σ κ φ) (t : ℝ) :
-    HasDerivAt (fun t => integral t (zonalVelocity φ * zonalVelocity φ) / 2)
+    HasDerivAt (zonalEnergy φ)
       (-integral t (dx (zonalVelocity φ) * (dx φ * dy φ))) t := by
   set V := zonalVelocity φ with hV
   set R := average (dx φ * dy φ) with hR
@@ -221,11 +233,9 @@ lemma hasDerivAt_zonalEnergy (h : IsModifiedHasegawaMima σ κ φ) (t : ℝ) :
 
 /-- The energy of the complete motion is the sum of the energies of the zonal flow and the
 fluctuations. -/
-lemma integral_energy_eq_add (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) =
-      integral t (zonalVelocity φ * zonalVelocity φ) +
-        integral t (dx (fluctuation φ) * dx (fluctuation φ) +
-          dy (fluctuation φ) * dy (fluctuation φ) + σ • (fluctuation φ * fluctuation φ)) := by
+lemma _root_.Plasma.modifiedHasegawaMimaEnergy_eq_add (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) :
+    modifiedHasegawaMimaEnergy σ φ t = zonalEnergy φ t + fluctuationEnergy σ φ t := by
+  rw [modifiedHasegawaMimaEnergy, zonalEnergy, fluctuationEnergy]
   set N := fluctuation φ with hN
   have h1 : integral t (zonalVelocity φ * dx N) = 0 := by
     have h2 : average (dx N) = 0 := by rw [average_dx, average_fluctuation, map_zero]
@@ -245,14 +255,12 @@ lemma integral_energy_eq_add (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) :
 
 /-- The energy of the fluctuations changes by the opposite of the work on the zonal flow. -/
 lemma hasDerivAt_fluctuationEnergy (h : IsModifiedHasegawaMima σ κ φ) (t : ℝ) :
-    HasDerivAt (fun t => integral t (dx (fluctuation φ) * dx (fluctuation φ) +
-        dy (fluctuation φ) * dy (fluctuation φ) + σ • (fluctuation φ * fluctuation φ)) / 2)
+    HasDerivAt (fluctuationEnergy σ φ)
       (integral t (dx (zonalVelocity φ) * (dx φ * dy φ))) t := by
-  have h1 := (h.hasDerivAt_zonalEnergy t).const_sub
-    (integral 0 (dx φ * dx φ + dy φ * dy φ + σ • (fluctuation φ * fluctuation φ)) / 2)
+  have h1 := (h.hasDerivAt_zonalEnergy t).const_sub (modifiedHasegawaMimaEnergy σ φ 0)
   rw [neg_neg] at h1
   refine h1.congr_of_eventuallyEq (.of_forall fun s => ?_)
-  have h2 := integral_energy_eq_add σ φ s
+  have h2 := modifiedHasegawaMimaEnergy_eq_add σ φ s
   have h3 := h.energy_eq 0 s
   dsimp only
   linarith

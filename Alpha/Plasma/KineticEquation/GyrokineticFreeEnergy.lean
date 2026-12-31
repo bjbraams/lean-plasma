@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneCircleAverage
+public import Alpha.Mathematics.PeriodicPlane.CircleAverage
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 /-!
@@ -122,9 +123,11 @@ structure IsGyrokineticSlab (σ : ι → GyrokineticSpecies) (B a c : ℝ)
   continuous : ∀ i, Continuous fun p : (ℝ × ℝ) × ℝ × ℝ × ℝ => h i p.1 p.2
   /-- The time derivative of `h` is continuous in all variables. -/
   continuous_dt : ∀ i, Continuous fun p : (ℝ × ℝ) × ℝ × ℝ × ℝ => dt (h i p.1) p.2
-  /-- The function `h` and its time derivative are bounded uniformly in the velocities. -/
-  bounded : ∀ i t, ∃ C, ∀ s ∈ Metric.ball t 1, ∀ v x y,
-    |h i v (s, x, y)| ≤ C ∧ |dt (h i v) (s, x, y)| ≤ C
+  /-- The function `h` and its time derivative are bounded, locally uniformly in time, by a function
+  of the velocities that is square integrable for the background. They may grow with the velocity,
+  for example like the kinetic energy. -/
+  bounded : ∀ i t, ∃ G : ℝ × ℝ → ℝ, MemLp G 2 (σ i).weight ∧ ∀ s ∈ Metric.ball t 1, ∀ v x y,
+    |h i v (s, x, y)| ≤ G v ∧ |dt (h i v) (s, x, y)| ≤ G v
 
 /-- The free energy `∑ (T / 2) ∫∫ h² - ∑ (n q² / (2 T)) ∫ φ²`. -/
 noncomputable def gyrokineticFreeEnergy (σ : ι → GyrokineticSpecies)
@@ -176,17 +179,19 @@ private lemma continuous_integral {g : ℝ × ℝ → PeriodicPlane}
 
 /-- The order of an integral over velocities and an integral over an interval. -/
 private lemma integral_integral_swap' (ν : Measure (ℝ × ℝ)) [IsFiniteMeasure ν]
-    {G : ℝ × ℝ → ℝ → ℝ} (hG : Continuous (uncurry G)) {C : ℝ} (hC : ∀ v x, |G v x| ≤ C) :
+    {G : ℝ × ℝ → ℝ → ℝ} (hG : Continuous (uncurry G)) {C : ℝ × ℝ → ℝ} (hCi : Integrable C ν)
+    (hC : ∀ v x, |G v x| ≤ C v) :
     ∫ v, (∫ x in (0 : ℝ)..2 * Real.pi, G v x) ∂ν =
       ∫ x in (0 : ℝ)..2 * Real.pi, ∫ v, G v x ∂ν := by
   simp only [intervalIntegral.integral_of_le Real.two_pi_pos.le]
   refine integral_integral_swap ?_
-  exact Integrable.of_bound hG.aestronglyMeasurable C (.of_forall fun p => hC p.1 p.2)
+  exact (hCi.comp_fst (volume.restrict (Set.Ioc 0 (2 * Real.pi)))).mono' hG.aestronglyMeasurable
+    (.of_forall fun p => hC p.1 p.2)
 
 /-- The integral over the plane and the integral over velocities in the opposite order. -/
 private lemma integral_velocity_integral (ν : Measure (ℝ × ℝ)) [IsFiniteMeasure ν]
     {g : ℝ × ℝ → PeriodicPlane} (hg : Continuous fun p : (ℝ × ℝ) × ℝ × ℝ × ℝ => g p.1 p.2)
-    {t C : ℝ} (hC : ∀ v x y, |g v (t, x, y)| ≤ C) :
+    {t : ℝ} {C : ℝ × ℝ → ℝ} (hCi : Integrable C ν) (hC : ∀ v x y, |g v (t, x, y)| ≤ C v) :
     ∫ v, PeriodicPlane.integral t (g v) ∂ν =
       ∫ x in (0 : ℝ)..2 * Real.pi, ∫ y in (0 : ℝ)..2 * Real.pi, ∫ v, g v (t, x, y) ∂ν := by
   have hc : Continuous (uncurry fun v x => ∫ y in (0 : ℝ)..2 * Real.pi, g v (t, x, y)) :=
@@ -196,13 +201,13 @@ private lemma integral_velocity_integral (ν : Measure (ℝ × ℝ)) [IsFiniteMe
         (p.1.1, t, p.1.2, p.2))) _ _
   have h1 : ∫ v, PeriodicPlane.integral t (g v) ∂ν = ∫ x in (0 : ℝ)..2 * Real.pi, ∫ v,
       (∫ y in (0 : ℝ)..2 * Real.pi, g v (t, x, y)) ∂ν := by
-    refine integral_integral_swap' ν hc (C := C * |2 * Real.pi - 0|) fun v x => ?_
+    refine integral_integral_swap' ν hc (hCi.mul_const |2 * Real.pi - 0|) fun v x => ?_
     exact intervalIntegral.norm_integral_le_of_norm_le_const (f := fun y => g v (t, x, y))
       fun y _ => (Real.norm_eq_abs _).trans_le (hC v x y)
   rw [h1]
   refine intervalIntegral.integral_congr fun x _ => ?_
   exact integral_integral_swap' ν (hg.comp (by fun_prop : Continuous fun p : (ℝ × ℝ) × ℝ =>
-    (p.1, t, x, p.2))) fun v y => hC v x y
+    (p.1, t, x, p.2))) hCi fun v y => hC v x y
 
 /-!
 
@@ -252,18 +257,25 @@ private lemma continuous_gyroaverage (hs : IsGyrokineticSlab σ B a c h S φ) (i
 
 /-- A bound for `h`, its time derivative and its gyroaverage at one time. -/
 private lemma exists_bound (hs : IsGyrokineticSlab σ B a c h S φ) (i : ι) (t : ℝ) :
-    ∃ C, 0 ≤ C ∧ ∀ s ∈ Metric.ball t 1, ∀ v x y, |h i v (s, x, y)| ≤ C ∧
-      |dt (h i v) (s, x, y)| ≤ C ∧ |(σ i).gyroaverage v (h i v) (s, x, y)| ≤ C := by
-  obtain ⟨C, hC⟩ := hs.bounded i t
-  have h0 := (hC t (Metric.mem_ball_self one_pos) 0 0 0).1
-  exact ⟨C, (abs_nonneg _).trans h0, fun s hst v x y => ⟨(hC s hst v x y).1, (hC s hst v x y).2,
+    ∃ C : ℝ × ℝ → ℝ, MemLp C 2 (σ i).weight ∧ (∀ v, 0 ≤ C v) ∧ ∀ s ∈ Metric.ball t 1, ∀ v x y,
+      |h i v (s, x, y)| ≤ C v ∧ |dt (h i v) (s, x, y)| ≤ C v ∧
+        |(σ i).gyroaverage v (h i v) (s, x, y)| ≤ C v := by
+  obtain ⟨C, hCm, hC⟩ := hs.bounded i t
+  have h0 (v : ℝ × ℝ) := (hC t (Metric.mem_ball_self one_pos) v 0 0).1
+  exact ⟨C, hCm, fun v => (abs_nonneg _).trans (h0 v), fun s hst v x y => ⟨(hC s hst v x y).1,
+    (hC s hst v x y).2,
     abs_circleAverage_le (fun x y => (hC s hst v x y).1) _ _ _⟩⟩
+
+/-- A product of two functions with a square integrable bound has an integrable bound. -/
+private lemma integrable_bound {ν : Measure (ℝ × ℝ)} {C : ℝ × ℝ → ℝ} (hC : MemLp C 2 ν) :
+    Integrable (fun v => (2 * Real.pi) ^ 2 * (C v * C v)) ν := by
+  simpa only [← pow_two] using hC.integrable_sq.const_mul ((2 * Real.pi) ^ 2)
 
 /-- The rate of change of `∫∫ h²`. -/
 private lemma hasDerivAt_integral_sq (hs : IsGyrokineticSlab σ B a c h S φ) (i : ι) (t : ℝ) :
     HasDerivAt (fun t => ∫ v, PeriodicPlane.integral t (h i v * h i v) ∂(σ i).weight)
       (2 * ∫ v, PeriodicPlane.integral t (h i v * dt (h i v)) ∂(σ i).weight) t := by
-  obtain ⟨C, hC0, hC⟩ := hs.exists_bound i t
+  obtain ⟨C, hCm, hC0, hC⟩ := hs.exists_bound i t
   have hd (v : ℝ × ℝ) (s : ℝ) : HasDerivAt (fun s => PeriodicPlane.integral s (h i v * h i v))
       (2 * PeriodicPlane.integral s (h i v * dt (h i v))) s := by
     have h1 := hasDerivAt_integral (h i v * h i v) s
@@ -273,26 +285,27 @@ private lemma hasDerivAt_integral_sq (hs : IsGyrokineticSlab σ B a c h S φ) (i
   have hm (s : ℝ) : Continuous fun v => PeriodicPlane.integral s (h i v * dt (h i v)) :=
     continuous_integral ((hs.continuous i).mul (hs.continuous_dt i)) s
   have hb (s : ℝ) (hst : s ∈ Metric.ball t 1) (v : ℝ × ℝ) :
-      |PeriodicPlane.integral s (h i v * dt (h i v))| ≤ (2 * Real.pi) ^ 2 * (C * C) :=
+      |PeriodicPlane.integral s (h i v * dt (h i v))| ≤ (2 * Real.pi) ^ 2 * (C v * C v) :=
     abs_integral_le fun x y => by
       rw [PeriodicPlane.mul_apply, abs_mul]
-      exact mul_le_mul (hC s hst v x y).1 (hC s hst v x y).2.1 (abs_nonneg _) hC0
-  have hb' (v : ℝ × ℝ) : |PeriodicPlane.integral t (h i v * h i v)| ≤ (2 * Real.pi) ^ 2 * (C * C) :=
+      exact mul_le_mul (hC s hst v x y).1 (hC s hst v x y).2.1 (abs_nonneg _) (hC0 v)
+  have hb' (v : ℝ × ℝ) :
+      |PeriodicPlane.integral t (h i v * h i v)| ≤ (2 * Real.pi) ^ 2 * (C v * C v) :=
     abs_integral_le fun x y => by
       have h1 := (hC t (Metric.mem_ball_self one_pos) v x y).1
       rw [PeriodicPlane.mul_apply, abs_mul]
-      exact mul_le_mul h1 h1 (abs_nonneg _) hC0
+      exact mul_le_mul h1 h1 (abs_nonneg _) (hC0 v)
   have h1 := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := (σ i).weight)
     (F := fun s v => PeriodicPlane.integral s (h i v * h i v))
     (F' := fun s v => 2 * PeriodicPlane.integral s (h i v * dt (h i v)))
-    (bound := fun _ => 2 * ((2 * Real.pi) ^ 2 * (C * C))) (Metric.ball_mem_nhds t one_pos)
+    (bound := fun v => 2 * ((2 * Real.pi) ^ 2 * (C v * C v))) (Metric.ball_mem_nhds t one_pos)
     (.of_forall fun s => (hsq s).aestronglyMeasurable)
-    (Integrable.of_bound (hsq t).aestronglyMeasurable _ (.of_forall hb'))
+    ((integrable_bound hCm).mono' (hsq t).aestronglyMeasurable (.of_forall hb'))
     (continuous_const.mul (hm t)).aestronglyMeasurable
     (.of_forall fun v s hst => by
       rw [Real.norm_eq_abs, abs_mul, abs_two]
       exact mul_le_mul_of_nonneg_left (hb s hst v) two_pos.le)
-    (integrable_const _) (.of_forall fun v s _ => hd v s)).2
+    ((integrable_bound hCm).const_mul 2) (.of_forall fun v s _ => hd v s)).2
   rwa [integral_const_mul] at h1
 
 /-- The integral of the balance at fixed velocities. -/
@@ -301,21 +314,21 @@ private lemma integral_integral_mul_dt (hs : IsGyrokineticSlab σ B a c h S φ) 
       (σ i).charge *
           ∫ v, PeriodicPlane.integral t (dt φ * (σ i).gyroaverage v (h i v)) ∂(σ i).weight +
         (σ i).temperature * ∫ v, PeriodicPlane.integral t (h i v * S i v) ∂(σ i).weight := by
-  obtain ⟨C, hC0, hC⟩ := hs.exists_bound i t
+  obtain ⟨C, hCm, hC0, hC⟩ := hs.exists_bound i t
   have hT := (σ i).temperature_pos.ne'
   have hi1 : Integrable (fun v => PeriodicPlane.integral t (h i v * dt (h i v))) (σ i).weight := by
-    refine Integrable.of_bound (continuous_integral ((hs.continuous i).mul (hs.continuous_dt i))
-      t).aestronglyMeasurable ((2 * Real.pi) ^ 2 * (C * C)) (.of_forall fun v => ?_)
+    refine (integrable_bound hCm).mono' (continuous_integral ((hs.continuous i).mul
+      (hs.continuous_dt i)) t).aestronglyMeasurable (.of_forall fun v => ?_)
     refine abs_integral_le fun x y => ?_
     have h1 := hC t (Metric.mem_ball_self one_pos) v x y
     rw [PeriodicPlane.mul_apply, abs_mul]
-    exact mul_le_mul h1.1 h1.2.1 (abs_nonneg _) hC0
+    exact mul_le_mul h1.1 h1.2.1 (abs_nonneg _) (hC0 v)
   have hi2 : Integrable (fun v => PeriodicPlane.integral t (dt φ * (σ i).gyroaverage v (h i v)))
       (σ i).weight := by
     obtain ⟨M, hM⟩ := exists_abs_le (dt φ) t
-    refine Integrable.of_bound (continuous_integral (((dt φ).contDiff.continuous.comp
-      continuous_snd).mul (hs.continuous_gyroaverage i)) t).aestronglyMeasurable
-        ((2 * Real.pi) ^ 2 * (M * C)) (.of_forall fun v => ?_)
+    refine (((hCm.integrable one_le_two).const_mul M).const_mul ((2 * Real.pi) ^ 2)).mono'
+      (continuous_integral (((dt φ).contDiff.continuous.comp continuous_snd).mul
+        (hs.continuous_gyroaverage i)) t).aestronglyMeasurable (.of_forall fun v => ?_)
     refine abs_integral_le fun x y => ?_
     rw [PeriodicPlane.mul_apply, abs_mul]
     exact mul_le_mul (hM x y) (hC t (Metric.mem_ball_self one_pos) v x y).2.2 (abs_nonneg _)
@@ -340,10 +353,10 @@ private lemma sum_charge_mul_integral (hs : IsGyrokineticSlab σ B a c h S φ) (
   have hmem := Metric.mem_ball_self (x := t) one_pos
   set K : ι → ℝ × ℝ → ℝ := fun i p => ∫ v, (σ i).gyroaverage v (h i v) (t, p.1, p.2) ∂(σ i).weight
   have hK (i : ι) : Continuous (K i) := by
-    obtain ⟨C, -, hC⟩ := hs.exists_bound i t
+    obtain ⟨C, hCm, -, hC⟩ := hs.exists_bound i t
     have hc := hs.continuous_gyroaverage i
-    refine continuous_of_dominated (bound := fun _ => C) (fun p => ?_)
-      (fun p => .of_forall fun v => (hC t hmem v p.1 p.2).2.2) (integrable_const _)
+    refine continuous_of_dominated (bound := C) (fun p => ?_)
+      (fun p => .of_forall fun v => (hC t hmem v p.1 p.2).2.2) (hCm.integrable one_le_two)
       (.of_forall fun v => ?_)
     · exact (hc.comp (by fun_prop : Continuous fun v : ℝ × ℝ =>
         (v, t, p.1, p.2))).aestronglyMeasurable
@@ -355,9 +368,10 @@ private lemma sum_charge_mul_integral (hs : IsGyrokineticSlab σ B a c h S φ) (
       ∫ v, PeriodicPlane.integral t (dt φ * (σ i).gyroaverage v (h i v)) ∂(σ i).weight =
         ∫ x in (0 : ℝ)..2 * Real.pi, ∫ y in (0 : ℝ)..2 * Real.pi,
           dt φ (t, x, y) * ((σ i).charge * K i (x, y)) := by
-    obtain ⟨C, hC0, hC⟩ := hs.exists_bound i t
+    obtain ⟨C, hCm, -, hC⟩ := hs.exists_bound i t
     rw [integral_velocity_integral (σ i).weight (((dt φ).contDiff.continuous.comp
-      continuous_snd).mul (hs.continuous_gyroaverage i)) (C := M * C) fun v x y => by
+      continuous_snd).mul (hs.continuous_gyroaverage i))
+        ((hCm.integrable one_le_two).const_mul M) fun v x y => by
         rw [PeriodicPlane.mul_apply, abs_mul]
         exact mul_le_mul (hM x y) (hC t hmem v x y).2.2 (abs_nonneg _)
           ((abs_nonneg _).trans (hM 0 0)), ← intervalIntegral.integral_const_mul]

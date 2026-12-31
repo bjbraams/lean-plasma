@@ -74,12 +74,6 @@ noncomputable def hasegawaMimaGradient (ε ℓ L : ℝ) : ℝ := ℓ / (ε * L)
 
 variable {ε ℓ L T m e B : ℝ}
 
-/-- The sound gyroradius is positive. -/
-lemma soundGyroradius_pos (hT : 0 < T) (hm : 0 < m) (he : e ≠ 0) (hB : B ≠ 0) :
-    0 < soundGyroradius T m e B := by
-  unfold soundGyroradius
-  positivity
-
 /-- The frequency `κ l / (σ + k² + l²)` in the unit `ε Ω` is the frequency of a drift wave with the
 wave numbers `k / ℓ` and `l / ℓ`. -/
 lemma hasegawaMima_frequency_eq (hε : ε ≠ 0) (hℓ : 0 < ℓ) (hL : L ≠ 0) (hT : 0 < T) (hm : 0 < m)

@@ -66,6 +66,12 @@ open ClassicalMechanics ClassicalMechanics.ChargedParticle
 the ion mass `m`, the ion charge `e` and the magnetic field `B`. -/
 noncomputable def soundGyroradius (T m e B : ℝ) : ℝ := √(T / m) / |e * B / m|
 
+/-- The sound gyroradius is positive. -/
+lemma soundGyroradius_pos {T m e B : ℝ} (hT : 0 < T) (hm : 0 < m) (he : e ≠ 0) (hB : B ≠ 0) :
+    0 < soundGyroradius T m e B := by
+  unfold soundGyroradius
+  positivity
+
 /-- The sound gyroradius is the gyroradius of an ion with the perpendicular speed `√(T / m)`. -/
 lemma soundGyroradius_eq_gyroradius (s : ChargedParticle) (T B : ℝ) :
     soundGyroradius T s.mass s.charge B = s.gyroradius B √(T / s.mass) := rfl

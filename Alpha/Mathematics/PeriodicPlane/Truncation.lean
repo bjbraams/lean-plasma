@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneWave
+public import Alpha.Mathematics.PeriodicPlane.Wave
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 /-!
 
@@ -264,7 +264,7 @@ lemma truncation_eq : truncation Λ f = ((2 * Real.pi) ^ 2)⁻¹ • ∑ p ∈ �
       spatialIntegral (f * sinWave p) * sinWave p) := rfl
 
 /-- The integral of a function times a truncated function in terms of the Fourier coefficients. -/
-private lemma integral_mul_truncation_eq (t : ℝ) : integral t (f * truncation Λ g) =
+lemma integral_mul_truncation_eq (t : ℝ) : integral t (f * truncation Λ g) =
     ((2 * Real.pi) ^ 2)⁻¹ * ∑ p ∈ Λ, (integral t (g * cosWave p) * integral t (f * cosWave p) +
       integral t (g * sinWave p) * integral t (f * sinWave p)) := by
   rw [truncation_eq, mul_smul_comm, map_smul, Finset.mul_sum, map_sum, smul_eq_mul]
@@ -415,5 +415,29 @@ lemma truncation_truncation (hΛ : ∀ p ∈ Λ, -p ∈ Λ) :
   refine Finset.sum_congr rfl fun p hp => ?_
   rw [map_add, truncation_spatialIntegral_mul, truncation_spatialIntegral_mul,
     truncation_cosWave hΛ hp, truncation_sinWave hΛ hp]
+
+/-- The plane wave `cos (k x + l y - ν t)` is not changed by the truncation if `Λ` is symmetric and
+contains its wave numbers. -/
+lemma truncation_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) ∈ Λ) (ν : ℝ) :
+    truncation Λ (wave k l ν) = wave k l ν := by
+  have hc : ∃ C D : PeriodicPlane, wave k l ν =
+      spatialIntegral C * cosWave (k, l) + spatialIntegral D * sinWave (k, l) := by
+    have hπ := Real.pi_pos
+    refine ⟨((2 * Real.pi) ^ 2)⁻¹ • wave 0 0 ν,
+      ((2 * Real.pi) ^ 2)⁻¹ • -complexWave 0 0 (ν * Complex.I) Complex.I, ?_⟩
+    ext ⟨t, x, y⟩
+    rw [PeriodicPlane.add_apply, PeriodicPlane.mul_apply, PeriodicPlane.mul_apply,
+      spatialIntegral_apply, spatialIntegral_apply, map_smul, map_smul, map_neg,
+      integral_apply (wave 0 0 ν), integral_apply (complexWave 0 0 (ν * Complex.I) Complex.I)]
+    simp only [wave_apply, complexWave_apply, cosWave_apply, sinWave_apply]
+    simp only [Int.cast_zero, zero_mul, zero_sub, Real.cos_neg, add_zero,
+      intervalIntegral.integral_const, smul_eq_mul, Complex.mul_re, Complex.mul_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero,
+      Real.exp_zero, one_mul]
+    rw [Real.cos_sub]
+    field_simp
+  obtain ⟨C, D, h⟩ := hc
+  rw [h, map_add, truncation_spatialIntegral_mul, truncation_spatialIntegral_mul,
+    truncation_cosWave hΛ hkl, truncation_sinWave hΛ hkl]
 
 end PeriodicPlane

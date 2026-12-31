@@ -316,8 +316,9 @@ lemma tendsto_bouncePeriod_div_log {Umax k₁ k₂ : ℝ} (hm : 0 < m) (hcd : c 
   rw [hper, hsplit]
   ring
 
-/-- At the energy of the separatrix the integral for the bounce period diverges. The particle does
-not reach the maximum of the effective potential in a finite time. -/
+/-- At the energy of the separatrix the integral for the bounce period diverges. This means
+that the particle does not reach the maximum of the effective potential in a finite time, which is
+not proved here. -/
 lemma not_integrableOn_inv_parallelSpeed {Umax k : ℝ} (hm : 0 < m) (hcd : c < d)
     (hU : ContDiff ℝ 2 U) (hk : 0 < k) (hc0 : U c = Umax) (hc1 : deriv U c = 0)
     (hc2 : deriv (deriv U) c = -k) (hlt : ∀ l ∈ Ioo c d, U l < Umax) :

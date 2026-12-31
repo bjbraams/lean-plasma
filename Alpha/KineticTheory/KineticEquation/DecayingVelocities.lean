@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.KineticEquation.MomentEquations
+public import Alpha.ClassicalMechanics.ChargedParticle.KineticEnergy
+public import Alpha.KineticTheory.KineticEquation.BoundedVelocities
 import Alpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
@@ -26,22 +27,27 @@ distributions with a power-law tail.
 
 For a weight `g` that grows at most as `(1 + |v|)ᵏ`, with `k + 4 ≤ N`, the moment exists in the
 three-dimensional velocity space. It is a differentiable function of time and position, and its
-derivatives are the moments of the derivatives.
+derivatives are the moments of the derivatives. The condition is stated with powers of `1 + |v|`,
+because the degree `k` of the weight has to be compared with the rate `N` of the decay. Mathlib has
+`Function.HasTemperateGrowth`, which requires smoothness of every order and does not record the
+degree.
 
 ## ii. Key results
 
+- `KineticTheory.HasLocalPolynomialGrowth` : The growth with the velocity of a function of time,
+  position and velocity and of its derivative.
 - `KineticTheory.HasGrowthDegree` : The growth of a weight and of its derivative.
 - `KineticTheory.HasDecayingVelocities` : The decay of a distribution function and of its
   derivatives.
 - `KineticTheory.HasBoundedVelocities.hasDecayingVelocities` : Distribution functions that vanish
-  above a fixed speed decay at every rate.
+  above a speed limit decay at every rate.
 - `KineticTheory.HasDecayingVelocities.integrable_mul` : The existence of moments.
 - `KineticTheory.HasDecayingVelocities.hasFDerivAt_moment` : The derivative of a moment in time and
   position.
 
 ## iii. Table of contents
 
-- A. Weights of polynomial growth
+- A. Functions of polynomial growth
 - B. Decaying distribution functions
 - C. The existence of moments
 - D. Derivatives of moments
@@ -61,89 +67,178 @@ open Time Space InnerProductSpace MeasureTheory Filter Topology
 
 /-!
 
-## A. Weights of polynomial growth
+## A. Functions of polynomial growth
 
 -/
 
-/-- The function `g` of the velocity is continuously differentiable and, together with its
-derivative, bounded by a multiple of `(1 + |v|)ᵏ`. -/
-structure HasGrowthDegree (g : EuclideanSpace ℝ (Fin 3) → ℝ) (k : ℕ) : Prop where
+/-- The function `h` of time, position and velocity is continuously differentiable. The function
+and its derivative are bounded by a multiple of `(1 + |v|)ᵏ`, uniformly in a neighbourhood of every
+time and position. -/
+structure HasLocalPolynomialGrowth (h : Time × Space × EuclideanSpace ℝ (Fin 3) → ℝ) (k : ℕ) :
+    Prop where
   /-- The function is continuously differentiable. -/
-  contDiff : ContDiff ℝ 1 g
-  /-- The function and its derivative are bounded by `C (1 + ‖v‖)ᵏ`. -/
-  exists_bound : ∃ C, ∀ v, |g v| ≤ C * (1 + ‖v‖) ^ k ∧ ‖fderiv ℝ g v‖ ≤ C * (1 + ‖v‖) ^ k
+  contDiff : ContDiff ℝ 1 h
+  /-- Near every time and position, the function and its derivative are bounded by `C (1 + ‖v‖)ᵏ`.
+  -/
+  exists_bound : ∀ q : Time × Space, ∃ C, ∀ᶠ p in 𝓝 q, ∀ v : EuclideanSpace ℝ (Fin 3),
+    |h (p.1, p.2, v)| ≤ C * (1 + ‖v‖) ^ k ∧ ‖fderiv ℝ h (p.1, p.2, v)‖ ≤ C * (1 + ‖v‖) ^ k
+
+namespace HasLocalPolynomialGrowth
+
+variable {a b h : Time × Space × EuclideanSpace ℝ (Fin 3) → ℝ} {k l : ℕ}
+
+/-- The bounds hold near every time and position with a nonnegative constant. -/
+lemma exists_nonneg_bound (ha : HasLocalPolynomialGrowth a k) (q : Time × Space) :
+    ∃ C, 0 ≤ C ∧ ∀ᶠ p in 𝓝 q, ∀ v : EuclideanSpace ℝ (Fin 3),
+      |a (p.1, p.2, v)| ≤ C * (1 + ‖v‖) ^ k ∧
+        ‖fderiv ℝ a (p.1, p.2, v)‖ ≤ C * (1 + ‖v‖) ^ k := by
+  obtain ⟨C, hC⟩ := ha.exists_bound q
+  refine ⟨C, ?_, hC⟩
+  simpa using (abs_nonneg _).trans (hC.self_of_nhds 0).1
+
+/-- A bound by a power implies the bound by a larger power. -/
+lemma mono (ha : HasLocalPolynomialGrowth a k) (hkl : k ≤ l) : HasLocalPolynomialGrowth a l := by
+  refine ⟨ha.contDiff, fun q => ?_⟩
+  obtain ⟨C, hC0, hC⟩ := ha.exists_nonneg_bound q
+  refine ⟨C, hC.mono fun p hp v => ?_⟩
+  have h1 : C * (1 + ‖v‖) ^ k ≤ C * (1 + ‖v‖) ^ l :=
+    mul_le_mul_of_nonneg_left
+      (pow_le_pow_right₀ (by linarith [norm_nonneg v]) hkl) hC0
+  exact ⟨(hp v).1.trans h1, (hp v).2.trans h1⟩
+
+/-- A function of time and position alone is bounded in the velocity. -/
+lemma of_timeSpace {c : Time × Space → ℝ} (hc : ContDiff ℝ 1 c) :
+    HasLocalPolynomialGrowth (fun z => c (z.1, z.2.1)) 0 := by
+  let L : Time × Space × EuclideanSpace ℝ (Fin 3) →L[ℝ] Time × Space :=
+    (ContinuousLinearMap.fst ℝ _ _).prod
+      ((ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _))
+  have hd (p : Time × Space) (v : EuclideanSpace ℝ (Fin 3)) :
+      HasFDerivAt (fun z : Time × Space × EuclideanSpace ℝ (Fin 3) => c (z.1, z.2.1))
+        ((fderiv ℝ c p).comp L) (p.1, p.2, v) :=
+    HasFDerivAt.comp (g := c) (f := L) (p.1, p.2, v)
+      (hc.differentiable one_ne_zero p).hasFDerivAt L.hasFDerivAt
+  refine ⟨hc.comp L.contDiff, fun q => ⟨max (|c q| + 1) ((‖fderiv ℝ c q‖ + 1) * ‖L‖), ?_⟩⟩
+  have h1 : ∀ᶠ p in 𝓝 q, |c p| < |c q| + 1 :=
+    hc.continuous.abs.continuousAt.eventually_lt continuousAt_const (by linarith)
+  have h2 : ∀ᶠ p in 𝓝 q, ‖fderiv ℝ c p‖ < ‖fderiv ℝ c q‖ + 1 :=
+    (hc.continuous_fderiv one_ne_zero).norm.continuousAt.eventually_lt continuousAt_const
+      (by linarith)
+  filter_upwards [h1, h2] with p hp1 hp2 v
+  rw [(hd p v).fderiv, pow_zero, mul_one]
+  exact ⟨hp1.le.trans (le_max_left _ _), (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    ((mul_le_mul_of_nonneg_right hp2.le (norm_nonneg _)).trans (le_max_right _ _))⟩
+
+/-- The components of the velocity grow linearly. -/
+lemma apply (i : Fin 3) : HasLocalPolynomialGrowth (fun z => z.2.2 i) 1 := by
+  let L : Time × Space × EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ :=
+    (EuclideanSpace.proj i).comp
+      ((ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _))
+  refine ⟨L.contDiff, fun q => ⟨max 1 ‖L‖, Eventually.of_forall fun p v => ?_⟩⟩
+  have hd : fderiv ℝ (fun z : Time × Space × EuclideanSpace ℝ (Fin 3) => z.2.2 i)
+      (p.1, p.2, v) = L := L.hasFDerivAt.fderiv
+  have h3 : |v i| ≤ ‖v‖ := PiLp.norm_apply_le v i
+  have h4 : 1 * (1 + ‖v‖) ≤ max 1 ‖L‖ * (1 + ‖v‖) :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+  rw [hd, pow_one]
+  refine ⟨by linarith, (le_max_right 1 ‖L‖).trans ?_⟩
+  exact le_mul_of_one_le_right (zero_le_one.trans (le_max_left _ _)) (by linarith [norm_nonneg v])
+
+/-- The sum of two functions. -/
+lemma add (ha : HasLocalPolynomialGrowth a k) (hb : HasLocalPolynomialGrowth b k) :
+    HasLocalPolynomialGrowth (fun z => a z + b z) k := by
+  refine ⟨ha.contDiff.add hb.contDiff, fun q => ?_⟩
+  obtain ⟨C, hC⟩ := ha.exists_bound q
+  obtain ⟨D, hD⟩ := hb.exists_bound q
+  refine ⟨C + D, ?_⟩
+  filter_upwards [hC, hD] with p hp1 hp2 v
+  rw [fderiv_fun_add (ha.contDiff.differentiable one_ne_zero _)
+    (hb.contDiff.differentiable one_ne_zero _), add_mul]
+  exact ⟨(abs_add_le _ _).trans (add_le_add (hp1 v).1 (hp2 v).1),
+    (norm_add_le _ _).trans (add_le_add (hp1 v).2 (hp2 v).2)⟩
+
+/-- The degrees of growth add in a product. -/
+lemma mul (ha : HasLocalPolynomialGrowth a k) (hb : HasLocalPolynomialGrowth b l) :
+    HasLocalPolynomialGrowth (fun z => a z * b z) (k + l) := by
+  refine ⟨ha.contDiff.mul hb.contDiff, fun q => ?_⟩
+  obtain ⟨C, hC0, hC⟩ := ha.exists_nonneg_bound q
+  obtain ⟨D, hD0, hD⟩ := hb.exists_nonneg_bound q
+  refine ⟨2 * (C * D), ?_⟩
+  filter_upwards [hC, hD] with p hp1 hp2 v
+  have key {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s) (h1 : r ≤ C * (1 + ‖v‖) ^ k)
+      (h2 : s ≤ D * (1 + ‖v‖) ^ l) : r * s ≤ C * D * (1 + ‖v‖) ^ (k + l) := by
+    calc r * s ≤ (C * (1 + ‖v‖) ^ k) * (D * (1 + ‖v‖) ^ l) :=
+          mul_le_mul h1 h2 hs (hr.trans h1)
+      _ = _ := by ring
+  have h0 : 0 ≤ C * D * (1 + ‖v‖) ^ (k + l) := by positivity
+  constructor
+  · rw [abs_mul]
+    linarith [key (abs_nonneg _) (abs_nonneg _) (hp1 v).1 (hp2 v).1]
+  · rw [fderiv_fun_mul (ha.contDiff.differentiable one_ne_zero _)
+      (hb.contDiff.differentiable one_ne_zero _)]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, mul_comm |b _|]
+    linarith [key (abs_nonneg _) (norm_nonneg _) (hp1 v).1 (hp2 v).2,
+      key (norm_nonneg _) (abs_nonneg _) (hp1 v).2 (hp2 v).1]
+
+end HasLocalPolynomialGrowth
+
+/-- The function `g` of the velocity is continuously differentiable and, together with its
+derivative, bounded by a multiple of `(1 + |v|)ᵏ`. This is the growth of `g` as a function of time,
+position and velocity that depends on the velocity only. -/
+def HasGrowthDegree (g : EuclideanSpace ℝ (Fin 3) → ℝ) (k : ℕ) : Prop :=
+  HasLocalPolynomialGrowth (fun z => g z.2.2) k
 
 namespace HasGrowthDegree
 
 variable {g h : EuclideanSpace ℝ (Fin 3) → ℝ} {k l : ℕ}
 
-/-- The bounds hold with a nonnegative constant. -/
-lemma exists_nonneg_bound (hg : HasGrowthDegree g k) :
-    ∃ C, 0 ≤ C ∧ ∀ v, |g v| ≤ C * (1 + ‖v‖) ^ k ∧ ‖fderiv ℝ g v‖ ≤ C * (1 + ‖v‖) ^ k := by
-  obtain ⟨C, hC⟩ := hg.exists_bound
-  refine ⟨C, ?_, hC⟩
-  simpa using (abs_nonneg _).trans (hC 0).1
+/-- A weight of polynomial growth is continuously differentiable. -/
+lemma contDiff (hg : HasGrowthDegree g k) : ContDiff ℝ 1 g :=
+  (HasLocalPolynomialGrowth.contDiff hg).comp
+    (f := fun v : EuclideanSpace ℝ (Fin 3) => ((0 : Time), (0 : Space), v))
+    (contDiff_const.prodMk (contDiff_const.prodMk contDiff_id))
+
+/-- The weight and its derivative are bounded by `C (1 + ‖v‖)ᵏ`. -/
+lemma exists_bound (hg : HasGrowthDegree g k) :
+    ∃ C, ∀ v, |g v| ≤ C * (1 + ‖v‖) ^ k ∧ ‖fderiv ℝ g v‖ ≤ C * (1 + ‖v‖) ^ k := by
+  obtain ⟨C, hC⟩ := HasLocalPolynomialGrowth.exists_bound hg (0, 0)
+  refine ⟨C, fun v => ⟨(hC.self_of_nhds v).1, le_trans ?_ (hC.self_of_nhds v).2⟩⟩
+  let L : EuclideanSpace ℝ (Fin 3) →L[ℝ] Time × Space × EuclideanSpace ℝ (Fin 3) :=
+    (0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] Time).prod
+      ((0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] Space).prod (ContinuousLinearMap.id ℝ _))
+  have hL : ‖L‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w => by
+    simp [L, Prod.norm_def]
+  have hd : HasFDerivAt g ((fderiv ℝ (fun z : Time × Space × EuclideanSpace ℝ (Fin 3) => g z.2.2)
+      ((0 : Time), (0 : Space), v)).comp L) v :=
+    HasFDerivAt.comp (g := fun z : Time × Space × EuclideanSpace ℝ (Fin 3) => g z.2.2) (f := L) v
+      ((HasLocalPolynomialGrowth.contDiff hg).differentiable one_ne_zero _).hasFDerivAt
+      L.hasFDerivAt
+  rw [hd.fderiv]
+  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    (mul_le_of_le_one_right (norm_nonneg _) hL)
 
 /-- A bound by a power implies the bound by a larger power. -/
-lemma mono (hg : HasGrowthDegree g k) (hkl : k ≤ l) : HasGrowthDegree g l := by
-  obtain ⟨C, hC0, hC⟩ := hg.exists_nonneg_bound
-  refine ⟨hg.contDiff, C, fun v => ?_⟩
-  have h1 : C * (1 + ‖v‖) ^ k ≤ C * (1 + ‖v‖) ^ l :=
-    mul_le_mul_of_nonneg_left
-      (pow_le_pow_right₀ (by linarith [norm_nonneg v]) hkl) hC0
-  exact ⟨(hC v).1.trans h1, (hC v).2.trans h1⟩
+lemma mono (hg : HasGrowthDegree g k) (hkl : k ≤ l) : HasGrowthDegree g l :=
+  HasLocalPolynomialGrowth.mono hg hkl
 
 /-- Constants are bounded. -/
 lemma const (c : ℝ) : HasGrowthDegree (fun _ => c) 0 :=
-  ⟨contDiff_const, |c|, fun v => by simp⟩
+  HasLocalPolynomialGrowth.of_timeSpace (c := fun _ => c) contDiff_const
 
 /-- The components of the velocity grow linearly. -/
-lemma apply (i : Fin 3) : HasGrowthDegree (fun v => v i) 1 := by
-  refine ⟨by fun_prop, 1, fun v => ?_⟩
-  have h1 : HasFDerivAt (fun v : EuclideanSpace ℝ (Fin 3) => v i)
-      (EuclideanSpace.proj i : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ) v :=
-    (EuclideanSpace.proj (𝕜 := ℝ) i).hasFDerivAt
-  have h2 : ‖(EuclideanSpace.proj i : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w => by
-      simpa using PiLp.norm_apply_le w i
-  have h3 : |v i| ≤ ‖v‖ := PiLp.norm_apply_le v i
-  rw [h1.fderiv]
-  constructor <;> linarith [norm_nonneg v]
+lemma apply (i : Fin 3) : HasGrowthDegree (fun v => v i) 1 := HasLocalPolynomialGrowth.apply i
 
 /-- The sum of two weights. -/
 lemma add (hg : HasGrowthDegree g k) (hh : HasGrowthDegree h k) :
-    HasGrowthDegree (fun v => g v + h v) k := by
-  obtain ⟨C, hC⟩ := hg.exists_bound
-  obtain ⟨D, hD⟩ := hh.exists_bound
-  refine ⟨hg.contDiff.add hh.contDiff, C + D, fun v => ?_⟩
-  rw [fderiv_fun_add (hg.contDiff.differentiable one_ne_zero v)
-    (hh.contDiff.differentiable one_ne_zero v), add_mul]
-  exact ⟨(abs_add_le _ _).trans (add_le_add (hC v).1 (hD v).1),
-    (norm_add_le _ _).trans (add_le_add (hC v).2 (hD v).2)⟩
+    HasGrowthDegree (fun v => g v + h v) k := HasLocalPolynomialGrowth.add hg hh
 
-/-- The growth of a product is the product of the growths. -/
+/-- The degrees of growth add in a product. -/
 lemma mul (hg : HasGrowthDegree g k) (hh : HasGrowthDegree h l) :
-    HasGrowthDegree (fun v => g v * h v) (k + l) := by
-  obtain ⟨C, hC0, hC⟩ := hg.exists_nonneg_bound
-  obtain ⟨D, hD0, hD⟩ := hh.exists_nonneg_bound
-  refine ⟨hg.contDiff.mul hh.contDiff, 2 * (C * D), fun v => ?_⟩
-  have hp : 0 ≤ (1 + ‖v‖) ^ k := by positivity
-  have hq : 0 ≤ (1 + ‖v‖) ^ l := by positivity
-  have key {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h1 : a ≤ C * (1 + ‖v‖) ^ k)
-      (h2 : b ≤ D * (1 + ‖v‖) ^ l) : a * b ≤ C * D * (1 + ‖v‖) ^ (k + l) := by
-    calc a * b ≤ (C * (1 + ‖v‖) ^ k) * (D * (1 + ‖v‖) ^ l) :=
-          mul_le_mul h1 h2 hb (ha.trans h1)
-      _ = _ := by ring
-  have h0 : 0 ≤ C * D * (1 + ‖v‖) ^ (k + l) := by positivity
-  constructor
-  · rw [abs_mul]
-    linarith [key (abs_nonneg _) (abs_nonneg _) (hC v).1 (hD v).1]
-  · rw [fderiv_fun_mul (hg.contDiff.differentiable one_ne_zero v)
-      (hh.contDiff.differentiable one_ne_zero v)]
-    refine (norm_add_le _ _).trans ?_
-    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, mul_comm |h v|]
-    linarith [key (abs_nonneg _) (norm_nonneg _) (hC v).1 (hD v).2,
-      key (norm_nonneg _) (abs_nonneg _) (hC v).2 (hD v).1]
+    HasGrowthDegree (fun v => g v * h v) (k + l) := HasLocalPolynomialGrowth.mul hg hh
+
+/-- The components of the velocity relative to a fixed velocity grow linearly. -/
+lemma apply_sub (i : Fin 3) (a : ℝ) : HasGrowthDegree (fun v => v i - a) 1 := by
+  simpa only [sub_eq_add_neg] using (apply i).add ((const (-a)).mono zero_le_one)
 
 /-- The product of a weight and a constant. -/
 lemma const_mul (hg : HasGrowthDegree g k) (c : ℝ) :
@@ -186,14 +281,16 @@ structure HasDecayingVelocities (f : Time → Space → EuclideanSpace ℝ (Fin 
     |f p.1 p.2 v| ≤ C * ((1 + ‖v‖) ^ N)⁻¹ ∧
       ‖fderiv ℝ ↿f (p.1, p.2, v)‖ ≤ C * ((1 + ‖v‖) ^ N)⁻¹
 
-/-- A distribution function that vanishes above a fixed speed decays at every rate. -/
+/-- A distribution function with a speed limit at every time decays at every rate. -/
 lemma HasBoundedVelocities.hasDecayingVelocities
-    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} (h : HasBoundedVelocities f R)
+    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ} (h : HasBoundedVelocities f R)
     (N : ℕ) : HasDecayingVelocities f N := by
   refine ⟨h.contDiff, fun q => ?_⟩
+  obtain ⟨M, hM⟩ := (isCompact_closedBall q.1 1).exists_bound_of_continuousOn
+    h.continuous_limit.continuousOn
   have hK : IsCompact (Metric.closedBall q 1 ×ˢ
-      Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) R) :=
-    (isCompact_closedBall q 1).prod (isCompact_closedBall 0 R)
+      Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) M) :=
+    (isCompact_closedBall q 1).prod (isCompact_closedBall 0 M)
   have hj : Continuous fun z : (Time × Space) × EuclideanSpace ℝ (Fin 3) =>
       (z.1.1, z.1.2, z.2) := by fun_prop
   have hw : Continuous fun z : (Time × Space) × EuclideanSpace ℝ (Fin 3) => (1 + ‖z.2‖) ^ N := by
@@ -211,9 +308,11 @@ lemma HasBoundedVelocities.hasDecayingVelocities
   filter_upwards [Metric.closedBall_mem_nhds q one_pos] with p hp v
   have hpos : 0 < (1 + ‖v‖) ^ N := by positivity
   rw [← div_eq_mul_inv, le_div_iff₀ hpos, le_div_iff₀ hpos]
-  rcases le_or_gt ‖v‖ R with hv | hv
+  have hRM : R p.1 ≤ M := (le_abs_self _).trans (hM p.1
+    ((le_max_left _ _).trans (Metric.mem_closedBall.mp hp)))
+  rcases le_or_gt ‖v‖ M with hv | hv
   · have hm : (p, v) ∈ Metric.closedBall q 1 ×ˢ
-        Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) R := ⟨hp, by simpa using hv⟩
+        Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) M := ⟨hp, by simpa using hv⟩
     have h1 := hC _ hm
     have h2 := hD _ hm
     rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hpos] at h1
@@ -224,14 +323,14 @@ lemma HasBoundedVelocities.hasDecayingVelocities
     · rw [mul_comm]
       exact h2.trans ((le_max_right _ _).trans (le_max_right _ _))
   · have hz : ↿f =ᶠ[𝓝 (p.1, p.2, v)] fun _ => 0 := by
-      have ho : IsOpen {z : Time × Space × EuclideanSpace ℝ (Fin 3) | R < ‖z.2.2‖} :=
-        isOpen_lt continuous_const (by fun_prop)
-      filter_upwards [ho.mem_nhds hv] with z hz
+      have ho : IsOpen {z : Time × Space × EuclideanSpace ℝ (Fin 3) | R z.1 < ‖z.2.2‖} :=
+        isOpen_lt (h.continuous_limit.comp continuous_fst) (by fun_prop)
+      filter_upwards [ho.mem_nhds (hRM.trans_lt hv)] with z hz
       exact h.eq_zero z.1 z.2.1 z.2.2 hz
     have h0 : fderiv ℝ ↿f (p.1, p.2, v) = 0 := by
       rw [hz.fderiv_eq]
       simp
-    rw [h.eq_zero _ _ _ hv, h0]
+    rw [h.eq_zero _ _ _ (hRM.trans_lt hv), h0]
     simp
 
 namespace HasDecayingVelocities

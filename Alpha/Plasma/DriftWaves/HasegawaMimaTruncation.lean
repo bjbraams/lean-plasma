@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneTruncation
+public import Alpha.Mathematics.PeriodicPlane.Truncation
 public import Alpha.Plasma.DriftWaves.HasegawaMima
 /-!
 
@@ -61,7 +61,9 @@ variable {σ κ : ℝ} {φ : PeriodicPlane} {Λ : Finset (ℤ × ℤ)}
 
 -/
 
-/-- The Hasegawa–Mima equation truncated to the Fourier modes with wave numbers in `Λ`. -/
+/-- The Hasegawa–Mima equation truncated to the Fourier modes with wave numbers in `Λ`. The set `Λ`
+should contain `-p` with every `p`, because a real function has both modes. If it does not contain
+`-p`, then the condition `truncation_eq` makes the amplitude of the mode `p ≠ 0` zero. -/
 structure IsTruncatedHasegawaMima (Λ : Finset (ℤ × ℤ)) (σ κ : ℝ) (φ : PeriodicPlane) : Prop where
   /-- The potential has no modes outside `Λ`. -/
   truncation_eq : truncation Λ φ = φ
@@ -98,9 +100,8 @@ lemma integral_mul_dt_vorticity (h : IsTruncatedHasegawaMima Λ σ κ φ) (t : �
 
 /-- The energy `∫ (|∇φ|² + σ φ²) / 2` is constant for the truncated equation. -/
 lemma energy_eq (h : IsTruncatedHasegawaMima Λ σ κ φ) (t t' : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2 =
-      integral t' (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2 := by
-  congr 1
+    hasegawaMimaEnergy σ φ t = hasegawaMimaEnergy σ φ t' := by
+  refine congrArg (· / 2) ?_
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   have heq : dt (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) =
       (-2 : ℝ) • (φ * dt (generalizedVorticity σ φ)) + dx (φ * dt (dx φ) + φ * dt (dx φ)) +
@@ -135,9 +136,8 @@ lemma integral_vorticity_mul_dt (h : IsTruncatedHasegawaMima Λ σ κ φ) (t : �
 
 /-- The enstrophy `∫ (Δφ - σ φ)² / 2` is constant for the truncated equation. -/
 lemma enstrophy_eq (h : IsTruncatedHasegawaMima Λ σ κ φ) (t t' : ℝ) :
-    integral t (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2 =
-      integral t' (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2 := by
-  congr 1
+    hasegawaMimaEnstrophy σ φ t = hasegawaMimaEnstrophy σ φ t' := by
+  refine congrArg (· / 2) ?_
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   have heq : dt (generalizedVorticity σ φ * generalizedVorticity σ φ) =
       (2 : ℝ) • (generalizedVorticity σ φ * dt (generalizedVorticity σ φ)) + dx 0 + dy 0 := by
@@ -153,30 +153,6 @@ end IsTruncatedHasegawaMima
 ## C. Plane waves
 
 -/
-
-/-- A plane wave `a cos (k x + l y) + b sin (k x + l y)` with time-dependent amplitudes `a` and `b`
-is not changed by the truncation if `Λ` is symmetric and contains its wave numbers. -/
-lemma truncation_wave (hΛ : ∀ p ∈ Λ, -p ∈ Λ) {k l : ℤ} (hkl : (k, l) ∈ Λ) (ω : ℝ) :
-    truncation Λ (wave k l ω) = wave k l ω := by
-  have hc : ∃ C D : PeriodicPlane, wave k l ω =
-      spatialIntegral C * cosWave (k, l) + spatialIntegral D * sinWave (k, l) := by
-    have hπ := Real.pi_pos
-    refine ⟨((2 * Real.pi) ^ 2)⁻¹ • wave 0 0 ω,
-      ((2 * Real.pi) ^ 2)⁻¹ • -complexWave 0 0 (ω * Complex.I) Complex.I, ?_⟩
-    ext ⟨t, x, y⟩
-    rw [PeriodicPlane.add_apply, PeriodicPlane.mul_apply, PeriodicPlane.mul_apply,
-      spatialIntegral_apply, spatialIntegral_apply, map_smul, map_smul, map_neg,
-      integral_apply (wave 0 0 ω), integral_apply (complexWave 0 0 (ω * Complex.I) Complex.I)]
-    simp only [wave_apply, complexWave_apply, cosWave_apply, sinWave_apply]
-    simp only [Int.cast_zero, zero_mul, zero_sub, Real.cos_neg, add_zero,
-      intervalIntegral.integral_const, smul_eq_mul, Complex.mul_re, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero,
-      Real.exp_zero, one_mul]
-    rw [Real.cos_sub]
-    field_simp
-  obtain ⟨C, D, h⟩ := hc
-  rw [h, map_add, truncation_spatialIntegral_mul, truncation_spatialIntegral_mul,
-    truncation_cosWave hΛ hkl, truncation_sinWave hΛ hkl]
 
 /-- The plane wave `a cos (k x + l y - ω t)` with wave numbers in the symmetric set `Λ` and the
 frequency `κ l / (σ + k² + l²)` satisfies the truncated equation. -/

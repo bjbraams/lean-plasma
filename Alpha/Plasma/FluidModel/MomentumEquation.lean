@@ -25,7 +25,8 @@ The equation is exact. It does not determine the pressure tensor.
 
 ## ii. Key results
 
-- `KineticTheory.IsKineticSolution.momentum_equation` : The momentum equation of a species.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.momentum_equation` : The momentum equation
+  of a species.
 
 ## iii. Table of contents
 
@@ -49,7 +50,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
 namespace Plasma
 
-variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
+variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ}
 
 /-!
 
@@ -101,7 +102,7 @@ namespace ClassicalMechanics.ChargedParticle
 open Plasma
 
 variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
-  {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
+  {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ}
 
 /-- The momentum flux as the sum of the flux `m u Γ` of the mean motion, with the particle flux `Γ`,
 and the pressure tensor. -/
@@ -144,16 +145,16 @@ private lemma deriv_momentumFlux (hf : HasBoundedVelocities f R) (hn : ∀ t x, 
 /-- The momentum equation of a species. The acceleration of a fluid element that moves with the mean
 velocity is due to the electric and magnetic force, the divergence of the pressure tensor and
 collisions that do not create particles. -/
-lemma _root_.KineticTheory.IsKineticSolution.momentum_equation
-    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f)
+lemma IsKineticSolution.momentum_equation
+    (h : s.IsKineticSolution E B C f)
     (hf : HasBoundedVelocities f R) (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space)
     (hC : ∫ v, C t x v = 0) (i : Fin 3) :
     s.mass * density (f t x) * convectiveDeriv (fun t x => meanVelocity (f t x))
         (fun t x => meanVelocity (f t x) i) t x =
       s.charge * density (f t x) * (E t x i + (meanVelocity (f t x) ⨯ₑ₃ B t x) i) -
         ∑ j, ∂[j] (fun x => pressureTensor (f t x) s.mass i j) x + ∫ v, s.mass * v i * C t x v := by
-  have hc := h.continuity hf t x
-  have hm := h.momentum_balance hf t x i
+  have hc := h.continuity (hf.hasDecayingVelocities 5) le_rfl t x
+  have hm := h.momentum_balance (hf.hasDecayingVelocities 6) le_rfl t x i
   obtain ⟨hnt, hut⟩ := hf.differentiable_density_and_meanVelocity_time hn x i
   have hΓ (j : Fin 3) : particleFlux (f t x) j = density (f t x) * meanVelocity (f t x) j := by
     rw [particleFlux_eq (hn t x), PiLp.smul_apply, smul_eq_mul]

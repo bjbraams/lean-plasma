@@ -31,6 +31,10 @@ function of an axisymmetric equilibrium.
 If the field also has the form `B = β ∇Φ + I ∇θ + G ∇ζ`, as in Boozer coordinates, then the Jacobian
 is `(G + ι I) / B²`.
 
+The curl of the vector potential is computed for angles that are smooth functions in all of space.
+The angles of nested surfaces are multivalued and are not defined on the axis, so that this result
+applies to a smooth extension from a part of the torus.
+
 ## ii. Key results
 
 - `Plasma.inverseJacobian` : The inverse Jacobian.

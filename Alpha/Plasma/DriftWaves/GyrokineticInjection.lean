@@ -9,6 +9,7 @@ public import Alpha.Plasma.KineticEquation.GyrokineticFreeEnergy
 import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Function.L2Space
 /-!
 
 # The injection of free energy in the gyrokinetic equation
@@ -168,21 +169,21 @@ namespace IsGyrokineticSlab
 variable {σ : ι → GyrokineticSpecies} {B a c : ℝ} {h S C : ι → ℝ × ℝ → PeriodicPlane}
   {φ : PeriodicPlane}
 
-/-- The flux at fixed velocities is a continuous and bounded function of the velocities. -/
-private lemma flux_bound (hs : IsGyrokineticSlab σ B a c h S φ) (i : ι) (t : ℝ) :
-    (Continuous fun v => PeriodicPlane.integral t (gyroaveragedDrift (σ i) B φ v * h i v)) ∧
-      ∃ K, ∀ v, ‖PeriodicPlane.integral t (gyroaveragedDrift (σ i) B φ v * h i v)‖ ≤ K := by
-  constructor
+/-- The flux at fixed velocities is square integrable for the background. -/
+private lemma memLp_flux (hs : IsGyrokineticSlab σ B a c h S φ) (i : ι) (t : ℝ) :
+    MemLp (fun v => PeriodicPlane.integral t (gyroaveragedDrift (σ i) B φ v * h i v)) 2
+      (σ i).weight := by
+  obtain ⟨K₁, hm, hK₁⟩ := hs.bounded i t
+  obtain ⟨K₂, hK₂⟩ := exists_planeBound (-(B⁻¹ • dy φ)) t
+  refine ((hm.const_mul K₂).const_mul ((2 * Real.pi) ^ 2)).mono'
+    (Continuous.aestronglyMeasurable ?_) (.of_forall fun v => abs_planeIntegral_le fun x y => ?_)
   · refine continuous_planeIntegral (g := fun v => gyroaveragedDrift (σ i) B φ v * h i v) ?_ t
     simp only [gyroaveragedDrift_eq]
     exact (continuous_circleAverage (f := fun _ : ℝ × ℝ => -(B⁻¹ • dy φ))
       (r := fun v => v.2 / (σ i).gyrofrequency)
       ((-(B⁻¹ • dy φ)).contDiff.continuous.comp continuous_snd) (by fun_prop)).mul
         (hs.continuous i)
-  · obtain ⟨K₁, hK₁⟩ := hs.bounded i t
-    obtain ⟨K₂, hK₂⟩ := exists_planeBound (-(B⁻¹ • dy φ)) t
-    refine ⟨(2 * Real.pi) ^ 2 * (K₂ * K₁), fun v => abs_planeIntegral_le fun x y => ?_⟩
-    rw [PeriodicPlane.mul_apply, abs_mul, gyroaveragedDrift_eq]
+  · rw [PeriodicPlane.mul_apply, abs_mul, gyroaveragedDrift_eq]
     exact mul_le_mul (abs_circleAverage_le hK₂ _ _ _)
       (hK₁ t (Metric.mem_ball_self one_pos) v x y).1 (abs_nonneg _)
       ((abs_nonneg _).trans (hK₂ 0 0))
@@ -195,7 +196,7 @@ private lemma flux_bound (hs : IsGyrokineticSlab σ B a c h S φ) (i : ι) (t : 
 
 /-- The work of the gradients on one species in terms of the fluxes. -/
 lemma integral_mul_gyrokineticDrive (hs : IsGyrokineticSlab σ B a c h S φ) (i : ι) {κn κT : ℝ}
-    {E : ℝ × ℝ → ℝ} (hE : Integrable E (σ i).weight) (t : ℝ) :
+    {E : ℝ × ℝ → ℝ} (hE : MemLp E 2 (σ i).weight) (t : ℝ) :
     Integrable (fun v => PeriodicPlane.integral t
         (h i v * gyrokineticDrive (σ i) B κn κT E φ v)) (σ i).weight ∧
       (σ i).temperature * ∫ v, PeriodicPlane.integral t
@@ -203,14 +204,14 @@ lemma integral_mul_gyrokineticDrive (hs : IsGyrokineticSlab σ B a c h S φ) (i 
           gyrokineticInjection (σ i).temperature κn κT
             (gyrokineticParticleFlux (σ i) B φ (h i) t)
               (gyrokineticEnergyFlux (σ i) B E φ (h i) t) := by
-  obtain ⟨hcont, K, hK⟩ := hs.flux_bound i t
+  have hF := hs.memLp_flux i t
   have hT := (σ i).temperature_pos.ne'
   have i1 : Integrable (fun v => PeriodicPlane.integral t
       (gyroaveragedDrift (σ i) B φ v * h i v)) (σ i).weight :=
-    Integrable.of_bound hcont.aestronglyMeasurable K (.of_forall hK)
+    hF.integrable one_le_two
   have i2 : Integrable (fun v => E v * PeriodicPlane.integral t
       (gyroaveragedDrift (σ i) B φ v * h i v)) (σ i).weight :=
-    hE.mul_bdd (c := K) hcont.aestronglyMeasurable (.of_forall hK)
+    hE.integrable_mul hF
   have he (v : ℝ × ℝ) : PeriodicPlane.integral t (h i v * gyrokineticDrive (σ i) B κn κT E φ v) =
       (3 / 2 * κT - κn) * PeriodicPlane.integral t (gyroaveragedDrift (σ i) B φ v * h i v) -
         κT / (σ i).temperature *
@@ -237,7 +238,7 @@ collisions. -/
 lemma hasDerivAt_freeEnergy_drive {κn κT : ι → ℝ} {E : ι → ℝ × ℝ → ℝ}
     (hs : IsGyrokineticSlab σ B a c h
       (fun i v => gyrokineticDrive (σ i) B (κn i) (κT i) (E i) φ v + C i v) φ)
-    (hE : ∀ i, Integrable (E i) (σ i).weight) (t : ℝ)
+    (hE : ∀ i, MemLp (E i) 2 (σ i).weight) (t : ℝ)
     (hC : ∀ i, Integrable (fun v => PeriodicPlane.integral t (h i v * C i v)) (σ i).weight) :
     HasDerivAt (gyrokineticFreeEnergy σ h φ)
       (∑ i, gyrokineticInjection (σ i).temperature (κn i) (κT i)
@@ -258,7 +259,7 @@ gradients. -/
 lemma injection_nonneg_of_stationary {κn κT : ι → ℝ} {E : ι → ℝ × ℝ → ℝ}
     (hs : IsGyrokineticSlab σ B a c h
       (fun i v => gyrokineticDrive (σ i) B (κn i) (κT i) (E i) φ v + C i v) φ)
-    (hE : ∀ i, Integrable (E i) (σ i).weight) {t : ℝ}
+    (hE : ∀ i, MemLp (E i) 2 (σ i).weight) {t : ℝ}
     (hC : ∀ i, Integrable (fun v => PeriodicPlane.integral t (h i v * C i v)) (σ i).weight)
     (hdiss : ∑ i, (σ i).temperature *
       ∫ v, PeriodicPlane.integral t (h i v * C i v) ∂(σ i).weight ≤ 0)
@@ -396,18 +397,22 @@ lemma density_maxwellianGyrokineticSpecies {m n T : ℝ} (hm : 0 < m) (hn : 0 < 
     ← ofReal_integral_eq_lintegral_ofReal h1 h2, integral_maxwellianPolarDensity hm hT,
     ENNReal.toReal_ofReal hn.le]
 
-/-- The kinetic energy has an average for a Maxwellian background, as the balance of the free energy
-requires. -/
-lemma integrable_gyrokineticEnergy {m n T : ℝ} (hm : 0 < m) (hn : 0 < n) (hT : 0 < T) (q Ω : ℝ) :
-    Integrable (gyrokineticEnergy m)
-      (maxwellianGyrokineticSpecies (n := n) hm hT q Ω).weight := by
+/-- The kinetic energy is square integrable for a Maxwellian background, as the balance of the free
+energy requires. -/
+lemma memLp_gyrokineticEnergy {m n T : ℝ} (hm : 0 < m) (hn : 0 < n) (hT : 0 < T) (q Ω : ℝ) :
+    MemLp (gyrokineticEnergy m) 2 (maxwellianGyrokineticSpecies (n := n) hm hT q Ω).weight := by
   have hmeas : Measurable (maxwellianPolarDensity m n T) := by
     unfold maxwellianPolarDensity localMaxwellian gyrokineticEnergy
     fun_prop
-  rw [maxwellianGyrokineticSpecies, integrable_withDensity_iff_integrable_smul'
-    hmeas.ennreal_ofReal (.of_forall fun _ => ENNReal.ofReal_lt_top)]
-  have h1 := ((integrable_pow_mul_maxwellianPolarDensity (n := n) hm hT 2 0).add
-    (integrable_pow_mul_maxwellianPolarDensity (n := n) hm hT 0 2)).const_mul (m / 2)
+  have hE : Measurable (gyrokineticEnergy m) := by
+    unfold gyrokineticEnergy
+    fun_prop
+  rw [memLp_two_iff_integrable_sq hE.aestronglyMeasurable, maxwellianGyrokineticSpecies,
+    integrable_withDensity_iff_integrable_smul' hmeas.ennreal_ofReal
+      (.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  have h1 := (((integrable_pow_mul_maxwellianPolarDensity (n := n) hm hT 4 0).add
+    ((integrable_pow_mul_maxwellianPolarDensity (n := n) hm hT 2 2).const_mul 2)).add
+      (integrable_pow_mul_maxwellianPolarDensity (n := n) hm hT 0 4)).const_mul (m ^ 2 / 4)
   refine h1.congr ?_
   filter_upwards [ae_restrict_mem (MeasurableSet.univ.prod measurableSet_Ioi)] with v hv
   have h3 : 0 < v.2 := hv.2

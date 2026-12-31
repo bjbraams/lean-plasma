@@ -45,6 +45,8 @@ response of the particles that move along the field with the wave.
 - `Plasma.exists_doubleAdiabaticMode_iff` : The dispersion relation.
 - `Plasma.exists_growing_shear_iff` : The threshold of the firehose instability.
 - `Plasma.exists_growing_compressive_iff` : The growing modes of the other branch.
+- `Plasma.exists_growing_doubleAdiabaticMode_iff` : The growing solutions of the linearized
+  equations.
 - `Plasma.eventually_growing_compressive`, `Plasma.eventually_not_growing_compressive` : The
   threshold of the mirror instability for nearly perpendicular propagation.
 
@@ -299,6 +301,20 @@ lemma exists_growing_compressive_iff (hρ : 0 < ρ) (hp : 0 < pPar) (hkz : kz �
       refine lt_of_not_ge fun h2 => ?_
       nlinarith
     linarith
+
+/-- A growing mode with a nonzero velocity exists if and only if the threshold of the firehose
+instability is exceeded or the determinant for the motion in the plane of the wavevector and the
+field is negative. -/
+lemma exists_growing_doubleAdiabaticMode_iff (hρ : 0 < ρ) (hp : 0 < pPar) (hB : B ≠ 0)
+    (hkz : kz ≠ 0) :
+    (∃ ω : ℂ, 0 < ω.im ∧ ∃ ρ₁ qPar qPerp v b, v ≠ 0 ∧
+      IsDoubleAdiabaticMode 𝓕 pPar pPerp ρ B kx kz ω ρ₁ qPar qPerp v b) ↔
+      B ^ 2 / 𝓕.μ₀ < pPar - pPerp ∨
+        perpStiffness 𝓕 pPar pPerp B kx kz * (3 * pPar) < (kx * pPerp) ^ 2 := by
+  rw [← exists_growing_shear_iff hρ hkz, ← exists_growing_compressive_iff hρ hp hkz, ← exists_or]
+  refine exists_congr fun ω => ?_
+  rw [← and_or_left]
+  refine and_congr_right fun hω => exists_doubleAdiabaticMode_iff hB fun h => hω.ne' (by simp [h])
 
 /-- The threshold function `1 + A β - A² β / 6` of the mirror instability in terms of the ratio `A`
 of the pressures and `β = 2 μ₀ p∥ / B²`. -/

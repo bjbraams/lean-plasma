@@ -147,20 +147,23 @@ open Plasma
 temperature `T₂`, with the electric field along an axis with the temperature `T₁`, if and only if
 `T₁ ≤ T₂`. -/
 lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
-    {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
-    (∀ k : ℝ, 0 < k → ∀ ω : ℂ, 0 < ω.im → transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
-      (T₁ / T₂) (thermalSpeed s.mass kB T₂) k ω ≠ 0) ↔ (T₁ : ℝ) ≤ T₂ := by
+    {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₁ : 0 < (T₁ : ℝ))
+    (hT₂ : 0 < (T₂ : ℝ)) :
+    (∀ (k : ℝ) (ω E₁ B₁ : ℂ) (f₁ : ℝ × ℝ → ℂ), 0 < k → 0 < ω.im →
+      IsTransverseMode 𝓕 kB s T₁ T₂ n k ω E₁ B₁ f₁ → E₁ = 0) ↔ (T₁ : ℝ) ≤ T₂ := by
   have hv := thermalSpeed_pos s.mass_pos kB T₂ hT₂
   have hP := pow_pos (s.plasmaFrequency_pos 𝓕 hq hn) 2
   have hA : 0 ≤ (T₁ : ℝ) / T₂ := div_nonneg T₁.val.2 hT₂.le
   constructor
   · intro h
     by_contra hlt
-    obtain ⟨k, hk, γ, hγ, h0⟩ :=
-      (exists_weibel_instability_iff 𝓕 kB s hq hn hT₂).mpr (not_le.mp hlt)
-    exact h k hk _ (by simpa using hγ) h0
-  · intro h k hk ω hω
+    obtain ⟨k, hk, γ, hγ, E₁, B₁, f₁, hE, h0⟩ :=
+      (exists_weibel_instability_iff 𝓕 kB s hq hn hT₁ hT₂).mpr (not_le.mp hlt)
+    exact hE (h k _ E₁ B₁ f₁ hk (by simpa using hγ) h0)
+  · intro h k ω E₁ B₁ f₁ hk hω hmode
+    by_contra hE
     refine transverseDispersion_ne_zero_of_le hv hk hP.le hA ?_ hω
+      ((exists_isTransverseMode_iff hk hn.le hω hT₁ hT₂).mp ⟨E₁, B₁, f₁, hE, hmode⟩)
     have h1 : (T₁ : ℝ) / T₂ ≤ 1 := (div_le_one hT₂).mpr h
     exact (mul_nonpos_of_nonneg_of_nonpos hP.le (by linarith)).trans (sq_nonneg _)
 

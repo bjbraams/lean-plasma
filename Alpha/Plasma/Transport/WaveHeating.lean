@@ -30,7 +30,9 @@ decreases as `exp (-τ)` with the optical depth `τ = ∫ α dl`.
 
 Let the ray cross the surfaces of constant `r`, and let `Q(r)` be the absorbed power per unit of the
 label `r`. Then `Q(r) |dr/dl| = A P` on the ray, because the heat is spread over each surface. The
-power deposited between two surfaces is the integral of `Q`. With this source in the radial heat
+power deposited between two surfaces is the integral of `Q`. This is proved for the part of a ray on
+which it runs inward. A ray that leaves the plasma again crosses each surface twice, and `Q` is then
+the sum over the crossings, which is not treated. With this source in the radial heat
 balance, the heat flux through a surface in a steady state is the power absorbed inside.
 
 The absorbed power density comes from the dissipative part of the dielectric tensor. It is an input
@@ -119,8 +121,8 @@ lemma eq_exp (h : IsWavePowerBalance W A P) {α : ℝ → ℝ} (hα : Continuous
 
 /-- Let `Q` be the absorbed power per unit of the surface label, and let `ρ(l)` be the label at the
 distance `l` on the ray, with the derivative `ρ'`. If the power absorbed on a part of the ray is
-spread over the surfaces that it crosses inward, then the integral of `Q` between two surfaces is
-the power that the beam loses between them. -/
+spread over the surfaces that it crosses inward, and none is absorbed where it runs outward, then
+the integral of `Q` between two surfaces is the power that the beam loses between them. -/
 lemma integral_heating_profile (h : IsWavePowerBalance W A P)
     (hcont : Continuous fun l => A l * P l) {Q ρ ρ' : ℝ → ℝ} (hQ : Continuous Q)
     (hρ : ∀ l, HasDerivAt ρ (ρ' l) l) (hρ' : Continuous ρ')

@@ -96,4 +96,22 @@ lemma derivVec_vadd {d : ℕ} {w : Time → EuclideanSpace ℝ (Fin d)} {x : Tim
   simp only [vadd_vsub_assoc]
   rw [fderiv_fun_add (hw t) (hs t), _root_.add_apply, ← Time.deriv_eq]
 
+lemma deriv_sub {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {f g : Time → M} {t : Time}
+    (hf : DifferentiableAt ℝ f t) (hg : DifferentiableAt ℝ g t) :
+    ∂ₜ (fun s => f s - g s) t = ∂ₜ f t - ∂ₜ g t := by
+  simp only [Time.deriv_eq]
+  rw [fderiv_fun_sub hf hg, _root_.sub_apply]
+
+/-- Two paths in space with the same velocity at all times are equal if they meet at one time. -/
+lemma eq_of_derivVec_eq {d : ℕ} {x y : Time → Space d} (hx : Differentiable ℝ x)
+    (hy : Differentiable ℝ y) (h : ∀ t, ∂ₜᵥ x t = ∂ₜᵥ y t) {t₀ : Time} (h₀ : x t₀ = y t₀) :
+    x = y := by
+  have hsx : Differentiable ℝ fun t => x t -ᵥ x t₀ := (Space.vsub_differentiable _).comp hx
+  have hsy : Differentiable ℝ fun t => y t -ᵥ x t₀ := (Space.vsub_differentiable _).comp hy
+  funext t
+  have hconst := eq_of_deriv_eq_zero (hsx.sub hsy) (fun t => ?_) t t₀
+  · simpa [h₀, sub_eq_zero] using hconst
+  · rw [Pi.sub_def, deriv_sub (hsx t) (hsy t), Time.deriv_eq, Time.deriv_eq,
+      ← derivVec_eq_fderiv_vsub x (x t₀), ← derivVec_eq_fderiv_vsub y (x t₀), h, sub_self]
+
 end Time

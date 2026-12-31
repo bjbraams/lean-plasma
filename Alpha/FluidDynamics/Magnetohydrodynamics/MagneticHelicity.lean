@@ -50,9 +50,10 @@ potentials.
   invariant.
 - `FluidDynamics.magneticHelicity_add_grad_of_increment` : Gauge functions with a period.
 - `FluidDynamics.deriv_magneticHelicity` : The helicity balance with the flux through the faces.
-- `FluidDynamics.IsResistiveMHD.deriv_magneticHelicity` : The decay of the helicity due to
-  resistivity.
-- `FluidDynamics.IsIdealMHD.magneticHelicity_eq` : The conservation of helicity.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsResistive.deriv_magneticHelicity` : The decay of the
+  helicity due to resistivity.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsPerfectlyConducting.magneticHelicity_eq` : The
+  conservation of helicity.
 - `FluidDynamics.relativeHelicity_gauge_invariant` : The relative helicity is gauge invariant.
 
 ## iii. Table of contents
@@ -160,12 +161,14 @@ other faces. A gauge function that increases by `c` from one of the two faces to
 the helicity by `c` times the magnetic flux through the face. -/
 lemma magneticHelicity_add_grad_of_increment (hA : ContDiff ℝ 2 A) (hχ : ContDiff ℝ 2 χ)
     (hab : a ≤ b) (j : Fin 3) (c : ℝ)
-    (hB : ∀ i ≠ j, ∀ z : Fin 2 → ℝ, (∇ ⨯ A) (pointOfCoord (i.insertNth (a i) z)) i = 0 ∧
-      (∇ ⨯ A) (pointOfCoord (i.insertNth (b i) z)) i = 0)
-    (hBj : ∀ z : Fin 2 → ℝ, (∇ ⨯ A) (pointOfCoord (j.insertNth (b j) z)) j =
-      (∇ ⨯ A) (pointOfCoord (j.insertNth (a j) z)) j)
-    (hχj : ∀ z : Fin 2 → ℝ, χ (pointOfCoord (j.insertNth (b j) z)) =
-      χ (pointOfCoord (j.insertNth (a j) z)) + c) :
+    (hB : ∀ i ≠ j, ∀ z ∈ Set.Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
+      (∇ ⨯ A) (pointOfCoord (i.insertNth (a i) z)) i = 0 ∧
+        (∇ ⨯ A) (pointOfCoord (i.insertNth (b i) z)) i = 0)
+    (hBj : ∀ z ∈ Set.Icc (a ∘ j.succAbove) (b ∘ j.succAbove),
+      (∇ ⨯ A) (pointOfCoord (j.insertNth (b j) z)) j =
+        (∇ ⨯ A) (pointOfCoord (j.insertNth (a j) z)) j)
+    (hχj : ∀ z ∈ Set.Icc (a ∘ j.succAbove) (b ∘ j.succAbove),
+      χ (pointOfCoord (j.insertNth (b j) z)) = χ (pointOfCoord (j.insertNth (a j) z)) + c) :
     magneticHelicity (fun x => A x + ∇ χ x) a b = magneticHelicity A a b +
       c * ∫ z in Set.Icc (a ∘ j.succAbove) (b ∘ j.succAbove),
         (∇ ⨯ A) (pointOfCoord (j.insertNth (a j) z)) j := by
@@ -179,11 +182,23 @@ lemma magneticHelicity_add_grad_of_increment (hA : ContDiff ℝ 2 A) (hχ : Cont
       exact Continuous.finInsertNth j continuous_const continuous_id
     have hBc : Continuous fun x => (∇ ⨯ A) x j :=
       (contDiff_euclidean.mp (contDiff_curl (n := 1) hA) j).continuous
-    simp only [PiLp.smul_apply, smul_eq_mul, hBj, hχj, add_mul]
+    have h1 : ∫ z in Set.Icc (a ∘ j.succAbove) (b ∘ j.succAbove),
+        (χ (pointOfCoord (j.insertNth (b j) z)) •
+          (∇ ⨯ A) (pointOfCoord (j.insertNth (b j) z))) j =
+        ∫ z in Set.Icc (a ∘ j.succAbove) (b ∘ j.succAbove),
+          (χ (pointOfCoord (j.insertNth (a j) z)) *
+              (∇ ⨯ A) (pointOfCoord (j.insertNth (a j) z)) j +
+            c * (∇ ⨯ A) (pointOfCoord (j.insertNth (a j) z)) j) :=
+      setIntegral_congr_fun measurableSet_Icc fun z hz => by
+        simp only [PiLp.smul_apply, smul_eq_mul, hBj z hz, hχj z hz, add_mul]
+    rw [h1]
+    simp only [PiLp.smul_apply, smul_eq_mul]
     rw [integral_add (hc (fun x => χ x * (∇ ⨯ A) x j) (hχ.continuous.mul hBc))
       ((hc _ hBc).const_mul c), add_sub_cancel_left, integral_const_mul]
   · intro i _ hij
-    simp [(hB i hij _).1, (hB i hij _).2]
+    rw [sub_eq_zero]
+    refine setIntegral_congr_fun measurableSet_Icc fun z hz => ?_
+    simp [(hB i hij z hz).1, (hB i hij z hz).2]
   · simp
 
 /-!
@@ -339,39 +354,44 @@ lemma deriv_magneticHelicity_of_conducting_walls (hφ : ContDiff ℝ 2 ↿φ) (h
       and_self]
   rw [deriv_magneticHelicity hφ hA hab t, boxFlux_eq_zero hab h1, zero_sub, neg_mul]
 
-variable {𝓕 : FreeSpace} {γ η : ℝ} {ρ p : Time → Space → ℝ}
-  {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {J : CurrentDensity}
+variable {𝓕 : FreeSpace} {γ η : ℝ} {M : MagnetohydrodynamicFlow}
 
 /-- The helicity of a resistive plasma with perfectly conducting walls changes at the rate
 `-2 ∫ η J ⬝ B`. -/
-lemma IsResistiveMHD.deriv_magneticHelicity
-    (h : IsResistiveMHD 𝓕 γ η ⟨ρ, u⟩ p (electricFieldOfPotentials φ A)
-      (magneticFieldOfPotential A) J)
+lemma MagnetohydrodynamicFlow.IsResistive.deriv_magneticHelicity (h : M.IsResistive 𝓕 γ η)
+    (hME : M.electricField = electricFieldOfPotentials φ A)
+    (hMB : M.magneticField = magneticFieldOfPotential A)
     (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b) (t : Time)
     (hE : IsNormalToBox (electricFieldOfPotentials φ A t) a b)
     (hB : IsTangentToBox (magneticFieldOfPotential A t) a b) :
     ∂ₜ (fun t => magneticHelicity (A t) a b) t =
       -2 * ∫ y in Set.Icc a b,
-        η * ⟪J t (pointOfCoord y), magneticFieldOfPotential A t (pointOfCoord y)⟫_ℝ := by
+        η * ⟪M.currentDensity 𝓕 t (pointOfCoord y), magneticFieldOfPotential A t
+          (pointOfCoord y)⟫_ℝ := by
   rw [deriv_magneticHelicity_of_conducting_walls hφ hA hab t hE hB]
   congr 2
   funext y
-  rw [eq_sub_of_add_eq (h.ohm t (pointOfCoord y)), inner_sub_left, inner_cross_right_self,
+  rw [← hME, ← hMB, eq_sub_of_add_eq (h.ohm t (pointOfCoord y)), inner_sub_left,
+      inner_cross_right_self,
     sub_zero, real_inner_smul_left]
 
-/-- The helicity of an ideal plasma is constant if the velocity and the magnetic field are tangent
-to the walls. -/
-theorem IsIdealMHD.magneticHelicity_eq
-    (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) J)
+/-- The helicity of a perfectly conducting fluid is constant if the velocity and the magnetic field
+are tangent to the walls. The fluid fills all of space, and no fluid and no field line crosses the
+faces of the box. -/
+theorem MagnetohydrodynamicFlow.IsPerfectlyConducting.magneticHelicity_eq
+    (h : M.IsPerfectlyConducting) (hME : M.electricField = electricFieldOfPotentials φ A)
+    (hMB : M.magneticField = magneticFieldOfPotential A)
     (hφ : ContDiff ℝ 2 ↿φ) (hA : ContDiff ℝ 2 ↿A) (hab : a ≤ b)
-    (hu : ∀ t, IsTangentToBox (u t) a b)
+    (hu : ∀ t, IsTangentToBox (M.velocity t) a b)
     (hB : ∀ t, IsTangentToBox (magneticFieldOfPotential A t) a b) (t t' : Time) :
     magneticHelicity (A t) a b = magneticHelicity (A t') a b := by
   have hw : ContDiff ℝ 1 ↿(fun t x => ⟪A t x, magneticFieldOfPotential A t x⟫_ℝ) :=
     (hA.of_le one_le_two).inner ℝ (contDiff_uncurry_space_curl (n := 1) hA)
   refine Time.eq_of_deriv_eq_zero (deriv_integral_box hw a b).1 (fun t => ?_) t t'
   have hohm (x : Space) : electricFieldOfPotentials φ A t x =
-      -(u t x ⨯ₑ₃ magneticFieldOfPotential A t x) := eq_neg_of_add_eq_zero_left (h.ohm t x)
+      -(M.velocity t x ⨯ₑ₃ magneticFieldOfPotential A t x) := by
+    rw [← hME, ← hMB]
+    exact eq_neg_of_add_eq_zero_left (h.ohm t x)
   have hE : IsNormalToBox (electricFieldOfPotentials φ A t) a b := fun i y hy j hj => by
     have h1 := isNormalToBox_cross (hu t) (hB t) i y hy j hj
     rw [hohm, hohm, PiLp.neg_apply, PiLp.neg_apply, h1.1, h1.2]

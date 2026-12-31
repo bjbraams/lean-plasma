@@ -76,10 +76,10 @@ structure IsIonElectronPlasma (ion electron : ChargedParticle) (e : ℝ) (E : El
   /-- The electrons have the charge `-e`. -/
   charge_electron : electron.charge = -e
   /-- The ions satisfy the kinetic equation with the Lorentz force and the collision term `Ci`. -/
-  kinetic_ion : IsKineticSolution ion.mass (ion.lorentzForce E B) Ci fi
+  kinetic_ion : ion.IsKineticSolution E B Ci fi
   /-- The electrons satisfy the kinetic equation with the Lorentz force and the collision term `Ce`.
   -/
-  kinetic_electron : IsKineticSolution electron.mass (electron.lorentzForce E B) Ce fe
+  kinetic_electron : electron.IsKineticSolution E B Ce fe
   /-- The densities of electrons and ions are equal. -/
   density_eq : ∀ t x, density (fe t x) = density (fi t x)
   /-- The density does not vanish. -/
@@ -98,7 +98,8 @@ noncomputable def relativeStress (mi me e n : ℝ) (J : EuclideanSpace ℝ (Fin 
     Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j => mi * me / ((mi + me) * n * e ^ 2) * J i * J j
 
-variable {ion electron : ChargedParticle} {e : ℝ} {E : ElectricField} {B : MagneticField} {R : ℝ}
+variable {ion electron : ChargedParticle} {e : ℝ} {E : ElectricField} {B : MagneticField}
+  {R : Time → ℝ}
   {Ci Ce fi fe : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
 
 /-- The velocity of the centre of mass of the ions and electrons at a point. -/
@@ -199,8 +200,8 @@ lemma momentum_balance (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVeloci
           plasmaVelocity ion electron (fi t x) (fe t x) j) +
             plasmaStress ion electron e (fi t x) (fe t x) i j) x =
       (plasmaCurrent e (fi t x) (fe t x) ⨯ₑ₃ B t x) i := by
-  have hi := h.kinetic_ion.momentum_balance hfi t x i
-  have he := h.kinetic_electron.momentum_balance hfe t x i
+  have hi := h.kinetic_ion.momentum_balance (hfi.hasDecayingVelocities 6) le_rfl t x i
+  have he := h.kinetic_electron.momentum_balance (hfe.hasDecayingVelocities 6) le_rfl t x i
   have hit : DifferentiableAt ℝ (fun t => ion.mass * particleFlux (fi t x) i) t :=
     (hfi.differentiable_moment_time (g := fun v => v i) (by fun_prop) x t).const_mul _
   have het : DifferentiableAt ℝ (fun t => electron.mass * particleFlux (fe t x) i) t :=
@@ -240,8 +241,8 @@ lemma continuity (hfi : HasBoundedVelocities fi R) (hfe : HasBoundedVelocities f
     ∂ₜ (fun t => density (fi t x)) t +
       (∇ ⬝ fun x => density (fi t x) • plasmaVelocity ion electron (fi t x) (fe t x)) x = 0 := by
   have hm := mass_add_ne_zero ion electron
-  have hi := h.kinetic_ion.continuity hfi t x
-  have he := h.kinetic_electron.continuity hfe t x
+  have hi := h.kinetic_ion.continuity (hfi.hasDecayingVelocities 5) le_rfl t x
+  have he := h.kinetic_electron.continuity (hfe.hasDecayingVelocities 5) le_rfl t x
   rw [h.particles_ion] at hi
   simp only [h.particles_electron, h.density_eq] at he
   have hix (j : Fin 3) : DifferentiableAt ℝ (fun x => particleFlux (fi t x) j) x :=

@@ -321,7 +321,8 @@ structure IsQuasilinearSystem (m : ℝ) (β : ℝ → ℝ) (P f : ℝ → ℝ �
   /-- The momentum density of the waves has two continuous derivatives. -/
   contDiff_wave : ContDiff ℝ 2 (Function.uncurry P)
   /-- The growth or damping of the waves by the resonant particles. -/
-  wave_equation : ∀ t, 0 ≤ t → ∀ v, deriv (fun t => P t v) t = m * (β v * P t v * deriv (f t) v)
+  wave_equation : ∀ t, 0 ≤ t → ∀ v ∈ Set.uIcc a b,
+    deriv (fun t => P t v) t = m * (β v * P t v * deriv (f t) v)
 
 namespace IsQuasilinearSystem
 
@@ -377,13 +378,13 @@ lemma integral_add_eq (h : IsQuasilinearSystem m β P f a b) {g : ℝ → ℝ} (
     have h4 : ∫ v in a..b, deriv (fun t => m * g v * f t v) t =
         m * ∫ v in a..b, g v * deriv (fun v => β v * P t v * deriv (f t) v) v := by
       rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun v _ => ?_
-      rw [deriv_const_mul_field, h.diffusion.equation t ht, mul_assoc]
+      refine intervalIntegral.integral_congr fun v hv => ?_
+      rw [deriv_const_mul_field, h.diffusion.equation t ht v hv, mul_assoc]
     have h5 : ∫ v in a..b, deriv (fun t => deriv g v * P t v) t =
         m * ∫ v in a..b, deriv g v * (β v * P t v * deriv (f t) v) := by
       rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun v _ => ?_
-      rw [deriv_const_mul_field, h.wave_equation t ht]
+      refine intervalIntegral.integral_congr fun v hv => ?_
+      rw [deriv_const_mul_field, h.wave_equation t ht v hv]
       ring
     rw [h4, h5, h3]
     ring
@@ -407,10 +408,10 @@ lemma energy_eq (h : IsQuasilinearSystem m β P f a b) {t t' : ℝ} (ht : 0 ≤ 
   simp only [h1] at h2
   exact h2
 
-/-- The difference of the distribution and `(∂P/∂v) / m` is constant in time at each velocity. The
-change of the wave spectrum thus follows from the change of the distribution. -/
-lemma sub_deriv_eq (h : IsQuasilinearSystem m β P f a b) (hm : m ≠ 0) (v : ℝ) {t t' : ℝ}
-    (ht : 0 ≤ t) (ht' : 0 ≤ t') :
+/-- The difference of the distribution and `(∂P/∂v) / m` is constant in time at each velocity in the
+interval. The change of the wave spectrum thus follows from the change of the distribution. -/
+lemma sub_deriv_eq (h : IsQuasilinearSystem m β P f a b) (hm : m ≠ 0) {v : ℝ} (hv : v ∈ Set.Ioo a b)
+    {t t' : ℝ} (ht : 0 ≤ t) (ht' : 0 ≤ t') :
     f t v - deriv (P t) v / m = f t' v - deriv (P t') v / m := by
   have hzero (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (fun t => f t v - deriv (P t) v / m) 0 t := by
     have h1 := (hasDerivAt_fst_of_uncurry (h.diffusion.contDiff.differentiable two_ne_zero)
@@ -419,9 +420,12 @@ lemma sub_deriv_eq (h : IsQuasilinearSystem m β P f a b) (hm : m ≠ 0) (v : �
     have h2 := (hasDerivAt_fst_of_uncurry (hPv.differentiable one_ne_zero)
       t v).differentiableAt.hasDerivAt
     refine (h1.fun_sub (h2.div_const m)).congr_deriv ?_
-    rw [deriv_deriv_comm_of_contDiff h.contDiff_wave, h.diffusion.equation t ht]
-    simp only [h.wave_equation t ht]
-    rw [deriv_const_mul_field]
+    have hsub : Set.Ioo a b ⊆ Set.uIcc a b := Set.Ioo_subset_Icc_self.trans Set.Icc_subset_uIcc
+    have h3 : (fun v => deriv (fun t => P t v) t) =ᶠ[nhds v]
+        fun v => m * (β v * P t v * deriv (f t) v) := by
+      filter_upwards [isOpen_Ioo.mem_nhds hv] with w hw using h.wave_equation t ht w (hsub hw)
+    rw [deriv_deriv_comm_of_contDiff h.contDiff_wave, h.diffusion.equation t ht v (hsub hv),
+      h3.deriv_eq, deriv_const_mul_field]
     field_simp
     ring
   exact eq_of_hasDerivAt_zero hzero ht ht'

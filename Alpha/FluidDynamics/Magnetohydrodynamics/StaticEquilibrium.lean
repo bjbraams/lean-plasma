@@ -36,10 +36,10 @@ adiabatic exponent.
   the field.
 - `FluidDynamics.IsStaticEquilibriumOn.inner_currentDensity_grad` : The pressure is constant along
   the current.
-- `FluidDynamics.IsIdealMHD.isStaticEquilibrium` : A solution of ideal magnetohydrodynamics with the
-  fluid at rest is a static equilibrium at each time.
-- `FluidDynamics.IsStaticEquilibrium.isIdealMHD` : A static equilibrium is a solution of ideal
-  magnetohydrodynamics.
+- `FluidDynamics.MagnetohydrodynamicFlow.SatisfiesBalanceLaws.isStaticEquilibrium` : A solution of
+  ideal magnetohydrodynamics with the fluid at rest is a static equilibrium at each time.
+- `FluidDynamics.IsStaticEquilibrium.isIdeal_staticFlow` : A static equilibrium is a solution of
+  ideal magnetohydrodynamics.
 
 ## iii. Table of contents
 
@@ -124,45 +124,59 @@ end IsStaticEquilibriumOn
 
 variable {𝓕 : FreeSpace}
 
-/-- If a solution of ideal magnetohydrodynamics has the fluid at rest at all times, then the
-magnetic field, the current density and the pressure at each time `t` are a static equilibrium. -/
-lemma IsIdealMHD.isStaticEquilibrium {γ : ℝ} {ρ p : Time → Space → ℝ} {E : ElectricField}
-    {B : MagneticField} {J : CurrentDensity} (h : IsIdealMHD 𝓕 γ ⟨ρ, fun _ _ => 0⟩ p E B J)
-    (t : Time) : IsStaticEquilibrium 𝓕 (B t) (J t) (p t) where
+/-- If a conducting fluid that satisfies the balance laws is at rest at all times, then the magnetic
+field, the current density and the pressure at each time `t` are a static equilibrium. -/
+lemma MagnetohydrodynamicFlow.SatisfiesBalanceLaws.isStaticEquilibrium
+    {M : MagnetohydrodynamicFlow} (h : M.SatisfiesBalanceLaws 𝓕)
+    (hu : M.velocity = fun _ _ => 0) (t : Time) :
+    IsStaticEquilibrium 𝓕 (M.magneticField t) (M.currentDensity 𝓕 t) (M.pressure t) where
   isOpen := isOpen_univ
-  differentiable_magneticField :=
-    differentiable_fixedTime h.lowFrequency.differentiable_magneticField t
+  differentiable_magneticField := differentiable_fixedTime h.differentiable_magneticField t
   differentiableAt_pressure x _ := differentiable_fixedTime h.differentiable_pressure t x
   div_eq_zero := h.div_magneticField t
-  ampere := h.lowFrequency.ampere t
+  ampere := M.curl_magneticField 𝓕 t
   force_balance x _ := by
     have h1 := h.momentum t x
-    rw [FluidFlow.materialAcceleration_rest, smul_zero] at h1
+    have h2 : M.toFluidFlow = ⟨M.rho, fun _ _ => 0⟩ := by rw [← hu]
+    rw [h2, FluidFlow.materialAcceleration_rest, smul_zero] at h1
     exact sub_eq_zero.mp h1.symm
 
+/-- The conducting fluid at rest with the mass density `ρ`, the pressure `p` and the magnetic field
+`B`, which do not depend on time, and without electric field. -/
+def staticFlow (ρ p : Space → ℝ) (B : Space → EuclideanSpace ℝ (Fin 3)) :
+    MagnetohydrodynamicFlow where
+  rho := fun _ => ρ
+  velocity := fun _ _ => 0
+  pressure := fun _ => p
+  electricField := fun _ _ => 0
+  magneticField := fun _ => B
+
 /-- A static equilibrium of a plasma that fills all of space is a solution of ideal
-magnetohydrodynamics that does not depend on time, with the fluid at rest, any differentiable
-density `ρ`, no electric field and any adiabatic exponent `γ`. -/
-lemma IsStaticEquilibrium.isIdealMHD {B J : Space → EuclideanSpace ℝ (Fin 3)} {p ρ : Space → ℝ}
-    (h : IsStaticEquilibrium 𝓕 B J p) (hρ : Differentiable ℝ ρ) (γ : ℝ) :
-    IsIdealMHD 𝓕 γ ⟨fun _ => ρ, fun _ _ => 0⟩ (fun _ => p) (fun _ _ => 0) (fun _ => B)
-      (fun _ => J) where
-  lowFrequency :=
-    { faraday t x := by simp [Time.deriv_eq]
-      ampere _ := h.ampere
-      differentiable_electricField := differentiable_const _
-      differentiable_magneticField := h.differentiable_magneticField.comp differentiable_snd }
+magnetohydrodynamics with the fluid at rest, any differentiable density `ρ` and any adiabatic
+exponent `γ`. -/
+lemma IsStaticEquilibrium.isIdeal_staticFlow {B J : Space → EuclideanSpace ℝ (Fin 3)}
+    {p ρ : Space → ℝ} (h : IsStaticEquilibrium 𝓕 B J p) (hρ : Differentiable ℝ ρ) (γ : ℝ) :
+    (staticFlow ρ p B).IsIdeal 𝓕 γ where
+  faraday t x := by simp [staticFlow, Time.deriv_eq]
   div_magneticField _ := h.div_eq_zero
-  continuity t x := by simp [FluidFlow.continuityResidual, Time.deriv_eq]
+  continuity t x := by simp [staticFlow, FluidFlow.continuityResidual, Time.deriv_eq]
   momentum t x := by
+    have hJ : (staticFlow ρ p B).currentDensity 𝓕 t x = J x := by
+      rw [MagnetohydrodynamicFlow.currentDensity, Pi.smul_apply]
+      exact (congrArg (𝓕.μ₀⁻¹ • ·) (h.ampere x)).trans (inv_smul_smul₀ 𝓕.μ₀_ne_zero _)
+    rw [hJ]
+    change _ • FluidFlow.materialAcceleration 3 ⟨fun _ => ρ, fun _ _ => 0⟩ t x =
+      J x ⨯ₑ₃ B x - ∇ p x
     rw [FluidFlow.materialAcceleration_rest, smul_zero, h.force_balance x (Set.mem_univ x),
       sub_self]
-  ohm t x := by simp
-  adiabatic t x := by simp [FluidFlow.materialDerivative, Time.deriv_eq]
+  ohm t x := by simp [staticFlow]
+  adiabatic t x := by simp [staticFlow, FluidFlow.materialDerivative, Time.deriv_eq]
   differentiable_density := hρ.comp differentiable_snd
   differentiable_pressure := by
     have hp : Differentiable ℝ p := fun x => h.differentiableAt_pressure x (Set.mem_univ x)
     exact hp.comp differentiable_snd
   differentiable_velocity := differentiable_const _
+  differentiable_electricField := differentiable_const _
+  differentiable_magneticField := h.differentiable_magneticField.comp differentiable_snd
 
 end FluidDynamics

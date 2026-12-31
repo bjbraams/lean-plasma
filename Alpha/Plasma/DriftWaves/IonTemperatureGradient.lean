@@ -44,15 +44,17 @@ For `k = 0` it is a quadratic equation, and the mode is unstable exactly if
 
 `(ω_n - (1 + 5 τ / 3) ω_D)² < 4 τ ω_D A`.
 
-Instability requires `ω_D A > 0`: the curvature is the drive, and the temperature gradient must
-exceed a threshold.
+For `k = 0` instability requires `ω_D A > 0`: the curvature is the drive, and the temperature
+gradient must exceed a threshold. For `k ≠ 0` the dispersion relation also has growing solutions
+without curvature, the slab branch of the mode. They are not treated here.
 
 ## ii. Key results
 
 - `Plasma.IsIonTemperatureGradientMode` : The equations.
 - `Plasma.exists_ionTemperatureGradientMode_iff` : The dispersion relation.
 - `Plasma.exists_unstable_iff` : The threshold for zero parallel wave number.
-- `Plasma.not_unstable_of_no_drive` : No instability without unfavorable curvature.
+- `Plasma.not_unstable_of_no_drive` : No instability without unfavorable curvature for zero parallel
+  wave number.
 - `Plasma.exists_unstable_flat_density_iff` : The critical gradient for a flat density.
 
 ## iii. Table of contents

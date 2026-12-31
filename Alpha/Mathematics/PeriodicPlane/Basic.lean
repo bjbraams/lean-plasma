@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.RingTheory.Derivation.Basic
 import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
@@ -379,6 +380,12 @@ lemma integral_nonneg (hf : ∀ q, 0 ≤ f q) (t : ℝ) : 0 ≤ integral t f :=
   intervalIntegral.integral_nonneg Real.two_pi_pos.le fun _ _ =>
     intervalIntegral.integral_nonneg Real.two_pi_pos.le fun _ _ => hf _
 
+/-- An integral with zero rate of change is constant. -/
+lemma integral_eq_of_hasDerivAt_zero {f : PeriodicPlane}
+    (h : ∀ t, HasDerivAt (fun t => integral t f) 0 t) (t t' : ℝ) :
+    integral t f = integral t' f :=
+  is_const_of_deriv_eq_zero (fun t => (h t).differentiableAt) (fun t => (h t).deriv) t t'
+
 /-!
 
 ## D. The average over `y`
@@ -439,6 +446,11 @@ lemma average_average_mul : average (average f * g) = average f * average g := b
   refine intervalIntegral.integral_congr fun x _ => ?_
   simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
   field_simp
+
+/-- The integral of the product of an average and a function with zero average is zero. -/
+lemma integral_average_mul_eq_zero (f : PeriodicPlane) {g : PeriodicPlane} (hg : average g = 0)
+    (t : ℝ) : integral t (average f * g) = 0 := by
+  rw [← integral_average, average_average_mul, hg, mul_zero, map_zero]
 
 /-- If the second derivative with respect to `x` is zero, then the first is zero. -/
 lemma dx_eq_zero_of_dx_dx_eq_zero (hf : dx (dx f) = 0) : dx f = 0 := by

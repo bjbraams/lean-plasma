@@ -21,9 +21,11 @@ are treated here for longitudinal perturbations proportional to `exp (i (k x - �
 plasma at rest. The pressure of each moving species responds adiabatically, so that the perturbation
 of the pressure is `γ k_B T` times the perturbation of the density.
 
-The results are exact for the fluid models. The kinetic theory gives Landau damping in addition. For
-Langmuir waves it agrees with the fluid model for `γ = 3` and small `k λ_D`. Ion sound is weakly
-damped only if the ions are much colder than the electrons and much heavier.
+The linearized equations of the fluid models are the starting point, and the results are exact for
+them. In ion sound the ions are singly charged and have the density of the electrons. The kinetic
+theory gives Landau damping in addition. For Langmuir waves it agrees with the fluid model for `γ =
+3` and small `k λ_D`. Ion sound is weakly damped only if the ions are much colder than the electrons
+and much heavier.
 
 ## ii. Key results
 

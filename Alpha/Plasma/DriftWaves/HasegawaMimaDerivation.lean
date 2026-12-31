@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.DriftWaves.HasegawaMima
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 /-!
 
 # The Hasegawa–Mima equation from the fluid equations for the ions
@@ -49,10 +50,14 @@ parameter.
 
 ## ii. Key results
 
-- `Plasma.electricDriftX`, `Plasma.polarizationDriftX` and the `y` components : The drifts.
-- `Plasma.continuityResidual_eq` : The continuity equation for the sum of the drifts.
-- `Plasma.momentumResidualX_eq`, `Plasma.momentumResidualY_eq` : The momentum equation.
-- `Plasma.isHasegawaMima_iff_continuityResidual` : The equation in terms of the continuity equation.
+- `Plasma.IsColdIonFlow` : The equations for the ions on an interval of time.
+- `Plasma.ColdIon.electricDriftX`, `Plasma.ColdIon.polarizationDriftX` and the `y` components : The
+  drifts.
+- `Plasma.ColdIon.continuityResidual_eq` : The continuity equation for the sum of the drifts.
+- `Plasma.ColdIon.momentumResidualX_eq`, `Plasma.ColdIon.momentumResidualY_eq` : The momentum
+  equation.
+- `Plasma.ColdIon.isHasegawaMima_iff_tendsto` : The equation is the limit of the continuity
+  equation.
 
 ## iii. Table of contents
 
@@ -71,7 +76,9 @@ parameter.
 
 namespace Plasma
 
-open PeriodicPlane
+open PeriodicPlane Filter Topology
+
+namespace ColdIon
 
 /-!
 
@@ -98,6 +105,17 @@ noncomputable def momentumResidualX (ε : ℝ) (φ u v : PeriodicPlane) : Period
 `ε (∂ₜ + v ⬝ ∇) v = -∇φ + v ⨯ e_z`. -/
 noncomputable def momentumResidualY (ε : ℝ) (φ u v : PeriodicPlane) : PeriodicPlane :=
   ε • convectiveDerivative u v v - (-dy φ - u)
+
+/-- The potential `φ` and the velocity components `u` and `v` satisfy the continuity equation and
+the momentum equation of the cold ions for `0 ≤ t ≤ T`. The functions are defined and smooth for all
+times, but the equations hold on the interval only. -/
+structure _root_.Plasma.IsColdIonFlow (σ ε κ T : ℝ) (φ u v : PeriodicPlane) : Prop where
+  /-- The continuity equation. -/
+  continuity : ∀ t ∈ Set.Icc 0 T, ∀ x y, continuityResidual σ ε κ φ u v (t, x, y) = 0
+  /-- The momentum equation in the `x` direction. -/
+  momentumX : ∀ t ∈ Set.Icc 0 T, ∀ x y, momentumResidualX ε φ u v (t, x, y) = 0
+  /-- The momentum equation in the `y` direction. -/
+  momentumY : ∀ t ∈ Set.Icc 0 T, ∀ x y, momentumResidualY ε φ u v (t, x, y) = 0
 
 /-!
 
@@ -158,16 +176,46 @@ lemma continuityResidual_eq (σ ε κ : ℝ) (φ : PeriodicPlane) :
   rw [h5, h6]
   linear_combination h2 + algebraMap ℝ PeriodicPlane ε * h1
 
+/-- For a solution of the Hasegawa–Mima equation the left-hand side of the continuity equation for
+the sum of the two drifts contains only the term of order `ε²`. -/
+lemma continuityResidual_of_isHasegawaMima {σ κ : ℝ} {φ : PeriodicPlane}
+    (h : IsHasegawaMima σ κ φ) (ε : ℝ) :
+    continuityResidual σ ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
+        (electricDriftY φ + ε • polarizationDriftY φ) =
+      ε ^ 2 • (polarizationDriftX φ * (σ • dx φ - algebraMap ℝ PeriodicPlane κ) +
+        polarizationDriftY φ * (σ • dy φ)) := by
+  rw [IsHasegawaMima] at h
+  rw [continuityResidual_eq, h, smul_zero, zero_add]
+
 /-- The potential satisfies the Hasegawa–Mima equation if and only if the left-hand side of the
-continuity equation for the sum of the two drifts contains only the term of order `ε²`. -/
-lemma isHasegawaMima_iff_continuityResidual (σ : ℝ) {ε : ℝ} (hε : ε ≠ 0) (κ : ℝ)
-    (φ : PeriodicPlane) : IsHasegawaMima σ κ φ ↔
-      continuityResidual σ ε κ φ (electricDriftX φ + ε • polarizationDriftX φ)
-          (electricDriftY φ + ε • polarizationDriftY φ) =
-        ε ^ 2 • (polarizationDriftX φ * (σ • dx φ - algebraMap ℝ PeriodicPlane κ) +
-          polarizationDriftY φ * (σ • dy φ)) := by
-  rw [continuityResidual_eq, add_eq_right, smul_eq_zero, or_iff_right (neg_ne_zero.mpr hε),
-    IsHasegawaMima]
+continuity equation for the sum of the two drifts, divided by `ε`, tends to zero for `ε → 0`. -/
+lemma isHasegawaMima_iff_tendsto (σ κ : ℝ) (φ : PeriodicPlane) : IsHasegawaMima σ κ φ ↔
+    ∀ q, Tendsto (fun ε : ℝ => ε⁻¹ * continuityResidual σ ε κ φ
+      (electricDriftX φ + ε • polarizationDriftX φ)
+        (electricDriftY φ + ε • polarizationDriftY φ) q) (𝓝[≠] 0) (𝓝 0) := by
+  set H := dt (generalizedVorticity σ φ) + bracket φ (generalizedVorticity σ φ) - κ • dy φ with hH
+  have key (q : ℝ × ℝ × ℝ) : Tendsto (fun ε : ℝ => ε⁻¹ * continuityResidual σ ε κ φ
+      (electricDriftX φ + ε • polarizationDriftX φ)
+        (electricDriftY φ + ε • polarizationDriftY φ) q) (𝓝[≠] 0) (𝓝 (-(H q))) := by
+    set r := (polarizationDriftX φ * (σ • dx φ - algebraMap ℝ PeriodicPlane κ) +
+      polarizationDriftY φ * (σ • dy φ)) q with hr
+    have h1 : Continuous fun ε : ℝ => -(H q) + ε * r := by fun_prop
+    have h2 : Tendsto (fun ε : ℝ => -(H q) + ε * r) (𝓝[≠] 0) (𝓝 (-(H q))) := by
+      simpa using (h1.tendsto 0).mono_left nhdsWithin_le_nhds
+    refine h2.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    have hε' : ε ≠ 0 := hε
+    rw [continuityResidual_eq, PeriodicPlane.add_apply, PeriodicPlane.smul_apply,
+      PeriodicPlane.smul_apply, ← hH, ← hr]
+    field_simp
+  constructor
+  · intro h q
+    have h0 : H = 0 := h
+    simpa [h0] using key q
+  · intro h
+    change H = 0
+    ext q
+    exact neg_eq_zero.mp (tendsto_nhds_unique (key q) (h q))
 
 /-- The sum of the two drifts satisfies the `x` component of the momentum equation up to a term of
 order `ε²`. -/
@@ -204,5 +252,7 @@ lemma momentumResidualY_eq (ε : ℝ) (φ : PeriodicPlane) :
   simp only [momentumResidualY, convectiveDerivative, map_add, Derivation.map_smul, h2]
   simp only [Algebra.smul_def, map_pow]
   linear_combination algebraMap ℝ PeriodicPlane ε * h1
+
+end ColdIon
 
 end Plasma

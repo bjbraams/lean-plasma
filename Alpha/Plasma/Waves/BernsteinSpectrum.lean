@@ -27,8 +27,12 @@ harmonics of the gyrofrequency. The sum takes every real value once between `n |
 `|Ω|` the dielectric function is greater than one, and there is no mode.
 
 If `ω²` is not real, then the imaginary parts of all terms have the same sign. The dielectric
-function therefore has no complex zeros. The Bernstein modes are not damped, and a Maxwellian plasma
-has no unstable electrostatic waves that propagate across the magnetic field.
+function therefore has no complex zeros.
+
+The dielectric function is derived from the linearized Vlasov equation in
+`Alpha.Plasma.Waves.BernsteinModes` for frequencies in the upper half-plane. There it has no zeros,
+so that no such wave grows. The modes are found here as zeros of the function on the real axis. That
+they belong to solutions of the linearized equations is not proved.
 
 ## ii. Key results
 

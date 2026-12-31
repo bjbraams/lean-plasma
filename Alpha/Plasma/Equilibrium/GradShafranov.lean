@@ -25,7 +25,7 @@ An axisymmetric magnetic field is determined by the poloidal flux `ψ(R, Z)` and
 In equilibrium the pressure `p` and `F` are functions of `ψ`. The magnetic force and the pressure
 gradient then are both parallel to `∇ψ`, and the balance of forces becomes the Grad–Shafranov
 equation `Δ*ψ = -μ₀ R² p'(ψ) - F(ψ) F'(ψ)`. It holds at each point with `∇ψ ≠ 0`. Conversely a
-solution of the equation is an equilibrium.
+solution of the equation in a region away from the axis gives a static equilibrium in this region.
 
 If `p` and `F²` are linear functions of `ψ`, then the equation is linear with the source
 `c₁ R² + c₂`. It has the polynomial solutions of Solov'ev.
@@ -38,6 +38,10 @@ If `p` and `F²` are linear functions of `ψ`, then the equation is linear with 
   divergence.
 - `Plasma.IsAxisymmetricField.force_residual` : The sum of the forces in terms of `Δ*ψ`.
 - `Plasma.IsAxisymmetricField.force_balance_iff` : The Grad–Shafranov equation.
+- `Plasma.IsAxisymmetricField.gradShafranov_of_isStaticEquilibriumOn` : The equation holds in a
+  static equilibrium.
+- `Plasma.IsAxisymmetricField.isStaticEquilibriumOn_of_gradShafranov` : A solution of the equation
+  is a static equilibrium.
 - `Plasma.solovev_gradShafranov` : The Solov'ev solutions.
 
 ## iii. Table of contents
@@ -59,7 +63,7 @@ If `p` and `F²` are linear functions of `ψ`, then the equation is linear with 
 
 namespace Plasma
 
-open Electromagnetism InnerProductSpace Matrix Space
+open Electromagnetism FluidDynamics InnerProductSpace Matrix Space
 
 /-!
 
@@ -88,7 +92,7 @@ namespace IsAxisymmetricField
 variable {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F : ℝ → ℝ → ℝ} {R φ Z : ℝ}
 
 /-- The components of an axisymmetric field are `-ψ_Z / R`, `F / R` and `ψ_R / R`. -/
-private lemma components (h : IsAxisymmetricField B ψ F) (hR : 0 < R) (φ Z : ℝ) :
+lemma components (h : IsAxisymmetricField B ψ F) (hR : 0 < R) (φ Z : ℝ) :
     radialComponent B R φ Z = -(deriv (ψ R) Z / R) ∧ azimuthalComponent B R φ Z = F R Z / R ∧
       axialComponent B R φ Z = deriv (fun r => ψ r Z) R / R := by
   have h0 := Real.sin_sq_add_cos_sq φ
@@ -227,6 +231,57 @@ theorem force_balance_iff {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} 
   rw [← sub_eq_zero, h.force_residual μ₀ hR hB hp hpP hP hG hψR hψZ, smul_eq_zero,
     or_iff_left hne, neg_eq_zero, div_eq_zero_iff, or_iff_left (pow_ne_zero 2 hR.ne')]
   constructor <;> intro h5 <;> linarith
+
+/-- The Grad–Shafranov equation holds at each point with `∇ψ ≠ 0` of an axisymmetric static
+equilibrium in the region `Ω`, if the pressure is `P(ψ)` and the toroidal field function is
+`G(ψ)`. -/
+lemma gradShafranov_of_isStaticEquilibriumOn {𝓕 : FreeSpace}
+    {J : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {Ω : Set Space} {P G : ℝ → ℝ} {P' G' : ℝ}
+    (heq : IsStaticEquilibriumOn 𝓕 B J p Ω) (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z))
+    (hR : 0 < R) (hΩ : cylindricalPoint R φ Z ∈ Ω)
+    (hpP : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = P (ψ R Z))
+    (hP : HasDerivAt P P' (ψ R Z)) (hG : HasDerivAt G G' (ψ R Z))
+    (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R) (hψZ : DifferentiableAt ℝ (ψ R) Z)
+    (hreg : deriv (fun r => ψ r Z) R ≠ 0 ∨ deriv (ψ R) Z ≠ 0) :
+    gradShafranovOperator ψ R Z = -(𝓕.μ₀ * R ^ 2 * P') - G (ψ R Z) * G' :=
+  (h.force_balance_iff 𝓕.μ₀ hR (heq.differentiable_magneticField _)
+    (heq.differentiableAt_pressure _ hΩ) hpP hP hG hψR hψZ hreg).mp (heq.curl_cross_eq hΩ)
+
+/-- An axisymmetric field whose flux function solves the Grad–Shafranov equation in an open region
+`Ω` that does not contain points of the axis is a static equilibrium in `Ω`, with the pressure
+`P(ψ)` and the current density `μ₀⁻¹ ∇ ⨯ B`. Away from the axis the divergence of the field is zero
+by
+`div_eq_zero`. The hypothesis on the divergence is needed on the axis only. -/
+lemma isStaticEquilibriumOn_of_gradShafranov (𝓕 : FreeSpace) {p : Space → ℝ} {Ω : Set Space}
+    {P G : ℝ → ℝ} (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hΩ : IsOpen Ω)
+    (haxis : ∀ φ Z, cylindricalPoint 0 φ Z ∉ Ω) (hB : Differentiable ℝ B)
+    (hdiv : ∀ φ Z, (∇ ⬝ B) (cylindricalPoint 0 φ Z) = 0) (hp : ∀ x ∈ Ω, DifferentiableAt ℝ p x)
+    (hpP : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = P (ψ R Z))
+    (hP : Differentiable ℝ P) (hG : Differentiable ℝ G) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+    (hGS : ∀ R φ Z, 0 < R → cylindricalPoint R φ Z ∈ Ω → gradShafranovOperator ψ R Z =
+      -(𝓕.μ₀ * R ^ 2 * deriv P (ψ R Z)) - G (ψ R Z) * deriv G (ψ R Z)) :
+    IsStaticEquilibriumOn 𝓕 B (fun x => 𝓕.μ₀⁻¹ • (∇ ⨯ B) x) p Ω where
+  isOpen := hΩ
+  differentiable_magneticField := hB
+  differentiableAt_pressure := hp
+  div_eq_zero x := by
+    obtain ⟨R, φ, Z, hR, rfl⟩ := exists_cylindricalPoint x
+    rcases hR.eq_or_lt with rfl | hR
+    · exact hdiv φ Z
+    · exact h.div_eq_zero hR (hB _) hψ
+  ampere x := (smul_inv_smul₀ 𝓕.μ₀_ne_zero _).symm
+  force_balance x hx := by
+    obtain ⟨R, φ, Z, hR, rfl⟩ := exists_cylindricalPoint x
+    rcases hR.eq_or_lt with rfl | hR
+    · exact absurd hx (haxis φ Z)
+    · have hψd := hψ.differentiable two_ne_zero
+      have h1 := h.force_residual 𝓕.μ₀ hR (hB _) (hp _ hx) hpP (hP _).hasDerivAt (hG _).hasDerivAt
+        (hasDerivAt_fst_of_uncurry hψd R Z).differentiableAt
+        (hasDerivAt_snd_of_uncurry hψd R Z).differentiableAt
+      rw [hGS R φ Z hR hx, show -(𝓕.μ₀ * R ^ 2 * deriv P (ψ R Z)) - G (ψ R Z) * deriv G (ψ R Z) +
+        𝓕.μ₀ * R ^ 2 * deriv P (ψ R Z) + G (ψ R Z) * deriv G (ψ R Z) = 0 by ring, zero_div,
+        neg_zero, zero_smul, sub_eq_zero] at h1
+      rw [cross_smul_left, h1, inv_smul_smul₀ 𝓕.μ₀_ne_zero]
 
 end IsAxisymmetricField
 

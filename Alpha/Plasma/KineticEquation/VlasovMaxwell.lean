@@ -26,8 +26,9 @@ species and the energy of the fields is conserved, because the work done by the 
 the particles is the energy lost by the fields. In the same way the sum of the momentum of the
 particles and the momentum `ε₀ E ⨯ B` of the fields is conserved.
 
-The distribution functions are assumed to vanish above a fixed speed, as in the derivation of the
-fluid equations.
+The distribution functions are assumed to decay at large velocities, as in the derivation of the
+fluid equations. The rates 5, 6 and 7 are sufficient for the conservation of charge, momentum and
+energy. Maxwellians and distribution functions that vanish above some speed decay at every rate.
 
 ## ii. Key results
 
@@ -69,7 +70,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
-  {R : ℝ}
+  {N : ℕ}
 
 /-!
 
@@ -99,7 +100,7 @@ structure IsVlasovMaxwellSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (E : ElectricField) (B : MagneticField) :
     Prop where
   /-- Each distribution function satisfies the Vlasov equation with the Lorentz force. -/
-  vlasov : ∀ i, IsVlasovSolution (s i).mass ((s i).lorentzForce E B) (f i)
+  vlasov : ∀ i, (s i).IsVlasovSolution E B (f i)
   /-- The fields evolve by Maxwell's equations with the current density of the particles. -/
   evolution : IsMaxwellEvolution 𝓕 E B (kineticCurrentDensity s f)
   /-- Gauss's law `∇ ⬝ E = ρ / ε₀` with the charge density of the particles. -/
@@ -140,38 +141,42 @@ private lemma deriv_time_sum {g : ι → Time → ℝ} {t : Time}
   simp [Time.deriv_eq]
 
 /-- The particle flux is a differentiable function of position. -/
-lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_particleFlux
-    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasBoundedVelocities f R) (t : Time) :
+lemma _root_.KineticTheory.HasDecayingVelocities.differentiable_particleFlux
+    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasDecayingVelocities f N) (hN : 5 ≤ N)
+    (t : Time) :
     Differentiable ℝ fun x => particleFlux (f t x) :=
   differentiable_euclidean.mpr fun i =>
-    hf.differentiable_moment_space (g := fun v => v i) (by fun_prop) t
+    hf.differentiable_moment_space (HasGrowthDegree.apply i) (by omega) t
 
 /-- The density is a differentiable function of time. -/
-lemma _root_.KineticTheory.HasBoundedVelocities.differentiable_density
-    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasBoundedVelocities f R) (x : Space) :
+lemma _root_.KineticTheory.HasDecayingVelocities.differentiable_density
+    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} (hf : HasDecayingVelocities f N) (hN : 5 ≤ N)
+    (x : Space) :
     Differentiable ℝ fun t => density (f t x) := by
-  simpa [density] using hf.differentiable_moment_time (g := fun _ => 1) contDiff_const x
+  simpa [density] using hf.differentiable_moment_time (HasGrowthDegree.const 1) (by omega) x
 
 /-- The kinetic equations imply the conservation of charge, if collisions do not change the number
 of particles of any species. -/
 lemma charge_conservation {C : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ}
-    (h : ∀ i, IsKineticSolution (s i).mass ((s i).lorentzForce E B) (C i) (f i))
-    (hC : ∀ i t x, ∫ v, C i t x v = 0) (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time)
-    (x : Space) : ∂ₜ (fun t => kineticChargeDensity s f t x) t +
+    (h : ∀ i, (s i).IsKineticSolution E B (C i) (f i))
+    (hC : ∀ i t x, ∫ v, C i t x v = 0) (hf : ∀ i, HasDecayingVelocities (f i) N)
+    (hN : 5 ≤ N) (t : Time) (x : Space) :
+    ∂ₜ (fun t => kineticChargeDensity s f t x) t +
       (∇ ⬝ kineticCurrentDensity s f t) x = 0 := by
   have h1 : ∂ₜ (fun t => kineticChargeDensity s f t x) t =
       ∑ i, (s i).charge * ∂ₜ (fun t => density (f i t x)) t := by
     simp only [kineticChargeDensity]
-    rw [deriv_time_sum fun i => ((hf i).differentiable_density x t).const_mul _]
+    rw [deriv_time_sum fun i => ((hf i).differentiable_density hN x t).const_mul _]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Time.deriv_eq, fderiv_const_mul ((hf i).differentiable_density x t)]
+    rw [Time.deriv_eq, fderiv_const_mul ((hf i).differentiable_density hN x t)]
     rfl
-  have h2 := div_sum_smul (fun i => (s i).charge) (fun i => (hf i).differentiable_particleFlux t) x
+  have h2 := div_sum_smul (fun i => (s i).charge)
+    (fun i => (hf i).differentiable_particleFlux hN t) x
   rw [h1]
   refine (congrArg (_ + ·) h2).trans ?_
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_eq_zero fun i _ => ?_
-  rw [← mul_add, (h i).continuity (hf i), hC, mul_zero]
+  rw [← mul_add, (h i).continuity (hf i) hN, hC, mul_zero]
 
 /-!
 
@@ -179,15 +184,12 @@ lemma charge_conservation {C : ι → Time → Space → EuclideanSpace ℝ (Fin
 
 -/
 
-/-- The kinetic energy is a continuously differentiable function of the velocity. -/
-private lemma contDiff_kineticEnergy (s : ChargedParticle) : ContDiff ℝ 1 s.kineticEnergy :=
-  contDiff_const.mul (contDiff_norm_sq ℝ)
-
 /-- The conservation of energy in the Vlasov–Maxwell system. The sum of the kinetic energy density
 of all species and the energy density of the fields changes only by the divergence of the total
 energy flux. -/
-lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution 𝓕 s f E B)
-    (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time) (x : Space) :
+lemma IsVlasovMaxwellSolution.energy_conservation
+    (h : IsVlasovMaxwellSolution 𝓕 s f E B) (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 7 ≤ N)
+    (t : Time) (x : Space) :
     ∂ₜ (fun t => ∑ i, kineticEnergyDensity (f i t x) (s i).mass + fieldEnergyDensity 𝓕 E B t x) t +
       (∇ ⬝ fun x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x) x = 0 := by
   have hE := h.evolution.differentiable_electricField
@@ -199,13 +201,13 @@ lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution �
   have hEx : Differentiable ℝ (E t) := differentiable_fixedTime hE t
   have hBx : Differentiable ℝ (B t) := differentiable_fixedTime hB t
   have hK (i : ι) : DifferentiableAt ℝ (fun t => kineticEnergyDensity (f i t x) (s i).mass) t :=
-    (hf i).differentiable_moment_time (contDiff_kineticEnergy (s i)) x t
+    (hf i).differentiable_moment_time (HasGrowthDegree.kineticEnergy (s i)) (by omega) x t
   have hW : DifferentiableAt ℝ (fun t => fieldEnergyDensity 𝓕 E B t x) t :=
     ((hEt.inner ℝ hEt).const_mul _).add ((hBt.inner ℝ hBt).const_mul _)
   have hQ (i : ι) : Differentiable ℝ fun x => energyFlux (f i t x) (s i).mass :=
     differentiable_euclidean.mpr fun j =>
-      (hf i).differentiable_moment_space (g := fun v => (s i).kineticEnergy v * v j)
-        ((contDiff_kineticEnergy (s i)).mul (by fun_prop)) t
+      (hf i).differentiable_moment_space
+        ((HasGrowthDegree.kineticEnergy (s i)).mul_apply j) (by omega) t
   have hS : Differentiable ℝ (poyntingVector 𝓕 E B t) := by
     refine differentiable_euclidean.mpr fun j => ?_
     fin_cases j <;>
@@ -228,8 +230,8 @@ lemma IsVlasovMaxwellSolution.energy_conservation (h : IsVlasovMaxwellSolution �
     rw [← hsum]
     exact congrFun (Space.div_add _ _ hQs hS) x
   have hP := h.evolution.poynting t x
-  have hi (i : ι) := (h.vlasov i).isKineticSolution.energy_balance (hf i) t x
-  simp only [mul_zero, integral_zero, add_zero] at hi
+  have hi (i : ι) := (h.vlasov i).energy_balance (hf i) hN t x
+  simp only [Pi.zero_apply, mul_zero, integral_zero, add_zero] at hi
   have hJ : ⟪kineticCurrentDensity s f t x, E t x⟫_ℝ =
       ∑ i, (s i).charge * ⟪E t x, particleFlux (f i t x)⟫_ℝ := by
     rw [real_inner_comm]
@@ -267,16 +269,17 @@ private lemma sum_lorentzForce (t : Time) (x : Space) (i : Fin 3) :
 /-- The conservation of momentum in the Vlasov–Maxwell system. The sum of the momentum densities of
 all species and of the fields changes only by the divergence of the difference of the Maxwell stress
 and the momentum flux of the particles. -/
-lemma IsVlasovMaxwellSolution.momentum_conservation (h : IsVlasovMaxwellSolution 𝓕 s f E B)
-    (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time) (x : Space) (i : Fin 3) :
+lemma IsVlasovMaxwellSolution.momentum_conservation
+    (h : IsVlasovMaxwellSolution 𝓕 s f E B) (hf : ∀ i, HasDecayingVelocities (f i) N) (hN : 6 ≤ N)
+    (t : Time) (x : Space) (i : Fin 3) :
     ∂ₜ (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t +
         ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t =
       ∑ j, ∂[j] (fun x => maxwellStress 𝓕 E B t x i j) x -
         ∑ a, ∑ j, ∂[j] (fun x => momentumFlux (f a t x) (s a).mass i j) x := by
   have hK (a : ι) : DifferentiableAt ℝ (fun t => (s a).mass * particleFlux (f a t x) i) t :=
-    ((hf a).differentiable_moment_time (g := fun v => v i) (by fun_prop) x t).const_mul _
-  have hb (a : ι) := (h.vlasov a).isKineticSolution.momentum_balance (hf a) t x i
-  simp only [mul_zero, integral_zero, add_zero] at hb
+    ((hf a).differentiable_moment_time (HasGrowthDegree.apply i) (by omega) x t).const_mul _
+  have hb (a : ι) := (h.vlasov a).momentum_balance (hf a) hN t x i
+  simp only [Pi.zero_apply, mul_zero, integral_zero, add_zero] at hb
   have hsum := Finset.sum_congr rfl fun a (_ : a ∈ Finset.univ) => hb a
   rw [sum_lorentzForce, Finset.sum_add_distrib, ← deriv_time_sum hK] at hsum
   rw [h.evolution.momentum_balance (h.gauss t x) (h.div_magneticField t x) i]

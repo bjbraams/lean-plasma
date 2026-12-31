@@ -204,9 +204,11 @@ lemma isSurfaceFieldStrength_circular {B₀ ε : ℝ} (hB : 0 < B₀) (h0 : 0 �
     linarith [mul_le_mul_of_nonneg_left (Real.neg_one_le_cos θ) h0]
   have hc2 (θ : ℝ) : 1 + ε * Real.cos θ ≤ 1 + ε := by
     linarith [mul_le_mul_of_nonneg_left (Real.cos_le_one θ) h0]
-  refine ⟨by fun_prop, by positivity, fun θ => ?_, fun θ => ?_⟩
+  refine ⟨by fun_prop, by positivity, fun θ => ?_, IsGreatest.isLUB ⟨⟨Real.pi, ?_⟩, ?_⟩⟩
   · exact div_le_div_of_nonneg_left hB.le (by linarith [hc1 θ]) (hc2 θ)
-  · exact div_le_div_of_nonneg_left hB.le (by linarith) (hc1 θ)
+  · simp [← sub_eq_add_neg]
+  · rintro _ ⟨θ, rfl⟩
+    exact div_le_div_of_nonneg_left hB.le (by linarith) (hc1 θ)
 
 /-- The averages of `B²` and `B⁻²` on a circular surface differ from those of a uniform field by
 terms of the order `ε`. -/

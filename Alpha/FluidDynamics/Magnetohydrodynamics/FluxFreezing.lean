@@ -18,10 +18,11 @@ The magnetic flux through a surface that moves with the fluid is constant.
 
 ## i. Overview
 
-Let `X t a` be the position at time `t` of the element of fluid that starts at `a`. In ideal
-magnetohydrodynamics the magnetic field at the moving element is determined by its initial value and
+Let `X t a` be the position at time `t` of the element of fluid that starts at `a`. In a perfectly
+conducting fluid the magnetic field at the moving element is determined by its initial value and
 the deformation of the fluid, `B(t, X) = (DX) B₀ / det DX`. This is Cauchy's formula for the field.
-It contains no derivative of the field, and it shows that field lines are carried by the fluid.
+It contains no derivative of the field. The motion `X` is assumed to exist for all times and to be
+twice continuously differentiable. The equation of motion of the fluid is not used.
 
 A surface that moves with the fluid keeps its magnetic flux. The element of area of the moving
 surface is the image of the initial one under the cofactor matrix of `DX`, and the product with
@@ -32,12 +33,13 @@ for which the integral converges is therefore constant.
 
 - `FluidDynamics.IsFluidMotion` : The motion of the elements of a fluid.
 - `FluidDynamics.IsFluidMotion.det_pos` : The motion preserves orientation.
-- `FluidDynamics.IsIdealMHD.cauchy_formula` : The magnetic field at a moving element of fluid.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsPerfectlyConducting.cauchy_formula` : The magnetic field
+  at a moving element of fluid.
 - `FluidDynamics.surfaceFlux` : The flux through a surface with parameters.
-- `FluidDynamics.IsIdealMHD.integrableOn_parametricNormal_iff` : The flux integral converges at all
-  times if it converges initially.
-- `FluidDynamics.IsIdealMHD.surfaceFlux_eq` : The flux through a surface that moves with the fluid
-  is constant.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsPerfectlyConducting.integrableOn_parametricNormal_iff` :
+  The flux integral converges at all times if it converges initially.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsPerfectlyConducting.surfaceFlux_eq` : The flux through a
+  surface that moves with the fluid is constant.
 
 ## iii. Table of contents
 
@@ -165,33 +167,34 @@ end IsFluidMotion
 
 -/
 
-variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
-  {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
-  {J : CurrentDensity} {X : Time → Space → Space}
+variable {M : MagnetohydrodynamicFlow} {X : Time → Space → Space}
 
-/-- Cauchy's formula `B(t, X) det DX = (DX) B₀` for the magnetic field at a moving element of
-fluid. -/
-lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (hX : IsFluidMotion u X)
-    (hu : ContDiff ℝ 1 ↿u) (t : Time) (a : Space) (i : Fin 3) :
-    (fderiv ℝ (X t) a).det * B t (X t a) i = ∑ j, B 0 a j * ∂[j] (fun a => X t a i) a := by
-  have hB := h.lowFrequency.differentiable_magneticField
+/-- Cauchy's formula `M.magneticField(t, X) det DX = (DX) B₀` for the magnetic field at a moving
+element of fluid. -/
+lemma MagnetohydrodynamicFlow.IsPerfectlyConducting.cauchy_formula (h : M.IsPerfectlyConducting)
+    (hX : IsFluidMotion M.velocity X)
+    (hu : ContDiff ℝ 1 ↿M.velocity) (t : Time) (a : Space) (i : Fin 3) :
+    (fderiv ℝ (X t) a).det * M.magneticField t (X t a) i = ∑ j, M.magneticField 0 a j *
+      ∂[j] (fun a => X t a i) a := by
+  have hB := h.differentiable_magneticField
   have hud := hu.differentiable one_ne_zero
-  have hslice (r : ℝ) : Differentiable ℝ fun x => vecToSpace (u (r • (1 : Time)) x) :=
+  have hslice (r : ℝ) : Differentiable ℝ fun x => vecToSpace (M.velocity (r • (1 : Time)) x) :=
     vecToSpace.differentiable.comp (differentiable_fixedTime hud _)
-  have hF (r : ℝ) : HasDerivAt (fun r : ℝ => vecToSpace (B (r • (1 : Time)) (X (r • (1 : Time)) a)))
-      (fderiv ℝ (fun x => vecToSpace (u (r • (1 : Time)) x)) (X (r • (1 : Time)) a)
-        (vecToSpace (B (r • (1 : Time)) (X (r • (1 : Time)) a))) -
-        LinearMap.trace ℝ Space (fderiv ℝ (fun x => vecToSpace (u (r • (1 : Time)) x))
+  have hF (r : ℝ) : HasDerivAt (fun r : ℝ => vecToSpace (M.magneticField (r • (1 : Time))
+      (X (r • (1 : Time)) a)))
+      (fderiv ℝ (fun x => vecToSpace (M.velocity (r • (1 : Time)) x)) (X (r • (1 : Time)) a)
+        (vecToSpace (M.magneticField (r • (1 : Time)) (X (r • (1 : Time)) a))) -
+        LinearMap.trace ℝ Space (fderiv ℝ (fun x => vecToSpace (M.velocity (r • (1 : Time)) x))
           (X (r • (1 : Time)) a) : Space →ₗ[ℝ] Space) •
-            vecToSpace (B (r • (1 : Time)) (X (r • (1 : Time)) a))) r := by
-    have hBX : Differentiable ℝ fun t => vecToSpace (B t (X t a)) :=
+            vecToSpace (M.magneticField (r • (1 : Time)) (X (r • (1 : Time)) a))) r := by
+    have hBX : Differentiable ℝ fun t => vecToSpace (M.magneticField t (X t a)) :=
       vecToSpace.differentiable.comp
         (hB.comp (differentiable_id.prodMk (hX.differentiable_path a)))
     refine (IsFluidMotion.hasDerivAt_line hBX r).congr_deriv ?_
     ext i
-    have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
+    have hBi : Differentiable ℝ ↿(fun t x => M.magneticField t x i) :=
       (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
-    have h1 := ClassicalMechanics.ChargedParticle.deriv_field_path (hX.differentiable_path a) hBi
+    have h1 := TimeAndSpace.deriv_field_path (hX.differentiable_path a) hBi
       (r • (1 : Time))
     have h2 := h.materialDerivative_magneticField (r • (1 : Time)) (X (r • (1 : Time)) a) i
     rw [FluidFlow.materialDerivative_apply] at h2
@@ -199,10 +202,10 @@ lemma IsIdealMHD.cauchy_formula (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (hX
     rw [vecToSpace_apply, derivVec_space hBX, trace_fderiv_space (hslice r)]
     simp only [sub_apply, smul_apply, fderiv_component (hslice r), vecToSpace_apply]
     refine h1.trans (h2.trans ?_)
-    rw [Space.div, mul_comm (B _ _ i)]
+    rw [Space.div, mul_comm (M.magneticField _ _ i)]
   have h1 := det_smul_eq_fderiv_flow_apply (Φ := fun r : ℝ => X (r • (1 : Time)))
-    (b := fun r x => vecToSpace (u (r • (1 : Time)) x))
-    (F := fun r x => vecToSpace (B (r • (1 : Time)) x))
+    (b := fun r x => vecToSpace (M.velocity (r • (1 : Time)) x))
+    (F := fun r x => vecToSpace (M.magneticField (r • (1 : Time)) x))
     (IsFluidMotion.contDiff_line (n := 2) hX.contDiff)
     (fun x => by simp only [zero_smul, hX.initial]) hX.flow
     (vecToSpace.contDiff.comp (IsFluidMotion.contDiff_line (n := 1) hu)) hF t.val
@@ -242,11 +245,13 @@ private lemma det_fderiv_space {f : Space → Space} (hf : Differentiable ℝ f)
   simp [basis_apply]
 
 /-- The flux through an element of a surface that moves with the fluid does not change. -/
-lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
-    (hX : IsFluidMotion u X) (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ)
+lemma MagnetohydrodynamicFlow.IsPerfectlyConducting.inner_parametricNormal_eq
+    (h : M.IsPerfectlyConducting)
+    (hX : IsFluidMotion M.velocity X) (hu : ContDiff ℝ 1 ↿M.velocity) {σ : ℝ × ℝ → Space}
+      (hσ : Differentiable ℝ σ)
     (t : Time) (q : ℝ × ℝ) :
-    ⟪B t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ =
-      ⟪B 0 (σ q), parametricNormal σ q⟫_ℝ := by
+    ⟪M.magneticField t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ =
+      ⟪M.magneticField 0 (σ q), parametricNormal σ q⟫_ℝ := by
   have hXt : Differentiable ℝ (X t) := (hX.contDiff.differentiable two_ne_zero).comp
     ((differentiable_const t).prodMk differentiable_id)
   have hd := (hX.det_pos hu t (σ q)).ne'
@@ -265,22 +270,28 @@ lemma IsIdealMHD.inner_parametricNormal_eq (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p
 
 /-- If the flux through the initial surface is given by a convergent integral, then so is the flux
 through the surface at every other time. -/
-lemma IsIdealMHD.integrableOn_parametricNormal_iff (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
-    (hX : IsFluidMotion u X) (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ)
+lemma MagnetohydrodynamicFlow.IsPerfectlyConducting.integrableOn_parametricNormal_iff
+    (h : M.IsPerfectlyConducting)
+    (hX : IsFluidMotion M.velocity X) (hu : ContDiff ℝ 1 ↿M.velocity) {σ : ℝ × ℝ → Space}
+      (hσ : Differentiable ℝ σ)
     (K : Set (ℝ × ℝ)) (t : Time) :
-    IntegrableOn (fun q => ⟪B t (X t (σ q)), parametricNormal (fun q => X t (σ q)) q⟫_ℝ) K ↔
-      IntegrableOn (fun q => ⟪B 0 (σ q), parametricNormal σ q⟫_ℝ) K := by
+    IntegrableOn (fun q => ⟪M.magneticField t (X t (σ q)), parametricNormal (fun q => X t (σ q))
+      q⟫_ℝ) K ↔
+      IntegrableOn (fun q => ⟪M.magneticField 0 (σ q), parametricNormal σ q⟫_ℝ) K := by
   simp only [h.inner_parametricNormal_eq hX hu hσ]
 
 /-- The flux of the magnetic field through a surface that moves with a perfectly conducting fluid is
 constant. The surface is given by its initial position `σ` and may have self-intersections. The
 integral converges at all times if it converges initially, by
-`IsIdealMHD.integrableOn_parametricNormal_iff`. If it does not converge, then both sides are zero by
+`MagnetohydrodynamicFlow.IsPerfectlyConducting.integrableOn_parametricNormal_iff`. If it does not
+    converge, then both sides are zero by
 convention. -/
-theorem IsIdealMHD.surfaceFlux_eq (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (hX : IsFluidMotion u X)
-    (hu : ContDiff ℝ 1 ↿u) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ) (K : Set (ℝ × ℝ))
+theorem MagnetohydrodynamicFlow.IsPerfectlyConducting.surfaceFlux_eq (h : M.IsPerfectlyConducting)
+    (hX : IsFluidMotion M.velocity X)
+    (hu : ContDiff ℝ 1 ↿M.velocity) {σ : ℝ × ℝ → Space} (hσ : Differentiable ℝ σ) (K : Set (ℝ × ℝ))
     (t : Time) :
-    surfaceFlux (B t) (fun q => X t (σ q)) K = surfaceFlux (B 0) σ K := by
+    surfaceFlux (M.magneticField t) (fun q => X t (σ q)) K = surfaceFlux (M.magneticField 0) σ K :=
+      by
   simp only [surfaceFlux, h.inner_parametricNormal_eq hX hu hσ]
 
 end FluidDynamics

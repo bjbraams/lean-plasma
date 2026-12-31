@@ -239,8 +239,8 @@ private lemma deriv_guidingCenterMomentum (hA : Differentiable ℝ ↿A) (hb : D
   rw [h1, Time.deriv_eq, fderiv_fun_add (hAX.const_mul _) (((hu t).fun_mul hbX).const_mul _),
     fderiv_const_mul hAX, fderiv_const_mul ((hu t).fun_mul hbX), fderiv_fun_mul (hu t) hbX]
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, ← Time.deriv_eq]
-  rw [deriv_field_path hX hAi, deriv_field_path hX hbi, Time.deriv_euclid hAt,
-    Time.deriv_euclid hbt]
+  rw [TimeAndSpace.deriv_field_path hX hAi, TimeAndSpace.deriv_field_path hX hbi,
+    Time.deriv_euclid hAt, Time.deriv_euclid hbt]
   ring
 
 /-- The components of the force `q (E* + dX/dt ⨯ B*)` in terms of the potentials and the unit vector
@@ -426,8 +426,8 @@ lemma energy_eq {φ : Space → ℝ} {A b : Space → EuclideanSpace ℝ (Fin 3)
   refine Time.eq_of_deriv_eq_zero (f := fun t => s.mass * u t ^ 2 / 2 + μ t * B (X t) +
     s.charge * φ (X t)) (by fun_prop) (fun t => ?_) t t'
   have hconst (c : ℝ) (t : Time) : ∂ₜ (fun _ => c) t = 0 := by simp [Time.deriv_eq]
-  have hcφ := deriv_field_path hX hφ' t
-  have hcB := deriv_field_path hX hB' t
+  have hcφ := TimeAndSpace.deriv_field_path hX hφ' t
+  have hcB := TimeAndSpace.deriv_field_path hX hB' t
   simp only [hconst, zero_add] at hcφ hcB
   have hpow := congrArg (fun w => ⟪w, ∂ₜᵥ X t⟫_ℝ) (h1 t)
   have hcA (c : EuclideanSpace ℝ (Fin 3)) : ∂ₜ (fun _ => c) t = 0 := by simp [Time.deriv_eq]

@@ -74,13 +74,14 @@ private lemma exists_sub_mul_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} 
 equilibrium at least at any rate `c < -a`. -/
 lemma abs_sub_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivAt G a T₀) (h₀ : G T₀ = 0)
     (hc : 0 < c) (hca : c < -a) :
-    ∃ δ > 0, ∀ T : ℝ → ℝ, (∀ t, HasDerivAt T (G (T t)) t) → |T 0 - T₀| < δ →
+    ∃ δ > 0, ∀ T : ℝ → ℝ, (∀ t, 0 ≤ t → HasDerivAt T (G (T t)) t) → |T 0 - T₀| < δ →
       ∀ t, 0 ≤ t → |T t - T₀| ≤ |T 0 - T₀| * Real.exp (-c * t) := by
   -- The sign of the right-hand side near the equilibrium.
   obtain ⟨δ, hδ, hsign⟩ := exists_sub_mul_le_of_deriv_neg hG h₀ hca
   refine ⟨δ, hδ, fun T hT h0 t ht => ?_⟩
-  have hd (t : ℝ) : HasDerivAt (fun t => (T t - T₀) ^ 2) (2 * ((T t - T₀) * G (T t))) t := by
-    refine (((hT t).sub_const T₀).fun_pow 2).congr_deriv ?_
+  have hd (t : ℝ) (ht : 0 ≤ t) :
+      HasDerivAt (fun t => (T t - T₀) ^ 2) (2 * ((T t - T₀) * G (T t))) t := by
+    refine (((hT t ht).sub_const T₀).fun_pow 2).congr_deriv ?_
     ring
   -- The solution does not leave the neighbourhood.
   have hstay (t : ℝ) (ht : 0 ≤ t) : |T t - T₀| < δ := by
@@ -88,8 +89,8 @@ lemma abs_sub_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivA
     have hr : 0 < r := (abs_nonneg _).trans_lt hr0
     have h1 : (T t - T₀) ^ 2 ≤ r ^ 2 := by
       refine image_le_of_deriv_right_lt_deriv_boundary (a := 0) (b := t) (B := fun _ => r ^ 2)
-        (B' := fun _ => 0) (fun t _ => (hd t).continuousAt.continuousWithinAt)
-        (fun t _ => (hd t).hasDerivWithinAt) ?_ (fun t => hasDerivAt_const t _)
+        (B' := fun _ => 0) (fun t ht => (hd t ht.1).continuousAt.continuousWithinAt)
+        (fun t ht => (hd t ht.1).hasDerivWithinAt) ?_ (fun t => hasDerivAt_const t _)
         (fun s _ hs => ?_) ⟨ht, le_rfl⟩
       · rw [← sq_abs]
         exact pow_le_pow_left₀ (abs_nonneg _) hr0.le 2
@@ -99,16 +100,16 @@ lemma abs_sub_le_of_deriv_neg {G : ℝ → ℝ} {T₀ a c : ℝ} (hG : HasDerivA
         nlinarith [pow_pos hr 2]
     exact (abs_le_of_sq_le_sq h1 hr.le).trans_lt hrδ
   have hanti : AntitoneOn (fun t => (T t - T₀) ^ 2 * Real.exp (2 * c * t)) (Ici 0) := by
-    have hd2 (t : ℝ) : HasDerivAt (fun t => (T t - T₀) ^ 2 * Real.exp (2 * c * t))
+    have hd2 (t : ℝ) (ht : 0 ≤ t) : HasDerivAt (fun t => (T t - T₀) ^ 2 * Real.exp (2 * c * t))
         (2 * ((T t - T₀) * G (T t) + c * (T t - T₀) ^ 2) * Real.exp (2 * c * t)) t := by
       have h2 : HasDerivAt (fun t : ℝ => 2 * c * t) (2 * c) t := by
         simpa using (hasDerivAt_id t).const_mul (2 * c)
-      refine ((hd t).fun_mul h2.exp).congr_deriv ?_
+      refine ((hd t ht).fun_mul h2.exp).congr_deriv ?_
       ring
     refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
-      (fun t _ => (hd2 t).continuousAt.continuousWithinAt)
-      (fun t _ => (hd2 t).differentiableAt.differentiableWithinAt) fun t ht => ?_
-    rw [(hd2 t).deriv]
+      (fun t ht => (hd2 t ht).continuousAt.continuousWithinAt) (fun t ht =>
+        (hd2 t (interior_subset ht)).differentiableAt.differentiableWithinAt) fun t ht => ?_
+    rw [(hd2 t (interior_subset ht)).deriv]
     have h3 := hsign (T t) (hstay t (interior_subset ht))
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (Real.exp_pos _).le
   have h4 := hanti self_mem_Ici ht ht

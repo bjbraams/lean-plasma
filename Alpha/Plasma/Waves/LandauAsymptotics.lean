@@ -54,9 +54,10 @@ Simplicity of the zeros is an assumption here. It is proved in
   without zeros.
 - `ClassicalMechanics.ChargedParticle.finite_setOf_landauDielectric_eq_zero` : The zeros above a
   given line.
-- `Plasma.IsLinearMode.exists_norm_field_le_of_pos` : Exponential decay for every wavenumber.
-- `Plasma.IsLinearMode.exists_norm_field_sub_sum_le` : The field as a sum over the zeros of the
-  dielectric function.
+- `Plasma.IsLinearizedVlasovPoissonSolution.exists_norm_field_le_of_pos` : Exponential decay for
+  every wavenumber.
+- `Plasma.IsLinearizedVlasovPoissonSolution.exists_norm_field_sub_sum_le` : The field as a sum over
+  the zeros of the dielectric function.
 
 ## iii. Table of contents
 
@@ -383,11 +384,11 @@ lemma _root_.ClassicalMechanics.ChargedParticle.finite_setOf_landauDielectric_eq
 `Im ω ≥ -γ`, where `γ ≥ 0`, and let the field of free particles decay at a rate `γ₀ > γ`. Then the
 electric field is bounded by a constant times `exp (-γ t)`. The constant depends on the initial
 perturbation only through the bound `A` of the field of free particles. -/
-lemma IsLinearMode.exists_norm_field_le_of_ne_zero (hq : s.charge ≠ 0) (hn : 0 < n)
-    (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ γ₀ : ℝ} (hγ : 0 ≤ γ) (hγ₀ : γ < γ₀)
+lemma IsLinearizedVlasovPoissonSolution.exists_norm_field_le_of_ne_zero (hq : s.charge ≠ 0)
+    (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ γ₀ : ℝ} (hγ : 0 ≤ γ) (hγ₀ : γ < γ₀)
     (hne : ∀ ω : ℂ, -γ ≤ ω.im → s.landauDielectric 𝓕 kB T n k ω ≠ 0) :
     ∃ C : ℝ, 0 < C ∧ ∀ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ) (A : ℝ),
-      IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →
+      IsLinearizedVlasovPoissonSolution 𝓕 s (s.maxwellianDensity kB T n) k f E →
       (∀ t, 0 ≤ t → ‖freeField 𝓕 s k (f 0) t‖ ≤ A * Real.exp (-(γ₀ * t))) →
       ∀ t, 0 ≤ t → ‖E t‖ ≤ C * A * Real.exp (-(γ * t)) := by
   have hf₀ := (integrable_maxwellianDensity (kB := kB) (s := s) hT n).2
@@ -404,16 +405,17 @@ lemma IsLinearMode.exists_norm_field_le_of_ne_zero (hq : s.charge ≠ 0) (hn : 0
 /-- Landau damping of waves of every wavenumber. In a Maxwellian plasma let the field of free
 particles with the initial perturbation decay at the rate `γ₀ > 0`. Then the electric field decays
 exponentially. The rate `γ` and the constant `C` depend only on the plasma, `k` and `γ₀`. -/
-lemma IsLinearMode.exists_norm_field_le_of_pos (hq : s.charge ≠ 0) (hn : 0 < n)
+lemma IsLinearizedVlasovPoissonSolution.exists_norm_field_le_of_pos (hq : s.charge ≠ 0) (hn : 0 < n)
     (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
     ∃ γ C : ℝ, 0 < γ ∧ 0 < C ∧ ∀ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ) (A : ℝ),
-      IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →
+      IsLinearizedVlasovPoissonSolution 𝓕 s (s.maxwellianDensity kB T n) k f E →
       (∀ t, 0 ≤ t → ‖freeField 𝓕 s k (f 0) t‖ ≤ A * Real.exp (-(γ₀ * t))) →
       ∀ t, 0 ≤ t → ‖E t‖ ≤ C * A * Real.exp (-(γ * t)) := by
   obtain ⟨γ₁, hγ₁, hne⟩ := ChargedParticle.exists_landauDielectric_ne_zero (𝓕 := 𝓕)
     (kB := kB) hq hn hT hk
   have hγ : 0 < min γ₁ (γ₀ / 2) := lt_min hγ₁ (half_pos hγ₀)
-  obtain ⟨C, hC, h⟩ := IsLinearMode.exists_norm_field_le_of_ne_zero (𝓕 := 𝓕) (kB := kB) hq hn hT hk
+  obtain ⟨C, hC, h⟩ := IsLinearizedVlasovPoissonSolution.exists_norm_field_le_of_ne_zero
+    (𝓕 := 𝓕) (kB := kB) hq hn hT hk
     hγ.le ((min_le_right _ _).trans_lt (half_lt_self hγ₀))
     fun ω hω => hne ω (by linarith [min_le_left γ₁ (γ₀ / 2)])
   exact ⟨_, C, hγ, hC, h⟩
@@ -429,9 +431,10 @@ dielectric function `D` with `Im z ≥ -γ`, where `γ ≥ 0`. Let the zeros be 
 `Im z = -γ`. Let the field `S` of free particles with the initial perturbation decay at a rate
 `γ₀ > γ`. The difference of the electric field and the sum of the terms
 `-i Ŝ(z) / D'(z) exp (-i z t)` is bounded by a constant times `exp (-γ t)`. -/
-lemma IsLinearMode.exists_norm_field_sub_sum_le {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
-    (h : IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E) (hq : s.charge ≠ 0) (hn : 0 < n)
-    (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ γ₀ A : ℝ} (hγ : 0 ≤ γ) (hγ₀ : γ < γ₀) (Z : Finset ℂ)
+lemma IsLinearizedVlasovPoissonSolution.exists_norm_field_sub_sum_le {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
+    (h : IsLinearizedVlasovPoissonSolution 𝓕 s (s.maxwellianDensity kB T n) k f E)
+    (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) {γ γ₀ A : ℝ}
+    (hγ : 0 ≤ γ) (hγ₀ : γ < γ₀) (Z : Finset ℂ)
     (hZ : ∀ ω : ℂ, -γ ≤ ω.im → (s.landauDielectric 𝓕 kB T n k ω = 0 ↔ ω ∈ Z))
     (hZγ : ∀ z ∈ Z, -γ < z.im)
     (hZ' : ∀ z ∈ Z, deriv (s.landauDielectric 𝓕 kB T n k) z ≠ 0)

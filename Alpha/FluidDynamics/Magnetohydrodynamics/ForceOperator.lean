@@ -21,16 +21,12 @@ The linear force on a small displacement and its symmetry.
 
 A small displacement `ξ` of the fluid from a static equilibrium changes the magnetic field by
 `B₁ = ∇ ⨯ (ξ ⨯ B)` and the pressure by `p₁ = -ξ ⬝ ∇p - γ p ∇ ⬝ ξ`. The resulting force
-`ℱ ξ = (∇ ⨯ B₁) ⨯ B / μ₀ + J ⨯ B₁ - ∇p₁` is linear in the displacement. The displacement obeys the
-equation `ρ ∂²ξ/∂t² = ℱ ξ`.
+`F ξ = (∇ ⨯ B₁) ⨯ B / μ₀ + J ⨯ B₁ - ∇p₁` is linear in the displacement. The displacement obeys the
+equation `ρ ∂²ξ/∂t² = F ξ`.
 
 The force operator is the linearization of the force `J ⨯ B - ∇p` about the equilibrium. The changes
 of the field and the pressure are the solutions of the linearized induction equation and the
 linearized adiabatic law for the velocity `∂ξ/∂t`.
-
-In a space of displacements on which `-∫ η ⬝ ℱ ξ` is a continuous symmetric bilinear form, the sum
-of the kinetic energy and the potential energy `δW = -∫ ξ ⬝ ℱ ξ / 2` is constant. The symmetry of
-the form is a hypothesis of this statement.
 
 ## ii. Key results
 
@@ -41,14 +37,12 @@ the form is a hypothesis of this statement.
   force.
 - `FluidDynamics.deriv_displacementField`, `FluidDynamics.deriv_displacementPressure` : The
   linearized induction equation and the linearized adiabatic law.
-- `FluidDynamics.hasDerivAt_displacementEnergy` : The conservation of energy.
 
 ## iii. Table of contents
 
 - A. The force operator
 - B. The linearized force
 - C. The linearized evolution equations
-- D. The conservation of energy
 
 ## iv. References
 
@@ -185,26 +179,5 @@ lemma deriv_displacementPressure {ξ : Time → Space → EuclideanSpace ℝ (Fi
   rw [← h3, ← time_deriv_div_commute ξ hξ, Time.deriv_eq, fderiv_fun_sub h1.fun_neg
     (h2.const_mul _), fderiv_fun_neg, fderiv_const_mul h2]
   rfl
-
-/-!
-
-## D. The conservation of energy
-
--/
-
-/-- The conservation of energy for a displacement in a normed space `V`. The bilinear forms `M` and
-`W` are symmetric and continuous. They stand for `∫ ρ ξ ⬝ η` and `-∫ η ⬝ ℱ ξ`. The equation of
-motion is tested with all displacements in `V`. -/
-lemma hasDerivAt_displacementEnergy {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    {M W : V →L[ℝ] V →L[ℝ] ℝ} (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
-    {ξ ξ' ξ'' : ℝ → V} {t : ℝ} (h₁ : HasDerivAt ξ (ξ' t) t) (h₂ : HasDerivAt ξ' (ξ'' t) t)
-    (heq : ∀ η, M (ξ'' t) η = -W (ξ t) η) :
-    HasDerivAt (fun t => M (ξ' t) (ξ' t) / 2 + W (ξ t) (ξ t) / 2) 0 t := by
-  have h3 := ((M.hasFDerivAt.comp_hasDerivAt t h₂).clm_apply h₂).div_const 2
-  have h4 := ((W.hasFDerivAt.comp_hasDerivAt t h₁).clm_apply h₁).div_const 2
-  refine (h3.fun_add h4).congr_deriv ?_
-  simp only [Function.comp_apply]
-  rw [hM (ξ' t) (ξ'' t), heq, hW (ξ' t) (ξ t)]
-  ring
 
 end FluidDynamics

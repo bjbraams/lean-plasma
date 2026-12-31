@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.Plasma.Equilibrium.CylindricalPinch
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -23,19 +24,19 @@ A plasma column with uniform temperatures that its own magnetic field confines.
 A cylindrical plasma column with an axial current is held together by its own azimuthal magnetic
 field. The Bennett equilibrium has the ion density `n₀ / (1 + r²/a²)²`, uniform temperatures and the
 magnetic field `2 B₀ (r/a) / (1 + r²/a²)`. The pressure is the product of the density and the sum
-`T` of the electron and ion temperatures, in units of energy. The radial balance of forces requires
-`B₀² = μ₀ n₀ T / 2`. The total current `I` and the number `N` of ions per unit length then
-satisfy `μ₀ I² = 8 π N T`.
+`T` of the electron and ion temperatures, in units of energy. The column is a static equilibrium in
+all of space if and only if `B₀² = μ₀ n₀ T / 2`. The total current `I` and the number `N` of ions
+per unit length then satisfy `μ₀ I² = 8 π N T`.
 
-The fusion power per unit length of the column is an integral of the square of the density. Most of
-it comes from within a few radii `a`, although the density extends to infinity. Nothing is claimed
-here about the stability of the column.
+The Bennett relation holds for every profile of the pressure. The general statement is
+`Plasma.IsCylindricalField.bennett_relation`. Nothing is claimed here about the stability of the
+column.
 
 ## ii. Key results
 
 - `Plasma.BennettPinch` : The parameters of the column.
-- `Plasma.BennettPinch.force_balance_iff` : The radial balance of forces.
-- `Plasma.BennettPinch.bennett_relation` : The relation between current and line density.
+- `Plasma.BennettPinch.isStaticEquilibrium_iff` : The condition for a static equilibrium.
+- `Plasma.BennettPinch.current_sq` : The relation between current and line density.
 - `Plasma.BennettPinch.integral_density`, `Plasma.BennettPinch.integral_density_sq` : The integrals
   of the density and of its square over the cross section.
 - `Plasma.BennettPinch.fusionPower_per_length` : The fusion power per unit length.
@@ -46,6 +47,7 @@ here about the stability of the column.
 - A. The profiles
 - B. The balance of forces
 - C. Integrals over the cross section
+- D. The fusion power
 
 ## iv. References
 
@@ -59,7 +61,7 @@ here about the stability of the column.
 
 namespace Plasma
 
-open Filter MeasureTheory Set Topology
+open Electromagnetism Filter FluidDynamics MeasureTheory Set Space Topology
 
 /-- The parameters of a Bennett pinch. -/
 structure BennettPinch where
@@ -69,6 +71,10 @@ structure BennettPinch where
   a : ℝ
   /-- The amplitude of the magnetic field, the value at the radius `a`. -/
   B₀ : ℝ
+  /-- The sum of the electron and ion temperatures in units of energy. -/
+  T : ℝ
+  /-- The density on the axis is positive. -/
+  n₀_pos : 0 < n₀
   /-- The radius is positive. -/
   a_pos : 0 < a
 
@@ -85,11 +91,34 @@ variable (P : BennettPinch)
 /-- The ion density at the radius `r`. -/
 noncomputable def density (r : ℝ) : ℝ := P.n₀ / (1 + (r / P.a) ^ 2) ^ 2
 
+/-- The magnetic field in space. -/
+noncomputable def magneticField : Space → EuclideanSpace ℝ (Fin 3) :=
+  pinchField (fun s => 2 * P.B₀ / P.a / (1 + s / P.a ^ 2)) 0
+
+/-- The pressure `n T` in space. -/
+noncomputable def pressure (x : Space) : ℝ := P.n₀ * P.T / (1 + (x 0 ^ 2 + x 1 ^ 2) / P.a ^ 2) ^ 2
+
 /-- The azimuthal magnetic field at the radius `r`. -/
-noncomputable def magneticField (r : ℝ) : ℝ := 2 * P.B₀ * (r / P.a) / (1 + (r / P.a) ^ 2)
+noncomputable def azimuthalField (r : ℝ) : ℝ := 2 * P.B₀ * (r / P.a) / (1 + (r / P.a) ^ 2)
 
 /-- The current `2 π r B / μ₀` within the radius `r`. -/
-noncomputable def enclosedCurrent (μ₀ r : ℝ) : ℝ := 2 * Real.pi * r * P.magneticField r / μ₀
+noncomputable def enclosedCurrent (μ₀ r : ℝ) : ℝ := 2 * Real.pi * r * P.azimuthalField r / μ₀
+
+/-- The magnetic field in space has only the azimuthal component `azimuthalField`. -/
+lemma isCylindricalField_magneticField :
+    IsCylindricalField P.magneticField P.azimuthalField 0 := by
+  have h : P.azimuthalField = fun R => R * (2 * P.B₀ / P.a / (1 + R ^ 2 / P.a ^ 2)) := by
+    funext R
+    rw [azimuthalField, div_pow]
+    ring
+  rw [h]
+  exact isCylindricalField_pinchField _ _
+
+/-- The pressure is the product of the density and the temperature `T`. -/
+lemma pressure_cylindricalPoint (R φ Z : ℝ) :
+    P.pressure (cylindricalPoint R φ Z) = P.density R * P.T := by
+  rw [pressure, sq_add_sq_cylindricalPoint, density, div_pow]
+  ring
 
 /-- The number `1 + (r / a)²` is positive. -/
 private lemma one_add_pos (r : ℝ) : 0 < 1 + (r / P.a) ^ 2 := by positivity
@@ -108,55 +137,43 @@ private lemma hasDerivAt_one_add (r : ℝ) :
 
 -/
 
-/-- The derivative of the density. -/
-lemma hasDerivAt_density (r : ℝ) :
-    HasDerivAt P.density (-(4 * P.n₀ * r) / (P.a ^ 2 * (1 + (r / P.a) ^ 2) ^ 3)) r := by
-  have h := (P.one_add_pos r).ne'
-  refine ((hasDerivAt_const r P.n₀).fun_div ((P.hasDerivAt_one_add r).fun_pow 2)
-    (pow_ne_zero 2 h)).congr_deriv ?_
-  have := P.a_pos.ne'
-  generalize 1 + (r / P.a) ^ 2 = D at *
-  push_cast
-  field_simp
-  ring
-
-/-- The radial balance of forces for the pressure `n T` at the radius `r > 0`. The gradient of the
-sum of the pressure and the magnetic pressure balances the tension `B² / (μ₀ r)` of the magnetic
-field lines if and only if `B₀² = μ₀ n₀ T / 2`. -/
-lemma force_balance_iff {μ₀ T r : ℝ} (hμ : μ₀ ≠ 0) (hr : r ≠ 0) :
-    HasDerivAt (fun r => P.density r * T + P.magneticField r ^ 2 / (2 * μ₀))
-      (-(P.magneticField r ^ 2 / (μ₀ * r))) r ↔ P.B₀ ^ 2 = μ₀ * P.n₀ * T / 2 := by
+/-- The Bennett pinch is a static equilibrium in all of space if and only if
+`B₀² = μ₀ n₀ T / 2`. -/
+lemma isStaticEquilibrium_iff (𝓕 : FreeSpace) :
+    IsStaticEquilibrium 𝓕 P.magneticField (fun x => 𝓕.μ₀⁻¹ • (∇ ⨯ P.magneticField) x) P.pressure ↔
+      P.B₀ ^ 2 = 𝓕.μ₀ * P.n₀ * P.T / 2 := by
   have ha := P.a_pos.ne'
-  have hD := (P.one_add_pos r).ne'
-  have hB : HasDerivAt P.magneticField
-      (2 * P.B₀ / P.a * (1 - (r / P.a) ^ 2) / (1 + (r / P.a) ^ 2) ^ 2) r := by
-    have h1 : HasDerivAt (fun r => 2 * P.B₀ * (r / P.a)) (2 * P.B₀ / P.a) r := by
-      refine (((hasDerivAt_id r).div_const P.a).const_mul (2 * P.B₀)).congr_deriv ?_
+  have hD {s : ℝ} (hs : 0 ≤ s) : 1 + s / P.a ^ 2 ≠ 0 := by positivity
+  have h1 (s : ℝ) : HasDerivAt (fun s => 1 + s / P.a ^ 2) (1 / P.a ^ 2) s :=
+    ((hasDerivAt_id s).div_const _).const_add 1
+  have hf {s : ℝ} (hs : 0 ≤ s) := (hasDerivAt_const s (2 * P.B₀ / P.a)).fun_div (h1 s) (hD hs)
+  have hq {s : ℝ} (hs : 0 ≤ s) := (hasDerivAt_const s (P.n₀ * P.T)).fun_div ((h1 s).fun_pow 2)
+    (pow_ne_zero 2 (hD hs))
+  have h2 (s : ℝ) (hs : 0 < s) : (0 : ℝ → ℝ) s * _root_.deriv (0 : ℝ → ℝ) s +
+      2 * P.B₀ / P.a / (1 + s / P.a ^ 2) * (2 * P.B₀ / P.a / (1 + s / P.a ^ 2) +
+        s * _root_.deriv (fun s => 2 * P.B₀ / P.a / (1 + s / P.a ^ 2)) s) =
+          -(𝓕.μ₀ * _root_.deriv (fun s => P.n₀ * P.T / (1 + s / P.a ^ 2) ^ 2) s) ↔
+      P.B₀ ^ 2 = 𝓕.μ₀ * P.n₀ * P.T / 2 := by
+    have h3 := hD hs.le
+    rw [(hf hs.le).deriv, (hq hs.le).deriv, ← sub_eq_zero, ← sub_eq_zero (a := P.B₀ ^ 2)]
+    have h4 : (0 : ℝ → ℝ) s * _root_.deriv (0 : ℝ → ℝ) s +
+        2 * P.B₀ / P.a / (1 + s / P.a ^ 2) * (2 * P.B₀ / P.a / (1 + s / P.a ^ 2) +
+          s * ((0 * (1 + s / P.a ^ 2) - 2 * P.B₀ / P.a * (1 / P.a ^ 2)) /
+            (1 + s / P.a ^ 2) ^ 2)) - -(𝓕.μ₀ * ((0 * (1 + s / P.a ^ 2) ^ 2 - P.n₀ * P.T *
+              ((2 : ℕ) * (1 + s / P.a ^ 2) ^ (2 - 1) * (1 / P.a ^ 2))) /
+                ((1 + s / P.a ^ 2) ^ 2) ^ 2)) =
+        4 / (P.a ^ 2 * (1 + s / P.a ^ 2) ^ 3) * (P.B₀ ^ 2 - 𝓕.μ₀ * P.n₀ * P.T / 2) := by
+      obtain ⟨y, rfl⟩ : ∃ y, s = P.a ^ 2 * y := ⟨s / P.a ^ 2, by field_simp⟩
+      rw [mul_div_cancel_left₀ _ (pow_ne_zero 2 ha)] at h3 ⊢
+      simp only [Pi.zero_apply, zero_mul, zero_add, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+      field_simp
       ring
-    refine (h1.fun_div (P.hasDerivAt_one_add r) hD).congr_deriv ?_
-    field_simp
-    ring
-  have h := ((P.hasDerivAt_density r).mul_const T).fun_add ((hB.fun_pow 2).div_const (2 * μ₀))
-  have hiff : HasDerivAt (fun r => P.density r * T + P.magneticField r ^ 2 / (2 * μ₀))
-      (-(P.magneticField r ^ 2 / (μ₀ * r))) r ↔
-      -(4 * P.n₀ * r) / (P.a ^ 2 * (1 + (r / P.a) ^ 2) ^ 3) * T +
-        (2 : ℕ) * P.magneticField r ^ (2 - 1) *
-          (2 * P.B₀ / P.a * (1 - (r / P.a) ^ 2) / (1 + (r / P.a) ^ 2) ^ 2) / (2 * μ₀) =
-        -(P.magneticField r ^ 2 / (μ₀ * r)) :=
-    ⟨fun h' => h.unique h', fun h' => h.congr_deriv h'⟩
-  have hdiff : -(4 * P.n₀ * r) / (P.a ^ 2 * (1 + (r / P.a) ^ 2) ^ 3) * T +
-        (2 : ℕ) * P.magneticField r ^ (2 - 1) *
-          (2 * P.B₀ / P.a * (1 - (r / P.a) ^ 2) / (1 + (r / P.a) ^ 2) ^ 2) / (2 * μ₀) +
-        P.magneticField r ^ 2 / (μ₀ * r) =
-      8 * r / (μ₀ * P.a ^ 2 * (1 + (r / P.a) ^ 2) ^ 3) * (P.B₀ ^ 2 - μ₀ * P.n₀ * T / 2) := by
-    simp only [magneticField, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
-    obtain ⟨x, rfl⟩ : ∃ x, r = P.a * x := ⟨r / P.a, by field_simp⟩
-    rw [mul_div_cancel_left₀ _ ha] at hD ⊢
-    have hx : x ≠ 0 := right_ne_zero_of_mul hr
-    field_simp
-    ring
-  rw [hiff, ← add_eq_zero_iff_eq_neg, hdiff, mul_eq_zero, or_iff_right (by positivity),
-    sub_eq_zero]
+    rw [h4, mul_eq_zero, or_iff_right]
+    exact div_ne_zero four_ne_zero (mul_ne_zero (pow_ne_zero 2 ha) (pow_ne_zero 3 h3))
+  have h5 := isStaticEquilibrium_pinchField_iff 𝓕 (h := 0)
+    (fun s hs => (hf hs).differentiableAt) (fun s _ => differentiableAt_const 0)
+      fun s hs => (hq hs).differentiableAt
+  exact h5.trans ⟨fun h => (h2 1 one_pos).mp (h 1 one_pos), fun h s hs => (h2 s hs).mpr h⟩
 
 /-!
 
@@ -244,7 +261,7 @@ lemma tendsto_enclosedCurrent (μ₀ : ℝ) :
   rw [sub_zero, mul_one] at h
   refine h.congr fun r => ?_
   have hD := (P.one_add_pos r).ne'
-  rw [enclosedCurrent, magneticField]
+  rw [enclosedCurrent, azimuthalField]
   have h1 : 1 - (1 + (r / P.a) ^ 2)⁻¹ = (r / P.a) ^ 2 / (1 + (r / P.a) ^ 2) := by
     rw [eq_div_iff hD, sub_mul, inv_mul_cancel₀ hD]
     ring
@@ -254,13 +271,22 @@ lemma tendsto_enclosedCurrent (μ₀ : ℝ) :
 
 /-- The Bennett relation `μ₀ I² = 8 π N T` between the total current `I`, the number `N` of ions per
 unit length and the sum `T` of the electron and ion temperatures in units of energy. -/
-theorem bennett_relation {μ₀ T I : ℝ} (hμ : μ₀ ≠ 0) (hbal : P.B₀ ^ 2 = μ₀ * P.n₀ * T / 2)
-    (hI : Tendsto (P.enclosedCurrent μ₀) atTop (𝓝 I)) :
-    μ₀ * I ^ 2 = 8 * Real.pi * (∫ r in Ioi (0 : ℝ), 2 * Real.pi * r * P.density r) * T := by
-  rw [tendsto_nhds_unique hI (P.tendsto_enclosedCurrent μ₀), integral_density]
+lemma current_sq {𝓕 : FreeSpace} {I : ℝ} (heq : IsStaticEquilibrium 𝓕 P.magneticField
+    (fun x => 𝓕.μ₀⁻¹ • (∇ ⨯ P.magneticField) x) P.pressure)
+    (hI : Tendsto (P.enclosedCurrent 𝓕.μ₀) atTop (𝓝 I)) :
+    𝓕.μ₀ * I ^ 2 = 8 * Real.pi * (∫ r in Ioi (0 : ℝ), 2 * Real.pi * r * P.density r) * P.T := by
+  have hμ := 𝓕.μ₀_ne_zero
+  have hbal := (P.isStaticEquilibrium_iff 𝓕).mp heq
+  rw [tendsto_nhds_unique hI (P.tendsto_enclosedCurrent 𝓕.μ₀), integral_density]
   rw [div_pow, mul_pow _ P.B₀, hbal]
   field_simp
   ring
+
+/-!
+
+## D. The fusion power
+
+-/
 
 /-- The fusion power per unit length for equal parts of deuterium and tritium, a uniform reactivity
 `S` and the reaction energy `E` is `E S N² / (12 π a²)` in terms of the number `N` of ions per unit
@@ -279,7 +305,7 @@ lemma fusionPower_per_length (S E : ℝ) :
   ring
 
 /-- The fraction `1 - (1 + b² / a²)⁻³` of the fusion power comes from within the radius `b`. -/
-lemma fusionFraction (hn : P.n₀ ≠ 0) (b : ℝ) :
+lemma fusionFraction (b : ℝ) :
     (∫ r in (0 : ℝ)..b, 2 * Real.pi * r * P.density r ^ 2) /
       (∫ r in Ioi (0 : ℝ), 2 * Real.pi * r * P.density r ^ 2) =
         1 - ((1 + (b / P.a) ^ 2) ^ 3)⁻¹ := by
@@ -289,6 +315,7 @@ lemma fusionFraction (hn : P.n₀ ≠ 0) (b : ℝ) :
     funext r
     rw [density, div_pow, ← pow_mul]
     ring
+  have hn := P.n₀_pos.ne'
   have := P.a_pos.ne'
   rw [integral_density_sq, h1, intervalIntegral.integral_mul_const, h]
   push_cast

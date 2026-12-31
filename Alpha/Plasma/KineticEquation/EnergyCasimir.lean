@@ -18,14 +18,15 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 # Energy and Casimir functionals at a stationary state
 
-A conserved functional that measures the distance to a stationary state.
+The first and the second variation of the energy plus a Casimir integral.
 
 ## i. Overview
 
 In a collisionless plasma the energy and the integrals of functions of the distribution function are
-conserved. A stationary state in which the distribution function `f₀ = G(ε)` is a decreasing
-function of the particle energy `ε = m v² / 2 + q φ` is a critical point of the sum of the energy
-and one of these Casimir integrals. The density `c` of the Casimir integral satisfies
+conserved, which is not proved here. A stationary state in which the distribution function `f₀ =
+G(ε)` is a decreasing function of the particle energy `ε = m v² / 2 + q φ` is a critical point of
+the sum of the energy and one of these Casimir integrals. The density `c` of the Casimir integral
+satisfies
 `c'(f₀) = -ε` and therefore `c''(f₀) = -1 / G'(ε) > 0`. The second variation is
 
 `∫∫ g² / |G'(ε)| dx dv + ε₀ ∫ |∇χ|² dx`,

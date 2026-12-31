@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Physlib.Electromagnetism.Dynamics.Basic
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 /-!
 
@@ -29,22 +31,26 @@ the magnetic pressure, so that the total pressure is uniform.
 - `Plasma.HarrisSheet.hasDerivAt_magneticField` : Ampère's law for the sheet.
 - `Plasma.HarrisSheet.hasDerivAt_pressure` : The balance of the pressure gradient and the magnetic
   force.
+- `Plasma.HarrisSheet.sheetField` : The magnetic field as a vector field in space.
+- `Plasma.HarrisSheet.isStaticEquilibrium` : The sheet is a static equilibrium.
 
 ## iii. Table of contents
 
 - A. The fields of the sheet
 - B. Ampère's law and force balance
+- C. The static equilibrium
 
 ## iv. References
 
-* None.
+* E. G. Harris, On a plasma sheath separating regions of oppositely directed magnetic field.
+  [ref: harris_1962]
 -/
 
 @[expose] public section
 
 namespace Plasma
 
-open Electromagnetism Real
+open Electromagnetism FluidDynamics Matrix Real Space
 
 /-!
 
@@ -60,7 +66,7 @@ structure HarrisSheet where
   a : ℝ
   /-- The plasma pressure far from the sheet. -/
   p₀ : ℝ
-  /-- The thickness of the sheet is positive. -/
+  /-- The half-width of the sheet is positive. -/
   a_pos : 0 < a
 
 namespace HarrisSheet
@@ -70,6 +76,11 @@ variable (H : HarrisSheet) (𝓕 : FreeSpace)
 /-- The component of the magnetic field along the second axis at distance `x` from the plane of
 reversal. -/
 noncomputable def magneticField (x : ℝ) : ℝ := H.B₀ * tanh (x / H.a)
+
+/-- The magnetic field of the sheet as a vector field in space. The first axis is normal to the
+sheet and the field is along the second axis. -/
+noncomputable def sheetField (x : Space) : EuclideanSpace ℝ (Fin 3) :=
+  H.magneticField (x 0) • EuclideanSpace.single 1 1
 
 /-- The plasma pressure at distance `x` from the plane of reversal. -/
 noncomputable def pressure (x : ℝ) : ℝ := H.p₀ + H.B₀ ^ 2 / (2 * 𝓕.μ₀) / cosh (x / H.a) ^ 2
@@ -112,6 +123,11 @@ lemma hasDerivAt_magneticField (x : ℝ) :
   rw [currentDensity]
   field_simp
 
+/-- The magnetic field is differentiable. -/
+lemma differentiable_magneticField : Differentiable ℝ H.magneticField := fun x => by
+  have h := ((hasDerivAt_tanh (x / H.a)).comp x ((hasDerivAt_id x).div_const H.a)).const_mul H.B₀
+  exact h.differentiableAt
+
 /-- The pressure gradient equals the component `-j B` of the magnetic force `J ⨯ B` across the
 sheet. -/
 lemma hasDerivAt_pressure (x : ℝ) :
@@ -127,6 +143,61 @@ lemma hasDerivAt_pressure (x : ℝ) :
   refine ((hB.div_const (2 * 𝓕.μ₀)).const_sub _).congr_deriv ?_
   field_simp
   ring
+
+/-!
+
+## C. The static equilibrium
+
+-/
+
+/-- The derivatives in space of a function of the distance `x 0` from the plane of reversal. -/
+private lemma deriv_comp_coord {g : ℝ → ℝ} {g' : ℝ} {x : Space} (hg : HasDerivAt g g' (x 0))
+    (j : Fin 3) : ∂[j] (fun x : Space => g (x 0)) x = if j = 0 then g' else 0 := by
+  have h2 : HasFDerivAt (fun x : Space => x 0) (fderiv ℝ (fun x : Space => x 0) x) x :=
+    (by fun_prop : DifferentiableAt ℝ (fun x : Space => x 0) x).hasFDerivAt
+  have h3 : HasFDerivAt (fun x : Space => g (x 0)) _ x :=
+    hg.comp_hasFDerivAt (f := fun x : Space => x 0) x h2
+  have h4 : fderiv ℝ (fun x : Space => x 0) x (Space.basis j) = if j = 0 then 1 else 0 := by
+    rw [← Space.deriv_eq, Space.deriv_component]
+  rw [Space.deriv_eq, h3.fderiv]
+  simp only [_root_.smul_apply, smul_eq_mul, h4, mul_ite, mul_one, mul_zero]
+
+/-- The curl and the divergence of the magnetic field of the sheet. -/
+lemma curl_sheetField (x : Space) :
+    (∇ ⨯ H.sheetField) x =
+      (𝓕.μ₀ * H.currentDensity 𝓕 (x 0)) • EuclideanSpace.single 2 1 ∧
+      (∇ ⬝ H.sheetField) x = 0 := by
+  have h1 := deriv_comp_coord (H.hasDerivAt_magneticField 𝓕 (x 0))
+  have h0 (j : Fin 3) : ∂[j] (fun _ : Space => (0 : ℝ)) x = 0 := by simp [Space.deriv_eq]
+  have c0 : (fun x => H.sheetField x 0) = fun _ => 0 := by funext x; simp [sheetField]
+  have c1 : (fun x => H.sheetField x 1) = fun x => H.magneticField (x 0) := by
+    funext x
+    simp [sheetField]
+  have c2 : (fun x => H.sheetField x 2) = fun _ => 0 := by funext x; simp [sheetField]
+  constructor
+  · refine ext_three ?_ ?_ ?_ <;> simp [curl, c0, c1, c2, h1, h0]
+  · simp [Space.div, Fin.sum_univ_three, c0, c1, c2, h1, h0]
+
+/-- The magnetic field of the sheet is differentiable. -/
+lemma differentiable_sheetField : Differentiable ℝ H.sheetField := fun x =>
+  ((H.differentiable_magneticField (x 0)).comp x
+    (by fun_prop : DifferentiableAt ℝ (fun x : Space => x 0) x)).smul_const _
+
+/-- The Harris sheet is a static equilibrium in all of space. -/
+lemma isStaticEquilibrium : IsStaticEquilibrium 𝓕 H.sheetField
+    (fun x => H.currentDensity 𝓕 (x 0) • EuclideanSpace.single 2 1)
+    fun x => H.pressure 𝓕 (x 0) where
+  isOpen := isOpen_univ
+  differentiable_magneticField := H.differentiable_sheetField
+  differentiableAt_pressure x _ := DifferentiableAt.comp (g := H.pressure 𝓕)
+    (f := fun x : Space => x 0) x (H.hasDerivAt_pressure 𝓕 (x 0)).differentiableAt (by fun_prop)
+  div_eq_zero x := (H.curl_sheetField 𝓕 x).2
+  ampere x := by rw [(H.curl_sheetField 𝓕 x).1, smul_smul]
+  force_balance x _ := by
+    have h1 := deriv_comp_coord (H.hasDerivAt_pressure 𝓕 (x 0))
+    refine ext_three ?_ ?_ ?_ <;>
+    simp only [cross_apply_zero, cross_apply_one, cross_apply_two, grad_apply, h1, sheetField] <;>
+    simp
 
 end HarrisSheet
 

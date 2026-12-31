@@ -9,6 +9,7 @@ public import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 public import Alpha.ClassicalMechanics.ChargedParticle.Energy
 public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.AdiabaticMoment
+public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.AxisymmetricMomentum
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Drifts
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Gyroaverage
@@ -21,12 +22,11 @@ public import Alpha.ClassicalMechanics.ChargedParticle.Lagrangian
 public import Alpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import Alpha.ClassicalMechanics.ChargedParticle.MagneticMirror
 public import Alpha.ClassicalMechanics.ChargedParticle.Momentum
-public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
+public import Alpha.ClassicalMechanics.ChargedParticle.NewtonianSystem
 public import Alpha.ClassicalMechanics.ChargedParticle.TrajectoryCurve
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-public import Alpha.ClassicalMechanics.NewtonianTrajectory.Basic
-public import Alpha.ClassicalMechanics.NewtonianTrajectory.NewtonianSystem
 public import Alpha.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
+public import Alpha.ClassicalMechanics.ReducedMass
 public import Alpha.ClassicalMechanics.Scattering.CoulombOrbit
 public import Alpha.ClassicalMechanics.Scattering.CoulombScattering
 public import Alpha.Electromagnetism.Kinematics.FieldsOfPotentials
@@ -50,21 +50,23 @@ public import Alpha.FluidDynamics.Magnetohydrodynamics.ForceOperator
 public import Alpha.FluidDynamics.Magnetohydrodynamics.InstabilityGrowth
 public import Alpha.FluidDynamics.Magnetohydrodynamics.MagneticHelicity
 public import Alpha.FluidDynamics.Magnetohydrodynamics.MagnetohydrodynamicWaves
+public import Alpha.FluidDynamics.Magnetohydrodynamics.Momentum
 public import Alpha.FluidDynamics.Magnetohydrodynamics.ParallelCurrent
 public import Alpha.FluidDynamics.Magnetohydrodynamics.RelaxedState
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Resistive
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Alpha.FluidDynamics.Magnetohydrodynamics.VirialTheorem
 public import Alpha.KineticTheory.KineticEquation.Basic
+public import Alpha.KineticTheory.KineticEquation.BoundedVelocities
 public import Alpha.KineticTheory.KineticEquation.Casimir
 public import Alpha.KineticTheory.KineticEquation.DecayingVelocities
 public import Alpha.KineticTheory.KineticEquation.LocalMaxwellian
-public import Alpha.KineticTheory.KineticEquation.LorentzForce
 public import Alpha.KineticTheory.KineticEquation.MomentEquations
 public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 public import Alpha.KineticTheory.KineticEquation.PhaseMixing
 public import Alpha.KineticTheory.KineticEquation.PhaseMixingTorus
 public import Alpha.KineticTheory.KineticEquation.PhaseSpaceCoordinates
+public import Alpha.KineticTheory.KineticEquation.StationarySolutions
 public import Alpha.KineticTheory.KineticEquation.VelocityDiffusion
 public import Alpha.KineticTheory.Maxwellian.Basic
 public import Alpha.KineticTheory.Maxwellian.BiMaxwellian
@@ -89,6 +91,7 @@ public import Alpha.Mathematics.ForMathlib.CauchyKernel
 public import Alpha.Mathematics.ForMathlib.ClosedForm
 public import Alpha.Mathematics.ForMathlib.FlowCarriedField
 public import Alpha.Mathematics.ForMathlib.ForcedOscillator
+public import Alpha.Mathematics.ForMathlib.FourierDecay
 public import Alpha.Mathematics.ForMathlib.FunctionalDependence
 public import Alpha.Mathematics.ForMathlib.GalerkinBound
 public import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
@@ -103,10 +106,6 @@ public import Alpha.Mathematics.ForMathlib.NewtonPotential
 public import Alpha.Mathematics.ForMathlib.ParallelIncrements
 public import Alpha.Mathematics.ForMathlib.ParallelIncrementsFamily
 public import Alpha.Mathematics.ForMathlib.ParametricIntegral
-public import Alpha.Mathematics.ForMathlib.PeriodicPlane
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneCircleAverage
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneTruncation
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneWave
 public import Alpha.Mathematics.ForMathlib.PiolaIdentity
 public import Alpha.Mathematics.ForMathlib.PlaneRotationAverage
 public import Alpha.Mathematics.ForMathlib.QuantitativeZero
@@ -119,6 +118,10 @@ public import Alpha.Mathematics.ForMathlib.VolterraDecay
 public import Alpha.Mathematics.ForMathlib.VolterraResidues
 public import Alpha.Mathematics.ForMathlib.VolumePreservingFlow
 public import Alpha.Mathematics.ForMathlib.WeakGradient
+public import Alpha.Mathematics.PeriodicPlane.Basic
+public import Alpha.Mathematics.PeriodicPlane.CircleAverage
+public import Alpha.Mathematics.PeriodicPlane.Truncation
+public import Alpha.Mathematics.PeriodicPlane.Wave
 public import Alpha.Mathematics.SpecialFunctions.BesselJ
 public import Alpha.Mathematics.SpecialFunctions.BesselJGaussian
 public import Alpha.Mathematics.SpecialFunctions.BesselJIntegral
@@ -176,6 +179,7 @@ public import Alpha.Plasma.Equilibrium.GradShafranovVariational
 public import Alpha.Plasma.Equilibrium.HarrisSheet
 public import Alpha.Plasma.Equilibrium.HoopForce
 public import Alpha.Plasma.Equilibrium.KineticHarrisSheet
+public import Alpha.Plasma.Equilibrium.LundquistField
 public import Alpha.Plasma.Equilibrium.PlasmaBeta
 public import Alpha.Plasma.Equilibrium.RingInductance
 public import Alpha.Plasma.Equilibrium.ShafranovShift
@@ -202,7 +206,6 @@ public import Alpha.Plasma.Fusion.SlowingDown
 public import Alpha.Plasma.Fusion.ThermalStability
 public import Alpha.Plasma.KineticEquation.AngularMomentum
 public import Alpha.Plasma.KineticEquation.AvailableEnergy
-public import Alpha.Plasma.KineticEquation.DecayingMomentEquations
 public import Alpha.Plasma.KineticEquation.DriftKinetic
 public import Alpha.Plasma.KineticEquation.EnergyCasimir
 public import Alpha.Plasma.KineticEquation.GyrokineticFreeEnergy
@@ -348,11 +351,14 @@ public import Alpha.SpaceAndTime.Space.Cylindrical
 public import Alpha.SpaceAndTime.Space.Derivatives.ContDiff
 public import Alpha.SpaceAndTime.Space.Derivatives.Curl
 public import Alpha.SpaceAndTime.Space.Derivatives.Div
+public import Alpha.SpaceAndTime.Space.Derivatives.Laplacian
 public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 public import Alpha.SpaceAndTime.Space.Integrals.Box
+public import Alpha.SpaceAndTime.Time.AxialMoment
 public import Alpha.SpaceAndTime.Time.Derivatives
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 public import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
+public import Alpha.SpaceAndTime.TimeAndSpace.TravellingField
 public import Alpha.Thermodynamics.Temperature.OfEnergy
 
 /-!

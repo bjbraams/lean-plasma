@@ -32,7 +32,8 @@ since the difference is the integral of the derivative of `(c - α cos θ) Λ X�
 
 `(s - α)² ≥ 4 α`, and `0 ≤ α ≤ 1` or `0 ≤ α ≤ s`.
 
-The energy of every trial function is then at least `∫ X'² dθ`, and the plasma is stable. For
+The energy of every trial function is then at least `∫ X'² dθ`, and the model is stable. The radial
+wave number is zero here, `θ₀ = 0`, so that modes with `θ₀ ≠ 0` are not covered. For
 positive shear this is the region `s ≥ α + 2 √α`. In particular every value `s ≠ 0` of the shear has
 a positive critical pressure gradient. The condition is sufficient for stability but not necessary.
 The trial function `1 + cos θ` gives a sufficient condition for instability. Together they enclose

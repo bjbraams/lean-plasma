@@ -25,10 +25,13 @@ flux function satisfies the Grad–Shafranov equation in `Ω` and has a constant
 In the free-boundary problem the currents in external conductors are given and the region of the
 plasma is part of the solution. The flux function satisfies the Grad–Shafranov equation in the
 plasma and `Δ*ψ = -μ₀ R J` with the external current density `J` outside the plasma. It is
-continuously differentiable across the boundary, so that there is no surface current, and it
-vanishes on the axis and at infinity. The sign of `ψ` is such that its value is largest inside the
-plasma. The plasma is limited if its boundary touches the wall of the chamber. It is diverted if
-there is an X-point on its boundary.
+continuously differentiable across the boundary, so that there is no toroidal surface current, and
+it vanishes on the axis and at infinity. The pressure is zero at the edge of the plasma. The
+toroidal field function outside the plasma is its value `G(ψb)` at the edge, so that there is no
+poloidal surface current either. The sign of `ψ` is such that its value is largest inside the
+plasma. The plasma is limited if its boundary touches the wall of the chamber. It is diverted if the
+poloidal field vanishes at a point of its boundary. At such a point the current density may have a
+jump, and then the second derivatives of `ψ` do not exist there.
 
 An X-point is a point with `∇ψ = 0` at which the determinant of the second derivatives of `ψ` is
 negative. The poloidal field vanishes there, and the flux function has a saddle point. The inverse
@@ -106,6 +109,8 @@ structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → 
   isBounded : Bornology.IsBounded Ω
   /-- The closure of the region lies in the half-plane `R > 0`. -/
   radius_pos : ∀ x ∈ closure Ω, 0 < x.1
+  /-- The chamber is closed. -/
+  isClosed_chamber : IsClosed W
   /-- The closure of the region lies in the chamber. -/
   subset_chamber : closure Ω ⊆ W
   /-- The flux function is continuously differentiable in the half-plane `R > 0`. -/
@@ -117,6 +122,8 @@ structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → 
   /-- The toroidal field function is differentiable at the values of the flux function in the
   plasma. -/
   differentiableAt_toroidalField : ∀ x ∈ Ω, DifferentiableAt ℝ G (ψ x.1 x.2)
+  /-- The pressure is zero at the edge of the plasma. -/
+  pressure_edge : P ψb = 0
   /-- The Grad–Shafranov equation `Δ* ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` in the plasma. -/
   equation_plasma : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
     -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
@@ -171,8 +178,16 @@ structure IsXPoint (ψ : ℝ → ℝ → ℝ) (R Z : ℝ) : Prop where
 /-- The plasma is limited. Its boundary touches the wall of the chamber. -/
 def IsLimited (W Ω : Set (ℝ × ℝ)) : Prop := (frontier Ω ∩ frontier W).Nonempty
 
-/-- The plasma is diverted. There is an X-point on its boundary. -/
-def IsDiverted (ψ : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop := ∃ x ∈ frontier Ω, IsXPoint ψ x.1 x.2
+/-- The plasma is diverted. The gradient of the flux function, and with it the poloidal field,
+vanishes at a point of the boundary. The second derivatives need not exist there, because the
+current density may have a jump at the edge of the plasma. -/
+def IsDiverted (ψ : ℝ → ℝ → ℝ) (Ω : Set (ℝ × ℝ)) : Prop :=
+  ∃ x ∈ frontier Ω, deriv (fun r => ψ r x.2) x.1 = 0 ∧ deriv (ψ x.1) x.2 = 0
+
+/-- A plasma with an X-point on its boundary is diverted. -/
+lemma IsXPoint.isDiverted {ψ : ℝ → ℝ → ℝ} {Ω : Set (ℝ × ℝ)} {R Z : ℝ} (h : IsXPoint ψ R Z)
+    (hΩ : (R, Z) ∈ frontier Ω) : IsDiverted ψ Ω :=
+  ⟨(R, Z), hΩ, h.deriv_radius, h.deriv_height⟩
 
 namespace IsXPoint
 
@@ -216,63 +231,82 @@ private lemma not_isLocalMin_of_deriv_neg {f : ℝ → ℝ} (h1 : deriv f 0 = 0)
 /-- A function whose second derivative is negative in some direction at a critical point has no
 local minimum there. -/
 private lemma not_isLocalMin_of_fderiv_neg {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : E → ℝ} (hf : ContDiff ℝ 2 f) {x w : E} (h1 : fderiv ℝ f x = 0)
+    {f : E → ℝ} {x w : E} (hf : ContDiffAt ℝ 2 f x) (h1 : fderiv ℝ f x = 0)
     (h2 : fderiv ℝ (fderiv ℝ f) x w w < 0) : ¬IsLocalMin f x := by
   intro hmin
-  have hd := hf.differentiable two_ne_zero
-  have hD : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
-  have hl (t : ℝ) : HasDerivAt (fun t : ℝ => x + t • w) w t := by
-    simpa using ((hasDerivAt_id' t).smul_const w).const_add x
+  have hD : DifferentiableAt ℝ (fderiv ℝ f) x :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hl : HasDerivAt (fun t : ℝ => x + t • w) w 0 := by
+    simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const w).const_add x
   have hx : x + (0 : ℝ) • w = x := by simp
-  have hd1 (t : ℝ) : HasDerivAt (fun t : ℝ => f (x + t • w)) (fderiv ℝ f (x + t • w) w) t :=
-    (hd _).hasFDerivAt.comp_hasDerivAt t (hl t)
+  have h3 : Tendsto (fun t : ℝ => x + t • w) (𝓝 0) (𝓝 x) := by
+    have := hl.continuousAt.tendsto
+    rwa [hx] at this
+  have hd : ∀ᶠ t : ℝ in 𝓝 0,
+      HasDerivAt (fun t : ℝ => f (x + t • w)) (fderiv ℝ f (x + t • w) w) t := by
+    filter_upwards [h3.eventually (hf.eventually (by simp))] with t ht
+    refine (ht.differentiableAt two_ne_zero).hasFDerivAt.comp_hasDerivAt t ?_
+    simpa using ((hasDerivAt_id' t).smul_const w).const_add x
+  have hd1 : deriv (fun t : ℝ => f (x + t • w)) =ᶠ[𝓝 0] fun t => fderiv ℝ f (x + t • w) w :=
+    hd.mono fun t ht => ht.deriv
   have hd2 : HasDerivAt (fun t : ℝ => fderiv ℝ f (x + t • w) w)
-      (fderiv ℝ (fderiv ℝ f) (x + (0 : ℝ) • w) w w) 0 := by
-    have h3 := (hD.differentiable one_ne_zero (x + (0 : ℝ) • w)).hasFDerivAt.comp_hasDerivAt 0
-      (hl 0)
-    exact ((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt).comp_hasDerivAt 0 h3
+      (fderiv ℝ (fderiv ℝ f) x w w) 0 := by
+    have h4 : HasFDerivAt (fderiv ℝ f) (fderiv ℝ (fderiv ℝ f) x) (x + (0 : ℝ) • w) := by
+      rw [hx]
+      exact hD.hasFDerivAt
+    exact ((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt).comp_hasDerivAt 0
+      (h4.comp_hasDerivAt 0 hl)
   refine not_isLocalMin_of_deriv_neg (f := fun t : ℝ => f (x + t • w)) ?_ ?_
-    (hd1 0).continuousAt ?_
-  · rw [(hd1 0).deriv, hx, h1, _root_.zero_apply]
-  · rw [funext fun t => (hd1 t).deriv, hd2.deriv, hx]
+    hd.self_of_nhds.continuousAt ?_
+  · rw [hd1.self_of_nhds]
+    simp [h1]
+  · rw [hd1.deriv_eq, hd2.deriv]
     exact h2
-  · have h3 : Tendsto (fun t : ℝ => x + t • w) (𝓝 0) (𝓝 x) := by
-      have := (hl 0).continuousAt.tendsto
-      rwa [hx] at this
-    have h4 := h3.eventually hmin
-    simpa [IsLocalMin, IsMinFilter] using h4
+  · simpa [IsLocalMin, IsMinFilter] using h3.eventually hmin
+
+/-- The partial derivatives of a function of two variables near a point where it has two continuous
+derivatives. -/
+private lemma eventually_hasDerivAt {ψ : ℝ → ℝ → ℝ} {R Z : ℝ}
+    (hψ : ContDiffAt ℝ 2 (Function.uncurry ψ) (R, Z)) : ∀ᶠ y : ℝ × ℝ in 𝓝 (R, Z),
+      HasDerivAt (fun r => ψ r y.2) (fderiv ℝ (Function.uncurry ψ) y (1, 0)) y.1 ∧
+        HasDerivAt (ψ y.1) (fderiv ℝ (Function.uncurry ψ) y (0, 1)) y.2 := by
+  filter_upwards [hψ.eventually (by simp)] with ⟨r, z⟩ hy
+  have hd := (hy.differentiableAt two_ne_zero).hasFDerivAt
+  exact ⟨hd.comp_hasDerivAt (f := fun r => (r, z)) r
+      ((hasDerivAt_id' r).prodMk (hasDerivAt_const r z)),
+    hd.comp_hasDerivAt (f := fun z => (r, z)) z ((hasDerivAt_const z r).prodMk (hasDerivAt_id' z))⟩
 
 /-- The second partial derivatives of a function of two variables in terms of its second
 derivative. -/
-private lemma deriv_deriv_eq_fderiv {ψ : ℝ → ℝ → ℝ} (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
-    (R Z : ℝ) :
+private lemma deriv_deriv_eq_fderiv {ψ : ℝ → ℝ → ℝ} {R Z : ℝ}
+    (hψ : ContDiffAt ℝ 2 (Function.uncurry ψ) (R, Z)) :
     deriv (fun r => deriv (fun r => ψ r Z) r) R =
         fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) (1, 0) ∧
       deriv (fun r => deriv (ψ r) Z) R =
         fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) (0, 1) ∧
       deriv (deriv (ψ R)) Z =
         fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (0, 1) (0, 1) := by
-  have hd := hψ.differentiable two_ne_zero
-  have hD : ContDiff ℝ 1 (fderiv ℝ (Function.uncurry ψ)) := hψ.fderiv_right (by norm_num)
-  have hDd := (hD.differentiable one_ne_zero (R, Z)).hasFDerivAt
+  have hDd : HasFDerivAt (fderiv ℝ (Function.uncurry ψ)) _ (R, Z) :=
+    ((hψ.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasFDerivAt
   have h1 : HasDerivAt (fun r : ℝ => (r, Z)) ((1 : ℝ), (0 : ℝ)) R :=
     (hasDerivAt_id' R).prodMk (hasDerivAt_const R Z)
   have h2 : HasDerivAt (fun z : ℝ => (R, z)) ((0 : ℝ), (1 : ℝ)) Z :=
     (hasDerivAt_const Z R).prodMk (hasDerivAt_id' Z)
   have k1 (w : ℝ × ℝ) : HasDerivAt (fun r : ℝ => fderiv ℝ (Function.uncurry ψ) (r, Z) w)
-      (fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) w) R := by
-    have h3 := hDd.comp_hasDerivAt R h1
-    exact (((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt).comp_hasDerivAt R h3)
+      (fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) w) R :=
+    ((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt).comp_hasDerivAt R (hDd.comp_hasDerivAt R h1)
   have k2 (w : ℝ × ℝ) : HasDerivAt (fun z : ℝ => fderiv ℝ (Function.uncurry ψ) (R, z) w)
-      (fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (0, 1) w) Z := by
-    have h3 := hDd.comp_hasDerivAt Z h2
-    exact (((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt).comp_hasDerivAt Z h3)
+      (fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (0, 1) w) Z :=
+    ((ContinuousLinearMap.apply ℝ ℝ w).hasFDerivAt).comp_hasDerivAt Z (hDd.comp_hasDerivAt Z h2)
+  have hev := eventually_hasDerivAt hψ
+  have e1 := h1.continuousAt.eventually hev
+  have e2 := h2.continuousAt.eventually hev
   refine ⟨?_, ?_, ?_⟩
-  · rw [funext fun r => (hasDerivAt_fst_of_uncurry hd r Z).deriv]
+  · rw [Filter.EventuallyEq.deriv_eq (e1.mono fun r hr => hr.1.deriv)]
     exact (k1 (1, 0)).deriv
-  · rw [funext fun r => (hasDerivAt_snd_of_uncurry hd r Z).deriv]
+  · rw [Filter.EventuallyEq.deriv_eq (e1.mono fun r hr => hr.2.deriv)]
     exact (k1 (0, 1)).deriv
-  · rw [funext fun z => (hasDerivAt_snd_of_uncurry hd R z).deriv]
+  · rw [Filter.EventuallyEq.deriv_eq (e2.mono fun z hz => hz.2.deriv)]
     exact (k2 (0, 1)).deriv
 
 /-- A quadratic form in two variables with a negative determinant has a negative value. -/
@@ -291,18 +325,19 @@ private lemma exists_quadraticForm_neg {A C E : ℝ} (hdet : A * E - C ^ 2 < 0) 
     nlinarith
 
 /-- An X-point is not a local minimum of the flux function. -/
-private lemma not_isLocalMin (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
+private lemma not_isLocalMin (h : IsXPoint ψ R Z) :
     ¬IsLocalMin (Function.uncurry ψ) (R, Z) := by
-  obtain ⟨s1, s2, s3⟩ := deriv_deriv_eq_fderiv hψ R Z
-  have hd := hψ.differentiable two_ne_zero
+  have hψ := h.contDiffAt
+  obtain ⟨s1, s2, s3⟩ := deriv_deriv_eq_fderiv hψ
+  obtain ⟨d1, d2⟩ := (eventually_hasDerivAt hψ).self_of_nhds
   have hsymm : fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (1, 0) (0, 1) =
       fderiv ℝ (fderiv ℝ (Function.uncurry ψ)) (R, Z) (0, 1) (1, 0) :=
-    (hψ.contDiffAt.isSymmSndFDerivAt (by simp)).eq _ _
+    (hψ.isSymmSndFDerivAt (by simp)).eq _ _
   have hdet := h.hessian_neg
   rw [s1, s2, s3] at hdet
   have hcrit : fderiv ℝ (Function.uncurry ψ) (R, Z) = 0 := by
-    have hg1 := (hasDerivAt_fst_of_uncurry hd R Z).deriv
-    have hg2 := (hasDerivAt_snd_of_uncurry hd R Z).deriv
+    have hg1 := d1.deriv
+    have hg2 := d2.deriv
     rw [h.deriv_radius] at hg1
     rw [h.deriv_height] at hg2
     refine ContinuousLinearMap.ext fun w => ?_
@@ -321,11 +356,11 @@ private lemma not_isLocalMin (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Functi
   linarith
 
 /-- An X-point is neither a local minimum nor a local maximum of the flux function. -/
-lemma not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncurry ψ)) :
+lemma not_isLocalExtr (h : IsXPoint ψ R Z) :
     ¬IsLocalExtr (Function.uncurry ψ) (R, Z) := by
   intro hext
   rcases hext with hmin | hmax
-  · exact h.not_isLocalMin hψ hmin
+  · exact h.not_isLocalMin hmin
   · have h1 : IsXPoint (fun r z => -ψ r z) R Z := by
       refine ⟨?_, ?_, ?_, h.contDiffAt.neg⟩
       · simp [h.deriv_radius]
@@ -336,7 +371,7 @@ lemma not_isLocalExtr (h : IsXPoint ψ R Z) (hψ : ContDiff ℝ 2 (Function.uncu
         rw [e1]
         simp only [_root_.deriv.fun_neg]
         linarith
-    exact h1.not_isLocalMin hψ.neg hmax.neg
+    exact h1.not_isLocalMin hmax.neg
 
 end IsXPoint
 

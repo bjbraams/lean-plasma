@@ -17,14 +17,16 @@ A uniform plasma with decreasing energy distributions is stable.
 ## i. Overview
 
 A uniform plasma without electric and magnetic fields, in which the distribution function of each
-species is a decreasing function of the kinetic energy `ε = m |v|² / 2`, is an equilibrium of the
-Vlasov equation with the self-consistent fields. This file proves that it is stable for
-perturbations of any size in a periodic cell, by the energy–Casimir method.
+species is a decreasing function of the kinetic energy `ε = m |v|² / 2`, is in equilibrium. This
+file proves that it is stable for perturbations of any size in a periodic cell, by the
+energy–Casimir method.
 
 The equilibrium distribution of a species is `f₀ = G(ε)` for energies below `e₀` and zero above it.
-The slope of `G` is between `-K` and `-k` with `0 < k ≤ K`. The energy plus the integral of a
-function `c(f)` with `c'(G(ε)) = -ε` is conserved, and its difference from the value at the
-equilibrium is at least
+It has a kink at the energy `e₀` and is only Lipschitz continuous, so that it is not itself one of
+the differentiable solutions considered here. Such solutions can be arbitrarily close to it. The
+slope of `G` is between `-K` and `-k` with `0 < k ≤ K`. The energy plus the integral of a function
+`c(f)` with `c'(G(ε)) = -ε` is conserved, and its difference from the value at the equilibrium is at
+least
 
 `∑ ∫∫ ((f - f₀)² / (2 K) + max (ε - e₀) 0 f) dv dx + ∫ (ε₀ |E|² / 2 + |B|² / (2 μ₀)) dx`
 
@@ -35,11 +37,11 @@ by a constant times its value at the initial time. The constant is the largest r
 
 The results are stated for the Vlasov–Maxwell system and for the Vlasov–Poisson system with a
 uniform background of charge. They are estimates for given solutions that are continuously
-differentiable, not negative, periodic in space, and zero above a fixed speed. The existence of such
-solutions is not proved here. The condition on the slope of `G` excludes a Maxwellian distribution,
-for which the slope tends to zero at large energies. Only the values of `G` for energies between
-zero and `e₀` enter in the equilibrium. If the particles and the background are not neutral in the
-equilibrium, the estimates remain true, but the deviation cannot be small.
+differentiable, not negative, periodic in space, and zero at every time above some speed. The
+existence of such solutions is not proved here. The condition on the slope of `G` excludes a
+Maxwellian distribution, for which the slope tends to zero at large energies. Only the values of `G`
+for energies between zero and `e₀` enter in the equilibrium. If the particles and the background are
+not neutral in the equilibrium, the estimates remain true, but the deviation cannot be small.
 
 ## ii. Key results
 
@@ -311,7 +313,7 @@ noncomputable def distributionDeviation (s : ChargedParticle) (G : ℝ → ℝ) 
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
-  {R : ℝ} {L : Fin 3 → ℝ} {G : ι → ℝ → ℝ} {e₀ k K : ι → ℝ}
+  {R : Time → ℝ} {L : Fin 3 → ℝ} {G : ι → ℝ → ℝ} {e₀ k K : ι → ℝ}
 
 /-- The deviation of the plasma from the equilibrium without fields. It is the sum of the deviations
 of the distribution functions and the energy of the fields in the cell. -/
@@ -329,7 +331,7 @@ noncomputable def equilibriumDeviation (𝓕 : FreeSpace) (s : ι → ChargedPar
 
 /-- The integral over the velocities of a continuous function that is zero above a fixed speed
 exists and is integrable over the cell. -/
-private lemma integrable_cell {Φ : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3) → ℝ}
+private lemma integrable_cell {R : ℝ} {Φ : (Fin 3 → ℝ) → EuclideanSpace ℝ (Fin 3) → ℝ}
     (hΦ : Continuous ↿Φ) (h0 : ∀ y v, R < ‖v‖ → Φ y v = 0) (L : Fin 3 → ℝ) :
     (∀ y, Integrable (Φ y)) ∧ IntegrableOn (fun y => ∫ v, Φ y v) (Icc 0 L) := by
   have hz (y : Fin 3 → ℝ) (v : EuclideanSpace ℝ (Fin 3)) (hv : v ∉ Metric.closedBall 0 R) :
@@ -402,7 +404,7 @@ private lemma integrable_deviation (s : ChargedParticle) {G : ℝ → ℝ} {e₀
     have h2 := hf₀c.comp (continuous_snd (X := Fin 3 → ℝ) (Y := EuclideanSpace ℝ (Fin 3)))
     exact (((hfc.sub h2).pow 2).div_const (2 * κ)).add
       (((h1.sub continuous_const).max continuous_const).mul hfc)
-  exact integrable_cell (R := max R (1 + 2 * |e₀| / s.mass)) hc (fun y v hv => by
+  exact integrable_cell (R := max (R t) (1 + 2 * |e₀| / s.mass)) hc (fun y v hv => by
     simp only [hf.eq_zero t _ v ((le_max_left _ _).trans_lt hv),
       (energyDistribution_eq_zero s hG ((le_max_right _ _).trans_lt hv)).1]
     simp) L
@@ -427,7 +429,7 @@ private lemma distributionDeviation_bounds (s : ChargedParticle) {G : ℝ → �
   have hf₀c : Continuous f₀ := (hG.continuous.comp hε).max continuous_const
   refine ⟨∫ y in Icc (0 : Fin 3 → ℝ) L, ∫ v, (s.kineticEnergy v * f₀ v + c (f₀ v)),
     fun f hf t => ?_⟩
-  set R' := max R (1 + 2 * |e₀| / s.mass) with hR'
+  set R' := max (R t) (1 + 2 * |e₀| / s.mass) with hR'
   have hfz (y : Fin 3 → ℝ) (v : EuclideanSpace ℝ (Fin 3)) (hv : R' < ‖v‖) :
       f t (pointOfCoord y) v = 0 := hf.eq_zero t _ v ((le_max_left _ _).trans_lt hv)
   have hf₀z (v : EuclideanSpace ℝ (Fin 3)) (hv : R' < ‖v‖) : f₀ v = 0 :=
@@ -478,7 +480,7 @@ private lemma distributionDeviation_bounds (s : ChargedParticle) {G : ℝ → �
 /-- The stability estimate for solutions of the Vlasov equations that conserve the energy in the
 cell. -/
 private lemma equilibriumDeviation_le_of_cellEnergy
-    (h : ∀ i, IsVlasovSolution (s i).mass ((s i).lorentzForce E B) (f i))
+    (h : ∀ i, (s i).IsVlasovSolution E B (f i))
     (hf : ∀ i, HasBoundedVelocities (f i) R) (hG : ∀ i, IsEnergyProfile (G i) (e₀ i) (k i) (K i))
     (hL : 0 ≤ L) (hfp : ∀ i t, IsBoxPeriodic 0 L (f i t))
     (hW : ∀ t t', cellEnergy 𝓕 s f E B L t = cellEnergy 𝓕 s f E B L t') (t t' : Time) :

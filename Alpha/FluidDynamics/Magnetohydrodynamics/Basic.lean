@@ -5,52 +5,54 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Electromagnetism.ThreeDimension.Momentum
 public import Physlib.FluidDynamics.FluidFlow.Momentum
 public import Alpha.FluidDynamics.FluidFlow.AdiabaticLaw
 public import Alpha.Plasma.FluidModel.Induction
-public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
-# Ideal magnetohydrodynamics
+# Magnetohydrodynamics
 
-The equations of a perfectly conducting fluid and their conservation laws.
+The equations of a conducting fluid and the evolution of its magnetic field.
 
 ## i. Overview
 
-Ideal magnetohydrodynamics describes a plasma as a perfectly conducting fluid with the mass density
-`ρ`, the velocity `u` and the scalar pressure `p`. The density and the velocity form a
-`FluidDynamics.FluidFlow 3` of Physlib. The fluid obeys the continuity equation, the equation of
-motion `ρ Du/Dt = J ⨯ B - ∇p` with the material acceleration `Du/Dt` and the adiabatic law. Ohm's
-law is `E + u ⨯ B = 0`, and the fields obey Faraday's law and Ampère's law without the displacement
-current. The equations are also given in components, with the material derivative of Physlib,
-and a solution can be built from the equations in components.
+Magnetohydrodynamics describes a plasma as a conducting fluid. A `MagnetohydrodynamicFlow` consists
+of the mass density `ρ` and the velocity `u` of a `FluidDynamics.FluidFlow 3` of Physlib, the scalar
+pressure `p`, the electric field `E` and the magnetic field `B`. The current density
+`J = ∇ ⨯ B / μ₀` is defined by Ampère's law without the displacement current.
 
-The magnetic force is the sum of the tension `(B ⬝ ∇) B / μ₀` along the field lines and minus the
-gradient of the magnetic pressure `B² / (2 μ₀)`. The total force is the divergence of a symmetric
-stress, and the momentum is therefore conserved.
+The equations are divided into groups, because most results need only some of them.
 
-The magnetic field is carried by the fluid. The quotient `B / ρ` changes along the motion of the
-fluid in the same way as a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ ∇u`.
+- A perfectly conducting fluid has Ohm's law `E + u ⨯ B = 0`, together with Faraday's law and
+  `∇ ⬝ B = 0`. The motion of the magnetic field with the fluid follows from these.
+- The balance laws are Faraday's law, `∇ ⬝ B = 0`, the continuity equation and the equation of
+  motion `ρ Du/Dt = J ⨯ B - ∇p`. The conservation of momentum follows from these for every form of
+  Ohm's law.
+- Ideal magnetohydrodynamics has both groups and the adiabatic law.
+
+The magnetic field of a perfectly conducting fluid is carried by the fluid. The quotient `B / ρ`
+changes along the motion of the fluid in the same way as a material line element,
+`d(B / ρ)/dt = (B / ρ) ⬝ ∇u`.
 
 ## ii. Key results
 
-- `FluidDynamics.IsIdealMHD` : The equations of ideal magnetohydrodynamics.
-- `FluidDynamics.IsIdealMHD.momentum_apply`, `FluidDynamics.IsIdealMHD.of_apply` : The equations in
-  components.
-- `FluidDynamics.mhdStress` : The stress of the fluid and the magnetic field.
-- `FluidDynamics.IsIdealMHD.momentum_conservation` : The conservation of momentum.
-- `FluidDynamics.IsIdealMHD.materialDerivative_magneticField` : The evolution of the magnetic field
-  along the motion of the fluid.
-- `FluidDynamics.IsIdealMHD.materialDerivative_magneticField_div_density` : The field `B / ρ` is
+- `FluidDynamics.MagnetohydrodynamicFlow` : The fields of a conducting fluid.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsPerfectlyConducting` : The equations of the
+  electromagnetic field in a perfectly conducting fluid.
+- `FluidDynamics.MagnetohydrodynamicFlow.SatisfiesBalanceLaws` : The balance laws of mass and
+  momentum.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsIdeal` : The equations of ideal magnetohydrodynamics.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsPerfectlyConducting.materialDerivative_magneticField` :
+  The evolution of the magnetic field along the motion of the fluid.
+- `materialDerivative_magneticField_div_density`, in the same namespace : The field `B / ρ` is
   carried by the fluid.
 
 ## iii. Table of contents
 
-- A. The equations
-- B. The conservation of momentum
+- A. The fields and the equations
+- B. The equations in components
 - C. The evolution of the magnetic field
 
 ## iv. References
@@ -64,73 +66,124 @@ namespace FluidDynamics
 
 open Plasma
 
-open Electromagnetism.ThreeDimension
-
 open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
 /-!
 
-## A. The equations
+## A. The fields and the equations
 
 -/
 
-/-- The equations of ideal magnetohydrodynamics for a fluid with the mass density `ρ` and the
-velocity `u` of `fluid`, the pressure `p` and the adiabatic exponent `γ`, in the fields `E` and
-`B` with the current density `J`. -/
-structure IsIdealMHD (𝓕 : FreeSpace) (γ : ℝ) (fluid : FluidFlow 3) (p : Time → Space → ℝ)
-    (E : ElectricField) (B : MagneticField) (J : CurrentDensity) : Prop where
-  /-- Faraday's law and Ampère's law without the displacement current. -/
-  lowFrequency : IsLowFrequencyEvolution 𝓕 E B J
+/-- The density, velocity and pressure of a conducting fluid together with the electric field and
+the magnetic field. -/
+structure MagnetohydrodynamicFlow extends FluidFlow 3 where
+  /-- The pressure field. -/
+  pressure : Time → Space → ℝ
+  /-- The electric field. -/
+  electricField : ElectricField
+  /-- The magnetic field. -/
+  magneticField : MagneticField
+
+namespace MagnetohydrodynamicFlow
+
+/-- The current density `∇ ⨯ B / μ₀` of Ampère's law without the displacement current. -/
+noncomputable def currentDensity (𝓕 : FreeSpace) (M : MagnetohydrodynamicFlow) : CurrentDensity :=
+  fun t => 𝓕.μ₀⁻¹ • ∇ ⨯ M.magneticField t
+
+/-- The electromagnetic field in a perfectly conducting fluid. It satisfies Faraday's law,
+`∇ ⬝ B = 0` and Ohm's law without resistivity. -/
+structure IsPerfectlyConducting (M : MagnetohydrodynamicFlow) : Prop where
+  /-- Faraday's law `∂B/∂t = -∇ ⨯ E`. -/
+  faraday : ∀ t x, ∂ₜ (fun t => M.magneticField t x) t = -(∇ ⨯ M.electricField t) x
   /-- The magnetic field has no divergence. -/
-  div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
-  /-- The continuity equation `∂ρ/∂t + ∇ ⬝ (ρ u) = 0`. -/
-  continuity : ∀ t x, FluidFlow.continuityResidual 3 fluid t x = 0
-  /-- The equation of motion `ρ Du/Dt = J ⨯ B - ∇p`. -/
-  momentum : ∀ t x, fluid.rho t x • FluidFlow.materialAcceleration 3 fluid t x =
-    J t x ⨯ₑ₃ B t x - ∇ (p t) x
+  div_magneticField : ∀ t x, (∇ ⬝ M.magneticField t) x = 0
   /-- The electric field vanishes in the frame of the fluid. -/
-  ohm : ∀ t x, E t x + fluid.velocity t x ⨯ₑ₃ B t x = 0
-  /-- The adiabatic law `Dp/Dt + γ p ∇ ⬝ u = 0`. -/
-  adiabatic : ∀ t x,
-    FluidFlow.materialDerivative 3 fluid p t x + γ * p t x * (∇ ⬝ fluid.velocity t) x = 0
-  /-- The mass density is differentiable in time and space. -/
-  differentiable_density : Differentiable ℝ ↿fluid.rho
-  /-- The pressure is differentiable in time and space. -/
-  differentiable_pressure : Differentiable ℝ ↿p
+  ohm : ∀ t x, M.electricField t x + M.velocity t x ⨯ₑ₃ M.magneticField t x = 0
   /-- The velocity is differentiable in time and space. -/
-  differentiable_velocity : Differentiable ℝ ↿fluid.velocity
+  differentiable_velocity : Differentiable ℝ ↿M.velocity
+  /-- The electric field is differentiable in time and space. -/
+  differentiable_electricField : Differentiable ℝ ↿M.electricField
+  /-- The magnetic field is differentiable in time and space. -/
+  differentiable_magneticField : Differentiable ℝ ↿M.magneticField
 
-namespace IsIdealMHD
+/-- The balance laws of mass and momentum of a conducting fluid, with Faraday's law and
+`∇ ⬝ B = 0`. They hold for every form of Ohm's law. -/
+structure SatisfiesBalanceLaws (𝓕 : FreeSpace) (M : MagnetohydrodynamicFlow) : Prop where
+  /-- Faraday's law `∂B/∂t = -∇ ⨯ E`. -/
+  faraday : ∀ t x, ∂ₜ (fun t => M.magneticField t x) t = -(∇ ⨯ M.electricField t) x
+  /-- The magnetic field has no divergence. -/
+  div_magneticField : ∀ t x, (∇ ⬝ M.magneticField t) x = 0
+  /-- The continuity equation `∂ρ/∂t + ∇ ⬝ (ρ u) = 0`. -/
+  continuity : ∀ t x, FluidFlow.continuityResidual 3 M.toFluidFlow t x = 0
+  /-- The equation of motion `ρ Du/Dt = J ⨯ B - ∇p`. -/
+  momentum : ∀ t x, M.rho t x • FluidFlow.materialAcceleration 3 M.toFluidFlow t x =
+    M.currentDensity 𝓕 t x ⨯ₑ₃ M.magneticField t x - ∇ (M.pressure t) x
+  /-- The mass density is differentiable in time and space. -/
+  differentiable_density : Differentiable ℝ ↿M.rho
+  /-- The pressure is differentiable in time and space. -/
+  differentiable_pressure : Differentiable ℝ ↿M.pressure
+  /-- The velocity is differentiable in time and space. -/
+  differentiable_velocity : Differentiable ℝ ↿M.velocity
+  /-- The electric field is differentiable in time and space. -/
+  differentiable_electricField : Differentiable ℝ ↿M.electricField
+  /-- The magnetic field is differentiable in time and space. -/
+  differentiable_magneticField : Differentiable ℝ ↿M.magneticField
 
-variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
-  {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
-  {J : CurrentDensity}
+/-- The equations of ideal magnetohydrodynamics with the adiabatic exponent `γ`. They are the
+balance laws of mass and momentum, the equations of the field in a perfectly conducting fluid and
+    the
+adiabatic law. -/
+structure IsIdeal (𝓕 : FreeSpace) (γ : ℝ) (M : MagnetohydrodynamicFlow) : Prop extends
+    M.SatisfiesBalanceLaws 𝓕, M.IsPerfectlyConducting where
+  /-- The adiabatic law `Dp/Dt + γ p ∇ ⬝ u = 0`. -/
+  adiabatic : ∀ t x, FluidFlow.materialDerivative 3 M.toFluidFlow M.pressure t x +
+    γ * M.pressure t x * (∇ ⬝ M.velocity t) x = 0
 
-/-- The continuity equation in components. -/
-lemma continuity_apply (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) :
-    ∂ₜ (fun t => ρ t x) t + (∇ ⬝ fun x => ρ t x • u t x) x = 0 :=
-  h.continuity t x
+variable {𝓕 : FreeSpace} {M : MagnetohydrodynamicFlow}
+
+/-- Ampère's law without the displacement current, `∇ ⨯ B = μ₀ J`. -/
+lemma curl_magneticField (𝓕 : FreeSpace) (M : MagnetohydrodynamicFlow) (t : Time) (x : Space) :
+    (∇ ⨯ M.magneticField t) x = 𝓕.μ₀ • M.currentDensity 𝓕 t x := by
+  rw [currentDensity, Pi.smul_apply, smul_inv_smul₀ 𝓕.μ₀_ne_zero]
+
+/-!
+
+## B. The equations in components
+
+-/
+
+namespace SatisfiesBalanceLaws
+
+/-- The fields and the current density satisfy the field equations at low frequency. -/
+lemma lowFrequency (h : M.SatisfiesBalanceLaws 𝓕) :
+    IsLowFrequencyEvolution 𝓕 M.electricField M.magneticField (M.currentDensity 𝓕) where
+  faraday := h.faraday
+  ampere := M.curl_magneticField 𝓕
+  differentiable_electricField := h.differentiable_electricField
+  differentiable_magneticField := h.differentiable_magneticField
 
 /-- The equation of motion in components, `ρ Du_i/Dt = (J ⨯ B)_i - ∂p/∂x_i`. -/
-lemma momentum_apply (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) (i : Fin 3) :
-    ρ t x * FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => u t x i) t x =
-      (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x := by
+lemma momentum_apply (h : M.SatisfiesBalanceLaws 𝓕) (t : Time) (x : Space) (i : Fin 3) :
+    M.rho t x * FluidFlow.materialDerivative 3 M.toFluidFlow (fun t x => M.velocity t x i) t x =
+      (M.currentDensity 𝓕 t x ⨯ₑ₃ M.magneticField t x) i - ∂[i] (M.pressure t) x := by
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i) (h.momentum t x)
   simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply] at h1
   rwa [FluidFlow.materialAcceleration_apply h.differentiable_velocity] at h1
 
-/-- The equations of ideal magnetohydrodynamics from the equations in components. -/
-lemma of_apply (hlow : IsLowFrequencyEvolution 𝓕 E B J) (hdiv : ∀ t x, (∇ ⬝ B t) x = 0)
-    (hc : ∀ t x, ∂ₜ (fun t => ρ t x) t + (∇ ⬝ fun x => ρ t x • u t x) x = 0)
-    (hm : ∀ t x i, ρ t x * FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => u t x i) t x =
-      (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x)
-    (hohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0)
-    (ha : ∀ t x, FluidFlow.materialDerivative 3 ⟨ρ, u⟩ p t x + γ * p t x * (∇ ⬝ u t) x = 0)
-    (hρ : Differentiable ℝ ↿ρ) (hp : Differentiable ℝ ↿p) (hu : Differentiable ℝ ↿u) :
-    IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J where
-  lowFrequency := hlow
+/-- The balance laws from the equation of motion in components. -/
+lemma of_momentum_apply
+    (hfar : ∀ t x, ∂ₜ (fun t => M.magneticField t x) t = -(∇ ⨯ M.electricField t) x)
+    (hdiv : ∀ t x, (∇ ⬝ M.magneticField t) x = 0)
+    (hc : ∀ t x, FluidFlow.continuityResidual 3 M.toFluidFlow t x = 0)
+    (hm : ∀ t x i,
+      M.rho t x * FluidFlow.materialDerivative 3 M.toFluidFlow (fun t x => M.velocity t x i) t x =
+        (M.currentDensity 𝓕 t x ⨯ₑ₃ M.magneticField t x) i - ∂[i] (M.pressure t) x)
+    (hρ : Differentiable ℝ ↿M.rho) (hp : Differentiable ℝ ↿M.pressure)
+    (hu : Differentiable ℝ ↿M.velocity) (hE : Differentiable ℝ ↿M.electricField)
+    (hB : Differentiable ℝ ↿M.magneticField) : M.SatisfiesBalanceLaws 𝓕 where
+  faraday := hfar
   div_magneticField := hdiv
   continuity := hc
   momentum t x := by
@@ -138,87 +191,13 @@ lemma of_apply (hlow : IsLowFrequencyEvolution 𝓕 E B J) (hdiv : ∀ t x, (∇
     simp only [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, Space.grad_apply]
     rw [FluidFlow.materialAcceleration_apply hu]
     exact hm t x i
-  ohm := hohm
-  adiabatic := ha
   differentiable_density := hρ
   differentiable_pressure := hp
   differentiable_velocity := hu
+  differentiable_electricField := hE
+  differentiable_magneticField := hB
 
-end IsIdealMHD
-
-/-!
-
-## B. The conservation of momentum
-
--/
-
-/-- The symmetric tensor `(p + B² / (2 μ₀)) I - B B / μ₀`, the sum of the pressure of the fluid and
-the magnetic stress with the sign of a pressure. -/
-noncomputable def mhdStress (𝓕 : FreeSpace) (p : ℝ) (B : EuclideanSpace ℝ (Fin 3)) :
-    Matrix (Fin 3) (Fin 3) ℝ :=
-  Matrix.of fun i j => (if i = j then p else 0) - 𝓕.μ₀⁻¹ * tensionTensor B i j
-
-/-- The total stress is symmetric. -/
-lemma mhdStress_transpose (𝓕 : FreeSpace) (p : ℝ) (B : EuclideanSpace ℝ (Fin 3)) :
-    (mhdStress 𝓕 p B).transpose = mhdStress 𝓕 p B := by
-  ext i j
-  simp only [mhdStress, tensionTensor, Matrix.transpose_apply, Matrix.of_apply, eq_comm (a := j),
-    mul_comm (B j)]
-
-/-- The trace of the total stress is `3 p + B² / (2 μ₀)`. -/
-lemma trace_mhdStress (𝓕 : FreeSpace) (p : ℝ) (B : EuclideanSpace ℝ (Fin 3)) :
-    (mhdStress 𝓕 p B).trace = 3 * p + ⟪B, B⟫_ℝ / (2 * 𝓕.μ₀) := by
-  simp only [mhdStress, tensionTensor, Matrix.trace_fin_three, Matrix.of_apply, ite_true,
-    inner_eq_three]
-  rw [mul_comm 2, ← div_div, div_eq_inv_mul _ 𝓕.μ₀]
-  ring
-
-/-- The divergence of the total stress is the pressure gradient minus the magnetic force. -/
-lemma sum_deriv_mhdStress {𝓕 : FreeSpace} {p : Space → ℝ}
-    {B J : Space → EuclideanSpace ℝ (Fin 3)} (hp : Differentiable ℝ p) (hB : Differentiable ℝ B)
-    {x : Space} (hdiv : (∇ ⬝ B) x = 0) (hJ : (∇ ⨯ B) x = 𝓕.μ₀ • J x) (i : Fin 3) :
-    ∑ j, ∂[j] (fun x => mhdStress 𝓕 (p x) (B x) i j) x = ∂[i] p x - (J x ⨯ₑ₃ B x) i := by
-  have hT (j : Fin 3) : DifferentiableAt ℝ (fun x => tensionTensor (B x) i j) x := by
-    have hBi (i : Fin 3) : DifferentiableAt ℝ (fun x => B x i) x := by fun_prop
-    simp only [tensionTensor, Matrix.of_apply, inner_eq_three]
-    split_ifs <;> fun_prop
-  have hδ (j : Fin 3) : DifferentiableAt ℝ (fun x => if i = j then p x else 0) x := by
-    split_ifs <;> fun_prop
-  have h1 (j : Fin 3) : ∂[j] (fun x => mhdStress 𝓕 (p x) (B x) i j) x =
-      (if i = j then ∂[j] p x else 0) -
-        𝓕.μ₀⁻¹ * ∂[j] (fun x => tensionTensor (B x) i j) x := by
-    simp only [mhdStress, Matrix.of_apply, Space.deriv_eq]
-    rw [fderiv_fun_sub (hδ j) ((hT j).const_mul _), fderiv_const_mul (hT j)]
-    split_ifs <;> simp
-  simp only [h1, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_deriv_tensionTensor hB, hdiv, hJ,
-    cross_smul_left, PiLp.smul_apply, smul_eq_mul, mul_zero, zero_add,
-    inv_mul_cancel_left₀ 𝓕.μ₀_ne_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
-namespace IsIdealMHD
-
-variable {𝓕 : FreeSpace} {γ : ℝ} {ρ p : Time → Space → ℝ}
-  {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
-  {J : CurrentDensity}
-
-/-- The conservation of momentum. The flux of momentum is the sum of the flux that is carried by the
-fluid and the total stress. -/
-lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time) (x : Space) (i : Fin 3) :
-    ∂ₜ (fun t => ρ t x * u t x i) t + ∑ j, ∂[j] (fun x => ρ t x * u t x i * u t x j) x +
-      ∑ j, ∂[j] (fun x => mhdStress 𝓕 (p t x) (B t x) i j) x = 0 := by
-  have hρ := h.differentiable_density
-  have hp := h.differentiable_pressure
-  have hu := h.differentiable_velocity
-  have hB := h.lowFrequency.differentiable_magneticField
-  have hui : Differentiable ℝ ↿(fun t x => u t x i) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hu
-  rw [FluidFlow.deriv_rho_mul_add_sum_deriv (fluid := ⟨ρ, u⟩)
-    (differentiable_fixedPosition hρ x t) (differentiable_fixedTime hρ t x)
-    (w := fun t x => u t x i) (differentiable_fixedPosition hui x t)
-    (differentiable_fixedTime hui t x) (differentiable_fixedTime hu t x) (h.continuity t x),
-    h.momentum_apply,
-    sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
-      (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
-  ring
+end SatisfiesBalanceLaws
 
 /-!
 
@@ -226,49 +205,67 @@ lemma momentum_conservation (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Ti
 
 -/
 
+namespace IsPerfectlyConducting
+
+/-- The induction equation of a perfectly conducting fluid, `∂B/∂t = ∇ ⨯ (u ⨯ B)`. -/
+lemma induction (h : M.IsPerfectlyConducting) (t : Time) (x : Space) :
+    ∂ₜ (fun t => M.magneticField t x) t =
+      (∇ ⨯ fun x => M.velocity t x ⨯ₑ₃ M.magneticField t x) x := by
+  have hu := differentiable_fixedTime h.differentiable_velocity t
+  have hB := differentiable_fixedTime h.differentiable_magneticField t
+  have hE : M.electricField t = -fun x => M.velocity t x ⨯ₑ₃ M.magneticField t x :=
+    funext fun x => eq_neg_of_add_eq_zero_left (h.ohm t x)
+  rw [h.faraday, hE, curl_neg _ (differentiable_fun_cross hu hB), Pi.neg_apply, neg_neg]
+
 /-- The rate of change of the magnetic field along the motion of the fluid,
-`dB/dt = (B ⬝ ∇) u - B (∇ ⬝ u)`. -/
-lemma materialDerivative_magneticField (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J) (t : Time)
+`dB/dt = (M.magneticField ⬝ ∇) M.velocity - M.magneticField (∇ ⬝ M.velocity)`. -/
+lemma materialDerivative_magneticField (h : M.IsPerfectlyConducting) (t : Time)
     (x : Space) (i : Fin 3) :
-    FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => B t x i) t x =
-      ∑ j, B t x j * ∂[j] (fun x => u t x i) x - B t x i * (∇ ⬝ u t) x := by
+    FluidFlow.materialDerivative 3 M.toFluidFlow (fun t x => M.magneticField t x i) t x =
+      ∑ j, M.magneticField t x j * ∂[j] (fun x => M.velocity t x i) x - M.magneticField t x i *
+        (∇ ⬝ M.velocity t) x := by
   have hu := h.differentiable_velocity
-  have hB := h.lowFrequency.differentiable_magneticField
+  have hB := h.differentiable_magneticField
   have hut := differentiable_fixedTime hu t
   have hBt := differentiable_fixedTime hB t
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
-    (h.lowFrequency.ideal_induction hut (h.ohm t) x)
+    (h.induction t x)
   simp only [curl_cross_apply hut hBt, h.div_magneticField, mul_zero, zero_sub] at h1
   rw [FluidFlow.materialDerivative_apply, Time.deriv_euclid (differentiable_fixedPosition hB x), h1]
   ring
 
 /-- The quotient of the magnetic field and the mass density changes along the motion of the fluid
-like a material line element, `d(B / ρ)/dt = (B / ρ) ⬝ ∇u`. -/
-lemma materialDerivative_magneticField_div_density (h : IsIdealMHD 𝓕 γ ⟨ρ, u⟩ p E B J)
-    {t : Time} {x : Space} (hρ0 : ρ t x ≠ 0) (i : Fin 3) :
-    FluidFlow.materialDerivative 3 ⟨ρ, u⟩ (fun t x => B t x i * (ρ t x)⁻¹) t x =
-      ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x := by
-  have hρ := h.differentiable_density
+like a material line element, `d(M.magneticField / M.rho)/dt = (M.magneticField / M.rho) ⬝
+    ∇M.velocity`. -/
+lemma materialDerivative_magneticField_div_density (h : M.IsPerfectlyConducting)
+    (hρ : Differentiable ℝ ↿M.rho)
+    (hc : ∀ t x, FluidFlow.continuityResidual 3 M.toFluidFlow t x = 0) {t : Time} {x : Space}
+    (hρ0 : M.rho t x ≠ 0) (i : Fin 3) :
+    FluidFlow.materialDerivative 3 M.toFluidFlow (fun t x => M.magneticField t x i * (M.rho t x)⁻¹)
+      t x =
+      ∑ j, M.magneticField t x j * (M.rho t x)⁻¹ * ∂[j] (fun x => M.velocity t x i) x := by
   have hu := h.differentiable_velocity
-  have hB := h.lowFrequency.differentiable_magneticField
-  have hBi : Differentiable ℝ ↿(fun t x => B t x i) :=
+  have hB := h.differentiable_magneticField
+  have hBi : Differentiable ℝ ↿(fun t x => M.magneticField t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hB
   have hρt := differentiable_fixedPosition hρ x t
   have hρx := differentiable_fixedTime hρ t x
-  rw [FluidFlow.materialDerivative_mul (h := fun t x => (ρ t x)⁻¹)
+  rw [FluidFlow.materialDerivative_mul (h := fun t x => (M.rho t x)⁻¹)
     (differentiable_fixedPosition hBi x t) (differentiable_fixedTime hBi t x) (hρt.fun_inv hρ0)
     (hρx.fun_inv hρ0), FluidFlow.materialDerivative_comp (hasDerivAt_inv hρ0) hρt hρx,
-    FluidFlow.materialDerivative_rho (fluid := ⟨ρ, u⟩) hρx (differentiable_fixedTime hu t x)
-      (h.continuity t x),
+    FluidFlow.materialDerivative_rho (fluid := M.toFluidFlow) hρx (differentiable_fixedTime hu t x)
+      (hc t x),
     h.materialDerivative_magneticField]
-  have h2 : ∑ j, B t x j * (ρ t x)⁻¹ * ∂[j] (fun x => u t x i) x =
-      (ρ t x)⁻¹ * ∑ j, B t x j * ∂[j] (fun x => u t x i) x := by
+  have h2 : ∑ j, M.magneticField t x j * (M.rho t x)⁻¹ * ∂[j] (fun x => M.velocity t x i) x =
+      (M.rho t x)⁻¹ * ∑ j, M.magneticField t x j * ∂[j] (fun x => M.velocity t x i) x := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring
   rw [h2]
   field_simp
   ring
 
-end IsIdealMHD
+end IsPerfectlyConducting
+
+end MagnetohydrodynamicFlow
 
 end FluidDynamics

@@ -8,7 +8,6 @@ module
 public import Alpha.Plasma.Equilibrium.GradShafranov
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Alpha.Mathematics.ForMathlib.FunctionalDependence
-import Alpha.Mathematics.ForMathlib.MixedPartials
 /-!
 
 # Pressure and toroidal field function of an axisymmetric equilibrium
@@ -31,6 +30,7 @@ level set can have different values.
 ## ii. Key results
 
 - `Plasma.IsAxisymmetricField.brackets_eq_zero` : The two components of the force balance.
+- `Plasma.IsAxisymmetricField.IsEquilibriumOn` : An axisymmetric static equilibrium in a region.
 - `Plasma.IsAxisymmetricField.exists_profiles` : The profiles `p(ψ)` and `F(ψ)` near a point.
 - `Plasma.IsAxisymmetricField.eq_on_levelSet` : The values on a connected level set.
 
@@ -49,7 +49,7 @@ level set can have different values.
 
 namespace Plasma
 
-open InnerProductSpace Matrix Space Filter Topology
+open Electromagnetism FluidDynamics InnerProductSpace Matrix Space Filter Topology
 
 namespace IsAxisymmetricField
 
@@ -129,90 +129,121 @@ private lemma exists_eq_smul {L M : ℝ × ℝ →L[ℝ] ℝ} (hL : L ≠ 0)
     field_simp
     linear_combination w.2 * h
 
-/-- The conditions for an axisymmetric equilibrium on an open set `U` of the half plane `R > 0`.
-The flux function has continuous second derivatives, and the pressure `q(R, Z)` and the toroidal
-field function `F(R, Z)` are differentiable. -/
-structure IsEquilibriumOn (μ₀ : ℝ) (B : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ)
+/-- The region of space that the set `U` of the half plane of `(R, Z)` sweeps out by rotation. -/
+def rotationRegion (U : Set (ℝ × ℝ)) : Set Space := {x | (√(x 0 ^ 2 + x 1 ^ 2), x 2) ∈ U}
+
+/-- The point with the cylindrical coordinates `R ≥ 0`, `φ` and `Z` is in the region if `(R, Z)` is
+in
+`U`. -/
+lemma cylindricalPoint_mem_rotationRegion {U : Set (ℝ × ℝ)} {R φ Z : ℝ} (hR : 0 ≤ R) :
+    cylindricalPoint R φ Z ∈ rotationRegion U ↔ (R, Z) ∈ U := by
+  have h1 : cylindricalPoint R φ Z 0 ^ 2 + cylindricalPoint R φ Z 1 ^ 2 = R ^ 2 := by
+    have h0 := Real.sin_sq_add_cos_sq φ
+    simp [cylindricalPoint, basis_apply]
+    linear_combination R ^ 2 * h0
+  have h2 : cylindricalPoint R φ Z 2 = Z := by simp [cylindricalPoint, basis_apply]
+  rw [rotationRegion, Set.mem_ofPred_eq, h1, h2, Real.sqrt_sq hR]
+
+/-- An axisymmetric static equilibrium in the region that an open set `U` of the half plane `R > 0`
+sweeps out by rotation. The flux function `ψ`, the pressure `q(R, Z)` and the toroidal field
+function
+`F(R, Z)` need to be regular in `U` only, so that the current density may have a jump at the edge of
+the plasma. -/
+structure IsEquilibriumOn (𝓕 : FreeSpace) (B J : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ)
     (ψ F q : ℝ → ℝ → ℝ) (U : Set (ℝ × ℝ)) : Prop where
   /-- The set `U` is open. -/
   isOpen : IsOpen U
   /-- The set `U` lies in the half-plane `R > 0`. -/
   radius_pos : ∀ x ∈ U, 0 < x.1
+  /-- The fields and the pressure are a static equilibrium in the region of rotation of `U`. -/
+  equilibrium : IsStaticEquilibriumOn 𝓕 B J p (rotationRegion U)
   /-- The magnetic field is axisymmetric with the flux function `ψ` and the toroidal field function
   `F`. -/
   field : IsAxisymmetricField B ψ F
   /-- The pressure is the function `q(R, Z)` in cylindrical coordinates. -/
   pressure : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = q R Z
-  /-- The flux function is twice continuously differentiable. -/
-  contDiff_flux : ContDiff ℝ 2 (Function.uncurry ψ)
-  /-- The toroidal field function is differentiable. -/
-  differentiable_toroidal : Differentiable ℝ (Function.uncurry F)
-  /-- The pressure `q(R, Z)` is differentiable. -/
-  differentiable_pressure : Differentiable ℝ (Function.uncurry q)
-  /-- The magnetic field is differentiable at the points of `U` in the plane `φ = 0`. -/
-  differentiableAt_field : ∀ x ∈ U, DifferentiableAt ℝ B (cylindricalPoint x.1 0 x.2)
-  /-- The pressure is differentiable at the points of `U` in the plane `φ = 0`. -/
-  differentiableAt_pressure : ∀ x ∈ U, DifferentiableAt ℝ p (cylindricalPoint x.1 0 x.2)
-  /-- The force balance `(∇ ⨯ B) ⨯ B = μ₀ ∇p` at the points of `U` in the plane `φ = 0`. -/
-  balance : ∀ x ∈ U, (∇ ⨯ B) (cylindricalPoint x.1 0 x.2) ⨯ₑ₃ B (cylindricalPoint x.1 0 x.2) =
-    μ₀ • (∇ p) (cylindricalPoint x.1 0 x.2)
+  /-- The flux function is continuously differentiable in `U`. -/
+  contDiffOn_flux : ContDiffOn ℝ 1 (Function.uncurry ψ) U
+  /-- The toroidal field function is differentiable in `U`. -/
+  differentiableOn_toroidal : DifferentiableOn ℝ (Function.uncurry F) U
+  /-- The pressure `q(R, Z)` is differentiable in `U`. -/
+  differentiableOn_pressure : DifferentiableOn ℝ (Function.uncurry q) U
 
-variable {U : Set (ℝ × ℝ)}
+variable {U : Set (ℝ × ℝ)} {𝓕 : FreeSpace} {J : Space → EuclideanSpace ℝ (Fin 3)}
+
+/-- The partial derivatives of a function of two variables that is differentiable at a point. -/
+private lemma hasDerivAt_partials {f : ℝ → ℝ → ℝ} {R Z : ℝ}
+    (hf : DifferentiableAt ℝ (Function.uncurry f) (R, Z)) :
+    HasDerivAt (fun r => f r Z) (fderiv ℝ (Function.uncurry f) (R, Z) (1, 0)) R ∧
+      HasDerivAt (f R) (fderiv ℝ (Function.uncurry f) (R, Z) (0, 1)) Z :=
+  ⟨hf.hasFDerivAt.comp_hasDerivAt (f := fun r => (r, Z)) R
+      ((hasDerivAt_id R).prodMk (hasDerivAt_const R Z)),
+    hf.hasFDerivAt.comp_hasDerivAt (f := fun z => (R, z)) Z
+      ((hasDerivAt_const Z R).prodMk (hasDerivAt_id Z))⟩
 
 /-- The derivatives of the pressure and of the toroidal field function are multiples of that of the
 flux function near a point of an equilibrium with `∇ψ ≠ 0`. -/
-private lemma eventually_exists_eq_smul (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0)
+private lemma eventually_exists_eq_smul (h : IsEquilibriumOn 𝓕 B J p ψ F q U)
     {x : ℝ × ℝ} (hx : x ∈ U) (hreg : fderiv ℝ (Function.uncurry ψ) x ≠ 0) :
     ∀ᶠ y in 𝓝 x,
       (∃ c : ℝ, fderiv ℝ (Function.uncurry q) y = c • fderiv ℝ (Function.uncurry ψ) y) ∧
         ∃ c : ℝ, fderiv ℝ (Function.uncurry F) y = c • fderiv ℝ (Function.uncurry ψ) y := by
-  have hc : Continuous (fderiv ℝ (Function.uncurry ψ)) :=
-    h.contDiff_flux.continuous_fderiv two_ne_zero
-  have hψ := h.contDiff_flux.differentiable two_ne_zero
-  filter_upwards [h.isOpen.mem_nhds hx, hc.continuousAt.eventually_ne hreg] with ⟨R, Z⟩ hy hne
-  have h1 := h.field.brackets_eq_zero hμ (h.radius_pos _ hy) (h.differentiableAt_field _ hy)
-    (hasDerivAt_fst_of_uncurry h.differentiable_toroidal R Z).differentiableAt
-    (h.differentiableAt_pressure _ hy) h.pressure (h.balance _ hy)
-  rw [(hasDerivAt_fst_of_uncurry hψ R Z).deriv, (hasDerivAt_snd_of_uncurry hψ R Z).deriv,
-    (hasDerivAt_fst_of_uncurry h.differentiable_toroidal R Z).deriv,
-    (hasDerivAt_snd_of_uncurry h.differentiable_toroidal R Z).deriv,
-    (hasDerivAt_fst_of_uncurry h.differentiable_pressure R Z).deriv,
-    (hasDerivAt_snd_of_uncurry h.differentiable_pressure R Z).deriv] at h1
+  have hψ (y : ℝ × ℝ) (hy : y ∈ U) : ContDiffAt ℝ 1 (Function.uncurry ψ) y :=
+    h.contDiffOn_flux.contDiffAt (h.isOpen.mem_nhds hy)
+  have hc : ContinuousAt (fderiv ℝ (Function.uncurry ψ)) x :=
+    ((hψ x hx).fderiv_right (m := 0) (by simp)).continuousAt
+  filter_upwards [h.isOpen.mem_nhds hx, hc.eventually_ne hreg] with ⟨R, Z⟩ hy hne
+  have hU := h.isOpen.mem_nhds hy
+  have hR := h.radius_pos _ hy
+  have hΩ : cylindricalPoint R 0 Z ∈ rotationRegion U :=
+    (cylindricalPoint_mem_rotationRegion hR.le).mpr hy
+  obtain ⟨ψ₁, ψ₂⟩ := hasDerivAt_partials ((hψ _ hy).differentiableAt one_ne_zero)
+  obtain ⟨F₁, F₂⟩ := hasDerivAt_partials (h.differentiableOn_toroidal.differentiableAt hU)
+  obtain ⟨q₁, q₂⟩ := hasDerivAt_partials (h.differentiableOn_pressure.differentiableAt hU)
+  have h1 := h.field.brackets_eq_zero 𝓕.μ₀_ne_zero hR
+    (h.equilibrium.differentiable_magneticField _) F₁.differentiableAt
+    (h.equilibrium.differentiableAt_pressure _ hΩ) h.pressure (h.equilibrium.curl_cross_eq hΩ)
+  rw [ψ₁.deriv, ψ₂.deriv, F₁.deriv, F₂.deriv, q₁.deriv, q₂.deriv] at h1
   exact ⟨exists_eq_smul hne h1.1, exists_eq_smul hne h1.2⟩
 
 /-- Near a point of an equilibrium with `∇ψ ≠ 0` the pressure and the toroidal field function are
 functions `P` and `G` of the flux function. These functions are differentiable at the value of the
 flux function at this point. -/
-lemma exists_profiles (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0) {x : ℝ × ℝ} (hx : x ∈ U)
+lemma exists_profiles (h : IsEquilibriumOn 𝓕 B J p ψ F q U) {x : ℝ × ℝ} (hx : x ∈ U)
     (hreg : fderiv ℝ (Function.uncurry ψ) x ≠ 0) :
     ∃ P G : ℝ → ℝ, (∀ᶠ y in 𝓝 x, q y.1 y.2 = P (ψ y.1 y.2)) ∧
       (∀ᶠ y in 𝓝 x, F y.1 y.2 = G (ψ y.1 y.2)) ∧ DifferentiableAt ℝ P (ψ x.1 x.2) ∧
         DifferentiableAt ℝ G (ψ x.1 x.2) := by
   have hψ : ContDiffAt ℝ 1 (Function.uncurry ψ) x :=
-    (h.contDiff_flux.of_le one_le_two).contDiffAt
-  have hev := eventually_exists_eq_smul h hμ hx hreg
+    h.contDiffOn_flux.contDiffAt (h.isOpen.mem_nhds hx)
+  have hU := h.isOpen.eventually_mem hx
+  have hev := eventually_exists_eq_smul h hx hreg
   obtain ⟨⟨c, hc⟩, ⟨d, hd⟩⟩ := hev.self_of_nhds
   obtain ⟨P, hP, hP'⟩ := exists_eventually_eq_comp_of_fderiv_eq_smul hψ hreg
-    (.of_forall h.differentiable_pressure) (hev.mono fun _ h => h.1) hc
+    (hU.mono fun y hy => h.differentiableOn_pressure.differentiableAt (h.isOpen.mem_nhds hy))
+    (hev.mono fun _ h => h.1) hc
   obtain ⟨G, hG, hG'⟩ := exists_eventually_eq_comp_of_fderiv_eq_smul hψ hreg
-    (.of_forall h.differentiable_toroidal) (hev.mono fun _ h => h.2) hd
+    (hU.mono fun y hy => h.differentiableOn_toroidal.differentiableAt (h.isOpen.mem_nhds hy))
+    (hev.mono fun _ h => h.2) hd
   exact ⟨P, G, hP, hG, hP'.differentiableAt, hG'.differentiableAt⟩
 
 /-- The pressure and the toroidal field function of an equilibrium are constant on every
 preconnected set `S` on which the flux function has a constant value and its gradient does not
 vanish. -/
-lemma eq_on_levelSet (h : IsEquilibriumOn μ₀ B p ψ F q U) (hμ : μ₀ ≠ 0) {S : Set (ℝ × ℝ)}
+lemma eq_on_levelSet (h : IsEquilibriumOn 𝓕 B J p ψ F q U) {S : Set (ℝ × ℝ)}
     (hSU : S ⊆ U) (hS : IsPreconnected S) {a : ℝ} (ha : ∀ x ∈ S, ψ x.1 x.2 = a)
     (hreg : ∀ x ∈ S, fderiv ℝ (Function.uncurry ψ) x ≠ 0) {x y : ℝ × ℝ} (hx : x ∈ S) (hy : y ∈ S) :
     q x.1 x.2 = q y.1 y.2 ∧ F x.1 x.2 = F y.1 y.2 := by
-  have hψ : ∀ x ∈ S, ContDiffAt ℝ 1 (Function.uncurry ψ) x := fun x _ =>
-    (h.contDiff_flux.of_le one_le_two).contDiffAt
-  have hev := fun x hx => eventually_exists_eq_smul h hμ (hSU hx) (hreg x hx)
+  have hψ : ∀ x ∈ S, ContDiffAt ℝ 1 (Function.uncurry ψ) x := fun x hx =>
+    h.contDiffOn_flux.contDiffAt (h.isOpen.mem_nhds (hSU hx))
+  have hev := fun x hx => eventually_exists_eq_smul h (hSU hx) (hreg x hx)
   exact ⟨hS.eq_of_fderiv_eq_smul (g := Function.uncurry q) ha hψ hreg
-      (fun _ _ => .of_forall h.differentiable_pressure)
+      (fun x hx => (h.isOpen.eventually_mem (hSU hx)).mono fun y hy =>
+        h.differentiableOn_pressure.differentiableAt (h.isOpen.mem_nhds hy))
       (fun x hx => (hev x hx).mono fun _ h => h.1) hx hy,
     hS.eq_of_fderiv_eq_smul (g := Function.uncurry F) ha hψ hreg
-      (fun _ _ => .of_forall h.differentiable_toroidal)
+      (fun x hx => (h.isOpen.eventually_mem (hSU hx)).mono fun y hy =>
+        h.differentiableOn_toroidal.differentiableAt (h.isOpen.mem_nhds hy))
       (fun x hx => (hev x hx).mono fun _ h => h.2) hx hy⟩
 
 end IsAxisymmetricField

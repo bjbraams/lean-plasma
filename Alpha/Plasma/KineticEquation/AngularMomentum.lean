@@ -13,14 +13,14 @@ import Alpha.SpaceAndTime.Space.CrossProduct
 
 # The balance of angular momentum
 
-A symmetric stress tensor conserves the angular momentum of particles and field.
+The local balance of angular momentum for a symmetric stress tensor.
 
 ## i. Overview
 
 A momentum density `G` that changes by the divergence of a stress tensor `T`, that is
 `∂G/∂t = ∇ ⬝ T`, has an angular momentum density `x ⨯ G`. If the stress tensor is symmetric, the
 angular momentum changes by the divergence of the torque `x ⨯ T` on surfaces. There are no internal
-torques.
+torques. The total in a volume is constant only without a torque on the boundary.
 
 This applies to the total momentum of particles and fields in the Vlasov–Maxwell system.
 
@@ -121,7 +121,7 @@ lemma angularMomentum_balance {G : Time → Space → EuclideanSpace ℝ (Fin 3)
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
-  {R : ℝ}
+  {R : Time → ℝ}
 
 /-- The density of the total momentum of the particles and the electromagnetic field. -/
 noncomputable def totalMomentumDensity (𝓕 : FreeSpace) (s : ι → ChargedParticle)
@@ -194,7 +194,7 @@ lemma IsVlasovMaxwellSolution.angularMomentum_conservation
     exact (hK i).fun_add (hW i)
   · simp only [hT]
     exact (hS i j).fun_sub (DifferentiableAt.fun_sum fun a _ => hM a i j)
-  · have hm := h.momentum_conservation hf t x i
+  · have hm := h.momentum_conservation (fun i => (hf i).hasDecayingVelocities 6) le_rfl t x i
     have h1 : ∂ₜ (fun t => totalMomentumDensity 𝓕 s f E B t x i) t =
         ∂ₜ (fun t => ∑ a, (s a).mass * particleFlux (f a t x) i) t +
           ∂ₜ (fun t => 𝓕.ε₀ * (E t x ⨯ₑ₃ B t x) i) t := by

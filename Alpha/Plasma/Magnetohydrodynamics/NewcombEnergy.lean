@@ -367,7 +367,7 @@ private lemma exists_energyDensity (h : IsHelicalDisplacement ξ m k u v w) (hP 
   -- The balance of forces.
   have hbal : 𝓕.μ₀ * P.p' R =
       -(P.Bz R * bz' R + P.Bθ R * bθ' R + P.Bθ R ^ 2 / R) := by
-    have h1 := hBc.pressure_balance heq hB hp hpc hR hθ.differentiableAt hz.differentiableAt
+    have h1 := hBc.pressure_balance heq hpc hR
     have h2 := hPr.fun_add (((hθ.fun_pow 2).fun_add (hz.fun_pow 2)).div_const (2 * 𝓕.μ₀))
     have h3 := h2.unique h1
     push_cast at h3

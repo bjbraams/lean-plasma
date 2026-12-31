@@ -153,7 +153,9 @@ lemma absorbedPower_of_isHermitian (hK : K.IsHermitian) : absorbedPower 𝓕 ω 
   rw [h1, zero_mulVec, dotProduct_zero, mul_zero] at h
   exact_mod_cast h
 
-/-- A cold plasma absorbs no power at real frequencies. -/
+/-- A cold plasma absorbs no power at real frequencies away from its resonances. At the frequency
+zero and at a gyrofrequency the permittivity has a division by zero, and the result has no meaning.
+-/
 lemma absorbedPower_coldPermittivity {ι : Type} [Fintype ι] (s : ι → ChargedParticle) (n : ι → ℝ)
     (B : ℝ)
     (E : Fin 3 → ℂ) : absorbedPower 𝓕 ω (coldPermittivity 𝓕 s n B ω).tensor E = 0 :=

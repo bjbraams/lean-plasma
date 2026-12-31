@@ -183,8 +183,10 @@ lemma rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm :
     (hs' : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ 0 0 E W' g')
     {a b' η μ₀ Δ' B₀ t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ} (hB₀ : B₀ ≠ 0)
     (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
-    (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)
-    (hohm : ∀ x α, -(b' * Real.cos α) +
+    (hφ : ∀ x α, islandFunction a (b t) x α ≠ b t →
+      DifferentiableAt ℝ (Function.uncurry φ) (x, α))
+    (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
+    (hohm : ∀ x α, islandFunction a (b t) x α ≠ b t → -(b' * Real.cos α) +
       (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a (b t) x α) α -
         deriv (φ x) α * deriv (fun x => islandFunction a (b t) x α) x) =
           η * J (islandFunction a (b t) x α / b t))

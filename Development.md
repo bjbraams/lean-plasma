@@ -7,7 +7,7 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 
 ## 1. Status
 
-*As of 20 December 2026.*
+*As of 31 December 2026.*
 
 - **Difficulty 1.** 157 targets. Formalized.
 - **Difficulty 2.** 162 targets. Formalized, counting the convention SCALE.2, which has nothing
@@ -16,7 +16,7 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 - **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 354 modules in `Alpha/`, of which 55 are in `Alpha/Mathematics/`. Section 8
+consists of 360 modules in `Alpha/`, of which 56 are in `Alpha/Mathematics/`. Section 8
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -170,13 +170,12 @@ this project.
   Relativistic kinematics: momentum, equation of motion, the energy
   `γ m c² + q φ(x)`, boosted momentum and four-velocity. Targets: RELKIN.1, RELKIN.2.
 - **[Pull request 2421](https://github.com/leanprover-community/physlib/pull/2421)**, a draft.
-  Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets:
-  GYRO.1 to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's
-  equation for a general force, uses only the mass. It is replaced by
-  `ClassicalMechanics.IsNewtonianTrajectory` with a plain mass, proposed in pull request 2443, which
-  was closed. Two local branches replace the nonrelativistic part and 2474. They take the magnetic
-  field as a vector and use the merged `ChargedParticle.IsSolution`: `gyrocenter-uniform-field` and,
-  built on it, `helical-motion-uniform-field`. Both build on 2444, which is merged.
+  Nonrelativistic and relativistic gyration in a uniform field. It builds on 2392. Targets: GYRO.1
+  to GYRO.5, RELKIN.3. It is to be revised: its `ChargedParticle.IsTrajectory`, Newton's equation
+  for a general force, uses only the mass. It has been given up. Two local branches replace the
+  nonrelativistic part and 2474. They take the magnetic field as a vector and use the merged
+  `ChargedParticle.IsSolution`: `gyrocenter-uniform-field` and, built on it,
+  `helical-motion-uniform-field`. Both build on 2444, which is merged.
 - **[Pull request 2420](https://github.com/leanprover-community/physlib/pull/2420)**, merged.
   The Maxwellian, the bi-Maxwellian, the velocity ensemble and the speed moments. Targets:
   MAXW.1 to MAXW.4.
@@ -292,15 +291,11 @@ Open points:
 This project develops these points in the way it judges best. The questions are to be put to the
 Physlib maintainers together with the preferred choice.
 
-- **Newton's equation for a force field.** The trajectories of a particle of mass `m` under a force
-  `F(t, x, v)` are the characteristics of the kinetic equation. Physlib's
-  `ReferenceFrame.Particle` describes one given motion, and not a force field. Preferred: a
-  definition in `ClassicalMechanics` with a plain mass, outside the namespace `ChargedParticle`,
-  as `ClassicalMechanics.IsNewtonianTrajectory` in `ClassicalMechanics/NewtonianTrajectory/`.
-  Pull request 2443 proposed it and was closed without a specific comment.
-- **The kinetic equation with a plain mass.** Preferred: a mass `m : ℝ` and a force `F`, without a
-  structure for the particle (Section 8). Kinetic theory serves neutral gases and galactic
-  dynamics as well as plasmas, and the force form carries over to relativity.
+- **The kinetic equation of charged particles.** Decided on 31 December 2026: the equation is written
+  for a `ChargedParticle` with the Lorentz force, and its characteristics are
+  `ChargedParticle.IsSolution`. The predicate `IsNewtonianTrajectory` for a general force field, of the
+  closed pull request 2443, is given up. A general force can be added when a neutral gas or a
+  gravitational system needs it.
 - **The place of scattering.** The general definition of a cross section could begin a new
   top-level subject `Scattering`, or begin in `ClassicalMechanics/Scattering/`. There is no
   preferred choice yet.
@@ -502,18 +497,15 @@ These rules decide the place of a result.
 - The Landau operator is a borderline case, and its place is open. It is in
   `Plasma/Collisions/`.
 
-Three conventions apply to the definitions.
+These conventions apply to the definitions.
 
-- The kinetic equation takes a mass `m : ℝ`, as the velocity distributions do, so that it holds for
-  neutral particles too. A `ChargedParticle` enters only with its trajectories and the Lorentz
-  force. The definitions `kineticDeriv`, `IsKineticSolution`, `IsVlasovSolution` and
-  `IsPhaseFlow` are in the namespace `KineticTheory`, and their trajectories are
-  `ClassicalMechanics.IsNewtonianTrajectory`. The results that need the Lorentz force are in
-  `KineticEquation/LorentzForce.lean`, `MomentEquations.lean` and `Casimir.lean`.
-- The kinetic equation is written with the force `F` and the mass, and not with the acceleration
-  `F / m`. A relativistic kinetic equation takes the momentum as its variable and contains the force
-  `dp/dt`, and the phase-space volume that the motion preserves is that of position and momentum.
-  The force form carries over to it, and the acceleration form does not.
+- The kinetic equation takes a `ChargedParticle` and the electric and magnetic fields. The
+  definitions `vlasovOperator`, `IsKineticSolution` and `IsVlasovSolution` contain the Lorentz force,
+  and the characteristics are `ChargedParticle.IsSolution`. The velocity distributions and the
+  Maxwellian still take a mass `m : ℝ`, so that they serve neutral particles too.
+- The moment equations assume that the distribution function decays faster than each power of the
+  velocity. Distributions with bounded velocities, with a bound that can depend on the time, are a
+  special case.
 - In kinetic theory a cross section is a function of the relative speed, as in the Boltzmann
   operator. Lemmas give the form as a function of the energy of the relative motion, which is usual
   for reaction data.
@@ -554,11 +546,11 @@ relative motion, is open also.
   here still declare these properties in the namespace `ClassicalMechanics.ChargedParticle`, with
   the density as a separate argument.
 - `ChargedParticle.IsSolution` states the motion of a charged particle under the Lorentz force.
-  `IsNewtonianTrajectory m F x` states Newton's second law `m dv/dt = F(t, x, v)` for a plain
-  mass `m` in a force field `F`, and `isNewtonianTrajectory_lorentzForce_iff` connects the two.
-  Both are in the namespace `ClassicalMechanics`; the general one is in
-  `ClassicalMechanics/NewtonianTrajectory/`, whose module `NewtonianSystem` shows that a
-  trajectory of positive mass is a Newtonian system in the sense of Physlib.
+  The module `ChargedParticle/NewtonianSystem` shows that a solution is a Newtonian system in the
+  sense of Physlib.
+- The equations of magnetohydrodynamics have one structure `MagnetohydrodynamicFlow` for the fields.
+  Predicates state the laws: `IsPerfectlyConducting`, `SatisfiesBalanceLaws`, `IsIdeal`,
+  `IsResistive`, `IsBarotropic` and `IsIncompressible`.
 - The relativistic motion is linked to Physlib's `Lorentz.Velocity` in `FourVelocity.lean`.
   `CovariantEquation.lean` states the equation of motion with Physlib's field-strength tensor on
   a `SpaceTime.Worldline`, a curve in `SpaceTime d` parametrized by proper time.

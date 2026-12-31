@@ -15,7 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 # The energy principle for a plasma in a box
 
-A displacement that lowers the potential energy makes the equilibrium unstable.
+Solutions that start from a displacement with negative potential energy grow exponentially.
 
 ## i. Overview
 
@@ -32,11 +32,11 @@ and the potential energy `δW` is constant, and that the inertia has the second 
 * a solution that starts from `ξ₀` with the velocity `λ ξ₀`, where `λ² N(ξ₀) = -2 δW(ξ₀)`, has an
   inertia of at least `N(ξ₀) exp (2 λ t)`.
 
-An equilibrium with a displacement of negative energy is therefore unstable. The solutions are
-classical solutions with continuous third derivatives, and their existence is an assumption. The
-abstract form of the argument, for continuous bilinear forms on a normed space, is in the module on
-the growth of unstable displacements. The potential energy of magnetohydrodynamics contains
-derivatives of the displacement, and the argument is given here directly for the integrals.
+These are statements on given solutions, which are classical solutions with continuous third
+derivatives. The existence of a solution for given initial values is not proved. A solution that is
+tangent to the walls at all times can start from `ξ₀` only if the force `F ξ₀` is also tangent to
+the walls, and this is not the case for most displacements. The equation of motion is assumed in the
+box. The equilibrium is taken as the restriction to the box of an equilibrium in all of space.
 
 ## ii. Key results
 
@@ -46,8 +46,8 @@ derivatives of the displacement, and the argument is given here directly for the
 - `FluidDynamics.IsLinearizedMotion.exponential_growth` : Exponential growth.
 - `FluidDynamics.exists_rate_of_displacementPotential_neg` : The growth rate of a displacement with
   negative energy.
-- `FluidDynamics.instability_of_displacementPotential_neg` : A displacement with negative energy
-  makes the equilibrium unstable.
+- `FluidDynamics.exponential_growth_of_displacementPotential_neg` : The growth of solutions that
+  start from a displacement with negative energy.
 
 ## iii. Table of contents
 
@@ -68,8 +68,6 @@ derivatives of the displacement, and the argument is given here directly for the
 @[expose] public section
 
 namespace FluidDynamics
-
-open Plasma
 
 open TimeAndSpace
 
@@ -170,12 +168,14 @@ equation of motion `ρ ∂²ξ/∂t² = F ξ` and is tangent to the walls of the
 structure IsLinearizedMotion (𝓕 : FreeSpace) (γ : ℝ) (ρ : Space → ℝ)
     (B J : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ) (a b : Fin 3 → ℝ)
     (ξ : Time → Space → EuclideanSpace ℝ (Fin 3)) : Prop where
-  /-- The equation of motion. -/
-  motion : ∀ t x, ρ x • ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) t = forceOperator 𝓕 γ B J p (ξ t) x
+  /-- The equation of motion in the box. -/
+  motion : ∀ t, ∀ y ∈ Set.Icc a b,
+    ρ (pointOfCoord y) • ∂ₜ (fun t => ∂ₜ (fun t => ξ t (pointOfCoord y)) t) t =
+      forceOperator 𝓕 γ B J p (ξ t) (pointOfCoord y)
   /-- The displacement is tangent to the walls. -/
   tangent : ∀ t, IsTangentToBox (ξ t) a b
-  /-- The displacement has two continuous derivatives in time and space. -/
-  contDiff : ContDiff ℝ 2 ↿ξ
+  /-- The displacement has three continuous derivatives in time and space. -/
+  contDiff : ContDiff ℝ 3 ↿ξ
 
 namespace IsLinearizedMotion
 
@@ -188,7 +188,8 @@ private lemma inertia_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (s t :
     boxInertia ρ a b (ξ t) (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) s) =
       ∫ y in Set.Icc a b,
         ⟪ξ t (pointOfCoord y), forceOperator 𝓕 γ B J p (ξ s) (pointOfCoord y)⟫_ℝ := by
-  simp only [boxInertia, ← h.motion, inner_smul_right]
+  refine setIntegral_congr_fun measurableSet_Icc fun y hy => ?_
+  simp only [← h.motion s y hy, inner_smul_right]
 
 /-- The potential energy of a solution is `-1/2 ∫ ρ ξ ⬝ ∂²ξ/∂t²`. -/
 lemma displacementPotential_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (t : Time) :
@@ -200,9 +201,10 @@ lemma displacementPotential_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) 
 the two times exchanged. -/
 lemma boxInertia_exchange (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p)
-    (hab : a ≤ b) (hBw : IsTangentToBox B a b) (hξ : ContDiff ℝ 3 ↿ξ) (s t : Time) :
+    (hab : a ≤ b) (hBw : IsTangentToBox B a b) (s t : Time) :
     boxInertia ρ a b (ξ t) (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) s) =
       boxInertia ρ a b (ξ s) (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) t) := by
+  have hξ := h.contDiff
   have h2 (t : Time) : ContDiff ℝ 2 (ξ t) := (contDiff_fixedTime hξ t).of_le (by norm_num)
   rw [h.inertia_eq, h.inertia_eq]
   exact heq.integral_box_forceOperator_symm hB hp (h2 s) (h2 t) hab hBw (h.tangent s) (h.tangent t)
@@ -225,10 +227,11 @@ lemma hasDerivAt_inertia (hρ : ContDiff ℝ 1 ρ) (hξ : ContDiff ℝ 3 ↿ξ) 
 /-- The derivative of `∫ ρ ξ ⬝ ∂ξ/∂t` along a solution is twice the difference of the kinetic and
 the potential energy. -/
 lemma hasDerivAt_virial (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (hρ : ContDiff ℝ 1 ρ)
-    (hξ : ContDiff ℝ 3 ↿ξ) (t : ℝ) :
+    (t : ℝ) :
     HasDerivAt (fun t : ℝ => boxInertia ρ a b (ξ ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩))
       (boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) -
         2 * displacementPotential 𝓕 γ B J p a b (ξ ⟨t⟩)) t := by
+  have hξ := h.contDiff
   have h1 : ContDiff ℝ 1 ↿ξ := hξ.of_le (by norm_num)
   have h2 : ContDiff ℝ 1 ↿(fun t x => ∂ₜ (fun t => ξ t x) t) :=
     (contDiff_uncurry_time_deriv (n := 2) hξ).of_le (by norm_num)
@@ -239,11 +242,12 @@ lemma hasDerivAt_virial (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (hρ : 
 /-- The sum of the kinetic energy and the potential energy of a solution is constant. -/
 lemma energy_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (heq : IsStaticEquilibrium 𝓕 B J p)
     (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b) (hBw : IsTangentToBox B a b)
-    (hρ : ContDiff ℝ 1 ρ) (hξ : ContDiff ℝ 3 ↿ξ) (s t : ℝ) :
+    (hρ : ContDiff ℝ 1 ρ) (s t : ℝ) :
     boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) / 2 +
         displacementPotential 𝓕 γ B J p a b (ξ ⟨t⟩) =
       boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨s⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨s⟩) / 2 +
         displacementPotential 𝓕 γ B J p a b (ξ ⟨s⟩) := by
+  have hξ := h.contDiff
   have h1 : ContDiff ℝ 1 ↿ξ := hξ.of_le (by norm_num)
   have h2 : ContDiff ℝ 2 ↿(fun t x => ∂ₜ (fun t => ξ t x) t) :=
     contDiff_uncurry_time_deriv (n := 2) hξ
@@ -263,7 +267,7 @@ lemma energy_eq (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ) (heq : IsStatic
     have e3 : (fun s : ℝ => boxInertia ρ a b (ξ ⟨t⟩)
         (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) ⟨s⟩)) = fun s : ℝ => boxInertia ρ a b (ξ ⟨s⟩)
           (fun x => ∂ₜ (fun t => ∂ₜ (fun t => ξ t x) t) ⟨t⟩) :=
-      funext fun s => h.boxInertia_exchange heq hB hp hab hBw hξ ⟨s⟩ ⟨t⟩
+      funext fun s => h.boxInertia_exchange heq hB hp hab hBw ⟨s⟩ ⟨t⟩
     have e4 := e1.unique (e3 ▸ e2)
     have z (c : EuclideanSpace ℝ (Fin 3)) (u : Time) : ∂ₜ (fun _ : Time => c) u = 0 := by
       simp [Time.deriv_eq]
@@ -301,19 +305,20 @@ private lemma initial_le {f f' : ℝ → ℝ} (hf : ∀ t, HasDerivAt f (f' t) t
 lemma quadratic_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b)
     (hBw : IsTangentToBox B a b) (hρ : ContDiff ℝ 1 ρ) (hρ0 : ∀ x, 0 ≤ ρ x)
-    (hξ : ContDiff ℝ 3 ↿ξ) (h0 : ∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = 0) {t : ℝ} (ht : 0 ≤ t) :
+    (h0 : ∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = 0) {t : ℝ} (ht : 0 ≤ t) :
     boxInertia ρ a b (ξ ⟨0⟩) (ξ ⟨0⟩) -
         2 * displacementPotential 𝓕 γ B J p a b (ξ ⟨0⟩) * t ^ 2 ≤
       boxInertia ρ a b (ξ ⟨t⟩) (ξ ⟨t⟩) := by
+  have hξ := h.contDiff
   set W₀ := displacementPotential 𝓕 γ B J p a b (ξ ⟨0⟩) with hW₀
-  have hE (t : ℝ) := h.energy_eq heq hB hp hab hBw hρ hξ 0 t
+  have hE (t : ℝ) := h.energy_eq heq hB hp hab hBw hρ 0 t
   have hz : boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨0⟩)
       (fun x => ∂ₜ (fun t => ξ t x) ⟨0⟩) = 0 := by simp [boxInertia, h0]
   have hz' : boxInertia ρ a b (ξ ⟨0⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨0⟩) = 0 := by
     simp [boxInertia, h0]
   have h1 {t : ℝ} (ht : 0 ≤ t) : 0 ≤ boxInertia ρ a b (ξ ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) +
       2 * W₀ * t := by
-    have h2 := initial_le (fun t => (h.hasDerivAt_virial hρ hξ t).fun_add
+    have h2 := initial_le (fun t => (h.hasDerivAt_virial hρ t).fun_add
       ((hasDerivAt_id' t).const_mul (2 * W₀))) (fun t _ => by
         have h3 := hE t
         have h4 := boxInertia_self_nonneg (a := a) (b := b) hρ0 fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩
@@ -333,11 +338,12 @@ lemma quadratic_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
 lemma exponential_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b)
     (hBw : IsTangentToBox B a b) (hρ : ContDiff ℝ 1 ρ) (hρ0 : ∀ x, 0 ≤ ρ x)
-    (hξ : ContDiff ℝ 3 ↿ξ) {rate : ℝ} (h0 : ∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = rate • ξ ⟨0⟩ x)
+    {rate : ℝ} (h0 : ∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = rate • ξ ⟨0⟩ x)
     (hrate : rate ^ 2 * boxInertia ρ a b (ξ ⟨0⟩) (ξ ⟨0⟩) =
       -2 * displacementPotential 𝓕 γ B J p a b (ξ ⟨0⟩)) {t : ℝ} (ht : 0 ≤ t) :
     boxInertia ρ a b (ξ ⟨0⟩) (ξ ⟨0⟩) * Real.exp (2 * rate * t) ≤
       boxInertia ρ a b (ξ ⟨t⟩) (ξ ⟨t⟩) := by
+  have hξ := h.contDiff
   have hv : boxInertia ρ a b (fun x => ∂ₜ (fun t => ξ t x) ⟨0⟩)
       (fun x => ∂ₜ (fun t => ξ t x) ⟨0⟩) = rate ^ 2 * boxInertia ρ a b (ξ ⟨0⟩) (ξ ⟨0⟩) := by
     simp only [boxInertia, h0, inner_smul_left, inner_smul_right, conj_trivial,
@@ -354,10 +360,10 @@ lemma exponential_growth (h : IsLinearizedMotion 𝓕 γ ρ B J p a b ξ)
     (((hasDerivAt_id' t).const_mul c).fun_neg.exp).congr_deriv (by ring)
   have h1 {t : ℝ} (ht : 0 ≤ t) : 0 ≤ boxInertia ρ a b (ξ ⟨t⟩) (fun x => ∂ₜ (fun t => ξ t x) ⟨t⟩) -
       rate * boxInertia ρ a b (ξ ⟨t⟩) (ξ ⟨t⟩) := by
-    have h2 := initial_le (fun t => ((h.hasDerivAt_virial hρ hξ t).fun_sub
+    have h2 := initial_le (fun t => ((h.hasDerivAt_virial hρ t).fun_sub
       ((hasDerivAt_inertia (a := a) (b := b) hρ hξ t).const_mul rate)).fun_mul
         (hexp (2 * rate) t)) (fun t _ => by
-          have h3 := h.energy_eq heq hB hp hab hBw hρ hξ 0 t
+          have h3 := h.energy_eq heq hB hp hab hBw hρ 0 t
           have h4 := two_mul_boxInertia_le (a := a) (b := b) hρ.continuous hρ0 (hcξ t) (hcξ' t) rate
           have h5 := Real.exp_pos (-(2 * rate * t))
           rw [hv] at h3
@@ -400,23 +406,23 @@ lemma exists_rate_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
     Real.sqrt_pos.mpr (div_pos (by linarith) h1), ?_⟩
   rw [Real.sq_sqrt (div_pos (by linarith) h1).le, div_mul_cancel₀ _ h1.ne']
 
-/-- If the potential energy of a displacement `ξ₀` is negative, the equilibrium is unstable. There
-is a rate `λ > 0` such that the inertia of every solution with the initial displacement `ξ₀` and the
-initial velocity `λ ξ₀` is at least `N(ξ₀) exp (2 λ t)` with `N(ξ₀) > 0`. The existence of such a
-solution is not proved here. Without a solution for these initial values the statement is empty. -/
-theorem instability_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
+/-- The growth of solutions that start from a displacement `ξ₀` with negative potential energy.
+There is a rate `λ > 0` such that the inertia of every solution with the initial displacement `ξ₀`
+and the initial velocity `λ ξ₀` is at least `N(ξ₀) exp (2 λ t)` with `N(ξ₀) > 0`. The existence of
+such a solution is not proved here. It requires that the force `F ξ₀` is tangent to the walls. -/
+lemma exponential_growth_of_displacementPotential_neg {𝓕 : FreeSpace} {γ : ℝ}
     {B J ξ₀ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ}
     (heq : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) (hab : a ≤ b)
     (hBw : IsTangentToBox B a b) (hρ : ContDiff ℝ 1 ρ) (hρ0 : ∀ x, 0 < ρ x) (hξ₀ : Continuous ξ₀)
     (hneg : displacementPotential 𝓕 γ B J p a b ξ₀ < 0) :
     0 < boxInertia ρ a b ξ₀ ξ₀ ∧ ∃ rate > 0, ∀ ξ : Time → Space → EuclideanSpace ℝ (Fin 3),
-      IsLinearizedMotion 𝓕 γ ρ B J p a b ξ → ContDiff ℝ 3 ↿ξ → ξ ⟨0⟩ = ξ₀ →
+      IsLinearizedMotion 𝓕 γ ρ B J p a b ξ → ξ ⟨0⟩ = ξ₀ →
       (∀ x, ∂ₜ (fun t => ξ t x) ⟨0⟩ = rate • ξ₀ x) → ∀ t : ℝ, 0 ≤ t →
         boxInertia ρ a b ξ₀ ξ₀ * Real.exp (2 * rate * t) ≤ boxInertia ρ a b (ξ ⟨t⟩) (ξ ⟨t⟩) := by
   obtain ⟨h1, rate, hr, h2⟩ :=
     exists_rate_of_displacementPotential_neg hρ.continuous hρ0 hξ₀ hneg
   refine ⟨h1, rate, hr, ?_⟩
-  rintro ξ h hξ rfl h0 t ht
-  exact h.exponential_growth heq hB hp hab hBw hρ (fun x => (hρ0 x).le) hξ h0 h2 ht
+  rintro ξ h rfl h0 t ht
+  exact h.exponential_growth heq hB hp hab hBw hρ (fun x => (hρ0 x).le) h0 h2 ht
 
 end FluidDynamics

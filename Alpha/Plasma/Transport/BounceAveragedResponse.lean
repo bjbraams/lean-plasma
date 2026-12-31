@@ -127,8 +127,8 @@ lemma pitchAngleOperator_eq {ν b ξ : ℝ} {h : ℝ → ℝ} (hb : 0 < b) (h0 :
 
 -/
 
-/-- The field strength `B` is a measurable function on the magnetic surface with values between the
-positive bound `Bmin` and `Bmax`. -/
+/-- The field strength `B` is a measurable function on the magnetic surface. It has the positive
+lower bound `Bmin`, and `Bmax` is its least upper bound. Particles with `λ Bmax ≥ 1` are trapped. -/
 structure IsSurfaceFieldStrength {α : Type*} [MeasurableSpace α] (B : α → ℝ) (Bmin Bmax : ℝ) :
     Prop where
   /-- The field strength is measurable. -/
@@ -137,8 +137,8 @@ structure IsSurfaceFieldStrength {α : Type*} [MeasurableSpace α] (B : α → �
   pos : 0 < Bmin
   /-- The field strength is at least `Bmin`. -/
   lower : ∀ x, Bmin ≤ B x
-  /-- The field strength is at most `Bmax`. -/
-  upper : ∀ x, B x ≤ Bmax
+  /-- The least upper bound of the field strength is `Bmax`. -/
+  isLUB : IsLUB (range B) Bmax
 
 /-- Passing particles have `1 - λ B > 0` everywhere. -/
 lemma passing_pos {l Bmax : ℝ} (hl : l ∈ Ioo 0 (1 / Bmax)) : 0 < 1 - l * Bmax := by
@@ -150,6 +150,10 @@ variable {α : Type*} [MeasurableSpace α] {σ : Measure α} [IsProbabilityMeasu
   {Bmin Bmax : ℝ}
 
 namespace IsSurfaceFieldStrength
+
+/-- The field strength is at most `Bmax`. -/
+lemma upper (h : IsSurfaceFieldStrength B Bmin Bmax) (x : α) : B x ≤ Bmax :=
+  h.isLUB.1 (mem_range_self x)
 
 /-- The field strength is positive. -/
 lemma field_pos (h : IsSurfaceFieldStrength B Bmin Bmax) (x : α) : 0 < B x :=

@@ -40,6 +40,9 @@ at the velocities `w` where `F' = 0`. Three statements must be distinguished.
 The proofs use the values of the dielectric function at real phase velocities in place of the
 argument principle. The number of the zeros is found in `Alpha.Plasma.Waves.PenroseRootCount`.
 
+That such a zero belongs to a growing solution of the linearized Vlasov equations and Gauss's law is
+proved in `Plasma.exists_growing_isElectrostaticMode_iff`.
+
 The distribution functions need four integrable derivatives but no particular decay.
 
 ## ii. Key results
@@ -47,7 +50,6 @@ The distribution functions need four integrable derivatives but no particular de
 - `Plasma.IsSmoothProfile` : The smoothness of the weighted sum of the distribution functions.
 - `Plasma.isSmoothProfile_schwartzMap` : Schwartz functions are smooth profiles.
 - `Plasma.penroseIntegral` : The integral `P(w)`.
-- `Plasma.HasGrowingWave` : The existence of a growing wave for one wavenumber.
 - `Plasma.exists_hasGrowingWave_near` : Growing waves at a minimum with `P(w) > 0`.
 - `Plasma.exists_hasGrowingWave_iff` : The Penrose criterion.
 - `Plasma.hasGrowingWave_iff_sq_lt` : The criterion for a fixed wavenumber.
@@ -102,11 +104,6 @@ lemma isSmoothProfile_schwartzMap (F : SchwartzMap ℝ ℝ) : IsSmoothProfile F 
 
 /-- The integral `∫ (F(v) - F(w)) / (v - w)² dv` in the Penrose criterion. -/
 noncomputable def penroseIntegral (F : ℝ → ℝ) (w : ℝ) : ℝ := ∫ v : ℝ, (F v - F w) / (v - w) ^ 2
-
-/-- There is a growing electrostatic wave with wavenumber `k`. Its phase velocity is a zero of the
-dielectric function in the upper half-plane. -/
-def HasGrowingWave (F : ℝ → ℝ) (k : ℝ) : Prop :=
-  ∃ u : ℂ, 0 < u.im ∧ electrostaticDielectric F k u = 0
 
 /-- The integral in the Penrose criterion is not positive at a velocity where `F` is largest. -/
 lemma penroseIntegral_nonpos {w : ℝ} (h : ∀ v, F v ≤ F w) : penroseIntegral F w ≤ 0 :=
@@ -453,7 +450,8 @@ lemma exists_hasGrowingWave_near (hF : IsSmoothProfile F) {w : ℝ} (hw : deriv 
 
 /-- The largest wavenumber of the growing waves. If there is a growing wave with wavenumber `k`,
 then there is a velocity `w` with `F'(w) = 0`, `F''(w) ≥ 0` and `k'² < P(w)` for all growing waves.
--/ lemma HasGrowingWave.exists_sq_lt (hF : IsSmoothProfile F) {k : ℝ} (hk : k ≠ 0)
+-/
+lemma HasGrowingWave.exists_sq_lt (hF : IsSmoothProfile F) {k : ℝ} (hk : k ≠ 0)
     (h : HasGrowingWave F k) :
     ∃ w : ℝ, deriv F w = 0 ∧ 0 ≤ deriv (deriv F) w ∧
       ∀ k' : ℝ, k' ≠ 0 → HasGrowingWave F k' → k' ^ 2 < penroseIntegral F w := by

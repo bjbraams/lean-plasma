@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
+public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 import Alpha.SpaceAndTime.Time.Derivatives
 /-!

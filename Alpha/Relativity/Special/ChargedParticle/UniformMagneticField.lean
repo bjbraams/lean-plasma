@@ -29,7 +29,7 @@ momentum perpendicular to the field.
 
 - `ClassicalMechanics.ChargedParticle.withRelativisticMass` : The particle with the mass `γ m` and
   the same charge.
-- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isNewtonianTrajectory` : A
+- `ClassicalMechanics.ChargedParticle.IsRelativisticTrajectory.isSolution_withRelativisticMass` : A
   relativistic trajectory in a magnetic field is a nonrelativistic trajectory for the mass `γ m`.
 - `ClassicalMechanics.ChargedParticle.isRelativisticTrajectory_of_withRelativisticMass` : The
   converse.
@@ -117,33 +117,34 @@ lemma IsRelativisticTrajectory.momentum_eq_smul_derivVec {B : MagneticField}
 
 /-- A relativistic trajectory in a magnetic field without an electric field is a nonrelativistic
 trajectory of a particle with the mass `γ m`. -/
-lemma IsRelativisticTrajectory.isNewtonianTrajectory {B : MagneticField}
+lemma IsRelativisticTrajectory.isSolution_withRelativisticMass {B : MagneticField}
     (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x p) (t₀ : Time) :
-    IsNewtonianTrajectory (s.withRelativisticMass c (p t₀)).mass (s.lorentzForce 0 B) x := by
+    (s.withRelativisticMass c (p t₀)).IsSolution 0 B x := by
   have hM := (s.withRelativisticMass c (p t₀)).mass_ne_zero
   have hv : ∂ₜᵥ x = fun t => (s.withRelativisticMass c (p t₀)).mass⁻¹ • p t := by
     funext t
     exact (eq_inv_smul_iff₀ hM).mpr (h.momentum_eq_smul_derivVec t₀ t).symm
-  refine ⟨h.differentiable_position, ?_, fun t => ?_⟩
-  · rw [hv]
+  have hd : Differentiable ℝ (∂ₜᵥ x) := by
+    rw [hv]
     exact h.differentiable_momentum.fun_const_smul _
-  · rw [← h.newton_second_law]
-    conv_lhs => rw [hv]
-    rw [Time.deriv_smul _ _ h.differentiable_momentum, smul_inv_smul₀ hM]
+  refine ⟨h.differentiable_position, hd, fun t => ?_⟩
+  rw [deriv_momentum _ hd, lorentzForce_withRelativisticMass, ← h.newton_second_law]
+  conv_lhs => rw [hv]
+  rw [Time.deriv_smul _ _ h.differentiable_momentum, smul_inv_smul₀ hM]
 
 /-- A nonrelativistic trajectory in a magnetic field of a particle with the mass `γ m` is a
 relativistic trajectory, if `γ` is the Lorentz factor at a momentum `p₀` and the velocity at one
 time is that of a particle with the momentum `p₀`. -/
 lemma isRelativisticTrajectory_of_withRelativisticMass {B : MagneticField}
     {p₀ : EuclideanSpace ℝ (Fin 3)} {t₀ : Time}
-    (h : IsNewtonianTrajectory (s.withRelativisticMass c p₀).mass (s.lorentzForce 0 B) x)
+    (h : (s.withRelativisticMass c p₀).IsSolution 0 B x)
     (hv : ∂ₜᵥ x t₀ = s.relativisticVelocity c p₀) :
     s.IsRelativisticTrajectory c (s.lorentzForce 0 B) x
       fun t => (s.lorentzFactor c p₀ * s.mass) • ∂ₜᵥ x t := by
   have hM := (s.withRelativisticMass c p₀).mass_ne_zero
   have hspeed (t : Time) : ‖∂ₜᵥ x t‖ = ‖s.relativisticVelocity c p₀‖ := by
     rw [← hv]
-    exact (isNewtonianTrajectory_lorentzForce_iff.mp h).norm_velocity_conserved t t₀
+    exact h.norm_velocity_conserved t t₀
   have hγ (t : Time) :
       s.lorentzFactor c ((s.lorentzFactor c p₀ * s.mass) • ∂ₜᵥ x t) = s.lorentzFactor c p₀ := by
     rw [lorentzFactor_eq_iff, norm_smul, hspeed, ← norm_smul,
@@ -153,7 +154,7 @@ lemma isRelativisticTrajectory_of_withRelativisticMass {B : MagneticField}
   · rw [relativisticVelocity, hγ]
     exact (inv_smul_smul₀ hM _).symm
   · rw [Time.deriv_smul _ _ h.differentiable_velocity]
-    exact h.newton_second_law t
+    exact h.mass_smul_deriv_derivVec t
 
 /-!
 
@@ -203,10 +204,10 @@ lemma IsRelativisticTrajectory.eq_uniformFieldPosition (hb : ‖b‖ = 1) (hq : 
     (hB : B ≠ 0) (h : s.IsRelativisticTrajectory c (s.lorentzForce 0 fun _ _ => B • b) x p) :
     x = (s.withRelativisticMass c (p 0)).uniformFieldPosition 0 b B (x 0)
       (s.relativisticVelocity c (p 0)) := by
-  have h1 := h.isNewtonianTrajectory 0
-  rw [← lorentzForce_withRelativisticMass s c (p 0), lorentzForce_zero_eq_uniformFieldForce] at h1
+  have h1 := h.isSolution_withRelativisticMass 0
   rw [← h.velocity_eq]
-  exact h1.eq_uniformFieldPosition hb hq hB
+  simpa using IsSolution.eq_uniformFieldPosition
+    (s := s.withRelativisticMass c (p 0)) (E := 0) hb hq hB h1
 
 /-- The helix of a particle with the mass `γ m` is a relativistic trajectory in a uniform magnetic
 field, for every position `x₀` and momentum `p₀` at time zero. -/
@@ -218,9 +219,9 @@ lemma uniformFieldPosition_isRelativisticTrajectory (hb : ‖b‖ = 1) (hq : s.c
         0 b B (s.relativisticVelocity c p₀) t.val := by
   have hvel := derivVec_uniformFieldPosition (s := s.withRelativisticMass c p₀) (G := 0) (b := b)
     hq hB x₀ (s.relativisticVelocity c p₀)
-  have h := uniformFieldPosition_isNewtonianTrajectory (s := s.withRelativisticMass c p₀) (G := 0)
+  have h := uniformFieldPosition_isSolution (s := s.withRelativisticMass c p₀) (E := 0)
     hb hq hB x₀ (s.relativisticVelocity c p₀)
-  rw [← lorentzForce_zero_eq_uniformFieldForce, lorentzForce_withRelativisticMass] at h
+  rw [smul_zero] at h
   have h1 := isRelativisticTrajectory_of_withRelativisticMass (t₀ := 0) h (by simp [hvel])
   simpa only [hvel] using h1
 

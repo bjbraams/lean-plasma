@@ -40,6 +40,8 @@ are integrated over it, and velocities are pairs `(v_x, v_z)`.
   transverse wave.
 - `ClassicalMechanics.ChargedParticle.ampere_transverseResponse` : Ampère's law in terms of the
   dispersion function.
+- `ClassicalMechanics.ChargedParticle.exists_isTransverseMode_iff` : The dispersion relation for
+  waves with a nonzero electric field.
 - `Plasma.exists_growing_transverseDispersion_iff` : The criterion for a growing wave.
 - `Plasma.growing_transverseDispersion_unique` : The growth rate is unique.
 - `ClassicalMechanics.ChargedParticle.exists_weibel_instability_iff` : Instability for some
@@ -301,6 +303,49 @@ lemma ampere_transverseResponse (hk : 0 < k) (hn : 0 ≤ n) (hω : 0 < ω.im) (h
     (1 + ω / (k * thermalSpeed s.mass kB T₂) * plasmaDispersion
         (ω / (k * thermalSpeed s.mass kB T₂)))) * h2
 
+/-- The amplitudes `E₁` and `B₁` of the fields and `f₁` of the distribution function of a transverse
+wave satisfy the linearized Vlasov equation, Faraday's law `k E₁ = ω B₁` and Ampère's law
+`ε₀ (c² k² - ω²) E₁ = i ω j₁`, where `j₁` is the current of the response. The other species are at
+rest and only neutralize the charge. -/
+structure IsTransverseMode (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
+    (T₁ T₂ : Temperature) (n k : ℝ) (ω E₁ B₁ : ℂ) (f₁ : ℝ × ℝ → ℂ) : Prop where
+  /-- The linearized Vlasov equation. -/
+  vlasov : s.IsTransverseResponse kB T₁ T₂ n k ω E₁ B₁ f₁
+  /-- Faraday's law. -/
+  faraday : k * E₁ = ω * B₁
+  /-- Ampère's law. -/
+  ampere : 𝓕.ε₀ * ((𝓕.c * k) ^ 2 - ω ^ 2) * E₁ =
+    I * ω * (s.charge * ∫ v : ℝ × ℝ, v.1 * f₁ v)
+
+/-- At a frequency in the upper half-plane there is a transverse wave with a nonzero electric field
+if and only if the dispersion function is zero. -/
+lemma exists_isTransverseMode_iff (hk : 0 < k) (hn : 0 ≤ n) (hω : 0 < ω.im) (hT₁ : 0 < (T₁ : ℝ))
+    (hT₂ : 0 < (T₂ : ℝ)) :
+    (∃ E₁ B₁ f₁, E₁ ≠ 0 ∧ IsTransverseMode 𝓕 kB s T₁ T₂ n k ω E₁ B₁ f₁) ↔
+      transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2) (T₁ / T₂)
+        (thermalSpeed s.mass kB T₂) k ω = 0 := by
+  have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_pos.ne'
+  constructor
+  · rintro ⟨E₁, B₁, f₁, hE, h⟩
+    have h1 := ampere_transverseResponse (𝓕 := 𝓕) hk hn hω hT₁ hT₂ h.faraday h.vlasov
+    rw [h.ampere, sub_self, eq_comm, neg_eq_zero] at h1
+    exact (mul_eq_zero.mp h1).resolve_left (mul_ne_zero hε hE)
+  · intro h0
+    have hω0 : ω ≠ 0 := fun h => hω.ne' (by simp [h])
+    have hF : (k : ℂ) * 1 = ω * (k / ω) := by field_simp
+    -- The solution of the linearized Vlasov equation for the electric field one.
+    let f₁ : ℝ × ℝ → ℂ := fun v => s.charge / s.mass *
+      ((1 - v.2 * (k / ω)) *
+        (deriv (fun u => s.biMaxwellianPlane kB T₁ T₂ n (u, v.2)) v.1 : ℝ) + v.1 * (k / ω) *
+          (deriv (fun u => s.biMaxwellianPlane kB T₁ T₂ n (v.1, u)) v.2 : ℝ)) / (I * (ω - k * v.2))
+    have hf : s.IsTransverseResponse kB T₁ T₂ n k ω 1 (k / ω) f₁ := fun v => by
+      have hne : I * (ω - k * v.2) ≠ 0 :=
+        mul_ne_zero I_ne_zero fun h0 => hω.ne' (by simpa using congrArg im h0)
+      rw [neg_mul, neg_mul, mul_div_cancel₀ _ hne, neg_add_cancel]
+    refine ⟨1, k / ω, f₁, one_ne_zero, hf, hF, ?_⟩
+    have h1 := ampere_transverseResponse (𝓕 := 𝓕) hk hn hω hT₁ hT₂ hF hf
+    rwa [h0, mul_zero, neg_zero, sub_eq_zero] at h1
+
 end ClassicalMechanics.ChargedParticle
 
 namespace Plasma
@@ -385,26 +430,31 @@ open Plasma
 /-- A bi-Maxwellian plasma has a purely growing transverse wave for some wavenumber if and only if
 the temperature `T₂` along the wavevector is less than the temperature `T₁` across it. -/
 lemma exists_weibel_instability_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
-    {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₂ : 0 < (T₂ : ℝ)) :
-    (∃ k : ℝ, 0 < k ∧ ∃ γ : ℝ, 0 < γ ∧ transverseDispersion 𝓕.c (s.plasmaFrequency 𝓕 n ^ 2)
-      (T₁ / T₂) (thermalSpeed s.mass kB T₂) k (I * γ) = 0) ↔ (T₂ : ℝ) < T₁ := by
+    {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₁ : 0 < (T₁ : ℝ))
+    (hT₂ : 0 < (T₂ : ℝ)) :
+    (∃ k > 0, ∃ γ > 0, ∃ E₁ B₁ f₁, E₁ ≠ 0 ∧
+      IsTransverseMode 𝓕 kB s T₁ T₂ n k (I * (γ : ℝ)) E₁ B₁ f₁) ↔ (T₂ : ℝ) < T₁ := by
   have hv := thermalSpeed_pos s.mass_pos kB T₂ hT₂
   have hP := pow_pos (s.plasmaFrequency_pos 𝓕 hq hn) 2
   have hA : 0 ≤ (T₁ : ℝ) / T₂ := div_nonneg T₁.val.2 hT₂.le
   have hA' : (T₂ : ℝ) < T₁ ↔ 0 < (T₁ : ℝ) / T₂ - 1 := by rw [sub_pos, one_lt_div hT₂]
+  have hmode {k γ : ℝ} (hk : 0 < k) (hγ : 0 < γ) := exists_isTransverseMode_iff (𝓕 := 𝓕) (kB := kB)
+    (s := s) (ω := I * γ) hk hn.le (by simpa using hγ) hT₁ hT₂
   rw [hA']
   constructor
-  · rintro ⟨k, hk, h⟩
-    have h1 := (exists_growing_transverseDispersion_iff hv hk hP.le hA).mp h
+  · rintro ⟨k, hk, γ, hγ, h⟩
+    have h1 := (exists_growing_transverseDispersion_iff hv hk hP.le hA).mp
+      ⟨γ, hγ, (hmode hk hγ).mp h⟩
     exact pos_of_mul_pos_right ((sq_nonneg _).trans_lt h1) hP.le
   · intro h
     have hc : 0 < (𝓕.c : ℝ) := 𝓕.c.val_pos
     have hr := mul_pos hP h
     set r := s.plasmaFrequency 𝓕 n ^ 2 * ((T₁ : ℝ) / T₂ - 1)
     have hk : 0 < √(r / 2) / 𝓕.c := by positivity
-    refine ⟨√(r / 2) / 𝓕.c, hk,
-      (exists_growing_transverseDispersion_iff hv hk hP.le hA).mpr ?_⟩
-    rw [mul_div_cancel₀ _ hc.ne', Real.sq_sqrt (by positivity)]
-    exact half_lt_self hr
+    have hlt : (𝓕.c * (√(r / 2) / 𝓕.c)) ^ 2 < r := by
+      rw [mul_div_cancel₀ _ hc.ne', Real.sq_sqrt (by positivity)]
+      exact half_lt_self hr
+    obtain ⟨γ, hγ, h0⟩ := (exists_growing_transverseDispersion_iff hv hk hP.le hA).mpr hlt
+    exact ⟨_, hk, γ, hγ, (hmode hk hγ).mpr h0⟩
 
 end ClassicalMechanics.ChargedParticle

@@ -41,6 +41,10 @@ symmetry if the magnetic field across `e` is `e ⨯ ∇ψ`, so that `μ₀ J` is
 the convention `∇ψ ⨯ e` of `Plasma.IsReducedMHD` it is the opposite of that component. Rutherford's
 law does not depend on this choice.
 
+Ohm's law is not required on the separatrix. There the flow is singular as long as the island grows:
+at the X-points the bracket vanishes, and with a finite current density on the separatrix a periodic
+stream function that is smooth across it exists only for `b' = 0`.
+
 The integral over a flux surface with the weight `1 / |∂_x ψ|` removes the stream function. The
 current density is therefore
 
@@ -253,14 +257,20 @@ private lemma deriv_islandFunction_fst (a b x α : ℝ) :
     ring
 
 /-- The derivative of a function of two variables along the curve `(x α, α)`. -/
-private lemma hasDerivAt_along_graph {φ : ℝ → ℝ → ℝ} (hφ : Differentiable ℝ (Function.uncurry φ))
-    {x : ℝ → ℝ} {x' α : ℝ} (hx : HasDerivAt x x' α) :
+private lemma hasDerivAt_along_graph {φ : ℝ → ℝ → ℝ} {x : ℝ → ℝ} {x' α : ℝ}
+    (hφ : DifferentiableAt ℝ (Function.uncurry φ) (x α, α)) (hx : HasDerivAt x x' α) :
     HasDerivAt (fun α => φ (x α) α) (deriv (fun y => φ y α) (x α) * x' + deriv (φ (x α)) α) α := by
-  have e1 := (hφ (x α, α)).hasFDerivAt
+  have e1 := hφ.hasFDerivAt
   have e2 : HasDerivAt (fun α => (x α, α)) (x', (1 : ℝ)) α := hx.prodMk (hasDerivAt_id' α)
   have e3 := HasFDerivAt.comp_hasDerivAt (f := fun α => (x α, α)) α e1 e2
-  have e6 := (hasDerivAt_fst_of_uncurry hφ (x α) α).deriv
-  have e7 := (hasDerivAt_snd_of_uncurry hφ (x α) α).deriv
+  have e4 : HasDerivAt (fun y => (y, α)) ((1 : ℝ), (0 : ℝ)) (x α) :=
+    (hasDerivAt_id' (x α)).prodMk (hasDerivAt_const (x α) α)
+  have e5 : HasDerivAt (fun β => (x α, β)) ((0 : ℝ), (1 : ℝ)) α :=
+    (hasDerivAt_const α (x α)).prodMk (hasDerivAt_id' α)
+  have e6 := (HasFDerivAt.comp_hasDerivAt (f := fun y => (y, α)) (x α) e1 e4).deriv
+  have e7 := (HasFDerivAt.comp_hasDerivAt (f := fun β => (x α, β)) α e1 e5).deriv
+  change deriv (fun y => φ y α) (x α) = _ at e6
+  change deriv (fun β => φ (x α) β) α = _ at e7
   refine e3.congr_deriv ?_
   rw [e6, e7, show ((x', (1 : ℝ)) : ℝ × ℝ) = x' • ((1 : ℝ), (0 : ℝ)) +
     (1 : ℝ) • ((0 : ℝ), (1 : ℝ)) by simp, map_add, map_smul, map_smul]
@@ -280,8 +290,9 @@ private lemma mem_arccos_of_add_cos_eq_zero {α : ℝ} (hα : α ∈ Ioo (-Real.
 /-- Ohm's law gives the derivative with respect to the angle of the difference of the stream
 function on the two sides `x = ± c √(Ω + cos α)` of a flux surface, with `c = √(2 b / a)`. -/
 private lemma hasDerivAt_streamFunction_difference {a b b' η α : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
-    (ha : 0 < a) (hb : 0 < b) (hφ : Differentiable ℝ (Function.uncurry φ))
-    (hohm : ∀ x, -(b' * Real.cos α) +
+    (ha : 0 < a) (hb : 0 < b) (hΩ : Ω ≠ 1)
+    (hφ : ∀ x, islandFunction a b x α ≠ b → DifferentiableAt ℝ (Function.uncurry φ) (x, α))
+    (hohm : ∀ x, islandFunction a b x α ≠ b → -(b' * Real.cos α) +
       (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a b x α) α -
         deriv (φ x) α * deriv (fun x => islandFunction a b x α) x) =
           η * J (islandFunction a b x α / b))
@@ -296,8 +307,6 @@ private lemma hasDerivAt_streamFunction_difference {a b b' η α : ℝ} {φ : �
   have hX : HasDerivAt (fun α => c * √(Ω + Real.cos α))
       (c * (-Real.sin α / (2 * √(Ω + Real.cos α)))) α :=
     (((Real.hasDerivAt_cos α).const_add Ω).sqrt h0.ne').const_mul c
-  have k1 := hasDerivAt_along_graph hφ hX
-  have k2 := hasDerivAt_along_graph hφ hX.fun_neg
   set r := √(Ω + Real.cos α) with hr
   have hr0 : 0 < r := Real.sqrt_pos.mpr h0
   have hr2 : r ^ 2 = Ω + Real.cos α := Real.sq_sqrt h0.le
@@ -305,8 +314,16 @@ private lemma hasDerivAt_streamFunction_difference {a b b' η α : ℝ} {φ : �
     rw [islandFunction, hx, hc2, hr2]
     field_simp
     ring
-  have o1 := hohm (c * r)
-  have o2 := hohm (-(c * r))
+  -- The points of the surface are not on the separatrix.
+  have hne {x : ℝ} (hx : x ^ 2 = c ^ 2 * r ^ 2) : islandFunction a b x α ≠ b := fun h1 => by
+    rw [← hflux hx, h1, div_self hb.ne'] at hΩ
+    exact hΩ rfl
+  have k1 := hasDerivAt_along_graph (hφ _ (hne (by ring))) hX
+  have k2 := hasDerivAt_along_graph (x := fun α => -(c * √(Ω + Real.cos α)))
+    (hφ _ (hne (by ring))) hX.fun_neg
+  rw [← hr] at k1 k2
+  have o1 := hohm (c * r) (hne (by ring))
+  have o2 := hohm (-(c * r)) (hne (by ring))
   rw [deriv_islandFunction_angle, deriv_islandFunction_fst, hflux (by ring)] at o1 o2
   refine (k1.sub k2).congr_deriv ?_
   generalize deriv (fun y => φ y α) (c * r) = u₁ at *
@@ -319,10 +336,13 @@ private lemma hasDerivAt_streamFunction_difference {a b b' η α : ℝ} {φ : �
 
 /-- The flux-surface average of Ohm's law. The flux is `ψ = a x² / 2 - b cos α`, the perturbed flux
 `-b cos α` changes at the rate `-b' cos α`, and `φ` is the stream function of the flow. The current
-density depends only on the normalized flux `Ω`. The average removes the stream function. -/
+density depends only on the normalized flux `Ω`. The average removes the stream function. Nothing is
+assumed on the separatrix `Ω = 1`. -/
 lemma averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)
-    (hohm : ∀ x α, -(b' * Real.cos α) +
+    (hφ : ∀ x α, islandFunction a b x α ≠ b →
+      DifferentiableAt ℝ (Function.uncurry φ) (x, α))
+    (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
+    (hohm : ∀ x α, islandFunction a b x α ≠ b → -(b' * Real.cos α) +
       (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a b x α) α -
         deriv (φ x) α * deriv (fun x => islandFunction a b x α) x) =
           η * J (islandFunction a b x α / b))
@@ -336,25 +356,35 @@ lemma averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ →
   have hXc : Continuous X := by fun_prop
   -- The difference of the values of the stream function on the two sides of the island.
   set D : ℝ → ℝ := fun α => φ (X α) α - φ (-X α) α with hD
-  have hDc : Continuous D :=
-    (hφ.continuous.comp (hXc.prodMk continuous_id)).sub
-      (hφ.continuous.comp (hXc.neg.prodMk continuous_id))
+  -- There is no point of the flux surface near an angle with `Ω + cos α < 0`.
+  have hev {α : ℝ} (h0 : Ω + Real.cos α < 0) : D =ᶠ[𝓝 α] fun _ => 0 := by
+    have h2 : ∀ᶠ β in 𝓝 α, Ω + Real.cos β < 0 :=
+      (by fun_prop : Continuous fun β => Ω + Real.cos β).continuousAt.eventually (gt_mem_nhds h0)
+    filter_upwards [h2] with β hβ
+    simp [hD, hX, Real.sqrt_eq_zero_of_nonpos hβ.le]
+  -- The points of the flux surface are not on the separatrix, where `φ` may be singular.
+  have hne {α x : ℝ} (h0 : 0 ≤ Ω + Real.cos α) (hx : x ^ 2 = X α ^ 2) :
+      islandFunction a b x α ≠ b := fun h2 => h1 (by
+    rw [islandFunction, hx, hX, mul_pow, hc2, Real.sq_sqrt h0] at h2
+    field_simp at h2
+    linarith)
+  have hDc : Continuous D := continuous_iff_continuousAt.mpr fun α => by
+    rcases lt_or_ge (Ω + Real.cos α) 0 with h0 | h0
+    · exact continuousAt_const.congr (hev h0).symm
+    · exact (ContinuousAt.comp (f := fun α => (X α, α)) (hφ _ _ (hne h0 rfl)).continuousAt
+        (hXc.prodMk continuous_id).continuousAt).sub
+          (ContinuousAt.comp (f := fun α => (-X α, α)) (hφ _ _ (hne h0 (neg_sq _))).continuousAt
+            (hXc.neg.prodMk continuous_id).continuousAt)
   have hderiv : ∀ α ∈ Ioo (-Real.pi) Real.pi \ {Real.arccos (-Ω), -Real.arccos (-Ω)},
       HasDerivAt D (-(2 / (a * c)) * (b' * (Real.cos α * (√(Ω + Real.cos α))⁻¹) +
         η * J Ω * (√(Ω + Real.cos α))⁻¹)) α := by
     intro α hα
     rcases lt_trichotomy (Ω + Real.cos α) 0 with h0 | h0 | h0
-    · -- There is no point of the flux surface near this angle.
-      have hev : D =ᶠ[𝓝 α] fun _ => 0 := by
-        have h2 : ∀ᶠ β in 𝓝 α, Ω + Real.cos β < 0 :=
-          (by fun_prop : Continuous fun β => Ω + Real.cos β).continuousAt.eventually
-            (gt_mem_nhds h0)
-        filter_upwards [h2] with β hβ
-        simp [hD, hX, Real.sqrt_eq_zero_of_nonpos hβ.le]
-      refine ((hasDerivAt_const α (0 : ℝ)).congr_of_eventuallyEq hev).congr_deriv ?_
+    · refine ((hasDerivAt_const α (0 : ℝ)).congr_of_eventuallyEq (hev h0)).congr_deriv ?_
       simp [Real.sqrt_eq_zero_of_nonpos h0.le]
     · exact absurd (mem_arccos_of_add_cos_eq_zero hα.1 h0) hα.2
-    · exact hasDerivAt_streamFunction_difference ha hb hφ (fun x => hohm x α) h0
+    · exact hasDerivAt_streamFunction_difference ha hb h1 (fun x => hφ x α)
+        (fun x => hohm x α) h0
   have hi := ((integrableOn_surfaceIntegralCos h h1).const_mul b').add
     ((integrableOn_surfaceIntegral h h1).const_mul (η * J Ω))
   have hint : IntervalIntegrable (fun α => -(2 / (a * c)) *
@@ -366,7 +396,9 @@ lemma averaged_ohmsLaw {a b b' η : ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ →
     hderiv hint
   have hends : D Real.pi - D (-Real.pi) = 0 := by
     have h2 : X (-Real.pi) = X Real.pi := by simp [hX]
-    simp only [hD, h2, hper, sub_self]
+    rcases eq_or_ne (X Real.pi) 0 with h3 | h3
+    · simp [hD, h2, h3]
+    · simp only [hD, h2, hper _ h3, hper _ (neg_ne_zero.mpr h3), sub_self]
   rw [hends, intervalIntegral.integral_const_mul, mul_eq_zero, or_iff_right
     (neg_ne_zero.mpr (by positivity)), intervalIntegral.integral_of_le (by linarith),
     integral_add ((integrableOn_surfaceIntegralCos h h1).const_mul b')
@@ -601,15 +633,17 @@ private lemma ae_islandFunction_div_ne {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (α
   exact ae_iff.mpr (by simpa using hfin.measure_zero volume)
 
 /-- **Rutherford's law.** Let the helical flux be `ψ = a x² / 2 - b(t) cos α` with `b(t) > 0`, let
-Ohm's law hold with a current density `J` that is a function of the normalized flux, with the sign
-of `μ₀ J = ∇²ψ`, and let the current in the island give the jump `Δ'` of the logarithmic derivative
-of the perturbed flux outside the island. Then the full width of the island grows at the rate
-`(√2 π / A) (η / μ₀) Δ'`, where `A` is Rutherford's integral. The rate does not depend on the
-width. -/
+Ohm's law hold away from the separatrix with a current density `J` that is a function of the
+normalized flux, with the sign of `μ₀ J = ∇²ψ`, and let the current in the island give the jump `Δ'`
+of the logarithmic derivative of the perturbed flux outside the island. Then the full width of the
+island grows at the rate `(√2 π / A) (η / μ₀) Δ'`, where `A` is Rutherford's integral. The rate does
+not depend on the width. -/
 theorem rutherford_growth {a b' η μ₀ Δ' t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
     (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
-    (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)
-    (hohm : ∀ x α, -(b' * Real.cos α) +
+    (hφ : ∀ x α, islandFunction a (b t) x α ≠ b t →
+      DifferentiableAt ℝ (Function.uncurry φ) (x, α))
+    (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
+    (hohm : ∀ x α, islandFunction a (b t) x α ≠ b t → -(b' * Real.cos α) +
       (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a (b t) x α) α -
         deriv (φ x) α * deriv (fun x => islandFunction a (b t) x α) x) =
           η * J (islandFunction a (b t) x α / b t))

@@ -31,7 +31,8 @@ spatial part of `w`. The equation is in SI units.
 In a fixed inertial frame the particle has the position `x(t)` and the momentum `p(t)` with
 `dp/dt = q (E + v × B)`, where `v = p / (γ m)` and `γ` is the Lorentz factor. Its proper time `τ`
 runs with `dt/dτ = γ`. The worldline `X(τ) = (c t(τ), x(t(τ)))` with the four-velocity
-`u = (γ, p / (m c))` then satisfies the covariant equation. Conversely, every solution of the
+`u = (γ, p / (m c))` then satisfies the covariant equation. The function `t(τ)` is given here, and
+its existence is not proved. Conversely, every solution of the
 covariant equation defines a solution in the frame.
 
 ## ii. Key results

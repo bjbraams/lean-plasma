@@ -5,8 +5,12 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Physlib.Electromagnetism.Dynamics.Basic
+public import Alpha.FluidDynamics.Magnetohydrodynamics.ForceOperator
 public import Mathlib.Analysis.Complex.Basic
+import Alpha.SpaceAndTime.Space.CrossProduct
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
+import Alpha.SpaceAndTime.Time.Derivatives
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 
 # Waves in an ideal conducting fluid
@@ -24,6 +28,10 @@ the wavevector `(kx, 0, kz)`. With the sound speed `a² = γ p / ρ` and the Alf
 Let `h` be the square of the phase speed of the shear wave. The squares of the phase speeds of the
 compressive waves are real and lie on either side of `h`.
 
+The equations for the amplitudes are linked to the force operator of a uniform equilibrium. The
+standing wave `cos (ω t) cos (k ⬝ x) a` satisfies the linearized equation of motion if and only if
+`a` is the velocity amplitude of a mode with the frequency `ω`.
+
 There are also modes of zero frequency. The entropy mode is a perturbation of the density alone. For
 a wavevector perpendicular to the field every perturbation without motion along the wavevector has
 zero frequency if the total pressure is not perturbed.
@@ -35,6 +43,9 @@ zero frequency if the total pressure is not perturbed.
 - `FluidDynamics.slowSpeedSq_le`, `FluidDynamics.le_fastSpeedSq` : The order of the phase speeds.
 - `FluidDynamics.isIdealMHDMode_zero_iff` : The modes of zero frequency for perpendicular
   propagation.
+- `FluidDynamics.forceOperator_planeDisplacement` : The force operator on a plane wave, for any
+  direction of the uniform field and of the wavevector.
+- `FluidDynamics.standingWave_iff` : Modes are solutions of the linearized equation of motion.
 
 ## iii. Table of contents
 
@@ -42,6 +53,7 @@ zero frequency if the total pressure is not perturbed.
 - B. The dispersion relation
 - C. The order of the phase speeds
 - D. Modes of zero frequency
+- E. The force operator on plane waves
 
 ## iv. References
 
@@ -286,5 +298,164 @@ lemma isIdealMHDMode_zero_iff (hρ : ρ ≠ 0) (hkx : kx ≠ 0) :
     constructor <;> simp only [zero_mul, Complex.ofReal_zero, h1, h2, mul_zero, add_zero, neg_zero,
       zero_div, sub_zero]
     linear_combination -kx * h3
+
+/-!
+
+## E. The force operator on plane waves
+
+-/
+
+open InnerProductSpace Matrix Space Time
+
+/-- The phase `k ⬝ x` of a plane wave with the wavevector `k`. -/
+noncomputable def planePhase (k : EuclideanSpace ℝ (Fin 3)) (x : Space) : ℝ := ∑ i, k i * x i
+
+/-- The displacement `cos (k ⬝ x) a`. -/
+noncomputable def planeDisplacement (k a : EuclideanSpace ℝ (Fin 3)) (x : Space) :
+    EuclideanSpace ℝ (Fin 3) := Real.cos (planePhase k x) • a
+
+/-- The restoring force `(k ⨯ (k ⨯ (a ⨯ B))) ⨯ B / μ₀ + γ p (k ⬝ a) k` for a plane wave with the
+wavevector `k` and the amplitude `a` in a uniform fluid with the pressure `p` and the field `B`. -/
+noncomputable def planeWaveForce (𝓕 : FreeSpace) (γ p : ℝ) (B k a : EuclideanSpace ℝ (Fin 3)) :
+    EuclideanSpace ℝ (Fin 3) :=
+  𝓕.μ₀⁻¹ • ((k ⨯ₑ₃ (k ⨯ₑ₃ (a ⨯ₑ₃ B))) ⨯ₑ₃ B) + (γ * p * ⟪k, a⟫_ℝ) • k
+
+/-- The phase of a plane wave has the gradient `k`. -/
+private lemma hasFDerivAt_planePhase (k : EuclideanSpace ℝ (Fin 3)) (x : Space) :
+    HasFDerivAt (planePhase k) (∑ i, k i • fderiv ℝ (fun x : Space => x i) x) x :=
+  HasFDerivAt.fun_sum fun i _ =>
+    (by fun_prop : DifferentiableAt ℝ (fun x : Space => x i) x).hasFDerivAt.const_mul (k i)
+
+/-- The gradient of a function of the phase of a plane wave. -/
+private lemma grad_comp_planePhase {g : ℝ → ℝ} {g' : ℝ} {k : EuclideanSpace ℝ (Fin 3)} {x : Space}
+    (hg : HasDerivAt g g' (planePhase k x)) : ∇ (fun x => g (planePhase k x)) x = g' • k := by
+  have h (i j : Fin 3) : fderiv ℝ (fun x : Space => x i) x (Space.basis j) =
+      if j = i then 1 else 0 := by
+    rw [← Space.deriv_eq, Space.deriv_component]
+  have h1 : HasFDerivAt (fun x => g (planePhase k x)) _ x :=
+    hg.comp_hasFDerivAt x (hasFDerivAt_planePhase k x)
+  ext j
+  rw [grad_apply, Space.deriv_eq, h1.fderiv]
+  simp [h]
+
+/-- The curl of a constant vector times a function of the phase of a plane wave. -/
+private lemma curl_comp_planePhase {g g' : ℝ → ℝ} (hg : ∀ s, HasDerivAt g (g' s) s)
+    (k c : EuclideanSpace ℝ (Fin 3)) :
+    (∇ ⨯ fun x => g (planePhase k x) • c) = fun x => g' (planePhase k x) • (k ⨯ₑ₃ c) := by
+  funext x
+  have hd : Differentiable ℝ fun x => g (planePhase k x) := fun x =>
+    ((hg _).comp_hasFDerivAt x (hasFDerivAt_planePhase k x)).differentiableAt
+  rw [curl_fun_smul hd (differentiable_const c), grad_comp_planePhase (hg _), curl_const,
+    Pi.zero_apply, smul_zero, zero_add, cross_smul_left]
+
+/-- The force operator of a uniform equilibrium multiplies a plane wave by the restoring force. -/
+lemma forceOperator_planeDisplacement (𝓕 : FreeSpace) (γ p : ℝ) (B k a : EuclideanSpace ℝ (Fin 3))
+    (x : Space) : forceOperator 𝓕 γ (fun _ => B) 0 (fun _ => p) (planeDisplacement k a) x =
+      -(Real.cos (planePhase k x) • planeWaveForce 𝓕 γ p B k a) := by
+  have hsin (s : ℝ) : HasDerivAt (fun s => -Real.sin s) (-Real.cos s) s :=
+    (Real.hasDerivAt_sin s).fun_neg
+  have hB₁ : displacementField (fun _ => B) (planeDisplacement k a) =
+      fun x => -Real.sin (planePhase k x) • (k ⨯ₑ₃ (a ⨯ₑ₃ B)) := by
+    simp only [displacementField, planeDisplacement, cross_smul_left]
+    exact curl_comp_planePhase Real.hasDerivAt_cos k _
+  have hp₁ : displacementPressure γ (fun _ => p) (planeDisplacement k a) =
+      fun x => γ * p * ⟪k, a⟫_ℝ * Real.sin (planePhase k x) := by
+    funext x
+    have hd : Differentiable ℝ fun x => Real.cos (planePhase k x) := fun x =>
+      ((Real.hasDerivAt_cos _).comp_hasFDerivAt x (hasFDerivAt_planePhase k x)).differentiableAt
+    have h1 : (∇ ⬝ planeDisplacement k a) x = -Real.sin (planePhase k x) * ⟪k, a⟫_ℝ := by
+      have h2 := div_fun_smul (fun x => Real.cos (planePhase k x)) (fun _ => a) hd
+        (differentiable_const a) x
+      have h3 : (∇ ⬝ fun _ : Space => a) x = 0 := by simp [Space.div, Space.deriv_eq]
+      rw [h3, mul_zero, add_zero, grad_comp_planePhase (Real.hasDerivAt_cos _),
+        real_inner_smul_left] at h2
+      exact h2
+    have h4 : ∇ (fun _ : Space => p) x = 0 := by
+      ext j
+      simp
+    rw [displacementPressure, h1, h4, inner_zero_right]
+    ring
+  have hgrad := grad_comp_planePhase (k := k) (x := x)
+    ((Real.hasDerivAt_sin (planePhase k x)).const_mul (γ * p * ⟪k, a⟫_ℝ))
+  rw [forceOperator, linearizedForce, hB₁, hp₁, hgrad, curl_comp_planePhase hsin, Pi.zero_apply,
+    planeWaveForce]
+  have hz (v : EuclideanSpace ℝ (Fin 3)) : (0 : EuclideanSpace ℝ (Fin 3)) ⨯ₑ₃ v = 0 := by simp
+  rw [hz, add_zero, cross_smul_left]
+  module
+
+/-- The restoring force for the field `B` along the third axis and the wavevector `(kx, 0, kz)`. -/
+private lemma planeWaveForce_eq (hρ : ρ ≠ 0) (a : EuclideanSpace ℝ (Fin 3)) :
+    planeWaveForce 𝓕 γ p !₂[0, 0, B] !₂[kx, 0, kz] a = ρ •
+      !₂[kx * soundSpeedSq γ p ρ * (kx * a 0 + kz * a 2) +
+          (kx ^ 2 + kz ^ 2) * alfvenSpeedSq 𝓕 B ρ * a 0,
+        kz ^ 2 * alfvenSpeedSq 𝓕 B ρ * a 1,
+        kz * soundSpeedSq γ p ρ * (kx * a 0 + kz * a 2)] := by
+  have hμ := 𝓕.μ₀_ne_zero
+  refine ext_three ?_ ?_ ?_ <;>
+  simp only [planeWaveForce, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, cross_apply_zero,
+    cross_apply_one, cross_apply_two, inner_eq_three, soundSpeedSq, alfvenSpeedSq,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] <;>
+  field_simp <;> ring
+
+/-- The standing wave `cos (ω t) cos (k ⬝ x) a` satisfies the linearized equation of motion
+`ρ ∂²ξ/∂t² = F ξ` of a uniform fluid if and only if `a` is the velocity amplitude of a mode with the
+frequency `ω`. The magnetic field is along the third axis and the wavevector is `(kx, 0, kz)`. -/
+lemma standingWave_iff (hρ : ρ ≠ 0) {ω : ℝ} (hω : ω ≠ 0) (a : EuclideanSpace ℝ (Fin 3)) :
+    (∀ (t : Time) (x : Space),
+      ρ • ∂ₜ (fun t => ∂ₜ (fun t : Time =>
+        Real.cos (ω * t.val) • planeDisplacement !₂[kx, 0, kz] a x) t) t =
+      forceOperator 𝓕 γ (fun _ => !₂[0, 0, B]) 0 (fun _ => p)
+        (planeDisplacement !₂[kx, 0, kz] (Real.cos (ω * t.val) • a)) x) ↔
+      ∃ ρ₁ p₁ b, IsIdealMHDMode 𝓕 γ p ρ B kx kz ω ρ₁ p₁ (fun i => (a i : ℂ)) b := by
+  have hω' : (ω : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω
+  have hin (s : ℝ) : HasDerivAt (fun s => ω * s) ω s := by simpa using (hasDerivAt_id s).const_mul ω
+  have hd1 (c : EuclideanSpace ℝ (Fin 3)) (t : Time) :
+      ∂ₜ (fun t : Time => Real.cos (ω * t.val) • c) t = (-Real.sin (ω * t.val) * ω) • c :=
+    Time.deriv_comp_val ((hin _).cos.smul_const c)
+  have hd2 (c : EuclideanSpace ℝ (Fin 3)) (t : Time) :
+      ∂ₜ (fun t : Time => (-Real.sin (ω * t.val) * ω) • c) t =
+        (-(Real.cos (ω * t.val) * ω) * ω) • c :=
+    Time.deriv_comp_val (((hin _).sin.fun_neg.mul_const ω).smul_const c)
+  have hlin (c : ℝ) : planeWaveForce 𝓕 γ p !₂[0, 0, B] !₂[kx, 0, kz] (c • a) =
+      c • planeWaveForce 𝓕 γ p !₂[0, 0, B] !₂[kx, 0, kz] a := by
+    simp only [planeWaveForce, cross_smul_left, cross_smul_right, inner_smul_right]
+    module
+  -- The equation of motion is an equation for the amplitude.
+  have key : (∀ (t : Time) (x : Space),
+      ρ • ∂ₜ (fun t => ∂ₜ (fun t : Time =>
+        Real.cos (ω * t.val) • planeDisplacement !₂[kx, 0, kz] a x) t) t =
+      forceOperator 𝓕 γ (fun _ => !₂[0, 0, B]) 0 (fun _ => p)
+        (planeDisplacement !₂[kx, 0, kz] (Real.cos (ω * t.val) • a)) x) ↔
+      (ρ * ω ^ 2) • a = planeWaveForce 𝓕 γ p !₂[0, 0, B] !₂[kx, 0, kz] a := by
+    simp only [hd1, hd2, forceOperator_planeDisplacement, hlin, planeDisplacement]
+    constructor
+    · intro h
+      have h1 := h 0 0
+      simp only [planePhase, Space.zero_apply, Time.zero_val, mul_zero, Finset.sum_const_zero,
+        Real.cos_zero, one_smul, one_mul] at h1
+      rw [← neg_inj, ← h1]
+      module
+    · intro h t x
+      rw [← h]
+      module
+  rw [key, planeWaveForce_eq hρ, mul_smul, (smul_right_injective _ hρ).eq_iff]
+  have hcast : ω ^ 2 • a = !₂[kx * soundSpeedSq γ p ρ * (kx * a 0 + kz * a 2) +
+          (kx ^ 2 + kz ^ 2) * alfvenSpeedSq 𝓕 B ρ * a 0,
+        kz ^ 2 * alfvenSpeedSq 𝓕 B ρ * a 1, kz * soundSpeedSq γ p ρ * (kx * a 0 + kz * a 2)] ↔
+      ω ^ 2 * a 0 = kx * soundSpeedSq γ p ρ * (kx * a 0 + kz * a 2) +
+          (kx ^ 2 + kz ^ 2) * alfvenSpeedSq 𝓕 B ρ * a 0 ∧
+        ω ^ 2 * a 1 = kz ^ 2 * alfvenSpeedSq 𝓕 B ρ * a 1 ∧
+          ω ^ 2 * a 2 = kz * soundSpeedSq γ p ρ * (kx * a 0 + kz * a 2) :=
+    ⟨fun h => ⟨by simpa using congrArg (fun v => v 0) h, by simpa using congrArg (fun v => v 1) h,
+      by simpa using congrArg (fun v => v 2) h⟩, fun ⟨h0, h1, h2⟩ =>
+        ext_three (by simpa using h0) (by simpa using h1) (by simpa using h2)⟩
+  rw [hcast]
+  constructor
+  · rintro ⟨h0, h1, h2⟩
+    exact exists_idealMHDMode_of_velocity hρ hω' (by exact_mod_cast h1) (by exact_mod_cast h0)
+      (by exact_mod_cast h2)
+  · rintro ⟨ρ₁, p₁, b, h⟩
+    obtain ⟨h1, h0, h2⟩ := h.velocity_equations hρ
+    exact ⟨by exact_mod_cast h0, by exact_mod_cast h1, by exact_mod_cast h2⟩
 
 end FluidDynamics

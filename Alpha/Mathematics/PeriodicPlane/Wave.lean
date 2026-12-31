@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Mathematics.ForMathlib.PeriodicPlane
+public import Alpha.Mathematics.PeriodicPlane.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 

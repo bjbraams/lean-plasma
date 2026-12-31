@@ -42,6 +42,8 @@ both cases, and the magnetic field is then static. The fields of static potentia
   static electric potential.
 - `ChargedParticle.IsSolution.energy_conserved_ofStaticPotentials` : The energy is constant in the
   fields of a static scalar potential and a static vector potential.
+- `ChargedParticle.IsSolution.norm_velocity_le` : The bound on the speed if the potential energy has
+  a lower bound.
 
 ## iii. Table of contents
 
@@ -173,6 +175,20 @@ lemma energy_conserved_ofStaticPotentials {c : SpeedOfLight} {A : Space → Eucl
     S.energy φ (x t) (∂ₜᵥ x t) = S.energy φ (x t') (∂ₜᵥ x t') := by
   rw [ElectromagneticPotential.ofStaticPotentials_electricField] at h
   exact h.energy_conserved hφ t t'
+
+/-- In a static electric potential the speed is bounded by the energy if the potential energy has
+the lower bound `U`. -/
+lemma norm_velocity_le (hφ : ∀ t, DifferentiableAt ℝ φ (x t))
+    (h : S.IsSolution (fun _ => -∇ φ) B x) {U : ℝ}
+    (hU : ∀ x, U ≤ S.charge * φ x) (t₀ t : Time) :
+    ‖∂ₜᵥ x t‖ ≤ √(2 * (S.kineticEnergy (∂ₜᵥ x t₀) + S.charge * φ (x t₀) - U) / S.mass) := by
+  have hm := S.mass_pos
+  have h1 := h.energy_conserved hφ t t₀
+  have h2 := hU (x t)
+  rw [energy, energy, kineticEnergy, potentialEnergy, potentialEnergy] at h1
+  refine Real.le_sqrt_of_sq_le ?_
+  rw [le_div_iff₀ hm]
+  linarith
 
 end IsSolution
 

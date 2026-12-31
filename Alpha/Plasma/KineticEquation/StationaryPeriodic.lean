@@ -5,10 +5,12 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.Species.PlasmaFrequency
+public import Alpha.ClassicalMechanics.ChargedParticle.Energy
+public import Alpha.KineticTheory.Maxwellian.Basic
 public import Mathlib.Algebra.Module.ZLattice.Basic
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
-import Mathlib.Analysis.Calculus.DerivativeTest
+import Alpha.SpaceAndTime.Space.Derivatives.Laplacian
 /-!
 
 # Stationary distributions that decrease with energy
@@ -17,32 +19,35 @@ Distributions that decrease with the energy do not sustain a periodic potential.
 
 ## i. Overview
 
-In a stationary electrostatic plasma each distribution function may be a function `G` of the
-particle energy `m |v|² / 2 + q φ`. If every `G` is decreasing, the charge density is a decreasing
-function of the potential `φ`. On a periodic domain with a uniform background charge Poisson's
-equation then has no solution that varies in space, because `φ` would have to be at most its minimum
-at a point where it is largest.
+In a stationary electrostatic plasma the distribution function of a species may be a function `G` of
+the particle energy `m |v|² / 2 + q φ`. If every `G` is decreasing, the charge density is a
+decreasing function of the potential `φ`. On a periodic domain with a uniform background charge
+Poisson's equation then has no solution that varies in space, because `φ` would have to be at most
+its minimum at a point where it is largest. The result applies to species in thermal equilibrium,
+where `G` is the exponential function `C exp (-ε / (k_B T))`. The species may have different
+temperatures.
 
 Equilibria of this kind that vary in space need an external potential, a background that is not
-uniform or distribution functions that increase with energy in some range.
+uniform or distribution functions that do not decrease with energy in some range.
 
 ## ii. Key results
 
+- `ClassicalMechanics.ChargedParticle.energyDistribution` : The velocity distribution at a position
+  if the distribution function depends on the energy only.
 - `Plasma.numberDensityOfEnergy_strictAnti` : The density is a decreasing function of the potential
   energy.
-- `Plasma.chargeDensityOfPotential_strictAnti` : The charge density is a decreasing function of the
-  potential.
-- `Plasma.laplacian_nonpos_of_isMaxOn` : The Laplacian is not positive at a maximum.
-- `Plasma.eq_const_of_poisson_of_strictAnti` : A periodic solution of Poisson's equation with such a
-  charge density is constant.
-- `Plasma.potential_eq_const_of_energyDistributions` : The result for distribution functions that
+- `Plasma.eq_const_of_poisson_of_strictAnti` : A periodic solution of Poisson's equation is constant
+  if the charge density is a decreasing function of the potential.
+- `Plasma.potential_eq_const_of_energyDistribution` : The result for distribution functions that
   decrease with energy.
+- `Plasma.potential_eq_const_of_thermal` : The result for species in thermal equilibrium.
 
 ## iii. Table of contents
 
-- A. The charge density as a function of the potential
-- B. The Laplacian at a maximum
-- C. Periodic solutions
+- A. Distribution functions of the energy
+- B. The density as a function of the potential
+- C. Periodic solutions of Poisson's equation
+- D. Species in thermal equilibrium
 
 ## iv. References
 
@@ -51,37 +56,54 @@ uniform or distribution functions that increase with energy in some range.
 
 @[expose] public section
 
+open Space MeasureTheory Electromagnetism KineticTheory KineticTheory.VelocityDistribution
+
+/-!
+
+## A. Distribution functions of the energy
+
+-/
+
+/-- The velocity distribution `v ↦ G (m |v|² / 2 + q φ(x))` at the position `x` in the electric
+potential `φ`, if the distribution function depends only on the energy of the particle. -/
+noncomputable def ClassicalMechanics.ChargedParticle.energyDistribution (s : ChargedParticle)
+    (G : ℝ → ℝ) (φ : Space → ℝ) (x : Space) : VelocityDistribution :=
+  fun v => G (s.energy φ x v)
+
 namespace Plasma
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
 
-open Space MeasureTheory Electromagnetism
-
 /-!
 
-## A. The charge density as a function of the potential
+## B. The density as a function of the potential
 
 -/
 
 /-- The density of particles with the distribution function `G (m |v|² / 2 + w)` where the potential
 energy is `w`. -/
 noncomputable def numberDensityOfEnergy (s : ChargedParticle) (G : ℝ → ℝ) (w : ℝ) : ℝ :=
-  ∫ v : EuclideanSpace ℝ (Fin 3), G (s.mass * ‖v‖ ^ 2 / 2 + w)
+  density fun v => G (s.kineticEnergy v + w)
+
+/-- The density at a position depends on the potential energy at the position only. -/
+lemma density_energyDistribution (s : ChargedParticle) (G : ℝ → ℝ) (φ : Space → ℝ) (x : Space) :
+    density (s.energyDistribution G φ x) = numberDensityOfEnergy s G (s.charge * φ x) := rfl
 
 /-- If the distribution function decreases with energy, the density is a decreasing function of the
 potential energy. -/
 lemma numberDensityOfEnergy_strictAnti {s : ChargedParticle} {G : ℝ → ℝ} (hG : StrictAnti G)
-    (hint : ∀ w, Integrable fun v : EuclideanSpace ℝ (Fin 3) => G (s.mass * ‖v‖ ^ 2 / 2 + w)) :
+    (hint : ∀ w, Integrable fun v : EuclideanSpace ℝ (Fin 3) => G (s.kineticEnergy v + w)) :
     StrictAnti (numberDensityOfEnergy s G) := by
   intro w₁ w₂ hw
   have hlt (v : EuclideanSpace ℝ (Fin 3)) :
-      G (s.mass * ‖v‖ ^ 2 / 2 + w₂) < G (s.mass * ‖v‖ ^ 2 / 2 + w₁) := hG (by linarith)
+      G (s.kineticEnergy v + w₂) < G (s.kineticEnergy v + w₁) := hG (by linarith)
   refine sub_pos.mp ?_
-  rw [numberDensityOfEnergy, numberDensityOfEnergy, ← integral_sub (hint w₁) (hint w₂),
+  rw [numberDensityOfEnergy, numberDensityOfEnergy, density, density,
+    ← integral_sub (hint w₁) (hint w₂),
     integral_pos_iff_support_of_nonneg (fun v => (sub_pos.mpr (hlt v)).le)
       ((hint w₁).sub (hint w₂))]
   have hsupp : (Function.support fun v : EuclideanSpace ℝ (Fin 3) =>
-      G (s.mass * ‖v‖ ^ 2 / 2 + w₁) - G (s.mass * ‖v‖ ^ 2 / 2 + w₂)) = Set.univ :=
+      G (s.kineticEnergy v + w₁) - G (s.kineticEnergy v + w₂)) = Set.univ :=
     Set.eq_univ_of_forall fun v => (sub_pos.mpr (hlt v)).ne'
   rw [hsupp]
   exact Measure.measure_univ_pos.mpr (NeZero.ne _)
@@ -98,7 +120,7 @@ decreasing function of the potential. -/
 lemma chargeDensityOfPotential_strictAnti [Nonempty ι] {s : ι → ChargedParticle} {G : ι → ℝ → ℝ}
     (hq : ∀ i, (s i).charge ≠ 0) (hG : ∀ i, StrictAnti (G i))
     (hint : ∀ i w, Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
-      G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) : StrictAnti (chargeDensityOfPotential s G) := by
+      G i ((s i).kineticEnergy v + w)) : StrictAnti (chargeDensityOfPotential s G) := by
   intro φ₁ φ₂ hφ
   refine Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => ?_
   have h := numberDensityOfEnergy_strictAnti (hG i) (hint i)
@@ -108,68 +130,7 @@ lemma chargeDensityOfPotential_strictAnti [Nonempty ι] {s : ι → ChargedParti
 
 /-!
 
-## B. The Laplacian at a maximum
-
--/
-
-/-- The second derivative of a function of one variable is not positive at a maximum. -/
-private lemma deriv_deriv_nonpos_of_isMax {g : ℝ → ℝ} (hg : Continuous g) {a : ℝ}
-    (hmax : ∀ t, g t ≤ g a) : deriv (deriv g) a ≤ 0 := by
-  by_contra! h
-  have hloc : IsLocalMax g a := Filter.Eventually.of_forall hmax
-  have hmin := isLocalMin_of_deriv_deriv_pos h hloc.deriv_eq_zero hg.continuousAt
-  have hconst : g =ᶠ[nhds a] fun _ => g a := by
-    filter_upwards [hmin] with t ht
-    exact le_antisymm (hmax t) ht
-  have h2 : deriv (deriv g) a = 0 := by
-    rw [hconst.deriv.deriv_eq]
-    simp
-  exact h.ne' h2
-
-/-- A derivative in space as a derivative along a line. -/
-private lemma deriv_line {f : Space → ℝ} (hf : Differentiable ℝ f) (x : Space) (i : Fin 3) (t : ℝ) :
-    deriv (fun t : ℝ => f (x + t • basis i)) t = ∂[i] f (x + t • basis i) := by
-  have hl : HasDerivAt (fun t : ℝ => x + t • basis i) (basis i : Space) t := by
-    simpa using ((hasDerivAt_id t).smul_const (basis i : Space)).const_add x
-  rw [Space.deriv_eq]
-  exact ((hf _).hasFDerivAt.comp_hasDerivAt t hl).deriv
-
-/-- The Laplacian of a function is not positive at a maximum of the function. -/
-lemma laplacian_nonpos_of_isMaxOn {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) {x : Space}
-    (hmax : ∀ y, φ y ≤ φ x) : Δ φ x ≤ 0 := by
-  simp only [laplacian, Space.div, Space.grad_apply]
-  refine Finset.sum_nonpos fun i _ => ?_
-  have hd := hφ.differentiable two_ne_zero
-  have hdi : Differentiable ℝ (∂[i] φ) := by
-    have h1 : ContDiff ℝ 1 fun x => fderiv ℝ φ x (basis i) :=
-      (hφ.fderiv_right (by norm_num)).clm_apply contDiff_const
-    exact h1.differentiable one_ne_zero
-  have h := deriv_deriv_nonpos_of_isMax (g := fun t : ℝ => φ (x + t • basis i))
-    (hφ.continuous.comp (by fun_prop)) (a := 0) (fun t => by
-      rw [zero_smul, add_zero]
-      exact hmax _)
-  have h1 : deriv (fun t : ℝ => φ (x + t • basis i)) = fun t : ℝ => ∂[i] φ (x + t • basis i) :=
-    funext fun t => deriv_line hd x i t
-  rw [h1, deriv_line hdi, zero_smul, add_zero] at h
-  exact h
-
-/-- The Laplacian of a function is not negative at a minimum of the function. -/
-lemma laplacian_nonneg_of_isMinOn {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ) {x : Space}
-    (hmin : ∀ y, φ x ≤ φ y) : 0 ≤ Δ φ x := by
-  have h := laplacian_nonpos_of_isMaxOn (φ := fun x => -φ x) hφ.neg (x := x)
-    fun y => neg_le_neg (hmin y)
-  have hneg : Δ (fun x => -φ x) x = -Δ φ x := by
-    have hd (f : Space → ℝ) (i : Fin 3) : ∂[i] (fun x => -f x) = fun x => -∂[i] f x := by
-      funext y
-      rw [Space.deriv_eq, fderiv_fun_neg, Space.deriv_eq]
-      rfl
-    simp only [laplacian, Space.div, Space.grad_apply, hd, Finset.sum_neg_distrib]
-  rw [hneg] at h
-  linarith
-
-/-!
-
-## C. Periodic solutions
+## C. Periodic solutions of Poisson's equation
 
 -/
 
@@ -203,23 +164,67 @@ lemma eq_const_of_poisson_of_strictAnti {κ : Type*} [Finite κ] (b : Module.Bas
   have hy (z : Space) : φ y ≤ φ z := neg_le_neg_iff.mp (hy' z)
   have h1 : 0 ≤ ρ (φ x) := by
     rw [← hP]
-    nlinarith [laplacian_nonpos_of_isMaxOn hφ hx]
+    nlinarith [laplacian_nonpos_of_forall_le hφ hx]
   have h2 : ρ (φ y) ≤ 0 := by
     rw [← hP]
-    nlinarith [laplacian_nonneg_of_isMinOn hφ hy]
+    nlinarith [laplacian_nonneg_of_forall_le hφ hy]
   have hxy : φ x ≤ φ y := hρ.le_iff_ge.mp (h2.trans h1)
   exact ⟨φ y, fun z => le_antisymm ((hx z).trans hxy) (hy z)⟩
 
 /-- In a stationary periodic plasma with a uniform background charge density `ρ₀` the potential is
 constant if the distribution function of every species decreases with energy. -/
-lemma potential_eq_const_of_energyDistributions [Nonempty ι] {κ : Type*} [Finite κ]
+lemma potential_eq_const_of_energyDistribution [Nonempty ι] {κ : Type*} [Finite κ]
     (b : Module.Basis κ ℝ Space) (𝓕 : FreeSpace) {s : ι → ChargedParticle} {G : ι → ℝ → ℝ}
     (hq : ∀ i, (s i).charge ≠ 0) (hG : ∀ i, StrictAnti (G i))
     (hint : ∀ i w, Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
-      G i ((s i).mass * ‖v‖ ^ 2 / 2 + w)) {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ)
+      G i ((s i).kineticEnergy v + w)) {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ)
     (hper : ∀ a ∈ Submodule.span ℤ (Set.range b), ∀ x, φ (x + a) = φ x) {ρ₀ : ℝ}
-    (hP : ∀ x, -𝓕.ε₀ * Δ φ x = chargeDensityOfPotential s G (φ x) + ρ₀) : ∃ c, ∀ x, φ x = c :=
+    (hP : ∀ x, -𝓕.ε₀ * Δ φ x =
+      ∑ i, (s i).charge * density ((s i).energyDistribution (G i) φ x) + ρ₀) :
+    ∃ c, ∀ x, φ x = c :=
   eq_const_of_poisson_of_strictAnti b 𝓕 hφ hper
     ((chargeDensityOfPotential_strictAnti hq hG hint).add_const ρ₀) hP
+
+/-!
+
+## D. Species in thermal equilibrium
+
+-/
+
+/-- The function `C exp (-ε / (k_B T))` of the kinetic energy plus a constant is a Maxwellian. -/
+private lemma exp_energy_eq_maxwellian (s : ChargedParticle) (kB : BoltzmannConstant)
+    {T : Temperature} (hT : 0 < (T : ℝ)) (C w : ℝ) :
+    (fun v => C * Real.exp (-(s.kineticEnergy v + w) / (kB * T))) =
+      maxwellian s.mass kB T (C * Real.exp (-w / (kB * T)) *
+        (√Real.pi * thermalSpeed s.mass kB T) ^ 3) 0 := by
+  funext v
+  have hv := (thermalSpeed_pos s.mass_pos kB T hT).ne'
+  have hk : (kB : ℝ) * T ≠ 0 := (mul_pos kB.val_pos hT).ne'
+  have hm := s.mass_ne_zero
+  have he : -(s.kineticEnergy v + w) / (kB * T) =
+      -w / (kB * T) + -(‖v - 0‖ ^ 2 / thermalSpeed s.mass kB T ^ 2) := by
+    rw [thermalSpeed_sq s.mass_pos, kineticEnergy, sub_zero]
+    field_simp
+    ring
+  rw [maxwellian_apply, he, Real.exp_add, mul_div_cancel_right₀ _ (by positivity)]
+  ring
+
+/-- In a stationary periodic plasma with a uniform background charge density `ρ₀` the potential is
+constant if the distribution function of every species is `C exp (-ε / (k_B T))` with the particle
+energy `ε`. The temperatures `T i` of the species may be different. -/
+lemma potential_eq_const_of_thermal [Nonempty ι] {κ : Type*} [Finite κ]
+    (b : Module.Basis κ ℝ Space) (𝓕 : FreeSpace) (kB : BoltzmannConstant)
+    {s : ι → ChargedParticle} {T : ι → Temperature} {C : ι → ℝ} (hq : ∀ i, (s i).charge ≠ 0)
+    (hT : ∀ i, 0 < (T i : ℝ)) (hC : ∀ i, 0 < C i) {φ : Space → ℝ} (hφ : ContDiff ℝ 2 φ)
+    (hper : ∀ a ∈ Submodule.span ℤ (Set.range b), ∀ x, φ (x + a) = φ x) {ρ₀ : ℝ}
+    (hP : ∀ x, -𝓕.ε₀ * Δ φ x = ∑ i, (s i).charge * density ((s i).energyDistribution
+      (fun ε => C i * Real.exp (-ε / (kB * T i))) φ x) + ρ₀) : ∃ c, ∀ x, φ x = c := by
+  refine potential_eq_const_of_energyDistribution b 𝓕 hq (fun i ε₁ ε₂ hε => ?_)
+    (fun i w => ?_) hφ hper hP
+  · have hk : 0 < (kB : ℝ) * T i := mul_pos kB.val_pos (hT i)
+    exact mul_lt_mul_of_pos_left
+      (Real.exp_lt_exp.mpr (div_lt_div_of_pos_right (neg_lt_neg hε) hk)) (hC i)
+  · rw [exp_energy_eq_maxwellian (s i) kB (hT i)]
+    exact integrable_maxwellian (s i).mass_pos kB (hT i)
 
 end Plasma

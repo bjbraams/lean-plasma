@@ -30,8 +30,8 @@ With `Q = ∇ ⨯ (ξ ⨯ B)` the energy is
 
 `δW = 1/2 ∫ (Q² / μ₀ - ξ ⬝ (J ⨯ Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ + γ p (∇ ⬝ ξ)²)`.
 
-A component of `ξ` along the field changes only the last term. For a displacement perpendicular to
-the field the integrand is the sum of five terms:
+A component of `ξ` along the field changes only the last term after the integration. For a
+displacement perpendicular to the field the integrand is the sum of five terms:
 
 * `Q_⊥² / μ₀`, the bending of field lines;
 * `B² (∇ ⬝ ξ + 2 ξ ⬝ κ)² / μ₀`, the compression of the magnetic field, where `κ` is the curvature of
@@ -364,13 +364,18 @@ lemma integral_box_forceOperator_symm (h : IsStaticEquilibrium 𝓕 B J p) (hB :
 
 -/
 
-/-- The part of the density of twice the potential energy of a displacement `ξ` that does not depend
-on the compressibility of the plasma, `Q² / μ₀ - ξ ⬝ (J ⨯ Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ`. -/
-noncomputable def _root_.FluidDynamics.fluidEnergyDensity (𝓕 : FreeSpace)
+end IsStaticEquilibrium
+
+/-- The integrand `Q² / μ₀ - ξ ⬝ (J ⨯ Q) + (ξ ⬝ ∇p) ∇ ⬝ ξ` of the potential energy of a displacement
+`ξ`, without the term from the compression of the plasma. The potential energy contains the integral
+with a factor `1/2`. -/
+noncomputable def fluidEnergyDensity (𝓕 : FreeSpace)
     (B J : Space → EuclideanSpace ℝ (Fin 3)) (p : Space → ℝ)
     (ξ : Space → EuclideanSpace ℝ (Fin 3)) (x : Space) : ℝ :=
   𝓕.μ₀⁻¹ * ⟪displacementField B ξ x, displacementField B ξ x⟫_ℝ -
     ⟪ξ x, J x ⨯ₑ₃ displacementField B ξ x⟫_ℝ + ⟪ξ x, ∇ p x⟫_ℝ * (∇ ⬝ ξ) x
+
+namespace IsStaticEquilibrium
 
 /-- The potential energy `δW = -1/2 ∫ ξ ⬝ F ξ` of a displacement tangent to the walls of a box. -/
 lemma integral_box_inner_forceOperator_self (h : IsStaticEquilibrium 𝓕 B J p)

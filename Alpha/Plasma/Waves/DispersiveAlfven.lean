@@ -17,8 +17,8 @@ Shear waves with a short wavelength across the field have a parallel electric fi
 ## i. Overview
 
 The shear wave of an ideal conducting fluid has no electric field along the magnetic field. A
-parallel field arises if the wavelength across the magnetic field is short. It is calculated here
-from a two-fluid model of low frequency in a uniform plasma with singly charged cold ions of mass
+parallel field arises if the wavelength across the magnetic field is short. It is calculated here in
+a reduced two-fluid model of low frequency in a uniform plasma with singly charged cold ions of mass
 `m_i`, electrons of charge `q` and mass `m`, density `n` and magnetic field `B`.
 
 The perturbations vary as `exp (i (k_⊥ x + k_∥ z - ω t))`. The fields are given by the potential `φ`
@@ -27,6 +27,8 @@ excludes the compression of the magnetic field and is valid for a small ratio of
 magnetic pressure. The parallel current is carried by the electrons, `J = q n u`, and satisfies
 `k_⊥² A = μ₀ J`. The ions have the polarization current across the magnetic field, which balances
 the divergence of the parallel current. This assumes a frequency far below the ion gyrofrequency.
+These relations between the amplitudes are assumed. They are not derived from the equations of the
+two fluids.
 
 The electrons are described in two separate orderings.
 

@@ -28,6 +28,12 @@ The first formula is the Bohm–Gross dispersion relation. The second is the rat
 The rate is smaller than every power of `d`, so the error `O(d⁴)` of the first formula says nothing
 about it. The error of the second formula is relative to the rate, and the sign of `Im ω` follows.
 
+The dielectric function is the one of the linearized equations only for `Im ω > 0`. A zero of its
+continuation with `Im ω < 0` is not a solution of these equations with the frequency `ω`. It gives a
+term `exp (-i ω t)` in the field at long times, by the theorem in
+`Alpha.Plasma.Waves.LandauAsymptotics`. That this term dominates for small `d` would require that
+the other zeros have a larger damping rate, which is not proved here.
+
 The constants in the error bounds do not depend on the species, its density or its temperature.
 Only one species responds to the wave. The other species are a fixed neutralizing background.
 

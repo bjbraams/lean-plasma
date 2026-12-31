@@ -235,7 +235,8 @@ lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpac
     {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {μ₀ P' G' η ψ₀ : ℝ} {R φ Z J : ℝ → ℝ → ℝ}
     {v E : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
     (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hμ : μ₀ ≠ 0) (hη : η ≠ 0)
-    (hB : Differentiable ℝ B) (hψ : Differentiable ℝ (Function.uncurry ψ))
+    (hB : ∀ θ ζ, DifferentiableAt ℝ B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)))
+    (hψ : ∀ θ ζ, DifferentiableAt ℝ (Function.uncurry ψ) (R θ ζ, Z θ ζ))
     (hR : ∀ θ ζ, 0 < R θ ζ) (hsurface : ∀ θ ζ, ψ (R θ ζ) (Z θ ζ) = ψ₀) (hG : HasDerivAt G G' ψ₀)
     (hGS : ∀ θ ζ, gradShafranovOperator ψ (R θ ζ) (Z θ ζ) =
       -(μ₀ * R θ ζ ^ 2 * P') - G ψ₀ * G')
@@ -262,9 +263,9 @@ lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpac
           1 / surfaceAverage J
             (fun θ ζ => ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2)))) := by
   have hψR (θ ζ : ℝ) : DifferentiableAt ℝ (fun r => ψ r (Z θ ζ)) (R θ ζ) :=
-    (hasDerivAt_fst_of_uncurry hψ (R θ ζ) (Z θ ζ)).differentiableAt
+    (hψ θ ζ).comp (R θ ζ) (f := fun r => (r, Z θ ζ)) (by fun_prop)
   have hψZ (θ ζ : ℝ) : DifferentiableAt ℝ (ψ (R θ ζ)) (Z θ ζ) :=
-    (hasDerivAt_snd_of_uncurry hψ (R θ ζ) (Z θ ζ)).differentiableAt
+    (hψ θ ζ).comp (Z θ ζ) (f := fun z => (R θ ζ, z)) (by fun_prop)
   have hG' (θ ζ : ℝ) : HasDerivAt G G' (ψ (R θ ζ) (Z θ ζ)) := by rwa [hsurface]
   have hGS' (θ ζ : ℝ) : gradShafranovOperator ψ (R θ ζ) (Z θ ζ) =
       -(μ₀ * R θ ζ ^ 2 * P') - G (ψ (R θ ζ) (Z θ ζ)) * G' := by rw [hsurface, hGS]
@@ -274,7 +275,7 @@ lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpac
   · have h1 (θ ζ : ℝ) : (G ψ₀ * P' / ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 +
         G' / μ₀) * ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 =
           η⁻¹ * ⟪E θ ζ, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ := by
-      have h2 := h.curl_inner (φ := φ θ ζ) (hR θ ζ) (hB _) (hG' θ ζ) (hψR θ ζ) (hψZ θ ζ)
+      have h2 := h.curl_inner (φ := φ θ ζ) (hR θ ζ) (hB θ ζ) (hG' θ ζ) (hψR θ ζ) (hψZ θ ζ)
         (hGS' θ ζ)
       have h3 := congrArg
         (fun w => ⟪w, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ) (hohm θ ζ)
@@ -291,7 +292,7 @@ lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpac
   · have h1 := congrArg (fun w => ⟪azimuthalUnit (φ θ ζ), w⟫_ℝ) (hohm θ ζ)
     simp only [inner_add_right, hEφ, zero_add] at h1
     rw [real_inner_smul_right] at h1
-    rw [h.radialFlow_pointwise hμ (hR θ ζ) (hB _) (hG' θ ζ) (hψR θ ζ) (hGS' θ ζ) h1, hsurface]
+    rw [h.radialFlow_pointwise hμ (hR θ ζ) (hB θ ζ) (hG' θ ζ) (hψR θ ζ) (hGS' θ ζ) h1, hsurface]
     ring
 
 /-!

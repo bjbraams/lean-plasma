@@ -24,23 +24,25 @@ and the integral over phase space changes only by the flux through the boundary.
 The flux does not contribute in three cases, which are stated separately. The distribution function
 vanishes at large distances, it is periodic in space, or particles are reflected specularly at the
 walls of a box. The function `G` is continuously differentiable with `G 0 = 0`, and the velocities
-are bounded. This excludes the entropy with `G(f) = -f log f`, which is not differentiable at
-`f = 0`. For functions `G` that are not differentiable see
-`KineticTheory.IsVlasovSolution.integral_comp_eq`.
+are bounded at every time. This excludes the entropy with `G(f) = -f log f`, which is not
+differentiable at `f = 0`. For functions `G` that are not differentiable see
+`ClassicalMechanics.ChargedParticle.IsVlasovSolution.integral_comp_eq`.
 
 ## ii. Key results
 
-- `KineticTheory.IsVlasovSolution.casimir_continuity` : The equation of continuity for `G(f)`.
-- `KineticTheory.IsVlasovSolution.casimir_of_boundedSupport` : Solutions with bounded support.
-- `KineticTheory.IsVlasovSolution.casimir_of_periodic` : Periodic solutions.
-- `KineticTheory.IsVlasovSolution.casimir_of_specularReflection` : Solutions with specular
-  reflection.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_continuity` : The equation of
+  continuity for `G(f)`.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_boundedSupport` : Solutions with
+  bounded support.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_periodic` : Periodic solutions.
+- `ClassicalMechanics.ChargedParticle.IsVlasovSolution.casimir_of_specularReflection` : Solutions
+  with specular reflection.
 
 ## iii. Table of contents
 
-- A. The equation of continuity
+- A. The density and the flux of a function of the distribution function
 - B. Integrals over a box
-- C. The three conservation laws
+- C. The equation of continuity and the conservation laws
 
 ## iv. References
 
@@ -50,16 +52,16 @@ are bounded. This excludes the entropy with `G(f) = -f log f`, which is not diff
 @[expose] public section
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
-open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
+open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory Topology
     KineticTheory.VelocityDistribution
 
 namespace KineticTheory
 
-variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {G : ℝ → ℝ}
+variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ} {G : ℝ → ℝ}
 
 /-!
 
-## A. The equation of continuity
+## A. The density and the flux of a function of the distribution function
 
 -/
 
@@ -67,6 +69,7 @@ variable {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {
 lemma HasBoundedVelocities.comp (hf : HasBoundedVelocities f R) (hG : ContDiff ℝ 1 G)
     (hG0 : G 0 = 0) : HasBoundedVelocities (fun t x v => G (f t x v)) R where
   contDiff := hG.comp hf.contDiff
+  continuous_limit := hf.continuous_limit
   eq_zero t x v hv := by rw [hf.eq_zero t x v hv, hG0]
 
 /-- The density is a continuously differentiable function of time and space. -/
@@ -76,8 +79,10 @@ lemma HasBoundedVelocities.contDiff_density (hf : HasBoundedVelocities f R) :
       f q.1.1 q.1.2 q.2 :=
     hf.contDiff.comp (g := ↿f) (f := fun q : (Time × Space) × EuclideanSpace ℝ (Fin 3) =>
       (q.1.1, q.1.2, q.2)) (by fun_prop)
-  exact contDiff_integral_of_contDiff_of_isCompact hF (isCompact_closedBall 0 R) fun p v hv =>
-    hf.eq_zero p.1 p.2 v (by simpa using hv)
+  exact contDiff_integral_of_contDiff_of_isCompact hF
+    (fun p => isCompact_closedBall 0 (R p.1 + 1)) fun p =>
+      ((continuous_fst.tendsto p).eventually (hf.eventually_eq_zero p.1)).mono fun q hq v hv =>
+        hq q.2 v hv
 
 /-- The particle flux is a continuously differentiable function of position. -/
 lemma HasBoundedVelocities.contDiff_particleFlux (hf : HasBoundedVelocities f R) (t : Time)
@@ -86,19 +91,8 @@ lemma HasBoundedVelocities.contDiff_particleFlux (hf : HasBoundedVelocities f R)
     (by fun_prop : ContDiff ℝ 1 fun q : Space × EuclideanSpace ℝ (Fin 3) => q.2 i).mul
       (hf.contDiff.comp (g := ↿f) (f := fun q : Space × EuclideanSpace ℝ (Fin 3) =>
         (t, q.1, q.2)) (by fun_prop))
-  exact contDiff_integral_of_contDiff_of_isCompact hF (isCompact_closedBall 0 R) fun x v hv => by
-    rw [hf.eq_zero t x v (by simpa using hv), mul_zero]
-
-/-- The equation of continuity for a function `G(f)` of a solution of the Vlasov equation. -/
-lemma _root_.KineticTheory.IsVlasovSolution.casimir_continuity
-    {s : ChargedParticle} {E : ElectricField}
-    {B : MagneticField} (h : IsVlasovSolution s.mass (s.lorentzForce E B) f)
-    (hf : HasBoundedVelocities f R) (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) (t : Time) (x : Space) :
-    ∂ₜ (fun t => ∫ v, G (f t x v)) t + (∇ ⬝ fun x => particleFlux fun v => G (f t x v)) x = 0 := by
-  have hc := (h.comp (hG.differentiable one_ne_zero)).isKineticSolution.continuity (hf.comp hG hG0)
-      t x
-  rw [integral_zero] at hc
-  exact hc
+  exact contDiff_integral_of_contDiff_of_isCompact hF (fun _ => isCompact_closedBall 0 (R t))
+    fun _ => .of_forall fun x v hv => by rw [hf.eq_zero t x v (by simpa using hv), mul_zero]
 
 /-!
 
@@ -144,7 +138,7 @@ lemma integral_box_eq_of_continuity {n : Time → Space → ℝ}
 
 /-!
 
-## C. The three conservation laws
+## C. The equation of continuity and the conservation laws
 
 -/
 
@@ -155,24 +149,39 @@ namespace ClassicalMechanics.ChargedParticle
 open KineticTheory
 
 variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
-  {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {G : ℝ → ℝ}
+  {f : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ} {G : ℝ → ℝ}
+
+/-- The equation of continuity for a function `G(f)` of a solution of the Vlasov equation. -/
+lemma IsVlasovSolution.casimir_continuity
+    (h : s.IsVlasovSolution E B f) (hf : HasBoundedVelocities f R) (hG : ContDiff ℝ 1 G)
+    (hG0 : G 0 = 0) (t : Time) (x : Space) :
+    ∂ₜ (fun t => ∫ v, G (f t x v)) t + (∇ ⬝ fun x => particleFlux fun v => G (f t x v)) x = 0 := by
+  have hc := (h.comp (hG.differentiable one_ne_zero)).continuity
+    ((hf.comp hG hG0).hasDecayingVelocities 5) le_rfl t x
+  simp only [Pi.zero_apply, integral_zero] at hc
+  exact hc
 
 /-- The conservation of the integral of `G(f)` over phase space for solutions of the Vlasov equation
-that vanish outside a bounded region. -/
-lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_boundedSupport
-    (h : IsVlasovSolution s.mass (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
-    (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {L : ℝ} (hL : ∀ t x v, L < ‖x‖ → f t x v = 0)
-    (t t' : Time) : ∫ x, ∫ v, G (f t x v) = ∫ x, ∫ v, G (f t' x v) := by
+that vanish at the time `t` outside a ball with the radius `L t`, a continuous function of the
+time. -/
+lemma IsVlasovSolution.casimir_of_boundedSupport
+    (h : s.IsVlasovSolution E B f) (hf : HasBoundedVelocities f R)
+    (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {L : Time → ℝ} (hLc : Continuous L)
+    (hL : ∀ t x v, L t < ‖x‖ → f t x v = 0) (t t' : Time) :
+    ∫ x, ∫ v, G (f t x v) = ∫ x, ∫ v, G (f t' x v) := by
   have hGf := hf.comp hG hG0
-  have hK := isCompact_closedBall (0 : Space) L
-  have hzero (t : Time) (x : Space) (hx : x ∉ Metric.closedBall (0 : Space) L) :
-      ∀ v, G (f t x v) = 0 := fun v => by rw [hL t x v (by simpa using hx), hG0]
-  have hd := hasFDerivAt_integral_of_contDiff_of_isCompact (μ := volume) hGf.contDiff_density hK
-    (fun t x hx => by simp [density, hzero t x hx])
+  have hzero (t : Time) (x : Space) (hx : L t < ‖x‖) : ∀ v, G (f t x v) = 0 := fun v => by
+    rw [hL t x v hx, hG0]
+  have hnear (t : Time) : ∀ᶠ s in 𝓝 t, ∀ x ∉ Metric.closedBall (0 : Space) (L t + 1),
+      density (fun v => G (f s x v)) = 0 := by
+    filter_upwards [hLc.continuousAt.eventually_lt_const (lt_add_one (L t))] with s hs x hx
+    simp [density, hzero s x (hs.trans (by simpa using hx))]
+  have hd (t : Time) := hasFDerivAt_integral_of_contDiff_of_isCompact (μ := volume)
+    hGf.contDiff_density (isCompact_closedBall 0 (L t + 1)) (hnear t)
   refine Time.eq_of_deriv_eq_zero (f := fun t => ∫ x, ∫ v, G (f t x v))
     (fun t => (hd t).differentiableAt) (fun t => ?_) t t'
-  have h1 := fderiv_integral_apply_of_contDiff_of_isCompact (μ := volume) hGf.contDiff_density hK
-    (fun t x hx => by simp [density, hzero t x hx]) t 1
+  have h1 := fderiv_integral_apply_of_contDiff_of_isCompact (μ := volume) hGf.contDiff_density
+    (isCompact_closedBall 0 (L t + 1)) (hnear t) 1
   rw [Time.deriv_eq]
   refine h1.trans ?_
   have h2 (x : Space) : fderiv ℝ (fun t => density fun v => G (f t x v)) t 1 =
@@ -180,11 +189,11 @@ lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_boundedSupport
     eq_neg_of_add_eq_zero_left (h.casimir_continuity hf hG hG0 t x)
   simp only [h2]
   have hΓ (i : Fin 3) := hGf.contDiff_particleFlux t i
-  have hΓ0 (i : Fin 3) (x : Space) (hx : x ∉ Metric.closedBall (0 : Space) L) :
+  have hΓ0 (i : Fin 3) (x : Space) (hx : x ∉ Metric.closedBall (0 : Space) (L t)) :
       particleFlux (fun v => G (f t x v)) i = 0 := by
-    simp [particleFlux, hzero t x hx]
+    simp [particleFlux, hzero t x (by simpa using hx)]
   have hcs (i : Fin 3) : HasCompactSupport fun x => particleFlux (fun v => G (f t x v)) i :=
-    HasCompactSupport.intro hK (hΓ0 i)
+    HasCompactSupport.intro (isCompact_closedBall 0 (L t)) (hΓ0 i)
   have hi (i : Fin 3) : Integrable fun x =>
       ∂[i] (fun x => particleFlux (fun v => G (f t x v)) i) x := by
     simp only [Space.deriv_eq]
@@ -201,8 +210,8 @@ lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_boundedSupport
 
 /-- The conservation of the integral of `G(f)` over a cell for solutions of the Vlasov equation that
 are periodic in space with the periods `b i - a i` of the cell along the axes. -/
-lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_periodic
-    (h : IsVlasovSolution s.mass (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
+lemma IsVlasovSolution.casimir_of_periodic
+    (h : s.IsVlasovSolution E B f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {a b : Fin 3 → ℝ} (hab : a ≤ b)
     (hper : ∀ t x v i, f t (x + (b i - a i) • basis i) v = f t x v) (t t' : Time) :
     ∫ y in Set.Icc a b, ∫ v, G (f t (pointOfCoord y) v) =
@@ -248,8 +257,8 @@ private lemma particleFlux_eq_zero_of_reflect {g : VelocityDistribution} {i : Fi
 /-- The conservation of the integral of `G(f)` over a box with walls at which particles are
 reflected specularly. At a wall with normal in direction `i` the distribution function is the same
 for the velocity `v` and the reflected velocity. -/
-lemma _root_.KineticTheory.IsVlasovSolution.casimir_of_specularReflection
-    (h : IsVlasovSolution s.mass (s.lorentzForce E B) f) (hf : HasBoundedVelocities f R)
+lemma IsVlasovSolution.casimir_of_specularReflection
+    (h : s.IsVlasovSolution E B f) (hf : HasBoundedVelocities f R)
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {a b : Fin 3 → ℝ} (hab : a ≤ b)
     (hrefl : ∀ t i, ∀ y ∈ Set.Icc a b, (y i = a i ∨ y i = b i) → ∀ v,
       f t (pointOfCoord y) (reflectVelocity i v) = f t (pointOfCoord y) v) (t t' : Time) :

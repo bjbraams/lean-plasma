@@ -5,8 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Mathematics.ForMathlib.PeriodicPlane
-import Mathlib.Analysis.Calculus.MeanValue
+public import Alpha.Mathematics.PeriodicPlane.Basic
 /-!
 
 # The Hasegawa–Mima equation
@@ -22,8 +21,8 @@ satisfies
 
 `∂w/∂t + [φ, w] - κ ∂φ/∂y = 0`,
 
-where `[f, g] = ∂ₓf ∂_y g - ∂_y f ∂ₓg` is the transport by the electric drift and `κ` is the inverse
-density scale length.
+where `[f, g] = ∂ₓf ∂_y g - ∂_y f ∂ₓg` is the transport by the electric drift and `κ` is the
+gradient of the background density in the units of the small parameter of the drift ordering.
 
 The potential has the period `2 π` in `x` and `y`. The unit of length `ℓ` is thus the length of the
 plane divided by `2 π`. The number `σ = ℓ² / ρ²`, with the ion sound gyroradius `ρ`, gives the size
@@ -37,6 +36,7 @@ equation if its frequency is `κ l / (σ + k² + l²)`.
 ## ii. Key results
 
 - `Plasma.IsHasegawaMima` : The equation.
+- `Plasma.hasegawaMimaEnergy`, `Plasma.hasegawaMimaEnstrophy` : The energy and the enstrophy.
 - `Plasma.IsHasegawaMima.energy_eq` : The conservation of energy.
 - `Plasma.IsHasegawaMima.enstrophy_eq` : The conservation of enstrophy.
 - `Plasma.isHasegawaMima_wave_iff` : The dispersion relation.
@@ -84,19 +84,20 @@ def IsHasegawaMima (σ κ : ℝ) (φ : PeriodicPlane) : Prop :=
 
 -/
 
-/-- An integral with zero rate of change is constant. -/
-lemma integral_eq_of_hasDerivAt_zero {f : PeriodicPlane}
-    (h : ∀ t, HasDerivAt (fun t => integral t f) 0 t) (t t' : ℝ) :
-    integral t f = integral t' f :=
-  is_const_of_deriv_eq_zero (fun t => (h t).differentiableAt) (fun t => (h t).deriv) t t'
+/-- The energy `∫ (|∇φ|² + σ φ²) / 2` of the potential `φ` at the time `t`. -/
+noncomputable def hasegawaMimaEnergy (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  integral t (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2
+
+/-- The enstrophy `∫ (Δφ - σ φ)² / 2` of the potential `φ` at the time `t`. -/
+noncomputable def hasegawaMimaEnstrophy (σ : ℝ) (φ : PeriodicPlane) (t : ℝ) : ℝ :=
+  integral t (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2
 
 namespace IsHasegawaMima
 
 /-- The energy `∫ (|∇φ|² + σ φ²) / 2` is constant. -/
 lemma energy_eq (h : IsHasegawaMima σ κ φ) (t t' : ℝ) :
-    integral t (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2 =
-      integral t' (dx φ * dx φ + dy φ * dy φ + σ • (φ * φ)) / 2 := by
-  congr 1
+    hasegawaMimaEnergy σ φ t = hasegawaMimaEnergy σ φ t' := by
+  refine congrArg (· / 2) ?_
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   set K := algebraMap ℝ PeriodicPlane κ
   have hK : dy K = 0 := dy.map_algebraMap κ
@@ -124,9 +125,8 @@ lemma energy_eq (h : IsHasegawaMima σ κ φ) (t t' : ℝ) :
 
 /-- The enstrophy `∫ (Δφ - σ φ)² / 2` is constant. -/
 lemma enstrophy_eq (h : IsHasegawaMima σ κ φ) (t t' : ℝ) :
-    integral t (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2 =
-      integral t' (generalizedVorticity σ φ * generalizedVorticity σ φ) / 2 := by
-  congr 1
+    hasegawaMimaEnstrophy σ φ t = hasegawaMimaEnstrophy σ φ t' := by
+  refine congrArg (· / 2) ?_
   refine integral_eq_of_hasDerivAt_zero (fun t => ?_) t t'
   set K := algebraMap ℝ PeriodicPlane κ
   have hK : dy K = 0 := dy.map_algebraMap κ

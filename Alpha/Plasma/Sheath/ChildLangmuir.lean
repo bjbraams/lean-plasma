@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 # The space-charge-limited current of a planar diode
 
-The largest current density that a voltage drives across a vacuum gap.
+The current density across a vacuum gap with zero electric field at the emitter.
 
 ## i. Overview
 
@@ -22,9 +22,10 @@ which the particles have been accelerated at the position `x`. Conservation of e
 speed `√(2 |q| φ / m)`. With the current density `J` the charge density is `J / √(2 |q| φ / m)`, and
 Poisson's equation is `φ'' = K / √φ` with `K = J / (ε₀ √(2 |q| / m))`.
 
-The current increases with the emission until the electric field at the emitter vanishes. The
-current density then has the Child–Langmuir value `(4 ε₀ / 9) √(2 |q| / m) V^(3/2) / d²`. The charge
-density is infinite at the emitter, so that the conditions there are one-sided limits.
+The current increases with the emission until the electric field at the emitter vanishes. That this
+is the largest possible current density is not proved here. The current density then has the
+Child–Langmuir value `(4 ε₀ / 9) √(2 |q| / m) V^(3/2) / d²`. The charge density is infinite at the
+emitter, so that the conditions there are one-sided limits.
 
 ## ii. Key results
 

@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
 # Relaxed states
 
-Fields of least energy at fixed helicity are force-free.
+Fields of least energy at fixed helicity and with fixed potential at the walls are force-free.
 
 ## i. Overview
 
@@ -35,7 +35,7 @@ only constraint, is Taylor's hypothesis.
 
 - `FluidDynamics.magneticEnergy_add`, `FluidDynamics.magneticHelicity_add` : The expansions of the
   energy and the helicity.
-- `FluidDynamics.IsRelaxationCritical` : The critical points of the energy at fixed helicity.
+- `FluidDynamics.IsCriticalAtFixedHelicity` : The critical points of the energy at fixed helicity.
 - `FluidDynamics.isRelaxationCritical_iff` : The critical points satisfy `∇ ⨯ B = λ B`.
 - `FluidDynamics.isRelaxationCritical_of_minimal` : Fields with the lowest energy are critical
   points.
@@ -207,7 +207,7 @@ lemma magneticHelicity_add (hA : ContDiff ℝ 2 A) (hv : IsBoxVariation a b v) (
 
 /-- The field is a critical point of the energy at fixed helicity. The first variation of the energy
 is zero for every variation that does not change the helicity to first order. -/
-def IsRelaxationCritical (𝓕 : FreeSpace) (A : Space → EuclideanSpace ℝ (Fin 3))
+def IsCriticalAtFixedHelicity (𝓕 : FreeSpace) (A : Space → EuclideanSpace ℝ (Fin 3))
     (a b : Fin 3 → ℝ) : Prop :=
   ∀ v, IsBoxVariation a b v → helicityVariation A v a b = 0 → energyVariation 𝓕 A v a b = 0
 
@@ -262,8 +262,8 @@ lemma eq_zero_of_integral_inner_eq_zero {F : Space → EuclideanSpace ℝ (Fin 3
 
 /-- At a critical point the first variation of the energy is a constant multiple of the first
 variation of the helicity. The constant is the Lagrange multiplier of the constraint. -/
-private lemma IsRelaxationCritical.exists_multiplier {𝓕 : FreeSpace}
-    (h : IsRelaxationCritical 𝓕 A a b) (hA : ContDiff ℝ 2 A) :
+private lemma IsCriticalAtFixedHelicity.exists_multiplier {𝓕 : FreeSpace}
+    (h : IsCriticalAtFixedHelicity 𝓕 A a b) (hA : ContDiff ℝ 2 A) :
     ∃ r : ℝ, ∀ v, IsBoxVariation a b v →
       energyVariation 𝓕 A v a b = r * helicityVariation A v a b := by
   have hB := contDiff_curl (n := 1) hA
@@ -294,7 +294,7 @@ private lemma IsRelaxationCritical.exists_multiplier {𝓕 : FreeSpace}
 /-- A magnetic field is a critical point of the energy at fixed helicity if and only if its curl is
 a constant multiple of the field in the interior of the box. -/
 lemma isRelaxationCritical_iff (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A) :
-    IsRelaxationCritical 𝓕 A a b ↔
+    IsCriticalAtFixedHelicity 𝓕 A a b ↔
       ∃ l : ℝ, ∀ x, IsInsideBox a b x → (∇ ⨯ (∇ ⨯ A)) x = l • (∇ ⨯ A) x := by
   have hB := contDiff_curl (n := 1) hA
   have c1 : Continuous (∇ ⨯ A) := hB.continuous
@@ -400,7 +400,7 @@ lemma isRelaxationCritical_of_minimal (𝓕 : FreeSpace) (hA : ContDiff ℝ 2 A)
     (hmin : ∀ v, IsBoxVariation a b v →
       magneticHelicity (fun x => A x + v x) a b = magneticHelicity A a b →
         magneticEnergy 𝓕 A a b ≤ magneticEnergy 𝓕 (fun x => A x + v x) a b) :
-    IsRelaxationCritical 𝓕 A a b := by
+    IsCriticalAtFixedHelicity 𝓕 A a b := by
   have c1 := (contDiff_curl (n := 1) hA).continuous
   intro v hv hv0
   by_cases h0 : ∀ w, IsBoxVariation a b w → helicityVariation A w a b = 0

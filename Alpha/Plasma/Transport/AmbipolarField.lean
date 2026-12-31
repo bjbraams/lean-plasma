@@ -145,8 +145,8 @@ exponentially. -/
 lemma ambipolarRoot_stable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {E₀ j' c : ℝ}
     (h₀ : IsAmbipolarRoot q Γ E₀) (hj : HasDerivAt (fun E => radialCurrent q fun s => Γ s E) j' E₀)
     (hc : 0 < c) (hcj : c < j' / κ) :
-    ∃ δ > 0, ∀ E : ℝ → ℝ, (∀ t, HasDerivAt E (ambipolarRate κ q Γ (E t)) t) → |E 0 - E₀| < δ →
-      ∀ t, 0 ≤ t → |E t - E₀| ≤ |E 0 - E₀| * Real.exp (-c * t) := by
+    ∃ δ > 0, ∀ E : ℝ → ℝ, (∀ t, 0 ≤ t → HasDerivAt E (ambipolarRate κ q Γ (E t)) t) →
+      |E 0 - E₀| < δ → ∀ t, 0 ≤ t → |E t - E₀| ≤ |E 0 - E₀| * Real.exp (-c * t) := by
   refine abs_sub_le_of_deriv_neg (G := ambipolarRate κ q Γ) (a := -j' / κ)
     (hj.fun_neg.div_const κ) ?_ hc ?_
   · rw [ambipolarRate, h₀, neg_zero, zero_div]
@@ -157,8 +157,8 @@ fixed neighbourhood. -/
 lemma ambipolarRoot_unstable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → ℝ} {E₀ j' : ℝ} (hκ : 0 < κ)
     (h₀ : IsAmbipolarRoot q Γ E₀) (hj : HasDerivAt (fun E => radialCurrent q fun s => Γ s E) j' E₀)
     (hj' : j' < 0) :
-    ∃ δ > 0, ∀ E : ℝ → ℝ, (∀ t, HasDerivAt E (ambipolarRate κ q Γ (E t)) t) → E 0 ≠ E₀ →
-      ∃ t ≥ 0, δ ≤ |E t - E₀| := by
+    ∃ δ > 0, ∀ E : ℝ → ℝ, (∀ t, 0 ≤ t → HasDerivAt E (ambipolarRate κ q Γ (E t)) t) →
+      E 0 ≠ E₀ → ∃ t ≥ 0, δ ≤ |E t - E₀| := by
   set a := -j' / κ
   have ha : 0 < a := div_pos (neg_pos.mpr hj') hκ
   have hG : HasDerivAt (ambipolarRate κ q Γ) a E₀ := hj.fun_neg.div_const κ
@@ -169,9 +169,9 @@ lemma ambipolarRoot_unstable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → �
   by_contra! hstay
   -- The square of the distance grows at least like `exp (a t)`.
   set y : ℝ → ℝ := fun t => (E t - E₀) ^ 2 * Real.exp (-(a * t))
-  have hy (t : ℝ) : HasDerivAt y ((2 * (E t - E₀) * ambipolarRate κ q Γ (E t) -
+  have hy (t : ℝ) (ht : 0 ≤ t) : HasDerivAt y ((2 * (E t - E₀) * ambipolarRate κ q Γ (E t) -
       a * (E t - E₀) ^ 2) * Real.exp (-(a * t))) t := by
-    have h2 := (((hE t).sub_const E₀).fun_pow 2).fun_mul
+    have h2 := (((hE t ht).sub_const E₀).fun_pow 2).fun_mul
       ((hasDerivAt_id t).const_mul a).fun_neg.exp
     refine h2.congr_deriv ?_
     simp only [id]
@@ -179,9 +179,9 @@ lemma ambipolarRoot_unstable {κ : ℝ} {q : ι → ℝ} {Γ : ι → ℝ → �
     ring
   have hmono : MonotoneOn y (Set.Ici 0) := by
     refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      (fun t _ => (hy t).continuousAt.continuousWithinAt)
-      (fun t _ => (hy t).differentiableAt.differentiableWithinAt) fun t ht => ?_
-    rw [(hy t).deriv]
+      (fun t ht => (hy t ht).continuousAt.continuousWithinAt) (fun t ht =>
+        (hy t (interior_subset ht)).differentiableAt.differentiableWithinAt) fun t ht => ?_
+    rw [(hy t (interior_subset ht)).deriv]
     rw [interior_Ici] at ht
     refine mul_nonneg ?_ (Real.exp_pos _).le
     have h3 := hball (by rw [Real.dist_eq]; exact hstay t (Set.mem_Ioi.mp ht).le)

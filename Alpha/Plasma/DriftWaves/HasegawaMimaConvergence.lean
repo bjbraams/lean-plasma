@@ -40,14 +40,13 @@ If the initial values agree up to terms of the order `ε` then the potentials an
 differ by terms of the order `ε` on the whole interval, in the mean over the plane.
 
 The constant `C` depends on `Φ`, on `σ`, on `T` and on an upper bound `K` for the divergence of the
-velocity of the ions. The result assumes this bound, and it assumes that both solutions exist and
-are smooth on the interval.
+velocity of the ions. The result assumes this bound. The equations of the ions are assumed on the
+interval `0 ≤ t ≤ T` only, because their smooth solutions may break down after a finite time. The
+function `Φ` is assumed to be a solution of the Hasegawa–Mima equation for all times.
 
 ## ii. Key results
 
-- `Plasma.IsColdIonFlow` : The equations for the ions.
 - `Plasma.comparisonEnergy` : The mean square difference of the solutions.
-- `Plasma.dt_difference_eq` : The rate of change of the difference.
 - `Plasma.comparisonEnergy_le` : The estimate for the difference.
 - `Plasma.IsColdIonFlow.difference_le` : The convergence of the potential and the velocity.
 
@@ -67,23 +66,13 @@ are smooth on the interval.
 
 namespace Plasma
 
-open PeriodicPlane Set
+open PeriodicPlane Set ColdIon
 
 /-!
 
 ## A. The equations for the difference
 
 -/
-
-/-- The potential `φ` and the velocity components `u` and `v` satisfy the continuity equation and
-the momentum equation of the cold ions. -/
-structure IsColdIonFlow (σ ε κ : ℝ) (φ u v : PeriodicPlane) : Prop where
-  /-- The continuity equation. -/
-  continuity : continuityResidual σ ε κ φ u v = 0
-  /-- The momentum equation in the `x` direction. -/
-  momentumX : momentumResidualX ε φ u v = 0
-  /-- The momentum equation in the `y` direction. -/
-  momentumY : momentumResidualY ε φ u v = 0
 
 /-- The sum `σ χ² + w² + z²` of the squares of three functions. -/
 noncomputable def squareSum (σ : ℝ) (χ w z : PeriodicPlane) : PeriodicPlane :=
@@ -97,7 +86,7 @@ lemma squareSum_nonneg {σ : ℝ} (hσ : 0 ≤ σ) (χ w z : PeriodicPlane) (q :
 
 /-- The rate of change of the squared difference, up to derivatives with respect to `x` and `y`. The
 fast motion with the rate `1 / ε` contributes only to these derivatives. -/
-lemma dt_difference_eq (σ : ℝ) {ε : ℝ} (hε : ε ≠ 0)
+private lemma dt_difference_eq (σ : ℝ) {ε : ℝ} (hε : ε ≠ 0)
     {χ w z u v a b c d f g R₀ R₁ R₂ : PeriodicPlane}
     (h₀ : ε • (σ • (dt χ + u * dx χ + v * dy χ) + w * a + z * b) + (dx w + dy z) = -(ε ^ 2 • R₀))
     (h₁ : ε • (dt w + u * dx w + v * dy w + w * c + z * d) + dx χ - z = -(ε ^ 2 • R₁))
@@ -152,25 +141,50 @@ noncomputable def squaredDifference (σ ε : ℝ) (φ u v Φ : PeriodicPlane) : 
 noncomputable def comparisonEnergy (σ ε : ℝ) (φ u v Φ : PeriodicPlane) (t : ℝ) : ℝ :=
   PeriodicPlane.integral t (squaredDifference σ ε φ u v Φ)
 
+/-- The left-hand sides of the equations of the ions, which vanish for a solution. -/
+private noncomputable def ionResidual (σ ε κ : ℝ) (φ u v : PeriodicPlane) : Fin 3 → PeriodicPlane :=
+  ![continuityResidual σ ε κ φ u v, momentumResidualX ε φ u v, momentumResidualY ε φ u v]
+
+/-- The error in the equations for the difference of the two solutions, divided by `ε²`. It is the
+error of the drifts where the equations of the ions hold. -/
+private noncomputable def differenceError (σ κ ε : ℝ) (φ u v Φ : PeriodicPlane) (i : Fin 3) :
+    PeriodicPlane :=
+  driftError σ κ ε Φ i - (ε ^ 2)⁻¹ • ionResidual σ ε κ φ u v i
+
+/-- The error is that of the drifts at the times for which the equations of the ions hold. -/
+private lemma differenceError_apply {σ κ ε T : ℝ} {φ u v Φ : PeriodicPlane}
+    (h : IsColdIonFlow σ ε κ T φ u v) {t : ℝ} (ht : t ∈ Icc 0 T) (x y : ℝ) (i : Fin 3) :
+    differenceError σ κ ε φ u v Φ i (t, x, y) = driftError σ κ ε Φ i (t, x, y) := by
+  have h0 : ionResidual σ ε κ φ u v i (t, x, y) = 0 := by
+    fin_cases i
+    · exact h.continuity t ht x y
+    · exact h.momentumX t ht x y
+    · exact h.momentumY t ht x y
+  rw [differenceError, PeriodicPlane.sub_apply, PeriodicPlane.smul_apply, h0, mul_zero, sub_zero]
+
 /-- The equations for the difference of the two solutions. -/
 private lemma difference_equations {σ ε κ : ℝ} (hε : ε ≠ 0) {φ u v Φ : PeriodicPlane}
-    (h : IsColdIonFlow σ ε κ φ u v) (hΦ : IsHasegawaMima σ κ Φ) {U V : PeriodicPlane}
+    (hΦ : IsHasegawaMima σ κ Φ) {U V : PeriodicPlane}
     (hU : U = electricDriftX Φ + ε • polarizationDriftX Φ)
     (hV : V = electricDriftY Φ + ε • polarizationDriftY Φ) :
     ε • (σ • (dt (φ - Φ) + u * dx (φ - Φ) + v * dy (φ - Φ)) +
         (u - U) * (σ • dx Φ - algebraMap ℝ PeriodicPlane κ) + (v - V) * (σ • dy Φ)) +
-          (dx (u - U) + dy (v - V)) = -(ε ^ 2 • driftError σ κ ε Φ 0) ∧
+          (dx (u - U) + dy (v - V)) = -(ε ^ 2 • differenceError σ κ ε φ u v Φ 0) ∧
       ε • (dt (u - U) + u * dx (u - U) + v * dy (u - U) + (u - U) * dx U + (v - V) * dy U) +
-          dx (φ - Φ) - (v - V) = -(ε ^ 2 • driftError σ κ ε Φ 1) ∧
+          dx (φ - Φ) - (v - V) = -(ε ^ 2 • differenceError σ κ ε φ u v Φ 1) ∧
       ε • (dt (v - V) + u * dx (v - V) + v * dy (v - V) + (u - U) * dx V + (v - V) * dy V) +
-          dy (φ - Φ) + (u - U) = -(ε ^ 2 • driftError σ κ ε Φ 2) := by
-  have e0 := (isHasegawaMima_iff_continuityResidual σ hε κ Φ).mp hΦ
+          dy (φ - Φ) + (u - U) = -(ε ^ 2 • differenceError σ κ ε φ u v Φ 2) := by
+  have e0 := continuityResidual_of_isHasegawaMima hΦ ε
   have e1 := momentumResidualX_eq ε Φ
   have e2 := momentumResidualY_eq ε Φ
   rw [← hU, ← hV] at e0 e1 e2
-  have f0 := h.continuity
-  have f1 := h.momentumX
-  have f2 := h.momentumY
+  have hs (a b : PeriodicPlane) : -(ε ^ 2 • (a - (ε ^ 2)⁻¹ • b)) = -(ε ^ 2 • a) + b := by
+    rw [smul_sub, smul_inv_smul₀ (pow_ne_zero 2 hε), neg_sub, sub_eq_neg_add]
+  simp only [differenceError, hs]
+  obtain ⟨F₀, f0⟩ : ∃ F, continuityResidual σ ε κ φ u v = F := ⟨_, rfl⟩
+  obtain ⟨F₁, f1⟩ : ∃ F, momentumResidualX ε φ u v = F := ⟨_, rfl⟩
+  obtain ⟨F₂, f2⟩ : ∃ F, momentumResidualY ε φ u v = F := ⟨_, rfl⟩
+  simp only [ionResidual, f0, f1, f2]
   simp only [driftError, ← hU, ← hV, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   rw [← e0, ← e1, ← e2]
   simp only [continuityResidual, momentumResidualX, momentumResidualY, convectiveDerivative,
@@ -362,7 +376,7 @@ private lemma le_exp_mul_of_deriv_le {y y' : ℝ → ℝ} {L s T : ℝ} (hL : 0 
 interval. -/
 lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ : IsHasegawaMima σ κ Φ)
     (T : ℝ) {K : ℝ} (hK : 0 ≤ K) :
-    ∃ C, 0 ≤ C ∧ ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ φ u v →
+    ∃ C, 0 ≤ C ∧ ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ T φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
         ∀ t ∈ Icc 0 T, comparisonEnergy σ ε φ u v Φ t ≤
           Real.exp (C * t) * (comparisonEnergy σ ε φ u v Φ 0 + C * ε ^ 2 * t) := by
@@ -373,7 +387,7 @@ lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ
   set s := PeriodicPlane.integral 0 (1 : PeriodicPlane) with hs
   have hs0 : 0 ≤ s := PeriodicPlane.integral_nonneg _ (fun _ => zero_le_one) 0
   refine ⟨K + (5 * M + 1) * (1 + σ⁻¹) + 3 * M ^ 2 * s, by positivity, fun ε hε φ u v h hdiv => ?_⟩
-  obtain ⟨g₀, g₁, g₂⟩ := difference_equations hε.1.ne' h hΦ rfl rfl
+  obtain ⟨g₀, g₁, g₂⟩ := difference_equations (φ := φ) (u := u) (v := v) hε.1.ne' hΦ rfl rfl
   have hid := dt_difference_eq σ hε.1.ne' g₀ g₁ g₂
   have hderiv := hasDerivAt_integral_of_eq hid
   have hL : 0 ≤ K + (5 * M + 1) * (1 + σ⁻¹) := by positivity
@@ -401,7 +415,9 @@ lemma comparisonEnergy_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane} (hΦ
     refine integral_le_of_le fun x hx y hy => ?_
     have hq : (t, x, y) ∈ Icc 0 T ×ˢ Icc 0 (2 * Real.pi) ×ˢ Icc 0 (2 * Real.pi) := ⟨ht, hx, hy⟩
     obtain ⟨c₁, c₂, c₃, c₄, c₅, c₆⟩ := b₁ ε hε _ hq
-    have r := b₂ ε hε _ hq
+    have r (i : Fin 3) : |differenceError σ κ ε φ u v Φ i (t, x, y)| ≤ M₂ := by
+      rw [differenceError_apply h ht]
+      exact b₂ ε hε _ hq i
     have hone : (3 * M ^ 2 * ε ^ 2) * (1 : PeriodicPlane) (t, x, y) = 3 * M ^ 2 * ε ^ 2 :=
       mul_one _
     change _ ≤ _ + (3 * M ^ 2 * ε ^ 2) * (1 : PeriodicPlane) (t, x, y)
@@ -416,7 +432,7 @@ equation up to terms of the order `ε` in the mean. Then for `0 ≤ t ≤ T` the
 `Φ`, and the velocity from the electric drift of `Φ`, by terms of the order `ε` in the mean. -/
 lemma IsColdIonFlow.difference_le {σ κ : ℝ} (hσ : 0 < σ) {Φ : PeriodicPlane}
     (hΦ : IsHasegawaMima σ κ Φ) (T : ℝ) {K : ℝ} (hK : 0 ≤ K) (C₀ : ℝ) :
-    ∃ C, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ φ u v →
+    ∃ C, ∀ ε ∈ Ioc (0 : ℝ) 1, ∀ φ u v : PeriodicPlane, IsColdIonFlow σ ε κ T φ u v →
       (∀ t ∈ Icc 0 T, ∀ x y, (dx u + dy v) (t, x, y) ≤ K) →
         comparisonEnergy σ ε φ u v Φ 0 ≤ C₀ * ε ^ 2 → ∀ t ∈ Icc 0 T,
           PeriodicPlane.integral t

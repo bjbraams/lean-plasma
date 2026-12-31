@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Alpha.KineticTheory.Maxwellian.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -26,8 +27,8 @@ depend on the radius `x`. At fixed kinetic energy `E` its gradient is
 
 A perturbation `f` of the distribution has the free energy `∫ T f² / (2 F)` over phase space. The
 velocity `w` across the surfaces, for instance the electric drift averaged over the gyration,
-carries the background and gives the term `-w ∂F/∂x` in the equation for `∂f/∂t`. This term changes
-the free energy at the rate
+carries the background and gives the term `-w ∂F/∂x` in the equation for `∂f/∂t`. This term alone
+would change the free energy at the rate
 
 `-∫ T (f / F) w ∂F/∂x = -(T Γ n' / n + (Q - (3 / 2) T Γ) T' / T)`,
 
@@ -39,6 +40,7 @@ phase space with a measure that includes the average over a volume.
 ## ii. Key results
 
 - `Plasma.localMaxwellian` : The equilibrium distribution as a function of the energy.
+- `Plasma.maxwellian_eq_localMaxwellian` : It is the Maxwellian velocity distribution at rest.
 - `Plasma.hasDerivAt_localMaxwellian` : Its gradient at fixed energy.
 - `Plasma.freeEnergyInjection_eq` : The injection in terms of the fluxes.
 - `Plasma.freeEnergyInjection_pos_iff` : The sign of the injection for a flat density.
@@ -58,7 +60,7 @@ phase space with a measure that includes the average over a volume.
 
 namespace Plasma
 
-open MeasureTheory
+open MeasureTheory KineticTheory
 
 /-!
 
@@ -70,6 +72,25 @@ open MeasureTheory
 the kinetic energy `E`, for particles of mass `m`. -/
 noncomputable def localMaxwellian (m n T E : ℝ) : ℝ :=
   n * (m / (2 * Real.pi * T)) ^ (3 / 2 : ℝ) * Real.exp (-(E / T))
+
+/-- The Maxwellian velocity distribution at rest is the same function of the kinetic energy. -/
+lemma maxwellian_eq_localMaxwellian {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant)
+    {T : Temperature} (hT : 0 < (T : ℝ)) (n : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
+    VelocityDistribution.maxwellian m kB T n 0 v =
+      localMaxwellian m n (kB * T) (m * ‖v‖ ^ 2 / 2) := by
+  have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
+  have hπ := Real.pi_pos
+  have hsq := thermalSpeed_sq hm kB T
+  have hx : 0 ≤ (√Real.pi * thermalSpeed m kB T)⁻¹ :=
+    inv_nonneg.mpr (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+  have h1 : m / (2 * Real.pi * (kB * T)) = (√Real.pi * thermalSpeed m kB T)⁻¹ ^ (2 : ℝ) := by
+    rw [Real.rpow_two, inv_pow, mul_pow, Real.sq_sqrt hπ.le, hsq]
+    field_simp
+  rw [VelocityDistribution.maxwellian_apply, localMaxwellian, h1, ← Real.rpow_mul hx, sub_zero,
+    hsq, show (2 : ℝ) * (3 / 2) = (3 : ℕ) by norm_num, Real.rpow_natCast, inv_pow,
+    ← div_eq_mul_inv]
+  congr 3
+  field_simp
 
 /-- The Maxwellian is positive for positive density and temperature. -/
 lemma localMaxwellian_pos {m n T : ℝ} (hm : 0 < m) (hn : 0 < n) (hT : 0 < T) (E : ℝ) :

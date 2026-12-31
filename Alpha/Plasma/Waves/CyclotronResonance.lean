@@ -15,7 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 # Cyclotron resonance
 
-The condition for a steady exchange of energy between a wave and a gyrating particle.
+The condition for a constant mean phase of a wave along the orbit of a gyrating particle.
 
 ## i. Overview
 

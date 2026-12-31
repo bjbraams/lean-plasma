@@ -11,7 +11,7 @@ public import Alpha.Plasma.Waves.CutoffResonance
 
 # Limits of the cold plasma dispersion relation
 
-Alfvén, whistler and high-frequency waves as limits of the cold plasma.
+Whistler, hybrid and ion cyclotron waves as limits of the cold plasma.
 
 ## i. Overview
 
@@ -24,7 +24,7 @@ This module finds the permittivity in three limits.
 
 - Whistler waves have a frequency far above the gyrofrequency of the ions and far below that of the
   electrons. The element `R` is nearly `ω_p² / (ω Ω)`, and the element `L` is nearly the opposite of
-  this, so that only one circular polarization propagates along the magnetic field.
+  this.
 - For perpendicular propagation there is a resonance at the lower hybrid frequency. It has the limit
   `ω² = ω_pi² / (1 + ω_p² / Ω²)` for a small mass ratio. The second resonance tends to the upper
   hybrid frequency.
@@ -238,8 +238,12 @@ lemma tendsto_upperHybrid {P : ℝ} (hP : 0 ≤ P) :
     ring
   rw [h2] at h
   refine (h.mono_left nhdsWithin_le_nhds).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with μ (hμ : μ ≠ 0)
-  rw [resonantRoot]
+  have hb : Continuous fun μ : ℝ => 1 + P + P * μ + μ ^ 2 := by fun_prop
+  have hpos : ∀ᶠ μ : ℝ in 𝓝[≠] 0, 0 < 1 + P + P * μ + μ ^ 2 :=
+    nhdsWithin_le_nhds (hb.continuousAt.eventually_const_lt (by simpa using by positivity))
+  filter_upwards [self_mem_nhdsWithin, hpos] with μ (hμ : μ ≠ 0) h0
+  rw [resonantRoot, rootDenominator, sign_pos h0]
+  simp only [SignType.coe_one, one_mul]
   field_simp
 
 /-!

@@ -141,8 +141,8 @@ lemma polarizationCoefficient_pos (hn : 0 < n) (hq : q ≠ 0) (hm : 0 < m) (hT :
     positivity
   exact mul_pos (by positivity) (sub_pos.mpr (besselWeight_zero_lt_one h1))
 
-/-- The quadratic form of the polarization is positive definite. If the potential is the sum of
-plane waves with the wave numbers `k j ≠ 0` and the amplitudes `φ j`, the form vanishes only for the
+/-- The quadratic form of the polarization is positive definite in the amplitudes `φ j` of plane
+waves with the wave numbers `k j ≠ 0`. If the wave numbers are different, it vanishes only for the
 potential zero. -/
 lemma sum_polarizationCoefficient_eq_zero_iff {ι : Type*} (S : Finset ι) (hn : 0 < n)
     (hq : q ≠ 0) (hm : 0 < m) (hT : 0 < T) (hΩ : Ω ≠ 0) {k : ι → ℝ} (hk : ∀ j ∈ S, k j ≠ 0)

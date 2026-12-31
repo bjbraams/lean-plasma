@@ -88,7 +88,7 @@ variable {α : Type*} [MeasurableSpace α] {σ : Measure α} [IsProbabilityMeasu
 /-- A uniform field strength. -/
 lemma isSurfaceFieldStrength_const {b : ℝ} (hb : 0 < b) :
     IsSurfaceFieldStrength (fun _ : Unit => b) b b :=
-  ⟨measurable_const, hb, fun _ => le_rfl, fun _ => le_rfl⟩
+  ⟨measurable_const, hb, fun _ => le_rfl, by simp [Set.range_const]⟩
 
 /-- An integral over the passing particles at a point with the field strength `b`. -/
 private lemma integral_div_sqrt_le {b : ℝ} (hb : 0 < b) (hbm : b ≤ Bmax)

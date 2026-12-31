@@ -67,7 +67,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
 variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle}
   {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField}
-  {R : ℝ} {L : Fin 3 → ℝ}
+  {R : Time → ℝ} {L : Fin 3 → ℝ}
 
 /-!
 
@@ -89,8 +89,10 @@ lemma _root_.KineticTheory.HasBoundedVelocities.contDiff_moment
     (hg.comp contDiff_snd).mul
       (hf.contDiff.comp (g := ↿f) (f := fun q : (Time × Space) × EuclideanSpace ℝ (Fin 3) =>
         (q.1.1, q.1.2, q.2)) (by fun_prop))
-  exact contDiff_integral_of_contDiff_of_isCompact hF (isCompact_closedBall 0 R) fun p v hv => by
-    rw [hf.eq_zero p.1 p.2 v (by simpa using hv), mul_zero]
+  exact contDiff_integral_of_contDiff_of_isCompact hF
+    (fun p => isCompact_closedBall 0 (R p.1 + 1)) fun p =>
+      ((continuous_fst.tendsto p).eventually (hf.eventually_eq_zero p.1)).mono fun q hq v hv => by
+        rw [hq q.2 v hv, mul_zero]
 
 /-- The energy flux is a continuously differentiable function of position. -/
 private lemma contDiff_energyFlux (hf : ∀ i, HasBoundedVelocities (f i) R) (t : Time) (j : Fin 3) :
@@ -164,7 +166,8 @@ lemma IsVlasovMaxwellSolution.cellEnergy_eq (h : IsVlasovMaxwellSolution 𝓕 s 
   refine cellEnergy_eq_of_local hf hE hB hL
     (Q := fun t x => ∑ i, energyFlux (f i t x) (s i).mass + poyntingVector 𝓕 E B t x)
         (fun t j => ?_)
-    (fun t i x => ?_) (fun t x => h.energy_conservation hf t x) t t'
+    (fun t i x => ?_) (fun t x => h.energy_conservation
+      (fun i => (hf i).hasDecayingVelocities 7) le_rfl t x) t t'
   · have hS : ContDiff ℝ 1 (poyntingVector 𝓕 E B t) :=
       (contDiff_fun_cross (contDiff_fixedTime hE t) (contDiff_fixedTime hB t)).const_smul _
     exact (contDiff_energyFlux hf t j).add (contDiff_euclidean.mp hS j)
@@ -243,8 +246,8 @@ private lemma div_totalCurrent (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀
     contDiff_euclidean.mp hE j
   have hD := contDiff_displacement hφ t
   have hJ := contDiff_kineticCurrentDensity (s := s) hf t
-  have hc := charge_conservation (fun i => (h.vlasov i).isKineticSolution)
-    (fun i t x => by simp) hf t x
+  have hc := charge_conservation (fun i => (h.vlasov i))
+    (fun i t x => by simp) (fun i => (hf i).hasDecayingVelocities 5) le_rfl t x
   -- the time derivative of Poisson's equation
   have hdiv : 𝓕.ε₀ * (∇ ⬝ fun x => ∂ₜ (fun t => electrostaticField φ t x) t) x =
       ∂ₜ (fun t => kineticChargeDensity s f t x) t := by
@@ -335,8 +338,8 @@ lemma energy_conservation (h : IsPeriodicVlasovPoissonSolution 𝓕 s ρ₀ L f 
   rw [Pi.add_apply, div_sum_energyFlux hf, div_fun_smul _ _ (hφt.differentiable one_ne_zero)
     (hcur.differentiable one_ne_zero),
     h.div_totalCurrent hf hφ, mul_zero, add_zero] at hadd
-  have hbal (i : ι) := (h.vlasov i).isKineticSolution.energy_balance (hf i) t x
-  simp only [mul_zero, integral_zero, add_zero] at hbal
+  have hbal (i : ι) := (h.vlasov i).energy_balance ((hf i).hasDecayingVelocities 7) le_rfl t x
+  simp only [Pi.zero_apply, mul_zero, integral_zero, add_zero] at hbal
   have hsum := Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) => hbal i
   rw [Finset.sum_add_distrib] at hsum
   have hJ : ∑ i, (s i).charge * ⟪electrostaticField φ t x, particleFlux (f i t x)⟫_ℝ =

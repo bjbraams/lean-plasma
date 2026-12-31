@@ -21,16 +21,20 @@ perturbation that varies as `exp (i (k x - ω t))` has density amplitudes `n₁ 
 and Gauss's law have a nonzero solution exactly when `1 = ∑ i, ω_p(i)² / (ω - k U i)²`, provided no
 stream is in resonance with the wave.
 
-For two equal electron streams with velocities `U` and `-U` this relation is quadratic in `ω ^ 2`.
-With `a = k² U²` and the total squared plasma frequency `W`, a wave that grows in time exists
-exactly when `0 < a < W`. This is the two-stream instability.
+For two streams of one species with equal densities and the velocities `U` and `-U` this relation is
+quadratic in `ω ^ 2`. A wave that grows in time exists exactly when `0 < k² U² < ω_p²`, where `ω_p`
+is the plasma frequency for the total density. This is the two-stream instability.
+
+The equations are those of perturbations of a uniform state without an electric field. In such a
+state the total charge density of the streams and of a possible background is zero, and the total
+current is zero. The dispersion relation does not contain these conditions.
 
 ## ii. Key results
 
 - `Plasma.IsColdStreamMode` : The linearized equations for the amplitudes.
 - `Plasma.exists_coldStreamMode_iff` : The dispersion relation for cold streams.
 - `Plasma.twoStream_dispersion_iff` : The dispersion relation for two equal streams as a polynomial.
-- `Plasma.exists_growing_twoStream_iff` : The two-stream instability.
+- `Plasma.exists_growing_twoStreamMode_iff` : The two-stream instability.
 
 ## iii. Table of contents
 
@@ -62,7 +66,7 @@ variable {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle
 
 /-- The amplitudes of a longitudinal perturbation of cold streams satisfy the linearized continuity
 equation, the linearized momentum equation and Gauss's law. The streams have number densities `n i`
-and velocities `U i`, and the equilibrium is neutral. -/
+and velocities `U i`. -/
 structure IsColdStreamMode (k : ℝ) (ω : ℂ) (n₁ v₁ : ι → ℂ) (E₁ : ℂ) : Prop where
   /-- The continuity equation `(ω - k U_i) n₁ᵢ = k n_i v₁ᵢ` of each stream. -/
   continuity : ∀ i, (ω - k * U i) * n₁ i = k * n i * v₁ i
@@ -167,8 +171,8 @@ lemma im_sq_eq_zero_of_twoStream {ω : ℂ} {a W : ℝ} (ha : 0 ≤ a) (hW : 0 <
   have hpos : 0 < X.im * X.im := mul_self_pos.mpr hne
   nlinarith
 
-/-- The two-stream instability. For `a = k² U² ≥ 0` a wave that grows in time exists exactly when
-`0 < a < W`, where `W` is the total squared plasma frequency of the two streams. -/
+/-- For `a ≥ 0` and `W > 0` the polynomial form of the dispersion relation for two streams has a
+root with a positive imaginary part exactly when `0 < a < W`. -/
 lemma exists_growing_twoStream_iff {a W : ℝ} (ha : 0 ≤ a) (hW : 0 < W) :
     (∃ ω : ℂ, 0 < ω.im ∧ (ω ^ 2 - a) ^ 2 = W * (ω ^ 2 + a)) ↔ 0 < a ∧ a < W := by
   constructor
@@ -206,5 +210,28 @@ lemma exists_growing_twoStream_iff {a W : ℝ} (ha : 0 ≤ a) (hW : 0 < W) :
       rw [hsq]
       norm_cast
       linear_combination hr2 / 4
+
+/-- The two-stream instability. For two streams of one species, each with the density `n / 2` and
+with the velocities `U` and `-U`, a longitudinal wave with the wave number `k` that grows in time
+exists exactly when `0 < (k U)² < ω_p²`, where `ω_p` is the plasma frequency for the density `n`. -/
+lemma exists_growing_twoStreamMode_iff (𝓕 : FreeSpace) (s : ChargedParticle) {n k : ℝ} (U : ℝ)
+    (hq : s.charge ≠ 0) (hn : 0 < n) (hk : k ≠ 0) :
+    (∃ ω : ℂ, 0 < ω.im ∧ ∃ n₁ v₁ E₁, E₁ ≠ 0 ∧
+      IsColdStreamMode 𝓕 (fun _ : Fin 2 => s) (fun _ => n / 2) ![U, -U] k ω n₁ v₁ E₁) ↔
+      0 < (k * U) ^ 2 ∧ (k * U) ^ 2 < s.plasmaFrequency 𝓕 n ^ 2 := by
+  have hW : 0 < s.plasmaFrequency 𝓕 n ^ 2 := pow_pos (s.plasmaFrequency_pos 𝓕 hq hn) 2
+  have hhalf : s.plasmaFrequency 𝓕 (n / 2) ^ 2 = s.plasmaFrequency 𝓕 n ^ 2 / 2 := by
+    rw [s.plasmaFrequency_sq 𝓕 (by positivity), s.plasmaFrequency_sq 𝓕 hn.le]
+    ring
+  rw [← exists_growing_twoStream_iff (sq_nonneg _) hW]
+  refine exists_congr fun ω => and_congr_right fun hω => ?_
+  -- a wave that grows is not in resonance with a stream
+  have hne (c : ℝ) : ω - c ≠ 0 := fun h => hω.ne' (by simpa using congrArg im h)
+  have h₂ : ω + ((k * U : ℝ) : ℂ) ≠ 0 := by simpa using hne (-(k * U))
+  have hres (i : Fin 2) : ω - k * (![U, -U] i : ℝ) ≠ 0 := by
+    simpa using hne (k * ![U, -U] i)
+  rw [exists_coldStreamMode_iff hk (fun _ => by positivity) hres, Fin.sum_univ_two, hhalf]
+  have h := twoStream_dispersion_iff (W := s.plasmaFrequency 𝓕 n ^ 2) (hne (k * U)) h₂
+  simpa using h
 
 end Plasma

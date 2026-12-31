@@ -28,8 +28,8 @@ species it is half of that, since the product counts each pair twice.
 
 If both species are Maxwellian with the same mean velocity and the same temperature `T` then the
 relative velocity has the Maxwellian distribution with the reduced mass and the temperature `T`.
-This is proved in `Alpha.KineticTheory.Maxwellian.RelativeVelocity`, and the reactivity is defined
-here with that distribution. It is then an integral over the energy,
+This is proved in `KineticTheory.integral_relative_maxwellian_reducedMass`, and the reactivity is
+defined here with that distribution. It is then an integral over the energy,
 `√(8 / (π m)) (k_B T)^(-3/2) ∫ σ(ε) ε exp (-ε / (k_B T)) dε`.
 
 Tables often give the cross section as a function of the energy of one particle that hits another

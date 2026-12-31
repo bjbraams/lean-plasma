@@ -133,25 +133,26 @@ lemma radialCurrent_eq_torque {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F :
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← inner_sum, hcoll, inner_zero_right, mul_zero,
     zero_add]
 
-/-- The transport is intrinsically ambipolar if no other toroidal torques act than those of the
-collisions and the magnetic force. The densities, the velocities and the collisional forces may
-depend on the radial electric field `E`. -/
+/-- The transport is intrinsically ambipolar if the surface averages of the toroidal torques other
+than those of the collisions and the magnetic force add up to zero. The densities, the velocities,
+the collisional forces and the torques may depend on the radial electric field `E`. -/
 lemma isIntrinsicallyAmbipolar_of_axisymmetric {B : Space → EuclideanSpace ℝ (Fin 3)}
     {ψ F : ℝ → ℝ → ℝ} (h : IsAxisymmetricField B ψ F) {J : ℝ → ℝ → ℝ}
     (hJ : Continuous (Function.uncurry J)) {R Z : ℝ → ℝ} (hR : ∀ θ, 0 < R θ) {q : ι → ℝ}
-    {n : ι → ℝ → ℝ → ℝ → ℝ} {v f : ι → ℝ → ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
-    (hbalance : ∀ s E θ ζ, ⟪azimuthalUnit ζ, (q s * n s E θ ζ) •
-      (v s E θ ζ ⨯ₑ₃ B (cylindricalPoint (R θ) ζ (Z θ))) + f s E θ ζ⟫_ℝ = 0)
+    {n τ : ι → ℝ → ℝ → ℝ → ℝ} {v f : ι → ℝ → ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
+    (hbalance : ∀ s E θ ζ, R θ * ⟪azimuthalUnit ζ, (q s * n s E θ ζ) •
+      (v s E θ ζ ⨯ₑ₃ B (cylindricalPoint (R θ) ζ (Z θ))) + f s E θ ζ⟫_ℝ + τ s E θ ζ = 0)
     (hcoll : ∀ E θ ζ, ∑ s, f s E θ ζ = 0)
+    (hτ : ∀ s E, Continuous (Function.uncurry (τ s E)))
+    (htorque : ∀ E, ∑ s, surfaceAverage J (τ s E) = 0)
     (hf : ∀ s E, Continuous
       (Function.uncurry fun θ ζ => R θ * ⟪azimuthalUnit ζ, f s E θ ζ⟫_ℝ)) :
     IsIntrinsicallyAmbipolar q fun s E => surfaceAverage J fun θ ζ => n s E θ ζ * ⟪v s E θ ζ,
       deriv (fun r => ψ r (Z θ)) (R θ) • radialUnit ζ +
         deriv (ψ (R θ)) (Z θ) • axialUnit⟫_ℝ := by
   intro E
-  rw [IsAmbipolarRoot, radialCurrent_eq_torque h hJ hR (τ := fun _ _ _ => 0)
-    (f := fun s => f s E) (fun s θ ζ => by rw [hbalance, mul_zero, add_zero]) (hcoll E)
-    (fun s => continuous_const) fun s => hf s E]
-  simp [surfaceAverage, angleIntegral]
+  rw [IsAmbipolarRoot, radialCurrent_eq_torque h hJ hR (τ := fun s => τ s E)
+    (f := fun s => f s E) (fun s => hbalance s E) (hcoll E) (fun s => hτ s E) fun s => hf s E]
+  exact htorque E
 
 end Plasma

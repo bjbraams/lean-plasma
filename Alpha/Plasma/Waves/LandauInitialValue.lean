@@ -8,7 +8,6 @@ module
 public import Alpha.Plasma.Waves.LandauDielectric
 import Alpha.Mathematics.ForMathlib.VolterraDecay
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
@@ -32,13 +31,10 @@ Integration along the orbits of free particles gives an equation for the field a
 
 Here `S` is the field of free particles with the initial perturbation. It decays by phase mixing.
 For a Maxwellian distribution the kernel is `K(τ) = -ω_p² τ exp (-(k v_T τ / 2)²)`, and the integral
-of `|K|` is `1 / (k λ_D)²`. If `k λ_D > 1` and `S` decays exponentially, then the field decays
-exponentially.
+of `|K|` is `1 / (k λ_D)²`. The decay of the field, which is Landau damping, follows from the zeros
+of the dielectric function in `Alpha.Plasma.Waves.LandauAsymptotics`.
 
-This is Landau damping of short waves. The method gives neither the actual rate of decay nor the
-oscillation, and it does not apply to long waves, for which the integral of `|K|` is larger than
-one. The decay of all waves follows from the zeros of the dielectric function in
-`Alpha.Plasma.Waves.LandauAsymptotics`.
+The linearized equations are the starting point here. They are not derived from the Vlasov equation.
 
 The integral equation has a unique solution for every integrable initial perturbation. With the
 orbits of free particles the field determines the distribution function, so that the initial-value
@@ -46,14 +42,16 @@ problem has a unique solution as well.
 
 ## ii. Key results
 
-- `Plasma.IsLinearMode` : The linearized Vlasov equation and Gauss's law for one wavenumber.
-- `Plasma.IsLinearMode.distribution_eq` : The distribution function in terms of the field.
-- `Plasma.IsLinearMode.field_eq` : The integral equation for the field.
-- `Plasma.exists_isLinearMode` : Existence of the solution of the initial-value problem.
-- `Plasma.IsLinearMode.unique` : Uniqueness of the solution.
+- `Plasma.IsLinearizedVlasovPoissonSolution` : The linearized Vlasov equation and Gauss's law for
+  one wavenumber.
+- `Plasma.IsLinearizedVlasovPoissonSolution.distribution_eq` : The distribution function in terms of
+  the field.
+- `Plasma.IsLinearizedVlasovPoissonSolution.field_eq` : The integral equation for the field.
+- `Plasma.exists_isLinearizedVlasovPoissonSolution` : Existence of the solution of the initial-value
+  problem.
+- `Plasma.IsLinearizedVlasovPoissonSolution.unique` : Uniqueness of the solution.
 - `ClassicalMechanics.ChargedParticle.fieldKernel_maxwellianDensity` : The kernel of a Maxwellian
   plasma.
-- `Plasma.IsLinearMode.exists_norm_field_le` : Exponential decay of the field for `k λ_D > 1`.
 
 ## iii. Table of contents
 
@@ -86,9 +84,10 @@ open Complex Electromagnetism Filter MeasureTheory Set Topology
 
 /-- The amplitudes `f` of the distribution function and `E` of the electric field of a perturbation
 with wavenumber `k` satisfy the linearized Vlasov equation and Gauss's law for times `t ≥ 0`. The
-equilibrium has the distribution function `f₀`. -/
-structure IsLinearMode (𝓕 : FreeSpace) (s : ChargedParticle) (f₀ : ℝ → ℝ) (k : ℝ) (f : ℝ → ℝ → ℂ)
-    (E : ℝ → ℂ) : Prop where
+equilibrium has the distribution function `f₀`, which should be differentiable. The equations are
+meaningful only then. -/
+structure IsLinearizedVlasovPoissonSolution (𝓕 : FreeSpace) (s : ChargedParticle) (f₀ : ℝ → ℝ)
+    (k : ℝ) (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ) : Prop where
   /-- The field is continuous in time. -/
   continuousOn_field : ContinuousOn E (Ici 0)
   /-- The initial distribution function is integrable. -/
@@ -120,13 +119,14 @@ private lemma norm_phase (k v t : ℝ) : ‖exp (-(I * k * v * t))‖ = 1 := by
   have h : -(I * k * v * t : ℂ) = ((-(k * v * t) : ℝ) : ℂ) * I := by push_cast; ring
   rw [h, norm_exp_ofReal_mul_I]
 
-namespace IsLinearMode
+namespace IsLinearizedVlasovPoissonSolution
 
 variable {𝓕 : FreeSpace} {s : ChargedParticle} {f₀ : ℝ → ℝ} {k : ℝ} {f : ℝ → ℝ → ℂ} {E : ℝ → ℂ}
 
 /-- The distribution function in terms of the field. The perturbation moves with free particles, and
 the field adds contributions from all earlier times. -/
-lemma distribution_eq (h : IsLinearMode 𝓕 s f₀ k f E) (v : ℝ) {t : ℝ} (ht : 0 ≤ t) :
+lemma distribution_eq (h : IsLinearizedVlasovPoissonSolution 𝓕 s f₀ k f E) (v : ℝ) {t : ℝ}
+    (ht : 0 ≤ t) :
     f t v = exp (-(I * k * v * t)) * f 0 v -
       ∫ r in (0 : ℝ)..t, s.charge / s.mass * E r *
         (exp (-(I * k * v * (t - r : ℝ))) * (deriv f₀ v : ℝ)) := by
@@ -216,8 +216,8 @@ private lemma field_of_orbits (hk : k ≠ 0) (hf₀ : Integrable (deriv f₀)) {
 
 /-- The integral equation for the electric field. The derivative of the equilibrium distribution
 function is assumed to be integrable. -/
-lemma field_eq (h : IsLinearMode 𝓕 s f₀ k f E) (hk : k ≠ 0) (hf₀ : Integrable (deriv f₀)) {t : ℝ}
-    (ht : 0 ≤ t) :
+lemma field_eq (h : IsLinearizedVlasovPoissonSolution 𝓕 s f₀ k f E) (hk : k ≠ 0)
+    (hf₀ : Integrable (deriv f₀)) {t : ℝ} (ht : 0 ≤ t) :
     E t = freeField 𝓕 s k (f 0) t + ∫ r in (0 : ℝ)..t, fieldKernel 𝓕 s f₀ k (t - r) * E r := by
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
@@ -227,7 +227,7 @@ lemma field_eq (h : IsLinearMode 𝓕 s f₀ k f E) (hk : k ≠ 0) (hf₀ : Inte
     div_mul_eq_mul_div, ← h.gauss t ht]
   field_simp
 
-end IsLinearMode
+end IsLinearizedVlasovPoissonSolution
 
 /-!
 
@@ -260,9 +260,9 @@ lemma continuous_fieldKernel (hf₀ : Integrable (deriv f₀)) : Continuous (fie
 
 /-- The initial-value problem for a plasma wave has a solution for every integrable initial
 perturbation `h` of the distribution function. -/
-lemma exists_isLinearMode (𝓕 : FreeSpace) (s : ChargedParticle) (hk : k ≠ 0)
+lemma exists_isLinearizedVlasovPoissonSolution (𝓕 : FreeSpace) (s : ChargedParticle) (hk : k ≠ 0)
     (hf₀ : Integrable (deriv f₀)) {h : ℝ → ℂ} (hh : Integrable h) :
-    ∃ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ), IsLinearMode 𝓕 s f₀ k f E ∧ f 0 = h := by
+    ∃ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ), IsLinearizedVlasovPoissonSolution 𝓕 s f₀ k f E ∧ f 0 = h := by
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
   have hI := I_ne_zero
@@ -310,14 +310,17 @@ lemma exists_isLinearMode (𝓕 : FreeSpace) (s : ChargedParticle) (hk : k ≠ 0
     simp only [hf]
     linear_combination -(s.charge / s.mass * (deriv f₀ v : ℝ) * E t : ℂ) * h3
   · simp only [horb]
-    have h1 := IsLinearMode.field_of_orbits (𝓕 := 𝓕) (s := s) hk hf₀ hh hEc.continuousOn ht
+    have h1 := IsLinearizedVlasovPoissonSolution.field_of_orbits (𝓕 := 𝓕) (s := s) hk hf₀ hh
+      hEc.continuousOn ht
     rw [← hE t ht] at h1
     rw [← h1, div_mul_eq_mul_div, mul_div_cancel₀ _ (mul_ne_zero (mul_ne_zero hI hk') hε)]
 
 /-- The solution of the initial-value problem for a plasma wave is unique. -/
-lemma IsLinearMode.unique {f g : ℝ → ℝ → ℂ} {E E' : ℝ → ℂ} (h : IsLinearMode 𝓕 s f₀ k f E)
-    (h' : IsLinearMode 𝓕 s f₀ k g E') (hk : k ≠ 0) (hf₀ : Integrable (deriv f₀))
-    (h0 : f 0 = g 0) {t : ℝ} (ht : 0 ≤ t) : E t = E' t ∧ f t = g t := by
+lemma IsLinearizedVlasovPoissonSolution.unique {f g : ℝ → ℝ → ℂ} {E E' : ℝ → ℂ}
+    (h : IsLinearizedVlasovPoissonSolution 𝓕 s f₀ k f E)
+    (h' : IsLinearizedVlasovPoissonSolution 𝓕 s f₀ k g E') (hk : k ≠ 0)
+    (hf₀ : Integrable (deriv f₀)) (h0 : f 0 = g 0) {t : ℝ} (ht : 0 ≤ t) :
+    E t = E' t ∧ f t = g t := by
   have hEE : EqOn E E' (Ici 0) := eqOn_of_volterra h.continuousOn_field h'.continuousOn_field
     (continuous_fieldKernel (𝓕 := 𝓕) (s := s) (k := k) hf₀).continuousOn
     (B := ‖(-(s.charge ^ 2 / (I * k * 𝓕.ε₀ * s.mass)) : ℂ)‖ * ∫ v, ‖((deriv f₀ v : ℝ) : ℂ)‖)
@@ -450,113 +453,5 @@ lemma _root_.ClassicalMechanics.ChargedParticle.fieldKernel_maxwellianDensity (h
   push_cast
   have hI := I_ne_zero
   field_simp
-
-/-- The integral of the absolute value of the kernel with an exponential weight tends to
-`1 / (k λ_D)²` if the rate tends to zero. If `k λ_D > 1` it is less than one for some rate. -/
-private lemma exists_weight {Ω b : ℝ} (hΩ : 0 ≤ Ω) (hb : 0 < b) (hΩb : Ω / (2 * b) < 1) {γ₀ : ℝ}
-    (hγ₀ : 0 < γ₀) : ∃ γ : ℝ, 0 < γ ∧ γ ≤ γ₀ ∧
-      IntegrableOn (fun τ : ℝ => Ω * τ * Real.exp (-b * τ ^ 2) * Real.exp (γ * τ)) (Ioi 0) ∧
-      ∫ τ : ℝ in Ioi 0, Ω * τ * Real.exp (-b * τ ^ 2) * Real.exp (γ * τ) < 1 := by
-  set g : ℝ → ℝ → ℝ := fun γ τ => Ω * τ * Real.exp (-b * τ ^ 2) * Real.exp (γ * τ) with hg
-  set bound : ℝ → ℝ := fun τ =>
-    Ω * Real.exp (1 / b) * (τ * Real.exp (-(b / 2) * τ ^ 2)) with hbound
-  have hle {γ τ : ℝ} (hγ1 : γ ≤ 1) (hτ : 0 < τ) : ‖g γ τ‖ ≤ bound τ := by
-    have h1 : Real.exp (-b * τ ^ 2) * Real.exp (γ * τ) ≤
-        Real.exp (1 / b) * Real.exp (-(b / 2) * τ ^ 2) := by
-      rw [← Real.exp_add, ← Real.exp_add, Real.exp_le_exp]
-      have h2 : γ * τ ≤ τ := mul_le_of_le_one_left hτ.le hγ1
-      have h3 : τ ≤ 1 / b + b / 2 * τ ^ 2 := by
-        have h4 : 1 / b + b / 2 * τ ^ 2 - τ = ((b * τ - 1) ^ 2 + 1) / (2 * b) := by
-          field_simp
-          ring
-        have h5 : 0 ≤ ((b * τ - 1) ^ 2 + 1) / (2 * b) := by positivity
-        linarith
-      linarith
-    rw [hg, Real.norm_of_nonneg (by positivity)]
-    calc Ω * τ * Real.exp (-b * τ ^ 2) * Real.exp (γ * τ) =
-          Ω * τ * (Real.exp (-b * τ ^ 2) * Real.exp (γ * τ)) := by ring
-      _ ≤ Ω * τ * (Real.exp (1 / b) * Real.exp (-(b / 2) * τ ^ 2)) := by gcongr
-      _ = bound τ := by rw [hbound]; ring
-  have hbi : IntegrableOn bound (Ioi 0) :=
-    ((integrable_mul_exp_neg_mul_sq (half_pos hb)).const_mul _).integrableOn
-  have hmeas (γ : ℝ) : AEStronglyMeasurable (g γ) (volume.restrict (Ioi 0)) :=
-    Continuous.aestronglyMeasurable (by fun_prop)
-  have hlim : Tendsto (fun γ => ∫ τ in Ioi 0, g γ τ) (𝓝[>] 0) (𝓝 (∫ τ in Ioi 0, g 0 τ)) := by
-    refine tendsto_integral_filter_of_dominated_convergence bound (Eventually.of_forall hmeas) ?_
-      hbi (Eventually.of_forall fun τ => ?_)
-    · filter_upwards [Ioo_mem_nhdsGT (zero_lt_one' ℝ)] with γ hγ
-      exact (ae_restrict_iff' measurableSet_Ioi).mpr
-        (Eventually.of_forall fun τ hτ => hle hγ.2.le hτ)
-    · have h1 : Continuous fun γ => g γ τ := by fun_prop
-      exact (h1.tendsto 0).mono_left nhdsWithin_le_nhds
-  have hval : ∫ τ in Ioi 0, g 0 τ = Ω / (2 * b) := by
-    have h1 := integral_mul_cexp_neg_mul_sq (b := (b : ℂ)) (by simpa using hb)
-    have h2 : ∫ τ : ℝ in Ioi 0, τ * Real.exp (-b * τ ^ 2) = (2 * b)⁻¹ := by
-      have h3 : ((∫ τ : ℝ in Ioi 0, τ * Real.exp (-b * τ ^ 2) : ℝ) : ℂ) =
-          (((2 * b)⁻¹ : ℝ) : ℂ) := by
-        rw [← integral_complex_ofReal]
-        push_cast
-        exact h1
-      exact_mod_cast h3
-    simp only [hg, zero_mul, Real.exp_zero, mul_one, mul_assoc]
-    rw [integral_const_mul, h2, div_eq_mul_inv]
-  rw [hval] at hlim
-  obtain ⟨γ, hγ, hγ'⟩ := ((hlim.eventually_lt_const hΩb).and
-    (Ioo_mem_nhdsGT (lt_min hγ₀ one_pos))).exists
-  refine ⟨γ, hγ'.1, hγ'.2.le.trans (min_le_left _ _), ?_, hγ⟩
-  exact hbi.mono' (hmeas γ) ((ae_restrict_iff' measurableSet_Ioi).mpr
-    (Eventually.of_forall fun τ hτ => hle (hγ'.2.le.trans (min_le_right _ _)) hτ))
-
-/-- Landau damping of short waves. In a Maxwellian plasma with `k λ_D > 1` let the field of free
-particles with the initial perturbation decay at the rate `γ₀ > 0`. Then the electric field decays
-exponentially. The rate `γ` and the constant `C` depend only on the plasma, `k` and `γ₀`. -/
-lemma IsLinearMode.exists_norm_field_le (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
-    (hk : 0 < k) (hkl : 1 < k * s.debyeLength 𝓕 kB T n) {γ₀ : ℝ} (hγ₀ : 0 < γ₀) :
-    ∃ γ C : ℝ, 0 < γ ∧ 0 < C ∧ ∀ (f : ℝ → ℝ → ℂ) (E : ℝ → ℂ) (A : ℝ),
-      IsLinearMode 𝓕 s (s.maxwellianDensity kB T n) k f E →
-      (∀ t, 0 ≤ t → ‖freeField 𝓕 s k (f 0) t‖ ≤ A * Real.exp (-(γ₀ * t))) →
-      ∀ t, 0 ≤ t → ‖E t‖ ≤ C * A * Real.exp (-(γ * t)) := by
-  have ha := thermalSpeed_pos s.mass_pos kB T hT
-  have hp := s.plasmaFrequency_pos 𝓕 hq hn
-  set a := thermalSpeed s.mass kB T with ha'
-  set Ω := s.plasmaFrequency 𝓕 n ^ 2 with hΩ
-  set l := s.debyeLength 𝓕 kB T n with hl
-  have hal : a ^ 2 = 2 * l ^ 2 * Ω := by
-    have h1 : a = √2 * (l * s.plasmaFrequency 𝓕 n) := by
-      rw [hl, s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, ha',
-        thermalSpeed_eq_sqrt_two_mul, rmsVelocityComponent]
-    rw [h1, mul_pow, Real.sq_sqrt (by norm_num), hΩ]
-    ring
-  have hΩ0 : 0 < Ω := by positivity
-  have hb : 0 < (k * a / 2) ^ 2 := by positivity
-  have hsmall : Ω / (2 * (k * a / 2) ^ 2) < 1 := by
-    rw [div_lt_one (by positivity)]
-    have h1 : 2 * (k * a / 2) ^ 2 = (k * l) ^ 2 * Ω := by
-      rw [div_pow, mul_pow, hal]
-      ring
-    rw [h1]
-    have h2 : 1 < (k * l) ^ 2 := one_lt_pow₀ hkl (by norm_num)
-    nlinarith
-  obtain ⟨γ, hγ, hγγ₀, hint, hθ⟩ := exists_weight hΩ0.le hb hsmall hγ₀
-  set θ := ∫ τ : ℝ in Ioi 0, Ω * τ * Real.exp (-(k * a / 2) ^ 2 * τ ^ 2) * Real.exp (γ * τ)
-    with hθ'
-  refine ⟨γ, (1 - θ)⁻¹, hγ, inv_pos.mpr (by linarith), fun f E A h hS t ht => ?_⟩
-  have hA : 0 ≤ A := by
-    have h1 := (norm_nonneg _).trans (hS 0 le_rfl)
-    simpa using h1
-  have hKn : EqOn (fun τ => Ω * τ * Real.exp (-(k * a / 2) ^ 2 * τ ^ 2) * Real.exp (γ * τ))
-      (fun τ => ‖fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ‖ * Real.exp (γ * τ))
-      (Ioi 0) := fun τ hτ => by
-    have hτ' : 0 < τ := hτ
-    simp only
-    rw [ChargedParticle.fieldKernel_maxwellianDensity hT hn.le hk.ne', norm_real, norm_neg,
-      Real.norm_of_nonneg (by positivity), ← ha', ← hΩ]
-    congr 3
-    ring
-  have key := norm_le_of_volterra (θ := θ) (γ := γ) (A := A) h.continuousOn_field
-    (fun t ht => (hS t ht).trans (by gcongr)) (hint.congr_fun hKn measurableSet_Ioi)
-    (setIntegral_congr_fun measurableSet_Ioi hKn).ge hθ
-    (fun t ht => h.field_eq hk.ne' (integrable_maxwellianDensity hT n).2 ht) ht
-  rwa [div_eq_inv_mul] at key
 
 end Plasma

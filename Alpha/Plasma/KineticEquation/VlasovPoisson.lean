@@ -78,7 +78,7 @@ equations with the electric field `-∇ φ` and Poisson's equation with the char
 structure IsVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → ChargedParticle)
     (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) : Prop where
   /-- Each distribution function satisfies the Vlasov equation with the electric field `-∇ φ`. -/
-  vlasov : ∀ i, IsVlasovSolution (s i).mass ((s i).lorentzForce (electrostaticField φ) 0) (f i)
+  vlasov : ∀ i, (s i).IsVlasovSolution (electrostaticField φ) 0 (f i)
   /-- Poisson's equation `-ε₀ Δφ = ρ` with the charge density of the particles. -/
   poisson : ∀ t x, -𝓕.ε₀ * Δ (φ t) x = kineticChargeDensity s f t x
 
@@ -88,7 +88,7 @@ structure IsPeriodicVlasovPoissonSolution (𝓕 : FreeSpace) (s : ι → Charged
     (L : Fin 3 → ℝ) (f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ) (φ : Time → Space → ℝ) :
     Prop where
   /-- Each distribution function satisfies the Vlasov equation with the electric field `-∇ φ`. -/
-  vlasov : ∀ i, IsVlasovSolution (s i).mass ((s i).lorentzForce (electrostaticField φ) 0) (f i)
+  vlasov : ∀ i, (s i).IsVlasovSolution (electrostaticField φ) 0 (f i)
   /-- Poisson's equation `-ε₀ Δφ = ρ + ρ₀` with the charge density of the particles and the
   background. -/
   poisson : ∀ t x, -𝓕.ε₀ * Δ (φ t) x = kineticChargeDensity s f t x + ρ₀
@@ -263,7 +263,7 @@ structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → ChargedParticl
     (B : MagneticField) : Prop where
   /-- Each distribution function satisfies the kinetic equation with the Lorentz force and its
   collision term. -/
-  kinetic : ∀ i, IsKineticSolution (s i).mass ((s i).lorentzForce E B) (C i) (f i)
+  kinetic : ∀ i, (s i).IsKineticSolution E B (C i) (f i)
   /-- The fields evolve by Maxwell's equations with the current density of the particles. -/
   evolution : IsMaxwellEvolution 𝓕 E B (kineticCurrentDensity s f)
   /-- Gauss's law `∇ ⬝ E = ρ / ε₀` with the charge density of the particles. -/
@@ -275,8 +275,7 @@ structure IsKineticMaxwellSolution (𝓕 : FreeSpace) (s : ι → ChargedParticl
 lemma isKineticMaxwellSolution_zero_iff {𝓕 : FreeSpace} {s : ι → ChargedParticle}
     {f : ι → Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {E : ElectricField} {B : MagneticField} :
     IsKineticMaxwellSolution 𝓕 s (fun _ _ _ _ => 0) f E B ↔ IsVlasovMaxwellSolution 𝓕 s f E B :=
-  ⟨fun h => ⟨fun i => ⟨(h.kinetic i).equation, (h.kinetic i).differentiable⟩, h.evolution,
-      h.gauss, h.div_magneticField⟩,
-    fun h => ⟨fun i => (h.vlasov i).isKineticSolution, h.evolution, h.gauss, h.div_magneticField⟩⟩
+  ⟨fun h => ⟨h.kinetic, h.evolution, h.gauss, h.div_magneticField⟩,
+    fun h => ⟨h.vlasov, h.evolution, h.gauss, h.div_magneticField⟩⟩
 
 end Plasma

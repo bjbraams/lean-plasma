@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.ChargedParticle.Trajectory
+public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
 import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.Time.Derivatives
@@ -17,10 +17,10 @@ The helical motion about a guiding center and its drift under a constant force.
 
 ## i. Overview
 
-A particle moves in a uniform and constant magnetic field `B b`, where `b` is a unit vector, under
-the additional action of a constant force `G`. The force may combine a uniform electric field with
-gravity, and `G = q E` for an electric field alone. With the gyrofrequency `Ω = q B / m`, Newton's
-equation reads `dv/dt = G / m + Ω v ⨯ b`.
+A particle moves in a uniform and constant magnetic field `B b`, where `b` is a unit vector, and a
+uniform electric field `E`. The formulas are written in terms of a constant force `G`, which is
+`G = q E` for the electric field. For a charged particle every constant force has this form. With
+the gyrofrequency `Ω = q B / m`, Newton's equation reads `dv/dt = G / m + Ω v ⨯ b`.
 
 The motion is the superposition of a uniform acceleration along the field, a constant drift with
 velocity `G ⨯ b / (q B)` across the field, and a rotation about the field through the angle `-Ω t`.
@@ -35,19 +35,19 @@ velocity and the drift velocity, and the distance of the particle from it is the
 - `ClassicalMechanics.ChargedParticle.uniformFieldForce` : The constant force together with the
   magnetic force.
 - `ClassicalMechanics.ChargedParticle.driftVelocity` : The drift velocity.
-- `ClassicalMechanics.IsNewtonianTrajectory.derivVec_gyrocenter` : The velocity of the
+- `ClassicalMechanics.ChargedParticle.IsSolution.derivVec_gyrocenter` : The velocity of the
   gyrocenter.
 - `ClassicalMechanics.ChargedParticle.norm_gyrocenter_vsub` : The distance from the particle to the
   gyrocenter.
-- `ClassicalMechanics.ChargedParticle.uniformFieldPosition_isNewtonianTrajectory` : The explicit
+- `ClassicalMechanics.ChargedParticle.uniformFieldPosition_isSolution` : The explicit
   solution satisfies Newton's equation.
-- `ClassicalMechanics.IsNewtonianTrajectory.eq_uniformFieldPosition` : Every solution is the
+- `ClassicalMechanics.ChargedParticle.IsSolution.eq_uniformFieldPosition` : Every solution is the
   explicit one.
 - `ClassicalMechanics.ChargedParticle.uniformFieldVelocity_add_gyroperiod` : Without a force along
   the magnetic field the velocity is periodic with the gyroperiod.
 - `ClassicalMechanics.ChargedParticle.uniformFieldDisplacement_add_gyroperiod` : Without a constant
   force the displacement in one gyroperiod is along the magnetic field.
-- `ClassicalMechanics.IsNewtonianTrajectory.eq_of_fieldStrength_zero` : The motion without a
+- `ClassicalMechanics.ChargedParticle.IsSolution.eq_of_uniform_electricField` : The motion without a
   magnetic field.
 
 ## iii. Table of contents
@@ -133,15 +133,16 @@ lemma driftVelocity_chargeConjugate :
 lemma inner_driftVelocity_eq_zero : ⟪s.driftVelocity G b B, b⟫_ℝ = 0 := by
   rw [driftVelocity, real_inner_smul_left, inner_cross_right_self, mul_zero]
 
-variable {s G b B} {x : Time → Space}
+variable {s G b B} {x : Time → Space} {E : EuclideanSpace ℝ (Fin 3)}
 
 /-- The acceleration `dv/dt = G / m + Ω v ⨯ b` along a trajectory in the uniform magnetic field
 `B b` under the constant force `G`, with the gyrofrequency `Ω`. -/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.deriv_derivVec_uniformFieldForce
-    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x) (t : Time) :
-    ∂ₜ (∂ₜᵥ x) t = s.mass⁻¹ • G + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
-  rw [← inv_smul_smul₀ s.mass_ne_zero (∂ₜ (∂ₜᵥ x) t), h.newton_second_law, uniformFieldForce,
-    smul_add, smul_smul, gyrofrequency_eq, inv_mul_eq_div]
+lemma IsSolution.deriv_derivVec_uniform
+    (h : s.IsSolution (fun _ _ => E) (fun _ _ => B • b) x) (t : Time) :
+    ∂ₜ (∂ₜᵥ x) t =
+      s.mass⁻¹ • s.charge • E + s.gyrofrequency B • (∂ₜᵥ x t ⨯ₑ₃ b) := by
+  rw [h.acceleration_eq, lorentzForce_eq_uniformFieldForce, uniformFieldForce, smul_add,
+    smul_smul _ (s.charge * B), gyrofrequency_eq, inv_mul_eq_div]
 
 /-!
 
@@ -165,11 +166,11 @@ lemma norm_gyrocenter_vsub (hb : ‖b‖ = 1) (x : Space) (v : EuclideanSpace �
 
 /-- The velocity of the gyrocenter is the sum of the parallel velocity of the particle and the drift
 velocity. -/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.derivVec_gyrocenter (hb : ‖b‖ = 1)
+lemma IsSolution.derivVec_gyrocenter (hb : ‖b‖ = 1)
     (hq : s.charge ≠ 0) (hB : B ≠ 0)
-    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x) (t : Time) :
+    (h : s.IsSolution (fun _ _ => E) (fun _ _ => B • b) x) (t : Time) :
     ∂ₜᵥ (fun t => s.gyrocenter b B (x t) (∂ₜᵥ x t)) t =
-      ⟪∂ₜᵥ x t, b⟫_ℝ • b + s.driftVelocity G b B := by
+      ⟪∂ₜᵥ x t, b⟫_ℝ • b + s.driftVelocity (s.charge • E) b B := by
   have hΩ := s.gyrofrequency_ne_zero hq hB
   have hv := h.differentiable_velocity
   have hc : Differentiable ℝ fun t => ∂ₜᵥ x t ⨯ₑ₃ b :=
@@ -180,9 +181,10 @@ lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.derivVec_gyrocenter (hb : 
       (s.gyrofrequency B)⁻¹ • (∂ₜ (∂ₜᵥ x) t ⨯ₑ₃ b) :=
     (deriv_smul _ _ hc).trans (congrArg _ (Space.time_deriv_cross_const hv b t))
   refine (derivVec_vadd hs h.differentiable_position t).trans ?_
-  rw [hds, h.deriv_derivVec_uniformFieldForce, cross_add_left, cross_smul_left,
-    cross_smul_left, cross_cross_of_norm_eq_one hb, smul_add, smul_smul, smul_smul,
-    inv_mul_cancel₀ hΩ, one_smul, driftVelocity]
+  rw [hds, h.deriv_derivVec_uniform]
+  generalize s.charge • E = G
+  rw [cross_add_left, cross_smul_left, cross_smul_left, cross_cross_of_norm_eq_one hb, smul_add,
+    smul_smul, smul_smul, inv_mul_cancel₀ hΩ, one_smul, driftVelocity]
   have hcoef : (s.gyrofrequency B)⁻¹ * s.mass⁻¹ = (s.charge * B)⁻¹ := by
     rw [← mul_inv, mul_comm, mass_mul_gyrofrequency]
   rw [hcoef]
@@ -324,22 +326,28 @@ lemma derivVec_uniformFieldPosition (hq : s.charge ≠ 0) (hB : B ≠ 0) (x₀ :
   simp only [uniformFieldPosition, vadd_vsub]
   exact deriv_comp_val (hasDerivAt_uniformFieldDisplacement hq hB v₀ t.val)
 
-/-- The explicit trajectory satisfies Newton's equation. -/
-lemma uniformFieldPosition_isNewtonianTrajectory (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
+/-- The explicit trajectory is a solution of the equation of motion. -/
+lemma uniformFieldPosition_isSolution (hb : ‖b‖ = 1) (hq : s.charge ≠ 0) (hB : B ≠ 0)
     (x₀ : Space) (v₀ : EuclideanSpace ℝ (Fin 3)) :
-    IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B)
-      (s.uniformFieldPosition G b B x₀ v₀) where
+    s.IsSolution (fun _ _ => E) (fun _ _ => B • b)
+      (s.uniformFieldPosition (s.charge • E) b B x₀ v₀) where
   differentiable_position := by
-    have hd : Differentiable ℝ (s.uniformFieldDisplacement G b B v₀) := fun t =>
+    have hd : Differentiable ℝ (s.uniformFieldDisplacement (s.charge • E) b B v₀) := fun t =>
       (hasDerivAt_uniformFieldDisplacement hq hB v₀ t).differentiableAt
     exact (Space.vadd_differentiable x₀).comp (hd.comp Time.val_differentiable)
   differentiable_velocity := by
     rw [derivVec_uniformFieldPosition hq hB]
-    have hd : Differentiable ℝ (s.uniformFieldVelocity G b B v₀) := fun t =>
+    have hd : Differentiable ℝ (s.uniformFieldVelocity (s.charge • E) b B v₀) := fun t =>
       (hasDerivAt_uniformFieldVelocity hb hq hB v₀ t).differentiableAt
     exact hd.comp Time.val_differentiable
-  newton_second_law t := by
-    rw [derivVec_uniformFieldPosition hq hB,
+  equationOfMotion t := by
+    have hd : Differentiable ℝ (∂ₜᵥ (s.uniformFieldPosition (s.charge • E) b B x₀ v₀)) := by
+      rw [derivVec_uniformFieldPosition hq hB]
+      exact Differentiable.comp (g := s.uniformFieldVelocity (s.charge • E) b B v₀)
+        (fun t => (hasDerivAt_uniformFieldVelocity hb hq hB v₀ t).differentiableAt)
+        Time.val_differentiable
+    rw [s.deriv_momentum hd, lorentzForce_eq_uniformFieldForce,
+      derivVec_uniformFieldPosition hq hB,
       deriv_comp_val (hasDerivAt_uniformFieldVelocity hb hq hB v₀ t.val), smul_add,
       smul_inv_smul₀ s.mass_ne_zero, smul_smul, mass_mul_gyrofrequency, uniformFieldForce]
 
@@ -349,53 +357,14 @@ lemma uniformFieldPosition_isNewtonianTrajectory (hb : ‖b‖ = 1) (hq : s.char
 
 -/
 
-/-- Two trajectories in the same uniform magnetic field and under the same constant force agree if
-their positions and velocities agree at one time. The difference of the velocities rotates about
-the field and therefore has constant length. -/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.eq_of_eq_of_derivVec_eq {y : Time → Space}
-    (hx : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x)
-    (hy : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) y) {t₀ : Time}
-    (hpos : x t₀ = y t₀)
-    (hvel : ∂ₜᵥ x t₀ = ∂ₜᵥ y t₀) : x = y := by
-  have hvx := hx.differentiable_velocity
-  have hvy := hy.differentiable_velocity
-  set d : Time → EuclideanSpace ℝ (Fin 3) := fun t => ∂ₜᵥ x t - ∂ₜᵥ y t with hd
-  have hdd : Differentiable ℝ d := hvx.sub hvy
-  have hderiv (t : Time) : ∂ₜ d t = s.gyrofrequency B • (d t ⨯ₑ₃ b) := by
-    rw [Time.deriv_eq, hd, fderiv_fun_sub (hvx t) (hvy t), _root_.sub_apply, ← Time.deriv_eq,
-      ← Time.deriv_eq, hx.deriv_derivVec_uniformFieldForce, hy.deriv_derivVec_uniformFieldForce,
-      cross_sub_left, smul_sub]
-    abel
-  have hnorm (t : Time) : ⟪d t, d t⟫_ℝ = ⟪d t₀, d t₀⟫_ℝ := by
-    refine Time.eq_of_deriv_eq_zero (hdd.inner ℝ hdd) (fun t => ?_) t t₀
-    rw [Time.deriv_inner (hdd t) (hdd t), hderiv, real_inner_smul_right, real_inner_smul_left,
-      inner_cross_left_self, inner_self_cross]
-    simp
-  have hzero (t : Time) : ∂ₜᵥ x t = ∂ₜᵥ y t := by
-    have h0 : d t₀ = 0 := sub_eq_zero.mpr hvel
-    have ht := hnorm t
-    rw [h0, inner_zero_left, inner_self_eq_zero] at ht
-    exact sub_eq_zero.mp ht
-  have hsx : Differentiable ℝ fun t => x t -ᵥ x t₀ :=
-    (Space.vsub_differentiable _).comp hx.differentiable_position
-  have hsy : Differentiable ℝ fun t => y t -ᵥ x t₀ :=
-    (Space.vsub_differentiable _).comp hy.differentiable_position
-  funext t
-  have hconst := Time.eq_of_deriv_eq_zero (hsx.sub hsy) (fun t => ?_) t t₀
-  · simpa [hpos, sub_eq_zero] using hconst
-  · have hsub : ∂ₜ ((fun t => x t -ᵥ x t₀) - fun t => y t -ᵥ x t₀) t = ∂ₜᵥ x t - ∂ₜᵥ y t := by
-      rw [Time.deriv_eq, fderiv_sub (hsx t) (hsy t), _root_.sub_apply,
-        derivVec_eq_fderiv_vsub x (x t₀), derivVec_eq_fderiv_vsub y (x t₀)]
-    rw [hsub, hzero, sub_self]
-
 /-- Every trajectory in a uniform magnetic field under a constant force is the explicit one
 determined by its position and velocity at time zero. -/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.eq_uniformFieldPosition (hb : ‖b‖ = 1)
+lemma IsSolution.eq_uniformFieldPosition (hb : ‖b‖ = 1)
     (hq : s.charge ≠ 0) (hB : B ≠ 0)
-    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b B) x) :
-    x = s.uniformFieldPosition G b B (x 0) (∂ₜᵥ x 0) := by
-  refine h.eq_of_eq_of_derivVec_eq (t₀ := 0)
-    (uniformFieldPosition_isNewtonianTrajectory hb hq hB _ _) ?_ ?_
+    (h : s.IsSolution (fun _ _ => E) (fun _ _ => B • b) x) :
+    x = s.uniformFieldPosition (s.charge • E) b B (x 0) (∂ₜᵥ x 0) := by
+  refine h.eq_of_initial (E := fun _ => E) (B := fun _ => B • b) (t₀ := 0)
+    (uniformFieldPosition_isSolution hb hq hB _ _) ?_ ?_
   · rw [uniformFieldPosition_zero]
   · rw [derivVec_uniformFieldPosition hq hB]
     simp
@@ -440,41 +409,46 @@ lemma uniformFieldDisplacement_add_gyroperiod (hq : s.charge ≠ 0) (hB : B ≠ 
 
 -/
 
-/-- Without a magnetic field, that is with the field strength `B = 0`, a particle under a constant
-force moves with uniform acceleration. The formulas with the gyrofrequency do not cover this case.
--/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.eq_of_fieldStrength_zero
-    (h : IsNewtonianTrajectory s.mass (s.uniformFieldForce G b 0) x) :
-    x = fun t => (t.val • ∂ₜᵥ x 0 + (t.val ^ 2 / 2) • s.mass⁻¹ • G) +ᵥ x 0 := by
+/-- In a uniform electric field without a magnetic field a particle moves with uniform acceleration.
+The formulas with the gyrofrequency do not cover this case. -/
+lemma IsSolution.eq_of_uniform_electricField
+    (h : s.IsSolution (fun _ _ => E) 0 x) :
+    x = fun t => (t.val • ∂ₜᵥ x 0 + (t.val ^ 2 / 2) • (s.charge / s.mass) • E) +ᵥ x 0 := by
   set v₀ := ∂ₜᵥ x 0 with hv₀
   have hsq (t : ℝ) : HasDerivAt (fun t : ℝ => t ^ 2 / 2) t t := by
     simpa using (hasDerivAt_pow 2 t).div_const 2
-  have hpos (t : ℝ) : HasDerivAt (fun t : ℝ => t • v₀ + (t ^ 2 / 2) • s.mass⁻¹ • G)
-      (v₀ + t • s.mass⁻¹ • G) t := by
-    have hd := ((hasDerivAt_id t).smul_const v₀).fun_add ((hsq t).smul_const (s.mass⁻¹ • G))
+  have hpos (t : ℝ) : HasDerivAt (fun t : ℝ => t • v₀ + (t ^ 2 / 2) • (s.charge / s.mass) • E)
+      (v₀ + t • (s.charge / s.mass) • E) t := by
+    have hd := ((hasDerivAt_id t).smul_const v₀).fun_add
+      ((hsq t).smul_const ((s.charge / s.mass) • E))
     rw [one_smul] at hd
     exact hd
-  have hvel (t : ℝ) : HasDerivAt (fun t : ℝ => v₀ + t • s.mass⁻¹ • G) (s.mass⁻¹ • G) t := by
-    have hd := ((hasDerivAt_id t).smul_const (s.mass⁻¹ • G)).const_add v₀
+  have hvel (t : ℝ) : HasDerivAt (fun t : ℝ => v₀ + t • (s.charge / s.mass) • E)
+      ((s.charge / s.mass) • E) t := by
+    have hd := ((hasDerivAt_id t).smul_const ((s.charge / s.mass) • E)).const_add v₀
     rw [one_smul] at hd
     exact hd
-  have hderiv : ∂ₜᵥ (fun t : Time => (t.val • v₀ + (t.val ^ 2 / 2) • s.mass⁻¹ • G) +ᵥ x 0) =
-      fun t => v₀ + t.val • s.mass⁻¹ • G := by
+  have hderiv :
+      ∂ₜᵥ (fun t : Time => (t.val • v₀ + (t.val ^ 2 / 2) • (s.charge / s.mass) • E) +ᵥ x 0) =
+      fun t => v₀ + t.val • (s.charge / s.mass) • E := by
     funext t
     rw [derivVec_eq_fderiv_vsub _ (x 0)]
     simp only [vadd_vsub]
     exact deriv_comp_val (hpos t.val)
-  refine h.eq_of_eq_of_derivVec_eq (t₀ := 0) ⟨?_, ?_, fun t => ?_⟩ (by simp)
+  refine h.eq_of_initial (E := fun _ => E) (B := 0) (t₀ := 0) ⟨?_, ?_, fun t => ?_⟩ (by simp)
     (by simp [hderiv, ← hv₀])
-  · have hd : Differentiable ℝ fun t : ℝ => t • v₀ + (t ^ 2 / 2) • s.mass⁻¹ • G :=
+  · have hd : Differentiable ℝ fun t : ℝ => t • v₀ + (t ^ 2 / 2) • (s.charge / s.mass) • E :=
       fun t => (hpos t).differentiableAt
     exact (Space.vadd_differentiable (x 0)).comp (hd.comp Time.val_differentiable)
   · rw [hderiv]
-    have hd : Differentiable ℝ fun t : ℝ => v₀ + t • s.mass⁻¹ • G :=
+    have hd : Differentiable ℝ fun t : ℝ => v₀ + t • (s.charge / s.mass) • E :=
       fun t => (hvel t).differentiableAt
     exact hd.comp Time.val_differentiable
-  · rw [hderiv, deriv_comp_val (hvel t.val), smul_inv_smul₀ s.mass_ne_zero, uniformFieldForce,
-      mul_zero, zero_smul, add_zero]
+  · have hd : Differentiable ℝ fun t : ℝ => v₀ + t • (s.charge / s.mass) • E :=
+      fun t => (hvel t).differentiableAt
+    rw [s.deriv_momentum (hderiv ▸ hd.comp Time.val_differentiable), hderiv,
+      deriv_comp_val (hvel t.val), smul_smul, mul_div_cancel₀ _ s.mass_ne_zero, lorentzForce]
+    simp
 
 end ChargedParticle
 

@@ -124,8 +124,10 @@ current that responds to the electric field satisfies the assumptions of Rutherf
 `β / w` with `β = -64 μ₀ j / (3 π a)` and the full width `w`. -/
 lemma rutherford_growth_deficit {a b' η μ₀ Δ' j t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
     (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
-    (hφ : Differentiable ℝ (Function.uncurry φ)) (hper : ∀ x, φ x (-Real.pi) = φ x Real.pi)
-    (hohm : ∀ x α, -(b' * Real.cos α) +
+    (hφ : ∀ x α, islandFunction a (b t) x α ≠ b t →
+      DifferentiableAt ℝ (Function.uncurry φ) (x, α))
+    (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
+    (hohm : ∀ x α, islandFunction a (b t) x α ≠ b t → -(b' * Real.cos α) +
       (deriv (fun x => φ x α) x * deriv (fun α => islandFunction a (b t) x α) α -
         deriv (φ x) α * deriv (fun x => islandFunction a (b t) x α) x) =
           η * J (islandFunction a (b t) x α / b t))

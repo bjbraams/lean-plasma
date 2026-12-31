@@ -34,13 +34,14 @@ position in the poloidal plane and on the velocity. The effect of successive per
 `ω = n ω_φ + l ω_b`, `ω_b = 2 π / τ`,
 
 for an integer `l`. The harmonics of the bounce or transit frequency and the precession give the
-resonances. Without resonance the sum over many periods is bounded.
+resonances. The sum grows with the number of periods if the integral over one period is not zero.
+Without resonance the sum over many periods is bounded.
 
 For a wave with a fixed frequency and mode number the energy `E` and the canonical toroidal momentum
-`P` change together, `n dE = ω dP`. The wave leads to diffusion along the lines of constant
-`n E - ω P`. The sign of the energy transfer depends on the derivative of the distribution along the
-line, `ω ∂f/∂E + n ∂f/∂P`. The gradient in `P`, that is in radius, can reverse the sign that the
-distribution of the energy alone would give. The resonance condition does not fix the sign.
+`P` change together, `n dE = ω dP`, and `n E - ω P` is constant along the motion.
+
+The resonance alone does not determine whether the wave gains or loses energy. This depends on the
+gradients of the distribution function in `E` and `P`.
 
 ## ii. Key results
 
@@ -49,13 +50,15 @@ distribution of the energy alone would give. The resonance condition does not fi
 - `Plasma.integral_orbit_of_resonance`, `Plasma.norm_integral_orbit_le` : The sum over many periods.
 - `Plasma.hasDerivAt_energy_of_phase` : The exchange of energy and momentum with the wave.
 - `Plasma.waveInvariant_eq` : The invariant `n E - ω P`.
-- `Plasma.resonantPower_neg_iff` : The sign of the energy transfer.
+- `Plasma.exists_resonantPower_sign` : The resonance does not determine the sign of the energy
+  transfer.
 
 ## iii. Table of contents
 
 - A. The resonance condition
 - B. The sum over many periods
 - C. The energy transfer
+- D. The sign of the energy transfer
 
 ## iv. References
 
@@ -207,15 +210,25 @@ lemma hasDerivAt_energy_of_phase {H : ℝ × ℝ → ℝ} {φ P : ℝ → ℝ} {
     ContinuousLinearMap.coe_snd', smul_eq_mul]
   ring
 
-/-- Let the energy and the canonical toroidal momentum of a particle change with the rates
-`dE/dt = -ω h` and `dP/dt = -n h`. These rates hold for a Hamiltonian that depends on the toroidal
-angle and on time only through the phase `n φ - ω t`. Then `n E - ω P` is constant. -/
-lemma waveInvariant_eq {E P h : ℝ → ℝ} {n ω : ℝ} (hE : ∀ t, HasDerivAt E (-ω * h t) t)
-    (hP : ∀ t, HasDerivAt P (-n * h t) t) (t t' : ℝ) : n * E t - ω * P t = n * E t' - ω * P t' := by
-  have h1 (t : ℝ) : HasDerivAt (fun t => n * E t - ω * P t) 0 t := by
-    refine (((hE t).const_mul n).fun_sub ((hP t).const_mul ω)).congr_deriv ?_
+/-- For a Hamiltonian that depends on the toroidal angle and on time only through the phase `n φ - ω
+t` the combination `n E - ω P` of the energy and the canonical toroidal momentum is constant along
+the motion. -/
+lemma waveInvariant_eq {H : ℝ × ℝ → ℝ} {φ P HP h : ℝ → ℝ} {n ω : ℝ}
+    (hH : ∀ t, HasFDerivAt H (HP t • ContinuousLinearMap.fst ℝ ℝ ℝ +
+      h t • ContinuousLinearMap.snd ℝ ℝ ℝ) (P t, n * φ t - ω * t))
+    (hφ : ∀ t, HasDerivAt φ (HP t) t) (hP : ∀ t, HasDerivAt P (-n * h t) t) (t t' : ℝ) :
+    n * H (P t, n * φ t - ω * t) - ω * P t = n * H (P t', n * φ t' - ω * t') - ω * P t' := by
+  have h1 (t : ℝ) : HasDerivAt (fun t => n * H (P t, n * φ t - ω * t) - ω * P t) 0 t := by
+    refine (((hasDerivAt_energy_of_phase (hH t) (hφ t) (hP t)).const_mul n).fun_sub
+      ((hP t).const_mul ω)).congr_deriv ?_
     ring
   exact is_const_of_deriv_eq_zero (fun t => (h1 t).differentiableAt) (fun t => (h1 t).deriv) t t'
+
+/-!
+
+## D. The sign of the energy transfer
+
+-/
 
 /-- The power that the resonant particles gain in quasilinear diffusion with the coefficient `D`
 along the line with the direction `(ω, n)` in the plane of `E` and `P`. The derivatives of the

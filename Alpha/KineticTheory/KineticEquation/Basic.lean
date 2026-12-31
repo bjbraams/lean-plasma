@@ -5,91 +5,88 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.NewtonianTrajectory.Basic
+public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
+public import Alpha.KineticTheory.VelocityDistribution.Basic
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
+import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
-# The kinetic equation
+# The kinetic equation of charged particles
 
-The evolution of the distribution function of particles of one mass in position and velocity.
+The evolution of the distribution function of a species in given electric and magnetic fields.
 
 ## i. Overview
 
-The distribution function `f(t, x, v)` of particles of mass `m` changes by the motion of the
-particles in position and velocity and by collisions. The kinetic equation states that
-`∂f/∂t + v ⬝ ∇ f + (F / m) ⬝ ∂f/∂v = C`, where `F(t, x, v)` is the force on a particle and `C` the
-rate of change by collisions. The equation takes the mass and the force rather than the acceleration
-`F / m`, and it holds for charged particles, neutral molecules and stars alike. Without collisions
-this is the Vlasov equation. Its left side is the rate of change of `f` along the trajectory of a
-particle, so that a solution of the Vlasov equation is constant on trajectories. A quantity that is
-constant on every trajectory is called a first integral. A differentiable function of differentiable
-first integrals solves the Vlasov equation. This is one direction of Jeans's theorem. The converse,
-that each solution is a function of first integrals, is not stated here.
+The distribution function `f(t, x, v)` of particles of mass `m` and charge `q` changes by the motion
+of the particles in position and velocity and by collisions. The kinetic equation states that
+`∂f/∂t + v ⬝ ∇ f + (q / m) (E + v ⨯ B) ⬝ ∂f/∂v = C`, in SI units, where `C` is the rate of change by
+collisions. Without collisions this is the Vlasov equation. The motion is nonrelativistic. The
+fields are given here. The equations for fields that the particles produce are in
+`Alpha/Plasma/KineticEquation/`.
 
-The number of particles is conserved if `f` satisfies a continuity equation in phase space. That
-equation has the additional term `f ∂/∂v ⬝ (F / m)` on the left side. The two equations agree if the
-force has no divergence in velocity space, and only then is a solution of the equation above a
-density of particles that are conserved. The Lorentz force and gravity have this property, and the
-flow in phase space is then incompressible. A drag force does not have it. The case of the Lorentz
-force is in `KineticTheory/KineticEquation/LorentzForce.lean`.
+The left side is the rate of change of `f` along the trajectory of a particle, so that a solution of
+the Vlasov equation is constant on trajectories. The Lorentz force has no divergence in velocity
+space. The left side is therefore also a divergence in phase space, and the equation expresses the
+conservation of particles.
+
+Particles without charge are included, and move freely. Other forces, such as gravity, are not
+included.
 
 ## ii. Key results
 
-- `KineticTheory.kineticDeriv` : The left side of the kinetic equation.
-- `ClassicalMechanics.IsNewtonianTrajectory.deriv_comp_phaseSpace` : It is the rate of change along
-  a trajectory.
-- `KineticTheory.IsKineticSolution` : Solutions of the kinetic equation.
-- `KineticTheory.IsVlasovSolution` : Solutions of the kinetic equation without collisions.
-- `KineticTheory.IsVlasovSolution.eq_on_trajectory` : They are constant on trajectories.
-- `KineticTheory.IsVlasovSolution.comp` : Functions of solutions are solutions.
+- `ChargedParticle.vlasovOperator` : The left side of the kinetic equation.
+- `ChargedParticle.IsSolution.deriv_distribution` : It is the rate of change along a trajectory.
+- `ChargedParticle.sum_deriv_lorentzForce` : The Lorentz force has no divergence in velocity space.
+- `ChargedParticle.vlasovOperator_eq_divergence` : The operator as a divergence in phase space.
+- `ChargedParticle.IsKineticSolution` : Solutions of the kinetic equation.
+- `ChargedParticle.IsVlasovSolution` : Solutions of the kinetic equation without collisions.
+- `ChargedParticle.IsVlasovSolution.eq_on_trajectory` : They are constant on trajectories.
 
 ## iii. Table of contents
 
-- A. The rate of change along a trajectory
-- B. The Vlasov equation
-- C. Functions of first integrals
+- A. The Vlasov operator
+- B. The rate of change along a trajectory
+- C. The conservative form
+- D. Solutions of the kinetic equation
 
 ## iv. References
 
-* J. H. Jeans, On the theory of star-streaming and the structure of the universe, Mon. Not. R.
-  Astron. Soc. 76, 70 (1915). [ref: jeans_1915]
+* D. R. Nicholson, Introduction to Plasma Theory, on the Vlasov equation. [ref: nicholson_1983]
 * A. Beresnyak, NRL Plasma Formulary, Naval Research Laboratory, 2023, page 35, for the kinetic
   equation with a collision term. [ref: beresnyak_2023]
 -/
 
 @[expose] public section
 
-open ClassicalMechanics
-open Time Space
+namespace ClassicalMechanics.ChargedParticle
 
-namespace KineticTheory
-
-variable {m : ℝ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-  {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+open KineticTheory
+open Time Space Electromagnetism Matrix
 
 /-!
 
-## A. The rate of change along a trajectory
+## A. The Vlasov operator
 
 -/
 
-/-- The left side `∂f/∂t + v ⬝ ∇ f + (F / m) ⬝ ∂f/∂v` of the kinetic equation for particles of
-mass `m` under the force `F`. It is the rate of change of `f` along a trajectory for every force.
-For a density of particles the force must have no divergence in velocity space, as is shown for the
-Lorentz force in `ClassicalMechanics.ChargedParticle.sum_deriv_lorentzForce`. -/
-noncomputable def kineticDeriv (m : ℝ)
-    (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
-    (f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) (t : Time) (x : Space)
-    (v : EuclideanSpace ℝ (Fin 3)) : M :=
-  ∂ₜ (fun t => f t x v) t + ∑ j, v j • ∂[j] (fun x => f t x v) x +
-    m⁻¹ • fderiv ℝ (f t x) v (F t x v)
+/-- The left side `∂f/∂t + v ⬝ ∇ f + (q / m) (E + v ⨯ B) ⬝ ∂f/∂v` of the kinetic equation, for the
+distribution function `f` of particles of mass `m` and charge `q` in the electric field `E` and the
+magnetic field `B`, in SI units. -/
+noncomputable def vlasovOperator (S : ChargedParticle) (E : ElectricField) (B : MagneticField)
+    (f : Time → Space → VelocityDistribution) (t : Time) (x : Space)
+    (v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+  ∂ₜ (fun t => f t x v) t + ∑ j, v j * ∂[j] (fun x => f t x v) x +
+    S.mass⁻¹ * fderiv ℝ (f t x) v (S.lorentzForce E B t x v)
 
-/-- The left side of the kinetic equation in terms of the derivative in all variables. -/
-lemma kineticDeriv_eq_fderiv {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M} {t : Time}
-    {x : Space} {v : EuclideanSpace ℝ (Fin 3)} (hf : DifferentiableAt ℝ ↿f (t, x, v)) :
-    kineticDeriv m F f t x v =
-      fderiv ℝ ↿f (t, x, v) (1, ∑ j, v j • basis j, m⁻¹ • F t x v) := by
+variable {S : ChargedParticle} {E : ElectricField} {B : MagneticField}
+  {f C : Time → Space → VelocityDistribution}
+
+/-- The Vlasov operator in terms of the derivative in all variables. -/
+lemma vlasovOperator_eq_fderiv {t : Time} {x : Space} {v : EuclideanSpace ℝ (Fin 3)}
+    (hf : DifferentiableAt ℝ ↿f (t, x, v)) :
+    S.vlasovOperator E B f t x v = fderiv ℝ ↿f (t, x, v)
+      (1, ∑ j, v j • basis j, S.mass⁻¹ • S.lorentzForce E B t x v) := by
   have ht : HasFDerivAt (fun t => f t x v) ((fderiv ℝ ↿f (t, x, v)).comp
       ((ContinuousLinearMap.id ℝ Time).prod 0)) t :=
     HasFDerivAt.comp (f := fun t => (t, x, v)) t hf.hasFDerivAt ((hasFDerivAt_id t).prodMk
@@ -103,103 +100,136 @@ lemma kineticDeriv_eq_fderiv {f : Time → Space → EuclideanSpace ℝ (Fin 3) 
         ((0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] Space).prod (ContinuousLinearMap.id ℝ _)))) v :=
     HasFDerivAt.comp (f := fun v => (t, x, v)) v hf.hasFDerivAt ((hasFDerivAt_const t v).prodMk
       ((hasFDerivAt_const x v).prodMk (hasFDerivAt_id v)))
-  have hsplit : ((1 : Time), ∑ j, v j • (basis j : Space), m⁻¹ • F t x v) =
-      (1, 0, 0) + (0, ∑ j, v j • (basis j : Space), 0) + (0, 0, m⁻¹ • F t x v) := by simp
-  have hsum : ∑ j, v j • ∂[j] (fun x => f t x v) x =
+  have hsplit : ((1 : Time), ∑ j, v j • (basis j : Space), S.mass⁻¹ • S.lorentzForce E B t x v) =
+      (1, 0, 0) + (0, ∑ j, v j • (basis j : Space), 0) +
+        (0, 0, S.mass⁻¹ • S.lorentzForce E B t x v) := by
+    simp
+  have hsum : ∑ j, v j * ∂[j] (fun x => f t x v) x =
       fderiv ℝ (fun x => f t x v) x (∑ j, v j • basis j) := by
-    simp only [map_sum, map_smul, Space.deriv_eq]
-  rw [hsplit, map_add, map_add, kineticDeriv, Time.deriv_eq, hsum, ← map_smul, ht.fderiv,
-    hx.fderiv, hv.fderiv]
+    simp only [map_sum, map_smul, Space.deriv_eq, smul_eq_mul]
+  rw [hsplit, map_add, map_add, vlasovOperator, ← smul_eq_mul, Time.deriv_eq, hsum, ← map_smul,
+    ht.fderiv, hx.fderiv, hv.fderiv]
   rfl
 
-/-- The left side of the kinetic equation is the rate of change along the trajectory of a
-particle of positive mass. -/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.deriv_comp_phaseSpace (hm : 0 < m)
-    {x : Time → Space} (h : IsNewtonianTrajectory m F x)
-    {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M} (hf : Differentiable ℝ ↿f) (t : Time) :
-    ∂ₜ (fun t => f t (x t) (∂ₜᵥ x t)) t = kineticDeriv m F f t (x t) (∂ₜᵥ x t) := by
+/-!
+
+## B. The rate of change along a trajectory
+
+-/
+
+/-- The Vlasov operator gives the rate of change of a distribution function along the trajectory of
+a particle. -/
+lemma IsSolution.deriv_distribution {x : Time → Space} (h : S.IsSolution E B x)
+    (hf : Differentiable ℝ ↿f) (t : Time) :
+    ∂ₜ (fun t => f t (x t) (∂ₜᵥ x t)) t = S.vlasovOperator E B f t (x t) (∂ₜᵥ x t) := by
   have hx := h.differentiable_position
-  have hv := h.differentiable_velocity
   have hcomp := (hf (t, x t, ∂ₜᵥ x t)).hasFDerivAt.comp t
-    ((hasFDerivAt_id t).prodMk ((hx t).hasFDerivAt.prodMk (hv t).hasFDerivAt))
+    ((hasFDerivAt_id t).prodMk
+      ((hx t).hasFDerivAt.prodMk (h.differentiable_velocity t).hasFDerivAt))
   have hpos : fderiv ℝ x t 1 = ∑ j, ∂ₜᵥ x t j • basis j := by
     ext i
     simp [derivVec_space hx, deriv_space hx, Time.deriv_eq, basis_apply]
-  have hvel : fderiv ℝ (∂ₜᵥ x) t 1 = m⁻¹ • F t (x t) (∂ₜᵥ x t) := by
-    rw [← h.newton_second_law t, inv_smul_smul₀ hm.ne', Time.deriv_eq]
-  rw [kineticDeriv_eq_fderiv (hf _), ← hpos, ← hvel, Time.deriv_eq]
+  rw [vlasovOperator_eq_fderiv (hf _), ← hpos, ← h.acceleration_eq, Time.deriv_eq, Time.deriv_eq]
   exact congrArg (fun L => L 1) hcomp.fderiv
 
 /-!
 
-## B. The Vlasov equation
+## C. The conservative form
 
 -/
 
-/-- The function `f` satisfies the kinetic equation with the force `F` and the collision term `C`
-for particles of mass `m`. -/
-structure IsKineticSolution (m : ℝ)
-    (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
-    (C f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) : Prop where
-  /-- The kinetic equation. -/
-  equation : ∀ t x v, kineticDeriv m F f t x v = C t x v
-  /-- The function is differentiable in time, space and velocity. -/
-  differentiable : Differentiable ℝ ↿f
+/-- The components of the Lorentz force are differentiable functions of the velocity. -/
+lemma differentiable_lorentzForce_apply (t : Time) (x : Space) (i : Fin 3) :
+    Differentiable ℝ fun v => S.lorentzForce E B t x v i := by
+  fin_cases i <;>
+  simp only [lorentzForce, PiLp.smul_apply, PiLp.add_apply, Fin.zero_eta, Fin.mk_one,
+    Fin.reduceFinMk, cross_apply_zero, cross_apply_one, cross_apply_two] <;>
+  fun_prop
 
-/-- The function `f` satisfies the kinetic equation without collisions, known as the Vlasov
-equation, with the force `F` for particles of mass `m`. -/
-structure IsVlasovSolution (m : ℝ)
-    (F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
-    (f : Time → Space → EuclideanSpace ℝ (Fin 3) → M) : Prop where
-  /-- The Vlasov equation. -/
-  equation : ∀ t x v, kineticDeriv m F f t x v = 0
-  /-- The function is differentiable in time, space and velocity. -/
-  differentiable : Differentiable ℝ ↿f
+/-- The Lorentz force has no divergence in velocity space. Since the velocity does not depend on
+the position, the flow of particles in phase space is incompressible. -/
+lemma sum_deriv_lorentzForce (E : ElectricField) (B : MagneticField) (t : Time) (x : Space)
+    (v : EuclideanSpace ℝ (Fin 3)) :
+    ∑ i, fderiv ℝ (fun v => S.lorentzForce E B t x v i) v (EuclideanSpace.single i 1) = 0 := by
+  have h (i : Fin 3) : fderiv ℝ (fun v => S.lorentzForce E B t x v i) v
+      (EuclideanSpace.single i 1) = S.charge * (EuclideanSpace.single i 1 ⨯ₑ₃ B t x) i := by
+    have hline : HasDerivAt (fun r : ℝ =>
+        S.lorentzForce E B t x (v + r • EuclideanSpace.single i 1) i)
+        (S.charge * (EuclideanSpace.single i 1 ⨯ₑ₃ B t x) i) 0 := by
+      have hl (r : ℝ) : S.lorentzForce E B t x (v + r • EuclideanSpace.single i 1) i =
+          S.lorentzForce E B t x v i +
+            r * (S.charge * (EuclideanSpace.single i 1 ⨯ₑ₃ B t x) i) := by
+        simp only [lorentzForce, cross_add_left, cross_smul_left, PiLp.smul_apply, PiLp.add_apply,
+          smul_eq_mul]
+        ring
+      simp only [hl]
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const
+        (S.charge * (EuclideanSpace.single i 1 ⨯ₑ₃ B t x) i)).const_add
+          (S.lorentzForce E B t x v i)
+    exact (differentiable_lorentzForce_apply t x i v).lineDeriv_eq_fderiv.symm.trans
+      (HasLineDerivAt.lineDeriv hline)
+  simp only [h, Fin.sum_univ_three, cross_apply_zero, cross_apply_one, cross_apply_two]
+  simp
 
-/-- A solution of the Vlasov equation solves the kinetic equation without collisions. -/
-lemma IsVlasovSolution.isKineticSolution {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M}
-    (hf : IsVlasovSolution m F f) : IsKineticSolution m F (fun _ _ _ => 0) f :=
-  ⟨hf.equation, hf.differentiable⟩
-
-/-- A solution of the Vlasov equation for particles of positive mass is constant on every
-trajectory. -/
-lemma IsVlasovSolution.eq_on_trajectory {f : Time → Space → EuclideanSpace ℝ (Fin 3) → M}
-    (hf : IsVlasovSolution m F f) (hm : 0 < m) {x : Time → Space}
-    (h : IsNewtonianTrajectory m F x) (t t' : Time) :
-    f t (x t) (∂ₜᵥ x t) = f t' (x t') (∂ₜᵥ x t') := by
-  have hfd := hf.differentiable
-  have hd : Differentiable ℝ fun t => f t (x t) (∂ₜᵥ x t) :=
-    hfd.comp (differentiable_id.prodMk (h.differentiable_position.prodMk h.differentiable_velocity))
-  refine Time.eq_of_deriv_eq_zero hd (fun t => ?_) t t'
-  rw [h.deriv_comp_phaseSpace hm hfd, hf.equation]
+/-- The Vlasov operator is a divergence in phase space, because the Lorentz force has no divergence
+in velocity space. -/
+lemma vlasovOperator_eq_divergence {t : Time} {x : Space} {v : EuclideanSpace ℝ (Fin 3)}
+    (hx : DifferentiableAt ℝ (fun x => f t x v) x) (hv : DifferentiableAt ℝ (f t x) v) :
+    S.vlasovOperator E B f t x v =
+      ∂ₜ (fun t => f t x v) t + ∑ j, ∂[j] (fun x => v j * f t x v) x + ∑ i, fderiv ℝ
+        (fun v => S.mass⁻¹ * S.lorentzForce E B t x v i * f t x v) v (.single i 1) := by
+  have h1 (j : Fin 3) : ∂[j] (fun x => v j * f t x v) x = v j * ∂[j] (fun x => f t x v) x := by
+    rw [Space.deriv_eq, fderiv_const_mul hx, _root_.smul_apply, smul_eq_mul, Space.deriv_eq]
+  have h2 (i : Fin 3) : fderiv ℝ (fun v => S.mass⁻¹ * S.lorentzForce E B t x v i * f t x v) v
+      (.single i 1) = S.mass⁻¹ * (S.lorentzForce E B t x v i * fderiv ℝ (f t x) v (.single i 1)) +
+        S.mass⁻¹ * f t x v *
+          fderiv ℝ (fun v => S.lorentzForce E B t x v i) v (.single i 1) := by
+    have hF := differentiable_lorentzForce_apply (S := S) (E := E) (B := B) t x i v
+    rw [((hF.hasFDerivAt.const_mul S.mass⁻¹).fun_mul hv.hasFDerivAt).fderiv]
+    simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    ring
+  have h3 : fderiv ℝ (f t x) v (S.lorentzForce E B t x v) =
+      ∑ i, S.lorentzForce E B t x v i * fderiv ℝ (f t x) v (.single i 1) := by
+    have hw : S.lorentzForce E B t x v =
+        ∑ i, S.lorentzForce E B t x v i • EuclideanSpace.single i (1 : ℝ) := by
+      ext j
+      simp [Finset.sum_apply, Pi.single_apply]
+    conv_lhs => rw [hw, map_sum]
+    simp only [map_smul, smul_eq_mul]
+  simp only [vlasovOperator, h1, h2, h3, Finset.sum_add_distrib, ← Finset.mul_sum,
+    sum_deriv_lorentzForce, mul_zero, add_zero]
 
 /-!
 
-## C. Functions of first integrals
+## D. Solutions of the kinetic equation
 
 -/
 
-/-- The chain rule for the left side of the kinetic equation. -/
-lemma kineticDeriv_comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N]
-    {I : Time → Space → EuclideanSpace ℝ (Fin 3) → M} {G : M → N} {t : Time} {x : Space}
-    {v : EuclideanSpace ℝ (Fin 3)} (hI : DifferentiableAt ℝ ↿I (t, x, v))
-    (hG : DifferentiableAt ℝ G (I t x v)) :
-    kineticDeriv m F (fun t x v => G (I t x v)) t x v =
-      fderiv ℝ G (I t x v) (kineticDeriv m F I t x v) := by
-  have hc : HasFDerivAt ↿(fun t x v => G (I t x v))
-      ((fderiv ℝ G (I t x v)).comp (fderiv ℝ ↿I (t, x, v))) (t, x, v) :=
-    HasFDerivAt.comp (t, x, v) (f := ↿I) hG.hasFDerivAt hI.hasFDerivAt
-  rw [kineticDeriv_eq_fderiv hc.differentiableAt, kineticDeriv_eq_fderiv hI, hc.fderiv,
-    ContinuousLinearMap.comp_apply]
+/-- The distribution function `f` satisfies the kinetic equation with the collision term `C` for
+particles of species `S` in the electric field `E` and the magnetic field `B`. -/
+structure IsKineticSolution (S : ChargedParticle) (E : ElectricField) (B : MagneticField)
+    (C f : Time → Space → VelocityDistribution) : Prop where
+  /-- The kinetic equation. -/
+  equation : ∀ t x v, S.vlasovOperator E B f t x v = C t x v
+  /-- The function is differentiable in time, space and velocity. -/
+  differentiable : Differentiable ℝ ↿f
 
-/-- **Jeans's theorem.** A differentiable function of differentiable first integrals satisfies the
-Vlasov equation. Several first integrals are combined into one with values in a product space. The
-first integrals are given here as solutions of the Vlasov equation. -/
-theorem IsVlasovSolution.comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N]
-    {I : Time → Space → EuclideanSpace ℝ (Fin 3) → M} (hI : IsVlasovSolution m F I)
-    {G : M → N} (hG : Differentiable ℝ G) :
-    IsVlasovSolution m F fun t x v => G (I t x v) := by
-  refine ⟨fun t x v => ?_, hG.comp hI.differentiable⟩
-  rw [kineticDeriv_comp (hI.differentiable _) (hG _), hI.equation, map_zero]
+/-- The distribution function `f` satisfies the kinetic equation without collisions, known as the
+Vlasov equation. -/
+abbrev IsVlasovSolution (S : ChargedParticle) (E : ElectricField) (B : MagneticField)
+    (f : Time → Space → VelocityDistribution) : Prop := S.IsKineticSolution E B 0 f
 
-end KineticTheory
+/-- The Vlasov equation. -/
+lemma IsVlasovSolution.vlasovOperator_eq_zero (hf : S.IsVlasovSolution E B f) (t : Time)
+    (x : Space) (v : EuclideanSpace ℝ (Fin 3)) : S.vlasovOperator E B f t x v = 0 :=
+  hf.equation t x v
+
+/-- A solution of the Vlasov equation is constant on every trajectory. -/
+lemma IsVlasovSolution.eq_on_trajectory (hf : S.IsVlasovSolution E B f) {x : Time → Space}
+    (h : S.IsSolution E B x) (t t' : Time) : f t (x t) (∂ₜᵥ x t) = f t' (x t') (∂ₜᵥ x t') := by
+  have hd : Differentiable ℝ fun t => f t (x t) (∂ₜᵥ x t) := hf.differentiable.comp
+    (differentiable_id.prodMk (h.differentiable_position.prodMk h.differentiable_velocity))
+  refine Time.eq_of_deriv_eq_zero hd (fun t => ?_) t t'
+  rw [h.deriv_distribution hf.differentiable, hf.vlasovOperator_eq_zero]
+
+end ClassicalMechanics.ChargedParticle

@@ -76,7 +76,8 @@ structure IsQuasilinearDiffusion (𝒟 f : ℝ → ℝ → ℝ) (a b : ℝ) : Pr
   /-- The coefficient has a continuous derivative. -/
   contDiff_coefficient : ContDiff ℝ 1 (Function.uncurry 𝒟)
   /-- The diffusion equation. -/
-  equation : ∀ t, 0 ≤ t → ∀ v, deriv (fun t => f t v) t = deriv (fun v => 𝒟 t v * deriv (f t) v) v
+  equation : ∀ t, 0 ≤ t → ∀ v ∈ Set.uIcc a b,
+    deriv (fun t => f t v) t = deriv (fun v => 𝒟 t v * deriv (f t) v) v
   /-- The flux at the left end is zero. -/
   flux_left : ∀ t, 0 ≤ t → 𝒟 t a * deriv (f t) a = 0
   /-- The flux at the right end is zero. -/
@@ -135,7 +136,8 @@ lemma hasDerivAt_integral_comp (h : IsQuasilinearDiffusion 𝒟 f a b) (hG : Con
     ((((hG'.continuous_deriv le_rfl).comp (hline hf.continuous)).mul
       (hline hfv.continuous)).intervalIntegrable _ _)
     ((hflux.continuous_deriv le_rfl).intervalIntegrable _ _)
-  simp only [h.equation t ht]
+  rw [intervalIntegral.integral_congr (g := fun v => deriv G (f t v) *
+    deriv (fun v => 𝒟 t v * deriv (f t) v) v) fun v hv => by simp only [h.equation t ht v hv]]
   rw [h6, h.flux_left t ht, h.flux_right t ht, mul_zero, mul_zero, sub_zero, zero_sub]
   congr 1
   exact intervalIntegral.integral_congr fun v _ => by ring

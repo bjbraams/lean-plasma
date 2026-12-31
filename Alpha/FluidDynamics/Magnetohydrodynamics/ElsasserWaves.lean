@@ -6,6 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
+public import Alpha.SpaceAndTime.TimeAndSpace.TravellingField
+import Alpha.SpaceAndTime.Space.FieldLineCurvature
 import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
 import Alpha.SpaceAndTime.Time.Derivatives
@@ -37,19 +39,20 @@ ideal gas.
 
 ## ii. Key results
 
-- `FluidDynamics.IsIncompressibleMHD` : The equations for an incompressible ideal fluid.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsIncompressible` : The equations for an incompressible
+  ideal fluid.
 - `FluidDynamics.elsasserField` : The Elsässer fields.
-- `FluidDynamics.IsIncompressibleMHD.elsasser_equation` : The equations for the Elsässer fields.
-- `FluidDynamics.isIncompressibleMHD_alfvenWave` : The travelling wave of any amplitude.
+- `FluidDynamics.MagnetohydrodynamicFlow.IsIncompressible.elsasser_equation` : The equations for
+  the Elsässer fields.
+- `FluidDynamics.isIncompressible_alfvenWaveFlow` : The travelling wave of any amplitude.
 - `FluidDynamics.elsasserField_alfvenWave` : One of the Elsässer fields of the wave is constant.
-- `FluidDynamics.isIdealMHD_alfvenWave` : The wave in an ideal gas.
+- `FluidDynamics.isIdeal_alfvenWaveFlow` : The wave in an ideal gas.
 
 ## iii. Table of contents
 
 - A. The equations
 - B. The Elsässer fields
-- C. Travelling fields
-- D. Travelling waves
+- C. Travelling waves
 
 ## iv. References
 
@@ -75,28 +78,16 @@ open Time Space InnerProductSpace Electromagnetism Matrix
 
 -/
 
-/-- The equations of ideal magnetohydrodynamics for a fluid with the uniform mass density `ρ` and a
-velocity without divergence. -/
-structure IsIncompressibleMHD (𝓕 : FreeSpace) (ρ : ℝ) (p : Time → Space → ℝ)
-    (u : Time → Space → EuclideanSpace ℝ (Fin 3)) (E : ElectricField) (B : MagneticField)
-    (J : CurrentDensity) : Prop where
-  /-- Faraday's law and Ampère's law without the displacement current. -/
-  lowFrequency : IsLowFrequencyEvolution 𝓕 E B J
-  /-- The magnetic field has no divergence. -/
-  div_magneticField : ∀ t x, (∇ ⬝ B t) x = 0
+/-- The equations of an incompressible ideal fluid with the uniform mass density `ρ`. They are the
+balance laws of mass and momentum and the equations of the field in a perfectly conducting fluid,
+for a velocity without divergence. -/
+structure MagnetohydrodynamicFlow.IsIncompressible (𝓕 : FreeSpace) (ρ : ℝ)
+    (M : MagnetohydrodynamicFlow) : Prop extends
+    M.SatisfiesBalanceLaws 𝓕, M.IsPerfectlyConducting where
+  /-- The mass density is uniform. -/
+  density_eq : ∀ t x, M.rho t x = ρ
   /-- The velocity has no divergence. -/
-  div_velocity : ∀ t x, (∇ ⬝ u t) x = 0
-  /-- The equation of motion `ρ Du_i/Dt = (J ⨯ B)_i - ∂p/∂x_i`, with the material derivative of
-  the flow with the density `ρ` and the velocity `u`. -/
-  momentum : ∀ t x i,
-    ρ * FluidFlow.materialDerivative 3 ⟨fun _ _ => ρ, u⟩ (fun t x => u t x i) t x =
-      (J t x ⨯ₑ₃ B t x) i - ∂[i] (p t) x
-  /-- The electric field vanishes in the frame of the fluid. -/
-  ohm : ∀ t x, E t x + u t x ⨯ₑ₃ B t x = 0
-  /-- The pressure is differentiable in time and space. -/
-  differentiable_pressure : Differentiable ℝ ↿p
-  /-- The velocity is differentiable in time and space. -/
-  differentiable_velocity : Differentiable ℝ ↿u
+  div_velocity : ∀ t x, (∇ ⬝ M.velocity t) x = 0
 
 /-- The magnetic force is the sum of the tension and minus the gradient of the magnetic
 pressure. -/
@@ -116,9 +107,7 @@ private lemma lorentz_eq {𝓕 : FreeSpace} {B J : Space → EuclideanSpace ℝ 
 noncomputable def elsasserField (𝓕 : FreeSpace) (ρ σ : ℝ) (u B : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) := u + (σ / √(𝓕.μ₀ * ρ)) • B
 
-variable {𝓕 : FreeSpace} {ρ σ : ℝ} {p : Time → Space → ℝ}
-  {u : Time → Space → EuclideanSpace ℝ (Fin 3)} {E : ElectricField} {B : MagneticField}
-  {J : CurrentDensity}
+variable {𝓕 : FreeSpace} {ρ σ : ℝ} {M : MagnetohydrodynamicFlow}
 
 /-- The time derivative of a linear combination `f + a g` of two scalar functions. -/
 private lemma time_deriv_add_const_mul {f g : Time → ℝ} {t : Time} (hf : DifferentiableAt ℝ f t)
@@ -144,13 +133,17 @@ private lemma differentiableAt_inner_self_div_two {B : Space → EuclideanSpace 
   exact (hB.inner ℝ hB).const_mul _
 
 /-- Each Elsässer field is carried by the other one: the material derivative of `z±` along the flow
-with the velocity `z∓` is minus the gradient of the total pressure `p + B² / (2 μ₀)` divided by the
+with the velocity `z∓` is minus the gradient of the total pressure `M.pressure +
+    B² / (2 μ₀)` divided by the
 density. -/
-lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u E B J) (hρ : 0 < ρ)
+lemma MagnetohydrodynamicFlow.IsIncompressible.elsasser_equation (h : M.IsIncompressible 𝓕 ρ)
+    (hρ : 0 < ρ)
     (hσ : σ ^ 2 = 1) (t : Time) (x : Space) (i : Fin 3) :
-    FluidFlow.materialDerivative 3 ⟨fun _ _ => ρ, fun t x => elsasserField 𝓕 ρ (-σ) (u t x) (B t x)⟩
-        (fun t x => elsasserField 𝓕 ρ σ (u t x) (B t x) i) t x =
-      -(ρ⁻¹ * ∂[i] (fun x => p t x + 𝓕.μ₀⁻¹ * (⟪B t x, B t x⟫_ℝ / 2)) x) := by
+    FluidFlow.materialDerivative 3 ⟨fun _ _ => ρ, fun t x => elsasserField 𝓕 ρ (-σ)
+      (M.velocity t x) (M.magneticField t x)⟩
+        (fun t x => elsasserField 𝓕 ρ σ (M.velocity t x) (M.magneticField t x) i) t x =
+      -(ρ⁻¹ * ∂[i] (fun x => M.pressure t x +
+        𝓕.μ₀⁻¹ * (⟪M.magneticField t x, M.magneticField t x⟫_ℝ / 2)) x) := by
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
   have hB := h.lowFrequency.differentiable_magneticField
@@ -162,106 +155,51 @@ lemma IsIncompressibleMHD.elsasser_equation (h : IsIncompressibleMHD 𝓕 ρ p u
   have hux := differentiable_fixedTime hu t
   have hBt := differentiable_fixedPosition hB x
   have hBx := differentiable_fixedTime hB t
-  have huit : DifferentiableAt ℝ (fun t => u t x i) t :=
+  have huit : DifferentiableAt ℝ (fun t => M.velocity t x i) t :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiableAt.comp t (hut t)
-  have hBit : DifferentiableAt ℝ (fun t => B t x i) t :=
+  have hBit : DifferentiableAt ℝ (fun t => M.magneticField t x i) t :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiableAt.comp t (hBt t)
-  have huix : DifferentiableAt ℝ (fun x => u t x i) x := by fun_prop
-  have hBix : DifferentiableAt ℝ (fun x => B t x i) x := by fun_prop
+  have huix : DifferentiableAt ℝ (fun x => M.velocity t x i) x := by fun_prop
+  have hBix : DifferentiableAt ℝ (fun x => M.magneticField t x i) x := by fun_prop
   have h1 := time_deriv_add_const_mul huit hBit (σ * a)
   have h2 (j : Fin 3) := deriv_add_const_mul huix hBix (σ * a) j
   have h3 := deriv_add_const_mul (differentiable_fixedTime hp t x)
     (differentiableAt_inner_self_div_two (hBx x)) 𝓕.μ₀⁻¹ i
-  have hmom := h.momentum t x i
+  have hmom := h.momentum_apply t x i
+  rw [h.density_eq] at hmom
   have hlor := lorentz_eq (𝓕 := 𝓕) hBx (h.lowFrequency.ampere t x) i
   have hind := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
-    (h.lowFrequency.ideal_induction hux (h.ohm t) x)
+    (h.induction t x)
   simp only [curl_cross_apply hux hBx, h.div_magneticField, h.div_velocity, mul_zero, sub_zero,
     zero_add, ← Time.deriv_euclid hBt] at hind
   simp only [FluidFlow.materialDerivative_apply, Fin.sum_univ_three] at hmom hind hlor
   have hz (τ : ℝ) (t : Time) (x : Space) (j : Fin 3) :
-      elsasserField 𝓕 ρ τ (u t x) (B t x) j = u t x j + τ * a * B t x j := by
+      elsasserField 𝓕 ρ τ (M.velocity t x) (M.magneticField t x) j = M.velocity t x j + τ * a *
+        M.magneticField t x j := by
     rw [ha, ← div_eq_mul_inv]
     rfl
   rw [FluidFlow.materialDerivative_apply]
   simp only [hz, h1, h2, h3, Fin.sum_univ_three]
   have h4 : ρ * ρ⁻¹ = 1 := mul_inv_cancel₀ hρ.ne'
   have h5 : 𝓕.μ₀ * 𝓕.μ₀⁻¹ = 1 := mul_inv_cancel₀ hμ.ne'
-  have h6 : (J t x ⨯ₑ₃ B t x) i = 𝓕.μ₀⁻¹ * (𝓕.μ₀ * (J t x ⨯ₑ₃ B t x) i) := by
+  have h6 : (M.currentDensity 𝓕 t x ⨯ₑ₃ M.magneticField t x) i = 𝓕.μ₀⁻¹ *
+      (𝓕.μ₀ * (M.currentDensity 𝓕 t x ⨯ₑ₃ M.magneticField t x) i) := by
     rw [← mul_assoc, mul_comm 𝓕.μ₀⁻¹, h5, one_mul]
   rw [h6, hlor] at hmom
   have h7 : ∀ c : ℝ, σ * a * (σ * a) * c = 𝓕.μ₀⁻¹ * ρ⁻¹ * c := fun c => by
     rw [← ha2]
     linear_combination a ^ 2 * c * hσ
-  linear_combination ρ⁻¹ * hmom + σ * a * hind - (∂ₜ (fun t => u t x i) t +
-      u t x 0 * ∂[0] (fun x => u t x i) x + u t x 1 * ∂[1] (fun x => u t x i) x +
-      u t x 2 * ∂[2] (fun x => u t x i) x) * h4 -
-    h7 (B t x 0 * ∂[0] (fun x => B t x i) x + B t x 1 * ∂[1] (fun x => B t x i) x +
-      B t x 2 * ∂[2] (fun x => B t x i) x)
+  linear_combination ρ⁻¹ * hmom + σ * a * hind - (∂ₜ (fun t => M.velocity t x i) t +
+      M.velocity t x 0 * ∂[0] (fun x => M.velocity t x i) x + M.velocity t x 1 *
+        ∂[1] (fun x => M.velocity t x i) x +
+      M.velocity t x 2 * ∂[2] (fun x => M.velocity t x i) x) * h4 -
+    h7 (M.magneticField t x 0 * ∂[0] (fun x => M.magneticField t x i) x + M.magneticField t x 1 *
+      ∂[1] (fun x => M.magneticField t x i) x +
+      M.magneticField t x 2 * ∂[2] (fun x => M.magneticField t x i) x)
 
 /-!
 
-## C. Travelling fields
-
--/
-
-/-- The field `f` carried with the constant velocity `c`. -/
-noncomputable def travellingField {M : Type} (c : EuclideanSpace ℝ (Fin 3)) (f : Space → M)
-    (t : Time) (x : Space) : M := f (-(t.val • c) +ᵥ x)
-
-/-- The space derivative of a travelling field is the travelling derivative. -/
-lemma deriv_travellingField {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    (c : EuclideanSpace ℝ (Fin 3)) {f : Space → M} (hf : Differentiable ℝ f) (t : Time)
-    (x : Space) (j : Fin 3) :
-    ∂[j] (travellingField c f t) x = travellingField c (∂[j] f) t x := by
-  have h1 := (hf (-(t.val • c) +ᵥ x)).hasFDerivAt.comp x
-    (differentiable_vadd (-(t.val • c)) x).hasFDerivAt
-  rw [Space.deriv_eq]
-  refine (congrArg (fun L => L (basis j)) h1.fderiv).trans ?_
-  rw [fderiv_vadd, ContinuousLinearMap.comp_id]
-  rfl
-
-/-- The translation of the position by `-t c` is differentiable in time and position. -/
-private lemma differentiable_translation (c : EuclideanSpace ℝ (Fin 3)) :
-    Differentiable ℝ fun q : Time × Space => -(q.1.val • c) +ᵥ q.2 := by
-  have h : (fun q : Time × Space => -(q.1.val • c) +ᵥ q.2) = fun q =>
-      q.2 - q.1.val • ∑ j, c j • basis j := by
-    funext q
-    ext i
-    simp [basis_apply, sub_eq_neg_add]
-  rw [h]
-  fun_prop
-
-/-- A travelling field is a differentiable function of time and space. -/
-lemma differentiable_travellingField {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    (c : EuclideanSpace ℝ (Fin 3)) {f : Space → M} (hf : Differentiable ℝ f) :
-    Differentiable ℝ ↿(travellingField c f) := hf.comp (differentiable_translation c)
-
-/-- The rate of change of a travelling scalar field is `-(c ⬝ ∇)` of the field. -/
-lemma time_deriv_travellingField (c : EuclideanSpace ℝ (Fin 3)) {f : Space → ℝ}
-    (hf : Differentiable ℝ f) (t : Time) (x : Space) :
-    ∂ₜ (fun t => travellingField c f t x) t = -∑ j, c j * ∂[j] (travellingField c f t) x := by
-  have hw : Differentiable ℝ fun t : Time => -(t.val • c) := by fun_prop
-  have hX : Differentiable ℝ fun t : Time => -(t.val • c) +ᵥ x :=
-    differentiable_fixedPosition (f := fun t x => -(t.val • c) +ᵥ x)
-      (differentiable_translation c) x
-  have h1 := ChargedParticle.deriv_field_path hX (f := fun _ => f) (hf.comp differentiable_snd) t
-  have h2 : ∂ₜᵥ (fun t : Time => -(t.val • c) +ᵥ x) t = -c := by
-    rw [derivVec_vadd hw (differentiable_const x)]
-    have h3 : ∂ₜ (fun t : Time => -(t.val • c)) t = -c := by
-      refine deriv_comp_val (γ := fun r : ℝ => -(r • c)) ?_
-      simpa using ((hasDerivAt_id t.val).smul_const c).fun_neg
-    have h4 : ∂ₜᵥ (fun _ : Time => x) t = 0 := by simp [derivVec_eq]
-    rw [h3, h4, add_zero]
-  have h5 : ∂ₜ (fun _ : Time => f (-(t.val • c) +ᵥ x)) t = 0 := by simp [Time.deriv_eq]
-  simp only [deriv_travellingField c hf]
-  refine h1.trans ?_
-  simp only [h2, h5, zero_add, PiLp.neg_apply, neg_mul, Finset.sum_neg_distrib]
-  rfl
-
-/-!
-
-## D. Travelling waves
+## C. Travelling waves
 
 -/
 
@@ -381,14 +319,21 @@ private lemma deriv_alfvenWavePressure (hb : Differentiable ℝ b) (t : Time) (x
   simp only [Space.deriv_eq]
   exact congrArg (fun L => L (basis i)) h1
 
+/-- The conducting fluid with the uniform density `ρ` in which the magnetic field `√(μ₀ ρ) b` is
+carried with the velocity `c`. The fluid has the velocity `c + σ b`, and `P` is the sum of the
+pressure and the magnetic pressure. The electric field follows from Ohm's law. -/
+noncomputable def alfvenWaveFlow (𝓕 : FreeSpace) (ρ σ P : ℝ) (c : EuclideanSpace ℝ (Fin 3))
+    (b : Space → EuclideanSpace ℝ (Fin 3)) : MagnetohydrodynamicFlow where
+  rho := fun _ _ => ρ
+  velocity := alfvenWaveVelocity σ c b
+  pressure := alfvenWavePressure 𝓕 ρ P c b
+  electricField := fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)
+  magneticField := alfvenWaveField 𝓕 ρ c b
+
 /-- A magnetic field of any shape and amplitude without divergence moves through an incompressible
-fluid without change of form. The fluid has the velocity `c + σ b` with `σ = 1` or `σ = -1`, where
-`√(μ₀ ρ) b` is the magnetic field, and the total pressure is constant. -/
-lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
-    (hdiv : ∀ x, (∇ ⬝ b) x = 0) :
-    IsIncompressibleMHD 𝓕 ρ (alfvenWavePressure 𝓕 ρ P c b) (alfvenWaveVelocity σ c b)
-      (fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x))
-      (alfvenWaveField 𝓕 ρ c b) (fun t => 𝓕.μ₀⁻¹ • ∇ ⨯ alfvenWaveField 𝓕 ρ c b t) := by
+fluid without change of form. The velocity is `c + σ b` with `σ = 1` or `σ = -1`. -/
+lemma isIncompressible_alfvenWaveFlow (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
+    (hdiv : ∀ x, (∇ ⬝ b) x = 0) : (alfvenWaveFlow 𝓕 ρ σ P c b).IsIncompressible 𝓕 ρ := by
   have hμ := 𝓕.μ₀_pos
   have hg : √(𝓕.μ₀ * ρ) ^ 2 = 𝓕.μ₀ * ρ := Real.sq_sqrt (mul_pos hμ hρ).le
   set g := √(𝓕.μ₀ * ρ)
@@ -410,9 +355,9 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
       ↿(fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)) := by
     have h1 := (differentiable_fun_cross hu' hB').neg
     exact h1
-  refine ⟨⟨fun t x => ?_, hampere, hE', hB'⟩, hdB, hdu, fun t x i => ?_,
-    fun t x => neg_add_cancel _, differentiable_alfvenWavePressure hb, hu'⟩
-  · have hc : (∇ ⨯ fun x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)) x =
+  have hfaraday (t : Time) (x : Space) : ∂ₜ (fun t => alfvenWaveField 𝓕 ρ c b t x) t =
+      -(∇ ⨯ fun x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)) x := by
+    have hc : (∇ ⨯ fun x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x)) x =
         -(∇ ⨯ fun x => alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x) x :=
       congrFun (curl_neg _ (differentiable_fun_cross (hud t) (hBd t))) x
     rw [hc, neg_neg]
@@ -422,7 +367,19 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
     simp only [hB, hu, deriv_const_add, deriv_const_mul_travelling hb,
       time_deriv_const_mul_travelling hb, travelling_component hb, Fin.sum_univ_three]
     ring
-  · have hlor := lorentz_eq (hBd t) (hampere t x) i
+  have hcontinuity (t : Time) (x : Space) :
+      ∂ₜ (fun _ : Time => ρ) t + (∇ ⬝ fun x => ρ • alfvenWaveVelocity σ c b t x) x = 0 := by
+    have h1 := congrFun (div_smul _ ρ (hud t)) x
+    rw [Pi.smul_apply, hdu, smul_zero] at h1
+    have h2 : ∂ₜ (fun _ : Time => ρ) t = 0 := by simp [Time.deriv_eq]
+    rw [h2, zero_add]
+    exact h1
+  have hmomentum (t : Time) (x : Space) (i : Fin 3) :
+      ρ * FluidFlow.materialDerivative 3 ⟨fun _ _ => ρ, alfvenWaveVelocity σ c b⟩
+          (fun t x => alfvenWaveVelocity σ c b t x i) t x =
+        ((𝓕.μ₀⁻¹ • ∇ ⨯ alfvenWaveField 𝓕 ρ c b t) x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x) i -
+          ∂[i] (alfvenWavePressure 𝓕 ρ P c b t) x := by
+    have hlor := lorentz_eq (hBd t) (hampere t x) i
     have htime : ∂ₜ (fun t => c i + σ * travellingField c b t x i) t =
         σ * ∂ₜ (fun t => travellingField c b t x i) t := by
       rw [← time_deriv_const_mul_travelling hb]
@@ -436,30 +393,28 @@ lemma isIncompressibleMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Dif
       w x 2 * ∂[2] (fun x => w x i) x
     linear_combination ρ * S * hσ - 𝓕.μ₀⁻¹ * hlor - 𝓕.μ₀⁻¹ * S * hg - (ρ * S -
       ((𝓕.μ₀⁻¹ • ∇ ⨯ alfvenWaveField 𝓕 ρ c b t) x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x) i) * hμ'
+  exact
+    { toSatisfiesBalanceLaws := .of_momentum_apply hfaraday hdB hcontinuity hmomentum
+        (differentiable_const ρ) (differentiable_alfvenWavePressure hb) hu' hE' hB'
+      ohm := fun t x => neg_add_cancel _
+      density_eq := fun _ _ => rfl
+      div_velocity := hdu }
 
 /-- If the strength of the magnetic field is uniform, the pressure is uniform and the travelling
 wave is also a solution for an ideal gas with any adiabatic exponent. -/
-lemma isIdealMHD_alfvenWave (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
+lemma isIdeal_alfvenWaveFlow (hρ : 0 < ρ) (hσ : σ ^ 2 = 1) (hb : Differentiable ℝ b)
     (hdiv : ∀ x, (∇ ⬝ b) x = 0) {K : ℝ} (hK : ∀ x, ⟪b x, b x⟫_ℝ = K) (γ : ℝ) :
-    IsIdealMHD 𝓕 γ ⟨fun _ _ => ρ, alfvenWaveVelocity σ c b⟩ (alfvenWavePressure 𝓕 ρ P c b)
-      (fun t x => -(alfvenWaveVelocity σ c b t x ⨯ₑ₃ alfvenWaveField 𝓕 ρ c b t x))
-      (alfvenWaveField 𝓕 ρ c b) (fun t => 𝓕.μ₀⁻¹ • ∇ ⨯ alfvenWaveField 𝓕 ρ c b t) := by
-  have h := isIncompressibleMHD_alfvenWave (𝓕 := 𝓕) (P := P) (c := c) hρ hσ hb hdiv
-  have hp : alfvenWavePressure 𝓕 ρ P c b = fun _ _ => P - 𝓕.μ₀⁻¹ * (𝓕.μ₀ * ρ * K / 2) := by
+    (alfvenWaveFlow 𝓕 ρ σ P c b).IsIdeal 𝓕 γ := by
+  have h := isIncompressible_alfvenWaveFlow (𝓕 := 𝓕) (P := P) (c := c) hρ hσ hb hdiv
+  have hp : (alfvenWaveFlow 𝓕 ρ σ P c b).pressure = fun _ _ =>
+      P - 𝓕.μ₀⁻¹ * (𝓕.μ₀ * ρ * K / 2) := by
     funext t x
+    simp only [alfvenWaveFlow]
     rw [alfvenWavePressure, alfvenWaveField, real_inner_smul_left, real_inner_smul_right,
       travellingField, hK, ← mul_assoc, Real.mul_self_sqrt (mul_pos 𝓕.μ₀_pos hρ).le]
-  have hud (t : Time) : Differentiable ℝ (alfvenWaveVelocity σ c b t) :=
-    ((differentiable_fixedTime (differentiable_travellingField c hb) t).fun_const_smul
-      _).const_add _
-  refine IsIdealMHD.of_apply h.lowFrequency h.div_magneticField (fun t x => ?_) h.momentum h.ohm
-    (fun t x => ?_) (differentiable_const ρ) h.differentiable_pressure h.differentiable_velocity
-  · have h1 := congrFun (div_smul _ ρ (hud t)) x
-    rw [Pi.smul_apply, h.div_velocity, smul_zero] at h1
-    have h2 : ∂ₜ (fun _ : Time => ρ) t = 0 := by simp [Time.deriv_eq]
-    rw [h2, zero_add]
-    exact h1
-  · rw [h.div_velocity, mul_zero, add_zero, hp]
-    simp [FluidFlow.materialDerivative_apply, Time.deriv_eq, Space.deriv_eq]
+  refine { toSatisfiesBalanceLaws := h.toSatisfiesBalanceLaws, ohm := h.ohm, adiabatic := ?_ }
+  intro t x
+  rw [h.div_velocity, mul_zero, add_zero, hp]
+  simp [FluidFlow.materialDerivative_apply, Time.deriv_eq, Space.deriv_eq]
 
 end FluidDynamics

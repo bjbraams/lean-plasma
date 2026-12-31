@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Mathematics.ForMathlib.PeriodicPlaneWave
+public import Alpha.Mathematics.PeriodicPlane.Wave
 public import Alpha.Plasma.DriftWaves.HasegawaWakatani
 import Mathlib.Analysis.Complex.Polynomial.Basic
 /-!
@@ -26,8 +26,8 @@ terms vanish. With `K² = k² + l²` the condition for amplitudes different from
 The number `σ ≥ 0` is the square of the ratio of the unit of length and the ion sound gyroradius.
 
 The frequency is `ω = i s`. If `α > 0` and `κ l ≠ 0`, then one of the two roots has a positive real
-part. The wave grows for each value of the parallel conductivity, since the density lags behind
-the potential.
+part. The wave grows for each value of the parallel conductivity, since the potential lags
+behind the density.
 
 For large `α` and `l ≠ 0` the growing root tends to `-i κ l / (σ + K²)`, the frequency of a wave of
 the Hasegawa–Mima equation, and the density follows the potential, `n = σ φ`. For zonal modes with
@@ -235,8 +235,9 @@ lemma norm_root_le (hσ : 0 ≤ σ) (hα : 0 < α) (hkl : (k : ℝ) ^ 2 + (l : �
   field_simp at h4
   rwa [mul_comm (l : ℝ)] at h4
 
-/-- For large parallel conductivity a root that does not decay is close to `-i κ l / (σ + K²)`,
-the value for a wave of the Hasegawa–Mima equation. The growth rate tends to zero like `1 / α`. -/
+/-- For large parallel conductivity a root that does not decay is close to `-i κ l / (σ + K²)`, the
+value for a wave of the Hasegawa–Mima equation. The growth rate tends to zero at least as fast as `1
+/ α`. -/
 lemma norm_adiabatic_frequency_sub_le (hσ : 0 ≤ σ) (hα : 0 < α)
     (hkl : (k : ℝ) ^ 2 + (l : ℝ) ^ 2 ≠ 0)
     (hs : 0 ≤ s.re) (h : resistiveDispersion σ α κ k l s = 0) :

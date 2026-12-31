@@ -22,7 +22,9 @@ A particle of mass `m` and charge `q` in the potentials `φ` and `A` has the Lag
 `L = m |v|² / 2 + q A ⬝ v - q φ`. The derivative of `L` with respect to the velocity is the
 canonical momentum, and the Euler–Lagrange equations are Newton's equation with the Lorentz force.
 
-The potentials `φ - ∂χ/∂t` and `A + ∇ χ` give the same fields as `φ` and `A`. This gauge
+The potentials `φ - ∂χ/∂t` and `A + ∇ χ` give the same fields as `φ` and `A`, see
+`Electromagnetism.magneticFieldOfPotential_gauge` and
+`Electromagnetism.electricFieldOfPotentials_gauge`. This gauge
 transformation adds to the Lagrangian the derivative of `q χ` along the trajectory, which does not
 affect the equation of motion.
 
@@ -31,9 +33,7 @@ affect the equation of motion.
 - `ClassicalMechanics.ChargedParticle.lagrangian` : The Lagrangian.
 - `ClassicalMechanics.ChargedParticle.isSolution_iff_eulerLagrange` : Newton's equation with the
   Lorentz force is equivalent to the Euler–Lagrange equations.
-- `ClassicalMechanics.magneticFieldOfPotential_gauge`,
-  `ClassicalMechanics.electricFieldOfPotentials_gauge` : The fields do not depend on the gauge.
-- `ClassicalMechanics.IsNewtonianTrajectory.lagrangian_gauge` : The change of the Lagrangian
+- `ClassicalMechanics.ChargedParticle.lagrangian_gauge` : The change of the Lagrangian
   under a gauge transformation is a total time derivative.
 
 ## iii. Table of contents
@@ -44,7 +44,9 @@ affect the equation of motion.
 
 ## iv. References
 
-* None.
+* J. D. Jackson, Classical Electrodynamics, third edition, section 12.1, on the Lagrangian and the
+  canonical momentum of a charged particle in given fields, for the relativistic case.
+  [ref: jackson_1999]
 -/
 
 @[expose] public section
@@ -55,7 +57,7 @@ open TimeAndSpace
 
 open Time Space InnerProductSpace Electromagnetism Matrix
 
-variable {s : ChargedParticle} {x : Time → Space} {φ χ : Time → Space → ℝ}
+variable {s : ChargedParticle} {c : SpeedOfLight} {x : Time → Space} {φ χ : Time → Space → ℝ}
   {A : Time → Space → EuclideanSpace ℝ (Fin 3)}
 
 namespace ChargedParticle
@@ -91,8 +93,8 @@ lemma fderiv_lagrangian_velocity (t : Time) (x : Space) (v w : EuclideanSpace �
   refine (congrArg (fun L => L w) h).trans ?_
   simp only [_root_.add_apply, _root_.smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.prod_apply, ContinuousLinearMap.id_apply, fderivInnerCLM_apply,
-    innerSL_apply_apply, smul_eq_mul, canonicalMomentum, inner_add_left, real_inner_smul_left,
-    real_inner_comm w v]
+    innerSL_apply_apply, smul_eq_mul, canonicalMomentum, momentum, inner_add_left,
+    real_inner_smul_left, real_inner_comm w v]
   ring
 
 /-- The derivative of the Lagrangian with respect to a coordinate of the position. -/
@@ -137,12 +139,10 @@ private lemma deriv_canonicalMomentum_path (hA : Differentiable ℝ ↿A) (hx : 
     hAi.comp (differentiable_id.prodMk hx)
   have hAt : Differentiable ℝ fun t' => A t' (x t) :=
     differentiable_fixedPosition hA _
-  have h : IsNewtonianTrajectory s.mass (fun t _ _ => s.mass • ∂ₜ (∂ₜᵥ x) t) x :=
-    ⟨hx, hv, fun _ => rfl⟩
-  simp only [canonicalMomentum, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  simp only [canonicalMomentum, momentum, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   rw [Time.deriv_eq, fderiv_fun_add ((hvi t).const_mul _) ((hAx t).const_mul _),
     fderiv_const_mul (hvi t), fderiv_const_mul (hAx t), _root_.add_apply, _root_.smul_apply,
-    _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, h.deriv_field hAi, smul_eq_mul,
+    _root_.smul_apply, ← Time.deriv_eq, ← Time.deriv_eq, deriv_field_path hx hAi, smul_eq_mul,
     smul_eq_mul, Time.deriv_euclid hv, Time.deriv_euclid hAt]
 
 /-- A path satisfies Newton's equation with the Lorentz force exactly if it satisfies the
@@ -150,12 +150,15 @@ Euler–Lagrange equations: the canonical momentum changes at the rate given by 
 Lagrangian with respect to the position. -/
 lemma isSolution_iff_eulerLagrange (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A)
     (hx : Differentiable ℝ x) (hv : Differentiable ℝ (∂ₜᵥ x)) :
-    s.IsSolution (electricFieldOfPotentials φ A) (magneticFieldOfPotential A) x ↔
+    s.IsSolution ((ElectromagneticPotential.ofPotentials c φ A).electricField c)
+        ((ElectromagneticPotential.ofPotentials c φ A).magneticField c) x ↔
       ∀ t i, ∂ₜ (fun t => s.canonicalMomentum A t (x t) (∂ₜᵥ x t) i) t =
         ∂[i] (fun y => s.lagrangian φ A t y (∂ₜᵥ x t)) (x t) := by
   simp only [deriv_lagrangian_position hφ hA]
   refine ⟨fun h t i => h.deriv_canonicalMomentum hA t i, fun h =>
-    isNewtonianTrajectory_lorentzForce_iff.mp ⟨hx, hv, fun t => ?_⟩⟩
+    ⟨hx, hv, fun t => ?_⟩⟩
+  rw [ofPotentials_electricField_eq, ofPotentials_magneticField_eq]
+  rw [s.deriv_momentum hv]
   ext i
   have hi := h t i
   rw [deriv_canonicalMomentum_path hA hx hv] at hi
@@ -172,63 +175,16 @@ end ChargedParticle
 
 -/
 
-/-- The magnetic field does not change when the gradient of a function is added to the vector
-potential. -/
-lemma magneticFieldOfPotential_gauge (hA : Differentiable ℝ ↿A) (hχ : ContDiff ℝ 2 ↿χ) :
-    magneticFieldOfPotential (fun t x => A t x + ∇ (χ t) x) = magneticFieldOfPotential A := by
-  funext t x
-  have hAx : Differentiable ℝ (A t) :=
-    differentiable_fixedTime hA t
-  have hχx : ContDiff ℝ 2 (χ t) := contDiff_fixedTime hχ _
-  have hg : Differentiable ℝ (∇ (χ t)) := by
-    refine differentiable_euclidean.mpr fun i => ?_
-    have h1 : ContDiff ℝ 1 fun x => fderiv ℝ (χ t) x (basis i) :=
-      (hχx.fderiv_right (by norm_num)).clm_apply contDiff_const
-    exact h1.differentiable one_ne_zero
-  have h := curl_add (A t) (∇ (χ t)) hAx hg
-  rw [curl_of_grad_eq_zero _ hχx, add_zero] at h
-  exact congrFun h x
-
-/-- The electric field does not change when the time derivative of a function is subtracted from
-the scalar potential and its gradient is added to the vector potential. -/
-lemma electricFieldOfPotentials_gauge (hφ : Differentiable ℝ ↿φ) (hA : Differentiable ℝ ↿A)
-    (hχ : ContDiff ℝ 2 ↿χ) :
-    electricFieldOfPotentials (fun t x => φ t x - ∂ₜ (fun t => χ t x) t)
-      (fun t x => A t x + ∇ (χ t) x) = electricFieldOfPotentials φ A := by
-  funext t x
-  have hφx : DifferentiableAt ℝ (φ t) x :=
-    (differentiable_fixedTime hφ t) x
-  have hAt : DifferentiableAt ℝ (fun t => A t x) t :=
-    (differentiable_fixedPosition hA x) t
-  have hχt := time_deriv_differentiable_space hχ t
-  have hgi (i : Fin 3) := space_deriv_differentiable_time (i := i) hχ x
-  have hg : DifferentiableAt ℝ (fun t => ∇ (χ t) x) t :=
-    (differentiable_euclidean.mpr hgi) t
-  ext i
-  have h1 : ∂[i] (fun x => φ t x - ∂ₜ (fun t => χ t x) t) x =
-      ∂[i] (φ t) x - ∂[i] (fun x => ∂ₜ (fun t => χ t x) t) x := by
-    simp only [Space.deriv_eq]
-    rw [fderiv_fun_sub hφx (hχt x)]
-    rfl
-  have h2 : ∂ₜ (fun t => A t x + ∇ (χ t) x) t i =
-      ∂ₜ (fun t => A t x) t i + ∂ₜ (fun t => ∂[i] (χ t) x) t := by
-    have hgrad : ∂ₜ (fun t => ∇ (χ t) x) t i = ∂ₜ (fun t => ∂[i] (χ t) x) t :=
-      (Time.deriv_euclid (fun t => (differentiable_euclidean.mpr hgi) t) t).symm
-    rw [← hgrad, Time.deriv_eq, fderiv_fun_add hAt hg]
-    rfl
-  simp only [electricFieldOfPotentials, PiLp.sub_apply, PiLp.neg_apply, grad_apply, h1, h2,
-    time_deriv_comm_space_deriv hχ]
-  ring
-
-/-- A gauge transformation adds to the Lagrangian the derivative of `q χ` along the trajectory. -/
-lemma _root_.ClassicalMechanics.IsNewtonianTrajectory.lagrangian_gauge
-    {F : Time → Space → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
-    (h : IsNewtonianTrajectory s.mass F x) (hχ : Differentiable ℝ ↿χ) (t : Time) :
+/-- A gauge transformation adds to the Lagrangian the derivative of `q χ` along the path of the
+particle. -/
+lemma ChargedParticle.lagrangian_gauge (hx : Differentiable ℝ x) (hχ : Differentiable ℝ ↿χ)
+    (t : Time) :
     s.lagrangian (fun t x => φ t x - ∂ₜ (fun t => χ t x) t) (fun t x => A t x + ∇ (χ t) x)
       t (x t) (∂ₜᵥ x t) = s.lagrangian φ A t (x t) (∂ₜᵥ x t) +
         s.charge * ∂ₜ (fun t => χ t (x t)) t := by
-  rw [h.deriv_field hχ, ChargedParticle.lagrangian, ChargedParticle.lagrangian, inner_add_left,
-    grad_inner_eq]
+  rw [deriv_field_path hx hχ, ChargedParticle.lagrangian,
+    ChargedParticle.lagrangian,
+    inner_add_left, grad_inner_eq]
   ring
 
 end ClassicalMechanics

@@ -32,6 +32,9 @@ There is no such wave if `F` has a single maximum. For two streams with Lorentzi
 ## ii. Key results
 
 - `Plasma.gauss_vlasovResponse_eq_dielectric` : The dielectric function in Gauss's law.
+- `Plasma.HasGrowingWave` : The existence of a growing wave for one wavenumber.
+- `Plasma.exists_growing_isElectrostaticMode_iff` : Growing solutions of the linearized equations
+  exist exactly if the dielectric function has a zero in the upper half-plane.
 - `Plasma.electrostaticDielectric_ne_zero` : Stability of a distribution with a single maximum.
 - `Plasma.electrostaticDielectric_lorentzianStreams` : The dielectric function of two streams.
 - `Plasma.exists_unstable_lorentzianStreams_iff` : The condition for instability at one wavenumber.
@@ -122,6 +125,119 @@ lemma gauss_vlasovResponse_eq_dielectric {ι : Type*} [Fintype ι] (𝓕 : FreeS
   rw [hf₁, integral_const_mul]
   field_simp
 
+/-- The amplitudes `E₁` of the electric field and `f₁` of the distribution functions of a wave
+proportional to `exp (i (k x - ω t))` satisfy the linearized Vlasov equation for each species and
+Gauss's law. -/
+structure IsElectrostaticMode {ι : Type*} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
+    (f₀ : ι → ℝ → ℝ) (k : ℝ) (ω E₁ : ℂ) (f₁ : ι → ℝ → ℂ) : Prop where
+  /-- The linearized Vlasov equation. -/
+  vlasov : ∀ i, ∀ v : ℝ, -I * (ω - k * v) * f₁ i v +
+    (s i).charge / (s i).mass * E₁ * (deriv (f₀ i) v : ℝ) = 0
+  /-- Gauss's law. -/
+  gauss : I * k * 𝓕.ε₀ * E₁ = ∑ i, (s i).charge * ∫ v, f₁ i v
+
+/-- There is a growing electrostatic wave with wavenumber `k`. The dielectric function has a zero
+`u` in the upper half-plane. For `k > 0` the phase velocity of the wave is `u`, and for `k < 0` it
+is the complex conjugate of `u`. -/
+def HasGrowingWave (F : ℝ → ℝ) (k : ℝ) : Prop :=
+  ∃ u : ℂ, 0 < u.im ∧ electrostaticDielectric F k u = 0
+
+/-- An integrable function divided by `v - u` is integrable if `u` is in the upper half-plane. -/
+private lemma integrable_div_sub {g : ℝ → ℝ} (hg : Integrable g) {u : ℂ} (hu : 0 < u.im) :
+    Integrable fun v : ℝ => ((g v : ℝ) : ℂ) / (v - u) := by
+  have hne (v : ℝ) : (v : ℂ) - u ≠ 0 := fun h0 => hu.ne' (by simpa using congrArg im h0)
+  have hc : Continuous fun v : ℝ => ((v : ℂ) - u)⁻¹ := Continuous.inv₀ (by fun_prop) hne
+  refine hg.ofReal.mul_bdd (c := u.im⁻¹) hc.aestronglyMeasurable
+    (Filter.Eventually.of_forall fun v => ?_)
+  have h := abs_im_le_norm ((v : ℂ) - u)
+  rw [sub_im, ofReal_im, zero_sub, abs_neg, abs_of_pos hu] at h
+  rw [norm_inv]
+  exact inv_anti₀ hu h
+
+section ElectrostaticMode
+
+variable {ι : Type*} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle} {f₀ : ι → ℝ → ℝ} {k : ℝ}
+
+/-- The complex conjugate of a wave with the frequency `ω` is a wave with the conjugate frequency
+and the same wavenumber, after a change of the sign of `f₁`. -/
+lemma IsElectrostaticMode.conj {ω E₁ : ℂ} {f₁ : ι → ℝ → ℂ}
+    (h : IsElectrostaticMode 𝓕 s f₀ k ω E₁ f₁) :
+    IsElectrostaticMode 𝓕 s f₀ k (starRingEnd ℂ ω) (starRingEnd ℂ E₁)
+      fun i v => -starRingEnd ℂ (f₁ i v) where
+  vlasov i v := by
+    have h1 := congrArg (starRingEnd ℂ) (h.vlasov i v)
+    simp only [map_add, map_mul, map_neg, map_sub, map_div₀, conj_I, conj_ofReal, map_zero] at h1
+    linear_combination h1
+  gauss := by
+    have h1 := congrArg (starRingEnd ℂ) h.gauss
+    simp only [map_mul, map_sum, conj_I, conj_ofReal, ← integral_conj] at h1
+    simp only [integral_neg, mul_neg, Finset.sum_neg_distrib]
+    linear_combination -h1
+
+/-- For a phase velocity `u` in the upper half-plane there is a wave with a nonzero electric field
+if and only if the dielectric function is zero at `u`. -/
+lemma exists_isElectrostaticMode_iff (hk : k ≠ 0) {u : ℂ} (hu : 0 < u.im)
+    (hf₀ : ∀ i, Differentiable ℝ (f₀ i)) (hi : ∀ i, Integrable (deriv (f₀ i))) :
+    (∃ E₁ f₁, E₁ ≠ 0 ∧ IsElectrostaticMode 𝓕 s f₀ k (k * u) E₁ f₁) ↔
+      electrostaticDielectric (weightedDistribution 𝓕 s f₀) k u = 0 := by
+  have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
+  have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
+  have hgauss {E₁ : ℂ} {f₁ : ι → ℝ → ℂ} := gauss_vlasovResponse_eq_dielectric 𝓕 s (f₁ := f₁)
+    (E₁ := E₁) hk hu hf₀ fun i => integrable_div_sub (hi i) hu
+  constructor
+  · rintro ⟨E₁, f₁, hE, h⟩
+    have h1 := hgauss h.vlasov
+    rw [h.gauss, sub_self, ← h.gauss, eq_comm] at h1
+    exact (mul_eq_zero.mp h1).resolve_left
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero I_ne_zero hk') hε) hE)
+  · intro h0
+    have hv (i : ι) (v : ℝ) : -I * (k * u - k * v) * ((s i).charge / (s i).mass * 1 *
+        (deriv (f₀ i) v : ℝ) / (I * (k * u - k * v))) +
+          (s i).charge / (s i).mass * 1 * (deriv (f₀ i) v : ℝ) = 0 := by
+      have hne : I * (k * u - k * v) ≠ 0 := by
+        rw [← mul_sub]
+        exact mul_ne_zero I_ne_zero (mul_ne_zero hk' fun h0 =>
+          hu.ne' (by simpa using congrArg im h0))
+      rw [neg_mul, neg_mul, mul_div_cancel₀ _ hne, neg_add_cancel]
+    refine ⟨1, _, one_ne_zero, hv, ?_⟩
+    have h1 := hgauss hv
+    rwa [h0, mul_zero, sub_eq_zero] at h1
+
+/-- The dielectric function has a zero in the upper half-plane if and only if the linearized
+Vlasov equation and Gauss's law have a solution with a nonzero electric field that grows in time. -/
+lemma exists_growing_isElectrostaticMode_iff (hk : k ≠ 0) (hf₀ : ∀ i, Differentiable ℝ (f₀ i))
+    (hi : ∀ i, Integrable (deriv (f₀ i))) :
+    (∃ ω E₁ f₁, 0 < ω.im ∧ E₁ ≠ 0 ∧ IsElectrostaticMode 𝓕 s f₀ k ω E₁ f₁) ↔
+      HasGrowingWave (weightedDistribution 𝓕 s f₀) k := by
+  have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
+  have him (ω : ℂ) : (ω / k).im = ω.im / k := div_ofReal_im ω k
+  constructor
+  · rintro ⟨ω, E₁, f₁, hω, hE, h⟩
+    rcases hk.lt_or_gt with hneg | hpos
+    · have hu : 0 < (starRingEnd ℂ ω / k).im := by
+        rw [him, conj_im]
+        exact div_pos_of_neg_of_neg (neg_neg_of_pos hω) hneg
+      have h2 := h.conj
+      rw [← (mul_div_cancel₀ _ hk' : (k : ℂ) * (starRingEnd ℂ ω / k) = _)] at h2
+      exact ⟨_, hu, (exists_isElectrostaticMode_iff hk hu hf₀ hi).mp
+        ⟨_, _, (map_ne_zero _).mpr hE, h2⟩⟩
+    · have hu : 0 < (ω / k).im := by
+        rw [him]
+        exact div_pos hω hpos
+      refine ⟨ω / k, hu, (exists_isElectrostaticMode_iff hk hu hf₀ hi).mp ⟨E₁, f₁, hE, ?_⟩⟩
+      rwa [mul_div_cancel₀ _ hk']
+  · rintro ⟨u, hu, h0⟩
+    obtain ⟨E₁, f₁, hE, h⟩ := (exists_isElectrostaticMode_iff (𝓕 := 𝓕) hk hu hf₀ hi).mpr h0
+    rcases hk.lt_or_gt with hneg | hpos
+    · refine ⟨_, _, _, ?_, (map_ne_zero _).mpr hE, h.conj⟩
+      rw [conj_im, im_ofReal_mul]
+      exact neg_pos.mpr (mul_neg_of_neg_of_pos hneg hu)
+    · refine ⟨_, E₁, f₁, ?_, hE, h⟩
+      rw [im_ofReal_mul]
+      exact mul_pos hpos hu
+
+end ElectrostaticMode
+
 /-!
 
 ## B. Distributions with a single maximum
@@ -151,14 +267,7 @@ lemma electrostaticDielectric_ne_zero {F : ℝ → ℝ} {v₀ k : ℝ} {u : ℂ}
     electrostaticDielectric F k u ≠ 0 := by
   intro h0
   have hne (v : ℝ) : (v : ℂ) - u ≠ 0 := fun h0 => hu.ne' (by simpa using congrArg im h0)
-  have hi : Integrable fun v : ℝ => ((deriv F v : ℝ) : ℂ) / (v - u) := by
-    have hc : Continuous fun v : ℝ => ((v : ℂ) - u)⁻¹ := Continuous.inv₀ (by fun_prop) hne
-    refine hF.ofReal.mul_bdd (c := u.im⁻¹) hc.aestronglyMeasurable
-      (Filter.Eventually.of_forall fun v => ?_)
-    have h := abs_im_le_norm ((v : ℂ) - u)
-    rw [sub_im, ofReal_im, zero_sub, abs_neg, abs_of_pos hu] at h
-    rw [norm_inv]
-    exact inv_anti₀ hu h
+  have hi := integrable_div_sub hF hu
   have hk2 : ((k ^ 2 : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (pow_ne_zero 2 hk)
   have hval : ∫ v : ℝ, ((deriv F v : ℝ) : ℂ) / (v - u) = ((k ^ 2 : ℝ) : ℂ) := by
     rw [electrostaticDielectric, sub_eq_zero, ← ofReal_pow, eq_div_iff hk2, one_mul] at h0

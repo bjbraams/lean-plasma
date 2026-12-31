@@ -38,6 +38,10 @@ small ratio `k_z / k_x` is `A - 1 > 1 / β_⊥`.
 
 The double-adiabatic equations replace this by `A / 6 - 1 > 1 / β_⊥`, which requires `A > 6`.
 
+The threshold is an equivalence for purely growing modes of the limit function. For the exact
+dispersion function a growing mode is found above the threshold. That there is none below it is not
+proved.
+
 The analysis is restricted to waves with the electric field perpendicular to both the wavevector and
 the magnetic field. The coupling to other polarizations is not included.
 
@@ -713,8 +717,9 @@ lemma exists_mirrorDispersion_eq_zero_iff (𝓕 : FreeSpace) (hB : B ≠ 0) (hm 
     exact h.ne h0
 
 /-- The kinetic threshold of the mirror instability. In a plasma that is stable to the bending of
-field lines, `(β_∥ - β_⊥) / 2 ≤ 1`, a long-wavelength mode grows without oscillation for some
-direction of the wavevector if and only if `T_⊥ / T_∥ - 1 > 1 / β_⊥`. -/
+field lines, `(β_∥ - β_⊥) / 2 ≤ 1`, the dispersion function in the limit of long wavelengths has a
+purely growing mode for some direction of the wavevector if and only if `T_⊥ / T_∥ - 1 > 1 / β_⊥`.
+-/
 lemma kinetic_mirror_threshold (𝓕 : FreeSpace) (hB : B ≠ 0) (hm : 0 < m) (hn : 0 < n)
     (hperp : 0 < Tperp) (hpar : 0 < Tpar) (hkx : kx ≠ 0)
     (hbend : (plasmaBeta 𝓕 (n * Tpar) B - plasmaBeta 𝓕 (n * Tperp) B) / 2 ≤ 1) :
@@ -857,7 +862,7 @@ private lemma continuousOn_inductiveDispersion (𝓕 : FreeSpace) (hm : 0 < m) (
   exact continuousOn_const.add (continuousOn_const.mul hsum)
 
 /-- Above the threshold for a given direction of the wavevector the exact dispersion function, with
-all harmonics of the gyrofrequency, has a zero at a frequency `i l γ` with `γ > 0` for all
+all harmonics of the gyrofrequency, has a zero at a frequency `i γ` with `γ > 0` for all
 sufficiently small wavevectors `l (k_x, 0, k_z)`. -/
 lemma eventually_exists_growing_inductiveMode (𝓕 : FreeSpace) (hB : B ≠ 0) (hq : q ≠ 0)
     (hm : 0 < m) (hn : 0 < n) (hperp : 0 < Tperp) (hpar : 0 < Tpar) (hkx : kx ≠ 0) (hkz : 0 < kz)

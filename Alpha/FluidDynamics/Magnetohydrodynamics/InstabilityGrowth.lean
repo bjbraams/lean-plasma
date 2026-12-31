@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Alpha.FluidDynamics.Magnetohydrodynamics.ForceOperator
-import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Tactic.Lemma
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 
 # Growth of unstable displacements
@@ -51,8 +51,6 @@ fast as `exp (λ t)`. The existence of the solutions is an assumption.
 
 namespace FluidDynamics
 
-open Plasma
-
 open Filter Topology
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {M W : V →L[ℝ] V →L[ℝ] ℝ}
@@ -63,6 +61,21 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {M W : V →L[�
 ## A. The virial
 
 -/
+
+/-- The conservation of energy for a displacement in a normed space `V`. The bilinear forms `M` and
+`W` are symmetric and continuous. They stand for `∫ ρ ξ ⬝ η` and `-∫ η ⬝ F ξ`. The equation of
+motion is tested with all displacements in `V`. -/
+lemma hasDerivAt_displacementEnergy {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {M W : V →L[ℝ] V →L[ℝ] ℝ} (hM : ∀ ξ η, M ξ η = M η ξ) (hW : ∀ ξ η, W ξ η = W η ξ)
+    {ξ ξ' ξ'' : ℝ → V} {t : ℝ} (h₁ : HasDerivAt ξ (ξ' t) t) (h₂ : HasDerivAt ξ' (ξ'' t) t)
+    (heq : ∀ η, M (ξ'' t) η = -W (ξ t) η) :
+    HasDerivAt (fun t => M (ξ' t) (ξ' t) / 2 + W (ξ t) (ξ t) / 2) 0 t := by
+  have h3 := ((M.hasFDerivAt.comp_hasDerivAt t h₂).clm_apply h₂).div_const 2
+  have h4 := ((W.hasFDerivAt.comp_hasDerivAt t h₁).clm_apply h₁).div_const 2
+  refine (h3.fun_add h4).congr_deriv ?_
+  simp only [Function.comp_apply]
+  rw [hM (ξ' t) (ξ'' t), heq, hW (ξ' t) (ξ t)]
+  ring
 
 /-- The derivative of `M(ξ, ξ)` is `2 M(ξ, ξ')`. -/
 lemma hasDerivAt_inertia (hM : ∀ ξ η, M ξ η = M η ξ) {t : ℝ} (h₁ : HasDerivAt ξ (ξ' t) t) :

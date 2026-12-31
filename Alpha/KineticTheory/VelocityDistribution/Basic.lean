@@ -43,6 +43,7 @@ All names are in the namespace `KineticTheory`.
 - `VelocityDistribution` : The type of distribution functions in velocity space.
 - `VelocityDistribution.density`, `VelocityDistribution.meanVelocity` : The number density and
   the mean velocity.
+- `VelocityDistribution.particleFlux` : The particle flux `∫ v f dv`.
 - `VelocityDistribution.integral_apply_mul` : The particle flux `∫ v f dv` is `n u`.
 - `VelocityDistribution.integral_sub_meanVelocity_mul` : The first moments relative to the mean
   velocity vanish.
@@ -189,6 +190,16 @@ velocity. -/
 lemma ae_eq_zero_of_density_eq_zero (hf : ∀ v, 0 ≤ f v) (h0 : Integrable f)
     (hn : density f = 0) : f =ᵐ[volume] 0 :=
   (integral_eq_zero_iff_of_nonneg hf h0).mp hn
+
+/-- The particle flux `∫ v f dv`, defined by components. -/
+noncomputable def particleFlux (f : VelocityDistribution) : EuclideanSpace ℝ (Fin 3) :=
+  WithLp.toLp 2 fun i => ∫ v, v i * f v
+
+/-- The particle flux is the product of the density and the mean velocity. -/
+lemma particleFlux_eq {f : VelocityDistribution} (hn : density f ≠ 0) :
+    particleFlux f = density f • meanVelocity f := by
+  ext i
+  exact integral_apply_mul hn i
 
 end VelocityDistribution
 

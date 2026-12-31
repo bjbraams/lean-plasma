@@ -85,13 +85,8 @@ structure FusionPlasma where
   temperature : Temperature
   /-- The energy confinement time for losses by transport. -/
   confinementTime : ℝ
-  /-- The mass of a deuteron. -/
-  deuteronMass : ℝ
-  /-- The mass of a triton. -/
-  tritonMass : ℝ
-  /-- The cross section of the reaction as a function of the kinetic energy of the relative
-  motion. -/
-  crossSection : ℝ → ℝ
+  /-- The reaction of deuterium, the first species, and tritium, the second species. -/
+  reaction : TwoBodyReaction
   /-- The energy released by one reaction. -/
   reactionEnergy : ℝ
   /-- The energy of one reaction that is deposited in the plasma. It is a part of
@@ -105,12 +100,6 @@ structure FusionPlasma where
   temperature_pos : 0 < (temperature : ℝ)
   /-- The confinement time is positive. -/
   confinementTime_pos : 0 < confinementTime
-  /-- The mass of a deuteron is positive. -/
-  deuteronMass_pos : 0 < deuteronMass
-  /-- The mass of a triton is positive. -/
-  tritonMass_pos : 0 < tritonMass
-  /-- The cross section is not negative. -/
-  crossSection_nonneg : ∀ ε, 0 ≤ ε → 0 ≤ crossSection ε
   /-- The energy released per reaction is not negative. -/
   reactionEnergy_nonneg : 0 ≤ reactionEnergy
   /-- The coefficient of the radiation loss is not negative. -/
@@ -127,13 +116,11 @@ noncomputable def thermalEnergy : ℝ := kB * F.temperature
 lemma thermalEnergy_pos : 0 < F.thermalEnergy kB := mul_pos kB.val_pos F.temperature_pos
 
 /-- The reactivity of deuterium and tritium at the temperature of the plasma. -/
-noncomputable def reactivity : ℝ :=
-  KineticTheory.reactivity (reducedMass F.deuteronMass F.tritonMass) kB F.temperature F.crossSection
+noncomputable def reactivity : ℝ := F.reaction.reactivity kB F.temperature
 
 /-- The reactivity is not negative. -/
 lemma reactivity_nonneg : 0 ≤ F.reactivity kB :=
-  KineticTheory.reactivity_nonneg (reducedMass_pos F.deuteronMass_pos F.tritonMass_pos) kB
-    F.temperature_pos F.crossSection_nonneg
+  F.reaction.reactivity_nonneg kB F.temperature_pos
 
 /-- The thermal energy density `3 n k_B T` of electrons and ions. -/
 noncomputable def thermalEnergyDensity : ℝ := 3 * F.density * F.thermalEnergy kB
@@ -160,16 +147,13 @@ lemma fusionPowerDensity_nonneg : 0 ≤ F.fusionPowerDensity kB :=
 
 /-- The fusion power per unit volume is the energy of one reaction times the reaction rate of
 deuterium and tritium, which have Maxwellian distributions with half of the density each. -/
-lemma fusionPowerDensity_eq (hσ : Measurable F.crossSection)
-    (hint : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
-      F.crossSection (reducedMass F.deuteronMass F.tritonMass * ‖v‖ ^ 2 / 2) * ‖v‖ *
-        maxwellian (reducedMass F.deuteronMass F.tritonMass) kB F.temperature 1 0 v) :
+lemma fusionPowerDensity_eq (hint : Integrable fun v : EuclideanSpace ℝ (Fin 3) =>
+      F.reaction.crossSection (F.reaction.reducedMass * ‖v‖ ^ 2 / 2) * ‖v‖ *
+        maxwellian F.reaction.reducedMass kB F.temperature 1 0 v) :
     F.fusionPowerDensity kB = F.reactionEnergy *
-      reactionRate F.deuteronMass F.tritonMass F.crossSection
-        (maxwellian F.deuteronMass kB F.temperature (F.density / 2) 0)
-        (maxwellian F.tritonMass kB F.temperature (F.density / 2) 0) := by
-  rw [reactionRate_maxwellian F.deuteronMass_pos F.tritonMass_pos kB F.temperature_pos _ _ 0 hσ
-    hint, fusionPowerDensity, reactivity]
+      F.reaction.rate (maxwellian F.reaction.mass₁ kB F.temperature (F.density / 2) 0)
+        (maxwellian F.reaction.mass₂ kB F.temperature (F.density / 2) 0) := by
+  rw [F.reaction.rate_maxwellian kB F.temperature_pos _ _ 0 hint, fusionPowerDensity, reactivity]
   ring
 
 /-- The fusion power per unit volume that is deposited in the plasma, `n² ⟨σv⟩ E_h / 4`. -/

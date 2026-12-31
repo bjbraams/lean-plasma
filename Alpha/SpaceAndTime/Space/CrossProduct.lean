@@ -6,6 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.SpaceAndTime.Space.CrossProduct
+import Alpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # Identities for the cross product in three dimensions
@@ -230,5 +231,13 @@ lemma time_deriv_cross_const {f : Time → EuclideanSpace ℝ (Fin 3)} (hf : Dif
     exact cross_anticomm _ _
   rw [hneg, Time.deriv_neg, ← time_deriv_cross_commute hf]
   exact (cross_anticomm _ _).symm
+
+open Time in
+/-- A vector that rotates with a time-dependent angular velocity keeps its magnitude. -/
+lemma norm_eq_of_time_deriv_eq_cross {f g : Time → EuclideanSpace ℝ (Fin 3)}
+    (hf : Differentiable ℝ f) (h : ∀ t, ∂ₜ f t = f t ⨯ₑ₃ g t) (t t' : Time) : ‖f t‖ = ‖f t'‖ := by
+  have hi := Time.eq_of_deriv_eq_zero (hf.inner ℝ hf) (fun t => by
+    rw [Time.deriv_inner (hf t) (hf t), h, inner_cross_left_self, inner_self_cross, add_zero]) t t'
+  simpa only [real_inner_self_eq_norm_sq, sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)] using hi
 
 end Space

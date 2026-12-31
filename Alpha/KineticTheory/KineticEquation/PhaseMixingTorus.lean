@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.Fourier.FourierTransform
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import Mathlib.Analysis.Fourier.FourierTransformDeriv
+import Alpha.Mathematics.ForMathlib.FourierDecay
 import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 /-!
 
@@ -30,6 +30,11 @@ of the initial distribution function, at the frequency `t n / L`. It tends to ze
 the coefficient of the initial distribution function has `N` integrable derivatives with respect to
 the velocity, then it decays at least as fast as `t^(-N)`. The norms of the distribution function on
 phase space do not change.
+
+The solution of the Vlasov equation without forces on `Space` is in
+`Alpha.KineticTheory.KineticEquation.PhaseMixing`, for distribution functions that are integrable
+over all positions. Periodic distribution functions are not, and for them the positions are taken on
+a torus.
 
 ## ii. Key results
 
@@ -276,25 +281,7 @@ lemma norm_mFourierCoeff_density_torusStreaming_le (hL : 0 < L)
   have hkn : t / L ≤ ‖k‖ := by
     rw [hk, norm_torusFrequency, abs_of_pos ht, abs_of_pos hL]
     exact le_mul_of_one_le_right (by positivity) (one_le_norm_torusFrequency hn)
-  have hk0 : 0 < ‖k‖ := (by positivity : 0 < t / L).trans_le hkn
-  have h1 := congrFun (Real.fourier_iteratedFDeriv (N := N) hg
-    (fun j hj => hgi j (by exact_mod_cast hj)) le_rfl) k
-  have h2 : ‖𝓕 (iteratedFDeriv ℝ N g) k‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N g v‖ :=
-    VectorFourier.norm_fourierIntegral_le_integral_norm _ _ _ _ _
-  rw [h1] at h2
-  have h3 := (ContinuousMultilinearMap.le_opNorm
-    (VectorFourier.fourierPowSMulRight (-innerSL ℝ) (𝓕 g) k N) fun _ => k).trans
-      (mul_le_mul_of_nonneg_right h2 (by positivity))
-  rw [VectorFourier.fourierPowSMulRight_apply] at h3
-  have hkk : innerSL ℝ k k = ‖k‖ ^ 2 := by simp
-  simp only [norm_smul, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    neg_apply, hkk, norm_pow, norm_neg, norm_mul,
-    Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, abs_norm, mul_one,
-    abs_of_pos Real.pi_pos, Complex.norm_ofNat] at h3
-  have h4 : (2 * π * ‖k‖) ^ N * ‖𝓕 g k‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N g v‖ := by
-    refine le_of_mul_le_mul_right (le_trans (le_of_eq ?_) h3) (pow_pos hk0 N)
-    rw [mul_pow, mul_pow]
-    ring
+  have h4 := Real.pow_mul_norm_fourier_le hg hgi k
   have h5 : (2 * π * t / L) ^ N * ‖𝓕 g k‖ ≤ ∫ v, ‖iteratedFDeriv ℝ N g v‖ := by
     refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) ?_ N)
       (norm_nonneg _)).trans h4

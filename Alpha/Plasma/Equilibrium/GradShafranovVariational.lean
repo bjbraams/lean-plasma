@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 # The variational form of the Grad–Shafranov equation
 
-Axisymmetric equilibria are the stationary points of an energy functional.
+Axisymmetric equilibria are the stationary points of a functional of the poloidal flux.
 
 ## i. Overview
 
@@ -34,16 +34,18 @@ the weak form of the operator. It is used here to find the first variation of th
 
 `∫ (|∇ψ|² / (2 R) - μ₀ R P(ψ) - G(ψ)² / (2 R)) dR dZ`
 
-for given profiles of the pressure `P` and of the toroidal field function `G`. The functional is
-stationary with respect to all variations that vanish near the boundary if and only if the flux
-function satisfies the Grad–Shafranov equation `Δ*ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)`.
+for given profiles of the pressure `P` and of the toroidal field function `G`. This is an action and
+not the energy of the plasma, because the pressure and the toroidal field enter with a negative
+sign. The functional is stationary with respect to all variations that vanish near the boundary if
+and only if the flux function satisfies the Grad–Shafranov equation `Δ*ψ = -μ₀ R² P'(ψ) - G(ψ)
+G'(ψ)`.
 
 ## ii. Key results
 
 - `Plasma.integral_gradShafranovOperator` : The weak form of the operator.
-- `Plasma.fluxEnergy` : The functional.
-- `Plasma.hasDerivAt_fluxEnergy` : The first variation.
-- `Plasma.isStationary_fluxEnergy_iff` : The Euler–Lagrange equation.
+- `Plasma.gradShafranovAction` : The functional, an action for given profiles.
+- `Plasma.hasDerivAt_gradShafranovAction` : The first variation.
+- `Plasma.isStationary_gradShafranovAction_iff` : The Euler–Lagrange equation.
 
 ## iii. Table of contents
 
@@ -209,13 +211,15 @@ lemma integral_gradShafranovOperator (hψ : ContDiff ℝ 2 (Function.uncurry ψ)
 
 /-- The density `|∇ψ|² / (2 R) - μ₀ R P(ψ) - G(ψ)² / (2 R)` of the functional, where `P` is the
 pressure and `G` the toroidal field function. -/
-noncomputable def fluxEnergyDensity (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
+noncomputable def gradShafranovActionDensity (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ)
+    (x : ℝ × ℝ) : ℝ :=
   (deriv (fun r => ψ r x.2) x.1 ^ 2 + deriv (ψ x.1) x.2 ^ 2) / (2 * x.1) -
     μ₀ * x.1 * P (ψ x.1 x.2) - G (ψ x.1 x.2) ^ 2 / (2 * x.1)
 
 /-- The integral of the density over the region `K` in the half plane. -/
-noncomputable def fluxEnergy (μ₀ : ℝ) (P G : ℝ → ℝ) (K : Set (ℝ × ℝ)) (ψ : ℝ → ℝ → ℝ) : ℝ :=
-  ∫ x in K, fluxEnergyDensity μ₀ P G ψ x
+noncomputable def gradShafranovAction (μ₀ : ℝ) (P G : ℝ → ℝ) (K : Set (ℝ × ℝ))
+    (ψ : ℝ → ℝ → ℝ) : ℝ :=
+  ∫ x in K, gradShafranovActionDensity μ₀ P G ψ x
 
 /-- The residual `Δ*ψ + μ₀ R² P'(ψ) + G(ψ) G'(ψ)` of the Grad–Shafranov equation. -/
 noncomputable def gradShafranovResidual (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
@@ -234,10 +238,10 @@ private noncomputable def variationDensity (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ
   G (ψ x.1 x.2 + s * η x.1 x.2) * (deriv G (ψ x.1 x.2 + s * η x.1 x.2) * η x.1 x.2) / x.1
 
 /-- The density for the flux function `ψ + s η`. -/
-private lemma fluxEnergyDensity_add (μ₀ : ℝ) (P G : ℝ → ℝ)
+private lemma gradShafranovActionDensity_add (μ₀ : ℝ) (P G : ℝ → ℝ)
     (hψ : Differentiable ℝ (Function.uncurry ψ)) (hη : Differentiable ℝ (Function.uncurry η))
     (s : ℝ) (x : ℝ × ℝ) :
-    fluxEnergyDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x =
+    gradShafranovActionDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x =
       ((deriv (fun r => ψ r x.2) x.1 + s * deriv (fun r => η r x.2) x.1) ^ 2 +
         (deriv (ψ x.1) x.2 + s * deriv (η x.1) x.2) ^ 2) / (2 * x.1) -
       μ₀ * x.1 * P (ψ x.1 x.2 + s * η x.1 x.2) -
@@ -250,13 +254,13 @@ private lemma fluxEnergyDensity_add (μ₀ : ℝ) (P G : ℝ → ℝ)
     ← (hasDerivAt_fst_of_uncurry hη x.1 x.2).deriv] at e1
   rw [← (hasDerivAt_snd_of_uncurry hψ x.1 x.2).deriv,
     ← (hasDerivAt_snd_of_uncurry hη x.1 x.2).deriv] at e2
-  rw [fluxEnergyDensity, e1.deriv, e2.deriv]
+  rw [gradShafranovActionDensity, e1.deriv, e2.deriv]
 
 /-- The derivative of the density with respect to `s`. -/
-private lemma hasDerivAt_fluxEnergyDensity (μ₀ : ℝ) (hP : Differentiable ℝ P)
+private lemma hasDerivAt_gradShafranovActionDensity (μ₀ : ℝ) (hP : Differentiable ℝ P)
     (hG : Differentiable ℝ G) (hψ : Differentiable ℝ (Function.uncurry ψ))
     (hη : Differentiable ℝ (Function.uncurry η)) {x : ℝ × ℝ} (hx : x.1 ≠ 0) (s : ℝ) :
-    HasDerivAt (fun s => fluxEnergyDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x)
+    HasDerivAt (fun s => gradShafranovActionDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x)
       (variationDensity μ₀ P G ψ η s x) s := by
   have l1 (a b : ℝ) : HasDerivAt (fun s : ℝ => a + s * b) b s := by
     simpa using ((hasDerivAt_id' s).mul_const b).const_add a
@@ -267,7 +271,7 @@ private lemma hasDerivAt_fluxEnergyDensity (μ₀ : ℝ) (hP : Differentiable �
   have l4 := ((((l1 (deriv (fun r => ψ r x.2) x.1) (deriv (fun r => η r x.2) x.1)).fun_pow
     2).fun_add ((l1 (deriv (ψ x.1) x.2) (deriv (η x.1) x.2)).fun_pow 2)).div_const
       (2 * x.1)).fun_sub (l2.const_mul (μ₀ * x.1)) |>.fun_sub ((l3.fun_pow 2).div_const (2 * x.1))
-  simp only [fluxEnergyDensity_add μ₀ P G hψ hη]
+  simp only [gradShafranovActionDensity_add μ₀ P G hψ hη]
   refine l4.congr_deriv ?_
   simp only [variationDensity, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   field_simp
@@ -344,10 +348,10 @@ private lemma continuousOn_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 1 
 
 /-- The first variation of the functional. For a variation `η` that vanishes outside a compact
 subset of the region `K` the derivative is `-∫ η (Δ*ψ + μ₀ R² P'(ψ) + G(ψ) G'(ψ)) / R`. -/
-lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma hasDerivAt_gradShafranovAction (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hK : IsCompact K) (hKR : ∀ x ∈ K, 0 < x.1)
     (hη : ContDiff ℝ 1 (Function.uncurry η)) (hs : tsupport (Function.uncurry η) ⊆ K) :
-    HasDerivAt (fun s => fluxEnergy μ₀ P G K fun R Z => ψ R Z + s * η R Z)
+    HasDerivAt (fun s => gradShafranovAction μ₀ P G K fun R Z => ψ R Z + s * η R Z)
       (-∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovResidual μ₀ P G ψ x / x.1)) 0 := by
   have hc : HasCompactSupport (Function.uncurry η) := hK.of_isClosed_subset (isClosed_tsupport _) hs
   have hψd := hψ.differentiable two_ne_zero
@@ -359,9 +363,9 @@ lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurr
   have cP := hP.continuous
   have cG := hG.continuous
   have hdcont (s : ℝ) :
-      ContinuousOn (fluxEnergyDensity μ₀ P G fun R Z => ψ R Z + s * η R Z) K := by
+      ContinuousOn (gradShafranovActionDensity μ₀ P G fun R Z => ψ R Z + s * η R Z) K := by
     have e1 : ∀ x ∈ K, 2 * x.1 ≠ 0 := fun x hx => (mul_pos two_pos (hKR x hx)).ne'
-    refine ContinuousOn.congr ?_ fun x _ => fluxEnergyDensity_add μ₀ P G hψd hηd s x
+    refine ContinuousOn.congr ?_ fun x _ => gradShafranovActionDensity_add μ₀ P G hψd hηd s x
     refine ((ContinuousOn.div ?_ ?_ e1).sub ?_).sub (ContinuousOn.div ?_ ?_ e1) <;>
       exact Continuous.continuousOn (by fun_prop)
   have hF'c : ContinuousOn (Function.uncurry (variationDensity μ₀ P G ψ η))
@@ -370,7 +374,7 @@ lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurr
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod hK).exists_bound_of_continuousOn hF'c
   have hKm := hK.measurableSet
   have hmain := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict K)
-    (F := fun s x => fluxEnergyDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x)
+    (F := fun s x => gradShafranovActionDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x)
     (F' := variationDensity μ₀ P G ψ η)
     (x₀ := 0) (s := Icc (-1) 1) (bound := fun _ => C) (Icc_mem_nhds (by simp) (by simp))
     (.of_forall fun s => (hdcont s).aestronglyMeasurable hKm)
@@ -380,7 +384,7 @@ lemma hasDerivAt_fluxEnergy (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurr
     ((ae_restrict_iff' hKm).mpr (.of_forall fun x hx s hs => hC (s, x) ⟨hs, hx⟩))
     (integrableOn_const hK.measure_lt_top.ne)
     ((ae_restrict_iff' hKm).mpr (.of_forall fun x hx s _ =>
-      hasDerivAt_fluxEnergyDensity μ₀ (hP.differentiable one_ne_zero)
+      hasDerivAt_gradShafranovActionDensity μ₀ (hP.differentiable one_ne_zero)
         (hG.differentiable one_ne_zero) hψd hηd (hKR x hx).ne' s))).2
   refine hmain.congr_deriv ?_
   have hzero : ∀ x ∉ K, variationDensity μ₀ P G ψ η 0 x = 0 := fun x hx => by
@@ -426,11 +430,11 @@ private lemma continuousOn_gradShafranovOperator {U : Set (ℝ × ℝ)}
 /-- The functional is stationary with respect to all smooth variations with compact support in the
 interior of the region `K` if and only if the flux function satisfies the Grad–Shafranov equation
 `Δ*ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` there. -/
-lemma isStationary_fluxEnergy_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma isStationary_gradShafranovAction_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hK : IsCompact K) (hKR : ∀ x ∈ K, 0 < x.1) :
     (∀ η : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry η) →
         tsupport (Function.uncurry η) ⊆ interior K →
-        HasDerivAt (fun s => fluxEnergy μ₀ P G K fun R Z => ψ R Z + s * η R Z) 0 0) ↔
+        HasDerivAt (fun s => gradShafranovAction μ₀ P G K fun R Z => ψ R Z + s * η R Z) 0 0) ↔
       ∀ x ∈ interior K, gradShafranovOperator ψ x.1 x.2 =
         -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) := by
   have hres (x : ℝ × ℝ) : gradShafranovResidual μ₀ P G ψ x = 0 ↔
@@ -453,8 +457,9 @@ lemma isStationary_fluxEnergy_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.
         (Continuous.continuousOn (by fun_prop))).div continuousOn_fst hne
     have hae := isOpen_interior.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := volume)
       (hcont.locallyIntegrableOn isOpen_interior.measurableSet) fun g hg _ hgK => by
-        have h1 := (h (fun R Z => g (R, Z)) hg hgK).unique (hasDerivAt_fluxEnergy μ₀ hψ hP hG hK hKR
-          (hg.of_le (by simp)) (hgK.trans interior_subset))
+        have h1 := (h (fun R Z => g (R, Z)) hg hgK).unique
+          (hasDerivAt_gradShafranovAction μ₀ hψ hP hG hK hKR (hg.of_le (by simp))
+            (hgK.trans interior_subset))
         simpa [eq_comm] using h1
     have heq := Measure.eqOn_open_of_ae_eq (μ := volume) (g := fun _ => (0 : ℝ))
       ((ae_restrict_iff' isOpen_interior.measurableSet).mpr hae) isOpen_interior hcont
@@ -462,7 +467,7 @@ lemma isStationary_fluxEnergy_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.
     intro x hx
     exact (div_eq_zero_iff.mp (heq hx)).resolve_right (hKR x (interior_subset hx)).ne'
   · intro h η hη hs
-    refine (hasDerivAt_fluxEnergy μ₀ hψ hP hG hK hKR (hη.of_le (by simp))
+    refine (hasDerivAt_gradShafranovAction μ₀ hψ hP hG hK hKR (hη.of_le (by simp))
       (hs.trans interior_subset)).congr_deriv ?_
     rw [neg_eq_zero]
     refine integral_eq_zero_of_ae (.of_forall fun x => ?_)

@@ -15,7 +15,7 @@ import Alpha.SpaceAndTime.Space.Derivatives.Curl
 
 # The flux of guiding centers and the diamagnetic flow
 
-The particle flux as the sum of the guiding center flux and a magnetization flux.
+The sum of the flux of the guiding center drifts and the magnetization flux.
 
 ## i. Overview
 
@@ -25,7 +25,9 @@ particles about their guiding centers also carries a flux if the density of gyra
 not uniform. Each particle has the magnetic moment `-μ b`, and the gyration contributes the flux
 `(1 / q) ∇ ⨯ M` with the magnetization `M = -(p⊥ / B) b`.
 
-The sum of the two fluxes is
+The sum of the two fluxes is computed here. That it is the flux of the particles across the magnetic
+field holds at the lowest order in the gyroradius. This is not proved, and the gyrating particles do
+not occur. The flux of the guiding centers along the magnetic field is left out. The sum is
 
 `(n / B) E ⨯ b + (1 / (q B)) b ⨯ (∇p⊥ + (p∥ - p⊥) (b ⬝ ∇) b) - (p⊥ / (q B)) (b ⬝ (∇ ⨯ b)) b`.
 
@@ -53,7 +55,7 @@ the parallel velocity. The direction of the magnetic field does not depend on ti
 
 - A. The ensemble
 - B. The flux of the guiding centers
-- C. The flux of the particles
+- C. The sum of the fluxes
 
 ## iv. References
 
@@ -153,13 +155,13 @@ lemma guidingCenterFlux_eq (hq : s.charge ≠ 0) {t : Time} {x : Space} [IsFinit
 
 /-!
 
-## C. The flux of the particles
+## C. The sum of the fluxes
 
 -/
 
-/-- The flux of the particles is the flux of the guiding centers and the flux `(1 / q) ∇ ⨯ M` due to
-the gyration. The gradient drift cancels, and the gradient of the pressure appears as in the
-diamagnetic flow of a fluid with the pressures `p∥` and `p⊥`. -/
+/-- The sum of the flux of the guiding center drifts and the flux `(1 / q) ∇ ⨯ M` due to the
+gyration. The gradient drift cancels, and the gradient of the pressure appears as in the diamagnetic
+flow of a fluid with the pressures `p∥` and `p⊥`. -/
 lemma guidingCenterFlux_add_curl_magnetization (hq : s.charge ≠ 0) {t : Time} {x : Space}
     [IsFiniteMeasure (ν x)] (hμ : Integrable (fun w => w.1) (ν x))
     (hu : Integrable (fun w => w.2 ^ 2) (ν x)) (hB0 : ∀ y, B t y ≠ 0)
@@ -206,8 +208,9 @@ lemma guidingCenterFlux_add_curl_magnetization (hq : s.charge ≠ 0) {t : Time} 
   simp only [ha, mul_inv, div_eq_mul_inv]
   module
 
-/-- For a scalar pressure the flux of the particles across the magnetic field is the electric drift
-and the diamagnetic flow of fluid theory. -/
+/-- For a scalar pressure the sum of the drift flux and the magnetization flux has the electric
+drift and the diamagnetic flow of fluid theory across the magnetic field, and a term along the
+field. -/
 lemma guidingCenterFlux_add_curl_magnetization_isotropic (hq : s.charge ≠ 0) {t : Time} {x : Space}
     [IsFiniteMeasure (ν x)] (hμ : Integrable (fun w => w.1) (ν x))
     (hu : Integrable (fun w => w.2 ^ 2) (ν x)) (hB0 : ∀ y, B t y ≠ 0)

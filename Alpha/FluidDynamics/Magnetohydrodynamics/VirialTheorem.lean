@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
-public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
+public import Alpha.FluidDynamics.Magnetohydrodynamics.Momentum
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
@@ -31,7 +31,7 @@ magnetic force.
 
 - `FluidDynamics.virialFlux` : The vector `x ⬝ T`.
 - `FluidDynamics.IsStaticEquilibrium.div_virialFlux` : Its divergence.
-- `FluidDynamics.IsStaticEquilibrium.integral_box_virial` : The virial theorem for a box.
+- `FluidDynamics.IsStaticEquilibrium.virial_theorem` : The virial theorem for a box.
 - `FluidDynamics.IsStaticEquilibrium.eq_zero_of_tendsto_boxFlux` : A self-confined equilibrium is
   trivial.
 
@@ -111,7 +111,7 @@ lemma IsStaticEquilibrium.div_virialFlux
     Finset.sum_ite_eq, Finset.mem_univ, ite_true, Matrix.trace, Matrix.diag_apply]
 
 /-- The virial theorem for a box. -/
-theorem IsStaticEquilibrium.integral_box_virial
+theorem IsStaticEquilibrium.virial_theorem
     (h : IsStaticEquilibrium 𝓕 B J p) (hp : ContDiff ℝ 1 p)
     (hB : ContDiff ℝ 1 B) {a b : Fin 3 → ℝ} (hab : a ≤ b) :
     ∫ y in Set.Icc a b, (3 * p (pointOfCoord y) +
@@ -172,7 +172,7 @@ lemma IsStaticEquilibrium.eq_zero_of_tendsto_boxFlux
     refine le_antisymm (ge_of_tendsto hlim ?_) (setIntegral_nonneg measurableSet_Icc
       fun y _ => hg0 y)
     filter_upwards [eventually_ge_atTop R] with R' hR'
-    rw [← h.integral_box_virial hp hB (fun _ => by simp only; linarith)]
+    rw [← h.virial_theorem hp hB (fun _ => by simp only; linarith)]
     refine setIntegral_mono_set (hint R') (Eventually.of_forall hg0) ?_
     have hsub : Set.Icc (fun _ : Fin 3 => -R) (fun _ => R) ⊆ Set.Icc (fun _ => -R') fun _ => R' :=
       Set.Icc_subset_Icc (fun _ => neg_le_neg hR') fun _ => hR'

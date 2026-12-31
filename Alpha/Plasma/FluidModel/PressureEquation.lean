@@ -32,8 +32,10 @@ given point.
 ## ii. Key results
 
 - `KineticTheory.VelocityDistribution.heatFluxTensor` : The third moments about the mean velocity.
-- `KineticTheory.IsKineticSolution.pressureTensor_equation` : The equation for the pressure tensor.
-- `KineticTheory.IsKineticSolution.internalEnergy_equation` : The equation for the internal energy.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.pressureTensor_equation` : The equation
+  for the pressure tensor.
+- `ClassicalMechanics.ChargedParticle.IsKineticSolution.internalEnergy_equation` : The equation
+  for the internal energy.
 
 ## iii. Table of contents
 
@@ -60,7 +62,7 @@ open Time Space InnerProductSpace Electromagnetism Matrix MeasureTheory
 
 namespace KineticTheory
 
-variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ} {s : ChargedParticle}
+variable {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ} {s : ChargedParticle}
 
 /-!
 
@@ -224,7 +226,7 @@ namespace ClassicalMechanics.ChargedParticle
 open Plasma
 
 variable {s : ChargedParticle} {E : ElectricField} {B : MagneticField}
-  {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : ℝ}
+  {f C : Time → Space → EuclideanSpace ℝ (Fin 3) → ℝ} {R : Time → ℝ}
 
 /-!
 
@@ -346,8 +348,8 @@ private lemma deriv_space_third (hf : HasBoundedVelocities f R) (hn : ∀ t x, d
 
 /-- The equation for the pressure tensor. The pressure changes by compression and shear of the flow,
 by the divergence of the heat flux tensor, by rotation in the magnetic field and by collisions. -/
-lemma _root_.KineticTheory.IsKineticSolution.pressureTensor_equation
-    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma IsKineticSolution.pressureTensor_equation
+    (h : s.IsKineticSolution E B C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) (i j : Fin 3) :
     convectiveDeriv (fun t x => meanVelocity (f t x))
         (fun t x => pressureTensor (f t x) s.mass i j) t x +
@@ -360,10 +362,11 @@ lemma _root_.KineticTheory.IsKineticSolution.pressureTensor_equation
       ∫ v, s.mass * ((v i - meanVelocity (f t x) i) * (v j - meanVelocity (f t x) j)) *
         C t x v := by
   set a := meanVelocity (f t x) with ha
-  have hm := h.moment_equation hf (g := fun v => s.mass * ((v i - a i) * (v j - a j)))
-    (by fun_prop) t x
+  have hm := h.moment_equation (hf.hasDecayingVelocities 7)
+    (((HasGrowthDegree.apply_sub i (a i)).mul (HasGrowthDegree.apply_sub j (a j))).const_mul s.mass)
+    le_rfl t x
   have hc (i : Fin 3) : Continuous fun v => s.lorentzForce E B t x v i :=
-    (contDiff_lorentzForce_apply t x i).continuous
+    (hasGrowthDegree_lorentzForce_apply t x i).contDiff.continuous
   have hforce : ∫ v, fderiv ℝ (fun v : EuclideanSpace ℝ (Fin 3) =>
       s.mass * ((v i - a i) * (v j - a j))) v (s.lorentzForce E B t x v) * f t x v =
         s.charge * (pressureColumn (f t x) s j ⨯ₑ₃ B t x) i +
@@ -418,8 +421,8 @@ private lemma fderiv_add_add_div {V : Type*} [NormedAddCommGroup V] [NormedSpace
 
 /-- The equation for the internal energy `3 p / 2`. It changes by compression, by the work of the
 pressure in the moving fluid, by the divergence of the heat flux and by collisions. -/
-lemma _root_.KineticTheory.IsKineticSolution.internalEnergy_equation
-    (h : IsKineticSolution s.mass (s.lorentzForce E B) C f) (hf : HasBoundedVelocities f R)
+lemma IsKineticSolution.internalEnergy_equation
+    (h : s.IsKineticSolution E B C f) (hf : HasBoundedVelocities f R)
     (hn : ∀ t x, density (f t x) ≠ 0) (t : Time) (x : Space) :
     3 / 2 * convectiveDeriv (fun t x => meanVelocity (f t x))
         (fun t x => pressure (f t x) s.mass) t x +
@@ -452,8 +455,9 @@ lemma _root_.KineticTheory.IsKineticSolution.internalEnergy_equation
     exact fderiv_add_add_div (hH 0 k) (hH 1 k) (hH 2 k) 2 _
   have hsym (i j : Fin 3) : pressureTensor (f t x) s.mass i j = pressureTensor (f t x) s.mass j i :=
     congrFun (congrFun (pressureTensor_transpose (f t x) s.mass) j) i
-  have hcol (i : Fin 3) := h.integrable_mul_collision hf
-    (g := fun v => s.mass * ((v i - u i) * (v i - u i))) (by fun_prop) t x
+  have hcol (i : Fin 3) := h.integrable_mul_collision (hf.hasDecayingVelocities 7)
+    (((HasGrowthDegree.apply_sub i (u i)).mul (HasGrowthDegree.apply_sub i (u i))).const_mul s.mass)
+    le_rfl t x
   have hQ : ∫ v, s.mass / 2 * ‖v - u‖ ^ 2 * C t x v =
       ((∫ v, s.mass * ((v 0 - u 0) * (v 0 - u 0)) * C t x v) +
         (∫ v, s.mass * ((v 1 - u 1) * (v 1 - u 1)) * C t x v) +

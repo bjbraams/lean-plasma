@@ -5,8 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.FluidModel.Induction
 public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import Alpha.SpaceAndTime.Space.CrossProduct
+public import Physlib.SpaceAndTime.Space.Derivatives.Div
+import Alpha.SpaceAndTime.Space.Derivatives.Curl
 import Mathlib.Tactic.FieldSimp
 /-!
 
@@ -62,8 +64,6 @@ open Space InnerProductSpace Matrix
 -/
 
 namespace ClassicalMechanics.ChargedParticle
-
-open Plasma
 
 variable (s : ChargedParticle) {B v gp : EuclideanSpace ℝ (Fin 3)} {n : ℝ}
 
@@ -147,14 +147,14 @@ noncomputable def diamagneticFrequency (k T e B L : ℝ) : ℝ := k * T / (e * B
 product of the wave number and the diamagnetic velocity of a species of charge `-e` is the
 diamagnetic frequency. -/
 lemma _root_.ClassicalMechanics.ChargedParticle.mul_diamagneticVelocity_slab (s : ChargedParticle)
-    {e B L T k : ℝ} (hs : s.charge = -e)
-    (hB : B ≠ 0) {n : ℝ → ℝ} {n' x : ℝ} (hn : n x ≠ 0) (hL : n' / n x = -(1 / L)) :
-    k * s.diamagneticVelocity !₂[0, 0, B] (n x) !₂[T * n', 0, 0] 1 =
+    {e B L T k : ℝ} (hs : s.charge = -e) (hB : B ≠ 0) {n : ℝ → ℝ} {x : ℝ} (hn : n x ≠ 0)
+    (hL : deriv n x / n x = -(1 / L)) :
+    k * s.diamagneticVelocity !₂[0, 0, B] (n x) !₂[T * deriv n x, 0, 0] 1 =
       diamagneticFrequency k T e B L := by
   have h1 : ‖(!₂[0, 0, B] : EuclideanSpace ℝ (Fin 3))‖ ^ 2 = B ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, inner_eq_three]
     simp [sq]
-  have h2 : n' = -(1 / L) * n x := by rw [← hL, div_mul_cancel₀ _ hn]
+  have h2 : deriv n x = -(1 / L) * n x := by rw [← hL, div_mul_cancel₀ _ hn]
   rw [diamagneticVelocity, h1, hs, PiLp.smul_apply, cross_apply_one, diamagneticFrequency, h2]
   simp only [smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_two,
     Matrix.tail_cons, Matrix.head_cons, mul_zero, sub_zero]
