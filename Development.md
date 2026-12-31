@@ -319,15 +319,16 @@ or carries the mark `[TODO]`. This project has drafts of three maps, for
 [plasma physics](Alpha/Plasma/API-map.md). A map may cite only code that is in the Physlib
 repository. The mark `[TODO]` therefore means that a claim is not yet in Physlib or PhyslibAlpha,
 and many of these claims are formalized here. The lists below give the state in this project of the
-claims with that mark.
+claims with that mark. The maps were checked against Physlib on 31 December 2026. When an open pull
+request is merged, its claims lose the mark: 2577 and 2578 (electric drift, uniqueness), 2509
+(Newtonian system) and 2589 (distributions of the energy, periodic potentials).
 
 **Kinetic theory**
 
 - *Formalized:*
-  - The Maxwellian and the bi-Maxwellian, the moments of the speed, the relation to the canonical
-    ensemble, and the entropy with its maximum at the Maxwellian.
-  - The kinetic and Vlasov equations, the phase flow, the moment equations and closures. They are
-    stated for a `ChargedParticle`, and the map has a mass `m` instead.
+  - The kinetic and Vlasov equations, the phase flow, stationary solutions, phase mixing, the moment
+    equations and closures. They are stated for a `ChargedParticle` with the Lorentz force, and the
+    map also allows other forces.
   - The relative velocity of two Maxwellians, and the rate coefficient with its integral over the
     energy. The cross section is a given function of the energy.
 - *Formalized for the Landau operator only:* the conservation laws of collisions and the
@@ -338,8 +339,8 @@ claims with that mark.
 **Charged particle**
 
 - *Formalized:* the Lagrangian with its gauge transformation, the canonical momentum, the gyration
-  and the drift in uniform fields, the magnetic mirror, and the relativistic motion with its
-  covariant form.
+  and the drift in uniform fields, the magnetic mirror, the relativistic gyration and the covariant
+  form of the equation of motion.
 - *Formalized with restrictions:*
   - The Euler–Lagrange equations are stated directly, and not with Physlib's Lagrangian mechanics.
   - The comparison of the drift motion with the exact orbit is for straight field lines (GC.5 in
@@ -347,11 +348,13 @@ claims with that mark.
 
 **Plasma physics**
 
-- *Formalized:* the characteristic scales, the Vlasov–Maxwell and Vlasov–Poisson systems with their
+- *Formalized:* the plasma beta, the Vlasov–Maxwell and Vlasov–Poisson systems with their
   conservation laws, cold plasma waves, the fluid equations and Ohm's law, the conservation of
   magnetic flux, the Grad–Shafranov equation, the Bohm criterion, the fusion power and the Lawson
   criterion.
 - *Formalized with restrictions:*
+  - The Weibel and mirror instabilities. The mirror threshold is for the long-wavelength limit.
+  - The Landau collision operator, as described below.
   - Landau damping and the Penrose criterion, as described in Sections 2.2 and 3.
   - The energy principle: a displacement with negative energy makes the equilibrium unstable, given
     the existence of solutions (ENERGY.5 in Section 2.1).
