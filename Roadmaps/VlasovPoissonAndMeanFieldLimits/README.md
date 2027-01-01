@@ -843,7 +843,9 @@ a power of `N`, for which see [Laz], and [HJ] for forces with a weaker singulari
 
 ## Prior formalization
 
-- J. K. Miller, *Vlasov_Meanfield_Formalization* (Lean 4, Apache 2.0; described in [M]), proves
+- J. K. Miller,
+  [Vlasov_Meanfield_Formalization](https://github.com/Hydrodynamical/Vlasov_Meanfield_Formalization)
+  at commit `16d4353` (Lean 4, Apache 2.0; described in [M]), proves
   without `sorry` well-posedness of the Vlasov equation with a Lipschitz gradient force on Euclidean
   space for data with a finite first moment, Dobrushin's estimate and the mean-field limit, with its
   own definition of `W₁` by duality. It also proves, for `W` of class `C²` and on a short time
