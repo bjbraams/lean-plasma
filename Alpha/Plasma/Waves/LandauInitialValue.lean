@@ -50,7 +50,7 @@ problem has a unique solution as well.
 - `Plasma.exists_isLinearizedVlasovPoissonSolution` : Existence of the solution of the initial-value
   problem.
 - `Plasma.IsLinearizedVlasovPoissonSolution.unique` : Uniqueness of the solution.
-- `ClassicalMechanics.ChargedParticle.fieldKernel_maxwellianDensity` : The kernel of a Maxwellian
+- `PlasmaSpecies.fieldKernel_maxwellianDensity` : The kernel of a Maxwellian
   plasma.
 
 ## iii. Table of contents
@@ -344,7 +344,8 @@ end Existence
 
 -/
 
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : Temperature} {n k : ℝ}
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {S : PlasmaSpecies}
+  {T : Temperature} {k : ℝ}
 
 /-- The Maxwellian distribution and its derivative are integrable. -/
 lemma integrable_maxwellianDensity (hT : 0 < (T : ℝ)) (n : ℝ) :
@@ -439,15 +440,15 @@ private lemma integral_exp_mul_maxwellianDensity (hT : 0 < (T : ℝ)) (n k τ : 
   field_simp
 
 /-- The kernel of the integral equation for the field in a Maxwellian plasma. -/
-lemma _root_.ClassicalMechanics.ChargedParticle.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ))
-    (hn : 0 ≤ n) (hk : k ≠ 0) (τ : ℝ) :
-    fieldKernel 𝓕 s (s.maxwellianDensity kB T n) k τ =
-      ((-(s.plasmaFrequency 𝓕 n ^ 2 * τ *
-        Real.exp (-(k * thermalSpeed s.mass kB T * τ / 2) ^ 2)) : ℝ) : ℂ) := by
+lemma _root_.PlasmaSpecies.fieldKernel_maxwellianDensity (hT : 0 < (T : ℝ))
+    (hk : k ≠ 0) (τ : ℝ) :
+    fieldKernel 𝓕 S.toChargedParticle (S.maxwellianDensity kB T S.numberDensity) k τ =
+      ((-(S.plasmaFrequency 𝓕 ^ 2 * τ *
+        Real.exp (-(k * thermalSpeed S.mass kB T * τ / 2) ^ 2)) : ℝ) : ℂ) := by
   have hk' : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
-  have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
+  have hm : (S.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr S.mass_ne_zero
   have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
-  have hp := s.plasmaFrequency_sq 𝓕 hn
+  have hp := S.plasmaFrequency_sq 𝓕
   rw [fieldKernel, integral_exp_mul_deriv_maxwellianDensity hT,
     integral_exp_mul_maxwellianDensity hT, hp]
   push_cast

@@ -65,9 +65,9 @@ noncomputable def electronPermittivity (X Y : ℝ) : ColdPermittivity where
 
 /-- The permittivity of a cold plasma with one moving species depends only on the ratios
 `ω_p² / ω²` and `Ω / ω`. -/
-lemma coldPermittivity_unique (𝓕 : FreeSpace) (s : ChargedParticle) (n B : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
-    coldPermittivity 𝓕 (fun _ : Unit => s) (fun _ => n) B ω =
-      electronPermittivity (s.plasmaFrequency 𝓕 n ^ 2 / ω ^ 2) (s.gyrofrequency B / ω) := by
+lemma coldPermittivity_unique (𝓕 : FreeSpace) (s : PlasmaSpecies) (B : ℝ) {ω : ℝ} (hω : ω ≠ 0) :
+    coldPermittivity 𝓕 (fun _ : Unit => s) B ω =
+      electronPermittivity (s.plasmaFrequency 𝓕 ^ 2 / ω ^ 2) (s.gyrofrequency B / ω) := by
   have h₁ : ω * (ω + s.gyrofrequency B) = ω ^ 2 * (1 + s.gyrofrequency B / ω) := by field_simp
   have h₂ : ω * (ω - s.gyrofrequency B) = ω ^ 2 * (1 - s.gyrofrequency B / ω) := by field_simp
   simp only [coldPermittivity, electronPermittivity, Finset.univ_unique, Finset.sum_singleton, h₁,

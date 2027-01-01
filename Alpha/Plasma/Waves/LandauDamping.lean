@@ -39,11 +39,11 @@ Only one species responds to the wave. The other species are a fixed neutralizin
 
 ## ii. Key results
 
-- `ClassicalMechanics.ChargedParticle.landauDampingRate` : The leading term of the damping rate.
-- `ClassicalMechanics.ChargedParticle.landauDielectric_eq_zero_iff` : The dispersion relation.
-- `ClassicalMechanics.ChargedParticle.hasDerivAt_landauDielectric` : The derivative with respect to
+- `PlasmaSpecies.landauDampingRate` : The leading term of the damping rate.
+- `PlasmaSpecies.landauDielectric_eq_zero_iff` : The dispersion relation.
+- `PlasmaSpecies.hasDerivAt_landauDielectric` : The derivative with respect to
   the frequency.
-- `ClassicalMechanics.ChargedParticle.exists_landauDielectric_eq_zero` : The weakly damped plasma
+- `PlasmaSpecies.exists_landauDielectric_eq_zero` : The weakly damped plasma
   wave.
 
 ## iii. Table of contents
@@ -65,11 +65,9 @@ open ClassicalMechanics
 open KineticTheory
 open Electromagnetism Complex
 
-namespace ClassicalMechanics.ChargedParticle
+namespace PlasmaSpecies
 
-open Plasma
-
-variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : Temperature} {n k : ℝ}
+variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {S : PlasmaSpecies} {T : Temperature} {k : ℝ}
 
 /-!
 
@@ -79,49 +77,42 @@ variable {𝓕 : FreeSpace} {kB : BoltzmannConstant} {s : ChargedParticle} {T : 
 
 /-- The leading term `ω_p √(π / 8) d⁻³ exp (-1 / (2 d²) - 3 / 2)` of the damping rate of a plasma
 wave with wavenumber `k` in a Maxwellian plasma. Here `d = k λ_D`. -/
-noncomputable def landauDampingRate (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
-    (T : Temperature) (n k : ℝ) : ℝ :=
-  s.plasmaFrequency 𝓕 n * (√(Real.pi / 8) / (k * s.debyeLength 𝓕 kB T n) ^ 3 *
-    Real.exp (-1 / (2 * (k * s.debyeLength 𝓕 kB T n) ^ 2) - 3 / 2))
-
-/-- The Debye length is positive. -/
-lemma debyeLength_pos (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ)) :
-    0 < s.debyeLength 𝓕 kB T n := by
-  have hε := 𝓕.ε₀_pos
-  have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
-  exact Real.sqrt_pos.mpr (by positivity)
+noncomputable def landauDampingRate (𝓕 : FreeSpace) (kB : BoltzmannConstant) (S : PlasmaSpecies)
+    (T : Temperature) (k : ℝ) : ℝ :=
+  S.plasmaFrequency 𝓕 * (√(Real.pi / 8) / (k * S.debyeLength 𝓕 kB T) ^ 3 *
+    Real.exp (-1 / (2 * (k * S.debyeLength 𝓕 kB T) ^ 2) - 3 / 2))
 
 /-- The leading term of the damping rate is positive. -/
-lemma landauDampingRate_pos (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ)) (hk : 0 < k) :
-    0 < landauDampingRate 𝓕 kB s T n k := by
-  have h1 := s.plasmaFrequency_pos 𝓕 hq hn
-  have h2 : 0 < s.debyeLength 𝓕 kB T n := debyeLength_pos hq hn hT
+lemma landauDampingRate_pos (hT : 0 < (T : ℝ)) (hk : 0 < k) :
+    0 < landauDampingRate 𝓕 kB S T k := by
+  have h1 := S.plasmaFrequency_pos 𝓕
+  have h2 : 0 < S.debyeLength 𝓕 kB T := S.debyeLength_pos 𝓕 kB T hT
   have h3 : 0 < √(Real.pi / 8) := Real.sqrt_pos.mpr (by positivity)
   rw [landauDampingRate]
   positivity
 
 /-- A zero `ω` of the dielectric function satisfies `d² + 1 + ζ Z ζ = 0` with `d = k λ_D`,
 `ζ = ω / (k v_T)` and the plasma dispersion function `Z`. -/
-lemma landauDielectric_eq_zero_iff (hk : k * s.debyeLength 𝓕 kB T n ≠ 0) (ω : ℂ) :
-    s.landauDielectric 𝓕 kB T n k ω = 0 ↔
-      ((k * s.debyeLength 𝓕 kB T n : ℝ) : ℂ) ^ 2 + 1 + ω / (k * thermalSpeed s.mass kB T) *
-        plasmaDispersion (ω / (k * thermalSpeed s.mass kB T)) = 0 := by
-  have hd : ((k * s.debyeLength 𝓕 kB T n : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
+lemma landauDielectric_eq_zero_iff (hk : k * S.debyeLength 𝓕 kB T ≠ 0) (ω : ℂ) :
+    S.landauDielectric 𝓕 kB T k ω = 0 ↔
+      ((k * S.debyeLength 𝓕 kB T : ℝ) : ℂ) ^ 2 + 1 + ω / (k * thermalSpeed S.mass kB T) *
+        plasmaDispersion (ω / (k * thermalSpeed S.mass kB T)) = 0 := by
+  have hd : ((k * S.debyeLength 𝓕 kB T : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   rw [landauDielectric, ← mul_pow, ofReal_pow, ← mul_right_inj' (pow_ne_zero 2 hd), mul_zero,
     mul_add, mul_div_cancel₀ _ (pow_ne_zero 2 hd), mul_one, add_assoc]
 
 /-- The derivative of the dielectric function with respect to the frequency. -/
 lemma hasDerivAt_landauDielectric (ω : ℂ) :
-    HasDerivAt (s.landauDielectric 𝓕 kB T n k)
-      ((plasmaDispersion (ω / (k * thermalSpeed s.mass kB T)) - 2 *
-          (ω / (k * thermalSpeed s.mass kB T)) *
-        (1 + ω / (k * thermalSpeed s.mass kB T) * plasmaDispersion
-            (ω / (k * thermalSpeed s.mass kB T)))) /
-        (k * thermalSpeed s.mass kB T) / (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 : ℝ)) ω := by
-  have h1 : HasDerivAt (fun ω : ℂ => ω / (k * thermalSpeed s.mass kB T))
-      (1 / (k * thermalSpeed s.mass kB T)) ω := (hasDerivAt_id ω).div_const _
+    HasDerivAt (S.landauDielectric 𝓕 kB T k)
+      ((plasmaDispersion (ω / (k * thermalSpeed S.mass kB T)) - 2 *
+          (ω / (k * thermalSpeed S.mass kB T)) *
+        (1 + ω / (k * thermalSpeed S.mass kB T) * plasmaDispersion
+            (ω / (k * thermalSpeed S.mass kB T)))) /
+        (k * thermalSpeed S.mass kB T) / (k ^ 2 * S.debyeLength 𝓕 kB T ^ 2 : ℝ)) ω := by
+  have h1 : HasDerivAt (fun ω : ℂ => ω / (k * thermalSpeed S.mass kB T))
+      (1 / (k * thermalSpeed S.mass kB T)) ω := (hasDerivAt_id ω).div_const _
   have h2 := (h1.fun_mul ((hasDerivAt_plasmaDispersion _).comp ω h1)).const_add 1
-  refine ((h2.div_const ((k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 : ℝ) : ℂ)).const_add 1).congr_deriv ?_
+  refine ((h2.div_const ((k ^ 2 * S.debyeLength 𝓕 kB T ^ 2 : ℝ) : ℂ)).const_add 1).congr_deriv ?_
   simp only [Function.comp_apply]
   ring
 
@@ -132,29 +123,28 @@ lemma hasDerivAt_landauDielectric (ω : ℂ) :
 -/
 
 /-- The velocity `k v_T` is `√2 d ω_p` with `d = k λ_D`. -/
-private lemma mul_thermalSpeed_eq (hq : s.charge ≠ 0) (hn : 0 < n) (k : ℝ) :
-    k * thermalSpeed s.mass kB T =
-      √2 * (k * s.debyeLength 𝓕 kB T n) * s.plasmaFrequency 𝓕 n := by
-  have hvT : thermalSpeed s.mass kB T = √2 * (s.debyeLength 𝓕 kB T n * s.plasmaFrequency 𝓕 n) := by
-    rw [s.debyeLength_mul_plasmaFrequency 𝓕 kB T hq hn, thermalSpeed_eq_sqrt_two_mul,
-      rmsVelocityComponent]
+private lemma mul_thermalSpeed_eq (k : ℝ) :
+    k * thermalSpeed S.mass kB T =
+      √2 * (k * S.debyeLength 𝓕 kB T) * S.plasmaFrequency 𝓕 := by
+  have hvT : thermalSpeed S.mass kB T = √2 * (S.debyeLength 𝓕 kB T * S.plasmaFrequency 𝓕) := by
+    rw [S.debyeLength_mul_plasmaFrequency 𝓕 kB T, thermalSpeed_eq_sqrt_two_mul]
   rw [hvT]
   ring
 
 /-- The relative error of the leading term of the damping rate. The number `y` is the imaginary part
 of `ω / ω_p`, and its leading term has a relative error of at most `ε`. -/
-private lemma abs_neg_im_div_landauDampingRate_sub_one_le (hq : s.charge ≠ 0) (hn : 0 < n)
+private lemma abs_neg_im_div_landauDampingRate_sub_one_le
     (hT : 0 < (T : ℝ)) (hk : 0 < k) {y ε : ℝ}
-    (h : |y + √(Real.pi / 8) / (k * s.debyeLength 𝓕 kB T n) ^ 3 *
-        Real.exp (-1 / (2 * (k * s.debyeLength 𝓕 kB T n) ^ 2) - 3 / 2)| ≤
-      ε * (√(Real.pi / 8) / (k * s.debyeLength 𝓕 kB T n) ^ 3 *
-        Real.exp (-1 / (2 * (k * s.debyeLength 𝓕 kB T n) ^ 2) - 3 / 2))) :
-    |-(s.plasmaFrequency 𝓕 n * y) / landauDampingRate 𝓕 kB s T n k - 1| ≤ ε := by
-  have hp := s.plasmaFrequency_pos 𝓕 hq hn
-  have hγ : 0 < landauDampingRate 𝓕 kB s T n k := landauDampingRate_pos hq hn hT hk
-  have h1 : -(s.plasmaFrequency 𝓕 n * y) / landauDampingRate 𝓕 kB s T n k - 1 =
-      -(s.plasmaFrequency 𝓕 n * y + landauDampingRate 𝓕 kB s T n k) /
-        landauDampingRate 𝓕 kB s T n k := by
+    (h : |y + √(Real.pi / 8) / (k * S.debyeLength 𝓕 kB T) ^ 3 *
+        Real.exp (-1 / (2 * (k * S.debyeLength 𝓕 kB T) ^ 2) - 3 / 2)| ≤
+      ε * (√(Real.pi / 8) / (k * S.debyeLength 𝓕 kB T) ^ 3 *
+        Real.exp (-1 / (2 * (k * S.debyeLength 𝓕 kB T) ^ 2) - 3 / 2))) :
+    |-(S.plasmaFrequency 𝓕 * y) / landauDampingRate 𝓕 kB S T k - 1| ≤ ε := by
+  have hp := S.plasmaFrequency_pos 𝓕
+  have hγ : 0 < landauDampingRate 𝓕 kB S T k := landauDampingRate_pos hT hk
+  have h1 : -(S.plasmaFrequency 𝓕 * y) / landauDampingRate 𝓕 kB S T k - 1 =
+      -(S.plasmaFrequency 𝓕 * y + landauDampingRate 𝓕 kB S T k) /
+        landauDampingRate 𝓕 kB S T k := by
     field_simp
     ring
   rw [h1, abs_div, abs_neg, abs_of_pos hγ, div_le_iff₀ hγ, landauDampingRate, ← mul_add, abs_mul,
@@ -176,53 +166,53 @@ exactly one zero `ω` with `|ω / ω_p - 1| ≤ 1 / 20`. The zero is simple and 
 half-plane. The square of `Re ω / ω_p` is `1 + 3 d²` with an error of at most `C d⁴`. The damping
 rate `-Im ω` is equal to `landauDampingRate` with a relative error of at most `C d²`. -/
 theorem exists_landauDielectric_eq_zero :
-    ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
-      (T : Temperature) (n k : ℝ), s.charge ≠ 0 → 0 < n → 0 < (T : ℝ) → 0 < k →
-      k * s.debyeLength 𝓕 kB T n < d₀ → ∃ ω : ℂ,
-        s.landauDielectric 𝓕 kB T n k ω = 0 ∧ deriv (s.landauDielectric 𝓕 kB T n k) ω ≠ 0 ∧
-        ‖ω / s.plasmaFrequency 𝓕 n - 1‖ ≤ 1 / 20 ∧
-        (∀ ω' : ℂ, ‖ω' / s.plasmaFrequency 𝓕 n - 1‖ ≤ 1 / 20 →
-          s.landauDielectric 𝓕 kB T n k ω' = 0 → ω' = ω) ∧
-        |(ω.re / s.plasmaFrequency 𝓕 n) ^ 2 - (1 + 3 * (k * s.debyeLength 𝓕 kB T n) ^ 2)| ≤
-          C * (k * s.debyeLength 𝓕 kB T n) ^ 4 ∧
+    ∃ d₀ C : ℝ, 0 < d₀ ∧ 0 < C ∧ ∀ (𝓕 : FreeSpace) (kB : BoltzmannConstant) (S : PlasmaSpecies)
+      (T : Temperature) (k : ℝ), 0 < (T : ℝ) → 0 < k →
+      k * S.debyeLength 𝓕 kB T < d₀ → ∃ ω : ℂ,
+        S.landauDielectric 𝓕 kB T k ω = 0 ∧ deriv (S.landauDielectric 𝓕 kB T k) ω ≠ 0 ∧
+        ‖ω / S.plasmaFrequency 𝓕 - 1‖ ≤ 1 / 20 ∧
+        (∀ ω' : ℂ, ‖ω' / S.plasmaFrequency 𝓕 - 1‖ ≤ 1 / 20 →
+          S.landauDielectric 𝓕 kB T k ω' = 0 → ω' = ω) ∧
+        |(ω.re / S.plasmaFrequency 𝓕) ^ 2 - (1 + 3 * (k * S.debyeLength 𝓕 kB T) ^ 2)| ≤
+          C * (k * S.debyeLength 𝓕 kB T) ^ 4 ∧
         ω.im < 0 ∧
-        |-ω.im / landauDampingRate 𝓕 kB s T n k - 1| ≤
-          C * (k * s.debyeLength 𝓕 kB T n) ^ 2 := by
+        |-ω.im / landauDampingRate 𝓕 kB S T k - 1| ≤
+          C * (k * S.debyeLength 𝓕 kB T) ^ 2 := by
   obtain ⟨d₁, C, hd₁, hC, h⟩ := exists_zero_plasmaDispersion
   refine ⟨min d₁ (min 1 (1 / C)), C, by positivity, hC,
-    fun 𝓕 kB s T n k hq hn hT hk hkd => ?_⟩
-  have hl : 0 < s.debyeLength 𝓕 kB T n := debyeLength_pos hq hn hT
-  have hp := s.plasmaFrequency_pos 𝓕 hq hn
-  have hγ : 0 < landauDampingRate 𝓕 kB s T n k := landauDampingRate_pos hq hn hT hk
-  set d : ℝ := k * s.debyeLength 𝓕 kB T n with hd
+    fun 𝓕 kB S T k hT hk hkd => ?_⟩
+  have hl : 0 < S.debyeLength 𝓕 kB T := S.debyeLength_pos 𝓕 kB T hT
+  have hp := S.plasmaFrequency_pos 𝓕
+  have hγ : 0 < landauDampingRate 𝓕 kB S T k := landauDampingRate_pos hT hk
+  set d : ℝ := k * S.debyeLength 𝓕 kB T with hd
   have hd0 : 0 < d := mul_pos hk hl
   have hd1 : d < 1 := hkd.trans_le ((min_le_right _ _).trans (min_le_left _ _))
   have hCd : C * d ^ 2 < 1 := by
     have h1 : d < 1 / C := hkd.trans_le ((min_le_right _ _).trans (min_le_right _ _))
     rw [lt_div_iff₀ hC] at h1
     nlinarith
-  have hkvC : (k * thermalSpeed s.mass kB T : ℂ) = ((√2 * d : ℝ) : ℂ) * s.plasmaFrequency 𝓕 n := by
-    exact_mod_cast congrArg ofReal (mul_thermalSpeed_eq (𝓕 := 𝓕) hq hn k)
-  have hkv0 : (k * thermalSpeed s.mass kB T : ℂ) ≠ 0 := by
-    exact_mod_cast (mul_pos hk (thermalSpeed_pos s.mass_pos kB T hT)).ne'
-  have hpC : (s.plasmaFrequency 𝓕 n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hp.ne'
+  have hkvC : (k * thermalSpeed S.mass kB T : ℂ) = ((√2 * d : ℝ) : ℂ) * S.plasmaFrequency 𝓕 := by
+    exact_mod_cast congrArg ofReal (mul_thermalSpeed_eq (𝓕 := 𝓕) k)
+  have hkv0 : (k * thermalSpeed S.mass kB T : ℂ) ≠ 0 := by
+    exact_mod_cast (mul_pos hk (thermalSpeed_pos S.mass_pos kB T hT)).ne'
+  have hpC : (S.plasmaFrequency 𝓕 : ℂ) ≠ 0 := ofReal_ne_zero.mpr hp.ne'
   have hsC : ((√2 * d : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr (by positivity)
-  have hscale (ω : ℂ) : ω / s.plasmaFrequency 𝓕 n =
-      ((√2 * d : ℝ) : ℂ) * (ω / (k * thermalSpeed s.mass kB T)) := by
+  have hscale (ω : ℂ) : ω / S.plasmaFrequency 𝓕 =
+      ((√2 * d : ℝ) : ℂ) * (ω / (k * thermalSpeed S.mass kB T)) := by
     rw [hkvC]
     field_simp
   obtain ⟨z, hz0, hzs, hz1, huniq, hre, him⟩ := h d hd0 (hkd.trans_le (min_le_left _ _))
-  set ω : ℂ := s.plasmaFrequency 𝓕 n * (((√2 * d : ℝ) : ℂ) * z) with hω
-  have hωz : ω / (k * thermalSpeed s.mass kB T) = z := by
+  set ω : ℂ := S.plasmaFrequency 𝓕 * (((√2 * d : ℝ) : ℂ) * z) with hω
+  have hωz : ω / (k * thermalSpeed S.mass kB T) = z := by
     rw [hω, hkvC]
     field_simp
-  have hωre : ω.re = s.plasmaFrequency 𝓕 n * (√2 * d * z.re) := by
+  have hωre : ω.re = S.plasmaFrequency 𝓕 * (√2 * d * z.re) := by
     rw [hω, re_ofReal_mul, re_ofReal_mul]
-  have hωim : ω.im = s.plasmaFrequency 𝓕 n * (√2 * d * z.im) := by
+  have hωim : ω.im = S.plasmaFrequency 𝓕 * (√2 * d * z.im) := by
     rw [hω, im_ofReal_mul, im_ofReal_mul]
-  have hrate : |-ω.im / landauDampingRate 𝓕 kB s T n k - 1| ≤ C * d ^ 2 := by
+  have hrate : |-ω.im / landauDampingRate 𝓕 kB S T k - 1| ≤ C * d ^ 2 := by
     rw [hωim]
-    exact abs_neg_im_div_landauDampingRate_sub_one_le hq hn hT hk him
+    exact abs_neg_im_div_landauDampingRate_sub_one_le hT hk him
   refine ⟨ω, ?_, ?_, ?_, fun ω' hω' h0 => ?_, ?_, ?_, hrate⟩
   · rw [landauDielectric_eq_zero_iff hd0.ne', hωz]
     exact hz0
@@ -238,4 +228,4 @@ theorem exists_landauDielectric_eq_zero :
     exact hre
   · exact neg_of_abs_neg_div_sub_one_lt hγ (hrate.trans_lt hCd)
 
-end ClassicalMechanics.ChargedParticle
+end PlasmaSpecies

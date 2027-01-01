@@ -69,8 +69,6 @@ The first three terms are nonnegative.
 
 namespace FluidDynamics
 
-open Plasma
-
 open TimeAndSpace
 
 open Electromagnetism InnerProductSpace Matrix MeasureTheory Space

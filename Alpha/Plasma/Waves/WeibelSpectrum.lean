@@ -34,7 +34,7 @@ plasma with `T₁ ≤ T₂` is stable for transverse waves of this polarization.
 
 - `Plasma.transverseDispersion_eq_zero_re` : Growing waves have a purely imaginary frequency.
 - `Plasma.existsUnique_growing_transverseDispersion_iff` : The criterion for all growing waves.
-- `ClassicalMechanics.ChargedParticle.weibel_stable_iff` : Stability for all wavenumbers.
+- `PlasmaSpecies.weibel_stable_iff` : Stability for all wavenumbers.
 
 ## iii. Table of contents
 
@@ -139,32 +139,32 @@ lemma transverseDispersion_ne_zero_of_le (hv : 0 < v) (hk : 0 < k) (hP : 0 ≤ P
 
 end Plasma
 
-namespace ClassicalMechanics.ChargedParticle
+namespace PlasmaSpecies
 
 open Plasma
 
 /-- A bi-Maxwellian plasma is stable for transverse waves of all wavenumbers along an axis with the
 temperature `T₂`, with the electric field along an axis with the temperature `T₁`, if and only if
 `T₁ ≤ T₂`. -/
-lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (s : ChargedParticle)
-    {T₁ T₂ : Temperature} {n : ℝ} (hq : s.charge ≠ 0) (hn : 0 < n) (hT₁ : 0 < (T₁ : ℝ))
+lemma weibel_stable_iff (𝓕 : FreeSpace) (kB : BoltzmannConstant) (S : PlasmaSpecies)
+    {T₁ T₂ : Temperature} (hT₁ : 0 < (T₁ : ℝ))
     (hT₂ : 0 < (T₂ : ℝ)) :
     (∀ (k : ℝ) (ω E₁ B₁ : ℂ) (f₁ : ℝ × ℝ → ℂ), 0 < k → 0 < ω.im →
-      IsTransverseMode 𝓕 kB s T₁ T₂ n k ω E₁ B₁ f₁ → E₁ = 0) ↔ (T₁ : ℝ) ≤ T₂ := by
-  have hv := thermalSpeed_pos s.mass_pos kB T₂ hT₂
-  have hP := pow_pos (s.plasmaFrequency_pos 𝓕 hq hn) 2
+      IsTransverseMode 𝓕 kB S T₁ T₂ k ω E₁ B₁ f₁ → E₁ = 0) ↔ (T₁ : ℝ) ≤ T₂ := by
+  have hv := thermalSpeed_pos S.mass_pos kB T₂ hT₂
+  have hP := pow_pos (S.plasmaFrequency_pos 𝓕) 2
   have hA : 0 ≤ (T₁ : ℝ) / T₂ := div_nonneg T₁.val.2 hT₂.le
   constructor
   · intro h
     by_contra hlt
     obtain ⟨k, hk, γ, hγ, E₁, B₁, f₁, hE, h0⟩ :=
-      (exists_weibel_instability_iff 𝓕 kB s hq hn hT₁ hT₂).mpr (not_le.mp hlt)
+      (exists_weibel_instability_iff 𝓕 kB S hT₁ hT₂).mpr (not_le.mp hlt)
     exact hE (h k _ E₁ B₁ f₁ hk (by simpa using hγ) h0)
   · intro h k ω E₁ B₁ f₁ hk hω hmode
     by_contra hE
     refine transverseDispersion_ne_zero_of_le hv hk hP.le hA ?_ hω
-      ((exists_isTransverseMode_iff hk hn.le hω hT₁ hT₂).mp ⟨E₁, B₁, f₁, hE, hmode⟩)
+      ((exists_isTransverseMode_iff hk hω hT₁ hT₂).mp ⟨E₁, B₁, f₁, hE, hmode⟩)
     have h1 : (T₁ : ℝ) / T₂ ≤ 1 := (div_le_one hT₂).mpr h
     exact (mul_nonpos_of_nonneg_of_nonpos hP.le (by linarith)).trans (sq_nonneg _)
 
-end ClassicalMechanics.ChargedParticle
+end PlasmaSpecies

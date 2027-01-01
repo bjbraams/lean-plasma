@@ -213,7 +213,7 @@ this project.
 - **[Pull request 2461](https://github.com/leanprover-community/physlib/pull/2461)**, closed.
   The plasma frequency, the Debye length, the inertial length and the plasma beta, in a new
   directory `Plasma/`. Part of SCALE.1. The stated reason was that it was not well integrated, since
-  the magnetic field was a real number. The local branch `plasma-frequency` replaces it, with the
+  the magnetic field was a real number. A later pull request, merged, replaces it, with the
   structure `PlasmaSpecies` and without beta.
 - **[Pull request 2462](https://github.com/leanprover-community/physlib/pull/2462)**, merged.
   The screened potential of a point charge, with its equation as a distribution.
@@ -430,32 +430,36 @@ general mathematics in `Alpha/Mathematics/`.
 - **`Relativity/`** (8 modules). Relativistic motion of a charged particle, worldlines, the
   covariant equation of motion. Namespace: `ClassicalMechanics.ChargedParticle`,
   `SpaceTime.Worldline`.
-- **`Electromagnetism/`** (9 modules). Fields of potentials, energy and momentum of the field,
-  the screened potential, radiation of a charge. Namespace: `Electromagnetism`; for the radiation
-  `ClassicalMechanics.ChargedParticle`.
-- **`KineticTheory/`** (22 modules). Velocity distributions, the Maxwellian, the kinetic equation
+- **`Electromagnetism/`** (10 modules). Fields of potentials, the magnetoquasistatic equations,
+  energy and momentum of the field, the screened potential, radiation of a charge. Namespace:
+  `Electromagnetism`; for the radiation `ClassicalMechanics.ChargedParticle`.
+- **`KineticTheory/`** (26 modules). Velocity distributions, the Maxwellian, the kinetic equation
   and its moments, phase mixing. Namespace: `KineticTheory`,
   `ClassicalMechanics.ChargedParticle`.
-- **`FluidDynamics/`** (17 modules). Material derivative, adiabatic law, ideal and resistive MHD,
-  static equilibrium, energy principle, helicity. Namespace: `FluidDynamics`.
-- **`Plasma/`** (201 modules). The subjects listed below. Namespace: `Plasma`.
-- **`Mathematics/`** (55 modules). Special functions in `SpecialFunctions/`, candidates for
+- **`FluidDynamics/`** (20 modules). Material derivative, adiabatic law, the induction equation,
+  ideal and resistive MHD, static equilibrium, energy principle, helicity. Namespace:
+  `FluidDynamics`; for the induction equation `Electromagnetism.IsMagnetoquasistatic`.
+- **`Plasma/`** (203 modules). The subjects listed below. Namespace: `Plasma`, and `PlasmaSpecies`
+  for the properties of a species.
+- **`Mathematics/`** (56 modules). Special functions in `SpecialFunctions/`, candidates for
   Mathlib or TauCeti in `ForMathlib/`. Namespace: that of the Mathlib object, if any.
 
 These are the directories in `Alpha/Plasma/`.
 
-- **`Species/`, `Electrostatics/`** (2 modules). Plasma frequency, Debye shielding.
+- **`Plasma/`** itself (8 modules). The structure `PlasmaSpecies`; plasma frequency, Debye length,
+  Debye wavenumber, inertial length and coupling parameter; Langmuir waves and waves in cold
+  streams. Files that are in PhyslibAlpha or in a pull request have the same place here.
 - **`ParticleMotion/`** (6 modules). Orbits in tokamaks and Boozer coordinates, toroidal
   precession, resonances.
-- **`KineticEquation/`** (16 modules). Vlasov–Maxwell and Vlasov–Poisson systems, stability of
+- **`KineticEquation/`** (15 modules). Vlasov–Maxwell and Vlasov–Poisson systems, stability of
   equilibria, drift-kinetic, gyrokinetic and quasilinear models.
-- **`FluidModel/`** (7 modules). Fluid equations of a species, closures, Ohm's law, induction.
-- **`Waves/`** (28 modules). Cold and hot plasma waves, Landau damping, Penrose criterion,
-  Bernstein modes, Weibel and mirror instabilities.
-- **`Collisions/`** (15 modules). Landau operator, Rosenbluth potentials, entropy production, the
-  linearized operator, runaway electrons.
-- **`Equilibrium/`** (12 modules). Pinches, Grad–Shafranov equation, Harris sheet, hoop force,
-  Shafranov shift.
+- **`FluidModel/`** (6 modules). Fluid equations of a species, closures, Ohm's law.
+- **`Waves/`** (27 modules). Cold and hot plasma waves, ion sound, Landau damping, Penrose
+  criterion, Bernstein modes, Weibel and mirror instabilities.
+- **`Collisions/`** (16 modules). Coulomb logarithm, Landau operator, Rosenbluth potentials,
+  entropy production, the linearized operator, runaway electrons.
+- **`Equilibrium/`** (13 modules). Plasma beta, pinches, Grad–Shafranov equation, Harris sheet,
+  hoop force, Shafranov shift.
 - **`MagneticSurface/`** (18 modules). Surface averages, Boozer coordinates, quasisymmetry,
   omnigenity, resonant currents.
 - **`Magnetohydrodynamics/`** (13 modules). Ballooning, kink, Suydam criterion, reduced and
@@ -547,9 +551,11 @@ relative motion, is open also.
   `plasmaFrequency` are declared in the namespace `PlasmaSpecies`. The temperature is a separate
   argument, because in kinetic theory a species need not be in thermal equilibrium. Properties of a
   single particle, which do not depend on the density, stay with `ChargedParticle`. The structure is
-  on the local Physlib branch `plasma-frequency`, not yet submitted. Until it is merged, the modules
-  here still declare these properties in the namespace `ClassicalMechanics.ChargedParticle`, with
-  the density as a separate argument.
+  merged in PhyslibAlpha, and `Alpha/Plasma/Basic.lean` is a copy. A result on a velocity
+  distribution that need not have the density of the species, as in `LandauDielectric`, takes a
+  `ChargedParticle`.
+- The equations of the field at low frequency are `Electromagnetism.IsMagnetoquasistatic`: Faraday's
+  law, Ampère's law without the displacement current, and `∇ ⬝ B = 0`.
 - `ChargedParticle.IsSolution` states the motion of a charged particle under the Lorentz force.
   The module `ChargedParticle/NewtonianSystem` shows that a solution is a Newtonian system in the
   sense of Physlib.
@@ -575,8 +581,10 @@ relative motion, is open also.
 
 - `Alpha/Mathematics/` imports no physics, and `ForMathlib/` imports no other part of `Alpha/`. A
   candidate for Mathlib needs a dependency path through Mathlib alone.
-- The other areas do not import `Alpha/Plasma/`, with one exception:
-  `FluidDynamics/Magnetohydrodynamics/Basic` uses `Plasma/FluidModel/Induction`.
+- The other areas do not import `Alpha/Plasma/`.
+- `Physlib.Mathematics.Calculus.Gradient` and `TauCeti.Analysis.Calculus.Gradient` declare the same
+  name and cannot be loaded together. `Alpha/Plasma/PlasmaFrequency.lean` therefore leaves out the
+  `plasmaOscillator` of PhyslibAlpha.
 - TauCeti may be imported freely during development. When PhyslibAlpha has a copy of a TauCeti
   module, physics code imports that copy, because Lean refuses to load both versions when they
   declare the same names.
@@ -635,5 +643,5 @@ Before a port:
 - Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
   or role. None is in the pull requests of Section 6.
 - Enter each `[ref: key]` in the upstream bibliography file.
-- Avoid `change` and `unfold`, which the handbook discourages. None is in `Plasma/Species/`,
-  `ClassicalMechanics/ChargedParticle/` and `SpaceAndTime/`.
+- Avoid `change` and `unfold`, which the handbook discourages. None is in the files directly in
+  `Plasma/`, in `ClassicalMechanics/ChargedParticle/` and in `SpaceAndTime/`.

@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Mathematics.ForMathlib.CauchyKernel
-public import Alpha.Plasma.Waves.ColdStreams
+public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import Physlib.Electromagnetism.Dynamics.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -412,6 +413,30 @@ lemma electrostaticDielectric_lorentzianStreams {W k : ℝ} (hΔ : 0 < Δ) (hk :
   generalize u + Δ * I - U = x at *
   generalize u + Δ * I - (-U : ℝ) = y at *
   field_simp
+
+/-- Away from resonance the dispersion relation for two equal streams with velocities `U` and `-U`
+and total squared plasma frequency `W` is a quadratic equation for `ω ^ 2`, with `b = k U`. -/
+private lemma twoStream_dispersion_iff {ω : ℂ} {b W : ℝ} (h₁ : ω - b ≠ 0) (h₂ : ω + b ≠ 0) :
+    1 = (W / 2 : ℂ) / (ω - b) ^ 2 + (W / 2 : ℂ) / (ω + b) ^ 2 ↔
+      (ω ^ 2 - (b : ℂ) ^ 2) ^ 2 = W * (ω ^ 2 + (b : ℂ) ^ 2) := by
+  rw [div_add_div _ _ (pow_ne_zero 2 h₁) (pow_ne_zero 2 h₂),
+    eq_div_iff (mul_ne_zero (pow_ne_zero 2 h₁) (pow_ne_zero 2 h₂))]
+  constructor <;> intro h <;> linear_combination h
+
+/-- For `a ≥ 0` and `W > 0` a solution of the quadratic equation for `ω ^ 2` is real. -/
+private lemma im_sq_eq_zero_of_twoStream {ω : ℂ} {a W : ℝ} (ha : 0 ≤ a) (hW : 0 < W)
+    (h : (ω ^ 2 - a) ^ 2 = W * (ω ^ 2 + a)) : (ω ^ 2).im = 0 := by
+  set X := ω ^ 2 with hX
+  have hre := congrArg re h
+  have him := congrArg im h
+  simp only [sq, add_re, sub_re, mul_re, ofReal_re, ofReal_im, add_im, sub_im, mul_im, zero_mul,
+    sub_zero, add_zero] at hre him
+  by_contra hne
+  have hsum : 2 * (X.re - a) = W := by
+    apply mul_right_cancel₀ hne
+    linear_combination him
+  have hpos : 0 < X.im * X.im := mul_self_pos.mpr hne
+  nlinarith
 
 /-- A growing solution of the dispersion relation for two cold streams with growth rate above `d`
 exists if and only if the quadratic polynomial for the squared frequency is negative at `-d²`. -/

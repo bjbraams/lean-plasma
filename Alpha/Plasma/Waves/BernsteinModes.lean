@@ -7,7 +7,7 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
 public import Alpha.Mathematics.SpecialFunctions.BesselWeight
-public import Alpha.Plasma.Species.PlasmaFrequency
+public import Alpha.Plasma.DebyeLength
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -444,29 +444,28 @@ noncomputable def bernsteinDielectric (κ b Ω : ℝ) (ω : ℂ) : ℂ :=
 /-- Poisson's equation for the response of a Maxwellian plasma in a magnetic field. The difference
 of `ε₀ k² φ₁` and the charge density of the response is `ε₀ k² φ₁` times the dielectric function. A
 wave without external charges requires a zero of the dielectric function. -/
-lemma poisson_gyratingResponse (𝓕 : FreeSpace) (s : ChargedParticle) (kB : BoltzmannConstant)
-    {T : Temperature} {B : ℝ} (hB : B ≠ 0) (hq : s.charge ≠ 0) (hn : 0 < n) (hk : k ≠ 0)
-    (hT : 0 < (T : ℝ)) (hω : 0 < ω.im)
-    (h : IsGyratingResponse s.charge s.mass (maxwellianPlane n s.mass (kB * T))
-      (s.gyrofrequency B) k ω φ₁ f₁) :
-    𝓕.ε₀ * k ^ 2 * φ₁ - s.charge * ∫ v, f₁ v =
-      𝓕.ε₀ * k ^ 2 * φ₁ * bernsteinDielectric (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2)
-        (k ^ 2 * (kB * T) / (s.mass * s.gyrofrequency B ^ 2)) (s.gyrofrequency B) ω := by
+lemma poisson_gyratingResponse (𝓕 : FreeSpace) (S : PlasmaSpecies) (kB : BoltzmannConstant)
+    {T : Temperature} {B : ℝ} (hB : B ≠ 0) (hk : k ≠ 0) (hT : 0 < (T : ℝ)) (hω : 0 < ω.im)
+    (h : IsGyratingResponse S.charge S.mass (maxwellianPlane S.numberDensity S.mass (kB * T))
+      (S.gyrofrequency B) k ω φ₁ f₁) :
+    𝓕.ε₀ * k ^ 2 * φ₁ - S.charge * ∫ v, f₁ v =
+      𝓕.ε₀ * k ^ 2 * φ₁ * bernsteinDielectric (k ^ 2 * S.debyeLength 𝓕 kB T ^ 2)
+        (k ^ 2 * (kB * T) / (S.mass * S.gyrofrequency B ^ 2)) (S.gyrofrequency B) ω := by
   have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
   have hε := 𝓕.ε₀_pos
-  have hΩ : s.gyrofrequency B ≠ 0 := by
+  have hΩ : S.gyrofrequency B ≠ 0 := by
     rw [ChargedParticle.gyrofrequency]
-    exact div_ne_zero (mul_ne_zero hq hB) s.mass_ne_zero
-  have hl : k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2 =
-      k ^ 2 * (𝓕.ε₀ * (kB * T)) / (n * s.charge ^ 2) := by
-    rw [ChargedParticle.debyeLength, Real.sq_sqrt (by positivity)]
+    exact div_ne_zero (mul_ne_zero S.charge_ne_zero hB) S.mass_ne_zero
+  have hl : k ^ 2 * S.debyeLength 𝓕 kB T ^ 2 =
+      k ^ 2 * (𝓕.ε₀ * (kB * T)) / (S.numberDensity * S.charge ^ 2) := by
+    rw [S.debyeLength_sq]
     ring
-  rw [integral_gyratingResponse hΩ s.mass_pos hkT hω h, bernsteinDielectric, hl]
+  rw [integral_gyratingResponse hΩ S.mass_pos hkT hω h, bernsteinDielectric, hl]
   generalize (∑' j : ℤ, _ : ℂ) = σ
   have h1 : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk
   have h2 : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr hε.ne'
-  have h3 : (n : ℂ) ≠ 0 := ofReal_ne_zero.mpr hn.ne'
-  have h4 : (s.charge : ℂ) ≠ 0 := ofReal_ne_zero.mpr hq
+  have h3 : (S.numberDensity : ℂ) ≠ 0 := ofReal_ne_zero.mpr S.numberDensity_pos.ne'
+  have h4 : (S.charge : ℂ) ≠ 0 := ofReal_ne_zero.mpr S.charge_ne_zero
   have h5 : (((kB : ℝ) * T : ℝ) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hkT.ne'
   push_cast at h5 ⊢
   field_simp
@@ -584,33 +583,33 @@ lemma tendsto_bernsteinDielectric_zero (hΩ : Ω ≠ 0) (P : ℝ) (hω : ∀ j :
 /-- For wavelengths that are long in comparison with the gyroradius and the Debye length the
 dielectric function of a Maxwellian plasma tends to that of a cold plasma,
 `1 - ω_p² / (ω² - Ω²)`. -/
-lemma tendsto_bernsteinDielectric_cold (𝓕 : FreeSpace) (s : ChargedParticle)
-    (kB : BoltzmannConstant)
-    {T : Temperature} {B : ℝ} (hB : B ≠ 0) (hq : s.charge ≠ 0) (hn : 0 < n) (hT : 0 < (T : ℝ))
-    (hω : ∀ j : ℤ, ω ≠ j * s.gyrofrequency B) :
-    Tendsto (fun k : ℝ => bernsteinDielectric (k ^ 2 * s.debyeLength 𝓕 kB T n ^ 2)
-        (k ^ 2 * (kB * T) / (s.mass * s.gyrofrequency B ^ 2)) (s.gyrofrequency B) ω) (𝓝[≠] 0)
-      (𝓝 (1 - (s.plasmaFrequency 𝓕 n ^ 2 : ℝ) / (ω ^ 2 - (s.gyrofrequency B) ^ 2))) := by
+lemma tendsto_bernsteinDielectric_cold (𝓕 : FreeSpace) (S : PlasmaSpecies) (kB : BoltzmannConstant)
+    {T : Temperature} {B : ℝ} (hB : B ≠ 0) (hT : 0 < (T : ℝ))
+    (hω : ∀ j : ℤ, ω ≠ j * S.gyrofrequency B) :
+    Tendsto (fun k : ℝ => bernsteinDielectric (k ^ 2 * S.debyeLength 𝓕 kB T ^ 2)
+        (k ^ 2 * (kB * T) / (S.mass * S.gyrofrequency B ^ 2)) (S.gyrofrequency B) ω) (𝓝[≠] 0)
+      (𝓝 (1 - (S.plasmaFrequency 𝓕 ^ 2 : ℝ) / (ω ^ 2 - (S.gyrofrequency B) ^ 2))) := by
   have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
   have hε := 𝓕.ε₀_pos
-  have hm := s.mass_pos
-  have hΩ : s.gyrofrequency B ≠ 0 := by
+  have hm := S.mass_pos
+  have hΩ : S.gyrofrequency B ≠ 0 := by
     rw [ChargedParticle.gyrofrequency]
-    exact div_ne_zero (mul_ne_zero hq hB) s.mass_ne_zero
-  have hb : Tendsto (fun k : ℝ => k ^ 2 * (kB * T) / (s.mass * s.gyrofrequency B ^ 2)) (𝓝[≠] 0)
+    exact div_ne_zero (mul_ne_zero S.charge_ne_zero hB) S.mass_ne_zero
+  have hb : Tendsto (fun k : ℝ => k ^ 2 * (kB * T) / (S.mass * S.gyrofrequency B ^ 2)) (𝓝[≠] 0)
       (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
     · have hc : Continuous fun k : ℝ =>
-          k ^ 2 * ((kB : ℝ) * T) / (s.mass * s.gyrofrequency B ^ 2) := by fun_prop
+          k ^ 2 * ((kB : ℝ) * T) / (S.mass * S.gyrofrequency B ^ 2) := by fun_prop
       simpa using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
     · filter_upwards [self_mem_nhdsWithin] with k (hk : k ≠ 0)
       exact mem_Ioi.mpr (by positivity)
-  refine ((tendsto_bernsteinDielectric_zero hΩ (s.plasmaFrequency 𝓕 n ^ 2) hω).comp hb).congr
+  refine ((tendsto_bernsteinDielectric_zero hΩ (S.plasmaFrequency 𝓕 ^ 2) hω).comp hb).congr
     fun k => ?_
   simp only [Function.comp_apply]
   congr 1
-  rw [ChargedParticle.debyeLength, ChargedParticle.plasmaFrequency, Real.sq_sqrt (by positivity),
-    Real.sq_sqrt (by positivity)]
+  have hn := S.numberDensity_pos
+  have hq := S.charge_ne_zero
+  rw [S.debyeLength_sq, S.plasmaFrequency_sq]
   field_simp
 
 end Plasma

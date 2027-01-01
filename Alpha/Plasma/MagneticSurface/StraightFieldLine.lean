@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Plasma.FluidModel.Induction
+public import Alpha.FluidDynamics.Magnetohydrodynamics.Induction
+public import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
@@ -154,8 +155,8 @@ lemma straightField_eq_flux_neg :
 
 /-- The vector potential `Φ ∇θ + ψ(Φ) ∇ζ` with `dψ/dΦ = -ι` has the curl
 `∇Φ ⨯ ∇θ + ι ∇ζ ⨯ ∇Φ`. -/
-lemma curl_coordinatePotential {Φ θ ζ : Space → ℝ} (hΦ : Differentiable ℝ Φ)
-    (hθ : ContDiff ℝ 2 θ) (hζ : ContDiff ℝ 2 ζ) {ψ : ℝ → ℝ} (hψ : Differentiable ℝ ψ) (x : Space)
+lemma curl_coordinatePotential {Φ θ ζ : Space → ℝ} (hΦ : Differentiable ℝ Φ) (hθ : ContDiff ℝ 2 θ)
+    (hζ : ContDiff ℝ 2 ζ) {ψ : ℝ → ℝ} (hψ : Differentiable ℝ ψ) (x : Space)
     {ι : ℝ} (hι : HasDerivAt ψ (-ι) (Φ x)) :
     (∇ ⨯ fun x => Φ x • ∇ θ x + ψ (Φ x) • ∇ ζ x) x =
       straightField ι (∇ Φ x) (∇ θ x) (∇ ζ x) := by

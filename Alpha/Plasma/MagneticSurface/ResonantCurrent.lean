@@ -7,7 +7,7 @@ module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.ParallelCurrent
 public import Alpha.Plasma.MagneticSurface.StraightFieldLine
-import Alpha.Plasma.FluidModel.Induction
+import Alpha.FluidDynamics.Magnetohydrodynamics.Induction
 import Alpha.Plasma.MagneticSurface.QuasisymmetryConditions
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -97,8 +97,8 @@ lemma _root_.FluidDynamics.IsStaticEquilibriumOn.div_perpendicularCurrent
 has the Boozer form. The numbers `wθ`, `wζ` and `sθ`, `sζ` are the derivatives of `1 / B²` and of
 `σ` with respect to the angles. -/
 lemma _root_.FluidDynamics.IsStaticEquilibriumOn.parallelCurrent_boozer
-    (h : IsStaticEquilibriumOn 𝓕 B J p Ω)
-    (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p) {x : Space} (hx : x ∈ Ω) (hB0 : B x ≠ 0)
+    (h : IsStaticEquilibriumOn 𝓕 B J p Ω) (hB : ContDiff ℝ 2 B) (hp : ContDiff ℝ 2 p)
+    {x : Space} (hx : x ∈ Ω) (hB0 : B x ≠ 0)
     {gΦ gθ gζ : EuclideanSpace ℝ (Fin 3)} {ι β I G p' wΦ wθ wζ sΦ sθ sζ : ℝ}
     (hJ : inverseJacobian gΦ gθ gζ ≠ 0) (hs : B x = straightField ι gΦ gθ gζ)
     (hb : B x = β • gΦ + I • gθ + G • gζ) (hpΦ : ∇ p x = p' • gΦ)

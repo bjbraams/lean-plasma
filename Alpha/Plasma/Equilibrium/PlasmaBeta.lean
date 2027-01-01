@@ -5,7 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Physlib.Electromagnetism.Dynamics.Basic
+public import Alpha.KineticTheory.ThermalGyroradius
+public import Alpha.Plasma.InertialLength
 /-!
 
 # The plasma beta
@@ -23,10 +24,13 @@ of the free space `𝓕` are in SI units, and the plasma beta is dimensionless.
 
 - `Plasma.plasmaBeta` : The ratio of pressure to magnetic pressure.
 - `Plasma.plasmaBeta_eq_div_magneticPressure` : The plasma beta as a quotient of pressures.
+- `Plasma.thermalGyroradius_div_inertialLength_sq` : The squared ratio of the thermal gyroradius to
+  the inertial length is the plasma beta of a species.
 
 ## iii. Table of contents
 
 - A. The definition
+- B. The ratio of the gyroradius to the inertial length
 
 ## iv. References
 
@@ -57,5 +61,27 @@ noncomputable def plasmaBeta (𝓕 : FreeSpace) (p B : ℝ) : ℝ := 2 * 𝓕.μ
 lemma plasmaBeta_eq_div_magneticPressure (𝓕 : FreeSpace) (p B : ℝ) :
     plasmaBeta 𝓕 p B = p / (B ^ 2 / (2 * 𝓕.μ₀)) := by
   rw [plasmaBeta, div_div_eq_mul_div, mul_comm p]
+
+/-!
+
+## B. The ratio of the gyroradius to the inertial length
+
+-/
+
+/-- The squared ratio of the thermal gyroradius to the inertial length is the plasma beta formed
+with the pressure of the species. -/
+lemma thermalGyroradius_div_inertialLength_sq (S : PlasmaSpecies) (𝓕 : FreeSpace)
+    (kB : BoltzmannConstant) (T : Temperature) {B : ℝ} :
+    (S.thermalGyroradius kB T B / S.inertialLength 𝓕) ^ 2 =
+      plasmaBeta 𝓕 (S.numberDensity * (kB * T)) B := by
+  have hμ := 𝓕.μ₀_ne_zero
+  have hm := S.mass_ne_zero
+  have hn := S.numberDensity_pos.ne'
+  have hq := S.charge_ne_zero
+  rw [div_pow, ClassicalMechanics.ChargedParticle.thermalGyroradius_sq, S.inertialLength_sq,
+    plasmaBeta]
+  rcases eq_or_ne B 0 with rfl | hB
+  · simp
+  · field_simp
 
 end Plasma

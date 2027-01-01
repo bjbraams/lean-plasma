@@ -90,9 +90,9 @@ lemma waveMatrix_eq (N θ : ℂ) : K.waveMatrix N θ =
 end ColdPermittivity
 
 /-- Reversal of the magnetic field transposes the dielectric tensor. -/
-lemma tensor_coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace) (s : ι → ChargedParticle)
-    (n : ι → ℝ) (B ω : ℝ) : (coldPermittivity 𝓕 s n (-B) ω).tensor =
-      (coldPermittivity 𝓕 s n B ω).tensor.transpose := by
+lemma tensor_coldPermittivity_neg {ι : Type} [Fintype ι] (𝓕 : FreeSpace)
+    (s : ι → PlasmaSpecies) (B ω : ℝ) : (coldPermittivity 𝓕 s (-B) ω).tensor =
+      (coldPermittivity 𝓕 s B ω).tensor.transpose := by
   rw [coldPermittivity_neg]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -137,20 +137,19 @@ lemma IsColdVelocity.circular {s : ChargedParticle} {B ω : ℝ} {E v : Fin 3 �
 
 section
 
-variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → ChargedParticle} {n : ι → ℝ} {B ω : ℝ}
+variable {ι : Type} [Fintype ι] {𝓕 : FreeSpace} {s : ι → PlasmaSpecies} {B ω : ℝ}
   {E : Fin 3 → ℂ} {v : ι → Fin 3 → ℂ}
 
 /-- The contribution of one species to the components of `K E - E`. -/
-private lemma species_response {s : ChargedParticle} {n : ℝ} {v : Fin 3 → ℂ} (hn : 0 ≤ n)
-    (hω : ω ≠ 0)
+private lemma species_response {s : PlasmaSpecies} {v : Fin 3 → ℂ} (hω : ω ≠ 0)
     (h₁ : ω - s.gyrofrequency B ≠ 0) (h₂ : ω + s.gyrofrequency B ≠ 0)
-    (h : IsColdVelocity s B ω E v) :
-    I / (𝓕.ε₀ * ω) * (s.charge * n * (v 0 + I * v 1)) =
-        -((s.plasmaFrequency 𝓕 n ^ 2 / (ω * (ω - s.gyrofrequency B)) : ℝ) : ℂ) * (E 0 + I * E 1) ∧
-      I / (𝓕.ε₀ * ω) * (s.charge * n * (v 0 - I * v 1)) =
-        -((s.plasmaFrequency 𝓕 n ^ 2 / (ω * (ω + s.gyrofrequency B)) : ℝ) : ℂ) * (E 0 - I * E 1) ∧
-      I / (𝓕.ε₀ * ω) * (s.charge * n * v 2) =
-        -((s.plasmaFrequency 𝓕 n ^ 2 / ω ^ 2 : ℝ) : ℂ) * E 2 := by
+    (h : IsColdVelocity s.toChargedParticle B ω E v) :
+    I / (𝓕.ε₀ * ω) * (s.charge * s.numberDensity * (v 0 + I * v 1)) =
+        -((s.plasmaFrequency 𝓕 ^ 2 / (ω * (ω - s.gyrofrequency B)) : ℝ) : ℂ) * (E 0 + I * E 1) ∧
+      I / (𝓕.ε₀ * ω) * (s.charge * s.numberDensity * (v 0 - I * v 1)) =
+        -((s.plasmaFrequency 𝓕 ^ 2 / (ω * (ω + s.gyrofrequency B)) : ℝ) : ℂ) * (E 0 - I * E 1) ∧
+      I / (𝓕.ε₀ * ω) * (s.charge * s.numberDensity * v 2) =
+        -((s.plasmaFrequency 𝓕 ^ 2 / ω ^ 2 : ℝ) : ℂ) * E 2 := by
   have hε : (𝓕.ε₀ : ℂ) ≠ 0 := ofReal_ne_zero.mpr 𝓕.ε₀_ne_zero
   have hm : (s.mass : ℂ) ≠ 0 := ofReal_ne_zero.mpr s.mass_ne_zero
   have hω' : (ω : ℂ) ≠ 0 := ofReal_ne_zero.mpr hω
@@ -163,7 +162,7 @@ private lemma species_response {s : ChargedParticle} {n : ℝ} {v : Fin 3 → �
     rw [eq_div_iff hω']
     field_simp
     linear_combination I * h.momentum_two + ω * s.mass * v 2 * I_sq
-  rw [s.plasmaFrequency_sq 𝓕 hn, hp', hm'', hz]
+  rw [s.plasmaFrequency_sq 𝓕, hp', hm'', hz]
   push_cast
   refine ⟨?_, ?_, ?_⟩ <;>
   · field_simp
@@ -173,28 +172,29 @@ private lemma species_response {s : ChargedParticle} {n : ℝ} {v : Fin 3 → �
 /-- The dielectric tensor of a cold plasma. If the velocity of every species satisfies the
 linearized momentum equation, the field `K E` is the sum of `E` and the contribution
 `i J / (ε₀ ω)` of the current density `J = ∑ q n v`. -/
-lemma tensor_mulVec_eq (hn : ∀ i, 0 ≤ n i) (hω : ω ≠ 0)
-    (h₁ : ∀ i, ω - (s i).gyrofrequency B ≠ 0) (h₂ : ∀ i, ω + (s i).gyrofrequency B ≠ 0)
-    (h : ∀ i, IsColdVelocity (s i) B ω E (v i)) :
-    (coldPermittivity 𝓕 s n B ω).tensor.mulVec E =
-      fun j => E j + I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * n i * v i j := by
-  have hr (i : ι) := species_response (𝓕 := 𝓕) (hn i) hω (h₁ i) (h₂ i) (h i)
-  set K := coldPermittivity 𝓕 s n B ω with hK
+lemma tensor_mulVec_eq (hω : ω ≠ 0) (h₁ : ∀ i, ω - (s i).gyrofrequency B ≠ 0)
+    (h₂ : ∀ i, ω + (s i).gyrofrequency B ≠ 0)
+    (h : ∀ i, IsColdVelocity (s i).toChargedParticle B ω E (v i)) :
+    (coldPermittivity 𝓕 s B ω).tensor.mulVec E =
+      fun j => E j + I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * (s i).numberDensity * v i j := by
+  have hr (i : ι) := species_response (𝓕 := 𝓕) hω (h₁ i) (h₂ i) (h i)
+  set K := coldPermittivity 𝓕 s B ω with hK
   have hL : (K.L : ℂ) * (E 0 + I * E 1) = (E 0 + I * E 1) +
-      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * n i * (v i 0 + I * v i 1) := by
+      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * (s i).numberDensity * (v i 0 + I * v i 1) := by
     rw [Finset.mul_sum, Finset.sum_congr rfl fun i _ => (hr i).1, ← Finset.sum_mul, hK]
     simp only [coldPermittivity]
     push_cast
     rw [Finset.sum_neg_distrib]
     ring
   have hR : (K.R : ℂ) * (E 0 - I * E 1) = (E 0 - I * E 1) +
-      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * n i * (v i 0 - I * v i 1) := by
+      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * (s i).numberDensity * (v i 0 - I * v i 1) := by
     rw [Finset.mul_sum, Finset.sum_congr rfl fun i _ => (hr i).2.1, ← Finset.sum_mul, hK]
     simp only [coldPermittivity]
     push_cast
     rw [Finset.sum_neg_distrib]
     ring
-  have hP : (K.P : ℂ) * E 2 = E 2 + I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * n i * v i 2 := by
+  have hP : (K.P : ℂ) * E 2 = E 2 +
+      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * (s i).numberDensity * v i 2 := by
     rw [Finset.mul_sum, Finset.sum_congr rfl fun i _ => (hr i).2.2, ← Finset.sum_mul, hK]
     simp only [coldPermittivity]
     push_cast
@@ -210,7 +210,7 @@ lemma tensor_mulVec_eq (hn : ∀ i, 0 ≤ n i) (hω : ω ≠ 0)
   · simp [ColdPermittivity.tensor, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
       ColdPermittivity.S, ColdPermittivity.D]
     linear_combination -I * (hL - hR) / 2 + ((K.R + K.L) / 2 * E 1 - E 1 -
-      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * n i * v i 1) * I_sq
+      I / (𝓕.ε₀ * ω) * ∑ i, (s i).charge * (s i).numberDensity * v i 1) * I_sq
   · simpa [ColdPermittivity.tensor, Matrix.mulVec, dotProduct, Fin.sum_univ_three] using hP
 
 end
@@ -222,10 +222,10 @@ end
 -/
 
 /-- The element `S` of a plasma with one moving species is `1 - ω_p² / (ω² - Ω²)`. -/
-lemma S_coldPermittivity_unique (𝓕 : FreeSpace) (s : ChargedParticle) (n : ℝ) {B ω : ℝ} (hω : ω ≠ 0)
+lemma S_coldPermittivity_unique (𝓕 : FreeSpace) (s : PlasmaSpecies) {B ω : ℝ} (hω : ω ≠ 0)
     (h₁ : ω - s.gyrofrequency B ≠ 0) (h₂ : ω + s.gyrofrequency B ≠ 0) :
-    (coldPermittivity 𝓕 (fun _ : Unit => s) (fun _ => n) B ω).S =
-      1 - s.plasmaFrequency 𝓕 n ^ 2 / (ω ^ 2 - s.gyrofrequency B ^ 2) := by
+    (coldPermittivity 𝓕 (fun _ : Unit => s) B ω).S =
+      1 - s.plasmaFrequency 𝓕 ^ 2 / (ω ^ 2 - s.gyrofrequency B ^ 2) := by
   have h : ω ^ 2 - s.gyrofrequency B ^ 2 = (ω - s.gyrofrequency B) * (ω + s.gyrofrequency B) := by
     ring
   rw [h]
@@ -235,14 +235,14 @@ lemma S_coldPermittivity_unique (𝓕 : FreeSpace) (s : ChargedParticle) (n : �
 
 /-- For electrons over fixed ions the element `S` vanishes exactly at the upper hybrid frequency,
 `ω² = ω_p² + Ω²`. -/
-lemma S_eq_zero_iff_upperHybrid (𝓕 : FreeSpace) (s : ChargedParticle) (n : ℝ) {B ω : ℝ} (hω : ω ≠ 0)
+lemma S_eq_zero_iff_upperHybrid (𝓕 : FreeSpace) (s : PlasmaSpecies) {B ω : ℝ} (hω : ω ≠ 0)
     (h₁ : ω - s.gyrofrequency B ≠ 0) (h₂ : ω + s.gyrofrequency B ≠ 0) :
-    (coldPermittivity 𝓕 (fun _ : Unit => s) (fun _ => n) B ω).S = 0 ↔
-      ω ^ 2 = s.plasmaFrequency 𝓕 n ^ 2 + s.gyrofrequency B ^ 2 := by
+    (coldPermittivity 𝓕 (fun _ : Unit => s) B ω).S = 0 ↔
+      ω ^ 2 = s.plasmaFrequency 𝓕 ^ 2 + s.gyrofrequency B ^ 2 := by
   have h : ω ^ 2 - s.gyrofrequency B ^ 2 ≠ 0 := by
     rw [sq_sub_sq]
     exact mul_ne_zero h₂ h₁
-  rw [S_coldPermittivity_unique 𝓕 s n hω h₁ h₂, sub_eq_zero, eq_comm, div_eq_one_iff_eq h]
+  rw [S_coldPermittivity_unique 𝓕 s hω h₁ h₂, sub_eq_zero, eq_comm, div_eq_one_iff_eq h]
   constructor <;> intro h <;> linarith
 
 end Plasma

@@ -745,19 +745,19 @@ lemma kinetic_mirror_threshold (𝓕 : FreeSpace) (hB : B ≠ 0) (hm : 0 < m) (h
     have h4 := (pos_iff_neg_of_mul_neg h3).mp hkx2
     linarith
   · intro h
-    set δ : ℝ := (Tperp / Tpar - 1) * β - 1 with hδ
-    have hδ0 : 0 < δ := by
-      rw [hδ]
+    set η : ℝ := (Tperp / Tpar - 1) * β - 1 with hη
+    have hη0 : 0 < η := by
+      rw [hη]
       linarith
-    have hkz : 0 < |kx| * √(δ / (F + 1)) :=
+    have hkz : 0 < |kx| * √(η / (F + 1)) :=
       mul_pos (abs_pos.mpr hkx) (Real.sqrt_pos.mpr (by positivity))
     refine ⟨_, hkz, (exists_mirrorDispersion_eq_zero_iff 𝓕 hB hm hn hperp hpar hkz).mpr ?_⟩
     rw [← hβd, ← hF, mul_pow, sq_abs, Real.sq_sqrt (by positivity)]
-    have h1 : δ / (F + 1) * F < δ := by
+    have h1 : η / (F + 1) * F < η := by
       rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
       nlinarith
-    have h2 : 1 + β * (1 - Tperp / Tpar) = -δ := by
-      rw [hδ]
+    have h2 : 1 + β * (1 - Tperp / Tpar) = -η := by
+      rw [hη]
       ring
     rw [h2]
     nlinarith
@@ -864,8 +864,8 @@ private lemma continuousOn_inductiveDispersion (𝓕 : FreeSpace) (hm : 0 < m) (
 /-- Above the threshold for a given direction of the wavevector the exact dispersion function, with
 all harmonics of the gyrofrequency, has a zero at a frequency `i γ` with `γ > 0` for all
 sufficiently small wavevectors `l (k_x, 0, k_z)`. -/
-lemma eventually_exists_growing_inductiveMode (𝓕 : FreeSpace) (hB : B ≠ 0) (hq : q ≠ 0)
-    (hm : 0 < m) (hn : 0 < n) (hperp : 0 < Tperp) (hpar : 0 < Tpar) (hkx : kx ≠ 0) (hkz : 0 < kz)
+lemma eventually_exists_growing_inductiveMode (𝓕 : FreeSpace) (hB : B ≠ 0) (hq : q ≠ 0) (hm : 0 < m)
+    (hn : 0 < n) (hperp : 0 < Tperp) (hpar : 0 < Tpar) (hkx : kx ≠ 0) (hkz : 0 < kz)
     (h : kz ^ 2 * (1 + (plasmaBeta 𝓕 (n * Tperp) B - plasmaBeta 𝓕 (n * Tpar) B) / 2) +
       kx ^ 2 * (1 + plasmaBeta 𝓕 (n * Tperp) B * (1 - Tperp / Tpar)) < 0) :
     ∀ᶠ l : ℝ in 𝓝[>] 0, ∃ γ : ℝ, 0 < γ ∧ inductiveDispersion 𝓕 q m n Tperp Tpar (q * B / m)

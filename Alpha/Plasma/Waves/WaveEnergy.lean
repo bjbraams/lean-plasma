@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Alpha.Plasma.Waves.ColdResponse
@@ -156,9 +157,8 @@ lemma absorbedPower_of_isHermitian (hK : K.IsHermitian) : absorbedPower 𝓕 ω 
 /-- A cold plasma absorbs no power at real frequencies away from its resonances. At the frequency
 zero and at a gyrofrequency the permittivity has a division by zero, and the result has no meaning.
 -/
-lemma absorbedPower_coldPermittivity {ι : Type} [Fintype ι] (s : ι → ChargedParticle) (n : ι → ℝ)
-    (B : ℝ)
-    (E : Fin 3 → ℂ) : absorbedPower 𝓕 ω (coldPermittivity 𝓕 s n B ω).tensor E = 0 :=
+lemma absorbedPower_coldPermittivity {ι : Type} [Fintype ι] (s : ι → PlasmaSpecies) (B : ℝ)
+    (E : Fin 3 → ℂ) : absorbedPower 𝓕 ω (coldPermittivity 𝓕 s B ω).tensor E = 0 :=
   absorbedPower_of_isHermitian 𝓕 ω _ E (ColdPermittivity.tensor_isHermitian _)
 
 end Plasma

@@ -51,8 +51,6 @@ open Filter MeasureTheory Set Topology
 
 namespace ClassicalMechanics.ChargedParticle
 
-open Plasma
-
 variable (kB : BoltzmannConstant) (s : ChargedParticle) (T : Temperature)
 
 /-!

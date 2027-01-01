@@ -127,7 +127,7 @@ lemma SatisfiesBalanceLaws.momentum_conservation (h : M.SatisfiesBalanceLaws �
   have hρ := h.differentiable_density
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
-  have hB := h.lowFrequency.differentiable_magneticField
+  have hB := h.isMagnetoquasistatic.differentiable_magneticField
   have hui : Differentiable ℝ ↿(fun t x => M.velocity t x i) :=
     (EuclideanSpace.proj (𝕜 := ℝ) i).differentiable.comp hu
   rw [FluidFlow.deriv_rho_mul_add_sum_deriv (fluid := M.toFluidFlow)
@@ -136,7 +136,7 @@ lemma SatisfiesBalanceLaws.momentum_conservation (h : M.SatisfiesBalanceLaws �
     (differentiable_fixedTime hui t x) (differentiable_fixedTime hu t x) (h.continuity t x),
     h.momentum_apply,
     sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
-      (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
+      (h.div_magneticField t x) (h.isMagnetoquasistatic.ampere t x)]
   ring
 
 /-!
@@ -194,7 +194,7 @@ lemma convectiveCauchyMomentumEquation_stress (h : M.SatisfiesBalanceLaws 𝓕) 
     CauchyFlow.ConvectiveCauchyMomentumEquation 3 (M.magneticCauchyFlow 𝓕) := by
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
-  have hB := h.lowFrequency.differentiable_magneticField
+  have hB := h.isMagnetoquasistatic.differentiable_magneticField
   intro t x
   ext i
   have h1 (j : Fin 3) : ∂[j] (fun x => (-mhdStress 𝓕 (M.pressure t x) (M.magneticField t x)) i j) x
@@ -205,7 +205,7 @@ lemma convectiveCauchyMomentumEquation_stress (h : M.SatisfiesBalanceLaws 𝓕) 
     FluidFlow.materialAcceleration_apply hu, h.momentum_apply, matrixDiv_apply, h1,
     Finset.sum_neg_distrib]
   rw [sum_deriv_mhdStress (differentiable_fixedTime hp t) (differentiable_fixedTime hB t)
-      (h.div_magneticField t x) (h.lowFrequency.ampere t x)]
+      (h.div_magneticField t x) (h.isMagnetoquasistatic.ampere t x)]
   ring
 
 end SatisfiesBalanceLaws

@@ -64,8 +64,6 @@ ideal gas.
 
 namespace FluidDynamics
 
-open Plasma
-
 open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
@@ -146,7 +144,7 @@ lemma MagnetohydrodynamicFlow.IsIncompressible.elsasser_equation (h : M.IsIncomp
         𝓕.μ₀⁻¹ * (⟪M.magneticField t x, M.magneticField t x⟫_ℝ / 2)) x) := by
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
-  have hB := h.lowFrequency.differentiable_magneticField
+  have hB := h.isMagnetoquasistatic.differentiable_magneticField
   have hμ := 𝓕.μ₀_pos
   set a := (√(𝓕.μ₀ * ρ))⁻¹ with ha
   have ha2 : a ^ 2 = 𝓕.μ₀⁻¹ * ρ⁻¹ := by
@@ -167,7 +165,7 @@ lemma MagnetohydrodynamicFlow.IsIncompressible.elsasser_equation (h : M.IsIncomp
     (differentiableAt_inner_self_div_two (hBx x)) 𝓕.μ₀⁻¹ i
   have hmom := h.momentum_apply t x i
   rw [h.density_eq] at hmom
-  have hlor := lorentz_eq (𝓕 := 𝓕) hBx (h.lowFrequency.ampere t x) i
+  have hlor := lorentz_eq (𝓕 := 𝓕) hBx (h.isMagnetoquasistatic.ampere t x) i
   have hind := congrArg (fun v : EuclideanSpace ℝ (Fin 3) => v i)
     (h.induction t x)
   simp only [curl_cross_apply hux hBx, h.div_magneticField, h.div_velocity, mul_zero, sub_zero,

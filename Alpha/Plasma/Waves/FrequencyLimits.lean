@@ -85,30 +85,30 @@ private lemma one_sub_add_div {ω μ W q : ℝ} (hω : ω ≠ 0) (h₁ : ω + W 
   rw [h h₁ h₂ (by ring)]
 
 /-- The permittivity of a neutral cold plasma with electrons `e` and ions `i`. -/
-lemma coldPermittivity_electronIon (𝓕 : FreeSpace) {e i : ChargedParticle} {ne ni B ω : ℝ}
-    (hne : 0 ≤ ne)
-    (hni : 0 ≤ ni) (he : e.charge ≠ 0) (hneutral : ne * e.charge + ni * i.charge = 0) (hω : ω ≠ 0)
+lemma coldPermittivity_electronIon (𝓕 : FreeSpace) {e i : PlasmaSpecies} {B ω : ℝ}
+    (hneutral : e.numberDensity * e.charge + i.numberDensity * i.charge = 0) (hω : ω ≠ 0)
     (h₁ : ω + e.gyrofrequency B ≠ 0) (h₂ : ω - e.gyrofrequency B ≠ 0)
     (h₃ : ω + i.gyrofrequency B ≠ 0) (h₄ : ω - i.gyrofrequency B ≠ 0) :
-    coldPermittivity 𝓕 ![e, i] ![ne, ni] B ω = electronIonPermittivity
-      (e.plasmaFrequency 𝓕 ne ^ 2) (-e.gyrofrequency B)
+    coldPermittivity 𝓕 ![e, i] B ω = electronIonPermittivity
+      (e.plasmaFrequency 𝓕 ^ 2) (-e.gyrofrequency B)
       (-(i.charge * e.mass) / (e.charge * i.mass)) ω := by
   set μ := -(i.charge * e.mass) / (e.charge * i.mass) with hμ
+  have he := e.charge_ne_zero
   have hme := e.mass_ne_zero
   have hmi := i.mass_ne_zero
   have hε := 𝓕.ε₀_ne_zero
   have hg : i.gyrofrequency B = -μ * e.gyrofrequency B := by
     rw [ChargedParticle.gyrofrequency, ChargedParticle.gyrofrequency, hμ]
     field_simp
-  have hp : i.plasmaFrequency 𝓕 ni ^ 2 = μ * e.plasmaFrequency 𝓕 ne ^ 2 := by
-    rw [ChargedParticle.plasmaFrequency_sq _ _ hni, ChargedParticle.plasmaFrequency_sq _ _ hne, hμ]
+  have hp : i.plasmaFrequency 𝓕 ^ 2 = μ * e.plasmaFrequency 𝓕 ^ 2 := by
+    rw [i.plasmaFrequency_sq, e.plasmaFrequency_sq, hμ]
     field_simp
     linear_combination i.charge * hneutral
   rw [hg] at h₃ h₄
   have h₃' : ω - μ * e.gyrofrequency B ≠ 0 := fun h => h₃ (by linear_combination h)
   have h₄' : ω - μ * -e.gyrofrequency B ≠ 0 := fun h => h₄ (by linear_combination h)
-  have hR := one_sub_add_div (q := e.plasmaFrequency 𝓕 ne ^ 2) hω h₁ h₃'
-  have hL := one_sub_add_div (q := e.plasmaFrequency 𝓕 ne ^ 2) (W := -e.gyrofrequency B) hω
+  have hR := one_sub_add_div (q := e.plasmaFrequency 𝓕 ^ 2) hω h₁ h₃'
+  have hL := one_sub_add_div (q := e.plasmaFrequency 𝓕 ^ 2) (W := -e.gyrofrequency B) hω
     (by rwa [← sub_eq_add_neg]) h₄'
   simp only [coldPermittivity, electronIonPermittivity, Fin.sum_univ_two, Matrix.cons_val_zero,
     Matrix.cons_val_one, hg, hp, neg_mul, mul_neg, sub_neg_eq_add, ← sub_eq_add_neg] at hR hL ⊢

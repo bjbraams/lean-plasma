@@ -57,8 +57,6 @@ resistivity appears as internal energy.
 
 namespace FluidDynamics.MagnetohydrodynamicFlow
 
-open Plasma
-
 open Electromagnetism.ThreeDimension
 
 open TimeAndSpace
@@ -145,8 +143,8 @@ lemma magneticEnergy_balance (h : M.SatisfiesBalanceLaws 𝓕) (t : Time) (x : S
     ∂ₜ (fun t => (2 * 𝓕.μ₀)⁻¹ * ⟪M.magneticField t x, M.magneticField t x⟫_ℝ) t +
       (∇ ⬝ poyntingVector 𝓕 M.electricField M.magneticField t) x =
       -⟪M.currentDensity 𝓕 t x, M.electricField t x⟫_ℝ := by
-  have hE := h.lowFrequency.differentiable_electricField
-  have hB := h.lowFrequency.differentiable_magneticField
+  have hE := h.isMagnetoquasistatic.differentiable_electricField
+  have hB := h.isMagnetoquasistatic.differentiable_magneticField
   have hBt := differentiable_fixedPosition hB x
   have hBx := differentiable_fixedTime hB t
   have hEx := differentiable_fixedTime hE t
@@ -163,7 +161,7 @@ lemma magneticEnergy_balance (h : M.SatisfiesBalanceLaws 𝓕) (t : Time) (x : S
         (∇ ⨯ M.magneticField t) x⟫_ℝ) := by
     rw [← div_cross _ _ hEx hBx, ← smul_eq_mul]
     exact congrFun (div_smul _ _ (differentiable_fun_cross hEx hBx)) x
-  rw [h1, h2, h.lowFrequency.faraday, h.lowFrequency.ampere, inner_neg_right,
+  rw [h1, h2, h.isMagnetoquasistatic.faraday, h.isMagnetoquasistatic.ampere, inner_neg_right,
     real_inner_smul_right, real_inner_comm (M.electricField t x) (M.currentDensity 𝓕 t x)]
   field_simp
   ring
@@ -232,8 +230,8 @@ lemma energy_conservation (h : M.IsResistive 𝓕 γ η) (hγ : γ ≠ 1) (t : T
   have hρ := h.differentiable_density
   have hp := h.differentiable_pressure
   have hu := h.differentiable_velocity
-  have hE := h.lowFrequency.differentiable_electricField
-  have hB := h.lowFrequency.differentiable_magneticField
+  have hE := h.isMagnetoquasistatic.differentiable_electricField
+  have hB := h.isMagnetoquasistatic.differentiable_magneticField
   have hρt := differentiable_fixedPosition hρ x
   have hρx := differentiable_fixedTime hρ t
   have hpt := differentiable_fixedPosition hp x

@@ -7,7 +7,8 @@ module
 
 public import Physlib.FluidDynamics.FluidFlow.Momentum
 public import Alpha.FluidDynamics.FluidFlow.AdiabaticLaw
-public import Alpha.Plasma.FluidModel.Induction
+public import Alpha.FluidDynamics.Magnetohydrodynamics.Induction
+public import Alpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 import Alpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
@@ -63,8 +64,6 @@ changes along the motion of the fluid in the same way as a material line element
 @[expose] public section
 
 namespace FluidDynamics
-
-open Plasma
 
 open TimeAndSpace
 
@@ -133,8 +132,7 @@ structure SatisfiesBalanceLaws (𝓕 : FreeSpace) (M : MagnetohydrodynamicFlow) 
 
 /-- The equations of ideal magnetohydrodynamics with the adiabatic exponent `γ`. They are the
 balance laws of mass and momentum, the equations of the field in a perfectly conducting fluid and
-    the
-adiabatic law. -/
+the adiabatic law. -/
 structure IsIdeal (𝓕 : FreeSpace) (γ : ℝ) (M : MagnetohydrodynamicFlow) : Prop extends
     M.SatisfiesBalanceLaws 𝓕, M.IsPerfectlyConducting where
   /-- The adiabatic law `Dp/Dt + γ p ∇ ⬝ u = 0`. -/
@@ -156,11 +154,12 @@ lemma curl_magneticField (𝓕 : FreeSpace) (M : MagnetohydrodynamicFlow) (t : T
 
 namespace SatisfiesBalanceLaws
 
-/-- The fields and the current density satisfy the field equations at low frequency. -/
-lemma lowFrequency (h : M.SatisfiesBalanceLaws 𝓕) :
-    IsLowFrequencyEvolution 𝓕 M.electricField M.magneticField (M.currentDensity 𝓕) where
+/-- The fields and the current density satisfy the magnetoquasistatic equations. -/
+lemma isMagnetoquasistatic (h : M.SatisfiesBalanceLaws 𝓕) :
+    IsMagnetoquasistatic 𝓕 M.electricField M.magneticField (M.currentDensity 𝓕) where
   faraday := h.faraday
   ampere := M.curl_magneticField 𝓕
+  div_magneticField := h.div_magneticField
   differentiable_electricField := h.differentiable_electricField
   differentiable_magneticField := h.differentiable_magneticField
 

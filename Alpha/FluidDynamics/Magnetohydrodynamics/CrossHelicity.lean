@@ -59,8 +59,6 @@ the density alone, for example when its entropy is uniform.
 
 namespace FluidDynamics
 
-open Plasma
-
 open TimeAndSpace
 
 open Time Space Electromagnetism MeasureTheory Matrix InnerProductSpace

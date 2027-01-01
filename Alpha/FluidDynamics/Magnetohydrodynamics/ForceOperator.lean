@@ -55,8 +55,6 @@ linearized adiabatic law for the velocity `∂ξ/∂t`.
 
 namespace FluidDynamics
 
-open Plasma
-
 open TimeAndSpace
 
 open ClassicalMechanics ClassicalMechanics.ChargedParticle
