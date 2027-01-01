@@ -303,7 +303,10 @@ $\mathbf J=\sum_sq_sn_s\mathbf u_s$. Immobile backgrounds enter the sources expl
 
 *Library.* Physlib's `ThreeDimension.MaxwellEquations` derives the four equations for an
 electromagnetic potential and current density. A keyword search found no Vlasov
-equation in Physlib or PhyslibAlpha.
+equation in Physlib or PhyslibAlpha. [Miller](#ref-miller) reports a Lean formalization of
+the Vlasov equation with a Lipschitz gradient force: well-posedness forward in time,
+Dobrushin's stability estimate and the mean-field limit. It has no Coulomb force and no
+electromagnetic field. The targets below take solutions as given and are complementary.
 
 - **VM.1** [D2] Define the collisionless Vlasov–Maxwell system, electrostatic
   Vlasov–Poisson and models with collisions as separate structures. On a periodic Poisson
@@ -340,7 +343,8 @@ hierarchy of kinetic and fluid models.
 
 **Original and research works.** [Vlasov (1938)](#ref-vlasov), self-consistent
 collisionless transport; [Grad (1949)](#ref-grad1949), moment hierarchy;
-[Jeans (1915)](#ref-jeans1915), stationary distributions and first integrals.
+[Jeans (1915)](#ref-jeans1915), stationary distributions and first integrals;
+[Miller (2026)](#ref-miller), formalized mean-field limit.
 
 ### 5. Conservation laws
 
@@ -2266,9 +2270,10 @@ before it is cited in Lean.
 
 These libraries formalize plasma physics or neighboring subjects in Lean 4. The
 descriptions follow the papers and the source as of 15 December 2026, and as of
-22 December 2026 for PlasmaLean. The code was not built here.
+22 December 2026 for PlasmaLean and 1 January 2027 for Miller's. The code was not built here.
 
 - <a id="ref-bedrossian"></a>J. Bedrossian, “Formalization of Landau damping in the Vlasov–Poisson equations in Lean,” [arXiv:2609.16801](https://arxiv.org/abs/2609.16801) (2026). Code: [LandauDamping-Public](https://github.com/Jacob24876/LandauDamping-Public) and the general analysis library [AnalysisBase-Public](https://github.com/Jacob24876/AnalysisBase-Public), Apache 2.0. The theorem of Mouhot and Villani on nonlinear Landau damping on the torus in any dimension, for small backgrounds and Gevrey index between one third and one, with global existence, uniqueness and scattering to free transport.
 - <a id="ref-bekheet"></a>A. Bekheet, [Lean 4 Physics Proof Library](https://bekheet.ca/projects/formal-em-fluids.html) (2026), web page. Code: [lean-mwe](https://github.com/a-bekheet/lean-mwe), Apache 2.0. Electromagnetic waves in vacuum, dielectrics and conductors, ideal and resistive MHD, Grad–Shafranov and field-reversed equilibria, and the vorticity and pressure equations of incompressible Navier–Stokes flow.
 - <a id="ref-gadgil"></a>S. Gadgil, [PlasmaLean](https://github.com/siddhartha-gadgil/PlasmaLean) (2026), Apache 2.0, with the working paper “Magnetic tori, trapped particles and pressure near a circular magnetic axis” in its directory `paper`. A library for the AI-assisted design of a stellarator, organized as a kernel of basic models, sanity checks for the kernel, and verified results. It treats vacuum magnetic fields with nested invariant tori and rotational transform, field lines and their return maps, magnetic mirrors and bounce actions, and guiding-centre orbits that stay in a certified flux tube over a finite time. Many of its certificates are generated Lean modules in libraries that are built on demand.
 - <a id="ref-ilin"></a>V. Ilin, “Semi-Autonomous Formalization of the Vlasov-Maxwell-Landau Equilibrium,” [arXiv:2603.15929](https://arxiv.org/abs/2603.15929) (2026). Code: [Autoformalization, directory `landau`](https://github.com/Vilin97/Autoformalization/tree/main/landau). Smooth positive steady states of the one-species Vlasov–Maxwell–Landau system with Coulomb collisions on a three-torus are uniform Maxwellians, with zero electric and constant magnetic field.
+- <a id="ref-miller"></a>J. K. Miller, “A Formalization of the Mean-Field Derivation of the Vlasov Equation,” [arXiv:2607.08986](https://arxiv.org/abs/2607.08986) (2026). Code: [Vlasov_Meanfield_Formalization](https://github.com/Hydrodynamical/Vlasov_Meanfield_Formalization), Apache 2.0, read at commit `16d4353`, with a maintained version in [LeanPool](https://github.com/LeanPool/lean-pool/tree/main/LeanPool/Vlasov). For the Vlasov equation on Euclidean space with a Lipschitz gradient force and data with a finite first moment: well-posedness forward in time, Dobrushin's stability estimate in the Wasserstein distance $W_1$, the mean-field limit of the particle system, and, on a short time interval and under further regularity, that weak solutions are transported by the flow.

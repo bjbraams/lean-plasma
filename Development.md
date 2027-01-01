@@ -390,6 +390,8 @@ corresponding parts here. The main points of contact are these.
   incompressible flow. Related targets: IDEAL.1, GS.1 to GS.4.
 - **Ilin.** Landau operator, steady states of the Vlasov–Maxwell–Landau system. Related targets:
   INV.2, RIGID.1 to RIGID.3.
+- **Miller.** The Vlasov equation with a Lipschitz force, its flow, and the mean-field limit.
+  Related targets: CHAR.2.
 
 ## 7. Standards of evidence
 
