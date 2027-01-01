@@ -14,9 +14,9 @@ Newton forces in `ℝ³`. The main theorems are the following.
 - For the Vlasov equation `∂ₜf + v·∇ₓf + (F ∗ ρ)·∇ᵥf = 0`, with `ρ = ∫ f dv` and `F` Lipschitz, the
   flow preserves volume, so that all integrals `∫∫ G(f) dx dv` are constant. Momentum, energy and
   angular momentum are conserved for forces with the corresponding symmetry.
-- For the Coulomb force, repulsive or attractive, two solutions with bounded densities `ρ` satisfy a
-  Hölder estimate in `W₁`, with an exponent that decreases in time. In particular a solution
-  with a bounded density is determined by its initial value.
+- For the Coulomb force, repulsive or attractive, two solutions with bounded densities `ρ` that are
+  close at the start satisfy a Hölder estimate in `W₁`, with an exponent that decreases in time. In
+  particular a solution with a bounded density is determined by its initial value.
 - For nonnegative initial data of class `C¹` with compact support on `ℝ³ × ℝ³`, the
   Vlasov–Poisson system has a unique classical solution for all times, for both signs of the force.
   The velocities on its support grow at most like a power of the time.
@@ -51,9 +51,11 @@ IncompressibleFluids has the analogous theory of bounded vorticity in the plane.
   at the end points.
 - `F : E → E` is the force between two particles as a function of their difference, and
   `vlasovKernel F ((x, v), (y, w)) = (v, F(x − y))`.
-- The Coulomb kernel is `K₃(x) = x/(4π|x|³)`, with `K₃(0) = 0`. It is `−∇N₃` for Tau Ceti's
-  `newtonianKernel 3`, `N₃(x) = 1/(4π|x|)`. The field of a density or measure `ρ` is
-  `𝓔[ρ] = K₃ ∗ ρ`, so that `div 𝓔[ρ] = ρ`.
+- The Coulomb kernel is `K₃(x) = x/(4π|x|³)`, with `K₃(0) = 0`. Away from zero it is `−∇N₃`
+  (`hasGradientAt_newtonianKernel`) for Tau Ceti's `newtonianKernel 3`, `N₃(x) = 1/(4π|x|)`. The
+  field of a measure `ρ`, or of a density `ρ` of either sign, is `𝓔[ρ] = K₃ ∗ ρ`, so that
+  `div 𝓔[ρ] = ρ`. For a nonnegative density the two definitions agree
+  (`coulombField_densityMeasure`).
 - The force is `γ𝓔[ρ]` with a real coupling constant `γ`. Charges of one sign have `γ > 0` and
   gravitating masses have `γ < 0`. Equivalently the force is `−∇U` with `−ΔU = γρ` and `U → 0` at
   infinity. Statements without a condition on `γ` hold for both signs.
@@ -81,7 +83,8 @@ with finite first moments.
 - **Existence and uniqueness** (`exists_isMeanFieldFlowOn`, `IsMeanFieldFlowOn.eqOn`). There is a
   mean-field flow on `ℝ`, and two mean-field flows on an interval that contains zero agree there.
 - **Composition** (`IsMeanFieldFlowOn.comp`). If `Φ` is the flow for `μ₀` and `Ψ` is the flow for
-  `(Φₛ)_#μ₀`, then `Φ_{s+t} = Ψₜ ∘ Φₛ`. Each `Φₜ` is therefore a homeomorphism.
+  `(Φₛ)_#μ₀`, then `Φ_{s+t} = Ψₜ ∘ Φₛ`.
+- **Homeomorphisms** (`IsMeanFieldFlowOn.exists_homeomorph`). Each `Φₜ` is a homeomorphism of `Z`.
 
 For `K` of class `C¹` with bounded derivatives, existence and uniqueness is Theorem 1.3.2 of [G],
 where `K` is also assumed antisymmetric; the proof does not use that.
@@ -94,10 +97,12 @@ where `K` is also assumed antisymmetric; the proof does not use that.
 `[0, T]`, and `D(t) = ∫ ‖Φₜ − Ψₜ‖ dμ₀`, which is bounded. Integration of the equation gives
 `D(t) ≤ (L₁ + L₂)∫₀ᵗ D`, so `D = 0` by Grönwall's inequality. Then `Φₜ(z)` and `Ψₜ(z)` solve the
 same equation with a Lipschitz velocity. For negative times replace `K` by `−K`. For the composition
-both sides are flows for `(Φₛ)_#μ₀` in the variable `Φₛ(z)`.
+both sides are flows for `(Φₛ)_#μ₀` in the variable `Φₛ(z)`. With `t = −s` it gives the inverse of
+`Φₛ`, which is continuous.
 
 *Needs:* Mathlib `ODE_solution_unique_of_mem_Icc_right`, `gronwallBound`; Tau Ceti
-`TauCeti.ofReal_integral_sub_integral_le_wassersteinEDist_one`, `TauCeti.timeDependentFlow`.
+`TauCeti.ofReal_integral_sub_integral_le_wassersteinEDist_one`, `TauCeti.timeDependentFlow`,
+`TauCeti.HasFiniteMoment`.
 
 **Checks.**
 - `Z = ℝ`, `K(x, y) = y − x`, and `m` the mean of `μ₀`: `Φₜ(x) = m + (x − m)e^{−t}`.
@@ -115,20 +120,23 @@ moments is a solution on `[a, b]` if it is continuous on `[a, b]` in `W₁` and 
 
 - **The flow gives a solution** (`IsMeanFieldFlowOn.isMeanFieldSolutionOn`). If `Φ` is the
   mean-field flow on `ℝ` for `μ₀`, then `μₜ = (Φₜ)_#μ₀` is a solution on every `[a, b]`.
-- **Uniqueness** (`IsMeanFieldSolutionOn.eq_map`). Let `μ` be a solution on `[0, T]` and `Φ` the
-  mean-field flow for `μ₀`. Then `μₜ = (Φₜ)_#μ₀` for `t ∈ [0, T]`. The same holds on `[−T, 0]`.
+- **Uniqueness** (`IsMeanFieldSolutionOn.eq_map`). Let `a ≤ 0 ≤ b`, let `μ` be a solution on
+  `[a, b]`, and let `Φ` be the mean-field flow for `μ₀` on `[a, b]`. Then `μₜ = (Φₜ)_#μ₀` for
+  `t ∈ [a, b]`.
 - **Symmetries** (`IsMeanFieldFlowOn.map_symmetry`). Let `R` be an affine bijection of `Z` with the
   linear part `A`, let `σ ∈ {1, −1}`, and let `K(Rx, Ry) = σ A K(x, y)` for all `x` and `y`. If
-  `Φ` is the flow for `μ₀`, then `t ↦ R ∘ Φ_{σt} ∘ R⁻¹` is the flow for `R_#μ₀`. In particular, if
-  `σ = 1` and `R_#μ₀ = μ₀`, then `R_#μₜ = μₜ` for all `t`.
+  `Φ` is the flow for `μ₀`, then `t ↦ R ∘ Φ_{σt} ∘ R⁻¹` is the flow for `R_#μ₀`.
+- **Invariant data.** Let moreover `K` be Lipschitz, `μ₀` have a finite first moment, `σ = 1` and
+  `R_#μ₀ = μ₀`. Then `R_#μₜ = μₜ` for all `t`, by uniqueness of the flow.
 
 *Proof route.* The velocity at `Φₜ(z)` is `∫ K(Φₜ(z), y) dμₜ(y)`, by the change of variables in the
 definition of the flow. So `Φ` is the flow of a field that is Lipschitz in `z` and continuous in
 `t`, and its pushforwards solve the continuity equation. For uniqueness put
 `b(t, z) = meanFieldVelocity K μₜ z`. This field is `L₁`-Lipschitz in `z`, and continuous in `t` by
 §1.1. The linear theorem of FlowMatching gives `μₜ = (Ψₜ)_#μ₀` for the flow `Ψ` of `b`. Hence `Ψ`
-satisfies the equation of a mean-field flow for `μ₀`, and `Ψ = Φ` by §1.1. For `[−T, 0]` consider
-`μ₋ₜ`, which is a solution for the kernel `−K`. The symmetry is verified by differentiation.
+satisfies the equation of a mean-field flow for `μ₀`, and `Ψ = Φ` by §1.1. This is the case `a = 0`.
+For `[a, 0]` consider `μ₋ₜ`, which is a solution for the kernel `−K`. The symmetry is verified by
+differentiation.
 
 *Needs:* §1.1; FlowMatching §1.4; Tau Ceti `TauCeti.IsContinuityEquation`,
 `TauCeti.IsFlowOn.isContinuityEquation_map`.
@@ -181,10 +189,11 @@ and all `i`. The sum contains the term `j = i`.
   at time zero ([G], Proposition 1.3.3).
 - **Mean-field limit** (`tendsto_wassersteinEDist_empirical`). Let `μ₀` have a finite first moment,
   and let the empirical measures `μ₀ᴺ` of initial values satisfy `W₁(μ₀ᴺ, μ₀) → 0`. Then
-  `sup_{|t| ≤ T} W₁(μₜᴺ, μₜ) → 0` for each `T`, with the bound of §1.3 ([G], Theorem 1.4.4).
+  `sup_{|t| ≤ T} W₁(μₜᴺ, μₜ) → 0` for each `T` ([G], Theorem 1.4.4, for a probability density).
 - **Random initial values** (`ae_tendsto_wassersteinEDist_empirical`). Let `Y₁, Y₂, …` be
   independent with the law `μ₀`. For almost every sample the solutions that start at
-  `(Y₁, …, Y_N)` satisfy the conclusion of the mean-field limit ([G], Theorem 1.4.5).
+  `(Y₁, …, Y_N)` satisfy the conclusion of the mean-field limit ([G], Theorem 1.4.5 for the
+  convergence at time zero, with Theorem 1.4.4).
 
 *Proof route.* The vector field of the particle system on `Z^N` is Lipschitz. The curve `Φₜ(zᵢ(0))`
 satisfies the particle system, since the integral over the empirical measure is the mean over `ι`.
@@ -203,15 +212,16 @@ convergence at time zero for almost every sample.
 
 ### 1.5 Propagation of chaos
 
-- **Expectation of the distance** (`lintegral_wassersteinEDist_empirical_le`). For the random
-  initial values of §1.4 and each `t`, the expectation of `W₁(μₜᴺ, μₜ)` is at most
-  `e^{(L₁ + L₂)|t|}` times the expectation of `W₁(μ₀ᴺ, μ₀)`, and both tend to zero.
+- **Expectation of the distance** (`tendsto_lintegral_wassersteinEDist_empirical`). For the random
+  initial values of §1.4 and each `t`, the expectation of `W₁(μₜᴺ, μₜ)` tends to zero as `N → ∞`.
+- **Rate.** By Dobrushin's estimate this expectation is at most `e^{(L₁ + L₂)|t|}` times the
+  expectation of `W₁(μ₀ᴺ, μ₀)`.
 - **Propagation of chaos** (`tendsto_marginal_particle`). Let `Pₜᴺ` be the law on `Z^N` of the
   particles at time `t`, with independent initial values of law `μ₀`. For each `k` the law of the
   first `k` particles under `Pₜᴺ` converges weakly to `μₜ^{⊗k}` as `N → ∞` ([G], Theorem 1.6.3,
   for a density with a finite moment of order `d + 5`; a finite first moment is enough here).
 
-*Proof route.* The first bound is the expectation of Dobrushin's estimate. The expectation at time
+*Proof route.* The rate is the expectation of Dobrushin's estimate. The expectation at time
 zero tends to zero, since `W₁(μ₀ᴺ, μ₀) → 0` almost surely and
 `W₁(μ₀ᴺ, μ₀) ≤ N⁻¹∑ᵢ ‖Yᵢ‖ + ∫ ‖y‖ dμ₀`, whose right-hand side converges in `L¹` by the law of large
 numbers in `L¹`. The particle system commutes with permutations of the particles, so `Pₜᴺ` is
@@ -233,31 +243,34 @@ the marginals.
 ### 2.1 The flow on phase space
 
 Let `F : E → E` be `L`-Lipschitz and `μ₀` a probability measure on `E × E` with a finite first
-moment. The kernel `vlasovKernel F` is Lipschitz with the constants `max(1, L)` and `L`, and Layer 1
-applies. Write `Φₜ(x, v) = (Xₜ, Vₜ)`, `μₜ = (Φₜ)_#μ₀`, and `ρₜ` for the image of `μₜ` under
-`(x, v) ↦ x`.
+moment. The kernel `vlasovKernel F` is Lipschitz with the constants `max(1, L)` and `L`
+(`isLipschitzKernel_vlasovKernel`), and Layer 1 applies. Write `Φₜ(x, v) = (Xₜ, Vₜ)`,
+`μₜ = (Φₜ)_#μ₀`, and `ρₜ` for the image of `μₜ` under `(x, v) ↦ x`.
 
 - **Newton's equations** (`IsMeanFieldFlowOn.hasDerivAt_vlasov`). The equation of the flow is
   `X′ = V`, `V′ = ∫ F(X − y) dρₜ(y)`. The particle system is
   `xᵢ″ = N⁻¹∑ⱼ F(xᵢ − xⱼ)`.
 - **Volume** (`measurePreserving_vlasovFlow`). Each `Φₜ` preserves the Lebesgue measure of `E × E`.
 - **Densities** (`map_withDensity_vlasovFlow`). If `μ₀` has the density `f₀`, then `μₜ` has the
-  density `fₜ = f₀ ∘ Φₜ⁻¹`. For every measurable `G : [0, ∞] → [0, ∞]`, the integral
-  `∫∫ G(fₜ) dx dv` does not depend on `t`. In particular all norms `‖fₜ‖_p` are constant.
+  density `fₜ = f₀ ∘ Φₜ⁻¹`.
+- **Integrals of the density** (`lintegral_comp_vlasovDensity`). For every measurable
+  `G : [0, ∞] → [0, ∞]`, the integral `∫∫ G(fₜ) dx dv` does not depend on `t`. All norms `‖fₜ‖_p`
+  are therefore constant.
 - **Time reversal** (`vlasovFlow_neg`). Let `R(x, v) = (x, −v)`. The flow for `R_#μ₀` is
   `t ↦ R ∘ Φ_{−t} ∘ R`.
 - **Galilean invariance** (`vlasovFlow_galilean`). Let `R_t(x, v) = (x + a + tu, v + u)` for
   `a, u ∈ E`. The flow for `(R₀)_#μ₀` is `t ↦ R_t ∘ Φₜ ∘ R₀⁻¹`.
 
 *Proof route.* The velocity field `(v, b(t, x))` with `b(t, x) = ∫ F(x − y) dρₜ(y)` is Lipschitz in
-`(x, v)` and continuous in `t`. Let `χ_δ` be a mollifier. For the field `(v, (χ_δ ∗ b)(t, x))` the
-trace of the derivative is zero, so Liouville's formula gives the determinant one and its flow
-preserves volume. Since `‖χ_δ ∗ b − b‖ ≤ Lδ`, the flows converge uniformly on bounded sets as
-`δ → 0`, and the limit preserves the integral of continuous functions with compact support. Time
-reversal is §1.2 with `σ = −1`.
+`(x, v)` and continuous in `t`. Let `χ_δ` be a mollifier on `E`. The field `(v, (χ_δ ∗ b)(t, x))` is
+of class `C¹` in space, and the trace of its derivative is zero, so its flow on `[0, T]` preserves
+volume by Tau Ceti's form of Liouville's theorem. Since `‖χ_δ ∗ b − b‖ ≤ Lδ`, these flows converge
+uniformly to `Φ` as `δ → 0`, and a uniform limit of maps that preserve volume preserves volume.
+Time reversal is §1.2 with `σ = −1`, and gives the negative times.
 
-*Needs:* §§1.1, 1.2; FlowMatching §1.2; Mathlib `MeasureTheory.MeasurePreserving`,
-`MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`.
+*Needs:* §§1.1, 1.2; Tau Ceti `TauCeti.IsFlowOn.measurePreserving`,
+`TauCeti.IsFlowOn.tendstoUniformlyOn_of_logLipschitzWith`,
+`MeasureTheory.MeasurePreserving.of_tendstoUniformly`.
 
 **Checks.**
 - `F = 0`: `Φₜ(x, v) = (x + tv, v)` and `fₜ(x, v) = f₀(x − tv, v)`.
@@ -279,25 +292,31 @@ reversal is §1.2 with `σ = −1`.
 
       ∂ₜf + v·∇ₓf + b(t, x)·∇ᵥf = 0,    b(t, x) = ∫∫ F(x − y) f(t, y, w) dy dw.
 
-- **Balance laws** (`hasDerivAt_density_add_div_current`, `hasDerivAt_current_add_div_stress`). Let
-  `S` be an interval with more than one point. Let `f` be of class `C¹` on `S × E × E`, with
-  supports that are bounded uniformly for `t` in compact subsets of `S`, let `b : S × E → E` be
-  continuous, and let `∂ₜf + v·∇ₓf + b·∇ᵥf = 0`. Put `ρ = ∫ f dv`, `j = ∫ v f dv` and
-  `Πᵢₖ = ∫ vᵢvₖ f dv`. These are of class `C¹`, `∂ₜρ + div j = 0` and `∂ₜjᵢ + ∑ₖ ∂ₖΠᵢₖ = ρbᵢ`. This
-  covers the solutions of the second statement with `f₀` of compact support, and the classical
-  solutions of §3.4.
 
-*Proof route.* For each `t` the map `Φₜ` is of class `C¹`, and `Y = DΦₜ(z)` solves `Y′ = D_z b Y`,
-by the theorem of FlowMatching. Grönwall's inequality for the difference of two solutions of this
-equation shows that `DΦₜ(z)` is continuous in `(t, z)`. Since `∂ₜΦₜ(z) = b(t, Φₜ(z))` is also
+For the last two statements let `S` be an interval with more than one point. Let `f` be of class
+`C¹` on `S × E × E`, with supports that are bounded uniformly for `t` in compact subsets of `S`, let
+`b : S × E → E` be continuous, and let `∂ₜf + v·∇ₓf + b·∇ᵥf = 0` (`IsPhaseTransportOn`). This covers
+the solutions of the second statement with `f₀` of compact support, and the classical solutions of
+§3.4.
+
+- **Velocity moments** (`IsPhaseTransportOn.contDiffOn_moment`). For continuous `g` on `E` with
+  values in a Banach space, `∫ f(t, x, v)g(v) dv` is of class `C¹` on `S × E`.
+- **Balance laws** (`hasDerivAt_density_add_div_current`, `hasDerivAt_current_add_div_stress`). Put
+  `ρ = ∫ f dv`, `j = ∫ v f dv` and `Πᵢₖ = ∫ vᵢvₖ f dv`. Then `∂ₜρ + div j = 0` and
+  `∂ₜjᵢ + ∑ₖ ∂ₖΠᵢₖ = ρbᵢ`.
+
+*Proof route.* On `[0, T] ⊆ S` Tau Ceti gives that `Φₜ` is differentiable in `z`, and that `DΦₜ(z)`
+is continuous in `(t, z)`. For `[−T, 0]` reverse the time. Since `∂ₜΦₜ(z) = b(t, Φₜ(z))` is also
 continuous, `Φ` is of class `C¹` jointly. The derivative is invertible by Liouville's formula, and
 the inverse function theorem for `(t, z) ↦ (t, Φₜ(z))` gives the statement for `Φₜ⁻¹`; at an end
 point of `S` extend `b` by its value there. In the second statement
 `D_x b(t, x) = ∫ DF(x − y) dρₜ(y)` is bounded, and continuous in `(t, x)` by the weak continuity of
-`ρₜ`. Differentiate `f(t, Φₜ(z)) = f₀(z)` in `t`. The balance laws follow by differentiation under
-the integral, and integration by parts in `v`.
+`ρₜ`. Differentiate `f(t, Φₜ(z)) = f₀(z)` in `t`. The last two statements follow by differentiation
+under the integral, and integration by parts in `v`.
 
-*Needs:* §2.1; FlowMatching §1.2; Mathlib `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
+*Needs:* §2.1; Tau Ceti `TauCeti.IsFlowOn.differentiable`,
+`TauCeti.IsFlowOn.hasDerivWithinAt_fderiv`, `TauCeti.IsFlowOn.continuousOn_fderiv`,
+`TauCeti.IsFlowOn.det_fderiv`; Mathlib `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
 `integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable`, `HasStrictFDerivAt.to_localInverse`.
 
 **Checks.**
@@ -341,13 +360,13 @@ For the angular momentum `⟨Av, v⟩ = 0`, and the remaining term is
   even of class `C¹`. Let `f₀` be a probability density with a finite second moment such that
   `f₀(x, v) = φ(½|v|² + U(x))` with a measurable `φ : ℝ → [0, ∞)` and
   `U(x) = ∫∫ W(x − y) f₀(y, w) dy dw`. Then `μₜ = μ₀` for all `t`.
-- **Functions of an integral** (`vlasovFlow_map_eq_of_invariant`). More generally, let `Ψ` be the
-  flow of the time-independent field `(v, ∫ F(x − y) dρ₀(y))`, and let `f₀ ∘ Ψₜ = f₀` for all `t`.
-  Then `μₜ = μ₀` for all `t`.
+- **Invariant measures** (`vlasovFlow_map_eq_of_invariant`). More generally, let `μ₀` be a
+  probability measure with a finite first moment, `Ψ` the flow of the time-independent field
+  `(v, ∫ F(x − y) dρ₀(y))`, and `(Ψₜ)_#μ₀ = μ₀` for all `t`. Then `μₜ = μ₀` for all `t`.
 
-*Proof route.* `Ψₜ` preserves volume and `f₀`, so `(Ψₜ)_#μ₀ = μ₀`. Hence `Ψ` satisfies the equation
-of the mean-field flow for `μ₀`, and `Ψ = Φ` by uniqueness. In the first statement
-`½|v|² + U(x)` is constant along `Ψ`, since `∇U = −∫ F(· − y) dρ₀(y)`.
+*Proof route.* In the second statement `Ψ` satisfies the equation of the mean-field flow for `μ₀`,
+so `Ψ = Φ` by uniqueness. In the first statement `½|v|² + U(x)` is constant along `Ψ`, since
+`∇U = −∫ F(· − y) dρ₀(y)`. So `f₀ ∘ Ψₜ = f₀`, and since `Ψₜ` preserves volume, `μ₀` is invariant.
 
 *Needs:* §§1.1, 2.1.
 
@@ -361,27 +380,29 @@ of the mean-field flow for `μ₀`, and `Ψ = Φ` by uniqueness. In the first st
 
 ### 3.1 Bounds of the field
 
-Let `ρ ≥ 0` be a measurable function on `ℝ³`.
+Let `ρ : ℝ³ → ℝ` be integrable. It may take both signs, so that the bounds apply to the difference
+of two densities.
 
-- **Uniform bound** (`norm_coulombField_le`). If `ρ` is integrable and bounded, then
+- **Uniform bound** (`norm_coulombField_le`). If `ρ` is bounded, then
   `‖𝓔[ρ]‖_∞ ≤ (3/4π)^{1/3}‖ρ‖₁^{1/3}‖ρ‖_∞^{2/3}`.
-- **Bound with `L^{5/3}`** (`norm_coulombField_le_five_thirds`).
+- **Bound with `L^{5/3}`** (`norm_coulombField_le_five_thirds`). If `ρ` is bounded, then
   `‖𝓔[ρ]‖_∞ ≤ C‖ρ‖_{5/3}^{5/9}‖ρ‖_∞^{4/9}` with a universal constant `C`.
-- **The potential** (`newtonianConvolution_le`).
+- **The potential** (`newtonianConvolution_le`). If `ρ ∈ L^{5/3}`, then
   `‖N₃ ∗ ρ‖_∞ ≤ C‖ρ‖₁^{1/6}‖ρ‖_{5/3}^{5/6}` with a universal constant `C`.
-- **Field energy** (`integral_normSq_coulombField`). If `ρ` is integrable and bounded, then `𝓔[ρ]`
-  is square integrable and `∫ |𝓔[ρ]|² dx = ∫∫ N₃(x − y)ρ(x)ρ(y) dx dy`.
+- **Field energy** (`integral_normSq_coulombField`). If `ρ` is bounded, then `𝓔[ρ]` is square
+  integrable and `∫ |𝓔[ρ]|² dx = ∫∫ N₃(x − y)ρ(x)ρ(y) dx dy`.
 
-The second bound is Lemma 4.2(e) of [RR], there for a periodic density.
+For the second bound compare Lemma 4.2(e) of [RR], for a periodic density.
 
-*Proof route.* For fixed `x` the integral of `ρ(y)/(4π|x − y|²)`, among densities with given `‖ρ‖₁`
-and bound `‖ρ‖_∞`, is largest if `ρ = ‖ρ‖_∞` on a ball with centre `x`. If `r` is its radius, the
-integral is `r‖ρ‖_∞`. For the other two bounds divide the integral at `|x − y| = r`, use Hölder's
-inequality for the part where the `L^{5/3}` norm enters, and choose `r^{9/5} = ‖ρ‖_{5/3}/‖ρ‖_∞`
-and `r^{6/5} = ‖ρ‖₁/‖ρ‖_{5/3}`. For the field energy let first `ρ` be smooth with
-compact support and integrate by parts on a ball. The boundary term is `O(1/r)` by Tau
-Ceti's bounds of the potential and its gradient away from the support. Then approximate `ρ` by
-smooth densities that are bounded in `L¹` and `L^∞`.
+*Proof route.* For fixed `x` the integral of `|ρ(y)|/(4π|x − y|²)`, among densities with given
+`‖ρ‖₁` and bound `‖ρ‖_∞`, is largest if `|ρ| = ‖ρ‖_∞` on a ball with centre `x`. If `r` is its
+radius, the integral is `r‖ρ‖_∞`. For the other two bounds divide the integral at `|x − y| = r`, use
+Hölder's inequality for the part where the `L^{5/3}` norm enters, and choose
+`r^{9/5} = ‖ρ‖_{5/3}/‖ρ‖_∞` and `r^{6/5} = ‖ρ‖₁/‖ρ‖_{5/3}`. For the field energy let first `ρ` be
+smooth with compact support and integrate by parts on a ball. The boundary term is `O(1/r)` by Tau
+Ceti's bounds of the potential and its gradient away from the support. Then approximate `ρ` in `L¹`
+by smooth densities with compact support that are bounded in `L^∞`; the fields converge uniformly by
+the first bound, applied to differences.
 
 *Needs:* Mathlib `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg`; Tau Ceti
 `TauCeti.newtonianKernel`, `TauCeti.hasFDerivAt_newtonianKernel`,
@@ -394,26 +415,33 @@ smooth densities that are bounded in `L¹` and `L^∞`.
   both sides of the identity for the field energy are `8π/15`.
 - The proof of the first bound gives a bound of `∫ ρ(y)/(4π|x − y|²) dy`. For this integral the
   constant is sharp: for the same `ρ` and `x = 0` both sides are `1`.
+- A density with both signs: for `ρ(y) = y₁` on the unit ball and zero outside, `∫ ρ = 0` and
+  `𝓔[ρ](0) = (−1/6, 0, 0)`. The norm `‖ρ‖₁` cannot be replaced by `|∫ ρ|`.
 - Scaling `ρ(x) → ρ(x/λ)` multiplies `𝓔` by `λ`. The right-hand sides scale as `λ^{3·1/3}` and
   `λ^{(9/5)(5/9)}`, which are both `λ`.
 
 ### 3.2 Modulus of continuity and regularity
 
-Let `ρ ≥ 0` be integrable and bounded, and let `m` be the modulus of the conventions.
+Let `ρ : ℝ³ → ℝ` be integrable and bounded, of either sign, and let `m` be the modulus of the
+conventions.
 
 - **Averages of differences of the kernel** (`lintegral_mul_norm_coulombKernel_sub_le`). There is a
   universal constant `C` such that for all `a, b ∈ ℝ³`
 
-      ∫ ρ(x) |K₃(x − a) − K₃(x − b)| dx ≤ C(‖ρ‖₁ + ‖ρ‖_∞) m(|a − b|).
+      ∫ |ρ(x)| |K₃(x − a) − K₃(x − b)| dx ≤ C(‖ρ‖₁ + ‖ρ‖_∞) m(|a − b|).
 
 - **Log-Lipschitz bound** (`logLipschitzWith_coulombField`).
-  `|𝓔[ρ](a) − 𝓔[ρ](b)| ≤ C(‖ρ‖₁ + ‖ρ‖_∞) m(|a − b|)`. In particular `𝓔[ρ]` is log-Lipschitz in the
-  sense of Tau Ceti.
-- **Regular densities** (`contDiff_coulombField`, `norm_fderiv_coulombField_le`). If `ρ` is of class
-  `C¹` with compact support, then `𝓔[ρ]` is of class `C¹`, `div 𝓔[ρ] = ρ`, the derivative of
-  `𝓔[ρ]` is symmetric, and
-  `‖D𝓔[ρ]‖_∞ ≤ C(1 + ‖ρ‖₁ + ‖ρ‖_∞(1 + log⁺ ‖∇ρ‖_∞))` with a universal constant `C`
-  (compare [RR], Lemma 4.2(d), for a periodic density).
+  `|𝓔[ρ](a) − 𝓔[ρ](b)| ≤ C(‖ρ‖₁ + ‖ρ‖_∞) m(|a − b|)` for all `a, b ∈ ℝ³`. In particular `𝓔[ρ]` is
+  log-Lipschitz in the sense of Tau Ceti.
+- **Regular densities** (`contDiff_coulombField`). If `ρ` is of class `C¹` with compact support,
+  then `𝓔[ρ]` is of class `C¹`, `div 𝓔[ρ] = ρ`, and the derivative of `𝓔[ρ]` is symmetric.
+- **Bound of the derivative** (`norm_fderiv_coulombField_le`). There is a universal constant `C`
+  such that for `ρ` of class `C¹` with compact support and `0 < r ≤ 1`
+
+      ‖D𝓔[ρ]‖_∞ ≤ C(‖ρ‖₁ + ‖ρ‖_∞(1 + log(1/r)) + r‖∇ρ‖_∞)
+
+  (compare [RR], Lemma 4.2(c) and (d), for a periodic density). With `r = min(1, 1/‖∇ρ‖_∞)` this
+  gives `‖D𝓔[ρ]‖_∞ ≤ C(1 + ‖ρ‖₁ + ‖ρ‖_∞(1 + log⁺ ‖∇ρ‖_∞))`.
 
 *Proof route.* Let `d = |a − b| ≤ ½`. Where `|x − a| ≤ 2d`, bound the two kernels separately; the
 integrals are at most `2d‖ρ‖_∞` and `3d‖ρ‖_∞`. Where `|x − a| > 2d`, the mean value theorem gives
@@ -422,9 +450,9 @@ integrals are at most `2d‖ρ‖_∞` and `3d‖ρ‖_∞`. Where `|x − a| > 
 bounded by §3.1. Since `K₃` is odd, the second statement follows from the first. For regular
 densities `D𝓔[ρ] = K₃ ∗ ∇ρ`. If `ρ` is of class `C²`, Tau Ceti's theorem for the Laplacian of
 `N₃ ∗ ρ` gives `div 𝓔[ρ] = ρ`. In general mollify `ρ`: the fields and their derivatives converge
-uniformly, by the bounds of §3.1 applied to differences. For the bound of `D𝓔[ρ]` divide the
-integral at the radii `r = min(1, 1/‖∇ρ‖_∞)` and `1`. Inside `r` use `∇ρ`. Outside, integrate by
-parts, and use that `|DK₃(x)| ≤ C|x|⁻³`.
+uniformly, by the first bound of §3.1 applied to the differences of the densities and of their
+gradients. For the bound of `D𝓔[ρ]` divide the integral at the radii `r` and `1`. Inside `r` use
+`∇ρ`. Outside, integrate by parts, and use that `|DK₃(x)| ≤ C|x|⁻³`.
 
 *Needs:* §3.1; Mathlib `HasCompactSupport.contDiff_convolution_right`; Tau Ceti
 `TauCeti.LogLipschitzWith`, `TauCeti.laplacian_newtonianKernel_convolution`.
@@ -454,10 +482,16 @@ Consider mean-field flows of `vlasovKernel (γK₃)` on `[0, T]` for probability
   with the velocity `(v, γ𝓔[ρₜ](x))`. Then there is a flow `Φ` for `μ₀` with density bound `M`,
   and `μₜ = (Φₜ)_#μ₀`. In particular two such solutions with the same initial value are equal.
 
-Here the continuity equation is Tau Ceti's, which includes that `∫₀ᵀ∫ |v| dμₜ dt` is finite.
-Uniqueness of weak solutions with a bounded density, without this condition, is Theorem 1.1 of [L],
-which is proved there with `W₂` and an estimate of the field in `L²`. The proof below uses `W₁` and
-§3.2, as in the theory of bounded vorticity in the plane.
+Stability in `W₁` is Theorem 1.6 of [CISS] for solutions that are transported by their flow, with a
+modulus that is defined by an integral, and Theorem 1.1 of [HM] for weak solutions. Both allow
+classes of unbounded densities. The estimate above is the form that Osgood's lemma gives for bounded
+densities. For these Remark 1.7 of [HM] has an exponent that does not tend to zero,
+`C W₁(μ₀, ν₀)^{1/2} e^{Ct²}(1 + t|log W₁(μ₀, ν₀)|)` up to times of order `|log W₁(μ₀, ν₀)|^{1/2}`,
+which uses that the equation is of second order. The representation of weak solutions by the flow is
+(2.6) of [HM]. Here the continuity equation is Tau Ceti's, which includes that `∫₀ᵀ∫ |v| dμₜ dt` is
+finite. Uniqueness without this condition is Theorem 1.1 of [L], which is proved there with `W₂` and
+an estimate of the field in `L²`. The proof below uses `W₁` and §3.2, as in the theory of bounded
+vorticity in the plane.
 
 *Proof route.* Let `π` be an optimal coupling of `μ₀` and `ν₀`, write `Φₜ = (X, V)` and
 `Ψₜ = (Y, W)`, and let `D(t) = ∫ ‖Φₜ(z) − Ψₜ(z′)‖ dπ(z, z′)`. The difference of the fields is
@@ -473,16 +507,21 @@ The function `m` is concave, so Jensen's inequality bounds both by `C(1 + M)m(D)
 `D′ = AD(1 − log D)` has the solution `e^{1 − e^{−At}}D(0)^{e^{−At}}`. If `μ₀ = ν₀` then `D = 0`,
 the fields agree, and the two flows solve the same equation with a log-Lipschitz field. For weak
 solutions the field `b = (v, γ𝓔[ρₜ])` is continuous in `t` by §3.2 and the weak continuity of `ρₜ`.
-Let `bᵟ` be its mollification in `z`. Then `|bᵟ − b| ≤ Cδ(1 + log(1/δ))`, and `bᵟ` is Lipschitz with
-a constant `C(1 + log(1/δ))`. For `ψ ∈ C_c^∞` solve the transport equation of `bᵟ` backwards from
-`ψ` at time `τ`, and use this solution as a test function in the identity with end-point terms. The
-derivative of the solution is at most `Cδ^{−Cτ}`, so the error `Cδ^{1 − Cτ}(1 + log(1/δ))` tends to
-zero for small `τ`. This gives `μ_τ = (Φ_τ)_#μ₀` for small `τ`, and a finite number of steps covers
-`[0, T]`.
+Let `𝓔ᵟ` be the mollification of `𝓔[ρₜ]` in `x` at the length `δ`, and `bᵟ = (v, γ𝓔ᵟ)`. By Tau
+Ceti's lemmas `|bᵟ − b| ≤ Cδ^{1/2}`, and `bᵟ` is Lipschitz with a constant `C(1 + log(1/δ))`. For
+`ψ ∈ C_c^∞` solve the transport equation of `bᵟ` backwards from `ψ` at time `τ`. The solution is of
+class `C¹` in time and space by §2.2, and its support is compact, so after a cutoff in time it is a
+test function in the identity with end-point terms. Its derivative is at most `Cδ^{−Cτ}`, so the
+error `Cδ^{1/2 − Cτ}` tends to zero for small `τ`, and the flows of `bᵟ` converge uniformly to the
+flow of `b`. This gives `μ_τ = (Φ_τ)_#μ₀` for small `τ`, and a finite number of steps covers
+`[0, T]`. Tau Ceti has the same argument for a bounded field and measures with a density; here the
+field is unbounded in `v`, and `μ₀` need not have a density.
 
-*Needs:* §§1.1, 3.2; Mathlib `ConcaveOn.le_map_integral`; Tau Ceti `TauCeti.bihari`,
+*Needs:* §§1.1, 2.2, 3.2; Mathlib `ConcaveOn.le_map_integral`; Tau Ceti `TauCeti.bihari`,
 `TauCeti.exists_isFlowOn_of_logLipschitzWith`, `TauCeti.IsFlowOn.eqOn_of_logLipschitzWith`,
-`TauCeti.IsContinuityEquation`,
+`TauCeti.IsFlowOn.tendstoUniformlyOn_of_logLipschitzWith`,
+`TauCeti.lipschitzWith_normed_convolution_of_logLipschitzWith`,
+`TauCeti.dist_normed_convolution_le_of_logLipschitzWith`, `TauCeti.IsContinuityEquation`,
 `TauCeti.IsContinuityEquation.intervalIntegral_integral_fderiv_eq_sub`,
 `TauCeti.exists_isCoupling_eLpNorm_eq_wassersteinEDist_of_ne_top`,
 `TauCeti.wassersteinEDist_map_le_eLpNorm`.
@@ -530,14 +569,15 @@ the flow of the field of `ρ_{fⁿ}`. Each flow preserves volume, so the norms o
 §3.1 bounds the force by `CP²`. So `Pₙ₊₁(t) ≤ P₀ + C∫₀ᵗ Pₙ²`, and on a short interval all `Pₙ` are
 bounded by the solution of `P′ = CP²`. With §3.2 the derivatives satisfy
 `‖∇ρₙ₊₁(t)‖_∞ ≤ C exp(C∫₀ᵗ (1 + log⁺ ‖∇ρₙ‖_∞))`, which bounds them uniformly in `n`. The flows are
-then a Cauchy sequence by Grönwall's inequality, and the densities converge uniformly. §3.2 applied
-to differences, divided at a small radius, shows that `D𝓔[ρₙ]` converges uniformly, so the limit is
-of class `C¹`. For uniqueness on `S ∩ [0, ∞)` with `f₀ ≠ 0` divide by the mass and apply §3.3. For
-`f₀ = 0` the representation gives `f = 0`. For negative times `f(−t, x, −v)` is a classical solution
-on `−S`. For the continuation, the solution can be extended from any time `t < T` by a time that
-depends only on `B` and `f₀`.
+then a Cauchy sequence by Grönwall's inequality, and the densities converge uniformly and in `L¹`.
+The bound of the derivative in §3.2, applied to `ρₙ − ρₖ` with a small radius `r`, shows that
+`D𝓔[ρₙ]` converges uniformly, so the limit is of class `C¹` by §2.2. For uniqueness on `S ∩ [0, ∞)`
+with `f₀ ≠ 0` divide by the mass and apply §3.3. For `f₀ = 0` the representation gives `f = 0`. For
+negative times `f(−t, x, −v)` is a classical solution on `−S`. For the continuation, the solution
+can be extended from any time `t < T` by a time that depends only on `B` and `f₀`.
 
-*Needs:* §§2.1, 2.2, 3.1–3.3; FlowMatching §1.2; Mathlib `gronwallBound`.
+*Needs:* §§2.1, 2.2, 3.1–3.3; Mathlib `gronwallBound`; Tau Ceti
+`TauCeti.IsFlowOn.measurePreserving`.
 
 **Checks.**
 - `γ = 0`: `f(t, x, v) = f₀(x − tv, v)` and `P_f` is constant.
@@ -550,12 +590,13 @@ depends only on `B` and `f₀`.
 Let `f` be a classical solution on `S ∋ 0` with the initial value `f₀`.
 
 - **Volume and mass** (`IsVlasovPoissonSolutionOn.lintegral_comp`). `∫∫ G(f(t, x, v)) dx dv` is
-  constant for each measurable `G ≥ 0` with `G(0) = 0`.
+  constant for each measurable `G : ℝ → [0, ∞]`.
 - **Energy** (`IsVlasovPoissonSolutionOn.energy_eq`).
   `½∫∫ |v|²f dx dv + (γ/2)∫ |𝓔[ρ_f]|² dx` is constant.
 - **Momentum and angular momentum** (`IsVlasovPoissonSolutionOn.momentum_eq`,
   `IsVlasovPoissonSolutionOn.angularMomentum_eq`). `∫∫ v f dx dv` and, for each skew-adjoint linear
-  map `A`, `∫∫ ⟨Ax, v⟩f dx dv` are constant, and
+  map `A`, `∫∫ ⟨Ax, v⟩f dx dv` are constant.
+- **Centre of mass** (`IsVlasovPoissonSolutionOn.firstMoment_eq`).
   `∫∫ x f(t) dx dv = ∫∫ x f₀ dx dv + t∫∫ v f₀ dx dv`.
 
 *Proof route.* The first statement is the preservation of volume in §3.4. The derivative of the
@@ -647,17 +688,23 @@ against `f(t, z)` is at most `C/r` by §4.1.
   for `0 ≤ t < T`.
 - **Global classical solutions** (`existsUnique_isVlasovPoissonSolutionOn`). Let `γ ∈ ℝ` and let
   `f₀ ≥ 0` be of class `C¹` with compact support on `ℝ³ × ℝ³`. There is exactly one classical
-  solution on `[0, ∞)` with the initial value `f₀` ([P], [S]; [LP] has another proof, for data with
-  finite moments). With time reversal there is exactly one on `ℝ`.
+  solution on `ℝ` with the initial value `f₀`, and its restriction is the only one on `[0, ∞)` ([P],
+  [S]; [LP] has another proof, for data with finite moments).
+
+For periodic deviations from a homogeneous state Theorem 6.1 of [RR] has the exponent `2 + δ`, by
+the same division into three regions. The exponent `33/17` comes from the parameters in the route,
+and is not claimed to be optimal: for the growth of the solutions in the whole space see also [Ho].
+The Cauchy problem for the Vlasov–Poisson system is also treated in the book [Gl].
 
 *Proof route.* In §4.2 put `p = P^{4/11}`, `r = P^{16/33}` and `Δ = cpP^{−4/3}` with `P = P(t)`. The
-three terms are then `P^{16/33}`, `P^{16/33}(1 + log P)` and `CP^{16/33}`. So for `κ > 16/33`
-the velocity changes by at most `CP(t)^κ Δ` on an interval of length `Δ` that ends at `t`, if
-`Δ ≤ t`. Since `P` is nondecreasing, the admissible length at an earlier time is not smaller, and
-finitely many intervals cover `[0, t]` up to a first piece that is shorter than the admissible
-length. On this piece the force bound of §4.1 gives a change of at most `CP(t)^{4/11}`. Together
-`P(t) ≤ C + CP(t)^{4/11} + CtP(t)^κ`, hence `P(t) ≤ C(1 + t)^{1/(1 − κ)}`, and `1/(1 − 16/33) =
-33/17`. The continuation theorem of §3.4 gives the solution on `[0, ∞)`.
+three terms are then `P^{16/33}`, `P^{16/33}(1 + log P)` and `CP^{16/33}`. So for `κ > 16/33` the
+velocity changes by at most `CP(t)^κ Δ` on an interval of length `Δ` that ends at `t`, if `Δ ≤ t`.
+Since `P` is nondecreasing, the admissible length at an earlier time is not smaller, and finitely
+many intervals cover `[0, t]` up to a first piece that is shorter than the admissible length. On
+this piece the force bound of §4.1 gives a change of at most `CP(t)^{4/11}`. Together
+`P(t) ≤ C + CP(t)^{4/11} + CtP(t)^κ`, hence `P(t) ≤ C(1 + t)^{1/(1 − κ)}`, and
+`1/(1 − 16/33) = 33/17`. The continuation theorem of §3.4 gives the solution on `[0, ∞)`, and
+`f(−t, x, −v)` gives the negative times. Uniqueness is §3.4.
 
 *Needs:* §§3.4, 4.1, 4.2.
 
@@ -677,8 +724,10 @@ Let `f₀ ≥ 0` be of class `C¹` with compact support and `∫∫ f₀ dx dv =
 **Definition** (`softenedCoulombKernel`). For `ε > 0`,
 `K₃^ε(x) = x/(4π(|x|² + ε²)^{3/2})`, which is `−∇` of `1/(4π(|x|² + ε²)^{1/2})`.
 
-- **Lipschitz constant** (`lipschitzWith_softenedCoulombKernel`). `K₃^ε` is odd, smooth, and
-  Lipschitz with the constant `1/(4πε³)`.
+- **Regularity** (`softenedCoulombKernel_neg`, `contDiff_softenedCoulombKernel`). `K₃^ε` is odd and
+  smooth.
+- **Lipschitz constant** (`lipschitzWith_softenedCoulombKernel`). `K₃^ε` is Lipschitz with the
+  constant `1/(4πε³)`.
 - **Error** (`norm_softenedField_sub_le`). For `ρ ≥ 0` integrable and bounded,
   `‖K₃^ε ∗ ρ − K₃ ∗ ρ‖_∞ ≤ 2ε‖ρ‖_∞`.
 
@@ -703,6 +752,10 @@ is `2`.
 - **Rate** (`exists_norm_softenedFlow_sub_le`). For each `T > 0` there are `C`, `ε₀ > 0` and
   `θ ∈ (0, 1)` such that `‖Φₜ^ε(z) − Φₜ(z)‖ ≤ Cε^θ` for all `0 < ε ≤ ε₀`, `0 ≤ t ≤ T` and
   `z ∈ ℝ³ × ℝ³`. Hence `W₁((Φₜ^ε)_#μ₀, μₜ) ≤ Cε^θ`.
+
+This is an adaptation of Proposition 4.6 of [Laz]. There the charges are smeared out over a ball of
+radius `r`, and `W₂` of the two solutions is at most `r e^{Ct(|log r|^{1/2} + 1)}`. Here the force
+is softened, and the flows are compared in the supremum norm.
 
 *Proof route.* Let `η(t)` be the supremum of `‖Φₛ^ε(z) − Φₛ(z)‖` over `z` and `0 ≤ s ≤ t`. As long
 as `η ≤ 1`, the velocities on the support of `f₀ ∘ (Φₜ^ε)⁻¹` are at most `P(T) + 1`, so its density
@@ -740,19 +793,25 @@ the empirical measure at time `t` of the solution of
 
 - **Convergence** (`tendsto_wassersteinEDist_softenedParticle`). Let `wᴺ = W₁(μ₀ᴺ, μ₀) → 0`, and let
   `ε_N → 0` with `ε_N³ log(1/wᴺ) → ∞`. Then `sup_{0 ≤ t ≤ T} W₁(μₜ^{N,ε_N}, μₜ) → 0` for each `T`.
-  Such a sequence `ε_N` exists for every sequence of initial values with `wᴺ → 0`.
+- **Choice of the lengths.** For every sequence of initial values with `wᴺ → 0` there is a sequence
+  `ε_N → 0` with `ε_N³ log(1/wᴺ) → ∞`.
 - **Propagation of chaos** (`exists_tendsto_marginal_softenedParticle`). There is a sequence
   `ε_N → 0`, which depends on `f₀`, such that for independent initial values of law `μ₀` the law at
   time `t` of the first `k` particles converges weakly to `μₜ^{⊗k}`, for each `k` and each `t ≥ 0`.
 
+The corresponding result for smeared charges is Proposition 3.2 of [Laz], in `W₂` and with a radius
+that is a power of the initial distance. The condition on `ε_N` above is more restrictive, and it
+follows from Dobrushin's estimate alone.
+
 *Proof route.* The empirical measure is the solution of the mean-field equation of `γK₃^ε` by §1.4.
 Dobrushin's estimate compares it with `(Φₜ^ε)_#μ₀`, and §5.2 compares this with `μₜ`. In the second
 statement the logarithm of the first term is at most `T + |γ|T/(2πε_N³) − log(1/wᴺ)`, which tends to
-`−∞`. The choice `ε_N = (log(1/wᴺ))^{−1/6}` is possible; here `wᴺ > 0`, since `μ₀` has a density.
-For the last statement choose `ε_N → 0` such that `exp(N′/ε_N³)` times the expectation of `wᴺ` tends
-to zero for a sequence `N′ → ∞`, and conclude as in §1.5.
+`−∞`. For the lengths take `ε_N = (log(1/wᴺ))^{−1/6}` for large `N`; here `wᴺ > 0`, since `μ₀` has a
+density. For the last statement choose `ε_N → 0` such that `exp(N′/ε_N³)` times the expectation of
+`wᴺ` tends to zero for a sequence `N′ → ∞`, and conclude as in §1.5.
 
-*Needs:* §§1.3–1.5, 5.1, 5.2; CoulombAndRieszGases §2.2.
+*Needs:* §§1.3–1.5, 5.1, 5.2; CoulombAndRieszGases §2.2; Tau Ceti
+`TauCeti.wassersteinEDist_triangle`.
 
 **Checks.**
 - `L₁ + L₂ = 2L = |γ|/(2πε³)` if `L ≥ 1`.
@@ -780,27 +839,28 @@ the following.
 
 - Linear continuity equations, flows of given fields and Liouville's formula are FlowMatching,
   Layer 1, and OptimalTransport §8.7, as is the Wasserstein distance (OptimalTransport, Layer 3).
+  For Liouville's formula and the flows of log-Lipschitz fields Tau Ceti's `Dynamics/Flow` is used.
 - Equilibrium measures, Gibbs measures and their limits for Coulomb and Riesz interactions, and the
   theorem that connects empirical measures and marginals, are CoulombAndRieszGases.
 - Potential theory of the Newtonian kernel is Tau Ceti's `Analysis/PDE/FundamentalSolution`, and
   Gauss's law and the field of radial densities are NewtonianPotentialAndKelvinTransform, Layer 4.
   The estimates of §§3.1 and 3.2 are for the gradient, in the norms that the kinetic equation uses.
-- Solutions of the Euler equations with bounded vorticity are IncompressibleFluids §6.5.
+- Solutions of the Euler equations with bounded vorticity are IncompressibleFluids §6.5, and the
+  log-Lipschitz bound of the planar Biot–Savart kernel is §6.2 there. §§3.2 and 3.3 are the
+  counterparts for the Coulomb kernel in `ℝ³` and for an equation of second order.
 - Collisions: HardSphereDynamicsAndKineticLimits for the Boltzmann equation and its derivation, and
   KineticHypocoercivity for the return to equilibrium.
 
 Not treated: Landau damping and other large-time asymptotics; periodic domains and neutralizing
 backgrounds; the Vlasov–Maxwell system; collision operators; dimensions other than three for the
 Coulomb force; particle systems with noise; and the particle approximation with a softening that is
-a power of `N`, for which see [Laz], and [HJ] for forces with a weaker singularity.
+a power of `N`, for which see [Laz] and [LzP], and [HJ] for forces with a weaker singularity.
 
 ## Exact supplier contracts
 
 ### From Mathlib
 
 - `ODE_solution_unique_of_mem_Icc_right`, `gronwallBound` (§§1.1, 1.3, 3.4).
-- `MeasureTheory.MeasurePreserving`, `MeasureTheory.Measure.withDensity`,
-  `MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul` (§2.1).
 - `HasStrictFDerivAt.to_localInverse` (§2.2), `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg`
   (§3.1).
 - `hasFDerivAt_integral_of_dominated_of_fderiv_le`,
@@ -823,20 +883,38 @@ a power of `N`, for which see [Laz], and [HJ] for forces with a weaker singulari
   `TauCeti.Probability.empiricalMeasureOfFintype` (§§1.4, 5.3).
 - `Dynamics/Flow/TimeDependent`: the flow of a time-dependent Lipschitz field,
   `TauCeti.timeDependentFlow` (§1.1).
+- `Dynamics/Flow/Interval`: the flow of a `C¹` field is of class `C¹` in space, with the linearized
+  equation, `TauCeti.IsFlowOn.differentiable`, `TauCeti.IsFlowOn.hasDerivWithinAt_fderiv`,
+  `TauCeti.IsFlowOn.continuousOn_fderiv` (§2.2).
+- `Dynamics/Flow/Volume`: Liouville's formula, `TauCeti.IsFlowOn.det_fderiv` (§2.2), and the
+  preservation of volume, `TauCeti.IsFlowOn.measurePreserving` (§§2.1, 3.4).
+  `MeasureTheory/Measure/UniformLimit`: `MeasureTheory.MeasurePreserving.of_tendstoUniformly`
+  (§2.1).
 - `MeasureTheory/OptimalTransport/ContinuityEquation/Basic`, `…/Flow` and `…/Endpoint`:
   `TauCeti.IsContinuityEquation`, `TauCeti.IsFlowOn.isContinuityEquation_map` and the identity with
-  end-point terms (§§1.2, 3.3).
-- `Dynamics/Flow/LogLipschitz` and `Analysis/ODE/Gronwall/Bihari`: flows of log-Lipschitz fields and
-  Osgood's lemma (§§3.3, 5.2).
-- `Analysis/PDE/FundamentalSolution/Euclidean/Basic` and `…/Potential`: the Newtonian kernel, its
-  derivative, and the potential of a smooth density with compact support (§§3.1, 3.2).
+  end-point terms, `TauCeti.IsContinuityEquation.intervalIntegral_integral_fderiv_eq_sub`
+  (§§1.2, 3.3).
+- `MeasureTheory/OptimalTransport/Wasserstein`: an optimal coupling,
+  `TauCeti.exists_isCoupling_eLpNorm_eq_wassersteinEDist_of_ne_top` (§3.3).
+- `Topology/MetricSpace/LogLipschitz`: `TauCeti.LogLipschitzWith` (§3.2).
+  `Dynamics/Flow/LogLipschitz`: `TauCeti.exists_isFlowOn_of_logLipschitzWith`,
+  `TauCeti.IsFlowOn.eqOn_of_logLipschitzWith` (§3.3),
+  `TauCeti.IsFlowOn.tendstoUniformlyOn_of_logLipschitzWith` (§§2.1, 3.3).
+- `Analysis/Calculus/BumpFunction/LogLipschitz`: mollification of log-Lipschitz fields,
+  `TauCeti.lipschitzWith_normed_convolution_of_logLipschitzWith`,
+  `TauCeti.dist_normed_convolution_le_of_logLipschitzWith` (§3.3).
+- `Analysis/ODE/Gronwall/Bihari`: Osgood's lemma, `TauCeti.bihari` (§§3.3, 5.2).
+- `Analysis/PDE/FundamentalSolution/Euclidean/Basic` and `…/Potential`: the Newtonian kernel
+  `TauCeti.newtonianKernel`, its derivative `TauCeti.hasFDerivAt_newtonianKernel`, and the potential
+  of a smooth density with compact support, `TauCeti.laplacian_newtonianKernel_convolution`
+  (§§3.1, 3.2), `TauCeti.norm_newtonianKernel_convolution_le` and
+  `TauCeti.norm_fderiv_newtonianKernel_convolution_le` (§3.1).
 
 ### From other roadmaps
 
 - FlowMatching §1.4: a weakly continuous solution of the continuity equation of a field that is
   continuous in time and Lipschitz in space is the pushforward of its initial value by the flow
-  (§1.2). FlowMatching §1.2: the flow of a `C¹` field is of class `C¹` in space, with the linearized
-  equation and the determinant of the derivative (§§2.1, 2.2, 3.4).
+  (§1.2).
 - CoulombAndRieszGases §2.2: for exchangeable laws on `E^N`, with `E` Polish, convergence in
   probability of the empirical measures to a deterministic measure implies weak convergence of the
   marginals to its powers (§§1.5, 5.3).
@@ -845,13 +923,14 @@ a power of `N`, for which see [Laz], and [HJ] for forces with a weaker singulari
 
 - J. K. Miller,
   [Vlasov_Meanfield_Formalization](https://github.com/Hydrodynamical/Vlasov_Meanfield_Formalization)
-  at commit `16d4353` (Lean 4, Apache 2.0; described in [M]), proves
-  without `sorry` well-posedness of the Vlasov equation with a Lipschitz gradient force on Euclidean
-  space for data with a finite first moment, Dobrushin's estimate and the mean-field limit, with its
-  own definition of `W₁` by duality. It also proves, for `W` of class `C²` and on a short time
-  interval, that weak solutions with a regular force field are given by the flow. This overlaps with
-  §§1.1–1.4 and 2.1. The targets here are for a general kernel on a normed space, for both
-  directions of time, and use the Wasserstein distance and the continuity equation of Tau Ceti.
+  at commit `16d4353` (Lean 4, Apache 2.0; described in [M]), proves without `sorry` well-posedness
+  of the Vlasov equation with a Lipschitz gradient force on Euclidean space for data with a finite
+  first moment, Dobrushin's estimate and the mean-field limit, with its own definitions of `W₁`, by
+  duality and by couplings, and the theorem that they agree. It also proves, for `W` of class `C²`
+  and on a short time interval, that weak solutions with a regular force field are given by the
+  flow. This overlaps with §§1.1–1.4 and 2.1. The targets here are for a general kernel on a normed
+  space, for both directions of time, and use the Wasserstein distance and the continuity equation
+  of Tau Ceti.
 - J. Bedrossian, *LandauDamping-Public* (Lean 4; described in [B]), proves nonlinear Landau damping
   for the Vlasov–Poisson equations on the torus. This subject is not treated here.
 - lean-plasma (B. Braams, Lean 4, Apache 2.0) proves without `sorry` that the flow of a field with
@@ -866,15 +945,25 @@ a power of `N`, for which see [Laz], and [HJ] for forces with a weaker singulari
 
 - [B] J. Bedrossian, *Formalization of Landau damping in the Vlasov–Poisson equations in Lean*,
   arXiv:2609.16801 (2026).
+- [CISS] G. Crippa, M. Inversi, C. Saffirio and G. Stefani, *Existence and stability of weak
+  solutions of the Vlasov–Poisson system in localized Yudovich spaces*, arXiv:2306.00523v1 (2023).
 - [D] R. L. Dobrushin, *Vlasov equations*, Functional Analysis and Its Applications 13 (1979),
   115–123.
 - [G] F. Golse, *On the dynamics of large particle systems in the mean field limit*,
   arXiv:1301.5494v1 (2013). The numbers are those of this version.
+- [Gl] R. T. Glassey, *The Cauchy Problem in Kinetic Theory*, Society for Industrial and Applied
+  Mathematics, 1996.
 - [HJ] M. Hauray and P.-E. Jabin, *Propagation of chaos for particles approximations of Vlasov
   equations with singular forces*, arXiv:1107.3821.
+- [HM] T. Holding and E. Miot, *Uniqueness and stability for the Vlasov–Poisson system with spatial
+  density in Orlicz spaces*, arXiv:1703.03046v1 (2017).
+- [Ho] E. Horst, *On the asymptotic growth of the solutions of the Vlasov–Poisson system*, Math.
+  Methods Appl. Sci. 16 (1993), 75–85.
 - [L] G. Loeper, *Uniqueness of the solution to the Vlasov–Poisson system with bounded density*,
   J. Math. Pures Appl. (9) 86 (2006), 68–79; arXiv:math/0504140.
-- [Laz] D. Lazarovici and P. Pickl, *A mean field limit for the Vlasov–Poisson system*, Arch.
+- [Laz] D. Lazarovici, *The Vlasov–Poisson dynamics as the mean field limit of extended charges*,
+  arXiv:1502.07047v3 (2015).
+- [LzP] D. Lazarovici and P. Pickl, *A mean field limit for the Vlasov–Poisson system*, Arch.
   Ration. Mech. Anal. 225 (2017), 1201–1231; arXiv:1502.04608.
 - [LP] P.-L. Lions and B. Perthame, *Propagation of moments and regularity for the 3-dimensional
   Vlasov–Poisson system*, Invent. Math. 105 (1991), 415–430.

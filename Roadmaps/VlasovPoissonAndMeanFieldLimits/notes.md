@@ -26,7 +26,11 @@ Working notes, not part of the submission. Draft of 1 January 2027.
   Proposition 1.3.3, with (HK1) and (HK2). Loeper, Theorem 1.1 and Proposition 3.1. Rein–Rendall,
   Lemma 4.2, Theorem 4.5 and the proof of Theorem 6.1 (arXiv version, no page numbers used).
   Lazarovici–Pickl, Theorems 3.1, 4.2 and 4.4.
-- Not read: Dobrushin 1979, Pfaffelmoser 1992, Schaeffer 1991, Lions–Perthame 1991. They are cited
+- Statements read, proofs not checked: Holding–Miot, arXiv:1703.03046v1, Theorem 1.1, Remark 1.7 and
+  (2.6). Crippa–Inversi–Saffirio–Stefani, arXiv:2306.00523v1, Theorem 1.6. Lazarovici,
+  arXiv:1502.07047v3, Propositions 3.2 and 4.6.
+- Not read: Dobrushin 1979, Pfaffelmoser 1992, Schaeffer 1991, Lions–Perthame 1991, Glassey 1996,
+  Horst 1993 (the last two with bibliographic data from Crossref). They are cited
   without a locator, for what Rein–Rendall, Golse and Lazarovici–Pickl say about them. Volume and
   page numbers were taken from the bibliographies of these papers and should be checked.
 - Rein–Rendall appeared in Arch. Rational Mech. Anal.; the volume was not verified, so the README
@@ -37,8 +41,9 @@ Working notes, not part of the submission. Draft of 1 January 2027.
 - §1.1 without antisymmetry, with two constants and for a Lipschitz kernel. Golse assumes `C¹` and
   antisymmetric; his proof does not use the latter.
 - §1.5 with a first moment only. The qualitative limit follows from Varadarajan's theorem.
-- §3.3: the stability estimate in `W₁`. Loeper proves uniqueness with `W₂`; the present argument is
-  the one known from bounded vorticity. The step from weak solutions to the flow by mollification
+- §3.3: the stability estimate in `W₁`, in the form given by Osgood's lemma. Published forms are
+  Theorem 1.6 of Crippa–Inversi–Saffirio–Stefani and Theorem 1.1 of Holding–Miot, whose Remark 1.7 is
+  stronger for bounded densities. The argument is the one known from bounded vorticity. The step from weak solutions to the flow by mollification
   on short time steps is written out here because the field is unbounded in `v`.
 - §4.3: the exponent `33/17`. Rein–Rendall have other exponents in their setting, so it was derived
   again for the whole space: the terms `4α/3`, `β` and `4/3 − α − β` are equal for `α = 4/11` and
@@ -66,3 +71,17 @@ An independent AI review of the draft was made on 1 January 2027. Corrected afte
   constant in §5.3 for `γ = 0`; and the description of Miller's theorem on weak solutions.
 
 It confirmed the three-region argument of §4.2 and the exponents of §4.3.
+
+## Second review
+
+A second AI review was made on 1 January 2027, with these changes:
+
+- §§3.1 and 3.2 are for densities of either sign (`densityField`), since the routes of §§3.2 and 3.4
+  apply the bounds to differences. The bound of `D𝓔[ρ]` has a free radius `r`.
+- Liouville's formula, the regularity of flows and the mollification lemmas are taken from Tau Ceti;
+  FlowMatching §1.2 is no longer a supplier.
+- Conclusions that were missing from the Lean theorems were added there or moved to bullets without a
+  Lean name. `HasDensityBoundOn` was written out.
+- Sources for §§3.3, 5.2 and 5.3.
+
+Open: the locator of §4.3 in Schaeffer 1991, and the message to Joseph Miller.

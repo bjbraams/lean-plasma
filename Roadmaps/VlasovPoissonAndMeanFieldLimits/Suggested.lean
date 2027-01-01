@@ -1,8 +1,11 @@
 import Mathlib
-import TauCeti.Analysis.PDE.FundamentalSolution.Euclidean.Potential
+import TauCeti.Analysis.Calculus.BumpFunction.LogLipschitz
 import TauCeti.Analysis.ODE.Gronwall.Bihari
+import TauCeti.Analysis.PDE.FundamentalSolution.Euclidean.Potential
 import TauCeti.Dynamics.Flow.LogLipschitz
 import TauCeti.Dynamics.Flow.TimeDependent
+import TauCeti.Dynamics.Flow.Volume
+import TauCeti.MeasureTheory.Measure.UniformLimit
 import TauCeti.MeasureTheory.OptimalTransport.ContinuityEquation.Endpoint
 import TauCeti.MeasureTheory.OptimalTransport.ContinuityEquation.Flow
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Empirical
@@ -82,6 +85,8 @@ variable [FiniteDimensional ℝ Z] [BorelSpace Z] {K : Z → Z → Z} {L₁ L₂
 #check @gronwallBound
 #check @TauCeti.ofReal_integral_sub_integral_le_wassersteinEDist_one
 #check @TauCeti.timeDependentFlow
+#check @TauCeti.HasFiniteMoment
+#check @TauCeti.wassersteinEDist_triangle
 
 /-- The velocity is Lipschitz in the position. -/
 theorem lipschitzWith_meanFieldVelocity (hK : IsLipschitzKernel K L₁ L₂)
@@ -112,6 +117,12 @@ theorem IsMeanFieldFlowOn.comp (hK : IsLipschitzKernel K L₁ L₂)
     (hΨ : IsMeanFieldFlowOn K (μ₀.map (Φ s)) Ψ univ) (t : ℝ) : Φ (s + t) = Ψ t ∘ Φ s := by
   sorry
 
+/-- Each time map of the mean-field flow is a homeomorphism. -/
+theorem IsMeanFieldFlowOn.exists_homeomorph (hK : IsLipschitzKernel K L₁ L₂)
+    (hμ : TauCeti.HasFiniteMoment 1 μ₀) (hΦ : IsMeanFieldFlowOn K μ₀ Φ univ) (t : ℝ) :
+    ∃ e : Z ≃ₜ Z, ⇑e = Φ t := by
+  sorry
+
 /-! ### 1.2 Solutions as curves of measures -/
 
 #check @TauCeti.IsContinuityEquation
@@ -123,10 +134,11 @@ theorem IsMeanFieldFlowOn.isMeanFieldSolutionOn (hK : IsLipschitzKernel K L₁ L
     IsMeanFieldSolutionOn K (fun t ↦ μ₀.map (Φ t)) a b := by
   sorry
 
-/-- Every solution is the image of its initial value under the mean-field flow. -/
-theorem IsMeanFieldSolutionOn.eq_map {μ : ℝ → Measure Z} {T : ℝ}
-    (hK : IsLipschitzKernel K L₁ L₂) (hμ : IsMeanFieldSolutionOn K μ 0 T)
-    (hΦ : IsMeanFieldFlowOn K (μ 0) Φ (Icc 0 T)) {t : ℝ} (ht : t ∈ Icc 0 T) :
+/-- Every solution on an interval that contains the time zero is the image of its value at zero
+under the mean-field flow. -/
+theorem IsMeanFieldSolutionOn.eq_map {μ : ℝ → Measure Z} {a b : ℝ}
+    (hK : IsLipschitzKernel K L₁ L₂) (hμ : IsMeanFieldSolutionOn K μ a b) (h0 : 0 ∈ Icc a b)
+    (hΦ : IsMeanFieldFlowOn K (μ 0) Φ (Icc a b)) {t : ℝ} (ht : t ∈ Icc a b) :
     μ t = (μ 0).map (Φ t) := by
   sorry
 
@@ -169,11 +181,14 @@ theorem exists_isParticleSolutionOn {ι : Type*} [Fintype ι] (hK : IsLipschitzK
     (z₀ : ι → Z) : ∃! z : ℝ → ι → Z, z 0 = z₀ ∧ IsParticleSolutionOn K z univ := by
   sorry
 
-/-- The particles follow the mean-field flow of their empirical measure. -/
+/-- The particles follow the mean-field flow of their empirical measure, and the empirical measure
+is transported by this flow. -/
 theorem IsParticleSolutionOn.eq_flow {ι : Type*} [Fintype ι] [Nonempty ι]
     (hK : IsLipschitzKernel K L₁ L₂) {z : ℝ → ι → Z} (hz : IsParticleSolutionOn K z univ)
     (hΦ : IsMeanFieldFlowOn K (empiricalMeasureOfFintype (z 0) : Measure Z) Φ univ)
-    (t : ℝ) (i : ι) : z t i = Φ t (z 0 i) := by
+    (t : ℝ) : (∀ i, z t i = Φ t (z 0 i)) ∧
+      (empiricalMeasureOfFintype (z t) : Measure Z) =
+        (empiricalMeasureOfFintype (z 0) : Measure Z).map (Φ t) := by
   sorry
 
 /-- **The mean-field limit.** -/
@@ -200,15 +215,14 @@ theorem ae_tendsto_wassersteinEDist_empirical {Ω : Type*} [MeasurableSpace Ω] 
 
 #check @ProbabilityTheory.strong_law_Lp
 
-/-- The expected distance to the solution is controlled by the one at the initial time. -/
-theorem lintegral_wassersteinEDist_empirical_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    (hK : IsLipschitzKernel K L₁ L₂) (hμ : TauCeti.HasFiniteMoment 1 μ₀)
-    (hΦ : IsMeanFieldFlowOn K μ₀ Φ univ) {N : ℕ} {z : Ω → ℝ → Fin (N + 1) → Z}
-    (hz : ∀ ω, IsParticleSolutionOn K (z ω) univ) (t : ℝ) :
-    ∫⁻ ω, TauCeti.wassersteinEDist 1
-        (empiricalMeasureOfFintype (z ω t) : Measure Z) (μ₀.map (Φ t)) ∂P ≤
-      ENNReal.ofReal (Real.exp ((L₁ + L₂) * |t|)) * ∫⁻ ω, TauCeti.wassersteinEDist 1
-        (empiricalMeasureOfFintype (z ω 0) : Measure Z) μ₀ ∂P := by
+/-- For independent initial values the expected distance to the solution tends to zero. -/
+theorem tendsto_lintegral_wassersteinEDist_empirical {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} (hK : IsLipschitzKernel K L₁ L₂) (hμ : TauCeti.HasFiniteMoment 1 μ₀)
+    (hΦ : IsMeanFieldFlowOn K μ₀ Φ univ) {Y : ℕ → Ω → Z} (hindep : iIndepFun Y P)
+    (hY : ∀ i, HasLaw (Y i) μ₀ P) {z : (N : ℕ) → Ω → ℝ → Fin (N + 1) → Z}
+    (hz : ∀ N ω, IsParticleSolutionOn K (z N ω) univ) (h0 : ∀ N ω i, z N ω 0 i = Y i ω) (t : ℝ) :
+    Tendsto (fun N ↦ ∫⁻ ω, TauCeti.wassersteinEDist 1
+      (empiricalMeasureOfFintype (z N ω t) : Measure Z) (μ₀.map (Φ t)) ∂P) atTop (𝓝 0) := by
   sorry
 
 /-- **Propagation of chaos.** For independent initial values, the joint law at the time `t` of the
@@ -244,6 +258,10 @@ variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {F : E →
   {μ₀ : Measure (E × E)} [IsProbabilityMeasure μ₀] {Φ : ℝ → E × E → E × E}
 
 /-! ### 2.1 The flow on phase space -/
+
+#check @TauCeti.IsFlowOn.measurePreserving
+#check @TauCeti.IsFlowOn.tendstoUniformlyOn_of_logLipschitzWith
+#check @MeasureTheory.MeasurePreserving.of_tendstoUniformly
 
 /-- The kernel on phase space is Lipschitz if the force is. -/
 theorem isLipschitzKernel_vlasovKernel (hF : LipschitzWith L F) :
@@ -293,6 +311,14 @@ theorem vlasovFlow_galilean (hF : LipschitzWith L F) (hμ : TauCeti.HasFiniteMom
 
 /-! ### 2.2 Classical solutions -/
 
+#check @TauCeti.IsFlowOn.differentiable
+#check @TauCeti.IsFlowOn.hasDerivWithinAt_fderiv
+#check @TauCeti.IsFlowOn.continuousOn_fderiv
+#check @TauCeti.IsFlowOn.det_fderiv
+#check @HasStrictFDerivAt.to_localInverse
+#check @hasFDerivAt_integral_of_dominated_of_fderiv_le
+#check @integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+
 /-- The flow of a field with a continuous bounded derivative in space, and the inverse of the flow,
 are of class `C¹` in time and space. -/
 theorem contDiffOn_flow {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
@@ -325,6 +351,14 @@ structure IsPhaseTransportOn (b : ℝ → E → E) (f : ℝ → E × E → ℝ) 
   support_subset : ∀ J ⊆ S, IsCompact J → ∃ B : ℝ, ∀ t ∈ J, ∀ z, f t z ≠ 0 → ‖z‖ ≤ B
   transport : ∀ t ∈ S, ∀ z : E × E,
     derivWithin (f · z) S t + fderiv ℝ (f t) z (z.2, b t z.1) = 0
+
+/-- The velocity moments of `f` are of class `C¹` in time and space. The density, the current and
+the stress are the cases `g v = 1`, `g v = v` and `g v = ⟪e, v⟫ • v`. -/
+theorem IsPhaseTransportOn.contDiffOn_moment {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    [CompleteSpace G] {b : ℝ → E → E} {f : ℝ → E × E → ℝ} {S : Set ℝ} (hS : S.OrdConnected)
+    (hS' : S.Nontrivial) (hf : IsPhaseTransportOn b f S) {g : E → G} (hg : Continuous g) :
+    ContDiffOn ℝ 1 (fun p : ℝ × E ↦ ∫ v, f p.1 (p.2, v) • g v) (S ×ˢ univ) := by
+  sorry
 
 /-- The balance of mass. -/
 theorem hasDerivAt_density_add_div_current {b : ℝ → E → E} {f : ℝ → E × E → ℝ} {S : Set ℝ}
@@ -411,9 +445,21 @@ def coulombKernel (x : E3) : E3 :=
 def coulombField (ρ : Measure E3) (x : E3) : E3 :=
   ∫ y, coulombKernel (x - y) ∂ρ
 
+/-- The field of a density, which may take both signs. -/
+def densityField (ρ : E3 → ℝ) (x : E3) : E3 :=
+  ∫ y, ρ y • coulombKernel (x - y)
+
 /-- The measure on `ℝ³` with the density `ρ`. -/
 def densityMeasure (ρ : E3 → ℝ) : Measure E3 :=
   volume.withDensity fun x ↦ ENNReal.ofReal (ρ x)
+
+/-- For a nonnegative density the field is that of the measure with this density. -/
+theorem coulombField_densityMeasure {ρ : E3 → ℝ} (hρ : Integrable ρ) (h0 : ∀ x, 0 ≤ ρ x) :
+    coulombField (densityMeasure ρ) = densityField ρ := by
+  funext x
+  rw [coulombField, densityMeasure, densityField,
+    integral_withDensity_eq_integral_toReal_smul₀ hρ.aemeasurable.ennreal_ofReal (by simp)]
+  simp [ENNReal.toReal_ofReal, h0]
 
 /-- The modulus of continuity `r (1 - log r)` for `r ≤ 1`, continued by the constant one. -/
 def logModulus (r : ℝ) : ℝ :=
@@ -433,69 +479,70 @@ theorem hasGradientAt_newtonianKernel {x : E3} (hx : x ≠ 0) :
 #check @TauCeti.norm_newtonianKernel_convolution_le
 #check @MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg
 
-/-- The uniform bound of the field by the mass `q` and the bound `M` of the density. -/
-theorem norm_coulombField_le {ρ : E3 → ℝ} {M : ℝ} (hρ : Integrable ρ) (h0 : ∀ x, 0 ≤ ρ x)
-    (hM : ∀ x, ρ x ≤ M) (x : E3) :
-    ‖coulombField (densityMeasure ρ) x‖ ≤
-      (3 / (4 * Real.pi) * ∫ y, ρ y) ^ (1 / 3 : ℝ) * M ^ (2 / 3 : ℝ) := by
+/-- The uniform bound of the field by the norms of the density in `L¹` and `L^∞`. -/
+theorem norm_coulombField_le {ρ : E3 → ℝ} {M : ℝ} (hρ : Integrable ρ) (hM : ∀ x, |ρ x| ≤ M)
+    (x : E3) :
+    ‖densityField ρ x‖ ≤ (3 / (4 * Real.pi) * ∫ y, |ρ y|) ^ (1 / 3 : ℝ) * M ^ (2 / 3 : ℝ) := by
   sorry
 
 /-- The bound of the field with the norm in `L^{5/3}`. -/
 theorem norm_coulombField_le_five_thirds :
-    ∃ C : ℝ, ∀ (ρ : E3 → ℝ) (M : ℝ), Integrable ρ → (∀ x, 0 ≤ ρ x) → (∀ x, ρ x ≤ M) → ∀ x,
-      ‖coulombField (densityMeasure ρ) x‖ ≤
-        C * (∫ y, ρ y ^ (5 / 3 : ℝ)) ^ (1 / 3 : ℝ) * M ^ (4 / 9 : ℝ) := by
+    ∃ C : ℝ, ∀ (ρ : E3 → ℝ) (M : ℝ), Integrable ρ → (∀ x, |ρ x| ≤ M) → ∀ x,
+      ‖densityField ρ x‖ ≤
+        C * (∫ y, |ρ y| ^ (5 / 3 : ℝ)) ^ (1 / 3 : ℝ) * M ^ (4 / 9 : ℝ) := by
   sorry
 
 /-- The uniform bound of the Newtonian potential. -/
 theorem newtonianConvolution_le :
-    ∃ C : ℝ, ∀ ρ : E3 → ℝ, Integrable ρ → Integrable (fun x ↦ ρ x ^ (5 / 3 : ℝ)) →
-      (∀ x, 0 ≤ ρ x) → ∀ x,
-      ∫ y, TauCeti.newtonianKernel 3 (x - y) * ρ y ≤
-        C * (∫ y, ρ y) ^ (1 / 6 : ℝ) * (∫ y, ρ y ^ (5 / 3 : ℝ)) ^ (1 / 2 : ℝ) := by
+    ∃ C : ℝ, ∀ ρ : E3 → ℝ, Integrable ρ → Integrable (fun x ↦ |ρ x| ^ (5 / 3 : ℝ)) → ∀ x,
+      |∫ y, TauCeti.newtonianKernel 3 (x - y) * ρ y| ≤
+        C * (∫ y, |ρ y|) ^ (1 / 6 : ℝ) * (∫ y, |ρ y| ^ (5 / 3 : ℝ)) ^ (1 / 2 : ℝ) := by
   sorry
 
 /-- The energy of the field is the double integral with the Newtonian kernel. -/
 theorem integral_normSq_coulombField {ρ : E3 → ℝ} {M : ℝ} (hρ : Integrable ρ)
-    (h0 : ∀ x, 0 ≤ ρ x) (hM : ∀ x, ρ x ≤ M) :
-    Integrable (fun x ↦ ‖coulombField (densityMeasure ρ) x‖ ^ 2) ∧
-      ∫ x, ‖coulombField (densityMeasure ρ) x‖ ^ 2 =
+    (hM : ∀ x, |ρ x| ≤ M) :
+    Integrable (fun x ↦ ‖densityField ρ x‖ ^ 2) ∧
+      ∫ x, ‖densityField ρ x‖ ^ 2 =
         ∫ x, ∫ y, TauCeti.newtonianKernel 3 (x - y) * ρ x * ρ y := by
   sorry
 
 /-! ### 3.2 Modulus of continuity and regularity -/
 
 #check @TauCeti.LogLipschitzWith
+#check @HasCompactSupport.contDiff_convolution_right
+#check @hasDerivAt_integral_of_dominated_loc_of_deriv_le
 
 /-- The average of a difference of the kernel over a bounded density. -/
 theorem lintegral_mul_norm_coulombKernel_sub_le :
-    ∃ C : ℝ, ∀ (ρ : E3 → ℝ) (M : ℝ), Integrable ρ → (∀ x, 0 ≤ ρ x) → (∀ x, ρ x ≤ M) →
-      ∀ a b : E3, ∫⁻ x, ENNReal.ofReal (ρ x * ‖coulombKernel (x - a) - coulombKernel (x - b)‖) ≤
-        ENNReal.ofReal (C * ((∫ y, ρ y) + M) * logModulus ‖a - b‖) := by
+    ∃ C : ℝ, ∀ (ρ : E3 → ℝ) (M : ℝ), Integrable ρ → (∀ x, |ρ x| ≤ M) →
+      ∀ a b : E3, ∫⁻ x, ENNReal.ofReal (|ρ x| * ‖coulombKernel (x - a) - coulombKernel (x - b)‖) ≤
+        ENNReal.ofReal (C * ((∫ y, |ρ y|) + M) * logModulus ‖a - b‖) := by
   sorry
 
-/-- The field of a bounded density is log-Lipschitz. -/
+/-- The field of a bounded density has the modulus of continuity `logModulus`. In particular it is
+log-Lipschitz. -/
 theorem logLipschitzWith_coulombField :
-    ∃ C : ℝ≥0, ∀ (ρ : E3 → ℝ) (M : ℝ), Integrable ρ → (∀ x, 0 ≤ ρ x) → (∀ x, ρ x ≤ M) →
-      TauCeti.LogLipschitzWith (C * ((∫ y, ρ y) + M).toNNReal)
-        (coulombField (densityMeasure ρ)) := by
+    ∃ C : ℝ≥0, ∀ (ρ : E3 → ℝ) (M : ℝ), Integrable ρ → (∀ x, |ρ x| ≤ M) →
+      (∀ a b, ‖densityField ρ a - densityField ρ b‖ ≤
+        C * ((∫ y, |ρ y|) + M) * logModulus ‖a - b‖) ∧
+      TauCeti.LogLipschitzWith (C * ((∫ y, |ρ y|) + M).toNNReal) (densityField ρ) := by
   sorry
 
-/-- The field of a density of class `C¹` with compact support is of class `C¹`, and its divergence
-is the density. -/
-theorem contDiff_coulombField {ρ : E3 → ℝ} (hρ : ContDiff ℝ 1 ρ) (hc : HasCompactSupport ρ)
-    (h0 : ∀ x, 0 ≤ ρ x) :
-    ContDiff ℝ 1 (coulombField (densityMeasure ρ)) ∧
-      ∀ x, LinearMap.trace ℝ E3 (fderiv ℝ (coulombField (densityMeasure ρ)) x).toLinearMap =
-        ρ x := by
+/-- The field of a density of class `C¹` with compact support is of class `C¹`, its divergence is
+the density, and its derivative is symmetric. -/
+theorem contDiff_coulombField {ρ : E3 → ℝ} (hρ : ContDiff ℝ 1 ρ) (hc : HasCompactSupport ρ) :
+    ContDiff ℝ 1 (densityField ρ) ∧
+      (∀ x, LinearMap.trace ℝ E3 (fderiv ℝ (densityField ρ) x).toLinearMap = ρ x) ∧
+      ∀ x u w, ⟪fderiv ℝ (densityField ρ) x u, w⟫ = ⟪u, fderiv ℝ (densityField ρ) x w⟫ := by
   sorry
 
-/-- The logarithmic bound of the derivative of the field. -/
+/-- The bound of the derivative of the field, with a radius `r` that may be chosen. -/
 theorem norm_fderiv_coulombField_le :
     ∃ C : ℝ, ∀ (ρ : E3 → ℝ) (M M' : ℝ), ContDiff ℝ 1 ρ → HasCompactSupport ρ →
-      (∀ x, 0 ≤ ρ x) → (∀ x, ρ x ≤ M) → (∀ x, ‖fderiv ℝ ρ x‖ ≤ M') → ∀ x,
-      ‖fderiv ℝ (coulombField (densityMeasure ρ)) x‖ ≤
-        C * (1 + (∫ y, ρ y) + M * (1 + Real.posLog M')) := by
+      (∀ x, |ρ x| ≤ M) → (∀ x, ‖fderiv ℝ ρ x‖ ≤ M') → ∀ r ∈ Ioc (0 : ℝ) 1, ∀ x,
+      ‖fderiv ℝ (densityField ρ) x‖ ≤
+        C * ((∫ y, |ρ y|) + M * (1 + Real.log r⁻¹) + r * M') := by
   sorry
 
 /-! ### 3.3 Stability and uniqueness for bounded densities -/
@@ -506,15 +553,12 @@ theorem norm_fderiv_coulombField_le :
 #check @TauCeti.exists_isCoupling_eLpNorm_eq_wassersteinEDist_of_ne_top
 #check @TauCeti.exists_isFlowOn_of_logLipschitzWith
 #check @TauCeti.IsFlowOn.eqOn_of_logLipschitzWith
+#check @TauCeti.lipschitzWith_normed_convolution_of_logLipschitzWith
+#check @TauCeti.dist_normed_convolution_le_of_logLipschitzWith
 
 /-- The kernel on phase space of the Vlasov–Poisson system with the coupling constant `γ`. -/
 def vlasovPoissonKernel (γ : ℝ) : E3 × E3 → E3 × E3 → E3 × E3 :=
   vlasovKernel fun x ↦ γ • coulombKernel x
-
-/-- Along `Φ` the spatial density on `S` is at most `M`. -/
-def HasDensityBoundOn (μ₀ : Measure (E3 × E3)) (Φ : ℝ → E3 × E3 → E3 × E3) (M : ℝ≥0)
-    (S : Set ℝ) : Prop :=
-  ∀ t ∈ S, (μ₀.map (Φ t)).map Prod.fst ≤ (M : ℝ≥0∞) • volume
 
 /-- **Stability for bounded densities**, in the Wasserstein distance `W₁`. -/
 theorem exists_wassersteinEDist_le_of_density_le (γ : ℝ) (M : ℝ≥0) :
@@ -522,7 +566,8 @@ theorem exists_wassersteinEDist_le_of_density_le (γ : ℝ) (M : ℝ≥0) :
       IsProbabilityMeasure μ₀ → IsProbabilityMeasure ν₀ →
       IsMeanFieldFlowOn (vlasovPoissonKernel γ) μ₀ Φ (Icc 0 T) →
       IsMeanFieldFlowOn (vlasovPoissonKernel γ) ν₀ Ψ (Icc 0 T) →
-      HasDensityBoundOn μ₀ Φ M (Icc 0 T) → HasDensityBoundOn ν₀ Ψ M (Icc 0 T) →
+      (∀ t ∈ Icc 0 T, (μ₀.map (Φ t)).map Prod.fst ≤ (M : ℝ≥0∞) • volume) →
+      (∀ t ∈ Icc 0 T, (ν₀.map (Ψ t)).map Prod.fst ≤ (M : ℝ≥0∞) • volume) →
       ∀ t ∈ Icc 0 T,
         TauCeti.wassersteinEDist 1 μ₀ ν₀ ≤ ENNReal.ofReal (Real.exp (1 - Real.exp (A * t))) →
         TauCeti.wassersteinEDist 1 (μ₀.map (Φ t)) (ν₀.map (Ψ t)) ≤
@@ -535,7 +580,8 @@ theorem IsMeanFieldFlowOn.eqOn_of_density_le {γ T : ℝ} {M : ℝ≥0} {μ₀ :
     [IsProbabilityMeasure μ₀] {Φ Ψ : ℝ → E3 × E3 → E3 × E3}
     (hΦ : IsMeanFieldFlowOn (vlasovPoissonKernel γ) μ₀ Φ (Icc 0 T))
     (hΨ : IsMeanFieldFlowOn (vlasovPoissonKernel γ) μ₀ Ψ (Icc 0 T))
-    (hΦM : HasDensityBoundOn μ₀ Φ M (Icc 0 T)) (hΨM : HasDensityBoundOn μ₀ Ψ M (Icc 0 T)) :
+    (hΦM : ∀ t ∈ Icc 0 T, (μ₀.map (Φ t)).map Prod.fst ≤ (M : ℝ≥0∞) • volume)
+    (hΨM : ∀ t ∈ Icc 0 T, (μ₀.map (Ψ t)).map Prod.fst ≤ (M : ℝ≥0∞) • volume) :
     EqOn Φ Ψ (Icc 0 T) := by
   sorry
 
@@ -557,7 +603,7 @@ def spatialDensity (g : E3 × E3 → ℝ) (x : E3) : ℝ :=
 
 /-- The force `γ 𝓔[ρ]` that belongs to a density on phase space. -/
 def selfForce (γ : ℝ) (g : E3 × E3 → ℝ) (x : E3) : E3 :=
-  γ • coulombField (densityMeasure (spatialDensity g)) x
+  γ • densityField (spatialDensity g) x
 
 /-- `f` is a classical solution of the Vlasov–Poisson system on the interval `S`: it is nonnegative,
 of class `C¹`, its support is bounded locally uniformly in time, and it satisfies the equation. -/
@@ -614,7 +660,7 @@ theorem exists_isVlasovPoissonSolutionOn_Ici (hf₀ : IsInitialDatum f₀)
 /-- The energy of a density on phase space. -/
 def vlasovPoissonEnergy (γ : ℝ) (g : E3 × E3 → ℝ) : ℝ :=
   2⁻¹ * ∫ z, ‖z.2‖ ^ 2 * g z +
-    γ / 2 * ∫ x, ‖coulombField (densityMeasure (spatialDensity g)) x‖ ^ 2
+    γ / 2 * ∫ x, ‖densityField (spatialDensity g) x‖ ^ 2
 
 /-- Conservation of energy. -/
 theorem IsVlasovPoissonSolutionOn.energy_eq {S : Set ℝ} (hS : S.OrdConnected)
@@ -632,6 +678,12 @@ theorem IsVlasovPoissonSolutionOn.lintegral_comp {S : Set ℝ} (hS : S.OrdConnec
 theorem IsVlasovPoissonSolutionOn.momentum_eq {S : Set ℝ} (hS : S.OrdConnected)
     (hS' : S.Nontrivial) (h0 : 0 ∈ S) (hf : IsVlasovPoissonSolutionOn γ f S) {t : ℝ}
     (ht : t ∈ S) : ∫ z, f t z • z.2 = ∫ z, f 0 z • z.2 := by
+  sorry
+
+/-- The centre of mass moves uniformly. -/
+theorem IsVlasovPoissonSolutionOn.firstMoment_eq {S : Set ℝ} (hS : S.OrdConnected)
+    (hS' : S.Nontrivial) (h0 : 0 ∈ S) (hf : IsVlasovPoissonSolutionOn γ f S) {t : ℝ}
+    (ht : t ∈ S) : ∫ z, f t z • z.1 = ∫ z, f 0 z • z.1 + t • ∫ z, f 0 z • z.2 := by
   sorry
 
 /-- Conservation of angular momentum. -/
@@ -653,10 +705,12 @@ theorem lintegral_density_rpow_le {h : E3 × E3 → ℝ≥0∞} (hh : Measurable
         (M : ℝ≥0∞) ^ (2 / 5 : ℝ) * (∫⁻ z, ‖z.2‖ₑ ^ 2 * h z) ^ (3 / 5 : ℝ) := by
   sorry
 
-/-- The kinetic energy is bounded uniformly in time, for both signs of the force. -/
+/-- The kinetic energy and the norm of the density in `L^{5/3}` are bounded uniformly in time, for
+both signs of the force. -/
 theorem IsVlasovPoissonSolutionOn.kineticEnergy_le (γ : ℝ) (hf₀ : IsInitialDatum f₀) :
     ∃ C, ∀ T > 0, ∀ f, f 0 = f₀ → IsVlasovPoissonSolutionOn γ f (Ico 0 T) →
-      ∀ t ∈ Ico 0 T, ∫ z, ‖z.2‖ ^ 2 * f t z ≤ C := by
+      ∀ t ∈ Ico 0 T, ∫ z, ‖z.2‖ ^ 2 * f t z ≤ C ∧
+        (∫ x, spatialDensity (f t) x ^ (5 / 3 : ℝ)) ^ (3 / 5 : ℝ) ≤ C := by
   sorry
 
 /-- The force is bounded by the power `4/3` of the largest velocity. -/
@@ -690,10 +744,12 @@ theorem IsVlasovPoissonSolutionOn.velocityRadius_le (γ : ℝ) (hf₀ : IsInitia
       ∀ t ∈ Ico 0 T, velocityRadius f t ≤ C * (1 + t) ^ (33 / 17 + δ) := by
   sorry
 
-/-- **Global classical solutions of the Vlasov–Poisson system**, for both signs of the force. -/
+/-- **Global classical solutions of the Vlasov–Poisson system**, for both signs of the force:
+existence and uniqueness on `ℝ`, and uniqueness on `[0, ∞)`. -/
 theorem existsUnique_isVlasovPoissonSolutionOn (γ : ℝ) (hf₀ : IsInitialDatum f₀) :
     ∃ f, (f 0 = f₀ ∧ IsVlasovPoissonSolutionOn γ f univ) ∧
-      ∀ g, g 0 = f₀ → IsVlasovPoissonSolutionOn γ g univ → g = f := by
+      (∀ g, g 0 = f₀ → IsVlasovPoissonSolutionOn γ g univ → g = f) ∧
+      ∀ g, g 0 = f₀ → IsVlasovPoissonSolutionOn γ g (Ici 0) → EqOn g f (Ici 0) := by
   sorry
 
 /-! ## Layer 5: particle approximation of the Vlasov–Poisson system -/
@@ -704,6 +760,20 @@ theorem existsUnique_isVlasovPoissonSolutionOn (γ : ℝ) (hf₀ : IsInitialDatu
 def softenedCoulombKernel (ε : ℝ) (x : E3) : E3 :=
   (4 * Real.pi * (‖x‖ ^ 2 + ε ^ 2) ^ (3 / 2 : ℝ))⁻¹ • x
 
+/-- The softened kernel is odd. -/
+theorem softenedCoulombKernel_neg (ε : ℝ) (x : E3) :
+    softenedCoulombKernel ε (-x) = -softenedCoulombKernel ε x := by
+  simp [softenedCoulombKernel]
+
+/-- The softened kernel is smooth. -/
+theorem contDiff_softenedCoulombKernel {ε : ℝ} (hε : 0 < ε) :
+    ContDiff ℝ (⊤ : ℕ∞) (softenedCoulombKernel ε) := by
+  have h (x : E3) : 0 < ‖x‖ ^ 2 + ε ^ 2 := by positivity
+  refine ContDiff.smul (ContDiff.inv (contDiff_const.mul
+    (((contDiff_norm_sq ℝ).add contDiff_const).rpow_const_of_ne fun x ↦ (h x).ne')) fun x ↦ ?_)
+    contDiff_id
+  exact mul_ne_zero (mul_ne_zero four_ne_zero Real.pi_ne_zero) (Real.rpow_pos_of_pos (h x) _).ne'
+
 /-- The Lipschitz constant of the softened kernel. -/
 theorem lipschitzWith_softenedCoulombKernel {ε : ℝ} (hε : 0 < ε) :
     LipschitzWith (4 * Real.pi * ε ^ 3)⁻¹.toNNReal (softenedCoulombKernel ε) := by
@@ -712,8 +782,8 @@ theorem lipschitzWith_softenedCoulombKernel {ε : ℝ} (hε : 0 < ε) :
 /-- The error that the softening makes in the field. -/
 theorem norm_softenedField_sub_le {ε : ℝ} (hε : 0 < ε) {ρ : E3 → ℝ} {M : ℝ}
     (hρ : Integrable ρ) (h0 : ∀ x, 0 ≤ ρ x) (hM : ∀ x, ρ x ≤ M) (x : E3) :
-    ‖pairForce (softenedCoulombKernel ε) (densityMeasure ρ) x -
-      coulombField (densityMeasure ρ) x‖ ≤ 2 * ε * M := by
+    ‖pairForce (softenedCoulombKernel ε) (densityMeasure ρ) x - densityField ρ x‖ ≤
+      2 * ε * M := by
   sorry
 
 /-- The kernel on phase space for the softened force. -/
@@ -727,14 +797,17 @@ def phaseMeasure (f₀ : E3 × E3 → ℝ) : Measure (E3 × E3) :=
   volume.withDensity fun z ↦ ENNReal.ofReal (f₀ z)
 
 /-- The flow with the softened force converges to the flow of the Vlasov–Poisson system, uniformly
-on phase space, with a power of the length as a rate. -/
+on phase space and hence in the Wasserstein distance, with a power of the length as a rate. -/
 theorem exists_norm_softenedFlow_sub_le (γ : ℝ) (hf₀ : IsInitialDatum f₀) (h1 : ∫ z, f₀ z = 1)
     {Φ : ℝ → E3 × E3 → E3 × E3}
     (hΦ : IsMeanFieldFlowOn (vlasovPoissonKernel γ) (phaseMeasure f₀) Φ (Ici 0))
-    (hM : ∀ T, ∃ M, HasDensityBoundOn (phaseMeasure f₀) Φ M (Icc 0 T)) {T : ℝ} (hT : 0 < T) :
+    (hM : ∀ T, ∃ M : ℝ≥0, ∀ t ∈ Icc 0 T,
+      ((phaseMeasure f₀).map (Φ t)).map Prod.fst ≤ (M : ℝ≥0∞) • volume) {T : ℝ} (hT : 0 < T) :
     ∃ C, ∃ ε₀ > 0, ∃ θ ∈ Ioo (0 : ℝ) 1, ∀ ε ∈ Ioc 0 ε₀, ∀ Ψ : ℝ → E3 × E3 → E3 × E3,
       IsMeanFieldFlowOn (softenedKernel γ ε) (phaseMeasure f₀) Ψ univ →
-        ∀ t ∈ Icc 0 T, ∀ z, ‖Ψ t z - Φ t z‖ ≤ C * ε ^ θ := by
+        ∀ t ∈ Icc 0 T, (∀ z, ‖Ψ t z - Φ t z‖ ≤ C * ε ^ θ) ∧
+          TauCeti.wassersteinEDist 1 ((phaseMeasure f₀).map (Ψ t)) ((phaseMeasure f₀).map (Φ t)) ≤
+            ENNReal.ofReal (C * ε ^ θ) := by
   sorry
 
 /-! ### 5.3 The limit of large particle number -/
