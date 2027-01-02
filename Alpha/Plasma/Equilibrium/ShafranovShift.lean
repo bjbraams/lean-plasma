@@ -65,6 +65,8 @@ lie further out.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open Filter Set Topology
 
 /-!
@@ -163,12 +165,12 @@ noncomputable def localResidual (q h : ℝ → ℝ) (κ : ℝ) (f : ℝ → ℝ 
 
 /-- The residual in local coordinates is the residual of the Grad–Shafranov equation at the major
 radius `R = R₀ + x`. -/
-lemma gradShafranov_localCoordinates {μ₀ R₀ x Z : ℝ} {P' GG' : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+lemma gradShafranov_localCoordinates {𝓕 : FreeSpace} {R₀ x Z : ℝ} {P' GG' : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
     (hR₀ : R₀ ≠ 0) (hR : R₀ + x ≠ 0)
     (hf : DifferentiableAt ℝ (fun s => deriv (fun s => f s Z) s) x) :
     gradShafranovOperator (fun R Z => f (R - R₀) Z) (R₀ + x) Z +
-        μ₀ * (R₀ + x) ^ 2 * P' (f x Z) + GG' (f x Z) =
-      localResidual (fun y => μ₀ * R₀ ^ 2 * P' y) GG' (1 / R₀) f x Z := by
+        𝓕.μ₀ * (R₀ + x) ^ 2 * P' (f x Z) + GG' (f x Z) =
+      localResidual (fun y => 𝓕.μ₀ * R₀ ^ 2 * P' y) GG' (1 / R₀) f x Z := by
   have h1 (r : ℝ) : deriv (fun r => f (r - R₀) Z) r = deriv (fun s => f s Z) (r - R₀) :=
     deriv_comp_sub_const (fun s => f s Z) R₀ r
   have hx : R₀ + x - R₀ = x := by ring
@@ -434,10 +436,10 @@ lemma shafranovShift_iff {ψ₀ D q h : ℝ → ℝ} (hψ : ContDiff ℝ 3 ψ₀
 /-- The equation for the shift in physical variables. With the poloidal field `B = ψ₀' / R₀`, the
 pressure gradient `p' = P'(ψ₀) ψ₀'`, where `q = μ₀ R₀² P'(ψ₀)`, and the shift `Δ = D / R₀` it is
 `(r B² Δ')' = (r / R₀) (2 μ₀ r p' - B²)`. -/
-lemma shafranovShift_physical_iff {μ₀ R₀ r p' q : ℝ} {ψ₀ D : ℝ → ℝ} (hR : R₀ ≠ 0)
-    (hp : μ₀ * R₀ ^ 2 * p' = q * deriv ψ₀ r) :
+lemma shafranovShift_physical_iff {𝓕 : FreeSpace} {R₀ r p' q : ℝ} {ψ₀ D : ℝ → ℝ} (hR : R₀ ≠ 0)
+    (hp : 𝓕.μ₀ * R₀ ^ 2 * p' = q * deriv ψ₀ r) :
     deriv (fun r => r * (deriv ψ₀ r / R₀) ^ 2 * deriv (fun r => D r / R₀) r) r =
-        r / R₀ * (2 * μ₀ * r * p' - (deriv ψ₀ r / R₀) ^ 2) ↔
+        r / R₀ * (2 * 𝓕.μ₀ * r * p' - (deriv ψ₀ r / R₀) ^ 2) ↔
       deriv (fun r => r * deriv ψ₀ r ^ 2 * deriv D r) r =
         r * (2 * r * q * deriv ψ₀ r - deriv ψ₀ r ^ 2) := by
   have h1 : (fun r => r * (deriv ψ₀ r / R₀) ^ 2 * deriv (fun r => D r / R₀) r) =
@@ -446,7 +448,7 @@ lemma shafranovShift_physical_iff {μ₀ R₀ r p' q : ℝ} {ψ₀ D : ℝ → �
     rw [deriv_div_const]
     field_simp
   rw [h1, deriv_div_const, div_eq_iff (pow_ne_zero 3 hR)]
-  have h2 : r / R₀ * (2 * μ₀ * r * p' - (deriv ψ₀ r / R₀) ^ 2) * R₀ ^ 3 =
+  have h2 : r / R₀ * (2 * 𝓕.μ₀ * r * p' - (deriv ψ₀ r / R₀) ^ 2) * R₀ ^ 3 =
       r * (2 * r * q * deriv ψ₀ r - deriv ψ₀ r ^ 2) := by
     field_simp
     linear_combination 2 * r ^ 2 * hp
@@ -461,11 +463,12 @@ lemma shafranovShift_physical_iff {μ₀ R₀ r p' q : ℝ} {ψ₀ D : ℝ → �
 /-- If the pressure `p` does not increase with the radius then the solution `Δ` of Shafranov's
 equation that is regular on the axis is strictly decreasing. The centers of the inner surfaces lie
 further out than those of the outer surfaces. -/
-lemma shafranovShift_strictAntiOn {μ₀ R₀ c : ℝ} {B p' Δ Δ' : ℝ → ℝ} (hμ : 0 ≤ μ₀) (hR : 0 < R₀)
+lemma shafranovShift_strictAntiOn {𝓕 : FreeSpace} {R₀ c : ℝ} {B p' Δ Δ' : ℝ → ℝ} (hR : 0 < R₀)
     (hΔ : ∀ r ∈ Icc 0 c, HasDerivAt Δ (Δ' r) r) (hB : ∀ r ∈ Ioc 0 c, B r ≠ 0)
     (hp : ∀ r ∈ Icc 0 c, p' r ≤ 0)
     (heq : ∀ r ∈ Icc 0 c, HasDerivAt (fun r => r * B r ^ 2 * Δ' r)
-      (r / R₀ * (2 * μ₀ * r * p' r - B r ^ 2)) r) : StrictAntiOn Δ (Icc 0 c) := by
+      (r / R₀ * (2 * 𝓕.μ₀ * r * p' r - B r ^ 2)) r) : StrictAntiOn Δ (Icc 0 c) := by
+  have hμ := 𝓕.μ₀_nonneg
   have hneg : ∀ r ∈ Ioc 0 c, r * B r ^ 2 * Δ' r < 0 := by
     intro r hr
     have hanti : StrictAntiOn (fun r => r * B r ^ 2 * Δ' r) (Icc 0 r) := by
@@ -477,7 +480,7 @@ lemma shafranovShift_strictAntiOn {μ₀ R₀ c : ℝ} {B p' Δ Δ' : ℝ → �
       have h1 : 0 < B s ^ 2 := by
         have := hB s ⟨hs.1, hs.2.le.trans hr.2⟩
         positivity
-      have h2 : 2 * μ₀ * s * p' s ≤ 0 :=
+      have h2 : 2 * 𝓕.μ₀ * s * p' s ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (by have := hs.1; positivity)
           (hp s ⟨hs.1.le, hs.2.le.trans hr.2⟩)
       exact mul_neg_of_pos_of_neg (div_pos hs.1 hR) (by linarith)

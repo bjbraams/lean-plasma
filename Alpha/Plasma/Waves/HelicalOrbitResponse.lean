@@ -7,6 +7,7 @@ module
 
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
 public import Alpha.Plasma.Waves.BernsteinModes
+public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
 import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSeries
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -48,6 +49,8 @@ The velocity is written as `((v_x, v_y), v_z)`.
 - `Plasma.integral_helical_harmonics` : The expansion of the integral over velocity and time in
   harmonics of the gyrofrequency.
 - `Plasma.parallelResonance_eq` : The integrals over the velocity along the magnetic field.
+- `Plasma.biMaxwellian_eq_magnetizedMaxwellian` : The bi-Maxwellian of PhyslibAlpha in these
+  variables.
 - `Plasma.integral_electrostaticResponse` : The density of the response of a bi-Maxwellian.
 - `Plasma.integral_electrostaticResponse_maxwellian` : The density of the response of a Maxwellian.
 
@@ -523,6 +526,44 @@ lemma parallelResonance_eq (hm : 0 < m) (hT : 0 < T) (hkz : 0 < kz) (hω : 0 < �
 and `Tpar` along the magnetic field, in units of energy. -/
 noncomputable def magnetizedMaxwellian (n m Tperp Tpar : ℝ) (v : (ℝ × ℝ) × ℝ) : ℝ :=
   maxwellianPlane n m Tperp v.1 * maxwellianLine m Tpar v.2
+
+open VelocityDistribution in
+/-- The Maxwellian distribution of the velocity along the field is the normal probability density
+with mean zero and variance `k_B T / m`. -/
+lemma maxwellianLine_eq_gaussianPDFReal {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant)
+    (T : Temperature) (u : ℝ) : maxwellianLine m (kB * T) u =
+      ProbabilityTheory.gaussianPDFReal 0 (velocityVariance m kB T) u := by
+  rw [maxwellianLine, ProbabilityTheory.gaussianPDFReal_def, coe_velocityVariance hm,
+    ← Real.sqrt_inv]
+  simp only [sub_zero]
+  congr 2 <;> field_simp
+
+open VelocityDistribution in
+/-- The Maxwellian distribution of the velocities across the field is the density times the product
+of two normal probability densities with mean zero and variance `k_B T / m`. -/
+lemma maxwellianPlane_eq_gaussianPDFReal {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant)
+    (n : ℝ) (T : Temperature) (v : ℝ × ℝ) : maxwellianPlane n m (kB * T) v =
+      n * (ProbabilityTheory.gaussianPDFReal 0 (velocityVariance m kB T) v.1 *
+        ProbabilityTheory.gaussianPDFReal 0 (velocityVariance m kB T) v.2) := by
+  have hkT : 0 ≤ (kB : ℝ) * T := mul_nonneg kB.val_nonneg T.val.2
+  have h1 : 0 ≤ m / (2 * Real.pi * (kB * T)) := by positivity
+  have h2 := Real.mul_self_sqrt h1
+  rw [← maxwellianLine_eq_gaussianPDFReal hm, ← maxwellianLine_eq_gaussianPDFReal hm,
+    maxwellianPlane, maxwellianLine, maxwellianLine, mul_add, Real.exp_add]
+  linear_combination -(n * Real.exp (-(m / (2 * (kB * T))) * v.1 ^ 2) *
+    Real.exp (-(m / (2 * (kB * T))) * v.2 ^ 2)) * h2
+
+open VelocityDistribution in
+/-- The bi-Maxwellian of a plasma at rest is this distribution at the velocity components
+`((v_x, v_y), v_z)`. -/
+lemma biMaxwellian_eq_magnetizedMaxwellian {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant)
+    (Tperp Tpar : Temperature) (n : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
+    biMaxwellian m kB Tperp Tpar n 0 v =
+      magnetizedMaxwellian n m (kB * Tperp) (kB * Tpar) ((v 0, v 1), v 2) := by
+  simp only [magnetizedMaxwellian, maxwellianPlane_eq_gaussianPDFReal hm,
+    maxwellianLine_eq_gaussianPDFReal hm, biMaxwellian, gaussianDistribution,
+    Fin.prod_univ_three, PiLp.zero_apply, Matrix.cons_val]
+  ring
 
 /-- The source `(q / m) i φ₁ (k_x ∂f₀/∂v_x + k_z ∂f₀/∂v_z)` of the linearized kinetic equation for
 particles of charge `q` and mass `m` in the electrostatic potential

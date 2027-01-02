@@ -74,6 +74,8 @@ straight column.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open Real MeasureTheory Filter Topology InnerProductSpace
 
 /-!
@@ -88,8 +90,8 @@ noncomputable def ringIntegral (ε : ℝ) : ℝ :=
 
 /-- The formula of Neumann for the mutual inductance of two circles around the third axis, with the
 radii `R₁`, `R₂` and the heights `Z₁`, `Z₂`. The line elements are `R₁ e_φ dφ` and `R₂ e_φ dφ'`. -/
-noncomputable def circleMutualInductance (μ₀ R₁ Z₁ R₂ Z₂ : ℝ) : ℝ :=
-  μ₀ / (4 * π) * ∫ φ in (0 : ℝ)..2 * π, ∫ φ' in (0 : ℝ)..2 * π,
+noncomputable def circleMutualInductance (𝓕 : FreeSpace) (R₁ Z₁ R₂ Z₂ : ℝ) : ℝ :=
+  𝓕.μ₀ / (4 * π) * ∫ φ in (0 : ℝ)..2 * π, ∫ φ' in (0 : ℝ)..2 * π,
     ⟪R₁ • Space.azimuthalUnit φ, R₂ • Space.azimuthalUnit φ'⟫_ℝ /
       dist (Space.cylindricalPoint R₁ φ Z₁) (Space.cylindricalPoint R₂ φ' Z₂)
 
@@ -134,10 +136,11 @@ private lemma integral_comp_sub_of_periodic_of_even {g : ℝ → ℝ} (hc : Cont
   rw [two_mul]
 
 /-- The mutual inductance of two coaxial circles with the smallest distance `d`. -/
-lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (μ₀ Z₁ Z₂ : ℝ) (h₁ : 0 < R₁) (h₂ : 0 < R₂)
+lemma circleMutualInductance_eq {R₁ R₂ d : ℝ} (𝓕 : FreeSpace) (Z₁ Z₂ : ℝ) (h₁ : 0 < R₁)
+    (h₂ : 0 < R₂)
     (hd0 : d ≠ 0) (hd : d ^ 2 = (R₁ - R₂) ^ 2 + (Z₁ - Z₂) ^ 2) :
-    circleMutualInductance μ₀ R₁ Z₁ R₂ Z₂ =
-      μ₀ * √(R₁ * R₂) * ringIntegral (d / √(R₁ * R₂)) := by
+    circleMutualInductance 𝓕 R₁ Z₁ R₂ Z₂ =
+      𝓕.μ₀ * √(R₁ * R₂) * ringIntegral (d / √(R₁ * R₂)) := by
   have hR : 0 < R₁ * R₂ := mul_pos h₁ h₂
   have hs := sqrt_pos.mpr hR
   have hs2 : √(R₁ * R₂) ^ 2 = R₁ * R₂ := sq_sqrt hR.le
@@ -353,7 +356,7 @@ lemma tendsto_ringIntegral_sub_log :
 
 -/
 
-variable {μ₀ R : ℝ}
+variable {𝓕 : FreeSpace} {R : ℝ}
 
 /-- The radius `R + a k` is positive for small `a`. -/
 private lemma eventually_add_mul_pos (hR : 0 < R) (k : ℝ) :
@@ -396,9 +399,10 @@ private lemma tendsto_geomMean_sub_one_mul_log (hR : 0 < R) (k : ℝ) :
 /-- The external inductance. The flux of a wire at the centre of the ring through the circle on the
 surface at the angle `α` is `μ₀ R (log (8 R / a) - 2)` per unit current, up to terms that vanish
 with `a / R` in comparison with `μ₀ R`. -/
-lemma tendsto_externalInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α : ℝ) :
-    Tendsto (fun a => circleMutualInductance μ₀ R 0 (R + a * cos α) (a * sin α) / (μ₀ * R) -
+lemma tendsto_externalInductance (hR : 0 < R) (α : ℝ) :
+    Tendsto (fun a => circleMutualInductance 𝓕 R 0 (R + a * cos α) (a * sin α) / (𝓕.μ₀ * R) -
       (log (8 * R / a) - 2)) (𝓝[>] 0) (𝓝 0) := by
+  have hμ := 𝓕.μ₀_ne_zero
   -- The geometric mean of the two radii in units of `R`.
   set l : ℝ → ℝ := fun a => √(R * (R + a * cos α)) with hl
   have hl0 : l 0 = R := by simp only [hl, zero_mul, add_zero, sqrt_mul_self hR.le]
@@ -429,26 +433,27 @@ lemma tendsto_externalInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α : ℝ) :
   have hla : 0 < l a := sqrt_pos.mpr (mul_pos hR h)
   have hd : a ^ 2 = (R - (R + a * cos α)) ^ 2 + (0 - a * sin α) ^ 2 := by
     linear_combination (-(a ^ 2)) * sin_sq_add_cos_sq α
-  rw [circleMutualInductance_eq μ₀ 0 (a * sin α) hR h ha'.ne' hd]
+  rw [circleMutualInductance_eq 𝓕 0 (a * sin α) hR h ha'.ne' hd]
   have e1 : log (8 * l a / a) = log (8 * R / a) + log (l a / R) := by
     rw [← log_mul (by positivity) (by positivity)]
     congr 1
     field_simp
   have e2 : 8 / (a / l a) = 8 * l a / a := by field_simp
   simp only [Function.comp_apply, e2]
-  change _ = μ₀ * l a * ringIntegral (a / l a) / (μ₀ * R) - _
+  change _ = 𝓕.μ₀ * l a * ringIntegral (a / l a) / (𝓕.μ₀ * R) - _
   rw [e1]
   field_simp
   ring
 
 /-- The internal inductance. The energy of the poloidal field in a column with the length `2 π R` is
 `(μ₀ R l_i / 2) I² / 2`. -/
-lemma internalFieldEnergy_eq {Bθ : ℝ → ℝ} {a I : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hI : I ≠ 0)
-    (hB : Bθ a = surfacePoloidalField μ₀ I a) :
-    2 * π * R * ∫ r in (0 : ℝ)..a, Bθ r ^ 2 / (2 * μ₀) * (2 * π * r) =
-      μ₀ * R * (internalInductance Bθ a / 2) * I ^ 2 / 2 := by
-  have h1 : ∫ r in (0 : ℝ)..a, Bθ r ^ 2 / (2 * μ₀) * (2 * π * r) =
-      π / μ₀ * ∫ r in (0 : ℝ)..a, r * Bθ r ^ 2 := by
+lemma internalFieldEnergy_eq {Bθ : ℝ → ℝ} {a I : ℝ} (ha : a ≠ 0) (hI : I ≠ 0)
+    (hB : Bθ a = surfacePoloidalField 𝓕 I a) :
+    2 * π * R * ∫ r in (0 : ℝ)..a, Bθ r ^ 2 / (2 * 𝓕.μ₀) * (2 * π * r) =
+      𝓕.μ₀ * R * (internalInductance Bθ a / 2) * I ^ 2 / 2 := by
+  have hμ := 𝓕.μ₀_ne_zero
+  have h1 : ∫ r in (0 : ℝ)..a, Bθ r ^ 2 / (2 * 𝓕.μ₀) * (2 * π * r) =
+      π / 𝓕.μ₀ * ∫ r in (0 : ℝ)..a, r * Bθ r ^ 2 := by
     rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun r _ => ?_
     field_simp
@@ -460,10 +465,11 @@ number `μ₀ R l_i / 2` is the expression `μ₀ R (log (8 R / a) - 2 + l_i / 2
 vanish with `a / R` in comparison with `μ₀ R`. The second term is the internal inductance by
 `Plasma.internalFieldEnergy_eq`, if the field in the plasma is that of a straight column. The two
 approximations for the field of a thin ring are assumed and not derived. -/
-lemma tendsto_inductance_sub_ringInductance (hμ : μ₀ ≠ 0) (hR : 0 < R) (α li : ℝ) :
-    Tendsto (fun a => (circleMutualInductance μ₀ R 0 (R + a * cos α) (a * sin α) +
-      μ₀ * R * (li / 2) - ringInductance μ₀ a li R) / (μ₀ * R)) (𝓝[>] 0) (𝓝 0) := by
-  refine (tendsto_externalInductance hμ hR α).congr fun a => ?_
+lemma tendsto_inductance_sub_ringInductance (hR : 0 < R) (α li : ℝ) :
+    Tendsto (fun a => (circleMutualInductance 𝓕 R 0 (R + a * cos α) (a * sin α) +
+      𝓕.μ₀ * R * (li / 2) - ringInductance 𝓕 a li R) / (𝓕.μ₀ * R)) (𝓝[>] 0) (𝓝 0) := by
+  have hμ := 𝓕.μ₀_ne_zero
+  refine (tendsto_externalInductance (𝓕 := 𝓕) hR α).congr fun a => ?_
   rw [ringInductance]
   field_simp
   ring

@@ -285,6 +285,15 @@ noncomputable def gyrokineticEnergy (m : ℝ) (v : ℝ × ℝ) : ℝ := m * (v.1
 noncomputable def maxwellianPolarDensity (m n T : ℝ) (v : ℝ × ℝ) : ℝ :=
   2 * Real.pi * v.2 * localMaxwellian m n T (gyrokineticEnergy m v)
 
+open KineticTheory in
+/-- The density in the velocities `(v∥, v⊥)` is `2 π v⊥` times the Maxwellian of a plasma at rest at
+any velocity `w` with `|w|² = v∥² + v⊥²`. -/
+lemma maxwellianPolarDensity_eq_maxwellian {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant)
+    {T : Temperature} (hT : 0 < (T : ℝ)) (n : ℝ) {v : ℝ × ℝ} {w : EuclideanSpace ℝ (Fin 3)}
+    (hw : ‖w‖ ^ 2 = v.1 ^ 2 + v.2 ^ 2) : maxwellianPolarDensity m n (kB * T) v =
+      2 * Real.pi * v.2 * VelocityDistribution.maxwellian m kB T n 0 w := by
+  rw [maxwellian_eq_localMaxwellian hm kB hT, hw, maxwellianPolarDensity, gyrokineticEnergy]
+
 /-- The Maxwellian as a product of functions of the two velocities. -/
 private lemma maxwellianPolarDensity_eq {m n T : ℝ} (hm : 0 < m) (hT : 0 < T) (v : ℝ × ℝ) :
     maxwellianPolarDensity m n T v = 2 * Real.pi * n * (m / (2 * Real.pi * T)) ^ (3 / 2 : ℝ) *

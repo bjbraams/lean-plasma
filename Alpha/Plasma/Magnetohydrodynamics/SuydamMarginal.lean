@@ -293,7 +293,7 @@ lemma newcomb_isBigO {rs φ : ℝ} (hrs : 0 < rs) (hk : k ≠ 0) (hBθ : ContDif
     ((fun r => P.newcombF k m r - rs ^ 3 * φ ^ 2 / (k ^ 2 * rs ^ 2 + m ^ 2) * (r - rs) ^ 2) =O[𝓝 rs]
         fun r => (r - rs) ^ 3) ∧
       (fun r => P.newcombG k m r -
-        2 * k ^ 2 * rs ^ 2 * P.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2)) =O[𝓝 rs]
+        2 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2)) =O[𝓝 rs]
           fun r => (r - rs) ^ 1 := by
   have hrs' := hrs.ne'
   have hN : k ^ 2 * rs ^ 2 + m ^ 2 ≠ 0 := by positivity
@@ -326,7 +326,7 @@ lemma newcomb_isBigO {rs φ : ℝ} (hrs : 0 < rs) (hk : k ≠ 0) (hBθ : ContDif
       unfold newcombG
       fun_prop (disch := assumption)
     have h2 : P.newcombG k m rs =
-        2 * k ^ 2 * rs ^ 2 * P.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2) := by
+        2 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2) := by
       rw [newcombG, hres]
       ring
     simpa only [pow_one, h2] using h1.isBigO_sub
@@ -345,11 +345,11 @@ lemma radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 
     (hBz : ContDiffAt ℝ 2 P.Bz rs) (hp : DifferentiableAt ℝ P.p' rs)
     (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hq' : q' ≠ 0)
     (hres : P.waveVectorDotField k m rs = 0)
-    (hcrit : 0 ≤ P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀)) :
+    (hcrit : 0 ≤ P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.𝓕.μ₀)) :
     ∃ δ > 0, ∀ a b, rs - δ < a → a ≤ b → b < rs + δ → rs ∉ Set.Icc a b → ∀ ξ ξ' : ℝ → ℝ,
       (∀ r ∈ Set.Icc a b, HasDerivAt ξ (ξ' r) r) → ContinuousOn ξ' (Set.Icc a b) →
         ξ a = 0 → ξ b = 0 → 0 ≤ radialEnergy (P.newcombF k m) (P.newcombG k m) ξ ξ' a b := by
-  have hμ := P.μ₀_pos
+  have hμ := P.𝓕.μ₀_pos
   have hF := hasDerivAt_waveVectorDotField hR hrs hBθ0 hBz0
     (hBz.differentiableAt two_ne_zero).hasDerivAt hq hres
   have hq0 : P.safetyFactor R₀ rs ≠ 0 :=
@@ -360,10 +360,10 @@ lemma radialEnergy_nonneg_of_suydam {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 
   have hN0 : 0 < N := by positivity
   set A := rs ^ 3 * φ ^ 2 / N with hA
   have hA0 : 0 < A := by positivity
-  set G := 2 * k ^ 2 * rs ^ 2 * P.μ₀ * P.p' rs / N with hG
+  set G := 2 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ * P.p' rs / N with hG
   have hAG : -(A / 4) ≤ G := by
-    have h1 : 4 * G + A = 8 * k ^ 2 * rs ^ 2 * P.μ₀ / N * (P.p' rs +
-        rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀)) := by
+    have h1 : 4 * G + A = 8 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ / N * (P.p' rs +
+        rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.𝓕.μ₀)) := by
       rw [hA, hG, hφ]
       field_simp
       ring
@@ -399,7 +399,7 @@ lemma exists_localized_iff {R₀ q' rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (
       (∀ r ∈ Set.Icc a b, HasDerivAt ξ (ξ' r) r) ∧
       ContinuousOn ξ' (Set.Icc a b) ∧ ξ a = 0 ∧ ξ b = 0 ∧
         radialEnergy (P.newcombF k m) (P.newcombG k m) ξ ξ' a b < 0) ↔
-      P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀) < 0 := by
+      P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.𝓕.μ₀) < 0 := by
   constructor
   · intro h
     by_contra hcrit

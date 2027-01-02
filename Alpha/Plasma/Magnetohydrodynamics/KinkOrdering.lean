@@ -89,7 +89,7 @@ lemma newcombF_kink (hB : B₀ ≠ 0) (hR : R ≠ 0) (hr : r ≠ 0) (hθ : P.Bθ
 `(r / R)²`. -/
 lemma newcombG_kink (hB : B₀ ≠ 0) (hR : R ≠ 0) (hr : r ≠ 0) (hθ : P.Bθ r = B₀ * r * y / R) :
     (R / B₀) ^ 2 * P.newcombG (-1 / R) 1 r =
-      (r / R) ^ 2 * (2 * (R ^ 2 * P.μ₀ * P.p' r / B₀ ^ 2) / (1 + (r / R) ^ 2) +
+      (r / R) ^ 2 * (2 * (R ^ 2 * P.𝓕.μ₀ * P.p' r / B₀ ^ 2) / (1 + (r / R) ^ 2) +
         r * (y - P.Bz r / B₀) ^ 2 / (1 + (r / R) ^ 2) -
         2 * r * (P.Bz r / B₀ + y) * (y - P.Bz r / B₀) / (1 + (r / R) ^ 2) ^ 2) := by
   have h : (-1 / R) ^ 2 * r ^ 2 + 1 ^ 2 = 1 + (r / R) ^ 2 := by ring
@@ -129,7 +129,7 @@ units of `(B₀ / R)²`. Here `X` is a bound of the inverse safety factor, and `
 axial field in units of `B₀` and of `R² μ₀ p' / B₀²`. -/
 private lemma abs_newcombG_kink_le {a X C : ℝ} (hB : B₀ ≠ 0) (hR : R ≠ 0) (hr : r ∈ Set.Ioc 0 a)
     (hθ : P.Bθ r = B₀ * r * y / R) (hy : |y| ≤ X) (hz : |P.Bz r / B₀| ≤ C)
-    (hp : |R ^ 2 * P.μ₀ * P.p' r / B₀ ^ 2| ≤ C) :
+    (hp : |R ^ 2 * P.𝓕.μ₀ * P.p' r / B₀ ^ 2| ≤ C) :
     |(R / B₀) ^ 2 * P.newcombG (-1 / R) 1 r| ≤
       (r / R) ^ 2 * (2 * C + 3 * a * (X + C) ^ 2) := by
   have hN1 : 1 ≤ 1 + (r / R) ^ 2 := by linarith [sq_nonneg (r / R)]
@@ -144,7 +144,7 @@ private lemma abs_newcombG_kink_le {a X C : ℝ} (hB : B₀ ≠ 0) (hR : R ≠ 0
   have e2 : |P.Bz r / B₀ + y| ≤ X + C := (abs_add_le _ _).trans (by linarith)
   have hXC : 0 ≤ X + C := (abs_nonneg _).trans e1
   -- The three terms of `g`.
-  have t1 : |2 * (R ^ 2 * P.μ₀ * P.p' r / B₀ ^ 2) / (1 + (r / R) ^ 2)| ≤ 2 * C := by
+  have t1 : |2 * (R ^ 2 * P.𝓕.μ₀ * P.p' r / B₀ ^ 2) / (1 + (r / R) ^ 2)| ≤ 2 * C := by
     refine (hdiv hN1).trans ?_
     rw [abs_mul, abs_two]
     linarith
@@ -218,7 +218,7 @@ private lemma tendsto_newcombF_kink {P : ℝ → ScrewPinch} {B₀ r y : ℝ} (h
 private lemma tendsto_newcombG_kink {P : ℝ → ScrewPinch} {B₀ C r y : ℝ} (hB : B₀ ≠ 0)
     (hr : 0 < r) (hθ : ∀ R, (P R).Bθ r = B₀ * r * y / R)
     (hzC : ∀ᶠ R in atTop, |(P R).Bz r / B₀| ≤ C)
-    (hpC : ∀ᶠ R in atTop, |R ^ 2 * (P R).μ₀ * (P R).p' r / B₀ ^ 2| ≤ C) :
+    (hpC : ∀ᶠ R in atTop, |R ^ 2 * (P R).𝓕.μ₀ * (P R).p' r / B₀ ^ 2| ≤ C) :
     Tendsto (fun R => (R / B₀) ^ 2 * (P R).newcombG (-1 / R) 1 r) atTop (𝓝 0) := by
   have h : Tendsto (fun R : ℝ => r / R) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
   refine squeeze_zero_norm' (a := fun R => (r / R) ^ 2 * (2 * C + 3 * r * (|y| + C) ^ 2)) ?_
@@ -246,7 +246,7 @@ private lemma tendsto_integral_newcomb_kink {P : ℝ → ScrewPinch} {B₀ C : �
     (hθ : ∀ R, ∀ r ∈ Set.Ioc 0 a, (P R).Bθ r = B₀ * r * x r / R)
     (hz : ∀ r ∈ Set.Ioc 0 a, Tendsto (fun R => (P R).Bz r / B₀) atTop (𝓝 1))
     (hzC : ∀ᶠ R in atTop, ∀ r ∈ Set.Ioc 0 a, |(P R).Bz r / B₀| ≤ C)
-    (hpC : ∀ᶠ R in atTop, ∀ r ∈ Set.Ioc 0 a, |R ^ 2 * (P R).μ₀ * (P R).p' r / B₀ ^ 2| ≤ C) :
+    (hpC : ∀ᶠ R in atTop, ∀ r ∈ Set.Ioc 0 a, |R ^ 2 * (P R).𝓕.μ₀ * (P R).p' r / B₀ ^ 2| ≤ C) :
     Tendsto (fun R => ∫ r in (0 : ℝ)..a, ((R / B₀) ^ 2 * (P R).newcombF (-1 / R) 1 r * ξ' r ^ 2 +
         (R / B₀) ^ 2 * (P R).newcombG (-1 / R) 1 r * ξ r ^ 2)) atTop
       (𝓝 (∫ r in (0 : ℝ)..a, r ^ 3 * (1 - x r) ^ 2 * ξ' r ^ 2)) := by
@@ -298,7 +298,7 @@ lemma tendsto_newcombEnergy_kink {P : ℝ → ScrewPinch} {B₀ C : ℝ} (ha : 0
     (hθ : ∀ R, ∀ r ∈ Set.Ioc 0 a, (P R).Bθ r = B₀ * r * x r / R)
     (hz : ∀ r ∈ Set.Ioc 0 a, Tendsto (fun R => (P R).Bz r / B₀) atTop (𝓝 1))
     (hzC : ∀ᶠ R in atTop, ∀ r ∈ Set.Ioc 0 a, |(P R).Bz r / B₀| ≤ C)
-    (hpC : ∀ᶠ R in atTop, ∀ r ∈ Set.Ioc 0 a, |R ^ 2 * (P R).μ₀ * (P R).p' r / B₀ ^ 2| ≤ C) :
+    (hpC : ∀ᶠ R in atTop, ∀ r ∈ Set.Ioc 0 a, |R ^ 2 * (P R).𝓕.μ₀ * (P R).p' r / B₀ ^ 2| ≤ C) :
     Tendsto (fun R => (R / B₀) ^ 2 *
       (radialEnergy ((P R).newcombF (-1 / R) 1) ((P R).newcombG (-1 / R) 1) ξ ξ' 0 a +
         (P R).newcombH (-1 / R) 1 a * ξ a ^ 2)) atTop

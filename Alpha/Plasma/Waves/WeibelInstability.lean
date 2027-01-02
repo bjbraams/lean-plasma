@@ -7,6 +7,7 @@ module
 
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionImaginary
 public import Alpha.Plasma.Waves.LandauDielectric
+public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -88,6 +89,16 @@ variable (kB s) in
 across and `T₂` along the wavevector. -/
 noncomputable def biMaxwellianPlane (T₁ T₂ : Temperature) (n : ℝ) (v : ℝ × ℝ) : ℝ :=
   s.maxwellianDensity kB T₁ n v.1 * s.maxwellianDensity kB T₂ 1 v.2
+
+open VelocityDistribution in
+/-- The bi-Maxwellian in three dimensions, with the third axis along the wavevector, is the product
+of `biMaxwellianPlane` and the Maxwellian distribution of the remaining velocity component. -/
+lemma biMaxwellian_eq_biMaxwellianPlane_mul (T₁ T₂ : Temperature) (n : ℝ)
+    (v : EuclideanSpace ℝ (Fin 3)) : biMaxwellian s.mass kB T₁ T₂ n 0 v =
+      s.biMaxwellianPlane kB T₁ T₂ n (v 0, v 2) * s.maxwellianDensity kB T₁ 1 (v 1) := by
+  simp only [biMaxwellianPlane, maxwellianDensity_eq_gaussianPDFReal, biMaxwellian,
+    gaussianDistribution, Fin.prod_univ_three, PiLp.zero_apply, Matrix.cons_val]
+  ring
 
 /-- The second moment of the Maxwellian distribution of one velocity component. -/
 lemma integral_sq_mul_maxwellianDensity (hT : 0 < (T₁ : ℝ)) (n : ℝ) :

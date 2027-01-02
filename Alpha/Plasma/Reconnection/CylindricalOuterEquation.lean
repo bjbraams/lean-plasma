@@ -64,6 +64,8 @@ the resonant radius. With the safety factor
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open Space Topology
 open Real (sin cos)
 
@@ -358,13 +360,14 @@ lemma cylindricalOuterEquation_iff (hmk : m ≠ 0 ∨ k ≠ 0) (hS : IsOpen S)
 /-- Away from the resonant surface the outer equation determines the second derivative of the flux
 function in terms of the gradient `j'` of the current density `j = -(ψ₀'' + ψ₀' / r) / μ₀` and of
 the wave number `F` along the magnetic field. -/
-lemma cylindricalOuterEquation_iff_current {μ₀ r F j' W y y' y'' : ℝ} (hμ : μ₀ ≠ 0) (hr : r ≠ 0)
-    (hF : F ≠ 0) (hj : j' = -(W / μ₀)) :
+lemma cylindricalOuterEquation_iff_current {𝓕 : FreeSpace} {r F j' W y y' y'' : ℝ} (hr : r ≠ 0)
+    (hF : F ≠ 0) (hj : j' = -(W / 𝓕.μ₀)) :
     F * (y'' + y' / r - m ^ 2 * y / r ^ 2) + m / r * W * y = 0 ↔
-      y'' + y' / r - m ^ 2 * y / r ^ 2 = m * μ₀ * j' / (r * F) * y := by
+      y'' + y' / r - m ^ 2 * y / r ^ 2 = m * 𝓕.μ₀ * j' / (r * F) * y := by
+  have hμ := 𝓕.μ₀_ne_zero
   rw [hj, ← sub_eq_zero (a := y'' + y' / r - m ^ 2 * y / r ^ 2)]
   have h : F * (y'' + y' / r - m ^ 2 * y / r ^ 2) + m / r * W * y =
-      F * (y'' + y' / r - m ^ 2 * y / r ^ 2 - m * μ₀ * -(W / μ₀) / (r * F) * y) := by
+      F * (y'' + y' / r - m ^ 2 * y / r ^ 2 - m * 𝓕.μ₀ * -(W / 𝓕.μ₀) / (r * F) * y) := by
     field_simp
     ring
   rw [h, mul_eq_zero, or_iff_right hF]

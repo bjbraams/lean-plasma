@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -269,16 +270,14 @@ lemma exists_localized_trial {f g : ℝ → ℝ} {A C rs δ : ℝ} (hA : 0 < A) 
 
 /-- The profiles of a cylindrical screw pinch. -/
 structure ScrewPinch where
-  /-- The permeability of free space. -/
-  μ₀ : ℝ
+  /-- Free space, which gives the magnetic constant. -/
+  𝓕 : Electromagnetism.FreeSpace
   /-- The azimuthal magnetic field. -/
   Bθ : ℝ → ℝ
   /-- The axial magnetic field. -/
   Bz : ℝ → ℝ
   /-- The derivative of the pressure. -/
   p' : ℝ → ℝ
-  /-- The magnetic constant is positive. -/
-  μ₀_pos : 0 < μ₀
   /-- The azimuthal field is continuous for `r > 0`. -/
   continuousOn_Bθ : ContinuousOn Bθ (Set.Ioi 0)
   /-- The axial field is continuous for `r > 0`. -/
@@ -300,7 +299,7 @@ noncomputable def newcombF (r : ℝ) : ℝ :=
 
 /-- Newcomb's coefficient `g` of the square of the displacement. -/
 noncomputable def newcombG (r : ℝ) : ℝ :=
-  2 * k ^ 2 * r ^ 2 * P.μ₀ * P.p' r / (k ^ 2 * r ^ 2 + m ^ 2) +
+  2 * k ^ 2 * r ^ 2 * P.𝓕.μ₀ * P.p' r / (k ^ 2 * r ^ 2 + m ^ 2) +
     (k ^ 2 * r ^ 2 + m ^ 2 - 1) / (k ^ 2 * r ^ 2 + m ^ 2) * r * P.waveVectorDotField k m r ^ 2 +
     2 * k ^ 2 * r ^ 3 / (k ^ 2 * r ^ 2 + m ^ 2) ^ 2 * (k * P.Bz r - m * P.Bθ r / r) *
       P.waveVectorDotField k m r
@@ -382,7 +381,7 @@ lemma continuousOn_newcombG (hk : k ≠ 0) : ContinuousOn (P.newcombG k m) (Set.
 /-- At a resonant radius only the pressure gradient contributes to Newcomb's coefficient `g`. -/
 lemma newcombG_of_resonant {rs : ℝ} (hres : P.waveVectorDotField k m rs = 0) :
     P.newcombG k m rs =
-      2 * k ^ 2 * rs ^ 2 * P.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2) := by
+      2 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ * P.p' rs / (k ^ 2 * rs ^ 2 + m ^ 2) := by
   rw [newcombG, hres]
   ring
 
@@ -409,28 +408,28 @@ neighbourhood of this radius there is a trial function with negative energy. -/
 theorem suydam {R₀ q' dBz rs : ℝ} (hR : R₀ ≠ 0) (hrs : 0 < rs) (hk : k ≠ 0)
     (hBθ : P.Bθ rs ≠ 0) (hBz : P.Bz rs ≠ 0) (hdBz : HasDerivAt P.Bz dBz rs)
     (hq : HasDerivAt (P.safetyFactor R₀) q' rs) (hres : P.waveVectorDotField k m rs = 0)
-    (hcrit : P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀) < 0)
+    (hcrit : P.p' rs + rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.𝓕.μ₀) < 0)
     {δ : ℝ} (hδ : 0 < δ) :
     ∃ a b, rs < a ∧ a < b ∧ b < rs + δ ∧ ∃ ξ ξ' : ℝ → ℝ,
       (∀ r ∈ Set.Icc a b, HasDerivAt ξ (ξ' r) r) ∧
       ContinuousOn ξ' (Set.Icc a b) ∧ ξ a = 0 ∧ ξ b = 0 ∧
         radialEnergy (P.newcombF k m) (P.newcombG k m) ξ ξ' a b < 0 := by
-  have hμ := P.μ₀_pos
+  have hμ := P.𝓕.μ₀_pos
   have hF := hasDerivAt_waveVectorDotField hR hrs hBθ hBz hdBz hq hres
   set φ := k * P.Bz rs * (q' / P.safetyFactor R₀ rs) with hφ
   set N := k ^ 2 * rs ^ 2 + m ^ 2 with hN
   have hN0 : 0 < N := by positivity
   set A := rs ^ 3 * φ ^ 2 / N with hA
-  set C := -(2 * k ^ 2 * rs ^ 2 * P.μ₀ * P.p' rs / N) with hC
+  set C := -(2 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ * P.p' rs / N) with hC
   have hA0 : 0 ≤ A := by positivity
   have hAC : A < 4 * C := by
-    have h1 : 4 * C - A = -(8 * k ^ 2 * rs ^ 2 * P.μ₀ / N * (P.p' rs +
-        rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.μ₀))) := by
+    have h1 : 4 * C - A = -(8 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ / N * (P.p' rs +
+        rs * P.Bz rs ^ 2 * (q' / P.safetyFactor R₀ rs) ^ 2 / (8 * P.𝓕.μ₀))) := by
       rw [hA, hC, hφ]
       field_simp
       ring
     have h2 := mul_neg_of_pos_of_neg
-      (by positivity : 0 < 8 * k ^ 2 * rs ^ 2 * P.μ₀ / N) hcrit
+      (by positivity : 0 < 8 * k ^ 2 * rs ^ 2 * P.𝓕.μ₀ / N) hcrit
     linarith
   set ε := (4 * C - A) / 8 with hε
   have hε0 : 0 < ε := by linarith

@@ -343,39 +343,39 @@ end ScrewPinch
 
 namespace IsHelicalDisplacement
 
-variable {𝓕 : FreeSpace} {B J ξ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {P : ScrewPinch}
+variable {B J ξ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {P : ScrewPinch}
   {m k γ : ℝ} {u u' v w bθ' bz' Pr : ℝ → ℝ} {R : ℝ}
 
 /-- The energy density is the sum of a multiple of `cos²` and a multiple of `sin²` of the phase
 `m θ + k z`. The sum of the two coefficients is given. -/
-private lemma exists_energyDensity (h : IsHelicalDisplacement ξ m k u v w) (hP : P.μ₀ = 𝓕.μ₀)
-    (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
+private lemma exists_energyDensity (h : IsHelicalDisplacement ξ m k u v w)
+    (heq : IsStaticEquilibrium P.𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
     (hR : 0 < R) (hmk : m ≠ 0 ∨ k ≠ 0) (hPr : HasDerivAt Pr (P.p' R) R)
     (hu : HasDerivAt u (u' R) R) (hθ : HasDerivAt P.Bθ (bθ' R) R) (hz : HasDerivAt P.Bz (bz' R) R) :
-    ∃ x y, (∀ φ Z, R * (fluidEnergyDensity 𝓕 B J p ξ (cylindricalPoint R φ Z) +
+    ∃ x y, (∀ φ Z, R * (fluidEnergyDensity P.𝓕 B J p ξ (cylindricalPoint R φ Z) +
         γ * p (cylindricalPoint R φ Z) * (∇ ⬝ ξ) (cylindricalPoint R φ Z) ^ 2) =
           x * cos (m * φ + k * Z) ^ 2 + y * sin (m * φ + k * Z) ^ 2) ∧
-      x + y = 𝓕.μ₀⁻¹ * ((P.newcombF k m R * u' R ^ 2 + P.newcombG k m R * u R ^ 2) +
+      x + y = P.𝓕.μ₀⁻¹ * ((P.newcombF k m R * u' R ^ 2 + P.newcombG k m R * u R ^ 2) +
         (P.newcombHDeriv k m bθ' bz' R * u R ^ 2 + P.newcombH k m R * (2 * u R * u' R)) +
         P.surfaceEnergy k m u u' v w R +
-        𝓕.μ₀ * γ * (R * Pr R * (u' R + u R / R + m * v R / R + k * w R) ^ 2)) := by
-  have hμ := 𝓕.μ₀_ne_zero
+        P.𝓕.μ₀ * γ * (R * Pr R * (u' R + u R / R + m * v R / R + k * w R) ^ 2)) := by
+  have hμ := P.𝓕.μ₀_ne_zero
   have hN := (ScrewPinch.wave_pos hR hmk).ne'
   have hR' := hR.ne'
   -- The balance of forces.
-  have hbal : 𝓕.μ₀ * P.p' R =
+  have hbal : P.𝓕.μ₀ * P.p' R =
       -(P.Bz R * bz' R + P.Bθ R * bθ' R + P.Bθ R ^ 2 / R) := by
     have h1 := hBc.pressure_balance heq hpc hR
-    have h2 := hPr.fun_add (((hθ.fun_pow 2).fun_add (hz.fun_pow 2)).div_const (2 * 𝓕.μ₀))
+    have h2 := hPr.fun_add (((hθ.fun_pow 2).fun_add (hz.fun_pow 2)).div_const (2 * P.𝓕.μ₀))
     have h3 := h2.unique h1
     push_cast at h3
     field_simp at h3 ⊢
     linear_combination h3
-  have hJ (φ Z : ℝ) : J (cylindricalPoint R φ Z) = cylindricalVector φ 0 (-(𝓕.μ₀⁻¹ * bz' R))
-      (𝓕.μ₀⁻¹ * (bθ' R + P.Bθ R / R)) := by
-    have h1 : J (cylindricalPoint R φ Z) = 𝓕.μ₀⁻¹ • (∇ ⨯ B) (cylindricalPoint R φ Z) := by
+  have hJ (φ Z : ℝ) : J (cylindricalPoint R φ Z) = cylindricalVector φ 0 (-(P.𝓕.μ₀⁻¹ * bz' R))
+      (P.𝓕.μ₀⁻¹ * (bθ' R + P.Bθ R / R)) := by
+    have h1 : J (cylindricalPoint R φ Z) = P.𝓕.μ₀⁻¹ • (∇ ⨯ B) (cylindricalPoint R φ Z) := by
       rw [heq.ampere, inv_smul_smul₀ hμ]
     rw [h1, hBc.curl_eq hR (hB _), hθ.deriv, hz.deriv, cylindricalVector]
     module
@@ -389,9 +389,9 @@ private lemma exists_energyDensity (h : IsHelicalDisplacement ξ m k u v w) (hP 
   set D := u' R + u R / R + m * v R / R + k * w R with hD
   set Q₂ := k * η - (u' R * P.Bθ R + u R * bθ' R) with hQ₂
   set Q₃ := u' R * P.Bz R + u R * bz' R + u R * P.Bz R / R + m * η / R with hQ₃
-  refine ⟨R * (𝓕.μ₀⁻¹ * (Q₂ ^ 2 + Q₃ ^ 2 - u R * (bz' R * Q₃ - (bθ' R + P.Bθ R / R) * Q₂) +
-      u R * (𝓕.μ₀ * P.p' R) * D) + γ * Pr R * D ^ 2),
-    R * (𝓕.μ₀⁻¹ * ((F * u R) ^ 2 + F * u R * (v R * (bθ' R + P.Bθ R / R) + w R * bz' R))),
+  refine ⟨R * (P.𝓕.μ₀⁻¹ * (Q₂ ^ 2 + Q₃ ^ 2 - u R * (bz' R * Q₃ - (bθ' R + P.Bθ R / R) * Q₂) +
+      u R * (P.𝓕.μ₀ * P.p' R) * D) + γ * Pr R * D ^ 2),
+    R * (P.𝓕.μ₀⁻¹ * ((F * u R) ^ 2 + F * u R * (v R * (bθ' R + P.Bθ R / R) + w R * bz' R))),
     fun φ Z => ?_, ?_⟩
   · rw [fluidEnergyDensity, h.displacementField_eq hBc hR φ Z hξ hB hu hθ hz,
       h.div_eq hR φ Z hξ hu, hJ, hgrad, h R φ Z hR, cylindricalVector_cross,
@@ -400,13 +400,14 @@ private lemma exists_energyDensity (h : IsHelicalDisplacement ξ m k u v w) (hP 
     field_simp
     ring
   · have h1 := ScrewPinch.radial_identity (k := k) (m := m) (b := P.Bθ R) (c := P.Bz R)
-      (b' := bθ' R) (c' := bz' R) (q := 𝓕.μ₀ * P.p' R) (x := u R) (x' := u' R) (v := v R) (w := w R)
+      (b' := bθ' R) (c' := bz' R) (q := P.𝓕.μ₀ * P.p' R) (x := u R) (x' := u' R)
+      (v := v R) (w := w R)
       hR' hN rfl hbal
     rw [ScrewPinch.newcombF, ScrewPinch.newcombG, ScrewPinch.newcombH, ScrewPinch.newcombHDeriv,
-      ScrewPinch.surfaceEnergy, ScrewPinch.waveVectorDotField, hP]
-    have h2 : ∀ {s t : ℝ}, s = t → 𝓕.μ₀⁻¹ * s = 𝓕.μ₀⁻¹ * t := fun h => by rw [h]
+      ScrewPinch.surfaceEnergy, ScrewPinch.waveVectorDotField]
+    have h2 : ∀ {s t : ℝ}, s = t → P.𝓕.μ₀⁻¹ * s = P.𝓕.μ₀⁻¹ * t := fun h => by rw [h]
     have h3 := h2 h1
-    have h4 : 𝓕.μ₀⁻¹ * (𝓕.μ₀ * γ * (R * Pr R * D ^ 2)) = γ * (R * Pr R * D ^ 2) := by
+    have h4 : P.𝓕.μ₀⁻¹ * (P.𝓕.μ₀ * γ * (R * Pr R * D ^ 2)) = γ * (R * Pr R * D ^ 2) := by
       field_simp
     simp only [hD, hQ₂, hQ₃, hη, hF] at h3 h4 ⊢
     linear_combination h3 - h4
@@ -485,7 +486,7 @@ noncomputable def shellEnergy (𝓕 : FreeSpace) (γ : ℝ) (B J : Space → Euc
 
 namespace IsHelicalDisplacement
 
-variable {𝓕 : FreeSpace} {B J ξ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {P : ScrewPinch}
+variable {B J ξ : Space → EuclideanSpace ℝ (Fin 3)} {p : Space → ℝ} {P : ScrewPinch}
   {k γ : ℝ} {M n : ℤ} {u u' v w bθ' bz' Pr : ℝ → ℝ} {a b L : ℝ}
 
 /-- The term `H u²` of the energy density of a screw pinch is differentiable in the radius. Its
@@ -503,20 +504,20 @@ private lemma hasDerivAt_newcombH_mul_sq {m r : ℝ} (hN : k ^ 2 * r ^ 2 + m ^ 2
 radius, as a sum of Newcomb's energy density, a derivative in the radius, a square and the
 compression of the plasma. -/
 private lemma integral_angles_energyDensity (h : IsHelicalDisplacement ξ M k u v w)
-    (hP : P.μ₀ = 𝓕.μ₀) (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
+    (heq : IsStaticEquilibrium P.𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
     (hmk : (M : ℝ) ≠ 0 ∨ k ≠ 0) (hL : k * L = 2 * Real.pi * n) {r : ℝ} (hr : 0 < r)
     (hPr : HasDerivAt Pr (P.p' r) r) (hu : HasDerivAt u (u' r) r)
     (hθ : HasDerivAt P.Bθ (bθ' r) r) (hz : HasDerivAt P.Bz (bz' r) r) :
     (∫ φ in (0 : ℝ)..2 * Real.pi, ∫ Z in (0 : ℝ)..L,
-      r * (fluidEnergyDensity 𝓕 B J p ξ (cylindricalPoint r φ Z) +
+      r * (fluidEnergyDensity P.𝓕 B J p ξ (cylindricalPoint r φ Z) +
         γ * p (cylindricalPoint r φ Z) * (∇ ⬝ ξ) (cylindricalPoint r φ Z) ^ 2)) =
-      Real.pi * L * 𝓕.μ₀⁻¹ * ((P.newcombF k M r * u' r ^ 2 + P.newcombG k M r * u r ^ 2) +
+      Real.pi * L * P.𝓕.μ₀⁻¹ * ((P.newcombF k M r * u' r ^ 2 + P.newcombG k M r * u r ^ 2) +
         (P.newcombHDeriv k M bθ' bz' r * u r ^ 2 + P.newcombH k M r * (2 * u r * u' r)) +
         P.surfaceEnergy k M u u' v w r +
-        𝓕.μ₀ * γ * (r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2)) := by
-  obtain ⟨x, y, h2, h3⟩ := h.exists_energyDensity (γ := γ) hP heq hBc hB hp hpc hξ hr hmk
+        P.𝓕.μ₀ * γ * (r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2)) := by
+  obtain ⟨x, y, h2, h3⟩ := h.exists_energyDensity (γ := γ) heq hBc hB hp hpc hξ hr hmk
     hPr hu hθ hz
   simp only [h2]
   rw [integral_phase hL hmk, h3]
@@ -525,8 +526,8 @@ private lemma integral_angles_energyDensity (h : IsHelicalDisplacement ξ M k u 
 /-- The potential energy of a helical displacement in a cylindrical shell. It is the sum of
 Newcomb's energy, a term at the two radii, and the integrals of a square and of the compression of
 the plasma. -/
-lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = 𝓕.μ₀)
-    (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
+lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w)
+    (heq : IsStaticEquilibrium P.𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
     (hmk : (M : ℝ) ≠ 0 ∨ k ≠ 0) (hL : k * L = 2 * Real.pi * n) (ha : 0 < a) (hab : a ≤ b)
@@ -536,12 +537,12 @@ lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P
     (hθ' : ContinuousOn bθ' (Set.Icc a b)) (hz' : ContinuousOn bz' (Set.Icc a b))
     (hu : ∀ r ∈ Set.Icc a b, HasDerivAt u (u' r) r) (hu' : ContinuousOn u' (Set.Icc a b))
     (hv : ContinuousOn v (Set.Icc a b)) (hw : ContinuousOn w (Set.Icc a b)) :
-    shellEnergy 𝓕 γ B J p ξ a b L = Real.pi * L / (2 * 𝓕.μ₀) *
+    shellEnergy P.𝓕 γ B J p ξ a b L = Real.pi * L / (2 * P.𝓕.μ₀) *
       (radialEnergy (P.newcombF k M) (P.newcombG k M) u u' a b +
         (P.newcombH k M b * u b ^ 2 - P.newcombH k M a * u a ^ 2) +
         (∫ r in a..b, P.surfaceEnergy k M u u' v w r) +
-        𝓕.μ₀ * γ * ∫ r in a..b, r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2) := by
-  have hμ := 𝓕.μ₀_ne_zero
+        P.𝓕.μ₀ * γ * ∫ r in a..b, r * Pr r * (u' r + u r / r + M * v r / r + k * w r) ^ 2) := by
+  have hμ := P.𝓕.μ₀_ne_zero
   have hIcc : Set.uIcc a b = Set.Icc a b := Set.uIcc_of_le hab
   have hpos {r : ℝ} (hr : r ∈ Set.Icc a b) : 0 < r := ha.trans_le hr.1
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun r hr => hpos hr
@@ -581,7 +582,7 @@ lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P
     refine ContinuousOn.intervalIntegrable (hIcc ▸ ?_)
     fun_prop (disch := assumption)
   have hI {r : ℝ} (hr : r ∈ Set.uIcc a b) : r ∈ Set.Icc a b := hIcc ▸ hr
-  have h1 := fun r (hr : r ∈ Set.uIcc a b) => h.integral_angles_energyDensity (γ := γ) hP heq hBc
+  have h1 := fun r (hr : r ∈ Set.uIcc a b) => h.integral_angles_energyDensity (γ := γ) heq hBc
     hB hp hpc hξ hmk hL (hpos (hI hr)) (hPr r (hI hr)) (hu r (hI hr)) (hθ r (hI hr)) (hz r (hI hr))
   have h4 := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun r hr =>
     hasDerivAt_newcombH_mul_sq (hN r (hI hr)) (hθ r (hI hr)) (hz r (hI hr)) (hu r (hI hr))) i2
@@ -593,8 +594,8 @@ lemma integral_energyDensity_eq (h : IsHelicalDisplacement ξ M k u v w) (hP : P
 
 /-- Newcomb's energy of the radial component is a lower bound of the potential energy of every
 helical displacement whose radial component vanishes at the two radii. -/
-lemma radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = 𝓕.μ₀)
-    (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
+lemma radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w)
+    (heq : IsStaticEquilibrium P.𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
     (hmk : (M : ℝ) ≠ 0 ∨ k ≠ 0) (hL : k * L = 2 * Real.pi * n) (hL0 : 0 ≤ L) (ha : 0 < a)
@@ -606,10 +607,10 @@ lemma radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = �
     (hu : ∀ r ∈ Set.Icc a b, HasDerivAt u (u' r) r) (hu' : ContinuousOn u' (Set.Icc a b))
     (hv : ContinuousOn v (Set.Icc a b)) (hw : ContinuousOn w (Set.Icc a b))
     (hua : u a = 0) (hub : u b = 0) (hγ : 0 ≤ γ) (hp0 : ∀ r ∈ Set.Icc a b, 0 ≤ Pr r) :
-    Real.pi * L / (2 * 𝓕.μ₀) * radialEnergy (P.newcombF k M) (P.newcombG k M) u u' a b ≤
-      shellEnergy 𝓕 γ B J p ξ a b L := by
-  have hμ : 0 < 𝓕.μ₀ := hP ▸ P.μ₀_pos
-  rw [h.integral_energyDensity_eq hP heq hBc hB hp hpc hξ hmk hL ha hab hPr hθ hz hθ' hz' hu hu'
+    Real.pi * L / (2 * P.𝓕.μ₀) * radialEnergy (P.newcombF k M) (P.newcombG k M) u u' a b ≤
+      shellEnergy P.𝓕 γ B J p ξ a b L := by
+  have hμ : 0 < P.𝓕.μ₀ := P.𝓕.μ₀_pos
+  rw [h.integral_energyDensity_eq heq hBc hB hp hpc hξ hmk hL ha hab hPr hθ hz hθ' hz' hu hu'
     hv hw, hua, hub]
   refine mul_le_mul_of_nonneg_left ?_ (by positivity)
   have h1 : 0 ≤ ∫ r in a..b, P.surfaceEnergy k M u u' v w r :=
@@ -626,8 +627,7 @@ lemma radialEnergy_le (h : IsHelicalDisplacement ξ M k u v w) (hP : P.μ₀ = �
 lemma shellEnergy_eq_radialEnergy
     (h : IsHelicalDisplacement ξ M k u (P.minimizingAzimuthal k M u u')
       (P.minimizingAxial k M u u'))
-    (hP : P.μ₀ = 𝓕.μ₀)
-    (heq : IsStaticEquilibrium 𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
+    (heq : IsStaticEquilibrium P.𝓕 B J p) (hBc : IsCylindricalField B P.Bθ P.Bz)
     (hB : Differentiable ℝ B) (hp : Differentiable ℝ p)
     (hpc : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = Pr R) (hξ : Differentiable ℝ ξ)
     (hmk : (M : ℝ) ≠ 0 ∨ k ≠ 0) (hL : k * L = 2 * Real.pi * n) (ha : 0 < a) (hab : a ≤ b)
@@ -637,8 +637,8 @@ lemma shellEnergy_eq_radialEnergy
     (hθ' : ContinuousOn bθ' (Set.Icc a b)) (hz' : ContinuousOn bz' (Set.Icc a b))
     (hu : ∀ r ∈ Set.Icc a b, HasDerivAt u (u' r) r) (hu' : ContinuousOn u' (Set.Icc a b))
     (hF : ∀ r ∈ Set.Icc a b, P.waveVectorDotField k M r ≠ 0) (hua : u a = 0) (hub : u b = 0) :
-    shellEnergy 𝓕 γ B J p ξ a b L =
-      Real.pi * L / (2 * 𝓕.μ₀) * radialEnergy (P.newcombF k M) (P.newcombG k M) u u' a b := by
+    shellEnergy P.𝓕 γ B J p ξ a b L =
+      Real.pi * L / (2 * P.𝓕.μ₀) * radialEnergy (P.newcombF k M) (P.newcombG k M) u u' a b := by
   have hsub : Set.Icc a b ⊆ Set.Ioi 0 := fun r hr => ha.trans_le hr.1
   have hr0 : ∀ r ∈ Set.Icc a b, r ≠ 0 := fun r hr => (ha.trans_le hr.1).ne'
   have hN : ∀ r ∈ Set.Icc a b, k ^ 2 * r ^ 2 + (M : ℝ) ^ 2 ≠ 0 := fun r hr =>
@@ -669,7 +669,7 @@ lemma shellEnergy_eq_radialEnergy
       k * P.minimizingAxial k M u u' r) ^ 2 = 0 := by
     rw [intervalIntegral.integral_congr (g := fun _ => 0) fun r hr => by simp [(key hr).2]]
     simp
-  rw [h.integral_energyDensity_eq hP heq hBc hB hp hpc hξ hmk hL ha hab hPr hθ hz hθ' hz' hu hu'
+  rw [h.integral_energyDensity_eq heq hBc hB hp hpc hξ hmk hL ha hab hPr hθ hz hθ' hz' hu hu'
     hv hw, hua, hub, h1, h2]
   ring
 

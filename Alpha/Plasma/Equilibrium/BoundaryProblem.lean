@@ -63,6 +63,8 @@ not a coordinate near an X-point.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open Filter InnerProductSpace Matrix Space Topology
 
 /-!
@@ -73,7 +75,7 @@ open Filter InnerProductSpace Matrix Space Topology
 
 /-- The flux function `ψ` is a solution of the fixed-boundary problem in the region `Ω` for the
 pressure `P(ψ)` and the toroidal field function `G(ψ)`, with the value `ψb` on the boundary. -/
-structure IsFixedBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (ψb : ℝ)
+structure IsFixedBoundarySolution (𝓕 : FreeSpace) (P G : ℝ → ℝ) (Ω : Set (ℝ × ℝ)) (ψb : ℝ)
     (ψ : ℝ → ℝ → ℝ) : Prop where
   /-- The region of the plasma is open. -/
   isOpen : IsOpen Ω
@@ -92,14 +94,15 @@ structure IsFixedBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (Ω : Set (�
   differentiableAt_toroidalField : ∀ x ∈ Ω, DifferentiableAt ℝ G (ψ x.1 x.2)
   /-- The Grad–Shafranov equation `Δ* ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` in the region. -/
   equation : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
-    -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
+    -(𝓕.μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
   /-- The flux function has the value `ψb` on the boundary of the region. -/
   boundary : ∀ x ∈ frontier Ω, ψ x.1 x.2 = ψb
 
 /-- The flux function `ψ` and the region `Ω` of the plasma are a solution of the free-boundary
 problem in the chamber `W` with the density `J` of the external toroidal current. The values
 of `J` in the plasma do not enter. -/
-structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → ℝ → ℝ) (W Ω : Set (ℝ × ℝ)) (ψb : ℝ)
+structure IsFreeBoundarySolution (𝓕 : FreeSpace) (P G : ℝ → ℝ) (J : ℝ → ℝ → ℝ)
+    (W Ω : Set (ℝ × ℝ)) (ψb : ℝ)
     (ψ : ℝ → ℝ → ℝ) : Prop where
   /-- The region of the plasma is open. -/
   isOpen : IsOpen Ω
@@ -126,12 +129,12 @@ structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → 
   pressure_edge : P ψb = 0
   /-- The Grad–Shafranov equation `Δ* ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` in the plasma. -/
   equation_plasma : ∀ x ∈ Ω, gradShafranovOperator ψ x.1 x.2 =
-    -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
+    -(𝓕.μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
   /-- The flux function is twice continuously differentiable outside the plasma. -/
   contDiffOn_vacuum : ContDiffOn ℝ 2 (Function.uncurry ψ) ({x | 0 < x.1} \ closure Ω)
   /-- The equation `Δ* ψ = -μ₀ R J` with the external current outside the plasma. -/
   equation_vacuum : ∀ x, 0 < x.1 → x ∉ closure Ω →
-    gradShafranovOperator ψ x.1 x.2 = -(μ₀ * x.1 * J x.1 x.2)
+    gradShafranovOperator ψ x.1 x.2 = -(𝓕.μ₀ * x.1 * J x.1 x.2)
   /-- The flux function is greater than `ψb` in the plasma. -/
   lt_of_mem : ∀ x ∈ Ω, ψb < ψ x.1 x.2
   /-- The flux function has the value `ψb` on the boundary of the plasma. -/
@@ -143,9 +146,9 @@ structure IsFreeBoundarySolution (μ₀ : ℝ) (P G : ℝ → ℝ) (J : ℝ → 
 
 /-- A solution of the free-boundary problem is a solution of the fixed-boundary problem in the
 region of the plasma. -/
-lemma IsFreeBoundarySolution.isFixedBoundarySolution {μ₀ : ℝ} {P G : ℝ → ℝ} {J : ℝ → ℝ → ℝ}
-    {W Ω : Set (ℝ × ℝ)} {ψb : ℝ} {ψ : ℝ → ℝ → ℝ} (h : IsFreeBoundarySolution μ₀ P G J W Ω ψb ψ) :
-    IsFixedBoundarySolution μ₀ P G Ω ψb ψ where
+lemma IsFreeBoundarySolution.isFixedBoundarySolution {𝓕 : FreeSpace} {P G : ℝ → ℝ} {J : ℝ → ℝ → ℝ}
+    {W Ω : Set (ℝ × ℝ)} {ψb : ℝ} {ψ : ℝ → ℝ → ℝ} (h : IsFreeBoundarySolution 𝓕 P G J W Ω ψb ψ) :
+    IsFixedBoundarySolution 𝓕 P G Ω ψb ψ where
   isOpen := h.isOpen
   isBounded := h.isBounded
   radius_pos := h.radius_pos

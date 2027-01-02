@@ -7,6 +7,7 @@ module
 
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionFunction
 public import Alpha.Plasma.DebyeLength
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 /-!
 
@@ -30,6 +31,8 @@ with the entire function `Z`, describes Landau damping.
 
 - `ClassicalMechanics.ChargedParticle.maxwellianDensity` : The Maxwellian distribution of one
   velocity component.
+- `ClassicalMechanics.ChargedParticle.maxwellian_eq_mul_maxwellianDensity` : The Maxwellian in
+  three dimensions as a product over the velocity components.
 - `PlasmaSpecies.IsVlasovResponse` : The linearized Vlasov equation for the
   amplitudes.
 - `PlasmaSpecies.landauDielectric` : The dielectric function.
@@ -69,6 +72,30 @@ variable (kB : BoltzmannConstant) (s : ChargedParticle) (T : Temperature)
 /-- The Maxwellian distribution `n exp (-v² / v_T²) / (√π v_T)` of one velocity component. -/
 noncomputable def maxwellianDensity (n v : ℝ) : ℝ :=
   n / (√Real.pi * thermalSpeed s.mass kB T) * Real.exp (-(v / thermalSpeed s.mass kB T) ^ 2)
+
+open VelocityDistribution in
+/-- The Maxwellian distribution of one velocity component is the density `n` times the normal
+probability density with mean zero and variance `k_B T / m`. -/
+lemma maxwellianDensity_eq_gaussianPDFReal (n v : ℝ) : s.maxwellianDensity kB T n v =
+    n * ProbabilityTheory.gaussianPDFReal 0 (velocityVariance s.mass kB T) v := by
+  have hsqrt : √(2 * Real.pi * (velocityVariance s.mass kB T : ℝ)) =
+      √Real.pi * thermalSpeed s.mass kB T := by
+    rw [mul_right_comm, two_mul_velocityVariance s.mass_pos, mul_comm,
+      Real.sqrt_mul Real.pi_pos.le, Real.sqrt_sq (thermalSpeed_nonneg _ kB T)]
+  rw [maxwellianDensity, ProbabilityTheory.gaussianPDFReal_def, hsqrt,
+    two_mul_velocityVariance s.mass_pos]
+  simp only [sub_zero]
+  rw [div_pow, neg_div, div_eq_mul_inv, mul_assoc]
+
+open VelocityDistribution in
+/-- The Maxwellian of a gas at rest in three dimensions is the product of the distributions of the
+three velocity components. -/
+lemma maxwellian_eq_mul_maxwellianDensity (n : ℝ) (v : EuclideanSpace ℝ (Fin 3)) :
+    maxwellian s.mass kB T n 0 v = s.maxwellianDensity kB T n (v 0) *
+      s.maxwellianDensity kB T 1 (v 1) * s.maxwellianDensity kB T 1 (v 2) := by
+  simp only [maxwellianDensity_eq_gaussianPDFReal, maxwellian_eq_gaussianDistribution s.mass_pos,
+    gaussianDistribution, Fin.prod_univ_three, PiLp.zero_apply]
+  ring
 
 /-- The derivative of the Maxwellian distribution of one velocity component. -/
 lemma hasDerivAt_maxwellianDensity (n v : ℝ) :

@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Alpha.Plasma.Magnetohydrodynamics.Ballooning
 public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -78,6 +79,8 @@ the starting point.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open MeasureTheory InnerProductSpace Matrix Space Set
 
 /-!
@@ -111,19 +114,20 @@ lemma parallelCurrent_eq {J : ℝ → ℝ} {q p' B : ℝ}
   ring
 
 /-- The normalized pressure gradient `α = - 2 μ₀ R q² p' / B²`. -/
-noncomputable def normalizedPressureGradient (μ₀ R q p' B : ℝ) : ℝ :=
-  -(2 * μ₀ * R * q ^ 2 * p' / B ^ 2)
+noncomputable def normalizedPressureGradient (𝓕 : FreeSpace) (R q p' B : ℝ) : ℝ :=
+  -(2 * 𝓕.μ₀ * R * q ^ 2 * p' / B ^ 2)
 
 /-- The local magnetic shear. The poloidal field `Bp` at the angle `θ` has the value `r B / (R q)`
 on the surface. Its radial derivative is that of the cylindrical field plus `μ₀ J_∥` for the
 Pfirsch–Schlüter current. Then the pitch `r B / (R Bp)` has the radial derivative
 `(q / r) (s - α cos θ)` with `s = r q' / q`. -/
-lemma hasDerivAt_fieldLinePitch {Bp q : ℝ → ℝ} {μ₀ R B r q' p' θ : ℝ} (hB : B ≠ 0) (hR : R ≠ 0)
+lemma hasDerivAt_fieldLinePitch {Bp q : ℝ → ℝ} {𝓕 : FreeSpace} {R B r q' p' θ : ℝ} (hB : B ≠ 0)
+    (hR : R ≠ 0)
     (hr : r ≠ 0) (hq0 : q r ≠ 0) (hBp : Bp r = r * B / (R * q r))
     (hBp' : HasDerivAt Bp (B / (R * q r) - r * B * q' / (R * q r ^ 2) +
-      μ₀ * -(2 * q r * p' * Real.cos θ / B)) r) :
+      𝓕.μ₀ * -(2 * q r * p' * Real.cos θ / B)) r) :
     HasDerivAt (fun r => r * B / (R * Bp r))
-      (q r / r * (r * q' / q r - normalizedPressureGradient μ₀ R (q r) p' B * Real.cos θ)) r := by
+      (q r / r * (r * q' / q r - normalizedPressureGradient 𝓕 R (q r) p' B * Real.cos θ)) r := by
   have hBp0 : R * Bp r ≠ 0 := by
     rw [hBp]
     positivity
@@ -177,9 +181,10 @@ field line, to leading order in the mode number. The displacement is `ξ = X b �
 perpendicular field perturbation is `Q = B X' b ⨯ k` with the derivative `X'` along the field, and
 `σ = J_∥ / B`. The terms are those of the potential energy of ideal magnetohydrodynamics without
 compression. -/
-noncomputable def fieldLineEnergyDensity (μ₀ B σ : ℝ) (k gp κ : EuclideanSpace ℝ (Fin 3))
+noncomputable def fieldLineEnergyDensity (𝓕 : FreeSpace) (B σ : ℝ)
+    (k gp κ : EuclideanSpace ℝ (Fin 3))
     (X X' : ℝ) : ℝ :=
-  ‖(B * X') • (localFieldDirection ⨯ₑ₃ k)‖ ^ 2 / μ₀ -
+  ‖(B * X') • (localFieldDirection ⨯ₑ₃ k)‖ ^ 2 / 𝓕.μ₀ -
     2 * ⟪X • (localFieldDirection ⨯ₑ₃ k), gp⟫_ℝ * ⟪X • (localFieldDirection ⨯ₑ₃ k), κ⟫_ℝ -
       σ * ⟪X • (localFieldDirection ⨯ₑ₃ k),
         (B • localFieldDirection) ⨯ₑ₃ ((B * X') • (localFieldDirection ⨯ₑ₃ k))⟫_ℝ
@@ -187,19 +192,20 @@ noncomputable def fieldLineEnergyDensity (μ₀ B σ : ℝ) (k gp κ : Euclidean
 /-- The energy density in the local equilibrium. With the derivative `X' / (q R)` along the field it
 is proportional to the energy density of the `s`–`α` model. The parallel current does not
 contribute. -/
-lemma fieldLineEnergyDensity_eq {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B ≠ 0) (hR : R ≠ 0)
+lemma fieldLineEnergyDensity_eq {𝓕 : FreeSpace} {B R q : ℝ} (hB : B ≠ 0) (hR : R ≠ 0)
     (hq : q ≠ 0) (σ p' kθ s θ X X' : ℝ) :
-    fieldLineEnergyDensity μ₀ B σ
-        (ballooningWaveVector kθ s (normalizedPressureGradient μ₀ R q p' B) θ)
+    fieldLineEnergyDensity 𝓕 B σ
+        (ballooningWaveVector kθ s (normalizedPressureGradient 𝓕 R q p' B) θ)
         (localPressureGradient p') (localCurvature R θ) X (X' / (q * R)) =
-      B ^ 2 * kθ ^ 2 / (μ₀ * q ^ 2 * R ^ 2) *
-        ((1 + ballooningShear s (normalizedPressureGradient μ₀ R q p' B) θ ^ 2) * X' ^ 2 -
-          normalizedPressureGradient μ₀ R q p' B * (Real.cos θ +
-            ballooningShear s (normalizedPressureGradient μ₀ R q p' B) θ * Real.sin θ) *
+      B ^ 2 * kθ ^ 2 / (𝓕.μ₀ * q ^ 2 * R ^ 2) *
+        ((1 + ballooningShear s (normalizedPressureGradient 𝓕 R q p' B) θ ^ 2) * X' ^ 2 -
+          normalizedPressureGradient 𝓕 R q p' B * (Real.cos θ +
+            ballooningShear s (normalizedPressureGradient 𝓕 R q p' B) θ * Real.sin θ) *
               X ^ 2) := by
-  set α := normalizedPressureGradient μ₀ R q p' B with hα
+  have hμ := 𝓕.μ₀_ne_zero
+  set α := normalizedPressureGradient 𝓕 R q p' B with hα
   set Λ := ballooningShear s α θ with hΛ
-  have hp : p' = -(α * B ^ 2 / (2 * μ₀ * R * q ^ 2)) := by
+  have hp : p' = -(α * B ^ 2 / (2 * 𝓕.μ₀ * R * q ^ 2)) := by
     rw [hα, normalizedPressureGradient]
     field_simp
   rw [fieldLineEnergyDensity, ← real_inner_self_eq_norm_sq]
@@ -213,16 +219,16 @@ lemma fieldLineEnergyDensity_eq {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B 
 
 /-- The energy of a perturbation along the field line between the angles `a` and `b` is proportional
 to the energy of the `s`–`α` model. -/
-lemma integral_fieldLineEnergyDensity {μ₀ B R q : ℝ} (hμ : μ₀ ≠ 0) (hB : B ≠ 0) (hR : R ≠ 0)
+lemma integral_fieldLineEnergyDensity {𝓕 : FreeSpace} {B R q : ℝ} (hB : B ≠ 0) (hR : R ≠ 0)
     (hq : q ≠ 0) (σ p' kθ s a b : ℝ) (X X' : ℝ → ℝ) :
-    ∫ θ in a..b, fieldLineEnergyDensity μ₀ B σ
-        (ballooningWaveVector kθ s (normalizedPressureGradient μ₀ R q p' B) θ)
+    ∫ θ in a..b, fieldLineEnergyDensity 𝓕 B σ
+        (ballooningWaveVector kθ s (normalizedPressureGradient 𝓕 R q p' B) θ)
         (localPressureGradient p') (localCurvature R θ) (X θ) (X' θ / (q * R)) =
-      B ^ 2 * kθ ^ 2 / (μ₀ * q ^ 2 * R ^ 2) *
-        ballooningEnergy s (normalizedPressureGradient μ₀ R q p' B) a b X X' := by
+      B ^ 2 * kθ ^ 2 / (𝓕.μ₀ * q ^ 2 * R ^ 2) *
+        ballooningEnergy s (normalizedPressureGradient 𝓕 R q p' B) a b X X' := by
   rw [ballooningEnergy, ← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun θ _ =>
-    fieldLineEnergyDensity_eq hμ hB hR hq σ p' kθ s θ _ _
+    fieldLineEnergyDensity_eq hB hR hq σ p' kθ s θ _ _
 
 /-!
 

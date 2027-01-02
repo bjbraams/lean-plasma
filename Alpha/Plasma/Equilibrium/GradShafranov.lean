@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 import Alpha.Mathematics.ForMathlib.MixedPartials
@@ -164,7 +165,7 @@ lemma div_eq_zero (h : IsAxisymmetricField B ψ F) (hR : 0 < R)
 /-- If `F = G(ψ)` and the pressure is `P(ψ)`, then the difference of the magnetic force and the
 pressure gradient is a multiple of `∇ψ`. The factor contains the residual of the Grad–Shafranov
 equation. -/
-lemma force_residual {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} (μ₀ : ℝ)
+lemma force_residual {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} (𝓕 : FreeSpace)
     (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hR : 0 < R)
     (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hp : DifferentiableAt ℝ p (cylindricalPoint R φ Z))
@@ -172,8 +173,8 @@ lemma force_residual {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} (μ�
     (hP : HasDerivAt P P' (ψ R Z)) (hG : HasDerivAt G G' (ψ R Z))
     (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R) (hψZ : DifferentiableAt ℝ (ψ R) Z) :
     (∇ ⨯ B) (cylindricalPoint R φ Z) ⨯ₑ₃ B (cylindricalPoint R φ Z) -
-        μ₀ • (∇ p) (cylindricalPoint R φ Z) =
-      (-((gradShafranovOperator ψ R Z + μ₀ * R ^ 2 * P' + G (ψ R Z) * G') / R ^ 2)) •
+        𝓕.μ₀ • (∇ p) (cylindricalPoint R φ Z) =
+      (-((gradShafranovOperator ψ R Z + 𝓕.μ₀ * R ^ 2 * P' + G (ψ R Z) * G') / R ^ 2)) •
         (deriv (fun r => ψ r Z) R • radialUnit φ + deriv (ψ R) Z • axialUnit) := by
   have h0 := Real.sin_sq_add_cos_sq φ
   have hGR : HasDerivAt (fun r => G (ψ r Z)) (G' * deriv (fun r => ψ r Z) R) R :=
@@ -207,7 +208,7 @@ lemma force_residual {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} (μ�
 
 /-- The magnetic force balances the pressure gradient at a point with `∇ψ ≠ 0` if and only if the
 Grad–Shafranov equation holds there. -/
-theorem force_balance_iff {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} (μ₀ : ℝ)
+theorem force_balance_iff {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} (𝓕 : FreeSpace)
     (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hR : 0 < R)
     (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hp : DifferentiableAt ℝ p (cylindricalPoint R φ Z))
@@ -216,8 +217,8 @@ theorem force_balance_iff {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} 
     (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R) (hψZ : DifferentiableAt ℝ (ψ R) Z)
     (hreg : deriv (fun r => ψ r Z) R ≠ 0 ∨ deriv (ψ R) Z ≠ 0) :
     (∇ ⨯ B) (cylindricalPoint R φ Z) ⨯ₑ₃ B (cylindricalPoint R φ Z) =
-        μ₀ • (∇ p) (cylindricalPoint R φ Z) ↔
-      gradShafranovOperator ψ R Z = -(μ₀ * R ^ 2 * P') - G (ψ R Z) * G' := by
+        𝓕.μ₀ • (∇ p) (cylindricalPoint R φ Z) ↔
+      gradShafranovOperator ψ R Z = -(𝓕.μ₀ * R ^ 2 * P') - G (ψ R Z) * G' := by
   have h0 := Real.sin_sq_add_cos_sq φ
   have hne : deriv (fun r => ψ r Z) R • radialUnit φ + deriv (ψ R) Z • axialUnit ≠ 0 := by
     intro hz
@@ -228,7 +229,7 @@ theorem force_balance_iff {p : Space → ℝ} {P G : ℝ → ℝ} {P' G' : ℝ} 
       Matrix.cons_val, PiLp.zero_apply, mul_zero, add_zero, mul_one, zero_add] at h1 h2 h3
     refine hreg.elim (fun h4 => h4 ?_) fun h4 => h4 h3
     linear_combination Real.cos φ * h1 + Real.sin φ * h2 - deriv (fun r => ψ r Z) R * h0
-  rw [← sub_eq_zero, h.force_residual μ₀ hR hB hp hpP hP hG hψR hψZ, smul_eq_zero,
+  rw [← sub_eq_zero, h.force_residual 𝓕 hR hB hp hpP hP hG hψR hψZ, smul_eq_zero,
     or_iff_left hne, neg_eq_zero, div_eq_zero_iff, or_iff_left (pow_ne_zero 2 hR.ne')]
   constructor <;> intro h5 <;> linarith
 
@@ -244,7 +245,7 @@ lemma gradShafranov_of_isStaticEquilibriumOn {𝓕 : FreeSpace}
     (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R) (hψZ : DifferentiableAt ℝ (ψ R) Z)
     (hreg : deriv (fun r => ψ r Z) R ≠ 0 ∨ deriv (ψ R) Z ≠ 0) :
     gradShafranovOperator ψ R Z = -(𝓕.μ₀ * R ^ 2 * P') - G (ψ R Z) * G' :=
-  (h.force_balance_iff 𝓕.μ₀ hR (heq.differentiable_magneticField _)
+  (h.force_balance_iff 𝓕 hR (heq.differentiable_magneticField _)
     (heq.differentiableAt_pressure _ hΩ) hpP hP hG hψR hψZ hreg).mp (heq.curl_cross_eq hΩ)
 
 /-- An axisymmetric field whose flux function solves the Grad–Shafranov equation in an open region
@@ -275,7 +276,7 @@ lemma isStaticEquilibriumOn_of_gradShafranov (𝓕 : FreeSpace) {p : Space → �
     rcases hR.eq_or_lt with rfl | hR
     · exact absurd hx (haxis φ Z)
     · have hψd := hψ.differentiable two_ne_zero
-      have h1 := h.force_residual 𝓕.μ₀ hR (hB _) (hp _ hx) hpP (hP _).hasDerivAt (hG _).hasDerivAt
+      have h1 := h.force_residual 𝓕 hR (hB _) (hp _ hx) hpP (hP _).hasDerivAt (hG _).hasDerivAt
         (hasDerivAt_fst_of_uncurry hψd R Z).differentiableAt
         (hasDerivAt_snd_of_uncurry hψd R Z).differentiableAt
       rw [hGS R φ Z hR hx, show -(𝓕.μ₀ * R ^ 2 * deriv P (ψ R Z)) - G (ψ R Z) * deriv G (ψ R Z) +
@@ -343,15 +344,16 @@ lemma gradShafranovOperator_solovevFlux (c₁ c₂ c₃ c₄ c₅ : ℝ) {R : �
 /-- The Solov'ev polynomial satisfies the Grad–Shafranov equation for the pressure
 `p₀ - c₁ ψ / μ₀` and the toroidal field function `√(g₀ - 2 c₂ ψ)`, where the argument of the root is
 positive. -/
-lemma solovev_gradShafranov {μ₀ c₁ c₂ c₃ c₄ c₅ p₀ g₀ R Z : ℝ} (hμ : μ₀ ≠ 0) (hR : R ≠ 0)
+lemma solovev_gradShafranov {𝓕 : FreeSpace} {c₁ c₂ c₃ c₄ c₅ p₀ g₀ R Z : ℝ} (hR : R ≠ 0)
     (hg : 0 < g₀ - 2 * c₂ * solovevFlux c₁ c₂ c₃ c₄ c₅ R Z) :
     gradShafranovOperator (solovevFlux c₁ c₂ c₃ c₄ c₅) R Z =
-      -(μ₀ * R ^ 2 * deriv (fun ψ => p₀ - c₁ * ψ / μ₀) (solovevFlux c₁ c₂ c₃ c₄ c₅ R Z)) -
+      -(𝓕.μ₀ * R ^ 2 * deriv (fun ψ => p₀ - c₁ * ψ / 𝓕.μ₀) (solovevFlux c₁ c₂ c₃ c₄ c₅ R Z)) -
         √(g₀ - 2 * c₂ * solovevFlux c₁ c₂ c₃ c₄ c₅ R Z) *
           deriv (fun ψ => √(g₀ - 2 * c₂ * ψ)) (solovevFlux c₁ c₂ c₃ c₄ c₅ R Z) := by
+  have hμ := 𝓕.μ₀_ne_zero
   set ψ₀ := solovevFlux c₁ c₂ c₃ c₄ c₅ R Z
-  have h1 : HasDerivAt (fun ψ => p₀ - c₁ * ψ / μ₀) (-(c₁ / μ₀)) ψ₀ := by
-    simpa using (((hasDerivAt_id ψ₀).const_mul c₁).div_const μ₀).const_sub p₀
+  have h1 : HasDerivAt (fun ψ => p₀ - c₁ * ψ / 𝓕.μ₀) (-(c₁ / 𝓕.μ₀)) ψ₀ := by
+    simpa using (((hasDerivAt_id ψ₀).const_mul c₁).div_const 𝓕.μ₀).const_sub p₀
   have h2 : HasDerivAt (fun ψ => √(g₀ - 2 * c₂ * ψ))
       (-(2 * c₂) / (2 * √(g₀ - 2 * c₂ * ψ₀))) ψ₀ := by
     have h3 : HasDerivAt (fun ψ => g₀ - 2 * c₂ * ψ) (-(2 * c₂)) ψ₀ := by

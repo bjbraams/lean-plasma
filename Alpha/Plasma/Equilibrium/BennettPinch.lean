@@ -102,7 +102,8 @@ noncomputable def pressure (x : Space) : ℝ := P.n₀ * P.T / (1 + (x 0 ^ 2 + x
 noncomputable def azimuthalField (r : ℝ) : ℝ := 2 * P.B₀ * (r / P.a) / (1 + (r / P.a) ^ 2)
 
 /-- The current `2 π r B / μ₀` within the radius `r`. -/
-noncomputable def enclosedCurrent (μ₀ r : ℝ) : ℝ := 2 * Real.pi * r * P.azimuthalField r / μ₀
+noncomputable def enclosedCurrent (𝓕 : FreeSpace) (r : ℝ) : ℝ :=
+  2 * Real.pi * r * P.azimuthalField r / 𝓕.μ₀
 
 /-- The magnetic field in space has only the azimuthal component `azimuthalField`. -/
 lemma isCylindricalField_magneticField :
@@ -251,13 +252,13 @@ lemma integral_density_sq :
   ring
 
 /-- The current within the radius `r` tends to the total current `4 π a B₀ / μ₀`. -/
-lemma tendsto_enclosedCurrent (μ₀ : ℝ) :
-    Tendsto (P.enclosedCurrent μ₀) atTop (𝓝 (4 * Real.pi * P.a * P.B₀ / μ₀)) := by
+lemma tendsto_enclosedCurrent (𝓕 : FreeSpace) :
+    Tendsto (P.enclosedCurrent 𝓕) atTop (𝓝 (4 * Real.pi * P.a * P.B₀ / 𝓕.μ₀)) := by
   have ha := P.a_pos.ne'
   have hlim : Tendsto (fun r => (1 + (r / P.a) ^ 2)⁻¹) atTop (𝓝 0) :=
     (tendsto_atTop_add_const_left _ _
       ((tendsto_pow_atTop two_ne_zero).comp (tendsto_id.atTop_div_const P.a_pos))).inv_tendsto_atTop
-  have h := (hlim.const_sub 1).const_mul (4 * Real.pi * P.a * P.B₀ / μ₀)
+  have h := (hlim.const_sub 1).const_mul (4 * Real.pi * P.a * P.B₀ / 𝓕.μ₀)
   rw [sub_zero, mul_one] at h
   refine h.congr fun r => ?_
   have hD := (P.one_add_pos r).ne'
@@ -273,11 +274,11 @@ lemma tendsto_enclosedCurrent (μ₀ : ℝ) :
 unit length and the sum `T` of the electron and ion temperatures in units of energy. -/
 lemma current_sq {𝓕 : FreeSpace} {I : ℝ} (heq : IsStaticEquilibrium 𝓕 P.magneticField
     (fun x => 𝓕.μ₀⁻¹ • (∇ ⨯ P.magneticField) x) P.pressure)
-    (hI : Tendsto (P.enclosedCurrent 𝓕.μ₀) atTop (𝓝 I)) :
+    (hI : Tendsto (P.enclosedCurrent 𝓕) atTop (𝓝 I)) :
     𝓕.μ₀ * I ^ 2 = 8 * Real.pi * (∫ r in Ioi (0 : ℝ), 2 * Real.pi * r * P.density r) * P.T := by
   have hμ := 𝓕.μ₀_ne_zero
   have hbal := (P.isStaticEquilibrium_iff 𝓕).mp heq
-  rw [tendsto_nhds_unique hI (P.tendsto_enclosedCurrent 𝓕.μ₀), integral_density]
+  rw [tendsto_nhds_unique hI (P.tendsto_enclosedCurrent 𝓕), integral_density]
   rw [div_pow, mul_pow _ P.B₀, hbal]
   field_simp
   ring

@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -62,6 +63,8 @@ expression for the self-inductance is given. It is the leading term for a thin r
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open Real
 
 /-!
@@ -71,10 +74,11 @@ open Real
 -/
 
 /-- The poloidal field `μ₀ I / (2 π a)` at the surface of a column with the current `I`. -/
-noncomputable def surfacePoloidalField (μ₀ I a : ℝ) : ℝ := μ₀ * I / (2 * π * a)
+noncomputable def surfacePoloidalField (𝓕 : FreeSpace) (I a : ℝ) : ℝ := 𝓕.μ₀ * I / (2 * π * a)
 
 /-- The poloidal beta `2 μ₀ p / B_θ(a)²` for the mean pressure `p`. -/
-noncomputable def poloidalBeta (μ₀ I a p : ℝ) : ℝ := 2 * μ₀ * p / surfacePoloidalField μ₀ I a ^ 2
+noncomputable def poloidalBeta (𝓕 : FreeSpace) (I a p : ℝ) : ℝ :=
+  2 * 𝓕.μ₀ * p / surfacePoloidalField 𝓕 I a ^ 2
 
 /-- The normalized internal inductance `2 ∫₀ᵃ B_θ² r dr / (a² B_θ(a)²)`. -/
 noncomputable def internalInductance (Bθ : ℝ → ℝ) (a : ℝ) : ℝ :=
@@ -108,18 +112,19 @@ lemma internalInductance_surface {Bθ : ℝ → ℝ} {a : ℝ} (ha : 0 ≤ a)
 -/
 
 /-- The self-inductance `μ₀ R (log (8 R / a) - 2 + l_i / 2)` of a thin ring. -/
-noncomputable def ringInductance (μ₀ a li R : ℝ) : ℝ := μ₀ * R * (log (8 * R / a) - 2 + li / 2)
+noncomputable def ringInductance (𝓕 : FreeSpace) (a li R : ℝ) : ℝ :=
+  𝓕.μ₀ * R * (log (8 * R / a) - 2 + li / 2)
 
-variable {μ₀ a li R I : ℝ}
+variable {𝓕 : FreeSpace} {a li R I : ℝ}
 
 /-- The derivative of the self-inductance with respect to the major radius. -/
-lemma hasDerivAt_ringInductance (μ₀ li : ℝ) (ha : a ≠ 0) (hR : R ≠ 0) :
-    HasDerivAt (ringInductance μ₀ a li) (μ₀ * (log (8 * R / a) - 1 + li / 2)) R := by
+lemma hasDerivAt_ringInductance (𝓕 : FreeSpace) (li : ℝ) (ha : a ≠ 0) (hR : R ≠ 0) :
+    HasDerivAt (ringInductance 𝓕 a li) (𝓕.μ₀ * (log (8 * R / a) - 1 + li / 2)) R := by
   have h1 : HasDerivAt (fun R => log (8 * R / a)) (1 / R) R := by
     refine ((((hasDerivAt_id R).const_mul 8).div_const a).log (by simp [ha, hR])).congr_deriv ?_
     simp only [id_eq]
     field_simp
-  refine (((hasDerivAt_id R).const_mul μ₀).fun_mul
+  refine (((hasDerivAt_id R).const_mul 𝓕.μ₀).fun_mul
     ((h1.sub_const 2).add_const (li / 2))).congr_deriv ?_
   simp only [id_eq]
   field_simp
@@ -127,11 +132,11 @@ lemma hasDerivAt_ringInductance (μ₀ li : ℝ) (ha : a ≠ 0) (hR : R ≠ 0) :
 
 /-- The hoop force. The derivative of the magnetic energy `Ψ² / (2 L)` at the fixed flux `Ψ = L I`
 is `-I² L' / 2`. -/
-lemma hasDerivAt_loopFluxEnergy (ha : a ≠ 0) (hR : R ≠ 0) (hL : ringInductance μ₀ a li R ≠ 0) :
-    HasDerivAt (fun R' => (ringInductance μ₀ a li R * I) ^ 2 / (2 * ringInductance μ₀ a li R'))
-      (-(I ^ 2 * (μ₀ * (log (8 * R / a) - 1 + li / 2)) / 2)) R := by
-  have h := (((hasDerivAt_ringInductance μ₀ li ha hR).const_mul 2).fun_inv
-    (mul_ne_zero two_ne_zero hL)).const_mul ((ringInductance μ₀ a li R * I) ^ 2)
+lemma hasDerivAt_loopFluxEnergy (ha : a ≠ 0) (hR : R ≠ 0) (hL : ringInductance 𝓕 a li R ≠ 0) :
+    HasDerivAt (fun R' => (ringInductance 𝓕 a li R * I) ^ 2 / (2 * ringInductance 𝓕 a li R'))
+      (-(I ^ 2 * (𝓕.μ₀ * (log (8 * R / a) - 1 + li / 2)) / 2)) R := by
+  have h := (((hasDerivAt_ringInductance 𝓕 li ha hR).const_mul 2).fun_inv
+    (mul_ne_zero two_ne_zero hL)).const_mul ((ringInductance 𝓕 a li R * I) ^ 2)
   simp only [← div_eq_mul_inv] at h
   refine h.congr_deriv ?_
   field_simp
@@ -158,11 +163,11 @@ lemma hasDerivAt_internalEnergy {γ : ℝ} (hγ : γ ≠ 1) (p₀ : ℝ) (ha : 0
 `(Ψ / (π a²))² 2 π² a² R / (2 μ₀)` at the fixed toroidal flux `Ψ = π a² B_i` is
 `-2 π² a² (-B_i² / (2 μ₀))`. -/
 lemma hasDerivAt_toroidalEnergy (Bi : ℝ) (ha : a ≠ 0) :
-    HasDerivAt (fun R' => (π * a ^ 2 * Bi / (π * a ^ 2)) ^ 2 * (2 * π ^ 2 * a ^ 2 * R') / (2 * μ₀))
-      (2 * π ^ 2 * a ^ 2 * (Bi ^ 2 / (2 * μ₀))) R := by
+    HasDerivAt (fun R' => (π * a ^ 2 * Bi / (π * a ^ 2)) ^ 2 * (2 * π ^ 2 * a ^ 2 * R') /
+      (2 * 𝓕.μ₀)) (2 * π ^ 2 * a ^ 2 * (Bi ^ 2 / (2 * 𝓕.μ₀))) R := by
   have h1 : π * a ^ 2 * Bi / (π * a ^ 2) = Bi := mul_div_cancel_left₀ _ (by positivity)
   simp only [h1]
-  refine (((hasDerivAt_id R).const_mul (2 * π ^ 2 * a ^ 2)).const_mul (Bi ^ 2)).div_const (2 * μ₀)
+  refine (((hasDerivAt_id R).const_mul (2 * π ^ 2 * a ^ 2)).const_mul (Bi ^ 2)).div_const (2 * 𝓕.μ₀)
     |>.congr_deriv ?_
   ring
 
@@ -170,10 +175,10 @@ lemma hasDerivAt_toroidalEnergy (Bi : ℝ) (ha : a ≠ 0) :
 derivative of the field energy, from which the energy `(C / R)² 2 π² a² R / (2 μ₀)` in the volume of
 the plasma is missing. -/
 lemma hasDerivAt_excludedEnergy (C : ℝ) (hR : R ≠ 0) :
-    HasDerivAt (fun R' => -((C / R') ^ 2 * (2 * π ^ 2 * a ^ 2 * R') / (2 * μ₀)))
-      (2 * π ^ 2 * a ^ 2 * ((C / R) ^ 2 / (2 * μ₀))) R := by
-  have h1 : (fun R' => -((C / R') ^ 2 * (2 * π ^ 2 * a ^ 2 * R') / (2 * μ₀))) =
-      fun R' => -(C ^ 2 * (2 * π ^ 2 * a ^ 2) / (2 * μ₀)) * R'⁻¹ := by
+    HasDerivAt (fun R' => -((C / R') ^ 2 * (2 * π ^ 2 * a ^ 2 * R') / (2 * 𝓕.μ₀)))
+      (2 * π ^ 2 * a ^ 2 * ((C / R) ^ 2 / (2 * 𝓕.μ₀))) R := by
+  have h1 : (fun R' => -((C / R') ^ 2 * (2 * π ^ 2 * a ^ 2 * R') / (2 * 𝓕.μ₀))) =
+      fun R' => -(C ^ 2 * (2 * π ^ 2 * a ^ 2) / (2 * 𝓕.μ₀)) * R'⁻¹ := by
     funext R'
     rcases eq_or_ne R' 0 with rfl | h
     · simp
@@ -184,9 +189,9 @@ lemma hasDerivAt_excludedEnergy (C : ℝ) (hR : R ≠ 0) :
 
 /-- The total radial force on the ring, the sum of the hoop force and of the forces of the pressure
 and of the toroidal field inside and outside the plasma. -/
-noncomputable def ringForce (μ₀ a li R I p Bi Be : ℝ) : ℝ :=
-  I ^ 2 * (μ₀ * (log (8 * R / a) - 1 + li / 2)) / 2 +
-    2 * π ^ 2 * a ^ 2 * (p + (Be ^ 2 - Bi ^ 2) / (2 * μ₀))
+noncomputable def ringForce (𝓕 : FreeSpace) (a li R I p Bi Be : ℝ) : ℝ :=
+  I ^ 2 * (𝓕.μ₀ * (log (8 * R / a) - 1 + li / 2)) / 2 +
+    2 * π ^ 2 * a ^ 2 * (p + (Be ^ 2 - Bi ^ 2) / (2 * 𝓕.μ₀))
 
 /-!
 
@@ -196,12 +201,13 @@ noncomputable def ringForce (μ₀ a li R I p Bi Be : ℝ) : ℝ :=
 
 /-- With the balance of pressure over the minor radius the total radial force on the ring is
 `μ₀ I² / 2 (log (8 R / a) + β_p + l_i / 2 - 3 / 2)`. -/
-lemma ringForce_eq {p Bi Be : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hI : I ≠ 0)
-    (hbal : p + Bi ^ 2 / (2 * μ₀) = (Be ^ 2 + surfacePoloidalField μ₀ I a ^ 2) / (2 * μ₀)) :
-    ringForce μ₀ a li R I p Bi Be =
-      μ₀ * I ^ 2 / 2 * (log (8 * R / a) + poloidalBeta μ₀ I a p + li / 2 - 3 / 2) := by
+lemma ringForce_eq {p Bi Be : ℝ} (ha : a ≠ 0) (hI : I ≠ 0)
+    (hbal : p + Bi ^ 2 / (2 * 𝓕.μ₀) = (Be ^ 2 + surfacePoloidalField 𝓕 I a ^ 2) / (2 * 𝓕.μ₀)) :
+    ringForce 𝓕 a li R I p Bi Be =
+      𝓕.μ₀ * I ^ 2 / 2 * (log (8 * R / a) + poloidalBeta 𝓕 I a p + li / 2 - 3 / 2) := by
+  have hμ := 𝓕.μ₀_ne_zero
   have hπ := pi_ne_zero
-  have h1 : (Be ^ 2 - Bi ^ 2) / (2 * μ₀) = p - surfacePoloidalField μ₀ I a ^ 2 / (2 * μ₀) := by
+  have h1 : (Be ^ 2 - Bi ^ 2) / (2 * 𝓕.μ₀) = p - surfacePoloidalField 𝓕 I a ^ 2 / (2 * 𝓕.μ₀) := by
     rw [add_div] at hbal
     rw [sub_div]
     linarith
@@ -211,18 +217,19 @@ lemma ringForce_eq {p Bi Be : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hI : I �
 
 /-- The force `2 π R I B_v` of a vertical field balances the ring if and only if the field has the
 value `μ₀ I / (4 π R) (log (8 R / a) + β_p + l_i / 2 - 3 / 2)`. -/
-lemma verticalField_iff {p Bi Be Bv : ℝ} (hμ : μ₀ ≠ 0) (ha : a ≠ 0) (hR : R ≠ 0) (hI : I ≠ 0)
-    (hbal : p + Bi ^ 2 / (2 * μ₀) = (Be ^ 2 + surfacePoloidalField μ₀ I a ^ 2) / (2 * μ₀)) :
-    2 * π * R * I * Bv = ringForce μ₀ a li R I p Bi Be ↔
-      Bv = μ₀ * I / (4 * π * R) *
-        (log (8 * R / a) + poloidalBeta μ₀ I a p + li / 2 - 3 / 2) := by
+lemma verticalField_iff {p Bi Be Bv : ℝ} (ha : a ≠ 0) (hR : R ≠ 0) (hI : I ≠ 0)
+    (hbal : p + Bi ^ 2 / (2 * 𝓕.μ₀) = (Be ^ 2 + surfacePoloidalField 𝓕 I a ^ 2) / (2 * 𝓕.μ₀)) :
+    2 * π * R * I * Bv = ringForce 𝓕 a li R I p Bi Be ↔
+      Bv = 𝓕.μ₀ * I / (4 * π * R) *
+        (log (8 * R / a) + poloidalBeta 𝓕 I a p + li / 2 - 3 / 2) := by
+  have hμ := 𝓕.μ₀_ne_zero
   have hπ := pi_ne_zero
-  rw [ringForce_eq hμ ha hI hbal]
-  generalize log (8 * R / a) + poloidalBeta μ₀ I a p + li / 2 - 3 / 2 = Λ
+  rw [ringForce_eq ha hI hbal]
+  generalize log (8 * R / a) + poloidalBeta 𝓕 I a p + li / 2 - 3 / 2 = Λ
   constructor
   · intro h
     field_simp
-    have h2 : I * (2 * (2 * π * R * Bv) - μ₀ * I * Λ) = 0 := by linear_combination 2 * h
+    have h2 : I * (2 * (2 * π * R * Bv) - 𝓕.μ₀ * I * Λ) = 0 := by linear_combination 2 * h
     have h3 := (mul_eq_zero.mp h2).resolve_left hI
     linear_combination h3
   · rintro rfl

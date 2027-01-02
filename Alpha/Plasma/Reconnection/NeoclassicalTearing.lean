@@ -62,6 +62,8 @@ in order to grow, and it saturates at the width `w_+`. If `β ≤ 2 |Δ'| w_d` t
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open MeasureTheory Set
 
 /-!
@@ -122,8 +124,9 @@ lemma integral_deficit_eq {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (j : ℝ) :
 current that responds to the electric field satisfies the assumptions of Rutherford's law. The jump
 `Δ'` results from this current and from the missing current `-j`. The deficit contributes the term
 `β / w` with `β = -64 μ₀ j / (3 π a)` and the full width `w`. -/
-lemma rutherford_growth_deficit {a b' η μ₀ Δ' j t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
-    (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
+lemma rutherford_growth_deficit {𝓕 : FreeSpace} {a b' η Δ' j t : ℝ} {b : ℝ → ℝ}
+    {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
+    (ha : 0 < a) (hη : 0 < η) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
     (hφ : ∀ x α, islandFunction a (b t) x α ≠ b t →
       DifferentiableAt ℝ (Function.uncurry φ) (x, α))
     (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
@@ -132,17 +135,18 @@ lemma rutherford_growth_deficit {a b' η μ₀ Δ' j t : ℝ} {b : ℝ → ℝ} 
         deriv (φ x) α * deriv (fun x => islandFunction a (b t) x α) x) =
           η * J (islandFunction a (b t) x α / b t))
     (hmatch : (∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
-        μ₀ * J (islandFunction a (b t) x α / b t)) +
+        𝓕.μ₀ * J (islandFunction a (b t) x α / b t)) +
       (∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
-        {x | islandFunction a (b t) x α / b t < 1}.indicator (fun _ => μ₀ * -j) x) =
+        {x | islandFunction a (b t) x α / b t < 1}.indicator (fun _ => 𝓕.μ₀ * -j) x) =
           -(Real.pi * (Δ' * b t))) :
     HasDerivAt (fun t => 2 * islandHalfWidth a (b t))
-      (√2 * Real.pi / rutherfordIntegral * (η / μ₀ *
-        (Δ' + -(64 * μ₀ * j / (3 * Real.pi * a)) / (2 * islandHalfWidth a (b t))))) t := by
+      (√2 * Real.pi / rutherfordIntegral * (η / 𝓕.μ₀ *
+        (Δ' + -(64 * 𝓕.μ₀ * j / (3 * Real.pi * a)) / (2 * islandHalfWidth a (b t))))) t := by
+  have hμ := 𝓕.μ₀_pos
   have hπ := Real.pi_pos
   have hw2 := islandHalfWidth_sq ha hb
   have hw0 : 0 < islandHalfWidth a (b t) := mul_pos two_pos (Real.sqrt_pos.mpr (div_pos hb ha))
-  refine rutherford_growth ha hη hμ hb hb' hφ hper hohm ?_
+  refine rutherford_growth ha hη hb hb' hφ hper hohm ?_
   rw [integral_deficit_eq ha hb] at hmatch
   rw [eq_sub_of_add_eq hmatch]
   generalize islandHalfWidth a (b t) = w at *

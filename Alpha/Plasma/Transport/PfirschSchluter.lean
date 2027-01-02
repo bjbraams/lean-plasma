@@ -66,6 +66,8 @@ diffusion by the factor `1 + 2 q²`.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open InnerProductSpace Matrix Space Filter
 open scoped Topology
 
@@ -78,13 +80,13 @@ open scoped Topology
 /-- The component of the curl of an axisymmetric field along the field, for a toroidal field
 function `G(ψ)`, if the Grad–Shafranov equation holds. -/
 lemma IsAxisymmetricField.curl_inner {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ : ℝ → ℝ → ℝ}
-    {G : ℝ → ℝ} {R φ Z μ₀ P' G' : ℝ} (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z))
+    {G : ℝ → ℝ} {𝓕 : FreeSpace} {R φ Z P' G' : ℝ} (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z))
     (hR : 0 < R) (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hG : HasDerivAt G G' (ψ R Z)) (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R)
     (hψZ : DifferentiableAt ℝ (ψ R) Z)
-    (hGS : gradShafranovOperator ψ R Z = -(μ₀ * R ^ 2 * P') - G (ψ R Z) * G') :
+    (hGS : gradShafranovOperator ψ R Z = -(𝓕.μ₀ * R ^ 2 * P') - G (ψ R Z) * G') :
     ⟪(∇ ⨯ B) (cylindricalPoint R φ Z), B (cylindricalPoint R φ Z)⟫_ℝ =
-      μ₀ * G (ψ R Z) * P' + G' * ‖B (cylindricalPoint R φ Z)‖ ^ 2 := by
+      𝓕.μ₀ * G (ψ R Z) * P' + G' * ‖B (cylindricalPoint R φ Z)‖ ^ 2 := by
   have h0 := Real.sin_sq_add_cos_sq φ
   have hGR : HasDerivAt (fun r => G (ψ r Z)) (G' * deriv (fun r => ψ r Z) R) R :=
     hG.comp (h := fun r => ψ r Z) R hψR.hasDerivAt
@@ -99,7 +101,7 @@ lemma IsAxisymmetricField.curl_inner {B : Space → EuclideanSpace ℝ (Fin 3)} 
   generalize deriv (ψ R) Z = b
   generalize G (ψ R Z) = g
   field_simp
-  linear_combination (μ₀ * R ^ 2 * P' * g) * h0
+  linear_combination (𝓕.μ₀ * R ^ 2 * P' * g) * h0
 
 /-- The surface average of a sum of continuous functions. -/
 private lemma surfaceAverage_add {J f g : ℝ → ℝ → ℝ} (hJ : Continuous (Function.uncurry J))
@@ -143,27 +145,28 @@ lemma pfirschSchluter_unique {J b σ : ℝ → ℝ → ℝ} {F P' C : ℝ}
 /-- If the toroidal component of the magnetic force balances the resistive friction with the current
 density, then the velocity across the surface is `v ⬝ ∇ψ = -η (R² P' + G G' / μ₀)`. -/
 lemma IsAxisymmetricField.radialFlow_pointwise {B : Space → EuclideanSpace ℝ (Fin 3)}
-    {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {R φ Z μ₀ P' G' η : ℝ} {v : EuclideanSpace ℝ (Fin 3)}
-    (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hμ : μ₀ ≠ 0)
+    {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {𝓕 : FreeSpace} {R φ Z P' G' η : ℝ} {v : EuclideanSpace ℝ (Fin 3)}
+    (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z))
     (hR : 0 < R) (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hG : HasDerivAt G G' (ψ R Z)) (hψR : DifferentiableAt ℝ (fun r => ψ r Z) R)
-    (hGS : gradShafranovOperator ψ R Z = -(μ₀ * R ^ 2 * P') - G (ψ R Z) * G')
+    (hGS : gradShafranovOperator ψ R Z = -(𝓕.μ₀ * R ^ 2 * P') - G (ψ R Z) * G')
     (hohm : ⟪azimuthalUnit φ, v ⨯ₑ₃ B (cylindricalPoint R φ Z)⟫_ℝ =
-      η * ⟪azimuthalUnit φ, (1 / μ₀) • (∇ ⨯ B) (cylindricalPoint R φ Z)⟫_ℝ) :
+      η * ⟪azimuthalUnit φ, (1 / 𝓕.μ₀) • (∇ ⨯ B) (cylindricalPoint R φ Z)⟫_ℝ) :
     ⟪v, deriv (fun r => ψ r Z) R • radialUnit φ + deriv (ψ R) Z • axialUnit⟫_ℝ =
-      -(η * (R ^ 2 * P' + G (ψ R Z) * G' / μ₀)) := by
+      -(η * (R ^ 2 * P' + G (ψ R Z) * G' / 𝓕.μ₀)) := by
+  have hμ := 𝓕.μ₀_ne_zero
   have h0 := Real.sin_sq_add_cos_sq φ
   have hGR : HasDerivAt (fun r => G (ψ r Z)) (G' * deriv (fun r => ψ r Z) R) R :=
     hG.comp (h := fun r => ψ r Z) R hψR.hasDerivAt
   have h1 := toroidal_magnetic_force h hR φ Z v
-  have h2 : ⟪azimuthalUnit φ, (1 / μ₀) • (∇ ⨯ B) (cylindricalPoint R φ Z)⟫_ℝ =
-      1 / μ₀ * ((μ₀ * R ^ 2 * P' + G (ψ R Z) * G') / R) := by
+  have h2 : ⟪azimuthalUnit φ, (1 / 𝓕.μ₀) • (∇ ⨯ B) (cylindricalPoint R φ Z)⟫_ℝ =
+      1 / 𝓕.μ₀ * ((𝓕.μ₀ * R ^ 2 * P' + G (ψ R Z) * G') / R) := by
     rw [real_inner_smul_right, h.curl_eq hR hB hGR.differentiableAt, hGS, inner_eq_three]
     simp only [radialUnit, azimuthalUnit, axialUnit, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
       Fin.isValue, Matrix.cons_val]
     congr 1
     field_simp
-    linear_combination (μ₀ * R ^ 2 * P' + G (ψ R Z) * G') * h0
+    linear_combination (𝓕.μ₀ * R ^ 2 * P' + G (ψ R Z) * G') * h0
   rw [hohm, h2] at h1
   have hR' := hR.ne'
   field_simp at h1 ⊢
@@ -232,16 +235,16 @@ equilibrium have the flux function `ψ` and the toroidal field function `G(ψ)`,
 electric field and the average of `E ⬝ B` are zero. Then the average of the flow `v ⬝ ∇ψ` across the
 surface is `-η P' (⟨|∇ψ|² / B²⟩ + G² (⟨1 / B²⟩ - 1 / ⟨B²⟩))`. -/
 lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpace ℝ (Fin 3)}
-    {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {μ₀ P' G' η ψ₀ : ℝ} {R φ Z J : ℝ → ℝ → ℝ}
+    {ψ : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {𝓕 : FreeSpace} {P' G' η ψ₀ : ℝ} {R φ Z J : ℝ → ℝ → ℝ}
     {v E : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
-    (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hμ : μ₀ ≠ 0) (hη : η ≠ 0)
+    (h : IsAxisymmetricField B ψ fun R Z => G (ψ R Z)) (hη : η ≠ 0)
     (hB : ∀ θ ζ, DifferentiableAt ℝ B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)))
     (hψ : ∀ θ ζ, DifferentiableAt ℝ (Function.uncurry ψ) (R θ ζ, Z θ ζ))
     (hR : ∀ θ ζ, 0 < R θ ζ) (hsurface : ∀ θ ζ, ψ (R θ ζ) (Z θ ζ) = ψ₀) (hG : HasDerivAt G G' ψ₀)
     (hGS : ∀ θ ζ, gradShafranovOperator ψ (R θ ζ) (Z θ ζ) =
-      -(μ₀ * R θ ζ ^ 2 * P') - G ψ₀ * G')
+      -(𝓕.μ₀ * R θ ζ ^ 2 * P') - G ψ₀ * G')
     (hohm : ∀ θ ζ, E θ ζ + v θ ζ ⨯ₑ₃ B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)) =
-      η • (1 / μ₀) • (∇ ⨯ B) (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)))
+      η • (1 / 𝓕.μ₀) • (∇ ⨯ B) (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ)))
     (hEφ : ∀ θ ζ, ⟪azimuthalUnit (φ θ ζ), E θ ζ⟫_ℝ = 0)
     (hEB : surfaceAverage J
       (fun θ ζ => ⟪E θ ζ, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ) = 0)
@@ -262,18 +265,19 @@ lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpac
             (fun θ ζ => 1 / ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2) -
           1 / surfaceAverage J
             (fun θ ζ => ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2)))) := by
+  have hμ := 𝓕.μ₀_ne_zero
   have hψR (θ ζ : ℝ) : DifferentiableAt ℝ (fun r => ψ r (Z θ ζ)) (R θ ζ) :=
     (hψ θ ζ).comp (R θ ζ) (f := fun r => (r, Z θ ζ)) (by fun_prop)
   have hψZ (θ ζ : ℝ) : DifferentiableAt ℝ (ψ (R θ ζ)) (Z θ ζ) :=
     (hψ θ ζ).comp (Z θ ζ) (f := fun z => (R θ ζ, z)) (by fun_prop)
   have hG' (θ ζ : ℝ) : HasDerivAt G G' (ψ (R θ ζ) (Z θ ζ)) := by rwa [hsurface]
   have hGS' (θ ζ : ℝ) : gradShafranovOperator ψ (R θ ζ) (Z θ ζ) =
-      -(μ₀ * R θ ζ ^ 2 * P') - G (ψ (R θ ζ) (Z θ ζ)) * G' := by rw [hsurface, hGS]
-  refine radialFlow_eq (R := R) (C := G' / μ₀) hJ0 hJ hbc hgc
+      -(𝓕.μ₀ * R θ ζ ^ 2 * P') - G (ψ (R θ ζ) (Z θ ζ)) * G' := by rw [hsurface, hGS]
+  refine radialFlow_eq (R := R) (C := G' / 𝓕.μ₀) hJ0 hJ hbc hgc
     (fun θ ζ => pow_ne_zero 2 (norm_ne_zero_iff.mpr (hB0 θ ζ))) hb0
     (fun θ ζ => by rw [h.sq_mul_norm_sq (hR θ ζ), hsurface]) ?_ fun θ ζ => ?_
   · have h1 (θ ζ : ℝ) : (G ψ₀ * P' / ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 +
-        G' / μ₀) * ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 =
+        G' / 𝓕.μ₀) * ‖B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))‖ ^ 2 =
           η⁻¹ * ⟪E θ ζ, B (cylindricalPoint (R θ ζ) (φ θ ζ) (Z θ ζ))⟫_ℝ := by
       have h2 := h.curl_inner (φ := φ θ ζ) (hR θ ζ) (hB θ ζ) (hG' θ ζ) (hψR θ ζ) (hψZ θ ζ)
         (hGS' θ ζ)
@@ -292,7 +296,7 @@ lemma IsAxisymmetricField.surfaceAverage_radialFlow {B : Space → EuclideanSpac
   · have h1 := congrArg (fun w => ⟪azimuthalUnit (φ θ ζ), w⟫_ℝ) (hohm θ ζ)
     simp only [inner_add_right, hEφ, zero_add] at h1
     rw [real_inner_smul_right] at h1
-    rw [h.radialFlow_pointwise hμ (hR θ ζ) (hB θ ζ) (hG' θ ζ) (hψR θ ζ) (hGS' θ ζ) h1, hsurface]
+    rw [h.radialFlow_pointwise (hR θ ζ) (hB θ ζ) (hG' θ ζ) (hψR θ ζ) (hGS' θ ζ) h1, hsurface]
     ring
 
 /-!

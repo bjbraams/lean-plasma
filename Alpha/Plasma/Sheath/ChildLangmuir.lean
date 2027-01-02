@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -50,6 +51,8 @@ emitter, so that the conditions there are one-sided limits.
 @[expose] public section
 
 namespace Plasma
+
+open Electromagnetism (FreeSpace)
 
 open Filter Set Topology
 
@@ -172,10 +175,11 @@ end IsSpaceChargeLimited
 /-- The Child–Langmuir law. The current density `J` across a gap of width `d` with the voltage
 `φ d`, for particles of charge `q` and mass `m` that leave the emitter at rest and without an
 electric field, is `(4 ε₀ / 9) √(2 |q| / m) (φ d)^(3/2) / d²`. -/
-theorem childLangmuir {ε₀ q m J d : ℝ} {φ φ' : ℝ → ℝ} (hε : 0 < ε₀) (hq : q ≠ 0) (hm : 0 < m)
+theorem childLangmuir {𝓕 : FreeSpace} {q m J d : ℝ} {φ φ' : ℝ → ℝ} (hq : q ≠ 0) (hm : 0 < m)
     (hJ : 0 < J) (hd : 0 < d)
-    (h : IsSpaceChargeLimited (J / (ε₀ * √(2 * |q| / m))) d φ φ') :
-    J = 4 * ε₀ / 9 * √(2 * |q| / m) * φ d ^ (3 / 2 : ℝ) / d ^ 2 := by
+    (h : IsSpaceChargeLimited (J / (𝓕.ε₀ * √(2 * |q| / m))) d φ φ') :
+    J = 4 * 𝓕.ε₀ / 9 * √(2 * |q| / m) * φ d ^ (3 / 2 : ℝ) / d ^ 2 := by
+  have hε := 𝓕.ε₀_pos
   have hs : 0 < √(2 * |q| / m) := Real.sqrt_pos.mpr (by positivity)
   have h1 := h.constant_eq (by positivity) hd
   rw [div_eq_iff (by positivity)] at h1

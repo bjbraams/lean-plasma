@@ -8,6 +8,7 @@ module
 public import Alpha.Plasma.Transport.BananaRegime
 public import Alpha.Plasma.Transport.BounceAveragedResponse
 public import Alpha.Plasma.Transport.CircularTrappedFraction
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 import Alpha.Mathematics.ForMathlib.GaussianFourierMoments
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Gamma
@@ -46,6 +47,7 @@ species. It describes the collisions of light particles with much heavier ones.
 
 - `Plasma.bananaFlux` : The particle flux of a solution of the averaged equation.
 - `Plasma.bananaFlux_eq` : Its value.
+- `Plasma.maxwellian_eq_maxwellianSpeed` : The Maxwellian as a function of the speed.
 - `Plasma.bananaFlux_maxwellian` : The diffusion of a Maxwellian.
 - `Plasma.tendsto_bananaFluxDiffusivity_div_randomWalk` : The comparison with the estimate of a
   random walk.
@@ -121,6 +123,24 @@ lemma bananaFlux_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hν : ∀ v, 0 < v
 the temperature `T` in units of energy. -/
 noncomputable def maxwellianSpeed (n m T v : ℝ) : ℝ :=
   n * √(m / (2 * Real.pi * T)) ^ 3 * Real.exp (-(m / (2 * T)) * v ^ 2)
+
+open KineticTheory in
+/-- The Maxwellian with the mean velocity `u` is this function of the speed relative to `u`. -/
+lemma maxwellian_eq_maxwellianSpeed {m : ℝ} (hm : 0 < m) (kB : BoltzmannConstant)
+    {T : Temperature} (hT : 0 < (T : ℝ)) (n : ℝ) (u v : EuclideanSpace ℝ (Fin 3)) :
+    VelocityDistribution.maxwellian m kB T n u v = maxwellianSpeed n m (kB * T) ‖v - u‖ := by
+  have hkT : 0 < (kB : ℝ) * T := mul_pos kB.val_pos hT
+  have hπ := Real.pi_pos
+  have hsq := thermalSpeed_sq hm kB T
+  have hx : 0 ≤ (√Real.pi * thermalSpeed m kB T)⁻¹ :=
+    inv_nonneg.mpr (mul_nonneg (Real.sqrt_nonneg _) (thermalSpeed_nonneg m kB T))
+  have h1 : m / (2 * Real.pi * (kB * T)) = (√Real.pi * thermalSpeed m kB T)⁻¹ ^ 2 := by
+    rw [inv_pow, mul_pow, Real.sq_sqrt hπ.le, hsq]
+    field_simp
+  rw [VelocityDistribution.maxwellian_apply, maxwellianSpeed, h1, Real.sqrt_sq hx, hsq, inv_pow,
+    ← div_eq_mul_inv]
+  congr 2
+  field_simp
 
 /-- The fourth moment of a Gaussian function on the half line. -/
 lemma integral_pow_four_mul_gaussian {β : ℝ} (hβ : 0 < β) :

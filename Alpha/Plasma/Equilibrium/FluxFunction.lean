@@ -53,7 +53,7 @@ open Electromagnetism FluidDynamics InnerProductSpace Matrix Space Filter Topolo
 
 namespace IsAxisymmetricField
 
-variable {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F q : ℝ → ℝ → ℝ} {p : Space → ℝ} {μ₀ : ℝ}
+variable {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F q : ℝ → ℝ → ℝ} {p : Space → ℝ} {𝓕 : FreeSpace}
 
 /-!
 
@@ -63,15 +63,16 @@ variable {B : Space → EuclideanSpace ℝ (Fin 3)} {ψ F q : ℝ → ℝ → �
 
 /-- In a static equilibrium the gradients of the pressure `q(R, Z)` and of the toroidal field
 function `F(R, Z)` are parallel to the gradient of the flux function. -/
-lemma brackets_eq_zero {R φ Z : ℝ} (h : IsAxisymmetricField B ψ F) (hμ : μ₀ ≠ 0) (hR : 0 < R)
+lemma brackets_eq_zero {R φ Z : ℝ} (h : IsAxisymmetricField B ψ F) (hR : 0 < R)
     (hB : DifferentiableAt ℝ B (cylindricalPoint R φ Z))
     (hF : DifferentiableAt ℝ (fun r => F r Z) R)
     (hp : DifferentiableAt ℝ p (cylindricalPoint R φ Z))
     (hpq : ∀ R φ Z, 0 < R → p (cylindricalPoint R φ Z) = q R Z)
     (hbal : (∇ ⨯ B) (cylindricalPoint R φ Z) ⨯ₑ₃ B (cylindricalPoint R φ Z) =
-      μ₀ • (∇ p) (cylindricalPoint R φ Z)) :
+      𝓕.μ₀ • (∇ p) (cylindricalPoint R φ Z)) :
     deriv (fun r => ψ r Z) R * deriv (q R) Z = deriv (ψ R) Z * deriv (fun r => q r Z) R ∧
       deriv (fun r => ψ r Z) R * deriv (F R) Z = deriv (ψ R) Z * deriv (fun r => F r Z) R := by
+  have hμ := 𝓕.μ₀_ne_zero
   have h0 := Real.sin_sq_add_cos_sq φ
   have hgrad : (∇ p) (cylindricalPoint R φ Z) =
       deriv (fun r => q r Z) R • radialUnit φ + deriv (q R) Z • axialUnit := by
@@ -83,7 +84,7 @@ lemma brackets_eq_zero {R φ Z : ℝ} (h : IsAxisymmetricField B ψ F) (hμ : μ
     rw [grad_cylindrical hR.ne' hp, e1.deriv_eq, e2, e3]
     simp
   constructor
-  · have h1 : ⟪μ₀ • (∇ p) (cylindricalPoint R φ Z), B (cylindricalPoint R φ Z)⟫_ℝ = 0 := by
+  · have h1 : ⟪𝓕.μ₀ • (∇ p) (cylindricalPoint R φ Z), B (cylindricalPoint R φ Z)⟫_ℝ = 0 := by
       rw [← hbal, inner_cross_right_self]
     rw [real_inner_smul_left, mul_eq_zero, or_iff_right hμ, hgrad, h R φ Z hR] at h1
     simp only [inner_eq_three, radialUnit, azimuthalUnit, axialUnit, PiLp.add_apply,
@@ -200,7 +201,7 @@ private lemma eventually_exists_eq_smul (h : IsEquilibriumOn 𝓕 B J p ψ F q U
   obtain ⟨ψ₁, ψ₂⟩ := hasDerivAt_partials ((hψ _ hy).differentiableAt one_ne_zero)
   obtain ⟨F₁, F₂⟩ := hasDerivAt_partials (h.differentiableOn_toroidal.differentiableAt hU)
   obtain ⟨q₁, q₂⟩ := hasDerivAt_partials (h.differentiableOn_pressure.differentiableAt hU)
-  have h1 := h.field.brackets_eq_zero 𝓕.μ₀_ne_zero hR
+  have h1 := h.field.brackets_eq_zero (𝓕 := 𝓕) hR
     (h.equilibrium.differentiable_magneticField _) F₁.differentiableAt
     (h.equilibrium.differentiableAt_pressure _ hΩ) h.pressure (h.equilibrium.curl_cross_eq hΩ)
   rw [ψ₁.deriv, ψ₂.deriv, F₁.deriv, F₂.deriv, q₁.deriv, q₂.deriv] at h1

@@ -72,6 +72,8 @@ not included.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open MeasureTheory Set Filter Topology
 
 /-!
@@ -171,7 +173,8 @@ lemma bootstrap_deficit_eq (h : IsSurfaceFieldStrength B Bmin Bmax) (hm : 0 < m)
 
 /-- The coefficient `β` in the growth rate `Δ' + β / w` for the bootstrap current `⟨J B⟩ = -G`, the
 mean field strength `B₀` and the second derivative `a` of the equilibrium flux. -/
-noncomputable def bootstrapDrive (μ₀ a B₀ G : ℝ) : ℝ := 64 * μ₀ * G / (3 * Real.pi * a * B₀)
+noncomputable def bootstrapDrive (𝓕 : FreeSpace) (a B₀ G : ℝ) : ℝ :=
+  64 * 𝓕.μ₀ * G / (3 * Real.pi * a * B₀)
 
 /-- The growth of an island in which the pressure and the temperature are constant. The current that
 responds to the electric field satisfies the assumptions of Rutherford's law. Outside the island the
@@ -181,8 +184,8 @@ lemma rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm :
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T)
     (hs : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ A₁ A₂ E W g)
     (hs' : IsBananaSystem σ B Bmax I n m q T ν₁ ν₂ 0 0 E W' g')
-    {a b' η μ₀ Δ' B₀ t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ} (hB₀ : B₀ ≠ 0)
-    (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
+    {𝓕 : FreeSpace} {a b' η Δ' B₀ t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ} (hB₀ : B₀ ≠ 0)
+    (ha : 0 < a) (hη : 0 < η) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
     (hφ : ∀ x α, islandFunction a (b t) x α ≠ b t →
       DifferentiableAt ℝ (Function.uncurry φ) (x, α))
     (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
@@ -191,15 +194,16 @@ lemma rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm :
         deriv (φ x) α * deriv (fun x => islandFunction a (b t) x α) x) =
           η * J (islandFunction a (b t) x α / b t))
     (hmatch : (∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
-        μ₀ * J (islandFunction a (b t) x α / b t)) +
+        𝓕.μ₀ * J (islandFunction a (b t) x α / b t)) +
       (∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
-        {x | islandFunction a (b t) x α / b t < 1}.indicator (fun _ => μ₀ *
+        {x | islandFunction a (b t) x α / b t < 1}.indicator (fun _ => 𝓕.μ₀ *
           ((parallelCurrent σ B Bmax I n m q T 0 0 g' -
             parallelCurrent σ B Bmax I n m q T A₁ A₂ g) / B₀)) x) = -(Real.pi * (Δ' * b t))) :
     HasDerivAt (fun t => 2 * islandHalfWidth a (b t))
-      (√2 * Real.pi / rutherfordIntegral * (η / μ₀ * (Δ' + bootstrapDrive μ₀ a B₀
+      (√2 * Real.pi / rutherfordIntegral * (η / 𝓕.μ₀ * (Δ' + bootstrapDrive 𝓕 a B₀
         (bootstrapCoefficient I n m T (effectiveTrappedFraction σ B Bmax) ν₁ ν₂ A₁ A₂) /
           (2 * islandHalfWidth a (b t))))) t := by
+  have hμ := 𝓕.μ₀_pos
   have hdef := bootstrap_deficit_eq h hm hT hq hn hν hpos hs hs'
   set G := bootstrapCoefficient I n m T (effectiveTrappedFraction σ B Bmax) ν₁ ν₂ A₁ A₂
   have e1 : (parallelCurrent σ B Bmax I n m q T 0 0 g' -
@@ -207,18 +211,19 @@ lemma rutherford_growth_bootstrap (h : IsSurfaceFieldStrength B Bmin Bmax) (hm :
     rw [← hdef]
     ring
   rw [e1] at hmatch
-  refine (rutherford_growth_deficit ha hη hμ hb hb' hφ hper hohm hmatch).congr_deriv ?_
-  have e2 : -(64 * μ₀ * (-G / B₀) / (3 * Real.pi * a)) = bootstrapDrive μ₀ a B₀ G := by
+  refine (rutherford_growth_deficit ha hη hb hb' hφ hper hohm hmatch).congr_deriv ?_
+  have e2 : -(64 * 𝓕.μ₀ * (-G / B₀) / (3 * Real.pi * a)) = bootstrapDrive 𝓕 a B₀ G := by
     rw [bootstrapDrive]
     field_simp
   rw [e2]
 
 /-- In the model with the width `w_d` a mode with `Δ' < 0` has growing islands if and only if the
 bootstrap current outside the island exceeds a threshold. -/
-lemma exists_growing_island_iff {μ₀ a B₀ Δ' wd G : ℝ} (hμ : 0 < μ₀) (ha : 0 < a) (hB₀ : 0 < B₀)
+lemma exists_growing_island_iff {𝓕 : FreeSpace} {a B₀ Δ' wd G : ℝ} (ha : 0 < a) (hB₀ : 0 < B₀)
     (hΔ : Δ' < 0) (hwd : 0 < wd) :
-    (∃ w > 0, 0 < neoclassicalGrowth Δ' (bootstrapDrive μ₀ a B₀ G) wd w) ↔
-      3 * Real.pi * a * B₀ * |Δ'| * wd / (32 * μ₀) < G := by
+    (∃ w > 0, 0 < neoclassicalGrowth Δ' (bootstrapDrive 𝓕 a B₀ G) wd w) ↔
+      3 * Real.pi * a * B₀ * |Δ'| * wd / (32 * 𝓕.μ₀) < G := by
+  have hμ := 𝓕.μ₀_pos
   have hπ := Real.pi_pos
   rw [exists_neoclassicalGrowth_pos_iff hΔ hwd, bootstrapDrive, lt_div_iff₀ (by positivity),
     div_lt_iff₀ (by positivity)]
@@ -226,13 +231,14 @@ lemma exists_growing_island_iff {μ₀ a B₀ Δ' wd G : ℝ} (hμ : 0 < μ₀) 
 
 /-- Without a gradient of the temperature the threshold is exceeded if the bootstrap current
 `f I n T A₁` for collisions with the heavy particles only exceeds it. -/
-lemma exists_growing_island_of_pressure {μ₀ a B₀ Δ' wd f : ℝ} (hμ : 0 < μ₀) (ha : 0 < a)
+lemma exists_growing_island_of_pressure {𝓕 : FreeSpace} {a B₀ Δ' wd f : ℝ} (ha : 0 < a)
     (hB₀ : 0 < B₀) (hΔ : Δ' < 0) (hwd : 0 < wd) (hν : IsCollisionFrequency m T ν₁ ν₂)
     (hpos : 0 < ∫ v, ν₁ v ∂speedMeasure m T) (h0 : 0 ≤ f) (h1 : f ≤ 1)
-    (hG : 3 * Real.pi * a * B₀ * |Δ'| * wd / (32 * μ₀) < f * I * (n * T) * A₁) :
+    (hG : 3 * Real.pi * a * B₀ * |Δ'| * wd / (32 * 𝓕.μ₀) < f * I * (n * T) * A₁) :
     ∃ w > 0, 0 < neoclassicalGrowth Δ'
-      (bootstrapDrive μ₀ a B₀ (bootstrapCoefficient I n m T f ν₁ ν₂ A₁ 0)) wd w := by
-  rw [exists_growing_island_iff hμ ha hB₀ hΔ hwd]
+      (bootstrapDrive 𝓕 a B₀ (bootstrapCoefficient I n m T f ν₁ ν₂ A₁ 0)) wd w := by
+  have hμ := 𝓕.μ₀_pos
+  rw [exists_growing_island_iff ha hB₀ hΔ hwd]
   refine hG.trans_le ?_
   have h2 := one_le_pressureCoefficient hν hpos h0 h1
   have hπ := Real.pi_pos

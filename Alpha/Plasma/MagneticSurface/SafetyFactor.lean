@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -63,6 +64,8 @@ transform, which remains if the net current is zero.
 @[expose] public section
 
 namespace Plasma
+
+open Electromagnetism (FreeSpace)
 
 open MeasureTheory
 
@@ -147,29 +150,31 @@ noncomputable def magneticShear (q : ℝ → ℝ) (r : ℝ) : ℝ := r / q r * d
 
 /-- The safety factor `2 π r² B₀ / (μ₀ R₀ I)` for the current `I` inside the radius `r`, in the
 limit of a large aspect ratio. -/
-noncomputable def cylindricalSafetyFactor (μ₀ R₀ B₀ : ℝ) (I : ℝ → ℝ) (r : ℝ) : ℝ :=
-  2 * Real.pi * r ^ 2 * B₀ / (μ₀ * R₀ * I r)
+noncomputable def cylindricalSafetyFactor (𝓕 : FreeSpace) (R₀ B₀ : ℝ) (I : ℝ → ℝ) (r : ℝ) : ℝ :=
+  2 * Real.pi * r ^ 2 * B₀ / (𝓕.μ₀ * R₀ * I r)
 
 /-- If the poloidal field is given by the enclosed current, `2 π r Bp = μ₀ I`, the safety factor is
 `r B₀ / (R₀ Bp)`. -/
-lemma cylindricalSafetyFactor_eq {μ₀ R₀ B₀ Bp r : ℝ} {I : ℝ → ℝ} (hr : r ≠ 0)
-    (h : 2 * Real.pi * r * Bp = μ₀ * I r) :
-    cylindricalSafetyFactor μ₀ R₀ B₀ I r = r * B₀ / (R₀ * Bp) := by
-  have h1 : μ₀ * R₀ * I r = 2 * Real.pi * r * (R₀ * Bp) := by linear_combination -R₀ * h
+lemma cylindricalSafetyFactor_eq {𝓕 : FreeSpace} {R₀ B₀ Bp r : ℝ} {I : ℝ → ℝ} (hr : r ≠ 0)
+    (h : 2 * Real.pi * r * Bp = 𝓕.μ₀ * I r) :
+    cylindricalSafetyFactor 𝓕 R₀ B₀ I r = r * B₀ / (R₀ * Bp) := by
+  have h1 : 𝓕.μ₀ * R₀ * I r = 2 * Real.pi * r * (R₀ * Bp) := by linear_combination -R₀ * h
   rw [cylindricalSafetyFactor, h1, show 2 * Real.pi * r ^ 2 * B₀ = 2 * Real.pi * r * (r * B₀) by
     ring, mul_div_mul_left _ _ (by positivity)]
 
 /-- The shear is `2 (1 - j / ⟨j⟩)` for the current density `j` at the radius `r`, with the mean
 current density `⟨j⟩ = I / (π r²)` inside the radius. -/
-lemma magneticShear_cylindrical {μ₀ R₀ B₀ r j : ℝ} {I : ℝ → ℝ} (hμ : μ₀ ≠ 0) (hR : R₀ ≠ 0)
+lemma magneticShear_cylindrical {𝓕 : FreeSpace} {R₀ B₀ r j : ℝ} {I : ℝ → ℝ} (hR : R₀ ≠ 0)
     (hB : B₀ ≠ 0) (hr : r ≠ 0) (hI : I r ≠ 0) (hj : HasDerivAt I (2 * Real.pi * r * j) r) :
-    magneticShear (cylindricalSafetyFactor μ₀ R₀ B₀ I) r =
+    magneticShear (cylindricalSafetyFactor 𝓕 R₀ B₀ I) r =
       2 * (1 - j / (I r / (Real.pi * r ^ 2))) := by
-  have hd : HasDerivAt (cylindricalSafetyFactor μ₀ R₀ B₀ I)
-      ((2 * Real.pi * (2 * r) * B₀ * (μ₀ * R₀ * I r) -
-        2 * Real.pi * r ^ 2 * B₀ * (μ₀ * R₀ * (2 * Real.pi * r * j))) / (μ₀ * R₀ * I r) ^ 2) r := by
+  have hμ := 𝓕.μ₀_ne_zero
+  have hd : HasDerivAt (cylindricalSafetyFactor 𝓕 R₀ B₀ I)
+      ((2 * Real.pi * (2 * r) * B₀ * (𝓕.μ₀ * R₀ * I r) -
+        2 * Real.pi * r ^ 2 * B₀ * (𝓕.μ₀ * R₀ * (2 * Real.pi * r * j))) /
+          (𝓕.μ₀ * R₀ * I r) ^ 2) r := by
     have h1 := (((hasDerivAt_pow 2 r).const_mul (2 * Real.pi)).mul_const B₀).fun_div
-      (hj.const_mul (μ₀ * R₀)) (mul_ne_zero (mul_ne_zero hμ hR) hI)
+      (hj.const_mul (𝓕.μ₀ * R₀)) (mul_ne_zero (mul_ne_zero hμ hR) hI)
     refine h1.congr_deriv ?_
     simp
   have hπ := Real.pi_ne_zero
@@ -208,18 +213,18 @@ end PlasmaCurrent
 /-- The rotational transform of a stellarator in the limit of a large aspect ratio. It is the sum of
 the transform `ιext` of the external coils and the contribution `μ₀ R₀ I / (2 π r² B₀)` of the
 current `I`. -/
-noncomputable def stellaratorTransform (ιext μ₀ R₀ B₀ I r : ℝ) : ℝ :=
-  ιext + μ₀ * R₀ * I / (2 * Real.pi * r ^ 2 * B₀)
+noncomputable def stellaratorTransform (𝓕 : FreeSpace) (ιext R₀ B₀ I r : ℝ) : ℝ :=
+  ιext + 𝓕.μ₀ * R₀ * I / (2 * Real.pi * r ^ 2 * B₀)
 
 /-- Without a net current the transform of the external coils remains. -/
-lemma stellaratorTransform_zero_current (ιext μ₀ R₀ B₀ r : ℝ) :
-    stellaratorTransform ιext μ₀ R₀ B₀ 0 r = ιext := by
+lemma stellaratorTransform_zero_current (𝓕 : FreeSpace) (ιext R₀ B₀ r : ℝ) :
+    stellaratorTransform 𝓕 ιext R₀ B₀ 0 r = ιext := by
   simp [stellaratorTransform]
 
 /-- Without external transform, as in a tokamak, the transform is the inverse of the safety
 factor. -/
-lemma stellaratorTransform_zero_external (μ₀ R₀ B₀ r : ℝ) (I : ℝ → ℝ) :
-    stellaratorTransform 0 μ₀ R₀ B₀ (I r) r = (cylindricalSafetyFactor μ₀ R₀ B₀ I r)⁻¹ := by
+lemma stellaratorTransform_zero_external (𝓕 : FreeSpace) (R₀ B₀ r : ℝ) (I : ℝ → ℝ) :
+    stellaratorTransform 𝓕 0 R₀ B₀ (I r) r = (cylindricalSafetyFactor 𝓕 R₀ B₀ I r)⁻¹ := by
   rw [stellaratorTransform, cylindricalSafetyFactor, zero_add, inv_div]
 
 end Plasma

@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import Alpha.ClassicalMechanics.Pendulum.SimplePendulum.PeriodIntegral
 public import Alpha.Plasma.Reconnection.MagneticIsland
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -86,6 +87,8 @@ time,
 @[expose] public section
 
 namespace Plasma
+
+open Electromagnetism (FreeSpace)
 
 open ClassicalMechanics.SimplePendulum
 
@@ -638,8 +641,8 @@ normalized flux, with the sign of `μ₀ J = ∇²ψ`, and let the current in th
 of the logarithmic derivative of the perturbed flux outside the island. Then the full width of the
 island grows at the rate `(√2 π / A) (η / μ₀) Δ'`, where `A` is Rutherford's integral. The rate does
 not depend on the width. -/
-theorem rutherford_growth {a b' η μ₀ Δ' t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
-    (ha : 0 < a) (hη : 0 < η) (hμ : 0 < μ₀) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
+theorem rutherford_growth {𝓕 : FreeSpace} {a b' η Δ' t : ℝ} {b : ℝ → ℝ} {φ : ℝ → ℝ → ℝ} {J : ℝ → ℝ}
+    (ha : 0 < a) (hη : 0 < η) (hb : 0 < b t) (hb' : HasDerivAt b b' t)
     (hφ : ∀ x α, islandFunction a (b t) x α ≠ b t →
       DifferentiableAt ℝ (Function.uncurry φ) (x, α))
     (hper : ∀ x ≠ 0, φ x (-Real.pi) = φ x Real.pi)
@@ -648,18 +651,19 @@ theorem rutherford_growth {a b' η μ₀ Δ' t : ℝ} {b : ℝ → ℝ} {φ : �
         deriv (φ x) α * deriv (fun x => islandFunction a (b t) x α) x) =
           η * J (islandFunction a (b t) x α / b t))
     (hmatch : ∫ α in Ioc (-Real.pi) Real.pi, Real.cos α * ∫ x,
-      μ₀ * J (islandFunction a (b t) x α / b t) = -(Real.pi * (Δ' * b t))) :
+      𝓕.μ₀ * J (islandFunction a (b t) x α / b t) = -(Real.pi * (Δ' * b t))) :
     HasDerivAt (fun t => 2 * islandHalfWidth a (b t))
-      (√2 * Real.pi / rutherfordIntegral * (η / μ₀ * Δ')) t := by
+      (√2 * Real.pi / rutherfordIntegral * (η / 𝓕.μ₀ * Δ')) t := by
+  have hμ := 𝓕.μ₀_pos
   have hA := rutherfordIntegral_pos
   have hJ {Ω : ℝ} (h1 : -1 < Ω) (h2 : Ω ≠ 1) :
-      μ₀ * J Ω = -(μ₀ * b' / η) * (surfaceIntegralCos Ω / surfaceIntegral Ω) := by
+      𝓕.μ₀ * J Ω = -(𝓕.μ₀ * b' / η) * (surfaceIntegralCos Ω / surfaceIntegral Ω) := by
     have h3 := averaged_ohmsLaw ha hb hφ hper hohm h1 h2
     have h4 := (surfaceIntegral_mem_Ioc h1 h2).1.ne'
     field_simp
     linear_combination h3
-  have hinner (α : ℝ) : ∫ x, μ₀ * J (islandFunction a (b t) x α / b t) =
-      -(μ₀ * b' / η) * ∫ x, surfaceIntegralCos (islandFunction a (b t) x α / b t) /
+  have hinner (α : ℝ) : ∫ x, 𝓕.μ₀ * J (islandFunction a (b t) x α / b t) =
+      -(𝓕.μ₀ * b' / η) * ∫ x, surfaceIntegralCos (islandFunction a (b t) x α / b t) /
         surfaceIntegral (islandFunction a (b t) x α / b t) := by
     rw [← integral_const_mul]
     refine integral_congr_ae ?_
@@ -686,11 +690,11 @@ theorem rutherford_growth {a b' η μ₀ Δ' t : ℝ} {b : ℝ → ℝ} {φ : �
   generalize √(b t / a) = r at *
   rw [hs2] at hmatch
   have h2 : √(2 : ℝ) ≠ 0 := by positivity
-  have hmatch' : b' * μ₀ * √2 * rutherfordIntegral = Real.pi * Δ' * a * r * η := by
+  have hmatch' : b' * 𝓕.μ₀ * √2 * rutherfordIntegral = Real.pi * Δ' * a * r * η := by
     have hr := hs0.ne'
     field_simp at hmatch
     linear_combination (-1) * hmatch
   field_simp
-  linear_combination √2 * hmatch' - b' * μ₀ * rutherfordIntegral * h22
+  linear_combination √2 * hmatch' - b' * 𝓕.μ₀ * rutherfordIntegral * h22
 
 end Plasma

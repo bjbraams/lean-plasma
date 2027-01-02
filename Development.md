@@ -567,6 +567,13 @@ relative motion, is open also.
 - Velocity distributions and the Maxwellian take a mass `m : ℝ` and no species. The Maxwellian is
   `n` times the probability density of Physlib's canonical ensemble for the velocity of one
   particle (`Maxwellian/VelocityEnsemble.lean`).
+  Modules that need a Maxwellian in other variables, such as the speed, one velocity component or
+  the components along and across the magnetic field, define it there and prove that it agrees with
+  `maxwellian` or `biMaxwellian` of PhyslibAlpha. In some of them the temperature is a real number in
+  units of energy, which stands for `k_B T`.
+- The constants `ε₀` and `μ₀` are those of an `Electromagnetism.FreeSpace` of Physlib, which also
+  gives their signs. The exception is `Transport/CurrentDiffusion`, where `μ₀` is a real number,
+  because the equations are also used in dimensionless form with the value one.
 - The magnetohydrodynamic models take a `FluidDynamics.FluidFlow 3` of Physlib and state the
   equation of motion with its material derivative. `Plasma.convectiveDeriv` is the convective
   derivative of a velocity field alone, used in `Alpha/Plasma/`, and equals the material

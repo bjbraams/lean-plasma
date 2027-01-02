@@ -63,6 +63,8 @@ G'(ψ)`.
 
 namespace Plasma
 
+open Electromagnetism (FreeSpace)
+
 open Filter MeasureTheory Set Topology
 open scoped ContDiff
 
@@ -211,40 +213,41 @@ lemma integral_gradShafranovOperator (hψ : ContDiff ℝ 2 (Function.uncurry ψ)
 
 /-- The density `|∇ψ|² / (2 R) - μ₀ R P(ψ) - G(ψ)² / (2 R)` of the functional, where `P` is the
 pressure and `G` the toroidal field function. -/
-noncomputable def gradShafranovActionDensity (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ)
+noncomputable def gradShafranovActionDensity (𝓕 : FreeSpace) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ)
     (x : ℝ × ℝ) : ℝ :=
   (deriv (fun r => ψ r x.2) x.1 ^ 2 + deriv (ψ x.1) x.2 ^ 2) / (2 * x.1) -
-    μ₀ * x.1 * P (ψ x.1 x.2) - G (ψ x.1 x.2) ^ 2 / (2 * x.1)
+    𝓕.μ₀ * x.1 * P (ψ x.1 x.2) - G (ψ x.1 x.2) ^ 2 / (2 * x.1)
 
 /-- The integral of the density over the region `K` in the half plane. -/
-noncomputable def gradShafranovAction (μ₀ : ℝ) (P G : ℝ → ℝ) (K : Set (ℝ × ℝ))
+noncomputable def gradShafranovAction (𝓕 : FreeSpace) (P G : ℝ → ℝ) (K : Set (ℝ × ℝ))
     (ψ : ℝ → ℝ → ℝ) : ℝ :=
-  ∫ x in K, gradShafranovActionDensity μ₀ P G ψ x
+  ∫ x in K, gradShafranovActionDensity 𝓕 P G ψ x
 
 /-- The residual `Δ*ψ + μ₀ R² P'(ψ) + G(ψ) G'(ψ)` of the Grad–Shafranov equation. -/
-noncomputable def gradShafranovResidual (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
-  gradShafranovOperator ψ x.1 x.2 + μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2) +
+noncomputable def gradShafranovResidual (𝓕 : FreeSpace) (P G : ℝ → ℝ) (ψ : ℝ → ℝ → ℝ)
+    (x : ℝ × ℝ) : ℝ :=
+  gradShafranovOperator ψ x.1 x.2 + 𝓕.μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2) +
     G (ψ x.1 x.2) * deriv G (ψ x.1 x.2)
 
 variable {P G : ℝ → ℝ} {K : Set (ℝ × ℝ)}
 
 /-- The derivative with respect to `s` of the density for the flux function `ψ + s η`. -/
-private noncomputable def variationDensity (μ₀ : ℝ) (P G : ℝ → ℝ) (ψ η : ℝ → ℝ → ℝ) (s : ℝ)
+private noncomputable def variationDensity (𝓕 : FreeSpace) (P G : ℝ → ℝ) (ψ η : ℝ → ℝ → ℝ) (s : ℝ)
     (x : ℝ × ℝ) : ℝ :=
   ((deriv (fun r => ψ r x.2) x.1 + s * deriv (fun r => η r x.2) x.1) *
       deriv (fun r => η r x.2) x.1 +
     (deriv (ψ x.1) x.2 + s * deriv (η x.1) x.2) * deriv (η x.1) x.2) / x.1 -
-  μ₀ * x.1 * (deriv P (ψ x.1 x.2 + s * η x.1 x.2) * η x.1 x.2) -
+  𝓕.μ₀ * x.1 * (deriv P (ψ x.1 x.2 + s * η x.1 x.2) * η x.1 x.2) -
   G (ψ x.1 x.2 + s * η x.1 x.2) * (deriv G (ψ x.1 x.2 + s * η x.1 x.2) * η x.1 x.2) / x.1
 
 /-- The density for the flux function `ψ + s η`. -/
-private lemma gradShafranovActionDensity_add (μ₀ : ℝ) (P G : ℝ → ℝ)
+private lemma gradShafranovActionDensity_add (𝓕 : FreeSpace) (P G : ℝ → ℝ)
     (hψ : Differentiable ℝ (Function.uncurry ψ)) (hη : Differentiable ℝ (Function.uncurry η))
     (s : ℝ) (x : ℝ × ℝ) :
-    gradShafranovActionDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x =
+    gradShafranovActionDensity 𝓕 P G (fun R Z => ψ R Z + s * η R Z) x =
       ((deriv (fun r => ψ r x.2) x.1 + s * deriv (fun r => η r x.2) x.1) ^ 2 +
         (deriv (ψ x.1) x.2 + s * deriv (η x.1) x.2) ^ 2) / (2 * x.1) -
-      μ₀ * x.1 * P (ψ x.1 x.2 + s * η x.1 x.2) -
+      𝓕.μ₀ * x.1 * P (ψ x.1 x.2 + s * η x.1 x.2) -
         G (ψ x.1 x.2 + s * η x.1 x.2) ^ 2 / (2 * x.1) := by
   have e1 := (hasDerivAt_fst_of_uncurry hψ x.1 x.2).fun_add
     ((hasDerivAt_fst_of_uncurry hη x.1 x.2).const_mul s)
@@ -257,11 +260,11 @@ private lemma gradShafranovActionDensity_add (μ₀ : ℝ) (P G : ℝ → ℝ)
   rw [gradShafranovActionDensity, e1.deriv, e2.deriv]
 
 /-- The derivative of the density with respect to `s`. -/
-private lemma hasDerivAt_gradShafranovActionDensity (μ₀ : ℝ) (hP : Differentiable ℝ P)
+private lemma hasDerivAt_gradShafranovActionDensity (𝓕 : FreeSpace) (hP : Differentiable ℝ P)
     (hG : Differentiable ℝ G) (hψ : Differentiable ℝ (Function.uncurry ψ))
     (hη : Differentiable ℝ (Function.uncurry η)) {x : ℝ × ℝ} (hx : x.1 ≠ 0) (s : ℝ) :
-    HasDerivAt (fun s => gradShafranovActionDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x)
-      (variationDensity μ₀ P G ψ η s x) s := by
+    HasDerivAt (fun s => gradShafranovActionDensity 𝓕 P G (fun R Z => ψ R Z + s * η R Z) x)
+      (variationDensity 𝓕 P G ψ η s x) s := by
   have l1 (a b : ℝ) : HasDerivAt (fun s : ℝ => a + s * b) b s := by
     simpa using ((hasDerivAt_id' s).mul_const b).const_add a
   have l2 : HasDerivAt (fun s => P (ψ x.1 x.2 + s * η x.1 x.2)) _ s :=
@@ -270,8 +273,8 @@ private lemma hasDerivAt_gradShafranovActionDensity (μ₀ : ℝ) (hP : Differen
     (hG _).hasDerivAt.comp s (l1 (ψ x.1 x.2) (η x.1 x.2))
   have l4 := ((((l1 (deriv (fun r => ψ r x.2) x.1) (deriv (fun r => η r x.2) x.1)).fun_pow
     2).fun_add ((l1 (deriv (ψ x.1) x.2) (deriv (η x.1) x.2)).fun_pow 2)).div_const
-      (2 * x.1)).fun_sub (l2.const_mul (μ₀ * x.1)) |>.fun_sub ((l3.fun_pow 2).div_const (2 * x.1))
-  simp only [gradShafranovActionDensity_add μ₀ P G hψ hη]
+      (2 * x.1)).fun_sub (l2.const_mul (𝓕.μ₀ * x.1)) |>.fun_sub ((l3.fun_pow 2).div_const (2 * x.1))
+  simp only [gradShafranovActionDensity_add 𝓕 P G hψ hη]
   refine l4.congr_deriv ?_
   simp only [variationDensity, Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
   field_simp
@@ -284,31 +287,31 @@ private lemma continuous_partials {f : ℝ → ℝ → ℝ} (hf : ContDiff ℝ 1
     (contDiff_deriv_snd (n := 0) (hf.of_le (by simp))).continuous⟩
 
 /-- The derivative of the density at `s = 0` in terms of the residual. -/
-private lemma integral_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+private lemma integral_variationDensity (𝓕 : FreeSpace) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hη : ContDiff ℝ 1 (Function.uncurry η))
     (hc : HasCompactSupport (Function.uncurry η))
     (hs : tsupport (Function.uncurry η) ⊆ {x | 0 < x.1}) :
-    ∫ x : ℝ × ℝ, variationDensity μ₀ P G ψ η 0 x =
-      -∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovResidual μ₀ P G ψ x / x.1) := by
+    ∫ x : ℝ × ℝ, variationDensity 𝓕 P G ψ η 0 x =
+      -∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovResidual 𝓕 P G ψ x / x.1) := by
   obtain ⟨j1, j2, j3⟩ := integral_gradShafranovOperator_aux hψ hη hc hs
   have cψ : Continuous fun x : ℝ × ℝ => ψ x.1 x.2 := hψ.continuous
   have cP' := hP.continuous_deriv le_rfl
   have cG := hG.continuous
   have cG' := hG.continuous_deriv le_rfl
-  have i1 : Integrable fun x : ℝ × ℝ => η x.1 x.2 * (μ₀ * x.1 * deriv P (ψ x.1 x.2) +
+  have i1 : Integrable fun x : ℝ × ℝ => η x.1 x.2 * (𝓕.μ₀ * x.1 * deriv P (ψ x.1 x.2) +
       G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) / x.1) :=
     integrable_mul_of_support hη.continuous hc hs
       ((Continuous.continuousOn (by fun_prop)).add
         ((Continuous.continuousOn (by fun_prop)).div continuousOn_fst fun x hx => ne_of_gt hx))
-  have hl (x : ℝ × ℝ) : variationDensity μ₀ P G ψ η 0 x = (deriv (fun r => ψ r x.2) x.1 *
+  have hl (x : ℝ × ℝ) : variationDensity 𝓕 P G ψ η 0 x = (deriv (fun r => ψ r x.2) x.1 *
       deriv (fun r => η r x.2) x.1 + deriv (ψ x.1) x.2 * deriv (η x.1) x.2) / x.1 -
-      η x.1 x.2 * (μ₀ * x.1 * deriv P (ψ x.1 x.2) +
+      η x.1 x.2 * (𝓕.μ₀ * x.1 * deriv P (ψ x.1 x.2) +
         G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) / x.1) := by
     simp only [variationDensity, zero_mul, add_zero]
     ring
-  have hr (x : ℝ × ℝ) : η x.1 x.2 * (gradShafranovResidual μ₀ P G ψ x / x.1) =
+  have hr (x : ℝ × ℝ) : η x.1 x.2 * (gradShafranovResidual 𝓕 P G ψ x / x.1) =
       η x.1 x.2 * (gradShafranovOperator ψ x.1 x.2 / x.1) +
-      η x.1 x.2 * (μ₀ * x.1 * deriv P (ψ x.1 x.2) +
+      η x.1 x.2 * (𝓕.μ₀ * x.1 * deriv P (ψ x.1 x.2) +
         G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) / x.1) := by
     by_cases hx : x ∈ tsupport (Function.uncurry η)
     · have hx0 : x.1 ≠ 0 := ne_of_gt (hs hx)
@@ -324,10 +327,10 @@ private lemma integral_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Fun
 
 /-- The derivative of the density with respect to `s` is jointly continuous in `s` and the position,
 away from `R = 0`. -/
-private lemma continuousOn_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 1 (Function.uncurry ψ))
+private lemma continuousOn_variationDensity (𝓕 : FreeSpace) (hψ : ContDiff ℝ 1 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hη : ContDiff ℝ 1 (Function.uncurry η))
     (S : Set ℝ) (hKR : ∀ x ∈ K, x.1 ≠ 0) :
-    ContinuousOn (Function.uncurry (variationDensity μ₀ P G ψ η)) (S ×ˢ K) := by
+    ContinuousOn (Function.uncurry (variationDensity 𝓕 P G ψ η)) (S ×ˢ K) := by
   have cP' := hP.continuous_deriv le_rfl
   have cG := hG.continuous
   have cG' := hG.continuous_deriv le_rfl
@@ -348,11 +351,11 @@ private lemma continuousOn_variationDensity (μ₀ : ℝ) (hψ : ContDiff ℝ 1 
 
 /-- The first variation of the functional. For a variation `η` that vanishes outside a compact
 subset of the region `K` the derivative is `-∫ η (Δ*ψ + μ₀ R² P'(ψ) + G(ψ) G'(ψ)) / R`. -/
-lemma hasDerivAt_gradShafranovAction (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma hasDerivAt_gradShafranovAction (𝓕 : FreeSpace) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hK : IsCompact K) (hKR : ∀ x ∈ K, 0 < x.1)
     (hη : ContDiff ℝ 1 (Function.uncurry η)) (hs : tsupport (Function.uncurry η) ⊆ K) :
-    HasDerivAt (fun s => gradShafranovAction μ₀ P G K fun R Z => ψ R Z + s * η R Z)
-      (-∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovResidual μ₀ P G ψ x / x.1)) 0 := by
+    HasDerivAt (fun s => gradShafranovAction 𝓕 P G K fun R Z => ψ R Z + s * η R Z)
+      (-∫ x : ℝ × ℝ, η x.1 x.2 * (gradShafranovResidual 𝓕 P G ψ x / x.1)) 0 := by
   have hc : HasCompactSupport (Function.uncurry η) := hK.of_isClosed_subset (isClosed_tsupport _) hs
   have hψd := hψ.differentiable two_ne_zero
   have hηd := hη.differentiable one_ne_zero
@@ -363,31 +366,31 @@ lemma hasDerivAt_gradShafranovAction (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Functi
   have cP := hP.continuous
   have cG := hG.continuous
   have hdcont (s : ℝ) :
-      ContinuousOn (gradShafranovActionDensity μ₀ P G fun R Z => ψ R Z + s * η R Z) K := by
+      ContinuousOn (gradShafranovActionDensity 𝓕 P G fun R Z => ψ R Z + s * η R Z) K := by
     have e1 : ∀ x ∈ K, 2 * x.1 ≠ 0 := fun x hx => (mul_pos two_pos (hKR x hx)).ne'
-    refine ContinuousOn.congr ?_ fun x _ => gradShafranovActionDensity_add μ₀ P G hψd hηd s x
+    refine ContinuousOn.congr ?_ fun x _ => gradShafranovActionDensity_add 𝓕 P G hψd hηd s x
     refine ((ContinuousOn.div ?_ ?_ e1).sub ?_).sub (ContinuousOn.div ?_ ?_ e1) <;>
       exact Continuous.continuousOn (by fun_prop)
-  have hF'c : ContinuousOn (Function.uncurry (variationDensity μ₀ P G ψ η))
+  have hF'c : ContinuousOn (Function.uncurry (variationDensity 𝓕 P G ψ η))
       (Icc (-1) 1 ×ˢ K) :=
-    continuousOn_variationDensity μ₀ (hψ.of_le one_le_two) hP hG hη _ fun x hx => (hKR x hx).ne'
+    continuousOn_variationDensity 𝓕 (hψ.of_le one_le_two) hP hG hη _ fun x hx => (hKR x hx).ne'
   obtain ⟨C, hC⟩ := (isCompact_Icc.prod hK).exists_bound_of_continuousOn hF'c
   have hKm := hK.measurableSet
   have hmain := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict K)
-    (F := fun s x => gradShafranovActionDensity μ₀ P G (fun R Z => ψ R Z + s * η R Z) x)
-    (F' := variationDensity μ₀ P G ψ η)
+    (F := fun s x => gradShafranovActionDensity 𝓕 P G (fun R Z => ψ R Z + s * η R Z) x)
+    (F' := variationDensity 𝓕 P G ψ η)
     (x₀ := 0) (s := Icc (-1) 1) (bound := fun _ => C) (Icc_mem_nhds (by simp) (by simp))
     (.of_forall fun s => (hdcont s).aestronglyMeasurable hKm)
     ((hdcont 0).integrableOn_compact hK)
-    (ContinuousOn.aestronglyMeasurable (f := variationDensity μ₀ P G ψ η 0)
+    (ContinuousOn.aestronglyMeasurable (f := variationDensity 𝓕 P G ψ η 0)
       (hF'c.comp (f := fun x => ((0 : ℝ), x)) (by fun_prop) fun x hx => ⟨by simp, hx⟩) hKm)
     ((ae_restrict_iff' hKm).mpr (.of_forall fun x hx s hs => hC (s, x) ⟨hs, hx⟩))
     (integrableOn_const hK.measure_lt_top.ne)
     ((ae_restrict_iff' hKm).mpr (.of_forall fun x hx s _ =>
-      hasDerivAt_gradShafranovActionDensity μ₀ (hP.differentiable one_ne_zero)
+      hasDerivAt_gradShafranovActionDensity 𝓕 (hP.differentiable one_ne_zero)
         (hG.differentiable one_ne_zero) hψd hηd (hKR x hx).ne' s))).2
   refine hmain.congr_deriv ?_
-  have hzero : ∀ x ∉ K, variationDensity μ₀ P G ψ η 0 x = 0 := fun x hx => by
+  have hzero : ∀ x ∉ K, variationDensity 𝓕 P G ψ η 0 x = 0 := fun x hx => by
     have h0 : x ∉ tsupport (Function.uncurry η) := fun h => hx (hs h)
     have h1 : η x.1 x.2 = 0 := image_eq_zero_of_notMem_tsupport (f := Function.uncurry η) h0
     have h2 : fderiv ℝ (Function.uncurry η) (x.1, x.2) = 0 :=
@@ -395,7 +398,7 @@ lemma hasDerivAt_gradShafranovAction (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Functi
     simp [variationDensity, (hasDerivAt_fst_of_uncurry hηd x.1 x.2).deriv,
       (hasDerivAt_snd_of_uncurry hηd x.1 x.2).deriv, h1, h2]
   rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
-  exact integral_variationDensity μ₀ hψ hP hG hη hc fun x hx => hKR x (hs hx)
+  exact integral_variationDensity 𝓕 hψ hP hG hη hc fun x hx => hKR x (hs hx)
 
 /-!
 
@@ -430,22 +433,22 @@ private lemma continuousOn_gradShafranovOperator {U : Set (ℝ × ℝ)}
 /-- The functional is stationary with respect to all smooth variations with compact support in the
 interior of the region `K` if and only if the flux function satisfies the Grad–Shafranov equation
 `Δ*ψ = -μ₀ R² P'(ψ) - G(ψ) G'(ψ)` there. -/
-lemma isStationary_gradShafranovAction_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
+lemma isStationary_gradShafranovAction_iff (𝓕 : FreeSpace) (hψ : ContDiff ℝ 2 (Function.uncurry ψ))
     (hP : ContDiff ℝ 1 P) (hG : ContDiff ℝ 1 G) (hK : IsCompact K) (hKR : ∀ x ∈ K, 0 < x.1) :
     (∀ η : ℝ → ℝ → ℝ, ContDiff ℝ ∞ (Function.uncurry η) →
         tsupport (Function.uncurry η) ⊆ interior K →
-        HasDerivAt (fun s => gradShafranovAction μ₀ P G K fun R Z => ψ R Z + s * η R Z) 0 0) ↔
+        HasDerivAt (fun s => gradShafranovAction 𝓕 P G K fun R Z => ψ R Z + s * η R Z) 0 0) ↔
       ∀ x ∈ interior K, gradShafranovOperator ψ x.1 x.2 =
-        -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) := by
-  have hres (x : ℝ × ℝ) : gradShafranovResidual μ₀ P G ψ x = 0 ↔
+        -(𝓕.μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) := by
+  have hres (x : ℝ × ℝ) : gradShafranovResidual 𝓕 P G ψ x = 0 ↔
       gradShafranovOperator ψ x.1 x.2 =
-        -(μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) := by
+        -(𝓕.μ₀ * x.1 ^ 2 * deriv P (ψ x.1 x.2)) - G (ψ x.1 x.2) * deriv G (ψ x.1 x.2) := by
     rw [gradShafranovResidual]
     constructor <;> intro h <;> linarith
   simp only [← hres]
   constructor
   · intro h
-    have hcont : ContinuousOn (fun x : ℝ × ℝ => gradShafranovResidual μ₀ P G ψ x / x.1)
+    have hcont : ContinuousOn (fun x : ℝ × ℝ => gradShafranovResidual 𝓕 P G ψ x / x.1)
         (interior K) := by
       have cψ : Continuous fun x : ℝ × ℝ => ψ x.1 x.2 := hψ.continuous
       have cP' := hP.continuous_deriv le_rfl
@@ -458,7 +461,7 @@ lemma isStationary_gradShafranovAction_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (
     have hae := isOpen_interior.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := volume)
       (hcont.locallyIntegrableOn isOpen_interior.measurableSet) fun g hg _ hgK => by
         have h1 := (h (fun R Z => g (R, Z)) hg hgK).unique
-          (hasDerivAt_gradShafranovAction μ₀ hψ hP hG hK hKR (hg.of_le (by simp))
+          (hasDerivAt_gradShafranovAction 𝓕 hψ hP hG hK hKR (hg.of_le (by simp))
             (hgK.trans interior_subset))
         simpa [eq_comm] using h1
     have heq := Measure.eqOn_open_of_ae_eq (μ := volume) (g := fun _ => (0 : ℝ))
@@ -467,7 +470,7 @@ lemma isStationary_gradShafranovAction_iff (μ₀ : ℝ) (hψ : ContDiff ℝ 2 (
     intro x hx
     exact (div_eq_zero_iff.mp (heq hx)).resolve_right (hKR x (interior_subset hx)).ne'
   · intro h η hη hs
-    refine (hasDerivAt_gradShafranovAction μ₀ hψ hP hG hK hKR (hη.of_le (by simp))
+    refine (hasDerivAt_gradShafranovAction 𝓕 hψ hP hG hK hKR (hη.of_le (by simp))
       (hs.trans interior_subset)).congr_deriv ?_
     rw [neg_eq_zero]
     refine integral_eq_zero_of_ae (.of_forall fun x => ?_)

@@ -5,6 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
+public import Physlib.Electromagnetism.Dynamics.Basic
 public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -166,6 +167,7 @@ end Plasma
 namespace ClassicalMechanics.ChargedParticle
 
 open Plasma
+open Electromagnetism (FreeSpace)
 
 variable (s : ChargedParticle) (kB : BoltzmannConstant) {T : Temperature} {n C : ℝ}
 
@@ -362,12 +364,13 @@ lemma lorentzConductivity_eq_mul (hT : 0 < (T : ℝ)) (n : ℝ) (hC : C ≠ 0) :
 /-- For Coulomb collisions with ions of charge number `Z` in a neutral plasma the coefficient is
 `C = Z n q⁴ log Λ / (4π ε₀² m²)`. The conductivity is then proportional to `T^(3/2) / (Z log Λ)` and
 independent of the density. -/
-lemma lorentzConductivity_coulomb (hn : n ≠ 0) (hq : s.charge ≠ 0) {Z logΛ ε₀ : ℝ} (hZ : Z ≠ 0)
-    (hL : logΛ ≠ 0) (hε : ε₀ ≠ 0) (T : Temperature) :
+lemma lorentzConductivity_coulomb (hn : n ≠ 0) (hq : s.charge ≠ 0) {𝓕 : FreeSpace}
+    {Z logΛ : ℝ} (hZ : Z ≠ 0) (hL : logΛ ≠ 0) (T : Temperature) :
     s.lorentzConductivity kB T n
-        (Z * n * s.charge ^ 4 * logΛ / (4 * Real.pi * ε₀ ^ 2 * s.mass ^ 2)) =
-      64 * √2 * √Real.pi * ε₀ ^ 2 * (kB * T) ^ (3 / 2 : ℝ) /
+        (Z * n * s.charge ^ 4 * logΛ / (4 * Real.pi * 𝓕.ε₀ ^ 2 * s.mass ^ 2)) =
+      64 * √2 * √Real.pi * 𝓕.ε₀ ^ 2 * (kB * T) ^ (3 / 2 : ℝ) /
         (Z * s.charge ^ 2 * √s.mass * logΛ) := by
+  have hε := 𝓕.ε₀_ne_zero
   have hm := s.mass_pos
   have hkT : 0 ≤ kB * (T : ℝ) := mul_nonneg kB.val_nonneg T.val.2
   have hpi : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_nonneg
