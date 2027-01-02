@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
 public import Physlib.Electromagnetism.Dynamics.Basic
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 /-!
 

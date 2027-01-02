@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.Scattering.CoulombScattering
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus

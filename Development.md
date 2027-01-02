@@ -16,11 +16,13 @@ its [Appendix A](Topics.md#appendix-a-libraries-and-mathematical-developments).
 - **Separate projects**, tagged **P**. 15 targets. Open (Section 5).
 
 Formalized targets can have partial coverage or restrictions, listed in Section 2. The code
-consists of 360 modules in `Alpha/`, of which 56 are in `Alpha/Mathematics/`. Section 8
+consists of 339 modules in `Alpha/`, of which 56 are in `Alpha/Mathematics/`. Section 8
 describes their organization. The full build gives no errors or warnings. There is no `sorry`,
 and no declaration uses an axiom other than `propext`, `Classical.choice` and `Quot.sound`.
 
-Of these, 28 modules have a counterpart in PhyslibAlpha. Section 6 lists the contributions.
+Results that are in PhyslibAlpha are imported from there. Of the modules in `Alpha/`, 8 contain
+additions to a module of PhyslibAlpha at the same path, and 3 are copies, for the reason given in
+Section 8. Section 6 lists the contributions.
 
 Two longer examples connect several parts of the project.
 
@@ -418,40 +420,38 @@ Code that extends an object or area of Physlib is in the area of the same name, 
 namespace of the Physlib object. Code specific to plasma physics is in `Alpha/Plasma/`, and
 general mathematics in `Alpha/Mathematics/`.
 
-- **`SpaceAndTime/`** (12 modules). Cross products, derivatives, box integrals, cylindrical
+- **`SpaceAndTime/`** (7 modules). Cross products, derivatives, box integrals, cylindrical
   coordinates, axisymmetric fields, field-line curvature. Namespace: `Space`, `Time`,
   `TimeAndSpace`.
-- **`Thermodynamics/`** (1 module). The temperature of a thermal energy, and that of one electron
-  volt. Namespace: `Temperature`.
-- **`ClassicalMechanics/`** (29 modules). Charged particles with gyration, guiding centers,
+- **`ClassicalMechanics/`** (25 modules). Charged particles with gyration, guiding centers,
   magnetic mirrors and bounce motion; Coulomb scattering; a pendulum integral; Newtonian
   trajectories in a force field. Namespace:
   `ClassicalMechanics`, mostly `ClassicalMechanics.ChargedParticle`.
-- **`Relativity/`** (8 modules). Relativistic motion of a charged particle, worldlines, the
+- **`Relativity/`** (3 modules). Relativistic motion of a charged particle, worldlines, the
   covariant equation of motion. Namespace: `ClassicalMechanics.ChargedParticle`,
   `SpaceTime.Worldline`.
-- **`Electromagnetism/`** (10 modules). Fields of potentials, the magnetoquasistatic equations,
+- **`Electromagnetism/`** (9 modules). Fields of potentials, the magnetoquasistatic equations,
   energy and momentum of the field, the screened potential, radiation of a charge. Namespace:
   `Electromagnetism`; for the radiation `ClassicalMechanics.ChargedParticle`.
-- **`KineticTheory/`** (26 modules). Velocity distributions, the Maxwellian, the kinetic equation
+- **`KineticTheory/`** (20 modules). Velocity distributions, the Maxwellian, the kinetic equation
   and its moments, phase mixing. Namespace: `KineticTheory`,
   `ClassicalMechanics.ChargedParticle`.
-- **`FluidDynamics/`** (20 modules). Material derivative, adiabatic law, the induction equation,
+- **`FluidDynamics/`** (18 modules). Material derivative, adiabatic law, the induction equation,
   ideal and resistive MHD, static equilibrium, energy principle, helicity. Namespace:
   `FluidDynamics`; for the induction equation `Electromagnetism.IsMagnetoquasistatic`.
-- **`Plasma/`** (203 modules). The subjects listed below. Namespace: `Plasma`, and `PlasmaSpecies`
+- **`Plasma/`** (201 modules). The subjects listed below. Namespace: `Plasma`, and `PlasmaSpecies`
   for the properties of a species.
 - **`Mathematics/`** (56 modules). Special functions in `SpecialFunctions/`, candidates for
   Mathlib or TauCeti in `ForMathlib/`. Namespace: that of the Mathlib object, if any.
 
 These are the directories in `Alpha/Plasma/`.
 
-- **`Plasma/`** itself (8 modules). The structure `PlasmaSpecies`; plasma frequency, Debye length,
+- **`Plasma/`** itself (7 modules). The structure `PlasmaSpecies`; plasma frequency, Debye length,
   Debye wavenumber, inertial length and coupling parameter; Langmuir waves and waves in cold
   streams. Files that are in PhyslibAlpha or in a pull request have the same place here.
 - **`ParticleMotion/`** (6 modules). Orbits in tokamaks and Boozer coordinates, toroidal
   precession, resonances.
-- **`KineticEquation/`** (15 modules). Vlasov–Maxwell and Vlasov–Poisson systems, stability of
+- **`KineticEquation/`** (14 modules). Vlasov–Maxwell and Vlasov–Poisson systems, stability of
   equilibria, drift-kinetic, gyrokinetic and quasilinear models.
 - **`FluidModel/`** (6 modules). Fluid equations of a species, closures, Ohm's law.
 - **`Waves/`** (27 modules). Cold and hot plasma waves, ion sound, Landau damping, Penrose
@@ -551,9 +551,8 @@ relative motion, is open also.
   `plasmaFrequency` are declared in the namespace `PlasmaSpecies`. The temperature is a separate
   argument, because in kinetic theory a species need not be in thermal equilibrium. Properties of a
   single particle, which do not depend on the density, stay with `ChargedParticle`. The structure is
-  merged in PhyslibAlpha, and `Alpha/Plasma/Basic.lean` is a copy. A result on a velocity
-  distribution that need not have the density of the species, as in `LandauDielectric`, takes a
-  `ChargedParticle`.
+  in PhyslibAlpha, in `Plasma/Basic.lean`. A result on a velocity distribution that need not have
+  the density of the species, as in `LandauDielectric`, takes a `ChargedParticle`.
 - The equations of the field at low frequency are `Electromagnetism.IsMagnetoquasistatic`: Faraday's
   law, Ampère's law without the displacement current, and `∇ ⬝ B = 0`.
 - `ChargedParticle.IsSolution` states the motion of a charged particle under the Lorentz force.
@@ -583,8 +582,11 @@ relative motion, is open also.
   candidate for Mathlib needs a dependency path through Mathlib alone.
 - The other areas do not import `Alpha/Plasma/`.
 - `Physlib.Mathematics.Calculus.Gradient` and `TauCeti.Analysis.Calculus.Gradient` declare the same
-  name and cannot be loaded together. `Alpha/Plasma/PlasmaFrequency.lean` therefore leaves out the
-  `plasmaOscillator` of PhyslibAlpha.
+  name and cannot be loaded together. PhyslibAlpha uses the first in `Plasma/PlasmaFrequency`, and
+  the modules here on Bernstein modes, the mirror instability and gyrokinetic polarization need the
+  second. Therefore `PlasmaFrequency`, `DebyeLength` and `InertialLength` in `Alpha/Plasma/` are
+  copies of the modules of PhyslibAlpha, without `plasmaOscillator` and the lemmas on
+  `velocityDistributionOfEnergy`. They must not be loaded together with the originals.
 - TauCeti may be imported freely during development. When PhyslibAlpha has a copy of a TauCeti
   module, physics code imports that copy, because Lean refuses to load both versions when they
   declare the same names.
@@ -607,11 +609,6 @@ lines. The longest is that of `IsCovariantTrajectory.exists_isRelativisticTrajec
 `CovariantEquation.lean`, with about 90. The physics code has been reviewed against the Physlib
 handbook. The minor suggestions of that review have not been assessed. These points are open:
 
-- **Modules that are also in PhyslibAlpha.** The modules `Basic`, `Momentum`, `LorentzForce`,
-  `EquationOfMotion`, `KineticEnergy` and `Energy` in `ClassicalMechanics/ChargedParticle/` and
-  `Basic`, `Moments` and `Gaussian` in `KineticTheory/VelocityDistribution/` are in the pinned
-  PhyslibAlpha and differ from it at most in their imports. They can be replaced by imports of
-  PhyslibAlpha. Until then they cannot be loaded together with the PhyslibAlpha versions.
 - **Joint import.** The joint import of the other modules with all of Physlib, PhyslibAlpha and
   QuantumInfo has not been tested.
 - **Linearized Landau operator.** The arguments of the definitions in
@@ -625,21 +622,15 @@ handbook. The minor suggestions of that review have not been assessed. These poi
 
 Before a port:
 
-- The modules of `Alpha/SpaceAndTime/` belong in the Physlib files on `Time` and `Space`. A general
-  lemma for a separate pull request to core Physlib is the chain rule for a function on `Space`
-  along a path. Three points concern the port of these modules.
-  - *The divergence theorem on a box.* PhyslibAlpha proves it in any dimension as
-    `Space.integral_div_box`, in `Electromagnetism/BoxChargeConservation.lean`. The result
-    `integral_box_div_eq_boxFlux` of `Space/Integrals/Box` follows from it, with `boxFlux` as a
-    name for its right side. The lemma would fit better in `SpaceAndTime/Space/Integrals/`.
-  - *A function of time with zero derivative is constant.* Physlib has this on an open connected
-    set as `Time.eq_of_deriv_eq_zero_on`. The version `Time.eq_of_deriv_eq_zero` of
-    `Time/Derivatives`, for all of time, follows from it in one line. PhyslibAlpha has a private
-    copy of it in `ClassicalMechanics/ChargedParticle/Energy.lean`.
-  - *Dimension.* Physlib states results in `Space d` where it can, and this project fixes three
-    dimensions. The cross product and the curl need three. The divergence theorem on a box and
-    the results at a fixed time hold in every dimension, and should be stated so, as the
-    smoothness of the divergence already is.
+- The modules of `Alpha/SpaceAndTime/` belong in the Physlib files on `Time` and `Space`. Two points
+  concern their port.
+  - *The divergence theorem on a box.* `integral_box_div_eq_boxFlux` of `Space/Integrals/Box` is
+    `Space.integral_div_box` of PhyslibAlpha in three dimensions, with `boxFlux` as a name for its
+    right side. The original is in `Electromagnetism/BoxChargeConservation.lean` and would fit
+    better in `SpaceAndTime/Space/Integrals/`.
+  - *Dimension.* Physlib states results in `Space d` where it can. The box integrals and the
+    derivative of a field along a path are stated here in three dimensions and hold in every
+    dimension, and should be stated so.
 - Register the `theorem`s. There are 20 in `Alpha/`, each a result with an established name
   or role. None is in the pull requests of Section 6.
 - Enter each `[ref: key]` in the upstream bibliography file.

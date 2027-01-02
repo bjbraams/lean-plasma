@@ -6,9 +6,10 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Relativity.Special.ChargedParticle.EquationOfMotion
-public import Alpha.Relativity.Special.ChargedParticle.FourVelocity
-public import Alpha.Relativity.Special.Worldline.Basic
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.FourVelocity
+public import PhyslibAlpha.Relativity.Special.Worldline.Basic
 public import Physlib.Electromagnetism.Kinematics.MagneticField
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The covariant equation of motion of a charged particle

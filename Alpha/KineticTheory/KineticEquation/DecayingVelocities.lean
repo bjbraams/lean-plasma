@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.ChargedParticle.KineticEnergy
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import Alpha.KineticTheory.KineticEquation.BoundedVelocities
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 /-!

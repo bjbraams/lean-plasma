@@ -8,7 +8,7 @@ module
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Alpha.KineticTheory.KineticEquation.Basic
 import Alpha.Mathematics.ForMathlib.VolumePreservingFlow
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.Deriv.Prod
 /-!
 

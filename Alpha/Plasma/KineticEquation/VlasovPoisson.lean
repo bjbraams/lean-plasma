@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The Vlasov–Poisson system and kinetic models with collisions

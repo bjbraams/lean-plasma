@@ -8,9 +8,9 @@ module
 public import Alpha.FluidDynamics.Magnetohydrodynamics.ForceOperator
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
-public import Alpha.SpaceAndTime.Space.Derivatives.Curl
-public import Alpha.SpaceAndTime.Space.CrossProduct
-public import Alpha.SpaceAndTime.Space.FieldLineCurvature
+public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 /-!
 
 # The potential energy of a displacement
@@ -83,7 +83,7 @@ variable {𝓕 : FreeSpace} {B J ξ η : Space → EuclideanSpace ℝ (Fin 3)} {
 
 /-- The change of the magnetic field by a displacement is continuously differentiable. -/
 lemma contDiff_displacementField (hB : ContDiff ℝ 2 B) (hξ : ContDiff ℝ 2 ξ) :
-    ContDiff ℝ 1 (displacementField B ξ) := contDiff_curl (n := 1) (contDiff_fun_cross hξ hB)
+    ContDiff ℝ 1 (displacementField B ξ) := curl_contDiff (n := 1) _ (contDiff_fun_cross hξ hB)
 
 /-- The change of the pressure by a displacement is continuously differentiable. -/
 lemma contDiff_displacementPressure (hp : ContDiff ℝ 2 p) (hξ : ContDiff ℝ 2 ξ) :
@@ -160,7 +160,7 @@ private lemma contDiff_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB :
     funext x
     rw [h.ampere, inv_smul_smul₀ 𝓕.μ₀_ne_zero]
   rw [h1]
-  exact (contDiff_curl (n := 1) hB).const_smul 𝓕.μ₀⁻¹
+  exact (curl_contDiff (n := 1) _ hB).const_smul 𝓕.μ₀⁻¹
 
 /-- The current density of an equilibrium has no divergence. -/
 lemma div_currentDensity (h : IsStaticEquilibrium 𝓕 B J p) (hB : ContDiff ℝ 2 B) (x : Space) :

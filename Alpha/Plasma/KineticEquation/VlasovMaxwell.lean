@@ -8,7 +8,7 @@ module
 public import Alpha.Electromagnetism.ThreeDimension.Momentum
 public import Alpha.KineticTheory.KineticEquation.MomentEquations
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The Vlasov–Maxwell system

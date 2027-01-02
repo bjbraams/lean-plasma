@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Collisions.LandauTensor
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace

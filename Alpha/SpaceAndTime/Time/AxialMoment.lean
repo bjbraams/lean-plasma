@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.Axisymmetric
+public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric
 public import Physlib.SpaceAndTime.Time.Derivatives
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The moment about an axis along a path

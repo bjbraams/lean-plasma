@@ -6,11 +6,11 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.FluidDynamics.FluidFlow.Momentum
-public import Alpha.FluidDynamics.FluidFlow.AdiabaticLaw
+public import PhyslibAlpha.FluidDynamics.FluidFlow.AdiabaticLaw
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Induction
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # Magnetohydrodynamics

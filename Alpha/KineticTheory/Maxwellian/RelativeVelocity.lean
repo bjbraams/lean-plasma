@@ -6,7 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ReducedMass
-public import Alpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
+import Alpha.KineticTheory.VelocityDistribution.Gaussian
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Prod
 /-!

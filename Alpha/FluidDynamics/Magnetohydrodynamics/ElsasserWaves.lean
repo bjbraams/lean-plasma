@@ -7,12 +7,12 @@ module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 public import Alpha.SpaceAndTime.TimeAndSpace.TravellingField
-import Alpha.SpaceAndTime.Space.FieldLineCurvature
+import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
 import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # Alfvén waves of any amplitude

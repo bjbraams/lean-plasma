@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
-public import Alpha.Plasma.Basic
+public import PhyslibAlpha.Plasma.Basic
 public import Physlib.Units.WithDim.Basic
 /-!
 

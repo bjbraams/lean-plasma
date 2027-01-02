@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.FluidDynamics.FluidFlow.AdiabaticLaw
+public import PhyslibAlpha.FluidDynamics.FluidFlow.AdiabaticLaw
 public import Physlib.SpaceAndTime.Space.Derivatives.Div
 public import Physlib.SpaceAndTime.Time.Derivatives
 /-!

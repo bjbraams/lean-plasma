@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Field.GeomSum

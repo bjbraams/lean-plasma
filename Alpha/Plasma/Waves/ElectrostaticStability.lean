@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Mathematics.ForMathlib.CauchyKernel
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Physlib.Electromagnetism.Dynamics.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow

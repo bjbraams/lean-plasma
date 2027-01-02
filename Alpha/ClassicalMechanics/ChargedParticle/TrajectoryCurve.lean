@@ -7,7 +7,7 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Mathlib.Analysis.Calculus.Deriv.Mul
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The motion of a particle as a curve in a vector space

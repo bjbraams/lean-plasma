@@ -6,11 +6,11 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Physlib.Mathematics.Calculus.Divergence
 import Alpha.Mathematics.ForMathlib.MixedPartials
 import Alpha.Mathematics.ForMathlib.ParametricIntegral
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral

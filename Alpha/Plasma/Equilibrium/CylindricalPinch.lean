@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
-public import Alpha.SpaceAndTime.Space.Cylindrical
+public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Analysis.Calculus.FDeriv.Pow
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper

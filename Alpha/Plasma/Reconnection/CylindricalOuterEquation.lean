@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Magnetohydrodynamics.Reduced
-public import Alpha.SpaceAndTime.Space.Cylindrical
+public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 /-!
 
 # The outer equation of the tearing mode in a cylinder

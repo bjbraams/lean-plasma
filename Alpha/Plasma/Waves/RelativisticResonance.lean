@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.Analysis.Real.Sqrt
-public import Alpha.Relativity.Special.ChargedParticle.Momentum
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination

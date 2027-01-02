@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 /-!
 

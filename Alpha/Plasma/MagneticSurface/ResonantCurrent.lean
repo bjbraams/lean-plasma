@@ -11,7 +11,7 @@ import Alpha.FluidDynamics.Magnetohydrodynamics.Induction
 import Alpha.Plasma.MagneticSurface.QuasisymmetryConditions
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Alpha.SpaceAndTime.Space.Derivatives.Div
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Div
 
 /-!
 

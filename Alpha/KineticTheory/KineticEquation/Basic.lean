@@ -8,8 +8,8 @@ module
 public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Alpha.KineticTheory.VelocityDistribution.Basic
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
-import Alpha.SpaceAndTime.Space.CrossProduct
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # The kinetic equation of charged particles

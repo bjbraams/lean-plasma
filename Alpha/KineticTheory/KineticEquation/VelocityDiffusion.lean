@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.VelocityDistribution.RelativeEntropy
+public import PhyslibAlpha.KineticTheory.Maxwellian.Entropy
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 import TauCeti.Analysis.PDE.HeatKernel.Basic
 /-!
@@ -22,16 +22,15 @@ the Laplacian in velocity, increases the entropy.
 
 The example is a Maxwellian. It remains a Maxwellian during the diffusion, and its temperature grows
 at the rate `2 m D / k_B`. The entropy of a Maxwellian is a strictly increasing function of the
-temperature.
+temperature. Its value is `KineticTheory.entropyDensity_maxwellian` of PhyslibAlpha.
 
 ## ii. Key results
 
-- `KineticTheory.entropy_maxwellian` : The entropy of a Maxwellian.
-- `KineticTheory.entropy_maxwellian_lt` : The entropy increases with
+- `KineticTheory.entropyDensity_maxwellian_lt` : The entropy increases with
   temperature.
 - `KineticTheory.hasDerivAt_maxwellian_diffusion` : A Maxwellian that satisfies
   the diffusion equation.
-- `KineticTheory.entropy_diffusion_strictMonoOn` : The growth of the entropy in
+- `KineticTheory.entropyDensity_diffusion_strictMonoOn` : The growth of the entropy in
   this solution.
 
 ## iii. Table of contents
@@ -59,26 +58,11 @@ variable {m : ℝ} (kB : BoltzmannConstant) {T T₁ T₂ : Temperature} {n f₀ 
 
 -/
 
-/-- The entropy density of a Maxwellian is `n k_B (3/2 - log (n / (√π v_t)³ / f₀))`, where `v_t` is
-the thermal speed. -/
-lemma entropy_maxwellian (hm : 0 < m) (hT : 0 < (T : ℝ)) (hn : 0 < n) (hf₀ : 0 < f₀) :
-    entropy kB f₀ (maxwellian m kB T n u) =
-      n * kB * (3 / 2 - Real.log (n / (√Real.pi * thermalSpeed m kB T) ^ 3 / f₀)) := by
-  have hm0 := hm.ne'
-  have hk : (kB : ℝ) * T ≠ 0 := (mul_pos kB.val_pos hT).ne'
-  rw [entropy, integral_mul_log_maxwellian hm kB hT hn hf₀
-      (integrable_maxwellian hm kB hT)
-    (integrable_norm_sq_mul_maxwellian hm kB hT)
-        (meanVelocity_maxwellian hm kB hT hn.ne'),
-    density_maxwellian hm kB hT, pressure_maxwellian hm kB hT hn.ne',
-        thermalSpeed_sq hm]
-  field_simp
-  ring
-
 /-- At equal density the entropy of a Maxwellian increases with temperature. -/
-lemma entropy_maxwellian_lt (hm : 0 < m) (h₁ : 0 < (T₁ : ℝ)) (h : (T₁ : ℝ) < T₂) (hn : 0 < n)
-    (hf₀ : 0 < f₀) :
-    entropy kB f₀ (maxwellian m kB T₁ n u) < entropy kB f₀ (maxwellian m kB T₂ n u) := by
+lemma entropyDensity_maxwellian_lt (hm : 0 < m) (h₁ : 0 < (T₁ : ℝ)) (h : (T₁ : ℝ) < T₂)
+    (hn : 0 < n) (hf₀ : 0 < f₀) :
+    entropyDensity kB f₀ (maxwellian m kB T₁ n u) <
+      entropyDensity kB f₀ (maxwellian m kB T₂ n u) := by
   have hv₁ := thermalSpeed_pos hm kB T₁ h₁
   have hv₂ := thermalSpeed_pos hm kB T₂ (h₁.trans h)
   have hv : thermalSpeed m kB T₁ < thermalSpeed m kB T₂ := by
@@ -86,9 +70,10 @@ lemma entropy_maxwellian_lt (hm : 0 < m) (h₁ : 0 < (T₁ : ℝ)) (h : (T₁ : 
     rw [thermalSpeed_sq hm, thermalSpeed_sq hm]
     have := kB.val_pos
     gcongr
-  rw [entropy_maxwellian kB hm h₁ hn hf₀, entropy_maxwellian kB hm (h₁.trans h) hn hf₀]
-  have hk := mul_pos hn kB.val_pos
-  refine mul_lt_mul_of_pos_left (sub_lt_sub_left (Real.log_lt_log (by positivity) ?_) _) hk
+  rw [entropyDensity_maxwellian hm kB h₁ hn hf₀,
+    entropyDensity_maxwellian hm kB (h₁.trans h) hn hf₀]
+  refine mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_left
+    (sub_lt_sub_left (Real.log_lt_log (by positivity) ?_) _) hn) kB.val_pos
   gcongr
 
 /-!
@@ -163,14 +148,14 @@ lemma hasDerivAt_maxwellian_diffusion (hm : 0 < m) {D T₀ : ℝ} {T : ℝ → T
 
 /-- The entropy of the Maxwellian that satisfies the equation of diffusion in velocity increases
 strictly in time. -/
-lemma entropy_diffusion_strictMonoOn (hm : 0 < m) {D T₀ : ℝ} {T : ℝ → Temperature}
+lemma entropyDensity_diffusion_strictMonoOn (hm : 0 < m) {D T₀ : ℝ} {T : ℝ → Temperature}
     (hT : ∀ t, 0 ≤ t → (T t : ℝ) = T₀ + 2 * m * D * t / kB) (hD : 0 < D) (hT₀ : 0 < T₀)
     (hn : 0 < n) (hf₀ : 0 < f₀) :
-    StrictMonoOn (fun t => entropy kB f₀ (maxwellian m kB (T t) n u)) (Set.Ici 0) := by
+    StrictMonoOn (fun t => entropyDensity kB f₀ (maxwellian m kB (T t) n u)) (Set.Ici 0) := by
   intro t₁ h₁ t₂ h₂ h
   have hk := kB.val_pos
   have h₁' : 0 ≤ t₁ := h₁
-  refine entropy_maxwellian_lt kB hm ?_ ?_ hn hf₀
+  refine entropyDensity_maxwellian_lt kB hm ?_ ?_ hn hf₀
   · rw [hT t₁ h₁]
     positivity
   · rw [hT t₁ h₁, hT t₂ h₂]

@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
 public import Alpha.Plasma.FluidModel.MomentumEquation
 public import Alpha.Plasma.FluidModel.OhmsLaw
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The momentum equation of a plasma as a single fluid

@@ -7,8 +7,8 @@ module
 
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

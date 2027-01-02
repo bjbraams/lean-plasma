@@ -6,9 +6,9 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Basic
-public import Alpha.SpaceAndTime.Space.Axisymmetric
+public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric
 import Alpha.SpaceAndTime.Time.AxialMoment
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

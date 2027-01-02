@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
 public import Alpha.Plasma.FluidModel.PressureEquation
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # Closures of the fluid equations

@@ -6,13 +6,13 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
-public import Alpha.ClassicalMechanics.ChargedParticle.Momentum
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Momentum
 public import Alpha.Electromagnetism.Kinematics.FieldsOfPotentials
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import Physlib.SpaceAndTime.TimeAndSpace.Basic
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
-import Alpha.SpaceAndTime.Space.CrossProduct
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

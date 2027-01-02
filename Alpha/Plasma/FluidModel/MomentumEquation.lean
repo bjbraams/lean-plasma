@@ -7,7 +7,7 @@ module
 
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
 public import Alpha.KineticTheory.KineticEquation.MomentEquations
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The momentum equation of a species

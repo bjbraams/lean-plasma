@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
 public import Physlib.SpaceAndTime.Space.Origin
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 /-!
 
 # The balance of angular momentum

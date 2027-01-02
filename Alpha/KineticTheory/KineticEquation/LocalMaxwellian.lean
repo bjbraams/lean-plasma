@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.BiMaxwellian
+public import PhyslibAlpha.KineticTheory.Maxwellian.BiMaxwellian
 public import Alpha.KineticTheory.KineticEquation.DecayingVelocities
 /-!
 

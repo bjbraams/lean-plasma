@@ -7,9 +7,9 @@ module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.ForceOperator
 public import Mathlib.Analysis.Complex.Basic
-import Alpha.SpaceAndTime.Space.CrossProduct
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 

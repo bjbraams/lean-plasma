@@ -22,8 +22,9 @@ shared defaults named there.
 
 ## Dependencies
 
-Lean, Mathlib and Physlib are pinned to `v4.37.1`. TauCeti has no tag for that version and is
-pinned to `v4.37.0`. The single
+Lean and Mathlib are pinned to `v4.37.1`. Physlib is pinned to the commit `40ede53a` of its master
+branch, which uses the same versions. TauCeti has no tag for that version and is pinned to
+`v4.37.0`. The single
 [Physlib package](https://github.com/leanprover-community/physlib) provides
 both `Physlib` and `PhyslibAlpha`. Use the checkout in
 `.lake/packages/Physlib` for reference. Keep local work in this project.
@@ -59,6 +60,10 @@ its status section up to date when targets are completed.
   `PhyslibAlpha/`: the module `Alpha.X.Y` is meant to become `PhyslibAlpha.X.Y`. It is not
   itself called `PhyslibAlpha` because the Physlib package already provides a library of
   that name, and Lake cannot resolve the modules of both.
+- Do not keep a copy of a module of PhyslibAlpha. Import the original. If this project has
+  additions to it, the module at the same path in `Alpha/` imports the original publicly and
+  contains only the additions. Delete it when they are merged. The exceptions are in
+  Section 8 of [Development.md](Development.md#dependencies).
 - Code that extends an object or area of Physlib goes to the same area in `Alpha/`, for
   example `Alpha/ClassicalMechanics/`, under the namespace of the Physlib object. Kinetic
   theory is in `Alpha/KineticTheory/` under the namespace `KineticTheory`. Code specific to
@@ -85,7 +90,7 @@ The handbook on the target branch can be newer than the pinned checkout.
 - Organize a directory around a physical object. Define it and its basic
   properties in `Basic.lean`. Name further modules after a derived definition
   or a single property. Put each result with the most specific object it
-  concerns. For example, `Alpha/ClassicalMechanics/ChargedParticle/Basic.lean` defines
+  concerns. For example, `ClassicalMechanics/ChargedParticle/Basic.lean` of PhyslibAlpha defines
   `ClassicalMechanics.ChargedParticle`, with `Gyrofrequency.lean` in the same directory
   for its gyrofrequency and related lemmas.
 - Normally use one namespace per file, that of the main structure. Use

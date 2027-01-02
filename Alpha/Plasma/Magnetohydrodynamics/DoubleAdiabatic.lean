@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.FluidModel.ConvectiveDerivative
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!

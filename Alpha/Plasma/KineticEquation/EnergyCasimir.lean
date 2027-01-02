@@ -7,9 +7,9 @@ module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Alpha.SpaceAndTime.Space.Integrals.Box
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -104,8 +104,8 @@ lemma hasDerivAt_inverse_distribution (hG : ∀ e, HasDerivAt G (G' e) e) (hG' :
   have hinv := Function.leftInverse_invFun hanti.injective
   have hcont : ContinuousAt (Function.invFun G) (G e) := by
     rw [Metric.continuousAt_iff]
-    intro δ hδ
-    have h1 := Ioo_mem_nhds (hanti (by linarith : e < e + δ)) (hanti (by linarith : e - δ < e))
+    intro ρ hρ
+    have h1 := Ioo_mem_nhds (hanti (by linarith : e < e + ρ)) (hanti (by linarith : e - ρ < e))
     obtain ⟨η, hη, hsub⟩ := Metric.mem_nhds_iff.mp
       (inter_mem h1 (range_mem_nhds hG hG' e))
     refine ⟨η, hη, fun y hy => ?_⟩
@@ -169,23 +169,23 @@ private lemma hasDerivAt_integral_line {X : Type*} [TopologicalSpace X] [Measura
       (∫ x in K, c' (f₀ x + s * g x) * (g x * h x) ∂μ) s := by
   have hline : Continuous fun p : ℝ × X => f₀ p.2 + p.1 * g p.2 := by fun_prop
   have hev := eventually_forall_add_mul_mem hK hf₀ hg hU hfU
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff_ball.mp hev
+  obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff_ball.mp hev
   have hcU : ContinuousOn c U := fun y hy => (hc y hy).continuousAt.continuousWithinAt
-  have hcontc (s : ℝ) (hs : s ∈ Metric.ball 0 δ) :
+  have hcontc (s : ℝ) (hs : s ∈ Metric.ball 0 ρ) :
       ContinuousOn (fun x => c (f₀ x + s * g x) * h x) K :=
     (hcU.comp (by fun_prop) (hball s hs)).mul hh.continuousOn
-  have hcontc' (s : ℝ) (hs : s ∈ Metric.ball 0 δ) :
+  have hcontc' (s : ℝ) (hs : s ∈ Metric.ball 0 ρ) :
       ContinuousOn (fun x => c' (f₀ x + s * g x) * (g x * h x)) K :=
     (hc'.comp (by fun_prop) (hball s hs)).mul (hg.mul hh).continuousOn
-  have hsub : Metric.closedBall (0 : ℝ) (δ / 2) ⊆ Metric.ball 0 δ :=
+  have hsub : Metric.closedBall (0 : ℝ) (ρ / 2) ⊆ Metric.ball 0 ρ :=
     Metric.closedBall_subset_ball (by linarith)
-  obtain ⟨C, hC⟩ := ((isCompact_closedBall (0 : ℝ) (δ / 2)).prod hK).exists_bound_of_continuousOn
+  obtain ⟨C, hC⟩ := ((isCompact_closedBall (0 : ℝ) (ρ / 2)).prod hK).exists_bound_of_continuousOn
     (f := fun p : ℝ × X => c' (f₀ p.2 + p.1 * g p.2) * (g p.2 * h p.2))
-    ((hc'.comp hline.continuousOn fun p (hp : p ∈ Metric.closedBall (0 : ℝ) (δ / 2) ×ˢ K) =>
+    ((hc'.comp hline.continuousOn fun p (hp : p ∈ Metric.closedBall (0 : ℝ) (ρ / 2) ×ˢ K) =>
       hball p.1 (hsub hp.1) p.2 hp.2).mul (by fun_prop))
-  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (half_pos hδ)] with s hs
-  have hs' : Metric.ball (0 : ℝ) (δ / 2) ∈ 𝓝 s := Metric.isOpen_ball.mem_nhds hs
-  have hmem {r : ℝ} (hr : r ∈ Metric.ball (0 : ℝ) (δ / 2)) : r ∈ Metric.ball (0 : ℝ) δ :=
+  filter_upwards [Metric.ball_mem_nhds (0 : ℝ) (half_pos hρ)] with s hs
+  have hs' : Metric.ball (0 : ℝ) (ρ / 2) ∈ 𝓝 s := Metric.isOpen_ball.mem_nhds hs
+  have hmem {r : ℝ} (hr : r ∈ Metric.ball (0 : ℝ) (ρ / 2)) : r ∈ Metric.ball (0 : ℝ) ρ :=
     hsub (Metric.ball_subset_closedBall hr)
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
     (F := fun s x => c (f₀ x + s * g x) * h x) (μ := μ.restrict K)

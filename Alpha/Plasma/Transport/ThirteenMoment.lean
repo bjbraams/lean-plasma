@@ -8,7 +8,7 @@ module
 public import Alpha.Plasma.Collisions.SonineMatrix
 public import Alpha.Plasma.Transport.LorentzConductivity
 public import Alpha.SpaceAndTime.Space.AxisymmetricMap
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.ContDiff.Polynomial
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Real.Pi.Bounds

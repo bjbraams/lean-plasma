@@ -9,7 +9,7 @@ public import Alpha.Plasma.KineticEquation.VlasovPoisson
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 import Alpha.KineticTheory.KineticEquation.Casimir
 import Alpha.Mathematics.ForMathlib.ParametricIntegral
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

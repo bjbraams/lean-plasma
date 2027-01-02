@@ -6,8 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Physlib.SpaceAndTime.Space.Derivatives.Div
-import Mathlib.MeasureTheory.Integral.DivergenceTheorem
+public import PhyslibAlpha.Electromagnetism.BoxChargeConservation
 /-!
 
 # Integrals over a box in space
@@ -20,6 +19,9 @@ A box consists of the points with coordinates between those of two opposite corn
 the divergence of a vector field over a box is the sum of the fluxes through the faces. It is zero
 if the fluxes through opposite faces cancel, in particular for periodic vector fields and for vector
 fields that are tangential at the faces.
+
+The divergence theorem is `Space.integral_div_box` of PhyslibAlpha, which holds in any dimension.
+This module gives a name to the flux through the faces and adds the consequences.
 
 ## ii. Key results
 
@@ -53,30 +55,15 @@ open Space MeasureTheory
 -/
 
 /-- The point of space with coordinates `y`. -/
-noncomputable def pointOfCoord (y : Fin 3 → ℝ) : Space := ∑ i, y i • basis i
+def pointOfCoord (y : Fin 3 → ℝ) : Space := ⟨y⟩
 
 /-- The coordinates of a point. -/
 @[simp]
-lemma pointOfCoord_apply (y : Fin 3 → ℝ) (i : Fin 3) : pointOfCoord y i = y i := by
-  fin_cases i <;> simp [pointOfCoord, Fin.sum_univ_three, basis_apply]
+lemma pointOfCoord_apply (y : Fin 3 → ℝ) (i : Fin 3) : pointOfCoord y i = y i := rfl
 
 /-- The point is a smooth function of its coordinates. -/
 lemma contDiff_pointOfCoord {k : WithTop ℕ∞} : ContDiff ℝ k pointOfCoord :=
-  ContDiff.sum fun _ _ => by fun_prop
-
-/-- A differentiable function on space is differentiable as a function of the coordinates, with the
-same partial derivatives. -/
-private lemma hasFDerivAt_comp_pointOfCoord {g : Space → ℝ} (hg : Differentiable ℝ g)
-    (y : Fin 3 → ℝ) : ∃ g' : (Fin 3 → ℝ) →L[ℝ] ℝ, HasFDerivAt (fun y => g (pointOfCoord y)) g' y ∧
-      ∀ i, g' (Pi.single i 1) = ∂[i] g (pointOfCoord y) := by
-  have hl : HasFDerivAt pointOfCoord (∑ i, (ContinuousLinearMap.proj (R := ℝ)
-      (φ := fun _ : Fin 3 => ℝ) i).smulRight (basis i : Space)) y := by
-    refine HasFDerivAt.fun_sum fun i _ => ?_
-    exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i).hasFDerivAt.smul_const _
-  refine ⟨_, (hg _).hasFDerivAt.comp y hl, fun i => ?_⟩
-  rw [Space.deriv_eq, ContinuousLinearMap.comp_apply]
-  congr 1
-  fin_cases i <;> simp [Fin.sum_univ_three]
+  mk_contDiff
 
 /-!
 
@@ -94,24 +81,8 @@ noncomputable def boxFlux (v : Space → EuclideanSpace ℝ (Fin 3)) (a b : Fin 
 /-- The divergence theorem for a box. -/
 lemma integral_box_div_eq_boxFlux {v : Space → EuclideanSpace ℝ (Fin 3)}
     (hv : ∀ i, ContDiff ℝ 1 fun x => v x i) {a b : Fin 3 → ℝ} (hab : a ≤ b) :
-    ∫ y in Set.Icc a b, (∇ ⬝ v) (pointOfCoord y) = boxFlux v a b := by
-  choose g' hg' hgi using fun i y =>
-    hasFDerivAt_comp_pointOfCoord ((hv i).differentiable one_ne_zero) y
-  have hdiv (y : Fin 3 → ℝ) : (∇ ⬝ v) (pointOfCoord y) = ∑ i, g' i y (Pi.single i 1) := by
-    simp only [hgi, Space.div]
-  have hcdiv : Continuous fun y => (∇ ⬝ v) (pointOfCoord y) := by
-    have hi (i : Fin 3) : Continuous fun x => ∂[i] (fun x => v x i) x := by
-      simp only [Space.deriv_eq]
-      exact ((hv i).continuous_fderiv one_ne_zero).clm_apply continuous_const
-    simp only [Space.div]
-    exact continuous_finsetSum _ fun i _ =>
-      (hi i).comp (contDiff_pointOfCoord (k := 0)).continuous
-  simp only [hdiv]
-  exact integral_divergence_of_hasFDerivAt_off_countable' a b hab
-    (fun i y => v (pointOfCoord y) i) g' ∅ Set.countable_empty
-    (fun i => ((hv i).continuous.comp (contDiff_pointOfCoord (k := 0)).continuous).continuousOn)
-    (fun y _ i => hg' i y)
-    ((hcdiv.congr hdiv).continuousOn.integrableOn_compact isCompact_Icc)
+    ∫ y in Set.Icc a b, (∇ ⬝ v) (pointOfCoord y) = boxFlux v a b :=
+  integral_div_box v (contDiff_euclidean.mpr hv) a b hab
 
 /-- The integral of the divergence of a vector field `v` over a box is zero if the fluxes through
 opposite faces are equal. Here the normal components of `v` are compared at points `y` of the box

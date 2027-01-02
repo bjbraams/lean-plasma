@@ -10,8 +10,8 @@ public import Alpha.Plasma.Collisions.TrialFunctions
 public import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Alpha.SpaceAndTime.Space.CrossProduct
-import Alpha.KineticTheory.VelocityDistribution.RelativeEntropy
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.KineticTheory.Maxwellian.Entropy
 /-!
 
 # The self-adjoint operator of the linearized Landau collisions

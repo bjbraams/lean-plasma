@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Induction
-import Alpha.SpaceAndTime.Space.CrossProduct
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # The Hall term and the battery term in the induction equation

@@ -7,8 +7,8 @@ module
 
 public import Alpha.Mathematics.SpecialFunctions.EllipticIntegral
 public import Alpha.Plasma.ParticleMotion.BananaOrbit
-public import Alpha.SpaceAndTime.Space.Derivatives.Curl
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 

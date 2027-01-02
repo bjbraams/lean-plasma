@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import Alpha.Plasma.Equilibrium.HarrisSheet
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 

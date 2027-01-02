@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import Alpha.Plasma.Collisions.DreicerField
 public import Alpha.Plasma.Collisions.RosenbluthPotentials
 public import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian

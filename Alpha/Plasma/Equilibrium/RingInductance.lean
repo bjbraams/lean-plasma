@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.Equilibrium.HoopForce
-public import Alpha.SpaceAndTime.Space.Cylindrical
-import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog

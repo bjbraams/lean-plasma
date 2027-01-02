@@ -7,7 +7,7 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
-public import Alpha.SpaceAndTime.Space.FieldLineCurvature
+public import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

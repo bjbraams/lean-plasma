@@ -8,7 +8,7 @@ module
 public import Alpha.KineticTheory.KineticEquation.MomentEquations
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 import Alpha.Mathematics.ForMathlib.ParametricIntegral
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # Conserved integrals of functions of the distribution function

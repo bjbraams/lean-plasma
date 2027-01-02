@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.Basic
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Alpha.KineticTheory.Maxwellian.SpeedMoments
+import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls

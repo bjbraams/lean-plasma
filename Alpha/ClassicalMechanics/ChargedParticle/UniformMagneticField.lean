@@ -7,8 +7,8 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.EquationOfMotion
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
-import Alpha.SpaceAndTime.Space.CrossProduct
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 /-!
 
 # Charged particle motion in a uniform magnetic field

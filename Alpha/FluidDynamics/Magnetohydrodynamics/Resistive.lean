@@ -7,8 +7,8 @@ module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 public import Alpha.Electromagnetism.ThreeDimension.Energy
-import Alpha.SpaceAndTime.Space.FieldLineCurvature
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import Physlib.SpaceAndTime.Space.Derivatives.Div
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 import Mathlib.Tactic.FieldSimp
 /-!
 

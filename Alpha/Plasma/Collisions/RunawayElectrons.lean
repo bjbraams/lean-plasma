@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.Relativity.Special.ChargedParticle.Momentum
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.Relativity.Special.ChargedParticle.Momentum
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.MeanValue

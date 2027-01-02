@@ -6,7 +6,7 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.FluidDynamics.Magnetohydrodynamics.StaticEquilibrium
-public import Alpha.SpaceAndTime.Space.Cylindrical
+public import PhyslibAlpha.SpaceAndTime.Space.Cylindrical
 import Alpha.Mathematics.ForMathlib.MixedPartials
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!

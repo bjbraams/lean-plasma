@@ -5,9 +5,9 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
 public import Mathlib.MeasureTheory.Integral.Gamma
-import Alpha.KineticTheory.Maxwellian.SpeedMoments
+import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls

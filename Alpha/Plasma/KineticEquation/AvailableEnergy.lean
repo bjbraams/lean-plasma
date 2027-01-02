@@ -5,7 +5,7 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 public import Alpha.KineticTheory.KineticEquation.PhaseFlow
 public import TauCeti.MeasureTheory.Function.SchwarzRearrangement
 import Alpha.Mathematics.ForMathlib.Bathtub

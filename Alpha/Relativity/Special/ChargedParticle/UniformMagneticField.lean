@@ -5,9 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 public import Alpha.Relativity.Special.ChargedParticle.EquationOfMotion
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
+import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Energy
 /-!
 
 # Relativistic gyration

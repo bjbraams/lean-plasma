@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.Plasma.MagneticSurface.SurfaceAverage
-public import Alpha.SpaceAndTime.Space.Derivatives.Curl
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Alpha.Mathematics.ForMathlib.ParametricIntegral
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 /-!

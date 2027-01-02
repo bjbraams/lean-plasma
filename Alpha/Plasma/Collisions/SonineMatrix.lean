@@ -8,13 +8,13 @@ module
 public import Alpha.Mathematics.SpecialFunctions.SoninePolynomial
 public import Alpha.Plasma.Collisions.PitchAngleScattering
 public import Alpha.Plasma.Collisions.TrialFunctions
-public import Alpha.SpaceAndTime.Space.CrossProduct
+public import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
 import Mathlib.MeasureTheory.Integral.Gamma
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Alpha.Plasma.Transport.LorentzConductivity
-import Alpha.KineticTheory.Maxwellian.SpeedMoments
+import PhyslibAlpha.KineticTheory.Maxwellian.SpeedMoments
 /-!
 
 # Matrix elements of the collision operator for Sonine polynomials

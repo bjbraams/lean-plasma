@@ -9,7 +9,7 @@ public import Physlib.FluidDynamics.Basic
 public import Physlib.SpaceAndTime.Space.CrossProduct
 public import Alpha.Electromagnetism.Magnetoquasistatic
 import PhyslibAlpha.Electromagnetism.BoxChargeConservation
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
 

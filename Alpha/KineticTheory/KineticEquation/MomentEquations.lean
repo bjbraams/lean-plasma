@@ -5,10 +5,10 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.VelocityDistribution.Moments
+public import PhyslibAlpha.KineticTheory.VelocityDistribution.Moments
 public import Alpha.KineticTheory.KineticEquation.DecayingVelocities
 public import Alpha.KineticTheory.KineticEquation.StationarySolutions
-import Alpha.SpaceAndTime.Space.CrossProduct
+import PhyslibAlpha.SpaceAndTime.Space.CrossProduct
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 /-!
 

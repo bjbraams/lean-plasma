@@ -8,10 +8,10 @@ module
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
-import Alpha.SpaceAndTime.Space.FieldLineCurvature
-import Alpha.SpaceAndTime.Time.Derivatives
+import PhyslibAlpha.SpaceAndTime.Space.FieldLineCurvature
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
-import Alpha.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibAlpha.SpaceAndTime.Space.Derivatives.Curl
 /-!
 
 # The cross helicity

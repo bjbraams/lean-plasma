@@ -2,7 +2,6 @@ module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.AxisymmetricConfinement
 public import Alpha.ClassicalMechanics.ChargedParticle.AxisymmetricMomentum
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
 public import Alpha.ClassicalMechanics.ChargedParticle.BounceActionInvariance
 public import Alpha.ClassicalMechanics.ChargedParticle.BouncePeriod
 public import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
@@ -17,11 +16,8 @@ public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.Liouville
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.PolarizationDrift
 public import Alpha.ClassicalMechanics.ChargedParticle.GuidingCenter.StraightFieldDrift
 public import Alpha.ClassicalMechanics.ChargedParticle.Gyrofrequency
-public import Alpha.ClassicalMechanics.ChargedParticle.KineticEnergy
 public import Alpha.ClassicalMechanics.ChargedParticle.Lagrangian
-public import Alpha.ClassicalMechanics.ChargedParticle.LorentzForce
 public import Alpha.ClassicalMechanics.ChargedParticle.MagneticMirror
-public import Alpha.ClassicalMechanics.ChargedParticle.Momentum
 public import Alpha.ClassicalMechanics.ChargedParticle.NewtonianSystem
 public import Alpha.ClassicalMechanics.ChargedParticle.TrajectoryCurve
 public import Alpha.ClassicalMechanics.ChargedParticle.UniformMagneticField
@@ -36,11 +32,8 @@ public import Alpha.Electromagnetism.PointParticle.Radiation.Orbit
 public import Alpha.Electromagnetism.PointParticle.Radiation.Power
 public import Alpha.Electromagnetism.PointParticle.Radiation.Reaction
 public import Alpha.Electromagnetism.PointParticle.ScreenedPotential.Basic
-public import Alpha.Electromagnetism.PointParticle.ScreenedPotential.Distribution
 public import Alpha.Electromagnetism.ThreeDimension.Energy
 public import Alpha.Electromagnetism.ThreeDimension.Momentum
-public import Alpha.FluidDynamics.FluidFlow.AdiabaticLaw
-public import Alpha.FluidDynamics.FluidFlow.MaterialDerivative
 public import Alpha.FluidDynamics.Magnetohydrodynamics.Basic
 public import Alpha.FluidDynamics.Magnetohydrodynamics.CrossHelicity
 public import Alpha.FluidDynamics.Magnetohydrodynamics.DisplacementEnergy
@@ -71,11 +64,7 @@ public import Alpha.KineticTheory.KineticEquation.PhaseMixingTorus
 public import Alpha.KineticTheory.KineticEquation.PhaseSpaceCoordinates
 public import Alpha.KineticTheory.KineticEquation.StationarySolutions
 public import Alpha.KineticTheory.KineticEquation.VelocityDiffusion
-public import Alpha.KineticTheory.Maxwellian.Basic
-public import Alpha.KineticTheory.Maxwellian.BiMaxwellian
 public import Alpha.KineticTheory.Maxwellian.RelativeVelocity
-public import Alpha.KineticTheory.Maxwellian.SpeedMoments
-public import Alpha.KineticTheory.Maxwellian.VelocityEnsemble
 public import Alpha.KineticTheory.RateCoefficient.ReactionRate
 public import Alpha.KineticTheory.RateCoefficient.Reactivity
 public import Alpha.KineticTheory.RateCoefficient.ReactivityBounds
@@ -83,8 +72,6 @@ public import Alpha.KineticTheory.ThermalGyroradius
 public import Alpha.KineticTheory.ThermalSpeed
 public import Alpha.KineticTheory.VelocityDistribution.Basic
 public import Alpha.KineticTheory.VelocityDistribution.Gaussian
-public import Alpha.KineticTheory.VelocityDistribution.Moments
-public import Alpha.KineticTheory.VelocityDistribution.RelativeEntropy
 public import Alpha.Mathematics.ForMathlib.AbelSublevel
 public import Alpha.Mathematics.ForMathlib.AbelTransform
 public import Alpha.Mathematics.ForMathlib.AnalyticMaximum
@@ -141,7 +128,6 @@ public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSeries
 public import Alpha.Mathematics.SpecialFunctions.PlasmaDispersionSquare
 public import Alpha.Mathematics.SpecialFunctions.SonineMoments
 public import Alpha.Mathematics.SpecialFunctions.SoninePolynomial
-public import Alpha.Plasma.Basic
 public import Alpha.Plasma.ColdStreamMode
 public import Alpha.Plasma.Collisions.CoulombLogarithm
 public import Alpha.Plasma.Collisions.DreicerField
@@ -223,7 +209,6 @@ public import Alpha.Plasma.KineticEquation.PeriodicEnergy
 public import Alpha.Plasma.KineticEquation.QuasilinearDiffusion
 public import Alpha.Plasma.KineticEquation.QuasilinearRelaxation
 public import Alpha.Plasma.KineticEquation.SinusoidalWell
-public import Alpha.Plasma.KineticEquation.StationaryPeriodic
 public import Alpha.Plasma.KineticEquation.TrappedParticles
 public import Alpha.Plasma.KineticEquation.VlasovMaxwell
 public import Alpha.Plasma.KineticEquation.VlasovPoisson
@@ -344,30 +329,16 @@ public import Alpha.Plasma.Waves.RelativisticResonance
 public import Alpha.Plasma.Waves.WaveEnergy
 public import Alpha.Plasma.Waves.WeibelInstability
 public import Alpha.Plasma.Waves.WeibelSpectrum
-public import Alpha.Relativity.Special.ChargedParticle.BoostedMomentum
 public import Alpha.Relativity.Special.ChargedParticle.CovariantEquation
-public import Alpha.Relativity.Special.ChargedParticle.Energy
 public import Alpha.Relativity.Special.ChargedParticle.EquationOfMotion
-public import Alpha.Relativity.Special.ChargedParticle.FourVelocity
-public import Alpha.Relativity.Special.ChargedParticle.Momentum
 public import Alpha.Relativity.Special.ChargedParticle.UniformMagneticField
-public import Alpha.Relativity.Special.Worldline.Basic
-public import Alpha.SpaceAndTime.Space.Axisymmetric
 public import Alpha.SpaceAndTime.Space.AxisymmetricMap
-public import Alpha.SpaceAndTime.Space.CrossProduct
-public import Alpha.SpaceAndTime.Space.Cylindrical
 public import Alpha.SpaceAndTime.Space.Derivatives.ContDiff
-public import Alpha.SpaceAndTime.Space.Derivatives.Curl
-public import Alpha.SpaceAndTime.Space.Derivatives.Div
-public import Alpha.SpaceAndTime.Space.Derivatives.Laplacian
-public import Alpha.SpaceAndTime.Space.FieldLineCurvature
 public import Alpha.SpaceAndTime.Space.Integrals.Box
 public import Alpha.SpaceAndTime.Time.AxialMoment
-public import Alpha.SpaceAndTime.Time.Derivatives
 public import Alpha.SpaceAndTime.TimeAndSpace.BoxEvolution
 public import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 public import Alpha.SpaceAndTime.TimeAndSpace.TravellingField
-public import Alpha.Thermodynamics.Temperature.OfEnergy
 
 /-!
 # High-temperature plasma theory

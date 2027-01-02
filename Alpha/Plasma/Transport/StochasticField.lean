@@ -5,8 +5,8 @@ Authors: Bastiaan J. Braams
 -/
 module
 
-public import Alpha.KineticTheory.Maxwellian.Basic
-public import Alpha.ClassicalMechanics.ChargedParticle.Basic
+public import PhyslibAlpha.KineticTheory.Maxwellian.Basic
+public import PhyslibAlpha.ClassicalMechanics.ChargedParticle.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
 /-!
 

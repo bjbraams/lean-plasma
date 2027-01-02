@@ -6,8 +6,8 @@ Authors: Bastiaan J. Braams
 module
 
 public import Alpha.ClassicalMechanics.ChargedParticle.CanonicalMomentum
-public import Alpha.SpaceAndTime.Space.Axisymmetric
-import Alpha.SpaceAndTime.Time.Derivatives
+public import PhyslibAlpha.SpaceAndTime.Space.Axisymmetric
+import PhyslibAlpha.SpaceAndTime.Time.Derivatives
 import Alpha.SpaceAndTime.Time.AxialMoment
 import Alpha.SpaceAndTime.TimeAndSpace.FixedTime
 /-!
